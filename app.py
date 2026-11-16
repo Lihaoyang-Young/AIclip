@@ -1,14 +1,166 @@
 """成员 3 负责 Streamlit 界面与任务交互。"""
 
+from __future__ import annotations
+
+import json
+import os
+import uuid
+from datetime import datetime
+from pathlib import Path
+from typing import Sequence
+
 import streamlit as st
 
+from core.pipeline import run_pipeline
+from core.schemas import Clip, EditPlan, JobResult, Upload
 from core.workflow import PRESET_ID, load_workflow
+
+REPO_ROOT = Path(__file__).resolve().parent
+JOB_ROOT = Path(os.environ.get("AICLIP_OUTPUT_DIR") or REPO_ROOT / "outputs")
+MOCK_RESULT = REPO_ROOT / "tests" / "fixtures" / "job_result.json"
+
+# D2 用模拟结果验证交互；D3 接入真实管线时改为 False，其余代码不动。
+USE_MOCK = True
+
+
+def check_files(files: Sequence) -> str | None:
+    """返回可读的输入错误；None 表示可以继续。"""
+    if not files:
+        return "请先上传至少一个 MP4 文件"
+    for file in files:
+        if not len(file.getbuffer()):
+            return f"文件 {file.name} 为空或已损坏，请重新上传"
+    return None
+
+
+def build_uploads(files: Sequence, upload_dir: Path) -> list[Upload]:
+    """按上传顺序分配 source_id；落盘带序号前缀，同名文件不会互相覆盖。"""
+    upload_dir.mkdir(parents=True, exist_ok=True)
+    uploads: list[Upload] = []
+    for index, file in enumerate(files, start=1):
+        source_id = f"video_{index:02d}"
+        suffix = Path(file.name).suffix.lower() or ".mp4"
+        target = upload_dir / f"{source_id}{suffix}"
+        target.write_bytes(file.getbuffer())
+        uploads.append(Upload(source_id=source_id, path=target))
+    return uploads
+
+
+def create_job_dir() -> Path:
+    """每次任务使用独立目录，避免上一次的产物被复用。"""
+    stamp = datetime.now().strftime("%Y%m%d-%H%M%S")
+    job_dir = JOB_ROOT / f"{stamp}-{uuid.uuid4().hex[:6]}"
+    job_dir.mkdir(parents=True, exist_ok=False)
+    return job_dir
+
+
+def load_mock_result() -> JobResult:
+    """把固定模拟结果转成页面使用的 JobResult。"""
+    payload = json.loads(MOCK_RESULT.read_text(encoding="utf-8"))
+    plan_payload = payload.get("plan") or {}
+    clips = tuple(
+        Clip(
+            source_id=clip["source_id"],
+            start=clip["start"],
+            end=clip["end"],
+            reason=clip["reason"],
+        )
+        for clip in plan_payload.get("clips", [])
+    )
+    raw_path = payload.get("output_path")
+    return JobResult(
+        status=payload["status"],
+        output_path=(REPO_ROOT / raw_path) if raw_path else None,
+        plan=EditPlan(plan_payload["workflow_id"], clips) if clips else None,
+        error=payload.get("error"),
+    )
+
+
+def generate(uploads: Sequence[Upload], workflow_id: str, job_dir: Path) -> JobResult:
+    """模拟与真实管线的唯一接缝：D3 只需把 USE_MOCK 改为 False。"""
+    if USE_MOCK:
+        return load_mock_result()
+    return run_pipeline(uploads, workflow_id, job_dir)
+
+
+def render_result(result: JobResult) -> None:
+    """渲染任务结果；失败时只给可读错误，不提供下载入口。"""
+    if result.status == "error":
+        st.error(result.error or "生成失败")
+        return
+
+    st.success("生成成功")
+    output = Path(result.output_path) if result.output_path else None
+    if output is not None and output.is_file():
+        st.video(str(output))
+        st.download_button(
+            "下载成片",
+            output.read_bytes(),
+            file_name=output.name,
+            mime="video/mp4",
+        )
+    elif output is not None:
+        st.warning(
+            f"成片文件不存在：{output}。模拟阶段可先放一个演示 MP4 到该路径。"
+        )
+
+    if result.plan is not None:
+        st.subheader("AI 建议的剪辑方案")
+        st.dataframe(
+            [
+                {
+                    "序号": index,
+                    "素材": clip.source_id,
+                    "起（秒）": f"{clip.start:.2f}",
+                    "止（秒）": f"{clip.end:.2f}",
+                    "理由": clip.reason,
+                }
+                for index, clip in enumerate(result.plan.clips, start=1)
+            ],
+            width="stretch",
+        )
+        st.caption("以上裁切理由由 AI 生成，仅供参考，最终以实际成片为准。")
 
 
 def main() -> None:
     st.title("校园 Vlog 智能剪辑")
-    st.selectbox("预置工作流", [load_workflow(PRESET_ID).name])
-    st.info("当前为项目骨架，生成流程接入中。")
+
+    try:
+        workflow = load_workflow(PRESET_ID)
+    except ValueError as exc:
+        st.error(str(exc))
+        return
+
+    st.selectbox("预置工作流", [workflow.name])
+    files = st.file_uploader(
+        "上传素材（MP4，可多选）", type=["mp4"], accept_multiple_files=True
+    )
+
+    if st.button("生成粗剪", type="primary"):
+        # 先清掉上一次结果，失败任务不得复用上次成功的画面。
+        st.session_state.pop("result", None)
+        problem = check_files(files or [])
+        if problem is not None:
+            st.error(problem)
+        else:
+            job_dir = create_job_dir()
+            uploads = build_uploads(files, job_dir / "input")
+            with st.status("正在生成…", expanded=True) as status:
+                st.write(
+                    f"已接收 {len(uploads)} 个素材："
+                    + "、".join(upload.source_id for upload in uploads)
+                )
+                result = generate(uploads, PRESET_ID, job_dir)
+                succeeded = result.status == "success"
+                status.update(
+                    label="生成完成" if succeeded else "生成失败",
+                    state="complete" if succeeded else "error",
+                )
+            st.session_state["result"] = result
+
+    result = st.session_state.get("result")
+    if result is not None:
+        render_result(result)
 
 
 if __name__ == "__main__":
