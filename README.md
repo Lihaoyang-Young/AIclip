@@ -1,1 +1,42 @@
-# AIclip
+# AIclip · 校园 Vlog 智能剪辑
+
+四人团队的中期 MVP。目标是上传真实 MP4、应用预置工作流并自动导出粗剪成片，随后用两组独立校园素材验证复用。骨架已提供公共类型、预置配置、剪辑计划样例和离线检查。千问调用、FFprobe 探测、FFmpeg 渲染和页面交互由各工作包接入。
+
+## 本地启动
+
+使用 Python 3.13、Git，以及能通过 `ffmpeg -version` 和 `ffprobe -version` 检查的 FFmpeg。编写和测试公共接口时可以先运行标准库测试。
+
+```bash
+python -m venv .venv
+```
+
+Windows PowerShell 激活虚拟环境用 `.\.venv\Scripts\Activate.ps1`，WSL 或 macOS 用 `source .venv/bin/activate`。激活后运行：
+
+```bash
+python -m pip install -r requirements-dev.txt
+python -m pytest
+python -m streamlit run app.py
+```
+
+离线契约检查可用 `python -m unittest discover -s tests -v`。接入千问时按 `.env.example` 在本地配置 `DASHSCOPE_API_KEY`。真实素材放在 `samples/`，成片和响应保存在 `outputs/`。
+
+## 四人分工
+
+| 工作包 | 主要文件 | 独立调试方式 | 分支 |
+| --- | --- | --- | --- |
+| 成员 1 · 视频理解 | `core/analyzer.py`、`core/prompts/` | 真实原片、代理视频及模型响应 | `feat/analyzer` |
+| 成员 2 · 剪辑引擎 | `core/editor.py` | 读取 `tests/fixtures/edit_plan.json`，把其素材 ID 映射到本地原片 | `feat/editor` |
+| 成员 3 · Web 界面 | `app.py` | 从 `job_result.json` 取得模拟结果元数据，用本地 MP4 验证预览与下载 | `feat/ui` |
+| 成员 4 · 架构、集成和测试 | `core/schemas.py`、`core/workflow.py`、`core/pipeline.py`、`workflows/`、`tests/fixtures/`、`.github/` | 替身分析器和编辑器，随后切换真实模块 | `feat/integration` |
+
+## 公共接口
+
+1. 界面按上传顺序生成 `video_01`、`video_02` 等 ID，并把任务内的保存路径装入 `Upload`。
+2. `run_pipeline(uploads, workflow_id, job_dir)` 负责 FFprobe 探测并生成 `Source`，再用 `load_workflow(workflow_id)` 加载 `campus_vlog_v1`。
+3. `analyze(sources, workflow, job_dir)` 使用 `qwen3.8-omni-flash`，返回待校验的 JSON 正文。代理视频沿用各原片的相对时间基准。
+4. `validate_plan(raw, sources, workflow_id)` 校验素材 ID、秒数范围和顺序，返回 `EditPlan`。剪辑 JSON 见 `tests/fixtures/edit_plan.json`。
+5. `render(plan, sources, job_dir)` 按 `clips` 顺序从原片裁切、拼接并返回 MP4 路径。管线成功时返回 `JobResult(status="success", output_path=..., plan=...)`，失败时返回 `JobResult(status="error", error=...)`。
+
+## 提交与合并
+
+每人从 `main` 创建自己的工作分支。PR 写明需求 ID、测试用例 ID、运行命令及验收证据。接口变更先由成员 4 同步契约、样例与说明，再让受影响分支更新。成员 4 在离线测试和冒烟检查通过后合并。
