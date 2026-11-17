@@ -17,7 +17,10 @@ from core.workflow import PRESET_ID, load_workflow
 
 REPO_ROOT = Path(__file__).resolve().parent
 JOB_ROOT = Path(os.environ.get("AICLIP_OUTPUT_DIR") or REPO_ROOT / "outputs")
-MOCK_RESULT = REPO_ROOT / "tests" / "fixtures" / "job_result.json"
+MOCK_RESULT = Path(
+    os.environ.get("AICLIP_MOCK_RESULT")
+    or REPO_ROOT / "tests" / "fixtures" / "job_result.json"
+)
 
 # D2 用模拟结果验证交互；D3 接入真实管线时改为 False，其余代码不动。
 USE_MOCK = True
