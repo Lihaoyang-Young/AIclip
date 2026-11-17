@@ -1,0 +1,294 @@
+"""TC-03A 离线部分：代理参数、请求组装、证据落盘与错误映射。"""
+
+import base64
+import io
+import json
+import shutil
+import subprocess
+import urllib.error
+from pathlib import Path
+
+import pytest
+
+from core import analyzer
+from core.analyzer import analyze, build_proxy
+from core.schemas import Source
+from core.workflow import PRESET_ID, load_workflow
+
+SSE_BODY = (
+    'data: {"choices":[{"delta":{"role":"assistant","content":""}}]}\n\n'
+    'data: {"choices":[{"delta":{"content":"{\\"workflow_id\\": \\"campus_vlog_v1\\", "}}]}\n\n'
+    'data: {"choices":[{"delta":{"content":"\\"clips\\": []}"}}]}\n\n'
+    "data: [DONE]\n\n"
+)
+EXPECTED_TEXT = '{"workflow_id": "campus_vlog_v1", "clips": []}'
+
+
+def make_source(directory: Path, source_id: str, duration: float) -> Source:
+    path = directory / f"{source_id}.mp4"
+    path.write_bytes(f"fake-{source_id}".encode())
+    return Source(source_id, path, duration)
+
+
+def mock_ffmpeg(monkeypatch, proxy_size: int = 16):
+    """替身 FFmpeg：把输出路径写成小文件，并记录全部命令。"""
+    calls: list[list[str]] = []
+
+    def run(command, **kwargs):
+        calls.append(list(command))
+        Path(command[-1]).write_bytes(b"x" * proxy_size)
+        return subprocess.CompletedProcess(command, 0, stdout="", stderr="")
+
+    monkeypatch.setattr(analyzer.subprocess, "run", run)
+    return calls
+
+
+def mock_urlopen(monkeypatch, body: str = SSE_BODY):
+    """替身 urlopen：记录请求，返回固定的流式响应。"""
+    seen: dict = {}
+
+    def urlopen(request, timeout=None):
+        seen["url"] = request.full_url
+        seen["auth"] = request.get_header("Authorization")
+        seen["timeout"] = timeout
+        seen["payload"] = json.loads(request.data.decode("utf-8"))
+        return io.BytesIO(body.encode("utf-8"))
+
+    monkeypatch.setattr(analyzer.urllib.request, "urlopen", urlopen)
+    return seen
+
+
+@pytest.fixture
+def ready_env(tmp_path, monkeypatch):
+    """API Key、替身 FFmpeg 与替身 HTTP 都就绪的离线环境。"""
+    monkeypatch.setenv("DASHSCOPE_API_KEY", "sk-test-secret")
+    monkeypatch.setattr(analyzer, "PROJECT_ROOT", tmp_path)
+    sources = [
+        make_source(tmp_path, "video_01", 11.09),
+        make_source(tmp_path, "video_02", 5.6),
+    ]
+    job_dir = tmp_path / "job"
+    job_dir.mkdir()
+    return sources, job_dir
+
+
+def test_build_proxy_command_follows_contract(ready_env, monkeypatch):
+    sources, job_dir = ready_env
+    calls = mock_ffmpeg(monkeypatch)
+
+    proxy = build_proxy(sources[0], job_dir)
+
+    command = calls[0]
+    assert command[0] == "ffmpeg"
+    assert command[command.index("-i") + 1] == str(sources[0].path)
+    assert proxy == job_dir / "proxy_video_01.mp4"
+    scale = command[command.index("-vf") + 1]
+    assert "480" in scale and "force_original_aspect_ratio=decrease" in scale
+    assert command[command.index("-r") + 1] == "12"
+    assert command[command.index("-crf") + 1] == "30"
+    # 契约要求代理不裁切、不变速。
+    for forbidden in ("-ss", "-t", "-to", "setpts", "atempo"):
+        assert forbidden not in command
+
+
+def test_build_proxy_rejects_oversize(ready_env, monkeypatch):
+    sources, job_dir = ready_env
+    mock_ffmpeg(monkeypatch, proxy_size=32)
+    monkeypatch.setattr(analyzer, "MAX_PROXY_BYTES", 16)
+
+    with pytest.raises(ValueError, match="超过 0 MB 上限"):
+        build_proxy(sources[0], job_dir)
+    assert not (job_dir / "proxy_video_01.mp4").exists()
+
+
+def test_build_proxy_maps_failures_to_readable_errors(ready_env, monkeypatch):
+    sources, job_dir = ready_env
+
+    def missing(command, **kwargs):
+        raise FileNotFoundError(command[0])
+
+    monkeypatch.setattr(analyzer.subprocess, "run", missing)
+    with pytest.raises(RuntimeError, match="找不到 FFmpeg"):
+        build_proxy(sources[0], job_dir)
+
+    def crashed(command, **kwargs):
+        raise subprocess.CalledProcessError(1, command, "", "Output file is empty")
+
+    monkeypatch.setattr(analyzer.subprocess, "run", crashed)
+    with pytest.raises(RuntimeError, match=r"(?s)代理生成失败.*Output file is empty"):
+        build_proxy(sources[0], job_dir)
+
+    def slow(command, **kwargs):
+        raise subprocess.TimeoutExpired(command, kwargs.get("timeout", 1))
+
+    monkeypatch.setattr(analyzer.subprocess, "run", slow)
+    with pytest.raises(TimeoutError, match="代理生成超时"):
+        build_proxy(sources[0], job_dir)
+
+
+def test_analyze_offline_round_trip_records_evidence(ready_env, monkeypatch):
+    sources, job_dir = ready_env
+    mock_ffmpeg(monkeypatch)
+    seen = mock_urlopen(monkeypatch)
+
+    text = analyze(sources, load_workflow(PRESET_ID), job_dir)
+
+    assert text == EXPECTED_TEXT
+    assert seen["auth"] == "Bearer sk-test-secret"
+    assert seen["timeout"] == analyzer.DEFAULT_TIMEOUT_S
+    payload = seen["payload"]
+    assert payload["model"] == "qwen3.8-omni-flash"
+    assert payload["stream"] is True
+    assert payload["modalities"] == ["text"]
+    videos = [
+        item for item in payload["messages"][1]["content"]
+        if item.get("type") == "video_url"
+    ]
+    assert len(videos) == 2
+    assert base64.b64decode(videos[0]["video_url"]["url"].split(",", 1)[1]) == b"x" * 16
+    task = payload["messages"][1]["content"][-1]["text"]
+    assert f"workflow_id 固定为 {PRESET_ID}" in task
+    assert "video_01，原片时长 11.09 秒" in task
+    assert "video_02，原片时长 5.60 秒" in task
+    assert "目标总时长" in task
+    assert "只返回一个 JSON 对象" in task
+
+    assert (job_dir / "analysis_response.txt").read_text(encoding="utf-8") == text
+    meta = json.loads((job_dir / "analysis_meta.json").read_text(encoding="utf-8"))
+    assert meta["model"] == "qwen3.8-omni-flash"
+    assert meta["elapsed_s"] >= 0
+    assert meta["timeout_s"] == analyzer.DEFAULT_TIMEOUT_S
+    assert [row["bytes"] for row in meta["proxies"]] == [16, 16]
+
+
+def test_analyze_honours_env_overrides(ready_env, monkeypatch):
+    sources, job_dir = ready_env
+    monkeypatch.setenv("AICLIP_MODEL", "custom-model")
+    monkeypatch.setenv("AICLIP_TIMEOUT_S", "7.5")
+    monkeypatch.setenv("AICLIP_TARGET_TOTAL_S", "45")
+    mock_ffmpeg(monkeypatch)
+    seen = mock_urlopen(monkeypatch)
+
+    analyze(sources, load_workflow(PRESET_ID), job_dir)
+
+    assert seen["payload"]["model"] == "custom-model"
+    assert seen["timeout"] == 7.5
+    meta = json.loads((job_dir / "analysis_meta.json").read_text(encoding="utf-8"))
+    assert meta["target_total_s"] == 45.0
+
+
+def test_analyze_reads_key_from_dot_env(ready_env, monkeypatch):
+    sources, job_dir = ready_env
+    monkeypatch.delenv("DASHSCOPE_API_KEY")
+    (job_dir.parent / ".env").write_text(
+        "# 注释\nDASHSCOPE_API_KEY='sk-from-dotenv'\n", encoding="utf-8",
+    )
+    mock_ffmpeg(monkeypatch)
+    seen = mock_urlopen(monkeypatch)
+
+    analyze(sources, load_workflow(PRESET_ID), job_dir)
+    assert seen["auth"] == "Bearer sk-from-dotenv"
+
+
+def test_analyze_requires_api_key(ready_env, monkeypatch):
+    sources, job_dir = ready_env
+    monkeypatch.delenv("DASHSCOPE_API_KEY", raising=False)
+    mock_ffmpeg(monkeypatch)
+
+    with pytest.raises(RuntimeError, match="缺少 DASHSCOPE_API_KEY"):
+        analyze(sources, load_workflow(PRESET_ID), job_dir)
+
+
+def test_analyze_maps_service_failures(ready_env, monkeypatch):
+    sources, job_dir = ready_env
+    mock_ffmpeg(monkeypatch)
+
+    def http_error(request, timeout=None):
+        raise urllib.error.HTTPError(
+            analyzer.DEFAULT_API_URL, 401, "Unauthorized", {},
+            io.BytesIO(b'{"error":{"message":"sk-test-secret is not valid"}}'),
+        )
+
+    monkeypatch.setattr(analyzer.urllib.request, "urlopen", http_error)
+    with pytest.raises(RuntimeError, match="HTTP 401") as error:
+        analyze(sources, load_workflow(PRESET_ID), job_dir)
+    # 服务端回显的密钥不得进入面向用户的错误信息。
+    assert "sk-test-secret" not in str(error.value)
+    assert "***" in str(error.value)
+
+    def refused(request, timeout=None):
+        raise urllib.error.URLError(ConnectionRefusedError("connection refused"))
+
+    monkeypatch.setattr(analyzer.urllib.request, "urlopen", refused)
+    with pytest.raises(RuntimeError, match="无法连接模型服务"):
+        analyze(sources, load_workflow(PRESET_ID), job_dir)
+
+    def timed_out(request, timeout=None):
+        raise TimeoutError("socket read timed out")
+
+    monkeypatch.setattr(analyzer.urllib.request, "urlopen", timed_out)
+    with pytest.raises(TimeoutError, match="超过 120 秒"):
+        analyze(sources, load_workflow(PRESET_ID), job_dir)
+
+    def slow_url_error(request, timeout=None):
+        raise urllib.error.URLError(TimeoutError("connect timed out"))
+
+    monkeypatch.setattr(analyzer.urllib.request, "urlopen", slow_url_error)
+    with pytest.raises(TimeoutError):
+        analyze(sources, load_workflow(PRESET_ID), job_dir)
+
+
+def test_analyze_rejects_empty_model_response(ready_env, monkeypatch):
+    sources, job_dir = ready_env
+    mock_ffmpeg(monkeypatch)
+    mock_urlopen(monkeypatch, body="data: [DONE]\n\n")
+
+    with pytest.raises(RuntimeError, match="空响应"):
+        analyze(sources, load_workflow(PRESET_ID), job_dir)
+
+
+def test_extract_text_supports_non_streaming_json():
+    body = json.dumps({
+        "choices": [{"message": {"content": [{"text": EXPECTED_TEXT}]}}],
+    })
+    assert analyzer._extract_text(body) == EXPECTED_TEXT
+
+
+def test_prompt_keeps_contract_rules():
+    prompt = analyzer.PROMPT_PATH.read_text(encoding="utf-8")
+    for phrase in ("完整动作", "冗余", "可见或可听", "0 秒起算", "只返回一个 JSON 对象"):
+        assert phrase in prompt
+
+
+def _media(program: str, *args: str) -> bytes:
+    return subprocess.run(
+        [program, "-v", "error", *args], check=True, capture_output=True,
+    ).stdout
+
+
+def _probe(path: Path) -> dict:
+    return json.loads(_media("ffprobe", "-show_streams", "-show_format", "-of", "json", str(path)))
+
+
+@pytest.mark.skipif(
+    not (shutil.which("ffmpeg") and shutil.which("ffprobe")),
+    reason="需要 FFmpeg 和 FFprobe",
+)
+@pytest.mark.parametrize("size", ["640x360", "360x640"])
+def test_real_proxy_keeps_duration_and_caps_size(tmp_path, size):
+    original = tmp_path / "原片.mp4"
+    _media(
+        "ffmpeg", "-f", "lavfi", "-i", f"testsrc2=s={size}:r=30:d=2.5",
+        "-c:v", "libx264", str(original),
+    )
+    duration = float(_probe(original)["format"]["duration"])
+    source = Source("video_01", original, duration)
+
+    proxy = build_proxy(source, tmp_path / "job")
+
+    result = _probe(proxy)
+    video = result["streams"][0]
+    assert video["avg_frame_rate"] == "12/1"
+    assert int(video["width"]) <= 480 and int(video["height"]) <= 480
+    # 不裁切、不变速：代理与原片时长一致。
+    assert float(result["format"]["duration"]) == pytest.approx(duration, abs=0.2)

@@ -1,10 +1,282 @@
-"""成员 1 负责真实模型调用及代理视频处理。"""
+"""成员 1 负责真实模型调用及代理视频处理。（WP-01 / P0-03）
 
+契约 v1：analyze(sources, workflow, job_dir) -> str
+返回未经信任的模型响应正文，由成员 4 的 validate_plan 校验。
+代理视频压缩为 480p、12 fps、CRF 30，不裁切、不变速，
+时间基准与对应原片的 0 秒一致。
+"""
+
+from __future__ import annotations
+
+import base64
+import json
+import os
+import subprocess
+import time
+import urllib.error
+import urllib.request
+from datetime import datetime
 from pathlib import Path
 
 from .schemas import Source, Workflow
 
+PROJECT_ROOT = Path(__file__).resolve().parents[1]
+PROMPT_PATH = Path(__file__).resolve().parent / "prompts" / "campus_vlog.txt"
+
+DEFAULT_MODEL = "qwen3.8-omni-flash"
+DEFAULT_API_URL = "https://dashscope.aliyuncs.com/compatible-mode/v1/chat/completions"
+DEFAULT_TIMEOUT_S = 120.0
+DEFAULT_TARGET_TOTAL_S = 30.0
+
+PROXY_BOX = 480
+PROXY_FPS = 12
+PROXY_CRF = "30"
+PROXY_TIMEOUT_S = 600.0
+MAX_PROXY_BYTES = 64 * 1024 * 1024
+
+
+def _read_env_file(path: Path) -> dict[str, str]:
+    """解析 KEY=VALUE 形式的 .env；文件缺失时返回空表。"""
+    values: dict[str, str] = {}
+    try:
+        lines = path.read_text(encoding="utf-8").splitlines()
+    except OSError:
+        return values
+    for line in lines:
+        line = line.strip()
+        if not line or line.startswith("#") or "=" not in line:
+            continue
+        name, _, value = line.partition("=")
+        values[name.strip()] = value.strip().strip("'\"")
+    return values
+
+
+def _api_key() -> str:
+    key = os.environ.get("DASHSCOPE_API_KEY", "").strip()
+    if not key:
+        key = _read_env_file(PROJECT_ROOT / ".env").get("DASHSCOPE_API_KEY", "").strip()
+    if not key:
+        raise RuntimeError("缺少 DASHSCOPE_API_KEY：请复制 .env.example 为 .env 并填入密钥")
+    return key
+
+
+def build_proxy(source: Source, job_dir: Path) -> Path:
+    """按契约生成 480p / 12 fps / CRF 30 代理，保留音轨，不裁切不变速。"""
+    job_dir.mkdir(parents=True, exist_ok=True)
+    output = job_dir / f"proxy_{source.source_id}.mp4"
+    label = f"素材 {source.source_id}"
+    command = [
+        "ffmpeg", "-y", "-v", "error",
+        "-i", str(source.path),
+        "-vf", (
+            f"scale={PROXY_BOX}:{PROXY_BOX}:"
+            "force_original_aspect_ratio=decrease:force_divisible_by=2"
+        ),
+        "-r", str(PROXY_FPS),
+        "-c:v", "libx264", "-crf", PROXY_CRF, "-pix_fmt", "yuv420p",
+        "-c:a", "aac",
+        str(output),
+    ]
+    try:
+        subprocess.run(
+            command,
+            check=True,
+            stdin=subprocess.DEVNULL,
+            capture_output=True,
+            encoding="utf-8",
+            errors="replace",
+            timeout=PROXY_TIMEOUT_S,
+        )
+    except FileNotFoundError as exc:
+        raise RuntimeError("找不到 FFmpeg，请检查安装和 PATH") from exc
+    except subprocess.TimeoutExpired as exc:
+        raise TimeoutError(f"{label} 的代理生成超时") from exc
+    except subprocess.CalledProcessError as exc:
+        tail = (exc.stderr or "").strip()[-400:]
+        raise RuntimeError(f"{label} 的代理生成失败：{tail or f'退出码 {exc.returncode}'}") from exc
+    if not output.is_file() or output.stat().st_size == 0:
+        raise RuntimeError(f"{label} 的代理生成失败：没有输出文件")
+    size = output.stat().st_size
+    if size > MAX_PROXY_BYTES:
+        output.unlink(missing_ok=True)
+        raise ValueError(
+            f"{label} 的代理仍有 {size / 1048576:.1f} MB，"
+            f"超过 {MAX_PROXY_BYTES / 1048576:.0f} MB 上限，请缩短素材"
+        )
+    return output
+
+
+def _data_uri(path: Path) -> str:
+    return "data:video/mp4;base64," + base64.b64encode(path.read_bytes()).decode("ascii")
+
+
+def build_payload(
+    sources: list[Source],
+    workflow: Workflow,
+    proxies: list[Path],
+    *,
+    model: str,
+    target_total_s: float,
+) -> dict:
+    """组装 DashScope OpenAI 兼容格式的多模态请求（视频以 base64 内嵌）。"""
+    prompt = PROMPT_PATH.read_text(encoding="utf-8").strip()
+    listing = [
+        f"- source_id={source.source_id}，原片时长 {source.duration_s:.2f} 秒"
+        for source in sources
+    ]
+    content: list[dict] = []
+    for source, proxy in zip(sources, proxies):
+        content.append({
+            "type": "text",
+            "text": (
+                f"素材 {source.source_id}：原片时长 {source.duration_s:.2f} 秒。"
+                "下面是它的代理视频，未裁切、未变速，时间与原片同起点。"
+            ),
+        })
+        content.append({"type": "video_url", "video_url": {"url": _data_uri(proxy)}})
+    content.append({
+        "type": "text",
+        "text": (
+            f"{prompt}\n\n"
+            f"workflow_id 固定为 {workflow.workflow_id}。\n"
+            "素材清单（按上传顺序）：\n"
+            + "\n".join(listing)
+            + f"\n\n成片目标总时长约 {target_total_s:g} 秒，围绕它做取舍。\n"
+            '只输出一个 JSON 对象，形如 {"workflow_id": "...", "clips": '
+            '[{"source_id": "...", "start": 0.0, "end": 0.0, "reason": "..."}]}，'
+            "不要输出解释或代码块标记。"
+        ),
+    })
+    return {
+        "model": model,
+        "messages": [
+            {
+                "role": "system",
+                "content": [{
+                    "type": "text",
+                    "text": "你是校园 Vlog 的粗剪助手，只依据画面与声音中可见可听的事实做取舍。",
+                }],
+            },
+            {"role": "user", "content": content},
+        ],
+        "stream": True,
+        "modalities": ["text"],
+    }
+
+
+def _delta_texts(event: dict) -> list[str]:
+    texts: list[str] = []
+    for choice in event.get("choices") or []:
+        if not isinstance(choice, dict):
+            continue
+        for key in ("delta", "message"):
+            chunk = choice.get(key)
+            if not isinstance(chunk, dict):
+                continue
+            content = chunk.get("content")
+            if isinstance(content, str):
+                texts.append(content)
+            elif isinstance(content, list):
+                for item in content:
+                    if isinstance(item, dict) and isinstance(item.get("text"), str):
+                        texts.append(item["text"])
+    return texts
+
+
+def _extract_text(raw: str) -> str:
+    """聚合流式（SSE）或一次性 JSON 响应中的正文文本。"""
+    if "data:" not in raw:
+        try:
+            return "".join(_delta_texts(json.loads(raw)))
+        except ValueError:
+            return raw.strip()
+    parts: list[str] = []
+    for line in raw.splitlines():
+        line = line.strip()
+        if not line.startswith("data:"):
+            continue
+        data = line[5:].strip()
+        if data == "[DONE]":
+            break
+        try:
+            parts.extend(_delta_texts(json.loads(data)))
+        except ValueError:
+            continue
+    return "".join(parts)
+
+
+def call_model(payload: dict, api_key: str, *, url: str, timeout_s: float) -> tuple[str, float]:
+    """标准库 HTTP 调用模型，返回（响应正文，耗时秒）。"""
+    request = urllib.request.Request(
+        url,
+        data=json.dumps(payload).encode("utf-8"),
+        headers={
+            "Authorization": f"Bearer {api_key}",
+            "Content-Type": "application/json",
+        },
+        method="POST",
+    )
+    started = time.monotonic()
+    try:
+        with urllib.request.urlopen(request, timeout=timeout_s) as response:
+            raw = response.read()
+    except urllib.error.HTTPError as exc:
+        detail = ""
+        try:
+            detail = exc.read().decode("utf-8", "replace").strip()[-400:]
+        except OSError:
+            pass
+        if detail:
+            # 服务端可能回显请求内容，密钥不得进入面向用户的错误信息。
+            detail = detail.replace(api_key, "***")
+        raise RuntimeError(f"模型服务返回 HTTP {exc.code}：{detail or exc.reason}") from exc
+    except urllib.error.URLError as exc:
+        if isinstance(exc.reason, TimeoutError):
+            raise TimeoutError(f"等待模型响应超过 {timeout_s:g} 秒") from exc
+        raise RuntimeError(f"无法连接模型服务：{exc.reason}") from exc
+    except TimeoutError as exc:
+        raise TimeoutError(f"等待模型响应超过 {timeout_s:g} 秒") from exc
+    elapsed = time.monotonic() - started
+    text = _extract_text(raw.decode("utf-8", "replace"))
+    if not text.strip():
+        raise RuntimeError("模型返回了空响应")
+    return text, elapsed
+
 
 def analyze(sources: list[Source], workflow: Workflow, job_dir: Path) -> str:
     """返回模型原始 JSON 正文，时间基准为各自原片的 0 秒。"""
-    raise NotImplementedError("待接入千问视频理解")
+    if not sources:
+        raise ValueError("没有可分析的素材")
+    api_key = _api_key()
+    model = os.environ.get("AICLIP_MODEL") or DEFAULT_MODEL
+    url = os.environ.get("AICLIP_API_URL") or DEFAULT_API_URL
+    timeout_s = float(os.environ.get("AICLIP_TIMEOUT_S") or DEFAULT_TIMEOUT_S)
+    target_total_s = float(os.environ.get("AICLIP_TARGET_TOTAL_S") or DEFAULT_TARGET_TOTAL_S)
+
+    job_dir.mkdir(parents=True, exist_ok=True)
+    proxies = [build_proxy(source, job_dir) for source in sources]
+    payload = build_payload(
+        sources, workflow, proxies, model=model, target_total_s=target_total_s,
+    )
+    text, elapsed = call_model(payload, api_key, url=url, timeout_s=timeout_s)
+
+    (job_dir / "analysis_response.txt").write_text(text, encoding="utf-8")
+    meta = {
+        "model": model,
+        "api_url": url,
+        "timeout_s": timeout_s,
+        "target_total_s": target_total_s,
+        "elapsed_s": round(elapsed, 3),
+        "finished_at": datetime.now().isoformat(timespec="seconds"),
+        "sources": [
+            {"source_id": s.source_id, "duration_s": s.duration_s} for s in sources
+        ],
+        "proxies": [
+            {"source_id": s.source_id, "file": p.name, "bytes": p.stat().st_size}
+            for s, p in zip(sources, proxies)
+        ],
+    }
+    (job_dir / "analysis_meta.json").write_text(
+        json.dumps(meta, ensure_ascii=False, indent=2), encoding="utf-8",
+    )
+    return text
