@@ -1,11 +1,15 @@
 """WP-03 页面与交互的离线测试：不调用 FFmpeg，也不访问真实模型。"""
 
 import json
+import shutil
+import subprocess
 from pathlib import Path
 
+import pytest
 from streamlit.testing.v1 import AppTest
 
 import app as ui
+from test_editor import _make_fixture, _probe
 
 APP_PATH = Path(__file__).resolve().parents[1] / "app.py"
 # AppTest 单次运行的默认超时只有 3 秒，冷启动会误判为超时，这里放宽。
@@ -179,3 +183,45 @@ def test_generate_failure_shows_failed_status_and_no_download(tmp_path, monkeypa
     assert status.state == "error"
     assert at.error[0].value == "FFmpeg 执行失败，未生成成片"
     assert len(at.get("download_button")) == 0
+
+
+@pytest.mark.skipif(
+    not (shutil.which("ffmpeg") and shutil.which("ffprobe")), reason="需要 FFmpeg 和 FFprobe",
+)
+def test_fixed_plan_renders_and_failed_retry_clears_ui(tmp_path, monkeypatch):
+    """用固定方案和真实素材流验证页面与管线的衔接。"""
+    _, sources = _make_fixture(tmp_path / "media")
+    job_root = tmp_path / "jobs"
+    monkeypatch.setenv("AICLIP_OUTPUT_DIR", str(job_root))
+    monkeypatch.setenv("AICLIP_PLAN_FILE", str(APP_PATH.parent / "tests/fixtures/edit_plan.json"))
+    at = AppTest.from_file(str(APP_PATH), default_timeout=TIMEOUT).run()
+    at.file_uploader[0].set_value([
+        (source.path.name, source.path.read_bytes(), "video/mp4") for source in sources
+    ]).run()
+    at.button[0].click().run()
+
+    assert not at.exception
+    assert at.subheader[0].value == "固定剪辑方案"
+    buttons = at.get("download_button")
+    assert len(at.get("video")) == len(buttons) == 1
+    assert buttons[0].proto.ignore_rerun is True
+    output = at.session_state["result"].output_path
+    assert float(_probe(output)["format"]["duration"]) == pytest.approx(8.7, abs=0.2)
+
+    run = subprocess.run
+
+    def fail_concat(command, **kwargs):
+        if command[0] == "ffmpeg" and "concat" in command:
+            Path(command[-1]).write_bytes(b"partial output")
+            return run([*command[:-1], "-wp02_invalid_option", command[-1]], **kwargs)
+        return run(command, **kwargs)
+
+    monkeypatch.setattr(subprocess, "run", fail_concat)
+    at.button[0].click().run()
+
+    assert not at.exception
+    assert "渲染成片失败" in at.error[0].value
+    assert not at.get("video") and not at.get("download_button")
+    assert at.session_state["result"].output_path is None
+    assert list(job_root.rglob("output.mp4")) == [output]
+    assert not list(job_root.rglob(".render-*"))

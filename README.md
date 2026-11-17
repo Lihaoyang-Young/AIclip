@@ -20,6 +20,19 @@ python -m streamlit run app.py
 
 离线契约检查可用 `python -m unittest discover -s tests -v`。接入千问时按 `.env.example` 在本地配置 `DASHSCOPE_API_KEY`。真实素材放在 `samples/`，成片和响应保存在 `outputs/`。
 
+### 用固定方案联调
+
+从仓库根目录启动。在 Windows PowerShell 设置方案文件，再启动页面。
+
+```powershell
+$env:AICLIP_PLAN_FILE = 'tests/fixtures/edit_plan.json'
+python -m streamlit run app.py
+```
+
+示例方案需要按顺序上传两条 MP4，原片时长分别至少为 7.8 秒和 5.6 秒。也可以将变量指向适合你所用素材的方案 JSON。页面会探测实际时长、校验方案并从上传的原片生成可下载的 MP4。
+
+清除 `AICLIP_PLAN_FILE` 并重启页面可恢复现有模拟模式。千问分析器接通后，可将 `app.py` 中的 `USE_MOCK` 设为 `False`，由管线调用真实分析器。
+
 ## 四人分工
 
 | 工作包 | 主要文件 | 独立调试方式 | 分支 |

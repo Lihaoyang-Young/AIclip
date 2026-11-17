@@ -80,7 +80,13 @@ def load_mock_result() -> JobResult:
 
 
 def generate(uploads: Sequence[Upload], workflow_id: str, job_dir: Path) -> JobResult:
-    """模拟与真实管线的唯一接缝：D3 只需把 USE_MOCK 改为 False。"""
+    """联调时以固定方案驱动真实管线，其余情况沿用模拟开关。"""
+    plan_file = os.environ.get("AICLIP_PLAN_FILE")
+    if plan_file:
+        return run_pipeline(
+            uploads, workflow_id, job_dir,
+            analyze_plan=lambda *_: Path(plan_file).read_text(encoding="utf-8"),
+        )
     if USE_MOCK:
         return load_mock_result()
     return run_pipeline(uploads, workflow_id, job_dir)
@@ -112,7 +118,8 @@ def render_result(result: JobResult) -> None:
         )
 
     if result.plan is not None:
-        st.subheader("AI 建议的剪辑方案")
+        fixed_plan = bool(os.environ.get("AICLIP_PLAN_FILE"))
+        st.subheader("固定剪辑方案" if fixed_plan else "AI 建议的剪辑方案")
         st.dataframe(
             [
                 {
@@ -125,11 +132,14 @@ def render_result(result: JobResult) -> None:
                 for index, clip in enumerate(result.plan.clips, start=1)
             ],
         )
-        st.caption("以上裁切理由由 AI 生成，仅供参考，最终以实际成片为准。")
+        if not fixed_plan:
+            st.caption("以上裁切理由由 AI 生成，仅供参考，最终以实际成片为准。")
 
 
 def main() -> None:
     st.title("校园 Vlog 智能剪辑")
+    if os.environ.get("AICLIP_PLAN_FILE"):
+        st.info("固定方案联调模式")
 
     try:
         workflow = load_workflow(PRESET_ID)
