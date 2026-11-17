@@ -101,6 +101,10 @@ def render_result(result: JobResult) -> None:
             output.read_bytes(),
             file_name=output.name,
             mime="video/mp4",
+            key="download-output",
+            # 默认 on_click="rerun" 会重跑脚本，重新注册媒体文件，
+            # 可能打断浏览器正在进行的下载。
+            on_click="ignore",
         )
     elif output is not None:
         st.warning(
@@ -120,7 +124,6 @@ def render_result(result: JobResult) -> None:
                 }
                 for index, clip in enumerate(result.plan.clips, start=1)
             ],
-            width="stretch",
         )
         st.caption("以上裁切理由由 AI 生成，仅供参考，最终以实际成片为准。")
 
