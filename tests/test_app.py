@@ -77,6 +77,8 @@ app.render_result(
     assert len(at.exception) == 0
     assert len(at.get("video")) == 1
     assert len(at.download_button) == 1
+    # 下载按钮必须关闭点击重跑，否则重跑会重新注册媒体文件、打断浏览器下载。
+    assert at.download_button[0].proto.ignore_rerun is True
 
     table = at.dataframe[0].value
     assert list(table["序号"]) == [1, 2]
