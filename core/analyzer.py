@@ -14,6 +14,7 @@ import os
 import subprocess
 import time
 import urllib.error
+import urllib.parse
 import urllib.request
 from datetime import datetime
 from pathlib import Path
@@ -63,13 +64,21 @@ def _api_key() -> str:
     return key
 
 
+_LOOPBACK_HOSTS = frozenset({"localhost", "127.0.0.1", "::1"})
+
+
 def _is_secure_url(url: str) -> bool:
-    """拒绝明文端点，避免 API Key 未加密外发；本地回环调试例外。"""
-    return (
-        url.startswith("https://")
-        or url.startswith("http://localhost")
-        or url.startswith("http://127.0.0.1")
-    )
+    """仅允许 https，或主机名恰为回环地址的 http（本地调试）。
+
+    用 urlparse 精确校验主机名，避免 http://localhost.evil.com 之类
+    以合法前缀开头的地址被误放行。
+    """
+    parsed = urllib.parse.urlparse(url)
+    if parsed.scheme == "https":
+        return True
+    if parsed.scheme == "http":
+        return (parsed.hostname or "") in _LOOPBACK_HOSTS
+    return False
 
 
 def _encoded_size(raw_bytes: int) -> int:
@@ -231,6 +240,21 @@ def _extract_text(raw: str) -> str:
     return stripped
 
 
+class _NoRedirectHandler(urllib.request.HTTPRedirectHandler):
+    """禁止自动跟随重定向，避免把 Authorization 头转发到非预期的源。"""
+
+    def redirect_request(self, req, fp, code, msg, headers, newurl):
+        raise urllib.error.HTTPError(
+            req.full_url, code,
+            f"模型服务要求重定向到 {newurl}，已阻止以保护 API Key",
+            headers, fp,
+        )
+
+
+def _make_opener() -> urllib.request.OpenerDirector:
+    return urllib.request.build_opener(_NoRedirectHandler)
+
+
 def call_model(payload: dict, api_key: str, *, url: str, timeout_s: float) -> tuple[str, float]:
     """标准库 HTTP 调用模型，返回（响应正文，耗时秒）。"""
     request = urllib.request.Request(
@@ -242,9 +266,10 @@ def call_model(payload: dict, api_key: str, *, url: str, timeout_s: float) -> tu
         },
         method="POST",
     )
+    opener = _make_opener()
     started = time.monotonic()
     try:
-        with urllib.request.urlopen(request, timeout=timeout_s) as response:
+        with opener.open(request, timeout=timeout_s) as response:
             raw = response.read()
     except urllib.error.HTTPError as exc:
         detail = ""
