@@ -1,5 +1,6 @@
 """WP-03 页面与交互的离线测试：不调用 FFmpeg，也不访问真实模型。"""
 
+import json
 from pathlib import Path
 
 from streamlit.testing.v1 import AppTest
@@ -7,6 +8,8 @@ from streamlit.testing.v1 import AppTest
 import app as ui
 
 APP_PATH = Path(__file__).resolve().parents[1] / "app.py"
+# AppTest 单次运行的默认超时只有 3 秒，冷启动会误判为超时，这里放宽。
+TIMEOUT = 10
 
 
 class FakeFile:
@@ -50,6 +53,7 @@ def test_empty_file_is_rejected():
 
 
 def test_success_result_renders_preview_download_and_reasons(tmp_path):
+    """TC-05A 渲染 + TC-08：理由与片段逐项对应，并标注为 AI 建议。"""
     video = tmp_path / "result.mp4"
     video.write_bytes(b"fake-mp4")
     script = f"""
@@ -68,22 +72,31 @@ app.render_result(
     JobResult(status="success", output_path=Path({str(video)!r}), plan=plan)
 )
 """
-    at = AppTest.from_string(script).run()
+    at = AppTest.from_string(script, default_timeout=TIMEOUT).run()
 
     assert len(at.exception) == 0
     assert len(at.get("video")) == 1
     assert len(at.download_button) == 1
-    assert len(at.dataframe) == 1
+
+    table = at.dataframe[0].value
+    assert list(table["序号"]) == [1, 2]
+    assert list(table["素材"]) == ["video_01", "video_02"]
+    assert list(table["理由"]) == ["保留完整投篮动作", "保留连续的校园道路镜头"]
+
+    caption = " ".join(item.value for item in at.caption)
+    assert "AI 生成" in caption
+    assert "仅供参考" in caption
 
 
 def test_error_result_has_no_download_entry():
+    """TC-05B：失败任务不提供下载入口。"""
     script = """
 import app
 from core.schemas import JobResult
 
 app.render_result(JobResult(status="error", error="FFmpeg 执行失败，未生成成片"))
 """
-    at = AppTest.from_string(script).run()
+    at = AppTest.from_string(script, default_timeout=TIMEOUT).run()
 
     assert len(at.exception) == 0
     assert at.error[0].value == "FFmpeg 执行失败，未生成成片"
@@ -91,7 +104,7 @@ app.render_result(JobResult(status="error", error="FFmpeg 执行失败，未生�
 
 
 def test_page_loads_preset_and_uploader():
-    at = AppTest.from_file(str(APP_PATH)).run()
+    at = AppTest.from_file(str(APP_PATH), default_timeout=TIMEOUT).run()
 
     assert len(at.exception) == 0
     assert at.title[0].value == "校园 Vlog 智能剪辑"
@@ -100,7 +113,7 @@ def test_page_loads_preset_and_uploader():
 
 
 def test_generate_without_upload_shows_error():
-    at = AppTest.from_file(str(APP_PATH)).run()
+    at = AppTest.from_file(str(APP_PATH), default_timeout=TIMEOUT).run()
     at.button[0].click().run()
 
     assert len(at.exception) == 0
@@ -111,7 +124,7 @@ def test_generate_without_upload_shows_error():
 def test_generate_with_two_same_name_files_keeps_upload_order(tmp_path, monkeypatch):
     """TC-01：两个同名 MP4 分别映射，且顺序与上传顺序一致。"""
     monkeypatch.setenv("AICLIP_OUTPUT_DIR", str(tmp_path))
-    at = AppTest.from_file(str(APP_PATH)).run()
+    at = AppTest.from_file(str(APP_PATH), default_timeout=TIMEOUT).run()
     at.file_uploader[0].set_value(
         [("clip.mp4", b"first", "video/mp4"), ("clip.mp4", b"second", "video/mp4")]
     ).run()
@@ -119,8 +132,7 @@ def test_generate_with_two_same_name_files_keeps_upload_order(tmp_path, monkeypa
 
     assert len(at.exception) == 0
     assert len(at.success) == 1
-    text = " ".join(markdown.value for markdown in at.markdown)
-    assert "video_01、video_02" in text
+    assert "video_01、video_02" in " ".join(item.value for item in at.markdown)
 
     job_dirs = [path for path in tmp_path.iterdir() if path.is_dir()]
     assert len(job_dirs) == 1
@@ -128,3 +140,37 @@ def test_generate_with_two_same_name_files_keeps_upload_order(tmp_path, monkeypa
     assert saved == ["video_01.mp4", "video_02.mp4"]
     assert (job_dirs[0] / "input" / "video_01.mp4").read_bytes() == b"first"
     assert (job_dirs[0] / "input" / "video_02.mp4").read_bytes() == b"second"
+
+
+def test_generate_success_shows_completed_status(tmp_path, monkeypatch):
+    """TC-07：任务结束时状态显示成功。"""
+    monkeypatch.setenv("AICLIP_OUTPUT_DIR", str(tmp_path))
+    at = AppTest.from_file(str(APP_PATH), default_timeout=TIMEOUT).run()
+    at.file_uploader[0].set_value([("a.mp4", b"payload", "video/mp4")]).run()
+    at.button[0].click().run()
+
+    assert len(at.exception) == 0
+    status = at.get("status")[0]
+    assert status.label == "生成完成"
+    assert status.state == "complete"
+
+
+def test_generate_failure_shows_failed_status_and_no_download(tmp_path, monkeypatch):
+    """TC-07 + TC-05B：失败任务显示失败状态、可读错误，且没有下载入口。"""
+    failure = tmp_path / "error_result.json"
+    failure.write_text(
+        json.dumps({"status": "error", "error": "FFmpeg 执行失败，未生成成片"}, ensure_ascii=False),
+        encoding="utf-8",
+    )
+    monkeypatch.setenv("AICLIP_OUTPUT_DIR", str(tmp_path))
+    monkeypatch.setenv("AICLIP_MOCK_RESULT", str(failure))
+    at = AppTest.from_file(str(APP_PATH), default_timeout=TIMEOUT).run()
+    at.file_uploader[0].set_value([("a.mp4", b"payload", "video/mp4")]).run()
+    at.button[0].click().run()
+
+    assert len(at.exception) == 0
+    status = at.get("status")[0]
+    assert status.label == "生成失败"
+    assert status.state == "error"
+    assert at.error[0].value == "FFmpeg 执行失败，未生成成片"
+    assert len(at.download_button) == 0
