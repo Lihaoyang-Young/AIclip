@@ -76,9 +76,12 @@ app.render_result(
 
     assert len(at.exception) == 0
     assert len(at.get("video")) == 1
-    assert len(at.download_button) == 1
+    # 用 at.get() 取组件：AppTest 的 download_button 属性访问器是较新版本才有的，
+    # 而 requirements.txt 允许 1.43，那里只有通用访问器。
+    buttons = at.get("download_button")
+    assert len(buttons) == 1
     # 下载按钮必须关闭点击重跑，否则重跑会重新注册媒体文件、打断浏览器下载。
-    assert at.download_button[0].proto.ignore_rerun is True
+    assert buttons[0].proto.ignore_rerun is True
 
     table = at.dataframe[0].value
     assert list(table["序号"]) == [1, 2]
@@ -102,7 +105,7 @@ app.render_result(JobResult(status="error", error="FFmpeg 执行失败，未生�
 
     assert len(at.exception) == 0
     assert at.error[0].value == "FFmpeg 执行失败，未生成成片"
-    assert len(at.download_button) == 0
+    assert len(at.get("download_button")) == 0
 
 
 def test_page_loads_preset_and_uploader():
@@ -120,7 +123,7 @@ def test_generate_without_upload_shows_error():
 
     assert len(at.exception) == 0
     assert "请先上传" in at.error[0].value
-    assert len(at.download_button) == 0
+    assert len(at.get("download_button")) == 0
 
 
 def test_generate_with_two_same_name_files_keeps_upload_order(tmp_path, monkeypatch):
@@ -175,4 +178,4 @@ def test_generate_failure_shows_failed_status_and_no_download(tmp_path, monkeypa
     assert status.label == "生成失败"
     assert status.state == "error"
     assert at.error[0].value == "FFmpeg 执行失败，未生成成片"
-    assert len(at.download_button) == 0
+    assert len(at.get("download_button")) == 0

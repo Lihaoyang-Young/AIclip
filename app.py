@@ -124,7 +124,6 @@ def render_result(result: JobResult) -> None:
                 }
                 for index, clip in enumerate(result.plan.clips, start=1)
             ],
-            width="stretch",
         )
         st.caption("以上裁切理由由 AI 生成，仅供参考，最终以实际成片为准。")
 
