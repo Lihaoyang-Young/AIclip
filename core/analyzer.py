@@ -32,7 +32,10 @@ PROXY_BOX = 480
 PROXY_FPS = 12
 PROXY_CRF = "30"
 PROXY_TIMEOUT_S = 600.0
-MAX_PROXY_BYTES = 64 * 1024 * 1024
+# DashScope 要求单个文件 Base64 编码后小于 10 MB（Qwen-Omni 文档）。
+# 上限针对编码后的字符串，这里连同 data URI 前缀一并估算。
+MAX_ENCODED_BYTES = 10 * 1024 * 1024
+_DATA_URI_PREFIX = "data:video/mp4;base64,"
 
 
 def _read_env_file(path: Path) -> dict[str, str]:
@@ -58,6 +61,20 @@ def _api_key() -> str:
     if not key:
         raise RuntimeError("缺少 DASHSCOPE_API_KEY：请复制 .env.example 为 .env 并填入密钥")
     return key
+
+
+def _is_secure_url(url: str) -> bool:
+    """拒绝明文端点，避免 API Key 未加密外发；本地回环调试例外。"""
+    return (
+        url.startswith("https://")
+        or url.startswith("http://localhost")
+        or url.startswith("http://127.0.0.1")
+    )
+
+
+def _encoded_size(raw_bytes: int) -> int:
+    """估算 Base64 编码后的 data URI 长度（标准编码无换行，含前缀）。"""
+    return len(_DATA_URI_PREFIX) + 4 * ((raw_bytes + 2) // 3)
 
 
 def build_proxy(source: Source, job_dir: Path) -> Path:
@@ -96,18 +113,19 @@ def build_proxy(source: Source, job_dir: Path) -> Path:
         raise RuntimeError(f"{label} 的代理生成失败：{tail or f'退出码 {exc.returncode}'}") from exc
     if not output.is_file() or output.stat().st_size == 0:
         raise RuntimeError(f"{label} 的代理生成失败：没有输出文件")
-    size = output.stat().st_size
-    if size > MAX_PROXY_BYTES:
+    # 契约要求发送前检查编码后大小；DashScope 限制单个 Base64 文件 < 10 MB。
+    encoded_size = _encoded_size(output.stat().st_size)
+    if encoded_size > MAX_ENCODED_BYTES:
         output.unlink(missing_ok=True)
         raise ValueError(
-            f"{label} 的代理仍有 {size / 1048576:.1f} MB，"
-            f"超过 {MAX_PROXY_BYTES / 1048576:.0f} MB 上限，请缩短素材"
+            f"{label} 的代理 Base64 编码后约 {encoded_size / 1048576:.1f} MB，"
+            f"超过 DashScope {MAX_ENCODED_BYTES / 1048576:.0f} MB 上限，请缩短素材或降低码率"
         )
     return output
 
 
 def _data_uri(path: Path) -> str:
-    return "data:video/mp4;base64," + base64.b64encode(path.read_bytes()).decode("ascii")
+    return _DATA_URI_PREFIX + base64.b64encode(path.read_bytes()).decode("ascii")
 
 
 def build_payload(
@@ -184,25 +202,33 @@ def _delta_texts(event: dict) -> list[str]:
 
 
 def _extract_text(raw: str) -> str:
-    """聚合流式（SSE）或一次性 JSON 响应中的正文文本。"""
-    if "data:" not in raw:
+    """聚合一次性 JSON 或流式（SSE）响应中的正文文本。"""
+    stripped = raw.strip()
+    lines = raw.splitlines()
+    # 一次性 JSON 信封：以 "{" 开头即按 JSON 解析，
+    # 正文里出现字面量 "data:" 时不会被误判为 SSE 而丢正文。
+    if stripped.startswith("{"):
         try:
-            return "".join(_delta_texts(json.loads(raw)))
+            return "".join(_delta_texts(json.loads(stripped)))
         except ValueError:
-            return raw.strip()
-    parts: list[str] = []
-    for line in raw.splitlines():
-        line = line.strip()
-        if not line.startswith("data:"):
-            continue
-        data = line[5:].strip()
-        if data == "[DONE]":
-            break
-        try:
-            parts.extend(_delta_texts(json.loads(data)))
-        except ValueError:
-            continue
-    return "".join(parts)
+            return stripped
+    # 流式 SSE：聚合所有 data: 行的正文。
+    if any(line.strip().startswith("data:") for line in lines):
+        parts: list[str] = []
+        for line in lines:
+            line = line.strip()
+            if not line.startswith("data:"):
+                continue
+            data = line[5:].strip()
+            if data == "[DONE]":
+                break
+            try:
+                parts.extend(_delta_texts(json.loads(data)))
+            except ValueError:
+                continue
+        return "".join(parts)
+    # 既非 JSON 信封也非 SSE：原样返回，交由下游校验给出可读错误。
+    return stripped
 
 
 def call_model(payload: dict, api_key: str, *, url: str, timeout_s: float) -> tuple[str, float]:
@@ -250,6 +276,8 @@ def analyze(sources: list[Source], workflow: Workflow, job_dir: Path) -> str:
     api_key = _api_key()
     model = os.environ.get("AICLIP_MODEL") or DEFAULT_MODEL
     url = os.environ.get("AICLIP_API_URL") or DEFAULT_API_URL
+    if not _is_secure_url(url):
+        raise ValueError("AICLIP_API_URL 必须以 https:// 开头（本地调试可用 http://localhost）")
     timeout_s = float(os.environ.get("AICLIP_TIMEOUT_S") or DEFAULT_TIMEOUT_S)
     target_total_s = float(os.environ.get("AICLIP_TARGET_TOTAL_S") or DEFAULT_TARGET_TOTAL_S)
 

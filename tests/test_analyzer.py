@@ -62,6 +62,9 @@ def mock_urlopen(monkeypatch, body: str = SSE_BODY):
 def ready_env(tmp_path, monkeypatch):
     """API Key、替身 FFmpeg 与替身 HTTP 都就绪的离线环境。"""
     monkeypatch.setenv("DASHSCOPE_API_KEY", "sk-test-secret")
+    # 清除本机可能存在的 AICLIP_* 覆盖，保证默认值断言稳定。
+    for var in ("AICLIP_MODEL", "AICLIP_API_URL", "AICLIP_TIMEOUT_S", "AICLIP_TARGET_TOTAL_S"):
+        monkeypatch.delenv(var, raising=False)
     monkeypatch.setattr(analyzer, "PROJECT_ROOT", tmp_path)
     sources = [
         make_source(tmp_path, "video_01", 11.09),
@@ -93,10 +96,11 @@ def test_build_proxy_command_follows_contract(ready_env, monkeypatch):
 
 def test_build_proxy_rejects_oversize(ready_env, monkeypatch):
     sources, job_dir = ready_env
+    # 原始 32 字节，Base64 编码后约 4*ceil(32/3)+22=66 字节；压低上限触发拒绝。
     mock_ffmpeg(monkeypatch, proxy_size=32)
-    monkeypatch.setattr(analyzer, "MAX_PROXY_BYTES", 16)
+    monkeypatch.setattr(analyzer, "MAX_ENCODED_BYTES", 40)
 
-    with pytest.raises(ValueError, match="超过 0 MB 上限"):
+    with pytest.raises(ValueError, match=r"超过 DashScope.*上限"):
         build_proxy(sources[0], job_dir)
     assert not (job_dir / "proxy_video_01.mp4").exists()
 
@@ -177,6 +181,14 @@ def test_analyze_honours_env_overrides(ready_env, monkeypatch):
     assert meta["target_total_s"] == 45.0
 
 
+def test_analyze_rejects_insecure_api_url(ready_env, monkeypatch):
+    sources, job_dir = ready_env
+    monkeypatch.setenv("AICLIP_API_URL", "http://dashscope.example.com/v1")
+    # URL 检查发生在生成代理和发起请求之前，密钥不会经明文端点外发。
+    with pytest.raises(ValueError, match="https://"):
+        analyze(sources, load_workflow(PRESET_ID), job_dir)
+
+
 def test_analyze_reads_key_from_dot_env(ready_env, monkeypatch):
     sources, job_dir = ready_env
     monkeypatch.delenv("DASHSCOPE_API_KEY")
@@ -252,6 +264,13 @@ def test_extract_text_supports_non_streaming_json():
         "choices": [{"message": {"content": [{"text": EXPECTED_TEXT}]}}],
     })
     assert analyzer._extract_text(body) == EXPECTED_TEXT
+
+
+def test_extract_text_json_envelope_with_data_literal():
+    # 一次性 JSON 信封的正文里含字面量 "data:"，不应被误判为 SSE 而丢正文。
+    content = "保留片段：data: 12.3 秒处的完整投篮"
+    body = json.dumps({"choices": [{"message": {"content": content}}]})
+    assert analyzer._extract_text(body) == content
 
 
 def test_prompt_keeps_contract_rules():
