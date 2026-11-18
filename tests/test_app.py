@@ -98,6 +98,24 @@ app.render_result(
     assert "仅供参考" in caption
 
 
+def test_mock_plan_is_labelled_as_sample():
+    """模拟结果必须标成固定样例，不能被读成 AI 建议。"""
+    script = """
+import app
+from core.schemas import Clip, EditPlan, JobResult
+
+plan = EditPlan("campus_vlog_v1", (Clip("video_01", 3.5, 7.8, "固定样例理由"),))
+app.render_result(JobResult(status="success", plan=plan), app.MODE_MOCK)
+"""
+    at = AppTest.from_string(script, default_timeout=TIMEOUT).run()
+
+    assert len(at.exception) == 0
+    assert at.subheader[0].value == "固定样例剪辑方案"
+    captions = " ".join(item.value for item in at.caption)
+    assert "不代表 AI 分析结果" in captions
+    assert "AI 生成" not in captions
+
+
 def test_error_result_has_no_download_entry():
     """TC-05B：失败任务不提供下载入口。"""
     script = """
@@ -135,6 +153,7 @@ def test_generate_with_two_same_name_files_keeps_upload_order(tmp_path, monkeypa
     """TC-01：两个同名 MP4 分别映射，且顺序与上传顺序一致。"""
     monkeypatch.setenv("AICLIP_OUTPUT_DIR", str(tmp_path))
     monkeypatch.setenv(ui.MOCK_ENV, "1")
+    monkeypatch.delenv("AICLIP_PLAN_FILE", raising=False)
     at = AppTest.from_file(str(APP_PATH), default_timeout=TIMEOUT).run()
     at.file_uploader[0].set_value(
         [("clip.mp4", b"first", "video/mp4"), ("clip.mp4", b"second", "video/mp4")]
@@ -157,6 +176,7 @@ def test_generate_success_shows_completed_status(tmp_path, monkeypatch):
     """TC-07：任务结束时状态显示成功。"""
     monkeypatch.setenv("AICLIP_OUTPUT_DIR", str(tmp_path))
     monkeypatch.setenv(ui.MOCK_ENV, "1")
+    monkeypatch.delenv("AICLIP_PLAN_FILE", raising=False)
     at = AppTest.from_file(str(APP_PATH), default_timeout=TIMEOUT).run()
     at.file_uploader[0].set_value([("a.mp4", b"payload", "video/mp4")]).run()
     at.button[0].click().run()
@@ -176,6 +196,7 @@ def test_generate_failure_shows_failed_status_and_no_download(tmp_path, monkeypa
     )
     monkeypatch.setenv("AICLIP_OUTPUT_DIR", str(tmp_path))
     monkeypatch.setenv(ui.MOCK_ENV, "1")
+    monkeypatch.delenv("AICLIP_PLAN_FILE", raising=False)
     monkeypatch.setenv("AICLIP_MOCK_RESULT", str(failure))
     at = AppTest.from_file(str(APP_PATH), default_timeout=TIMEOUT).run()
     at.file_uploader[0].set_value([("a.mp4", b"payload", "video/mp4")]).run()
