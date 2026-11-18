@@ -31,7 +31,7 @@ python -m streamlit run app.py
 
 示例方案需要按顺序上传两条 MP4，原片时长分别至少为 7.8 秒和 5.6 秒。也可以将变量指向适合你所用素材的方案 JSON。页面会探测实际时长、校验方案并从上传的原片生成可下载的 MP4。
 
-清除 `AICLIP_PLAN_FILE` 并重启页面即回到默认行为：管线调用真实分析器，需要在本地按 `.env.example` 配置 `DASHSCOPE_API_KEY`。没有密钥、只想看界面时，设 `AICLIP_USE_MOCK=1` 切到固定模拟结果（页面会标明结果不代表真实分析）。
+清除 `AICLIP_PLAN_FILE` 并重启页面即回到默认行为：管线调用真实分析器，需要在本地按 `.env.example` 配置 `DASHSCOPE_API_KEY`。没有密钥、只想看界面时，设 `AICLIP_USE_MOCK=1` 切到固定模拟结果（页面会标明结果不代表真实分析）。想回到默认的真实管线，`AICLIP_PLAN_FILE` 与 `AICLIP_USE_MOCK` 两个变量都要清掉。
 
 ## 四人分工
 
