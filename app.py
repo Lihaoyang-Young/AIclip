@@ -22,8 +22,14 @@ MOCK_RESULT = Path(
     or REPO_ROOT / "tests" / "fixtures" / "job_result.json"
 )
 
-# D2 用模拟结果验证交互；D3 接入真实管线时改为 False，其余代码不动。
-USE_MOCK = True
+# 默认走真实管线（分析器已接通，P0-03 必须能从这里触发）。
+# 无密钥的离线演示或纯界面调试时设 AICLIP_USE_MOCK=1 切回固定模拟结果。
+# 优先级：AICLIP_PLAN_FILE（固定方案联调） > AICLIP_USE_MOCK（模拟） > 真实管线。
+MOCK_ENV = "AICLIP_USE_MOCK"
+
+
+def use_mock() -> bool:
+    return os.environ.get(MOCK_ENV, "").strip().lower() in {"1", "true", "yes", "on"}
 
 
 def check_files(files: Sequence) -> str | None:
@@ -87,7 +93,7 @@ def generate(uploads: Sequence[Upload], workflow_id: str, job_dir: Path) -> JobR
             uploads, workflow_id, job_dir,
             analyze_plan=lambda *_: Path(plan_file).read_text(encoding="utf-8"),
         )
-    if USE_MOCK:
+    if use_mock():
         return load_mock_result()
     return run_pipeline(uploads, workflow_id, job_dir)
 
@@ -140,6 +146,9 @@ def main() -> None:
     st.title("校园 Vlog 智能剪辑")
     if os.environ.get("AICLIP_PLAN_FILE"):
         st.info("固定方案联调模式")
+    elif use_mock():
+        # 模拟结果与页面播放的占位视频无关，不能当作验收证据。
+        st.caption("模拟模式：展示的是固定样例结果，不代表真实分析。")
 
     try:
         workflow = load_workflow(PRESET_ID)
