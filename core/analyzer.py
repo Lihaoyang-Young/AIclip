@@ -26,7 +26,9 @@ PROMPT_PATH = Path(__file__).resolve().parent / "prompts" / "campus_vlog.txt"
 
 DEFAULT_MODEL = "qwen3.8-omni-flash"
 DEFAULT_API_URL = "https://dashscope.aliyuncs.com/compatible-mode/v1/chat/completions"
-DEFAULT_TIMEOUT_S = 120.0
+# TC-03A 实测 46 秒素材单次调用 152 秒；流式返回下该值是"相邻数据块
+# 之间"的最长等待，放宽到 300 秒给 D4 更长/多条素材留余量。
+DEFAULT_TIMEOUT_S = 300.0
 DEFAULT_TARGET_TOTAL_S = 30.0
 
 PROXY_BOX = 480

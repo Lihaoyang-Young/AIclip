@@ -297,7 +297,7 @@ def test_analyze_maps_service_failures(ready_env, monkeypatch):
         analyze(sources, load_workflow(PRESET_ID), job_dir)
 
     mock_http(monkeypatch, error=TimeoutError("socket read timed out"))
-    with pytest.raises(TimeoutError, match="超过 120 秒"):
+    with pytest.raises(TimeoutError, match=rf"超过 {analyzer.DEFAULT_TIMEOUT_S:g} 秒"):
         analyze(sources, load_workflow(PRESET_ID), job_dir)
 
     mock_http(monkeypatch, error=urllib.error.URLError(TimeoutError("connect timed out")))
