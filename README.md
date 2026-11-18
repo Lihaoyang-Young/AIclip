@@ -18,7 +18,7 @@ python -m pytest
 python -m streamlit run app.py
 ```
 
-离线契约检查可用 `python -m unittest discover -s tests -v`。接入千问时按 `.env.example` 在本地配置 `DASHSCOPE_API_KEY`。真实素材放在 `samples/`，成片和响应保存在 `outputs/`。
+离线契约检查可用 `python -m unittest discover -s tests -v`。接入千问时复制 `.env.example` 为 `.env`，再填入 `DASHSCOPE_API_KEY`。真实素材放在 `samples/`，成片和响应保存在 `outputs/`。
 
 ### 用固定方案联调
 
@@ -31,7 +31,13 @@ python -m streamlit run app.py
 
 示例方案需要按顺序上传两条 MP4，原片时长分别至少为 7.8 秒和 5.6 秒。也可以将变量指向适合你所用素材的方案 JSON。页面会探测实际时长、校验方案并从上传的原片生成可下载的 MP4。
 
-清除 `AICLIP_PLAN_FILE` 并重启页面可恢复现有模拟模式。千问分析器接通后，可将 `app.py` 中的 `USE_MOCK` 设为 `False`，由管线调用真实分析器。
+页面有三种模式，优先级从高到低：
+
+1. **固定方案联调**：设 `AICLIP_PLAN_FILE`，跳过分析器，按固定方案走真实 FFprobe 与 FFmpeg 渲染。
+2. **模拟模式**：设 `AICLIP_USE_MOCK=1`，用固定样例结果，不调用模型；页面会标明结果不代表真实分析。
+3. **真实管线**（默认）：复制 `.env.example` 为 `.env`，再填入 `DASHSCOPE_API_KEY`。`.env` 已被 git 忽略，`.env.example` 受版本控制，**不要往里写真实密钥**。
+
+切模式时注意：前两个变量都会覆盖默认行为，回到真实管线要把它们都清掉。真实模型调用较慢（46 秒素材实测单次约 2.5 分钟），纯界面调试建议用模拟模式。
 
 ## 四人分工
 

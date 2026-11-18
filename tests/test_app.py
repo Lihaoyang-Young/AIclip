@@ -9,6 +9,7 @@ import pytest
 from streamlit.testing.v1 import AppTest
 
 import app as ui
+import core.pipeline as pipeline_mod
 from test_editor import _make_fixture, _probe
 
 APP_PATH = Path(__file__).resolve().parents[1] / "app.py"
@@ -97,6 +98,24 @@ app.render_result(
     assert "仅供参考" in caption
 
 
+def test_mock_plan_is_labelled_as_sample():
+    """模拟结果必须标成固定样例，不能被读成 AI 建议。"""
+    script = """
+import app
+from core.schemas import Clip, EditPlan, JobResult
+
+plan = EditPlan("campus_vlog_v1", (Clip("video_01", 3.5, 7.8, "固定样例理由"),))
+app.render_result(JobResult(status="success", plan=plan), app.MODE_MOCK)
+"""
+    at = AppTest.from_string(script, default_timeout=TIMEOUT).run()
+
+    assert len(at.exception) == 0
+    assert at.subheader[0].value == "固定样例剪辑方案"
+    captions = " ".join(item.value for item in at.caption)
+    assert "不代表 AI 分析结果" in captions
+    assert "AI 生成" not in captions
+
+
 def test_error_result_has_no_download_entry():
     """TC-05B：失败任务不提供下载入口。"""
     script = """
@@ -133,6 +152,8 @@ def test_generate_without_upload_shows_error():
 def test_generate_with_two_same_name_files_keeps_upload_order(tmp_path, monkeypatch):
     """TC-01：两个同名 MP4 分别映射，且顺序与上传顺序一致。"""
     monkeypatch.setenv("AICLIP_OUTPUT_DIR", str(tmp_path))
+    monkeypatch.setenv(ui.MOCK_ENV, "1")
+    monkeypatch.delenv("AICLIP_PLAN_FILE", raising=False)
     at = AppTest.from_file(str(APP_PATH), default_timeout=TIMEOUT).run()
     at.file_uploader[0].set_value(
         [("clip.mp4", b"first", "video/mp4"), ("clip.mp4", b"second", "video/mp4")]
@@ -154,6 +175,8 @@ def test_generate_with_two_same_name_files_keeps_upload_order(tmp_path, monkeypa
 def test_generate_success_shows_completed_status(tmp_path, monkeypatch):
     """TC-07：任务结束时状态显示成功。"""
     monkeypatch.setenv("AICLIP_OUTPUT_DIR", str(tmp_path))
+    monkeypatch.setenv(ui.MOCK_ENV, "1")
+    monkeypatch.delenv("AICLIP_PLAN_FILE", raising=False)
     at = AppTest.from_file(str(APP_PATH), default_timeout=TIMEOUT).run()
     at.file_uploader[0].set_value([("a.mp4", b"payload", "video/mp4")]).run()
     at.button[0].click().run()
@@ -172,6 +195,8 @@ def test_generate_failure_shows_failed_status_and_no_download(tmp_path, monkeypa
         encoding="utf-8",
     )
     monkeypatch.setenv("AICLIP_OUTPUT_DIR", str(tmp_path))
+    monkeypatch.setenv(ui.MOCK_ENV, "1")
+    monkeypatch.delenv("AICLIP_PLAN_FILE", raising=False)
     monkeypatch.setenv("AICLIP_MOCK_RESULT", str(failure))
     at = AppTest.from_file(str(APP_PATH), default_timeout=TIMEOUT).run()
     at.file_uploader[0].set_value([("a.mp4", b"payload", "video/mp4")]).run()
@@ -225,3 +250,36 @@ def test_fixed_plan_renders_and_failed_retry_clears_ui(tmp_path, monkeypatch):
     assert at.session_state["result"].output_path is None
     assert list(job_root.rglob("output.mp4")) == [output]
     assert not list(job_root.rglob(".render-*"))
+
+
+@pytest.mark.skipif(
+    not (shutil.which("ffmpeg") and shutil.which("ffprobe")), reason="需要 FFmpeg 和 FFprobe",
+)
+def test_real_mode_routes_to_analyzer(tmp_path, monkeypatch):
+    """不设 AICLIP_USE_MOCK 时必须走真实管线，而不是固定模拟结果。"""
+    monkeypatch.setenv("AICLIP_OUTPUT_DIR", str(tmp_path))
+    monkeypatch.delenv(ui.MOCK_ENV, raising=False)
+    monkeypatch.delenv("AICLIP_PLAN_FILE", raising=False)
+    _, sources = _make_fixture(tmp_path / "media")
+
+    called = []
+
+    def fake_analyze(sources, workflow, job_dir):
+        called.append(workflow.workflow_id)
+        raise RuntimeError("模拟：模型服务不可用")
+
+    # 管线在调用时读模块全局 analyze，替换后即可离线验证「是否走了真实路径」。
+    monkeypatch.setattr(pipeline_mod, "analyze", fake_analyze)
+
+    at = AppTest.from_file(str(APP_PATH), default_timeout=TIMEOUT).run()
+    at.file_uploader[0].set_value([
+        (source.path.name, source.path.read_bytes(), "video/mp4") for source in sources
+    ]).run()
+    at.button[0].click().run()
+
+    assert not at.exception
+    assert called == ["campus_vlog_v1"]
+    status = at.get("status")[0]
+    assert status.label == "生成失败"
+    assert "分析素材失败" in at.error[0].value
+    assert not at.get("download_button")

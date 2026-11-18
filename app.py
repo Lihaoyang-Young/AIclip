@@ -22,8 +22,38 @@ MOCK_RESULT = Path(
     or REPO_ROOT / "tests" / "fixtures" / "job_result.json"
 )
 
-# D2 用模拟结果验证交互；D3 接入真实管线时改为 False，其余代码不动。
-USE_MOCK = True
+# 默认走真实管线（分析器已接通，P0-03 必须能从这里触发）。
+# 无密钥的离线演示或纯界面调试时设 AICLIP_USE_MOCK=1 切回固定模拟结果。
+# 优先级：AICLIP_PLAN_FILE（固定方案联调） > AICLIP_USE_MOCK（模拟） > 真实管线。
+MOCK_ENV = "AICLIP_USE_MOCK"
+
+MODE_REAL = "real"
+MODE_FIXED = "fixed"
+MODE_MOCK = "mock"
+
+# 方案来源不同，表格标题与说明必须跟着变：固定样例不能被读成 AI 结论。
+PLAN_LABELS = {
+    MODE_REAL: (
+        "AI 建议的剪辑方案",
+        "以上裁切理由由 AI 生成，仅供参考，最终以实际成片为准。",
+    ),
+    MODE_FIXED: ("固定剪辑方案", None),
+    MODE_MOCK: (
+        "固定样例剪辑方案",
+        "以上为固定样例方案，不代表 AI 分析结果，不能作为验收证据。",
+    ),
+}
+
+
+def use_mock() -> bool:
+    return os.environ.get(MOCK_ENV, "").strip().lower() in {"1", "true", "yes", "on"}
+
+
+def current_mode() -> str:
+    """本次运行使用的方案来源，决定结果区如何标注。"""
+    if os.environ.get("AICLIP_PLAN_FILE"):
+        return MODE_FIXED
+    return MODE_MOCK if use_mock() else MODE_REAL
 
 
 def check_files(files: Sequence) -> str | None:
@@ -87,12 +117,12 @@ def generate(uploads: Sequence[Upload], workflow_id: str, job_dir: Path) -> JobR
             uploads, workflow_id, job_dir,
             analyze_plan=lambda *_: Path(plan_file).read_text(encoding="utf-8"),
         )
-    if USE_MOCK:
+    if use_mock():
         return load_mock_result()
     return run_pipeline(uploads, workflow_id, job_dir)
 
 
-def render_result(result: JobResult) -> None:
+def render_result(result: JobResult, mode: str = MODE_REAL) -> None:
     """渲染任务结果；失败时只给可读错误，不提供下载入口。"""
     if result.status == "error":
         st.error(result.error or "生成失败")
@@ -118,8 +148,8 @@ def render_result(result: JobResult) -> None:
         )
 
     if result.plan is not None:
-        fixed_plan = bool(os.environ.get("AICLIP_PLAN_FILE"))
-        st.subheader("固定剪辑方案" if fixed_plan else "AI 建议的剪辑方案")
+        title, caption = PLAN_LABELS.get(mode, PLAN_LABELS[MODE_REAL])
+        st.subheader(title)
         st.dataframe(
             [
                 {
@@ -132,14 +162,18 @@ def render_result(result: JobResult) -> None:
                 for index, clip in enumerate(result.plan.clips, start=1)
             ],
         )
-        if not fixed_plan:
-            st.caption("以上裁切理由由 AI 生成，仅供参考，最终以实际成片为准。")
+        if caption:
+            st.caption(caption)
 
 
 def main() -> None:
     st.title("校园 Vlog 智能剪辑")
-    if os.environ.get("AICLIP_PLAN_FILE"):
+    mode = current_mode()
+    if mode == MODE_FIXED:
         st.info("固定方案联调模式")
+    elif mode == MODE_MOCK:
+        # 模拟结果与页面播放的占位视频无关，不能当作验收证据。
+        st.caption("模拟模式：展示的是固定样例结果，不代表真实分析。")
 
     try:
         workflow = load_workflow(PRESET_ID)
@@ -173,10 +207,12 @@ def main() -> None:
                     state="complete" if succeeded else "error",
                 )
             st.session_state["result"] = result
+            # 结果渲染要按本次模式标注方案来源，不能事后猜环境变量。
+            st.session_state["result_mode"] = mode
 
     result = st.session_state.get("result")
     if result is not None:
-        render_result(result)
+        render_result(result, st.session_state.get("result_mode", MODE_REAL))
 
 
 if __name__ == "__main__":
