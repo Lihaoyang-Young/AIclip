@@ -9,7 +9,7 @@ import pytest
 
 from core import pipeline
 from core.schemas import JobResult, Source, Upload
-from core.workflow import PRESET_ID
+from core.workflow import PRESET_ID, load_workflow
 
 PLAN = Path(__file__).with_name("fixtures") / "edit_plan.json"
 
@@ -143,7 +143,15 @@ def test_prompt_override_reaches_real_analyzer_only(tmp_path, monkeypatch):
         uploads, PRESET_ID, tmp_path / "j3", analyze_plan=stub, prompt_override="不应到达",
     )
     assert calls == [None, "只保留进球画面"]
-    stub.assert_called_once()
+    # 精确参数断言：固定方案替身只收三个位置参数，prompt_override 不得透传。
+    stub.assert_called_once_with(
+        [
+            Source("video_01", (tmp_path / "z.mp4").resolve(), 11.09),
+            Source("video_02", (tmp_path / "a.mp4").resolve(), 11.09),
+        ],
+        load_workflow(PRESET_ID),
+        tmp_path / "j3",
+    )
 
 
 def test_damaged_mp4_does_not_reach_analyzer(tmp_path, monkeypatch):
