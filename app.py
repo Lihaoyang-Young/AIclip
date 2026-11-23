@@ -109,7 +109,12 @@ def load_mock_result() -> JobResult:
     )
 
 
-def generate(uploads: Sequence[Upload], workflow_id: str, job_dir: Path) -> JobResult:
+def generate(
+    uploads: Sequence[Upload],
+    workflow_id: str,
+    job_dir: Path,
+    prompt_override: str | None = None,
+) -> JobResult:
     """联调时以固定方案驱动真实管线，其余情况沿用模拟开关。"""
     plan_file = os.environ.get("AICLIP_PLAN_FILE")
     if plan_file:
@@ -119,7 +124,7 @@ def generate(uploads: Sequence[Upload], workflow_id: str, job_dir: Path) -> JobR
         )
     if use_mock():
         return load_mock_result()
-    return run_pipeline(uploads, workflow_id, job_dir)
+    return run_pipeline(uploads, workflow_id, job_dir, prompt_override=prompt_override)
 
 
 def render_result(result: JobResult, mode: str = MODE_REAL) -> None:
@@ -150,7 +155,8 @@ def render_result(result: JobResult, mode: str = MODE_REAL) -> None:
     if result.plan is not None:
         title, caption = PLAN_LABELS.get(mode, PLAN_LABELS[MODE_REAL])
         st.subheader(title)
-        st.dataframe(
+        # st.table 会自动换行完整显示理由；st.dataframe 会截断长文本。
+        st.table(
             [
                 {
                     "序号": index,
@@ -185,6 +191,14 @@ def main() -> None:
     files = st.file_uploader(
         "上传素材（MP4，可多选）", type=["mp4"], accept_multiple_files=True
     )
+    prompt_input = st.text_area(
+        "自定义剪辑提示词（可选，留空使用预置提示词）",
+        value="",
+        height=100,
+        key="custom-prompt",
+        help="非空时替代预置提示词送给模型；本次使用的提示词来源会记入任务证据。"
+        "固定方案/模拟模式下不生效。",
+    )
 
     if st.button("生成粗剪", type="primary"):
         # 先清掉上一次结果，失败任务不得复用上次成功的画面。
@@ -200,7 +214,7 @@ def main() -> None:
                     f"已接收 {len(uploads)} 个素材："
                     + "、".join(upload.source_id for upload in uploads)
                 )
-                result = generate(uploads, PRESET_ID, job_dir)
+                result = generate(uploads, PRESET_ID, job_dir, prompt_override=prompt_input.strip() or None)
                 succeeded = result.status == "success"
                 status.update(
                     label="生成完成" if succeeded else "生成失败",

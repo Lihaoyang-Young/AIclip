@@ -88,7 +88,7 @@ app.render_result(
     # 下载按钮必须关闭点击重跑，否则重跑会重新注册媒体文件、打断浏览器下载。
     assert buttons[0].proto.ignore_rerun is True
 
-    table = at.dataframe[0].value
+    table = at.table[0].value
     assert list(table["序号"]) == [1, 2]
     assert list(table["素材"]) == ["video_01", "video_02"]
     assert list(table["理由"]) == ["保留完整投篮动作", "保留连续的校园道路镜头"]
@@ -138,6 +138,8 @@ def test_page_loads_preset_and_uploader():
     assert at.title[0].value == "校园 Vlog 智能剪辑"
     assert at.selectbox[0].value == "校园 Vlog 粗剪"
     assert len(at.file_uploader) == 1
+    assert len(at.text_area) == 1
+    assert at.text_area[0].value == ""
 
 
 def test_generate_without_upload_shows_error():
@@ -283,3 +285,31 @@ def test_real_mode_routes_to_analyzer(tmp_path, monkeypatch):
     assert status.label == "生成失败"
     assert "分析素材失败" in at.error[0].value
     assert not at.get("download_button")
+
+
+@pytest.mark.skipif(
+    not (shutil.which("ffmpeg") and shutil.which("ffprobe")), reason="需要 FFmpeg 和 FFprobe",
+)
+def test_custom_prompt_is_forwarded_and_blank_means_preset(tmp_path, monkeypatch):
+    """自定义提示词透传到真实分析器；留空时为 None（预置提示词）。"""
+    monkeypatch.setenv("AICLIP_OUTPUT_DIR", str(tmp_path))
+    monkeypatch.delenv(ui.MOCK_ENV, raising=False)
+    monkeypatch.delenv("AICLIP_PLAN_FILE", raising=False)
+    _, sources = _make_fixture(tmp_path / "media")
+    seen = []
+
+    def fake_analyze(sources, workflow, job_dir, prompt_override=None):
+        seen.append(prompt_override)
+        raise RuntimeError("模拟：记录后中止")
+
+    monkeypatch.setattr(pipeline_mod, "analyze", fake_analyze)
+    at = AppTest.from_file(str(APP_PATH), default_timeout=TIMEOUT).run()
+    at.file_uploader[0].set_value([
+        (source.path.name, source.path.read_bytes(), "video/mp4") for source in sources
+    ]).run()
+    at.button[0].click().run()
+    assert seen == [None]
+
+    at.text_area[0].set_value("  只保留投篮镜头  ").run()
+    at.button[0].click().run()
+    assert seen == [None, "只保留投篮镜头"]

@@ -9,6 +9,7 @@
 from __future__ import annotations
 
 import base64
+import hashlib
 import json
 import os
 import subprocess
@@ -146,9 +147,9 @@ def build_payload(
     *,
     model: str,
     target_total_s: float,
+    prompt: str,
 ) -> dict:
     """组装 DashScope OpenAI 兼容格式的多模态请求（视频以 base64 内嵌）。"""
-    prompt = PROMPT_PATH.read_text(encoding="utf-8").strip()
     listing = [
         f"- source_id={source.source_id}，原片时长 {source.duration_s:.2f} 秒"
         for source in sources
@@ -296,8 +297,16 @@ def call_model(payload: dict, api_key: str, *, url: str, timeout_s: float) -> tu
     return text, elapsed
 
 
-def analyze(sources: list[Source], workflow: Workflow, job_dir: Path) -> str:
-    """返回模型原始 JSON 正文，时间基准为各自原片的 0 秒。"""
+def analyze(
+    sources: list[Source],
+    workflow: Workflow,
+    job_dir: Path,
+    prompt_override: str | None = None,
+) -> str:
+    """返回模型原始 JSON 正文，时间基准为各自原片的 0 秒。
+
+    prompt_override 非空时替代预置提示词；来源与指纹记入证据元数据。
+    """
     if not sources:
         raise ValueError("没有可分析的素材")
     api_key = _api_key()
@@ -309,9 +318,13 @@ def analyze(sources: list[Source], workflow: Workflow, job_dir: Path) -> str:
     target_total_s = float(os.environ.get("AICLIP_TARGET_TOTAL_S") or DEFAULT_TARGET_TOTAL_S)
 
     job_dir.mkdir(parents=True, exist_ok=True)
+    custom = (prompt_override or "").strip()
+    prompt_text = custom or PROMPT_PATH.read_text(encoding="utf-8").strip()
+    prompt_source = "custom" if custom else "preset"
     proxies = [build_proxy(source, job_dir) for source in sources]
     payload = build_payload(
         sources, workflow, proxies, model=model, target_total_s=target_total_s,
+        prompt=prompt_text,
     )
     text, elapsed = call_model(payload, api_key, url=url, timeout_s=timeout_s)
 
@@ -321,6 +334,8 @@ def analyze(sources: list[Source], workflow: Workflow, job_dir: Path) -> str:
         "api_url": url,
         "timeout_s": timeout_s,
         "target_total_s": target_total_s,
+        "prompt_source": prompt_source,
+        "prompt_sha256": hashlib.sha256(prompt_text.encode("utf-8")).hexdigest()[:16],
         "elapsed_s": round(elapsed, 3),
         "finished_at": datetime.now().isoformat(timespec="seconds"),
         "sources": [

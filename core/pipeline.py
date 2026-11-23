@@ -58,8 +58,12 @@ def run_pipeline(
     job_dir: Path,
     *,
     analyze_plan: PlanAnalyzer | None = None,
+    prompt_override: str | None = None,
 ) -> JobResult:
-    """在独立任务目录执行；可传入固定方案提供者做离线联调。"""
+    """在独立任务目录执行；可传入固定方案提供者做离线联调。
+
+    prompt_override 仅作用于真实分析器；固定方案/模拟模式忽略自定义提示词。
+    """
     stage = "检查上传素材"
     try:
         if not uploads:
@@ -75,8 +79,12 @@ def run_pipeline(
 
         stage = "分析素材"
         job_dir.mkdir(parents=True, exist_ok=True)
-        analyzer = analyze if analyze_plan is None else analyze_plan
-        raw = analyzer(sources, workflow, job_dir)
+        if analyze_plan is not None:
+            raw = analyze_plan(sources, workflow, job_dir)
+        elif prompt_override:
+            raw = analyze(sources, workflow, job_dir, prompt_override=prompt_override)
+        else:
+            raw = analyze(sources, workflow, job_dir)
         if not isinstance(raw, str):
             raise ValueError("方案提供者未返回 JSON 文本")
 
