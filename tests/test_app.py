@@ -287,6 +287,9 @@ def test_real_mode_routes_to_analyzer(tmp_path, monkeypatch):
     assert not at.get("download_button")
 
 
+@pytest.mark.skipif(
+    not (shutil.which("ffmpeg") and shutil.which("ffprobe")), reason="需要 FFmpeg 和 FFprobe",
+)
 def test_custom_prompt_is_forwarded_and_blank_means_preset(tmp_path, monkeypatch):
     """自定义提示词透传到真实分析器；留空时为 None（预置提示词）。"""
     monkeypatch.setenv("AICLIP_OUTPUT_DIR", str(tmp_path))
