@@ -328,6 +328,35 @@ def test_extract_text_json_envelope_with_data_literal():
     assert analyzer._extract_text(body) == content
 
 
+def test_analyze_prompt_override_replaces_preset_and_is_recorded(ready_env, monkeypatch):
+    sources, job_dir = ready_env
+    mock_ffmpeg(monkeypatch)
+    seen = mock_http(monkeypatch)
+
+    analyze(sources, load_workflow(PRESET_ID), job_dir, prompt_override="  只保留人群镜头  ")
+
+    task = seen["payload"]["messages"][1]["content"][-1]["text"]
+    assert "只保留人群镜头" in task
+    # 预置提示词整段被替代（"只返回一个 JSON 对象"仅存在于预置文件）
+    assert "只返回一个 JSON 对象" not in task
+    meta = json.loads((job_dir / "analysis_meta.json").read_text(encoding="utf-8"))
+    assert meta["prompt_source"] == "custom"
+    assert len(meta["prompt_sha256"]) == 16
+
+
+def test_analyze_default_prompt_is_preset_and_recorded(ready_env, monkeypatch):
+    sources, job_dir = ready_env
+    mock_ffmpeg(monkeypatch)
+    seen = mock_http(monkeypatch)
+
+    analyze(sources, load_workflow(PRESET_ID), job_dir)
+
+    task = seen["payload"]["messages"][1]["content"][-1]["text"]
+    assert "只返回一个 JSON 对象" in task
+    meta = json.loads((job_dir / "analysis_meta.json").read_text(encoding="utf-8"))
+    assert meta["prompt_source"] == "preset"
+
+
 def test_prompt_keeps_contract_rules():
     prompt = analyzer.PROMPT_PATH.read_text(encoding="utf-8")
     for phrase in ("完整动作", "冗余", "可见或可听", "0 秒起算", "只返回一个 JSON 对象"):

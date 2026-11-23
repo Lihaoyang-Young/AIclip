@@ -110,6 +110,42 @@ def test_tc_04b_analyzer_timeout_never_calls_editor(probed_uploads, tmp_path, mo
     editor.assert_not_called()
 
 
+def test_prompt_override_reaches_real_analyzer_only(tmp_path, monkeypatch):
+    """自定义提示词只透传给真实分析器；固定方案模式忽略它。"""
+    uploads = [Upload("video_01", tmp_path / "z.mp4"), Upload("video_02", tmp_path / "a.mp4")]
+    for upload in uploads:
+        upload.path.touch()
+    probe = Mock(return_value=subprocess.CompletedProcess(
+        ["ffprobe"], 0,
+        stdout=json.dumps({"streams": [{"index": 0}], "format": {"duration": "11.09"}}),
+    ))
+    monkeypatch.setattr(pipeline.subprocess, "run", probe)
+    calls = []
+
+    def fake_analyze(sources, workflow, job_dir, prompt_override=None):
+        calls.append(prompt_override)
+        return PLAN.read_text(encoding="utf-8")
+
+    def render(plan, sources, directory):
+        output = directory / "output.mp4"
+        output.write_bytes(b"simulated MP4")
+        return output
+
+    monkeypatch.setattr(pipeline, "analyze", fake_analyze)
+    monkeypatch.setattr(pipeline, "render", render)
+
+    pipeline.run_pipeline(uploads, PRESET_ID, tmp_path / "j1")
+    pipeline.run_pipeline(uploads, PRESET_ID, tmp_path / "j2", prompt_override="只保留进球画面")
+    assert calls == [None, "只保留进球画面"]
+
+    stub = Mock(return_value=PLAN.read_text(encoding="utf-8"))
+    pipeline.run_pipeline(
+        uploads, PRESET_ID, tmp_path / "j3", analyze_plan=stub, prompt_override="不应到达",
+    )
+    assert calls == [None, "只保留进球画面"]
+    stub.assert_called_once()
+
+
 def test_damaged_mp4_does_not_reach_analyzer(tmp_path, monkeypatch):
     upload = Upload("video_01", tmp_path / "broken.mp4")
     upload.path.write_bytes(b"broken content")
