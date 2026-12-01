@@ -9,7 +9,7 @@ from pathlib import Path
 
 from .analyzer import analyze
 from .editor import render, render_with_options
-from .schemas import JobResult, RenderOptions, Source, Upload, Workflow, validate_captions, validate_plan
+from .schemas import EditPlan, JobResult, RenderOptions, Source, Upload, Workflow, validate_captions, validate_plan
 from .transcription import transcribe_selected
 from .workflow import load_workflow
 
@@ -58,6 +58,35 @@ def _probe_source(upload: Upload) -> Source:
     return Source(upload.source_id, path, duration, any(s["codec_type"] == "audio" for s in streams))
 
 
+def probe_uploads(uploads: Sequence[Upload]) -> list[Source]:
+    if not uploads:
+        raise ValueError("请先上传至少一个 MP4 文件")
+    if len({upload.source_id for upload in uploads}) != len(uploads):
+        raise ValueError("上传素材的 source_id 重复")
+    return [_probe_source(upload) for upload in uploads]
+
+
+def publish_plan(
+    plan: EditPlan, sources: list[Source], job_dir: Path, options: RenderOptions | None,
+    *, transcribe: bool,
+) -> JobResult:
+    warnings = ()
+    if transcribe:
+        rows, warnings = transcribe_selected(plan, sources, job_dir)
+        captions, discarded = validate_captions(rows, sources)
+        plan = replace(plan, captions=captions, discarded_captions=discarded)
+    media = render_with_options(plan, sources, job_dir, options) if options is not None else None
+    output = media.path if media else render(plan, sources, job_dir)
+    if not output.is_file() or output.stat().st_size == 0:
+        raise RuntimeError("没有生成可用的 MP4 文件")
+    return JobResult(
+        status="success", output_path=output, plan=plan, sources=tuple(sources),
+        subtitles_vtt=media.subtitles_vtt if media else None,
+        warnings=warnings + (media.warnings if media else ()),
+        effects=media.effects if media else (),
+    )
+
+
 def run_pipeline(
     uploads: Sequence[Upload],
     workflow_id: str,
@@ -73,19 +102,11 @@ def run_pipeline(
 
     prompt_override 仅作用于真实分析器；固定方案/模拟模式忽略自定义提示词。
     """
-    stage = "检查上传素材"
+    stage = "探测素材" if uploads else "检查上传素材"
     sources: list[Source] = []
     include_captions = options is not None and options.subtitles
-    media = None
-    transcription_warnings = ()
     try:
-        if not uploads:
-            raise ValueError("请先上传至少一个 MP4 文件")
-        if len({upload.source_id for upload in uploads}) != len(uploads):
-            raise ValueError("上传素材的 source_id 重复")
-
-        stage = "探测素材"
-        sources = [_probe_source(upload) for upload in uploads]
+        sources = probe_uploads(uploads)
 
         stage = "加载工作流"
         workflow = load_workflow(workflow_id)
@@ -112,30 +133,13 @@ def run_pipeline(
             include_captions=include_captions and analyze_plan is not None,
         )
 
-        if include_captions and analyze_plan is None:
-            stage = "识别对白"
-            rows, transcription_warnings = transcribe_selected(plan, sources, job_dir)
-            captions, discarded = validate_captions(rows, sources)
-            plan = replace(plan, captions=captions, discarded_captions=discarded)
-
         stage = "渲染成片"
-        if options is None:
-            output = render(plan, sources, job_dir)
-        else:
-            media = render_with_options(plan, sources, job_dir, options)
-            output = media.path
-        if not output.is_file() or output.stat().st_size == 0:
-            raise RuntimeError("没有生成可用的 MP4 文件")
+        return publish_plan(
+            plan, sources, job_dir, options, transcribe=include_captions and analyze_plan is None,
+        )
     except (TimeoutError, subprocess.TimeoutExpired):
         return JobResult(
             status="error", error=f"{stage}失败：等待结果超时，请重试", sources=tuple(sources),
         )
     except (OSError, RuntimeError, ValueError) as exc:
         return JobResult(status="error", error=f"{stage}失败：{exc}", sources=tuple(sources))
-
-    return JobResult(
-        status="success", output_path=output, plan=plan, sources=tuple(sources),
-        subtitles_vtt=media.subtitles_vtt if media else None,
-        warnings=transcription_warnings + (media.warnings if media else ()),
-        effects=media.effects if media else (),
-    )

@@ -14,8 +14,10 @@ from typing import Sequence
 import streamlit as st
 
 from core.pipeline import run_pipeline
+from core.scene import load_skills
 from core.schemas import Clip, EditPlan, JobResult, RenderOptions, Upload
 from core.workflow import PRESET_ID, load_workflow
+from core.workspace import Workspace
 
 REPO_ROOT = Path(__file__).resolve().parent
 JOB_ROOT = Path(os.environ.get("AICLIP_OUTPUT_DIR") or REPO_ROOT / "outputs")
@@ -100,6 +102,7 @@ def reset_task() -> None:
     for key in (
         "upload_task", "result", "last_success", "result_mode",
         "custom-prompt", "target-total", "subtitles", "keep-original", "fade", "enable-music",
+        "workspace", "workspace-files", "workspace-settings", "workspace-goal", "workspace-next-goal",
     ):
         st.session_state.pop(key, None)
     st.session_state["uploader_generation"] = st.session_state.get("uploader_generation", 0) + 1
@@ -218,6 +221,171 @@ def render_result(result: JobResult, mode: str = MODE_REAL) -> None:
             st.caption(caption)
 
 
+def workspace_uploads(workspace: Workspace, files: Sequence) -> tuple[Upload, ...]:
+    registry = st.session_state.setdefault("workspace-files", {})
+    folder = workspace.directory / "input"
+    folder.mkdir(exist_ok=True)
+    uploads = []
+    for file in files:
+        if file.file_id not in registry:
+            source_id = f"video_{len(registry) + 1:02d}"
+            path = folder / f"{source_id}.mp4"
+            path.write_bytes(file.getbuffer())
+            registry[file.file_id] = Upload(source_id, path)
+        uploads.append(registry[file.file_id])
+    return tuple(uploads)
+
+
+def workspace_page() -> None:
+    skills = load_skills()
+    scene = st.selectbox("场景", list(skills), format_func=lambda key: skills[key].name, key="scene")
+    skill = skills[scene]
+    modes = {"collaborative": "协作", "auto": "全自动", "fine": "精细控制"}
+    authorization = st.selectbox("授权模式", list(modes), format_func=modes.get, key="authorization")
+    generation = st.session_state.get("uploader_generation", 0)
+    files = st.file_uploader(
+        "上传或补充素材（MP4）", type=["mp4"], accept_multiple_files=True, key=f"workspace-media-{generation}",
+    )
+    if "workspace-next-goal" in st.session_state:
+        st.session_state["workspace-goal"] = st.session_state.pop("workspace-next-goal")
+    goal = st.text_area("剪辑目标", key="workspace-goal")
+    with st.expander("成片偏好"):
+        target = st.number_input(
+            "目标时长（秒）", min_value=1, max_value=600, value=skill.target_s,
+            key=f"workspace-target-{scene}-{generation}",
+        )
+        pace = st.selectbox(
+            "节奏", [skill.pace, "fast" if skill.pace == "natural" else "natural"],
+            format_func={"natural": "自然", "fast": "紧凑"}.get, key=f"workspace-pace-{scene}-{generation}",
+        )
+        subtitles = st.checkbox("添加对白字幕", value=skill.subtitles, key=f"workspace-subtitles-{scene}-{generation}")
+        keep_original = st.checkbox("保留原声", value=True, key=f"workspace-audio-{generation}")
+        fade = st.checkbox("启用淡黑转场", key=f"workspace-fade-{generation}")
+        enable_music = st.checkbox("添加背景音乐", key=f"workspace-music-enabled-{generation}")
+        music = st.file_uploader(
+            "上传可用于成片的配乐", type=["mp3", "wav", "m4a"], key=f"workspace-music-{generation}",
+        ) if enable_music else None
+
+    workspace = st.session_state.get("workspace")
+    settings = (
+        tuple(file.file_id for file in files), goal, scene, target, pace, subtitles, keep_original,
+        fade, enable_music, music.file_id if music is not None else None,
+    )
+    if workspace is not None:
+        if st.session_state.get("workspace-settings") != settings and workspace.creation is not None:
+            workspace.invalidate()
+        workspace.set_authorization(authorization)
+
+    if st.button("评估素材", type="primary"):
+        problem = check_files(files)
+        if problem:
+            st.error(problem)
+        else:
+            try:
+                if workspace is None:
+                    workspace = Workspace(create_job_dir())
+                    st.session_state["workspace"] = workspace
+                workspace.set_authorization(authorization)
+                uploads = workspace_uploads(workspace, files)
+                music_path = None
+                if enable_music:
+                    music_path = workspace.directory / f"music-{uuid.uuid4().hex}"
+                    if music is not None:
+                        music_path.write_bytes(music.getbuffer())
+                options = RenderOptions(subtitles, keep_original, music_path, fade)
+                st.session_state["workspace-settings"] = settings
+                workspace.error = None
+                with st.spinner("正在评估素材…"):
+                    workspace.assess(uploads, goal.strip() or "剪出一段完整的短视频", skill.customize(
+                        target_s=target, pace=pace, subtitles=subtitles,
+                    ), options)
+                    workspace.advance()
+            except (OSError, ValueError, RuntimeError) as exc:
+                if workspace is None:
+                    st.error(str(exc))
+                else:
+                    workspace.error = str(exc)
+
+    st.button("新建任务", on_click=reset_task)
+    if workspace is None:
+        return
+    for role, message in workspace.messages:
+        with st.chat_message(role):
+            st.write(message)
+    instruction = st.chat_input("补充剪辑指令，或先上传补拍素材再重新评估")
+    if instruction:
+        workspace.messages.append(("user", instruction))
+        st.session_state["workspace-next-goal"] = f"{goal}\n{instruction}".strip()
+        if workspace.creation is not None:
+            workspace.invalidate()
+        workspace.messages.append(("assistant", "已更新剪辑目标。重新评估后可确认新方案。"))
+        st.rerun()
+
+    if workspace.sources:
+        st.table([
+            {"素材": source.source_id, "时长（秒）": round(source.duration_s, 2),
+             "原声音轨": "有" if source.has_audio else "无"}
+            for source in workspace.sources
+        ])
+    if workspace.creation is not None:
+        creation = workspace.creation
+        st.subheader(f"创作计划 · 第 {creation.revision} 版")
+        st.write(creation.summary)
+        for step in creation.steps:
+            if step.source_ids:
+                st.write(f"{step.node}（{'、'.join(step.source_ids)}） · {step.evidence}")
+            else:
+                st.warning(f"{step.node}缺少素材。建议拍摄{step.action}，用于{step.purpose}。")
+                st.caption(f"现有素材可采用的方案 · {step.fallback}")
+
+    confirmation = {
+        "creation_review": ("creation", "确认创作计划", workspace.creation),
+        "preference_review": ("preference", "同意采用调整后的策略", workspace.validation),
+        "cut_review": ("cut", "确认开剪", workspace.validation),
+    }.get(workspace.stage)
+    validation = workspace.validation
+    if validation is not None and validation.plan is not None:
+        st.subheader(f"剪辑方案 · 第 {validation.revision} 版")
+        st.table([
+            {"素材": clip.source_id, "起（秒）": clip.start, "止（秒）": clip.end, "理由": clip.reason}
+            for clip in validation.plan.clips
+        ])
+        for issue in validation.repairs + validation.preferences:
+            st.caption(issue.message)
+    if confirmation and st.button(confirmation[1], type="primary"):
+        try:
+            workspace.approve(confirmation[0], confirmation[2].revision)
+        except OSError as exc:
+            st.error(str(exc))
+        else:
+            with st.spinner("正在执行…"):
+                workspace.advance()
+            st.rerun()
+    if workspace.error:
+        st.error(workspace.error)
+    status_labels = {
+        "assess": "等待素材评估",
+        "creation_review": "等待确认创作计划",
+        "prepare_edit": "等待生成剪辑方案",
+        "preference_review": "等待确认策略调整",
+        "cut_review": "等待确认开剪",
+        "render": "等待渲染",
+        "complete": "成片已生成",
+    }
+    st.caption(status_labels[workspace.stage])
+    if workspace.stage in ("prepare_edit", "render") and st.button("重试当前步骤"):
+        with st.spinner("正在重试…"):
+            workspace.advance()
+        st.rerun()
+    if workspace.last_success is not None:
+        label = "成片" if workspace.stage == "complete" else "上次成功的成片"
+        st.subheader(f"{label} · 第 {workspace.artifact_revision} 版")
+        render_result(workspace.last_success)
+    if workspace.events:
+        with st.expander("执行记录"):
+            st.table(workspace.events)
+
+
 def main() -> None:
     st.title("校园 Vlog 智能剪辑")
     mode = current_mode()
@@ -226,6 +394,10 @@ def main() -> None:
     elif mode == MODE_MOCK:
         # 模拟结果与页面播放的占位视频无关，不能当作验收证据。
         st.caption("模拟模式：展示的是固定样例结果，不代表真实分析。")
+
+    if mode == MODE_REAL and st.radio("工作方式", ["创作工作区", "快速粗剪"], horizontal=True) == "创作工作区":
+        workspace_page()
+        return
 
     try:
         workflow = load_workflow(PRESET_ID)

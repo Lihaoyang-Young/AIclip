@@ -11,7 +11,10 @@ from streamlit.testing.v1 import AppTest
 
 import app as ui
 import core.pipeline as pipeline_mod
+import core.workspace as workspace_mod
+from core.creation import ASSESSMENT_CONTRACT
 from test_editor import _make_fixture, _media, _probe
+from test_workspace import _assessment, _edit
 
 APP_PATH = Path(__file__).resolve().parents[1] / "app.py"
 # AppTest 单次运行的默认超时只有 3 秒，冷启动会误判为超时，这里放宽。
@@ -137,7 +140,7 @@ def test_page_loads_preset_and_uploader():
 
     assert len(at.exception) == 0
     assert at.title[0].value == "校园 Vlog 智能剪辑"
-    assert at.selectbox[0].value == "校园 Vlog 粗剪"
+    assert at.selectbox[0].value == "campus"
     assert len(at.file_uploader) == 1
     assert len(at.text_area) == 1
     assert at.text_area[0].value == ""
@@ -295,6 +298,7 @@ def test_real_mode_routes_to_analyzer(tmp_path, monkeypatch):
     monkeypatch.setattr(pipeline_mod, "analyze", fake_analyze)
 
     at = AppTest.from_file(str(APP_PATH), default_timeout=TIMEOUT).run()
+    at.radio[0].set_value("快速粗剪").run()
     at.file_uploader[0].set_value([
         (source.path.name, source.path.read_bytes(), "video/mp4") for source in sources
     ]).run()
@@ -326,6 +330,7 @@ def test_custom_prompt_is_forwarded_and_blank_means_preset(tmp_path, monkeypatch
 
     monkeypatch.setattr(pipeline_mod, "analyze", fake_analyze)
     at = AppTest.from_file(str(APP_PATH), default_timeout=TIMEOUT).run()
+    at.radio[0].set_value("快速粗剪").run()
     at.file_uploader[0].set_value([
         (source.path.name, source.path.read_bytes(), "video/mp4") for source in sources
     ]).run()
@@ -401,3 +406,52 @@ def test_export_reordered_clips_with_subtitles_music_and_fade(tmp_path, monkeypa
     assert len(at.get("download_button")) == 1
     muted = array.array("h", _media("ffmpeg", "-i", str(fallback.output_path), "-ac", "1", "-f", "s16le", "-"))
     assert max(map(abs, muted)) < 30
+
+
+@pytest.mark.skipif(
+    not (shutil.which("ffmpeg") and shutil.which("ffprobe")), reason="需要 FFmpeg 和 FFprobe",
+)
+def test_workspace_reassesses_after_chat_and_keeps_previous_mp4(tmp_path, monkeypatch):
+    _, sources = _make_fixture(tmp_path / "media")
+    from core.scene import load_skills
+
+    campus = load_skills()["campus"]
+    prompts = []
+
+    def model(sources, workflow, folder, *, prompt_override, response_contract=None, **kwargs):
+        prompts.append(prompt_override)
+        if response_contract == ASSESSMENT_CONTRACT:
+            return _assessment(campus, missing="补拍已上传" not in prompt_override)
+        return _edit(sources[0].source_id, end=2)
+
+    monkeypatch.setattr(workspace_mod, "analyze", model)
+    monkeypatch.setenv("AICLIP_OUTPUT_DIR", str(tmp_path / "jobs"))
+    monkeypatch.delenv("AICLIP_PLAN_FILE", raising=False)
+    monkeypatch.delenv(ui.MOCK_ENV, raising=False)
+    at = AppTest.from_file(str(APP_PATH), default_timeout=TIMEOUT).run()
+    at.file_uploader[0].set_value([
+        (source.path.name, source.path.read_bytes(), "video/mp4") for source in sources
+    ]).run()
+
+    def click(label):
+        next(button for button in at.button if button.label == label).click().run()
+        assert not at.exception and not at.error
+
+    click("评估素材")
+    assert any("结果或收尾缺少素材" in warning.value for warning in at.warning)
+    assert not at.get("video")
+    click("确认创作计划")
+    click("确认开剪")
+    assert at.get("video") and at.get("download_button")
+    job = at.session_state["workspace"]
+    first = job.last_success.output_path
+    assert float(_probe(first)["format"]["duration"]) == pytest.approx(2, abs=0.04)
+
+    at.chat_input[0].set_value("补拍已上传，请补全活动收尾。").run()
+    assert not at.exception
+    assert job.creation is None and job.last_success.output_path == first
+    click("评估素材")
+    assert "补拍已上传" in prompts[-1]
+    assert not any("缺少素材" in warning.value for warning in at.warning)
+    assert job.creation.revision > job.artifact_revision
+    assert job.last_success.output_path == first

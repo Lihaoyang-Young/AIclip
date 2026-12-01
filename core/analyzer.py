@@ -148,6 +148,7 @@ def build_payload(
     model: str,
     target_total_s: float,
     prompt: str,
+    response_contract: str | None = None,
 ) -> dict:
     """组装 DashScope OpenAI 兼容格式的多模态请求（视频以 base64 内嵌）。"""
     listing = [
@@ -172,9 +173,11 @@ def build_payload(
             "素材清单（按上传顺序）：\n"
             + "\n".join(listing)
             + f"\n\n成片目标总时长约 {target_total_s:g} 秒，围绕它做取舍。\n"
-            '只输出一个 JSON 对象，形如 {"workflow_id": "...", "clips": '
-            '[{"source_id": "...", "start": 0.0, "end": 0.0, "reason": "..."}]}，'
-            "不要输出解释或代码块标记。"
+             + (response_contract or (
+                 '只输出一个 JSON 对象，形如 {"workflow_id": "...", "clips": '
+                 '[{"source_id": "...", "start": 0.0, "end": 0.0, "reason": "..."}]}'
+             ))
+             + "。不要输出解释或代码块标记。"
         ),
     })
     return {
@@ -184,7 +187,7 @@ def build_payload(
                 "role": "system",
                 "content": [{
                     "type": "text",
-                    "text": "你是校园 Vlog 的粗剪助手，只依据画面与声音中可见可听的事实做取舍。",
+                    "text": "你是视频粗剪助手，只依据画面与声音中可见可听的事实做取舍。",
                 }],
             },
             {"role": "user", "content": content},
@@ -318,6 +321,7 @@ def analyze(
     *,
     allow_reorder: bool = False,
     target_total_s: float | None = None,
+    response_contract: str | None = None,
 ) -> str:
     """返回模型原始 JSON 正文，时间基准为各自原片的 0 秒。
 
@@ -350,7 +354,7 @@ def analyze(
     proxies = [build_proxy(source, job_dir) for source in sources]
     payload = build_payload(
         sources, workflow, proxies, model=model, target_total_s=target_total_s,
-        prompt=prompt_text,
+        prompt=prompt_text, response_contract=response_contract,
     )
     usage: dict = {}
     text, elapsed = call_model(payload, api_key, url=url, timeout_s=timeout_s, usage=usage)

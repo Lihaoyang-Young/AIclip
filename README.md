@@ -20,6 +20,14 @@ python -m streamlit run app.py
 
 接入千问时复制 `.env.example` 为 `.env`，再填入 `DASHSCOPE_API_KEY`。真实素材放在 `samples/`，成片和响应保存在 `outputs/`。
 
+默认的创作工作区先评估素材，显示可用画面、缺口和补拍建议。协作模式依次确认创作计划和开剪，精细控制模式会额外确认策略偏差，全自动模式按预授权继续执行。上传补拍素材或在对话框补充目标后重新评估即可。上次成片仍可查看。选择「快速粗剪」可使用一步生成的入口。
+
+在配置好模型的环境中，可用以下命令从页面复现协作流程。将两个路径换成实际原片，流程会发起至少两次选段相关的模型调用。启用字幕后，有声选段也会调用语音识别。
+
+```powershell
+python -m scripts.check_workspace samples/intro.mp4 samples/action.mp4 --target 12 --subtitles
+```
+
 ### 复现第二阶段开工基线
 
 将第一阶段复现包中的 `15276696_1920_1080_24fps.mp4` 放入 `samples/`。这个样例使用 Pexels 的公开视频，也可从[素材来源](https://www.pexels.com/video/15276696/)获取。配置千问密钥后，在仓库根目录运行：

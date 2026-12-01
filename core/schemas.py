@@ -50,6 +50,13 @@ class EditPlan:
     discarded_captions: int = 0
 
 
+class PlanError(ValueError):
+    def __init__(self, code: str, message: str, index: int | None = None):
+        super().__init__(message)
+        self.code = code
+        self.index = index
+
+
 @dataclass(frozen=True)
 class RenderOptions:
     subtitles: bool = False
@@ -72,13 +79,13 @@ class JobResult:
 
 def _seconds(value: object) -> float:
     if type(value) not in (int, float):
-        raise ValueError("片段起止时间必须为数字，单位为秒")
+        raise PlanError("TIME_TYPE", "片段起止时间必须为数字，单位为秒")
     try:
         seconds = float(value)
     except OverflowError as exc:
-        raise ValueError("片段起止时间必须为有限数值") from exc
+        raise PlanError("TIME_FINITE", "片段起止时间必须为有限数值") from exc
     if not isfinite(seconds):
-        raise ValueError("片段起止时间必须为有限数值")
+        raise PlanError("TIME_FINITE", "片段起止时间必须为有限数值")
     return seconds
 
 
@@ -115,32 +122,35 @@ def validate_plan(
     try:
         payload = json.loads(raw)
     except (ValueError, RecursionError) as exc:
-        raise ValueError("模型输出不是合法的剪辑方案 JSON") from exc
+        raise PlanError("INVALID_JSON", "模型输出不是合法的剪辑方案 JSON") from exc
     if not isinstance(payload, dict) or payload.get("workflow_id") != workflow_id:
-        raise ValueError("剪辑方案的 workflow_id 不匹配")
+        raise PlanError("WORKFLOW_MISMATCH", "剪辑方案的 workflow_id 不匹配")
     rows = payload.get("clips")
     if not isinstance(rows, list) or not rows:
-        raise ValueError("剪辑方案至少需要一个片段")
+        raise PlanError("NO_CLIPS", "剪辑方案至少需要一个片段")
 
     sources_by_id = {source.source_id: (i, source) for i, source in enumerate(sources)}
     clips: list[Clip] = []
     previous = (-1, 0.0)
     for index, row in enumerate(rows, start=1):
         if not isinstance(row, dict):
-            raise ValueError(f"第 {index} 个片段必须是 JSON 对象")
+            raise PlanError("CLIP_TYPE", f"第 {index} 个片段必须是 JSON 对象", index)
         source_id = row.get("source_id")
         if not isinstance(source_id, str) or source_id not in sources_by_id:
-            raise ValueError(f"第 {index} 个片段引用了未知素材")
+            raise PlanError("SOURCE_UNKNOWN", f"第 {index} 个片段引用了未知素材", index)
         source_index, source = sources_by_id[source_id]
-        start, end = _seconds(row.get("start")), _seconds(row.get("end"))
+        try:
+            start, end = _seconds(row.get("start")), _seconds(row.get("end"))
+        except PlanError as exc:
+            raise PlanError(exc.code, str(exc), index) from exc
         if not 0 <= start < end <= source.duration_s:
-            raise ValueError(f"第 {index} 个片段超出原片范围或没有有效时长")
+            raise PlanError("TIME_RANGE", f"第 {index} 个片段超出原片范围或没有有效时长", index)
         reason = row.get("reason")
         if not isinstance(reason, str) or not reason.strip():
-            raise ValueError(f"第 {index} 个片段缺少裁切理由")
+            raise PlanError("REASON_MISSING", f"第 {index} 个片段缺少裁切理由", index)
         current = (source_index, start)
         if not allow_reorder and current < previous:
-            raise ValueError(f"第 {index} 个片段违反素材顺序或时间顺序")
+            raise PlanError("ORDER", f"第 {index} 个片段违反素材顺序或时间顺序", index)
         clips.append(Clip(source_id=source_id, start=start, end=end, reason=reason))
         previous = current
     captions, discarded = (), 0
