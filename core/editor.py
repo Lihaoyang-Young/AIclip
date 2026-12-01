@@ -2,20 +2,31 @@
 
 import json
 import subprocess
+from dataclasses import dataclass
+from html import escape
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
-from .schemas import Clip, EditPlan, Source
+from .schemas import Clip, EditPlan, RenderOptions, Source
 
 _WIDTH, _HEIGHT = 1280, 720
 _FPS, _SAMPLE_RATE = 30, 48_000
+_FADE_FRAMES = 6
+
+
+@dataclass(frozen=True)
+class RenderedMedia:
+    path: Path
+    subtitles_vtt: str | None
+    warnings: tuple[str, ...]
+    effects: tuple[str, ...]
 
 
 def _run(program: str, stage: str, args: list[str]) -> str:
     try:
         result = subprocess.run(
             [program, *args], check=True, stdin=subprocess.DEVNULL,
-            capture_output=True, encoding="utf-8", errors="replace",
+            capture_output=True, encoding="utf-8", errors="replace", timeout=900,
         )
     except subprocess.CalledProcessError as exc:
         detail = (exc.stderr or "").strip()
@@ -46,6 +57,7 @@ def _streams(source: Source) -> tuple[int, int | None]:
 
 def _render_segment(
     clip: Clip, source: Source, streams: tuple[int, int | None], frames: int, output: Path,
+    *, keep_original: bool, fade_in: int, fade_out: int,
 ) -> None:
     video, audio = streams
     # 保留剪切点前的解码帧，才能截取落在相邻两帧之间的短片段。
@@ -56,7 +68,7 @@ def _render_segment(
         "-hide_banner", "-loglevel", "error", "-xerror", "-abort_on", "empty_output_stream",
         "-ss", f"{seek:.9f}", "-i", str(source.path.resolve()),
     ]
-    if audio is None:
+    if audio is None or not keep_original:
         args.extend(["-f", "lavfi", "-i", f"anullsrc=r={_SAMPLE_RATE}:cl=stereo"])
         audio_map = "1:a:0"
         audio_filter = f"atrim=end_sample={sample_count}"
@@ -78,6 +90,14 @@ def _render_segment(
         f":h='max(2,trunc(min({_HEIGHT},{_WIDTH}/dar)/2)*2)',"
         f"setsar=1,pad={_WIDTH}:{_HEIGHT}:(ow-iw)/2:(oh-ih)/2"
     )
+    for direction, first_frame, length in (
+        ("in", 0, fade_in), ("out", frames - fade_out - 1, fade_out),
+    ):
+        if length:
+            video_filter += f",fade=t={direction}:s={first_frame}:n={length}"
+            first_sample = first_frame * (_SAMPLE_RATE // _FPS)
+            samples = length * (_SAMPLE_RATE // _FPS)
+            audio_filter += f",afade=t={direction}:ss={first_sample}:ns={samples}"
     # 中间段使用 PCM，避免每段 AAC 编码在接缝引入填充或静音。
     args.extend([
         "-map", f"0:{video}", "-map", audio_map, "-map_metadata", "-1", "-map_chapters", "-1",
@@ -90,42 +110,171 @@ def _render_segment(
     _run("ffmpeg", f"裁切片段 {output.stem}（素材 {source.source_id}）", args)
 
 
-def render(plan: EditPlan, sources: list[Source], job_dir: Path) -> Path:
-    """按已校验的 clips 顺序渲染，在独立任务目录内发布 MP4。"""
+def _segment_lengths(clips: tuple[Clip, ...]) -> list[int]:
+    lengths = []
+    elapsed = 0.0
+    rendered_frames = 0
+    for clip in clips:
+        elapsed += clip.end - clip.start
+        end_frame = max(rendered_frames + 1, round(elapsed * _FPS))
+        lengths.append(end_frame - rendered_frames)
+        rendered_frames = end_frame
+    return lengths
+
+
+def _timestamp(milliseconds: int) -> str:
+    seconds, millis = divmod(milliseconds, 1000)
+    minutes, seconds = divmod(seconds, 60)
+    hours, minutes = divmod(minutes, 60)
+    return f"{hours:02d}:{minutes:02d}:{seconds:02d}.{millis:03d}"
+
+
+def _subtitles(plan: EditPlan, lengths: list[int]) -> str | None:
+    by_source = {}
+    for cue in sorted(plan.captions, key=lambda caption: caption.start):
+        by_source.setdefault(cue.source_id, []).append(cue)
+    entries = []
+    offset = 0
+    previous_end = 0
+    for clip, frames in zip(plan.clips, lengths):
+        begin_ms = round(offset * 1000 / _FPS)
+        offset += frames
+        end_ms = round(offset * 1000 / _FPS)
+        for cue in by_source.get(clip.source_id, ()):
+            if cue.end <= clip.start or cue.start >= clip.end:
+                continue
+            start = max(previous_end, begin_ms + round((max(cue.start, clip.start) - clip.start) * 1000))
+            end = min(end_ms, begin_ms + round((min(cue.end, clip.end) - clip.start) * 1000))
+            if start < end:
+                previous_end = end
+                entries.append(f"{_timestamp(start)} --> {_timestamp(end)}\n{escape(cue.text, quote=False)}")
+    return "WEBVTT\n\n" + "\n\n".join(entries) + "\n" if entries else None
+
+
+def _prepare_music(source: Path, target: Path, duration: float) -> bool:
+    if not source.is_file():
+        return False
+    try:
+        _run("ffmpeg", "读取配乐", [
+            "-v", "error", "-xerror", "-abort_on", "empty_output_stream",
+            "-protocol_whitelist", "file", "-format_whitelist", "mp3,wav,mov",
+            "-i", str(source.resolve()), "-map", "0:a:0", "-t", f"{duration:.6f}",
+            "-c:a", "pcm_s16le", "-ar", str(_SAMPLE_RATE), "-ac", "2", str(target),
+        ])
+    except (RuntimeError, subprocess.TimeoutExpired):
+        return False
+    return True
+
+
+def _mux(manifest: Path, pending: Path, music: Path | None, vtt: Path | None, duration: float) -> None:
+    args = [
+        "-hide_banner", "-loglevel", "error", "-xerror", "-f", "concat", "-i", str(manifest),
+    ]
+    audio = ["-map", "0:a:0"]
+    subtitles = []
+    if music is not None:
+        args.extend(["-stream_loop", "-1", "-i", str(music)])
+        audio = [
+            "-filter_complex",
+            "[1:a]volume=0.2[bg];[0:a][bg]amix=inputs=2:duration=first:normalize=0,"
+            "alimiter=limit=0.95:level=0:latency=1[a]",
+            "-map", "[a]", "-t", f"{duration:.6f}",
+        ]
+    if vtt is not None:
+        args.extend(["-i", str(vtt)])
+        subtitles = ["-map", f"{2 if music is not None else 1}:s:0", "-c:s", "mov_text"]
+    _run("ffmpeg", "拼接成片", [
+        *args, "-map", "0:v:0", *audio, *subtitles, "-c:v", "copy",
+        "-c:a", "aac", "-b:a", "192k", "-movflags", "+faststart", str(pending),
+    ])
+
+
+def _check_output(path: Path, duration: float, subtitles: bool) -> None:
+    metadata = json.loads(_run("ffprobe", "检查成片", [
+        "-v", "error", "-show_entries", "stream=codec_type:format=duration", "-of", "json", str(path),
+    ]))
+    required = {"video", "audio", "subtitle"} if subtitles else {"video", "audio"}
+    if not required.issubset(stream["codec_type"] for stream in metadata["streams"]):
+        raise RuntimeError("成片缺少必要的媒体轨道")
+    if abs(float(metadata["format"]["duration"]) - duration) > 2 / _FPS:
+        raise RuntimeError("成片时长与剪辑方案不符")
+
+
+def render_with_options(
+    plan: EditPlan, sources: list[Source], job_dir: Path, options: RenderOptions,
+) -> RenderedMedia:
+    """按已校验的顺序渲染，在探测通过后发布 MP4。"""
     job_dir.mkdir(parents=True, exist_ok=True)
     output = job_dir / "output.mp4"
     output_path = output.resolve()
-    if any(source.path.resolve() == output_path for source in sources):
+    if any(source.path.resolve() == output_path for source in sources) or (
+        options.music is not None and options.music.resolve() == output_path
+    ):
         raise RuntimeError("成片路径与原片冲突，请将原片保存到不同路径")
-    # 重试同一个任务时，失败也不会暴露上一次的成片。
-    output.unlink(missing_ok=True)
 
     sources_by_id = {source.source_id: source for source in sources}
     streams_by_id: dict[str, tuple[int, int | None]] = {}
+    lengths = _segment_lengths(plan.clips)
+    duration = sum(lengths) / _FPS
+    fades = [
+        min(_FADE_FRAMES, (first - 1) // 2, (second - 1) // 2) if options.fade else 0
+        for first, second in zip(lengths, lengths[1:])
+    ]
+    warnings = []
+    effects = []
+    if options.fade:
+        if any(fades):
+            effects.append(f"淡黑转场 {sum(value > 0 for value in fades)} 处")
+        if not fades:
+            warnings.append("只有一个片段，无需转场。")
+        elif 0 in fades:
+            warnings.append("部分相邻片段太短，已使用硬切。")
+    if not options.keep_original:
+        effects.append("已静音原声")
+    subtitles = _subtitles(plan, lengths) if options.subtitles else None
+    if options.subtitles:
+        if plan.discarded_captions:
+            warnings.append(f"已跳过 {plan.discarded_captions} 条无效字幕。")
+        if subtitles is None:
+            warnings.append("所选片段未得到可用对白字幕，已继续导出。")
+        else:
+            effects.append("已添加可开关字幕")
+
+    boundaries = [0, *fades, 0]
     with TemporaryDirectory(prefix=".render-", dir=job_dir.resolve()) as directory:
         temp = Path(directory)
         files = []
-        elapsed = 0.0
-        rendered_frames = 0
-        for index, clip in enumerate(plan.clips, 1):
+        for index, (clip, frames) in enumerate(zip(plan.clips, lengths)):
             source = sources_by_id[clip.source_id]
             if clip.source_id not in streams_by_id:
                 streams_by_id[clip.source_id] = _streams(source)
-            elapsed += clip.end - clip.start
-            # 用累计时长确定各段的帧数，避免逐段取整让总时长持续偏移。
-            end_frame = max(rendered_frames + 1, round(elapsed * _FPS))
-            name = f"{index:04d}.mov"
-            _render_segment(clip, source, streams_by_id[clip.source_id], end_frame - rendered_frames, temp / name)
+            name = f"{index + 1:04d}.mov"
+            _render_segment(
+                clip, source, streams_by_id[clip.source_id], frames, temp / name,
+                keep_original=options.keep_original, fade_in=boundaries[index], fade_out=boundaries[index + 1],
+            )
             files.append(f"file '{name}'")
-            rendered_frames = end_frame
 
         manifest = temp / "clips.ffconcat"
         manifest.write_text("\n".join(files) + "\n", encoding="ascii")
+        music = None
+        if options.music is not None:
+            if _prepare_music(options.music, temp / "music.wav", duration):
+                music = temp / "music.wav"
+                effects.append("已加入背景配乐")
+            else:
+                warnings.append("配乐不存在或无法读取，已按原声设置继续导出。")
+        vtt = None
+        if subtitles is not None:
+            vtt = temp / "subtitles.vtt"
+            vtt.write_text(subtitles, encoding="utf-8")
         pending = temp / "pending.mp4"
-        _run("ffmpeg", "拼接成片", [
-            "-hide_banner", "-loglevel", "error", "-xerror", "-f", "concat", "-i", str(manifest),
-            "-map", "0:v:0", "-map", "0:a:0", "-c:v", "copy", "-c:a", "aac", "-b:a", "192k",
-            "-movflags", "+faststart", str(pending),
-        ])
+        _mux(manifest, pending, music, vtt, duration)
+        _check_output(pending, duration, subtitles is not None)
         pending.replace(output)
-    return output
+    return RenderedMedia(output, subtitles, tuple(warnings), tuple(effects))
+
+
+def render(plan: EditPlan, sources: list[Source], job_dir: Path) -> Path:
+    """使用默认设置渲染，兼容现有管线和调用方。"""
+    return render_with_options(plan, sources, job_dir, RenderOptions()).path

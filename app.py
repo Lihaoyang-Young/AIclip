@@ -14,7 +14,7 @@ from typing import Sequence
 import streamlit as st
 
 from core.pipeline import run_pipeline
-from core.schemas import Clip, EditPlan, JobResult, Upload
+from core.schemas import Clip, EditPlan, JobResult, RenderOptions, Upload
 from core.workflow import PRESET_ID, load_workflow
 
 REPO_ROOT = Path(__file__).resolve().parent
@@ -97,7 +97,10 @@ def create_job_dir() -> Path:
 
 
 def reset_task() -> None:
-    for key in ("upload_task", "result", "last_success", "result_mode", "custom-prompt"):
+    for key in (
+        "upload_task", "result", "last_success", "result_mode",
+        "custom-prompt", "target-total", "subtitles", "keep-original", "fade", "enable-music",
+    ):
         st.session_state.pop(key, None)
     st.session_state["uploader_generation"] = st.session_state.get("uploader_generation", 0) + 1
 
@@ -144,6 +147,8 @@ def generate(
     workflow_id: str,
     job_dir: Path,
     prompt_override: str | None = None,
+    options: RenderOptions | None = None,
+    target_total_s: float | None = None,
 ) -> JobResult:
     """联调时以固定方案驱动真实管线，其余情况沿用模拟开关。"""
     plan_file = os.environ.get("AICLIP_PLAN_FILE")
@@ -151,10 +156,14 @@ def generate(
         return run_pipeline(
             uploads, workflow_id, job_dir,
             analyze_plan=lambda *_: Path(plan_file).read_text(encoding="utf-8"),
+            allow_reorder=True, options=options,
         )
     if use_mock():
         return load_mock_result()
-    return run_pipeline(uploads, workflow_id, job_dir, prompt_override=prompt_override)
+    return run_pipeline(
+        uploads, workflow_id, job_dir, prompt_override=prompt_override, allow_reorder=True,
+        options=options, target_total_s=target_total_s,
+    )
 
 
 def render_result(result: JobResult, mode: str = MODE_REAL) -> None:
@@ -164,9 +173,16 @@ def render_result(result: JobResult, mode: str = MODE_REAL) -> None:
         return
 
     st.success("生成成功")
+    for warning in result.warnings:
+        st.warning(warning)
+    if result.effects:
+        st.caption(" · ".join(result.effects))
     output = Path(result.output_path) if result.output_path else None
     if output is not None and output.is_file():
-        st.video(str(output))
+        if result.subtitles_vtt:
+            st.video(str(output), subtitles={"对白": result.subtitles_vtt.encode("utf-8")})
+        else:
+            st.video(str(output))
         st.download_button(
             "下载成片",
             output.read_bytes(),
@@ -218,9 +234,10 @@ def main() -> None:
         return
 
     st.selectbox("预置工作流", [workflow.name])
+    generation = st.session_state.get("uploader_generation", 0)
     files = st.file_uploader(
         "上传素材（MP4，可多选）", type=["mp4"], accept_multiple_files=True,
-        key=f"uploads-{st.session_state.get('uploader_generation', 0)}",
+        key=f"uploads-{generation}",
     )
     prompt_input = st.text_area(
         "自定义剪辑提示词（可选，留空使用预置提示词）",
@@ -230,6 +247,27 @@ def main() -> None:
         help="非空时替代预置提示词送给模型；本次使用的提示词来源会记入任务证据。"
         "固定方案/模拟模式下不生效。",
     )
+    target_total_s = None
+    if mode == MODE_REAL:
+        target_total_s = st.number_input(
+            "成片目标时长（秒，可选）", min_value=1, value=None, step=1, key="target-total",
+            help="留空使用默认目标时长。实际时长会随可用素材和选段调整。",
+        )
+
+    keep_original = True
+    subtitles = fade = enable_music = False
+    music_file = None
+    if mode != MODE_MOCK:
+        with st.expander("字幕、声音和转场"):
+            subtitles = st.checkbox("添加对白字幕", key="subtitles")
+            keep_original = st.checkbox("保留原声", value=True, key="keep-original")
+            fade = st.checkbox("片段之间淡出到黑再淡入", key="fade")
+            enable_music = st.checkbox("添加背景音乐", key="enable-music")
+            if enable_music:
+                music_file = st.file_uploader(
+                    "上传可用于成片的配乐", type=["mp3", "wav", "m4a"],
+                    key=f"music-{generation}",
+                )
 
     if st.button("生成粗剪", type="primary"):
         problem = check_files(files or [])
@@ -238,6 +276,11 @@ def main() -> None:
         else:
             try:
                 task, attempt = prepare_attempt(files)
+                music = None
+                if enable_music:
+                    music = attempt / "music-upload"
+                    if music_file is not None:
+                        music.write_bytes(music_file.getbuffer())
             except OSError as exc:
                 st.error(f"保存任务失败：{exc}")
             else:
@@ -248,6 +291,10 @@ def main() -> None:
                     )
                     result = generate(
                         task.uploads, PRESET_ID, attempt, prompt_override=prompt_input.strip() or None,
+                        options=RenderOptions(
+                            subtitles=subtitles, keep_original=keep_original, music=music, fade=fade,
+                        ),
+                        target_total_s=target_total_s,
                     )
                     succeeded = result.status == "success"
                     status.update(

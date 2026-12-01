@@ -115,7 +115,8 @@ class EditorTest(unittest.TestCase):
         failed_job = self.job_root / "retry"
         failed_job.mkdir()
         # 模拟同一任务目录重试时已经存在的旧成片。
-        (failed_job / successful.name).write_bytes(successful.read_bytes())
+        previous = failed_job / successful.name
+        previous.write_bytes(successful.read_bytes())
         original_run = subprocess.run
 
         def fail_concat(command, **kwargs):
@@ -127,7 +128,8 @@ class EditorTest(unittest.TestCase):
         with patch("core.editor.subprocess.run", side_effect=fail_concat):
             with self.assertRaisesRegex(RuntimeError, r"(?s)拼接成片失败.*退出码.*wp02_invalid_option"):
                 render(self.plan, self.sources, failed_job)
-        self.assertEqual(list(failed_job.iterdir()), [])
+        self.assertEqual(list(failed_job.iterdir()), [previous])
+        self.assertEqual(previous.read_bytes(), successful.read_bytes())
         self.assertEqual(_probe(successful)["streams"][0]["codec_name"], "h264")
 
 

@@ -3,12 +3,14 @@
 import json
 import subprocess
 from collections.abc import Callable, Sequence
+from dataclasses import replace
 from math import isfinite
 from pathlib import Path
 
 from .analyzer import analyze
-from .editor import render
-from .schemas import JobResult, Source, Upload, Workflow, validate_plan
+from .editor import render, render_with_options
+from .schemas import JobResult, RenderOptions, Source, Upload, Workflow, validate_captions, validate_plan
+from .transcription import transcribe_selected
 from .workflow import load_workflow
 
 PlanAnalyzer = Callable[[list[Source], Workflow, Path], str]
@@ -63,6 +65,9 @@ def run_pipeline(
     *,
     analyze_plan: PlanAnalyzer | None = None,
     prompt_override: str | None = None,
+    allow_reorder: bool = False,
+    options: RenderOptions | None = None,
+    target_total_s: float | None = None,
 ) -> JobResult:
     """在独立任务目录执行；可传入固定方案提供者做离线联调。
 
@@ -70,6 +75,9 @@ def run_pipeline(
     """
     stage = "检查上传素材"
     sources: list[Source] = []
+    include_captions = options is not None and options.subtitles
+    media = None
+    transcription_warnings = ()
     try:
         if not uploads:
             raise ValueError("请先上传至少一个 MP4 文件")
@@ -86,18 +94,36 @@ def run_pipeline(
         job_dir.mkdir(parents=True, exist_ok=True)
         if analyze_plan is not None:
             raw = analyze_plan(sources, workflow, job_dir)
-        elif prompt_override:
-            raw = analyze(sources, workflow, job_dir, prompt_override=prompt_override)
         else:
-            raw = analyze(sources, workflow, job_dir)
+            analysis_options = {}
+            if prompt_override:
+                analysis_options["prompt_override"] = prompt_override
+            if allow_reorder:
+                analysis_options["allow_reorder"] = True
+            if target_total_s is not None:
+                analysis_options["target_total_s"] = target_total_s
+            raw = analyze(sources, workflow, job_dir, **analysis_options)
         if not isinstance(raw, str):
             raise ValueError("方案提供者未返回 JSON 文本")
 
         stage = "校验剪辑方案"
-        plan = validate_plan(raw, sources, workflow.workflow_id)
+        plan = validate_plan(
+            raw, sources, workflow.workflow_id, allow_reorder=allow_reorder,
+            include_captions=include_captions and analyze_plan is not None,
+        )
+
+        if include_captions and analyze_plan is None:
+            stage = "识别对白"
+            rows, transcription_warnings = transcribe_selected(plan, sources, job_dir)
+            captions, discarded = validate_captions(rows, sources)
+            plan = replace(plan, captions=captions, discarded_captions=discarded)
 
         stage = "渲染成片"
-        output = render(plan, sources, job_dir)
+        if options is None:
+            output = render(plan, sources, job_dir)
+        else:
+            media = render_with_options(plan, sources, job_dir, options)
+            output = media.path
         if not output.is_file() or output.stat().st_size == 0:
             raise RuntimeError("没有生成可用的 MP4 文件")
     except (TimeoutError, subprocess.TimeoutExpired):
@@ -107,4 +133,9 @@ def run_pipeline(
     except (OSError, RuntimeError, ValueError) as exc:
         return JobResult(status="error", error=f"{stage}失败：{exc}", sources=tuple(sources))
 
-    return JobResult(status="success", output_path=output, plan=plan, sources=tuple(sources))
+    return JobResult(
+        status="success", output_path=output, plan=plan, sources=tuple(sources),
+        subtitles_vtt=media.subtitles_vtt if media else None,
+        warnings=transcription_warnings + (media.warnings if media else ()),
+        effects=media.effects if media else (),
+    )

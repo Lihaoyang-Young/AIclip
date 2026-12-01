@@ -1,5 +1,6 @@
 """WP-03 页面与交互的离线测试：不调用 FFmpeg，也不访问真实模型。"""
 
+import array
 import json
 import shutil
 import subprocess
@@ -10,7 +11,7 @@ from streamlit.testing.v1 import AppTest
 
 import app as ui
 import core.pipeline as pipeline_mod
-from test_editor import _make_fixture, _probe
+from test_editor import _make_fixture, _media, _probe
 
 APP_PATH = Path(__file__).resolve().parents[1] / "app.py"
 # AppTest 单次运行的默认超时只有 3 秒，冷启动会误判为超时，这里放宽。
@@ -285,7 +286,8 @@ def test_real_mode_routes_to_analyzer(tmp_path, monkeypatch):
 
     called = []
 
-    def fake_analyze(sources, workflow, job_dir):
+    def fake_analyze(sources, workflow, job_dir, *, allow_reorder):
+        assert allow_reorder
         called.append(workflow.workflow_id)
         raise RuntimeError("模拟：模型服务不可用")
 
@@ -317,8 +319,9 @@ def test_custom_prompt_is_forwarded_and_blank_means_preset(tmp_path, monkeypatch
     _, sources = _make_fixture(tmp_path / "media")
     seen = []
 
-    def fake_analyze(sources, workflow, job_dir, prompt_override=None):
-        seen.append(prompt_override)
+    def fake_analyze(sources, workflow, job_dir, prompt_override=None, *, allow_reorder, target_total_s=None):
+        assert allow_reorder
+        seen.append((prompt_override, target_total_s))
         raise RuntimeError("模拟：记录后中止")
 
     monkeypatch.setattr(pipeline_mod, "analyze", fake_analyze)
@@ -327,8 +330,74 @@ def test_custom_prompt_is_forwarded_and_blank_means_preset(tmp_path, monkeypatch
         (source.path.name, source.path.read_bytes(), "video/mp4") for source in sources
     ]).run()
     at.button[0].click().run()
-    assert seen == [None]
+    assert seen == [(None, None)]
 
     at.text_area[0].set_value("  只保留投篮镜头  ").run()
+    at.number_input(key="target-total").set_value(12).run()
     at.button[0].click().run()
-    assert seen == [None, "只保留投篮镜头"]
+    assert seen == [(None, None), ("只保留投篮镜头", 12)]
+
+
+@pytest.mark.skipif(
+    not (shutil.which("ffmpeg") and shutil.which("ffprobe")), reason="需要 FFmpeg 和 FFprobe",
+)
+def test_export_reordered_clips_with_subtitles_music_and_fade(tmp_path, monkeypatch):
+    _, sources = _make_fixture(tmp_path / "media")
+    plan = json.loads((APP_PATH.parent / "tests/fixtures/edit_plan.json").read_text(encoding="utf-8"))
+    plan["clips"].reverse()
+    plan["captions"] = [
+        {"source_id": "video_01", "start": 3, "end": 4.5, "text": "第一句中文对白"},
+        {"source_id": "video_02", "start": 1, "end": 2, "text": "这里没有原声音轨"},
+    ]
+    plan_file = tmp_path / "plan.json"
+    plan_file.write_text(json.dumps(plan), encoding="utf-8")
+    music = tmp_path / "music.wav"
+    _media("ffmpeg", "-f", "lavfi", "-i", "sine=frequency=330:duration=1", str(music))
+    monkeypatch.setenv("AICLIP_OUTPUT_DIR", str(tmp_path / "jobs"))
+    monkeypatch.setenv("AICLIP_PLAN_FILE", str(plan_file))
+
+    at = AppTest.from_file(str(APP_PATH), default_timeout=TIMEOUT).run()
+    at.file_uploader[0].set_value([
+        (source.path.name, source.path.read_bytes(), "video/mp4") for source in sources
+    ])
+    for key in ("subtitles", "fade", "enable-music"):
+        at.checkbox(key=key).check()
+    at.run()
+    at.file_uploader[1].set_value(("music.wav", music.read_bytes(), "audio/wav")).run()
+    at.button[0].click().run()
+
+    assert not at.exception and not at.error
+    result = at.session_state["result"]
+    assert [clip.source_id for clip in result.plan.clips] == ["video_02", "video_01"]
+    assert "00:00:04.400 --> 00:00:05.400\n第一句中文对白" in result.subtitles_vtt
+    assert "这里没有原声音轨" not in result.subtitles_vtt
+    assert len(at.get("video")[0].proto.subtitles) == 1
+    info = _probe(result.output_path)
+    assert [stream["codec_name"] for stream in info["streams"]] == ["h264", "aac", "mov_text"]
+    assert float(info["format"]["duration"]) == pytest.approx(8.7, abs=0.04)
+    embedded = _media("ffmpeg", "-i", str(result.output_path), "-map", "0:s:0", "-f", "srt", "-")
+    assert "第一句中文对白" in embedded.decode("utf-8")
+    pixels = []
+    for time in ("0.2", "4.4", "4.8"):
+        pixels.append(_media(
+            "ffmpeg", "-ss", time, "-i", str(result.output_path), "-frames:v", "1",
+            "-vf", "crop=2:2:(iw-2)/2:(ih-2)/2", "-pix_fmt", "rgb24", "-f", "rawvideo", "-",
+        )[:3])
+    assert pixels[0][2] > 200 and max(pixels[1]) < 30 and pixels[2][0] > 200
+    samples = array.array("h", _media("ffmpeg", "-i", str(result.output_path), "-ac", "1", "-f", "s16le", "-"))
+    assert max(samples[96_000:120_000]) > 300  # 配乐在静音素材上循环。
+    assert max(samples[240_000:264_000]) > 2_000  # 有声素材仍有原声。
+
+    at.file_uploader[1].set_value(("corrupt.wav", b"broken audio", "audio/wav")).run()
+    at.checkbox(key="keep-original").uncheck()
+    plan["captions"] = []
+    plan_file.write_text(json.dumps(plan), encoding="utf-8")
+    at.button[0].click().run()
+    assert not at.exception and not at.error
+    fallback = at.session_state["result"]
+    assert fallback.subtitles_vtt is None
+    assert any("配乐不存在或无法读取" in warning.value for warning in at.warning)
+    assert any("未得到可用对白字幕" in warning.value for warning in at.warning)
+    assert len(at.get("download_button")) == 1
+    muted = array.array("h", _media("ffmpeg", "-i", str(fallback.output_path), "-ac", "1", "-f", "s16le", "-"))
+    assert max(map(abs, muted)) < 30

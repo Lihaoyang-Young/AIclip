@@ -35,9 +35,27 @@ class Clip:
 
 
 @dataclass(frozen=True)
+class Caption:
+    source_id: str
+    start: float
+    end: float
+    text: str
+
+
+@dataclass(frozen=True)
 class EditPlan:
     workflow_id: str
     clips: tuple[Clip, ...]
+    captions: tuple[Caption, ...] = ()
+    discarded_captions: int = 0
+
+
+@dataclass(frozen=True)
+class RenderOptions:
+    subtitles: bool = False
+    keep_original: bool = True
+    music: Path | None = None
+    fade: bool = False
 
 
 @dataclass(frozen=True)
@@ -47,6 +65,9 @@ class JobResult:
     plan: EditPlan | None = None
     error: str | None = None
     sources: tuple[Source, ...] = ()
+    subtitles_vtt: str | None = None
+    warnings: tuple[str, ...] = ()
+    effects: tuple[str, ...] = ()
 
 
 def _seconds(value: object) -> float:
@@ -61,7 +82,35 @@ def _seconds(value: object) -> float:
     return seconds
 
 
-def validate_plan(raw: str, sources: list[Source], workflow_id: str) -> EditPlan:
+def validate_captions(
+    rows: object, sources: list[Source],
+) -> tuple[tuple[Caption, ...], int]:
+    if not isinstance(rows, list):
+        return (), 1
+    captions = []
+    by_id = {source.source_id: source for source in sources}
+    discarded = max(0, len(rows) - 2000)
+    for row in rows[:2000]:
+        try:
+            source_id = row["source_id"]
+            source = by_id[source_id]
+            start, end = _seconds(row["start"]), _seconds(row["end"])
+            text = " ".join(row["text"].split())
+            if not 0 <= start < end <= source.duration_s or not 0 < len(text) <= 250:
+                raise ValueError
+            if source.has_audio is False or "\x00" in text:
+                raise ValueError
+        except (AttributeError, KeyError, TypeError, ValueError):
+            discarded += 1
+        else:
+            captions.append(Caption(source_id, start, end, text))
+    return tuple(captions), discarded
+
+
+def validate_plan(
+    raw: str, sources: list[Source], workflow_id: str, *,
+    allow_reorder: bool = False, include_captions: bool = False,
+) -> EditPlan:
     """校验模型 JSON，保持合法方案的播放顺序。"""
     try:
         payload = json.loads(raw)
@@ -90,8 +139,11 @@ def validate_plan(raw: str, sources: list[Source], workflow_id: str) -> EditPlan
         if not isinstance(reason, str) or not reason.strip():
             raise ValueError(f"第 {index} 个片段缺少裁切理由")
         current = (source_index, start)
-        if current < previous:
+        if not allow_reorder and current < previous:
             raise ValueError(f"第 {index} 个片段违反素材顺序或时间顺序")
         clips.append(Clip(source_id=source_id, start=start, end=end, reason=reason))
         previous = current
-    return EditPlan(workflow_id=workflow_id, clips=tuple(clips))
+    captions, discarded = (), 0
+    if include_captions:
+        captions, discarded = validate_captions(payload.get("captions", []), sources)
+    return EditPlan(workflow_id, tuple(clips), captions, discarded)
