@@ -24,7 +24,7 @@ def _probe_source(upload: Upload) -> Source:
         result = subprocess.run(
             [
                 "ffprobe", "-v", "error", "-f", "mov", "-protocol_whitelist", "file",
-                "-select_streams", "V:0", "-show_entries", "stream=index:format=duration",
+                "-show_entries", "stream=codec_type:stream_disposition=attached_pic:format=duration",
                 "-of", "json", str(path),
             ],
             check=True,
@@ -41,7 +41,11 @@ def _probe_source(upload: Upload) -> Source:
         raise RuntimeError(f"{label} 的 FFprobe 探测超时") from exc
 
     metadata = json.loads(result.stdout)
-    if not metadata.get("streams"):
+    streams = metadata.get("streams", [])
+    if not any(
+        stream["codec_type"] == "video" and not stream.get("disposition", {}).get("attached_pic")
+        for stream in streams
+    ):
         raise ValueError(f"{label} 没有可剪辑的视频轨")
     try:
         duration = float(metadata["format"]["duration"])
@@ -49,7 +53,7 @@ def _probe_source(upload: Upload) -> Source:
         raise ValueError(f"{label} 没有可用的时长") from exc
     if not isfinite(duration) or duration <= 0:
         raise ValueError(f"{label} 没有可用的时长")
-    return Source(upload.source_id, path, duration)
+    return Source(upload.source_id, path, duration, any(s["codec_type"] == "audio" for s in streams))
 
 
 def run_pipeline(
@@ -65,6 +69,7 @@ def run_pipeline(
     prompt_override 仅作用于真实分析器；固定方案/模拟模式忽略自定义提示词。
     """
     stage = "检查上传素材"
+    sources: list[Source] = []
     try:
         if not uploads:
             raise ValueError("请先上传至少一个 MP4 文件")
@@ -96,8 +101,10 @@ def run_pipeline(
         if not output.is_file() or output.stat().st_size == 0:
             raise RuntimeError("没有生成可用的 MP4 文件")
     except (TimeoutError, subprocess.TimeoutExpired):
-        return JobResult(status="error", error=f"{stage}失败：等待结果超时，请重试")
+        return JobResult(
+            status="error", error=f"{stage}失败：等待结果超时，请重试", sources=tuple(sources),
+        )
     except (OSError, RuntimeError, ValueError) as exc:
-        return JobResult(status="error", error=f"{stage}失败：{exc}")
+        return JobResult(status="error", error=f"{stage}失败：{exc}", sources=tuple(sources))
 
-    return JobResult(status="success", output_path=output, plan=plan)
+    return JobResult(status="success", output_path=output, plan=plan, sources=tuple(sources))

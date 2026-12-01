@@ -215,8 +215,8 @@ def test_generate_failure_shows_failed_status_and_no_download(tmp_path, monkeypa
 @pytest.mark.skipif(
     not (shutil.which("ffmpeg") and shutil.which("ffprobe")), reason="需要 FFmpeg 和 FFprobe",
 )
-def test_fixed_plan_renders_and_failed_retry_clears_ui(tmp_path, monkeypatch):
-    """用固定方案和真实素材流验证页面与管线的衔接。"""
+def test_fixed_plan_renders_and_failed_retry_keeps_previous_output(tmp_path, monkeypatch):
+    """同任务重试保留原片和成片，新任务独立。"""
     _, sources = _make_fixture(tmp_path / "media")
     job_root = tmp_path / "jobs"
     monkeypatch.setenv("AICLIP_OUTPUT_DIR", str(job_root))
@@ -228,11 +228,15 @@ def test_fixed_plan_renders_and_failed_retry_clears_ui(tmp_path, monkeypatch):
     at.button[0].click().run()
 
     assert not at.exception
-    assert at.subheader[0].value == "固定剪辑方案"
+    assert [heading.value for heading in at.subheader] == ["素材", "固定剪辑方案"]
+    assert list(at.table[0].value["素材"]) == ["video_01", "video_02"]
+    assert list(at.table[0].value["原声音轨"]) == ["有", "无"]
     buttons = at.get("download_button")
     assert len(at.get("video")) == len(buttons) == 1
     assert buttons[0].proto.ignore_rerun is True
     output = at.session_state["result"].output_path
+    original_task = at.session_state["upload_task"]
+    original_bytes = output.read_bytes()
     assert float(_probe(output)["format"]["duration"]) == pytest.approx(8.7, abs=0.2)
 
     run = subprocess.run
@@ -248,10 +252,25 @@ def test_fixed_plan_renders_and_failed_retry_clears_ui(tmp_path, monkeypatch):
 
     assert not at.exception
     assert "渲染成片失败" in at.error[0].value
-    assert not at.get("video") and not at.get("download_button")
+    assert len(at.get("video")) == len(at.get("download_button")) == 1
+    assert "上次成功的成片" in [heading.value for heading in at.subheader]
+    assert at.session_state["upload_task"] == original_task
     assert at.session_state["result"].output_path is None
+    assert output.read_bytes() == original_bytes
     assert list(job_root.rglob("output.mp4")) == [output]
     assert not list(job_root.rglob(".render-*"))
+
+    at.button[1].click().run()
+    assert not at.exception and not at.get("video")
+    assert not at.file_uploader[0].value
+    at.file_uploader[0].set_value([
+        (source.path.name, source.path.read_bytes(), "video/mp4") for source in sources
+    ]).run()
+    at.button[0].click().run()
+    assert not at.exception and not at.get("video")
+    assert at.session_state["upload_task"].directory != original_task.directory
+    assert len(list(job_root.iterdir())) == 2
+    assert output.read_bytes() == original_bytes
 
 
 @pytest.mark.skipif(

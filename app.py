@@ -5,8 +5,10 @@ from __future__ import annotations
 import json
 import os
 import uuid
+from dataclasses import dataclass
 from datetime import datetime
 from pathlib import Path
+from tempfile import mkdtemp
 from typing import Sequence
 
 import streamlit as st
@@ -43,6 +45,13 @@ PLAN_LABELS = {
         "以上为固定样例方案，不代表 AI 分析结果，不能作为验收证据。",
     ),
 }
+
+
+@dataclass(frozen=True)
+class UploadTask:
+    directory: Path
+    file_ids: tuple[str, ...]
+    uploads: tuple[Upload, ...]
 
 
 def use_mock() -> bool:
@@ -85,6 +94,27 @@ def create_job_dir() -> Path:
     job_dir = JOB_ROOT / f"{stamp}-{uuid.uuid4().hex[:6]}"
     job_dir.mkdir(parents=True, exist_ok=False)
     return job_dir
+
+
+def reset_task() -> None:
+    for key in ("upload_task", "result", "last_success", "result_mode", "custom-prompt"):
+        st.session_state.pop(key, None)
+    st.session_state["uploader_generation"] = st.session_state.get("uploader_generation", 0) + 1
+
+
+def prepare_attempt(files: Sequence) -> tuple[UploadTask, Path]:
+    file_ids = tuple(file.file_id for file in files)
+    task = st.session_state.get("upload_task")
+    if task is not None and task.file_ids == file_ids:
+        return task, Path(mkdtemp(prefix="attempt-", dir=task.directory))
+
+    directory = create_job_dir()
+    uploads = build_uploads(files, directory / "input")
+    attempt = Path(mkdtemp(prefix="attempt-", dir=directory))
+    task = UploadTask(directory, file_ids, tuple(uploads))
+    st.session_state["upload_task"] = task
+    st.session_state.pop("last_success", None)
+    return task, attempt
 
 
 def load_mock_result() -> JobResult:
@@ -189,7 +219,8 @@ def main() -> None:
 
     st.selectbox("预置工作流", [workflow.name])
     files = st.file_uploader(
-        "上传素材（MP4，可多选）", type=["mp4"], accept_multiple_files=True
+        "上传素材（MP4，可多选）", type=["mp4"], accept_multiple_files=True,
+        key=f"uploads-{st.session_state.get('uploader_generation', 0)}",
     )
     prompt_input = st.text_area(
         "自定义剪辑提示词（可选，留空使用预置提示词）",
@@ -201,32 +232,51 @@ def main() -> None:
     )
 
     if st.button("生成粗剪", type="primary"):
-        # 先清掉上一次结果，失败任务不得复用上次成功的画面。
-        st.session_state.pop("result", None)
         problem = check_files(files or [])
         if problem is not None:
             st.error(problem)
         else:
-            job_dir = create_job_dir()
-            uploads = build_uploads(files, job_dir / "input")
-            with st.status("正在生成…", expanded=True) as status:
-                st.write(
-                    f"已接收 {len(uploads)} 个素材："
-                    + "、".join(upload.source_id for upload in uploads)
-                )
-                result = generate(uploads, PRESET_ID, job_dir, prompt_override=prompt_input.strip() or None)
-                succeeded = result.status == "success"
-                status.update(
-                    label="生成完成" if succeeded else "生成失败",
-                    state="complete" if succeeded else "error",
-                )
-            st.session_state["result"] = result
-            # 结果渲染要按本次模式标注方案来源，不能事后猜环境变量。
-            st.session_state["result_mode"] = mode
+            try:
+                task, attempt = prepare_attempt(files)
+            except OSError as exc:
+                st.error(f"保存任务失败：{exc}")
+            else:
+                with st.status("正在生成…", expanded=True) as status:
+                    st.write(
+                        f"已接收 {len(task.uploads)} 个素材："
+                        + "、".join(upload.source_id for upload in task.uploads)
+                    )
+                    result = generate(
+                        task.uploads, PRESET_ID, attempt, prompt_override=prompt_input.strip() or None,
+                    )
+                    succeeded = result.status == "success"
+                    status.update(
+                        label="生成完成" if succeeded else "生成失败",
+                        state="complete" if succeeded else "error",
+                    )
+                st.session_state["result"] = result
+                st.session_state["result_mode"] = mode
+                if succeeded:
+                    st.session_state["last_success"] = (result, mode)
+
+    st.button("新建任务", on_click=reset_task)
 
     result = st.session_state.get("result")
     if result is not None:
+        if result.sources:
+            st.subheader("素材")
+            st.table([
+                {
+                    "素材": source.source_id,
+                    "时长（秒）": f"{source.duration_s:.2f}",
+                    "原声音轨": "有" if source.has_audio else "无",
+                }
+                for source in result.sources
+            ])
         render_result(result, st.session_state.get("result_mode", MODE_REAL))
+        if result.status == "error" and "last_success" in st.session_state:
+            st.subheader("上次成功的成片")
+            render_result(*st.session_state["last_success"])
 
 
 if __name__ == "__main__":

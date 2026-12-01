@@ -26,7 +26,7 @@ def probed_uploads(tmp_path, monkeypatch):
     probe = Mock(side_effect=[
         subprocess.CompletedProcess(
             ["ffprobe"], 0,
-            stdout=json.dumps({"streams": [{"index": 0}], "format": {"duration": duration}}),
+            stdout=json.dumps({"streams": [{"codec_type": "video"}], "format": {"duration": duration}}),
         )
         for duration in ("11.09", "5.6")
     ])
@@ -56,8 +56,8 @@ def test_tc_04a_uses_probe_durations_and_preserves_clip_order(probed_uploads, tm
     assert result.plan.clips[-1].end == 5.6
     sources, workflow, directory = analyzer.call_args.args
     assert sources == [
-        Source(uploads[0].source_id, uploads[0].path.resolve(), 11.09),
-        Source(uploads[1].source_id, uploads[1].path.resolve(), 5.6),
+        Source(uploads[0].source_id, uploads[0].path.resolve(), 11.09, False),
+        Source(uploads[1].source_id, uploads[1].path.resolve(), 5.6, False),
     ]
     assert workflow.workflow_id == PRESET_ID
     assert directory == job_dir
@@ -106,7 +106,9 @@ def test_tc_04b_analyzer_timeout_never_calls_editor(probed_uploads, tmp_path, mo
 
     result = pipeline.run_pipeline(uploads, PRESET_ID, tmp_path / "job", analyze_plan=analyzer)
 
-    assert result == JobResult(status="error", error="分析素材失败：等待结果超时，请重试")
+    assert result.status == "error"
+    assert result.error == "分析素材失败：等待结果超时，请重试"
+    assert [source.source_id for source in result.sources] == ["video_01", "video_02"]
     editor.assert_not_called()
 
 
@@ -117,7 +119,7 @@ def test_prompt_override_reaches_real_analyzer_only(tmp_path, monkeypatch):
         upload.path.touch()
     probe = Mock(return_value=subprocess.CompletedProcess(
         ["ffprobe"], 0,
-        stdout=json.dumps({"streams": [{"index": 0}], "format": {"duration": "11.09"}}),
+        stdout=json.dumps({"streams": [{"codec_type": "video"}], "format": {"duration": "11.09"}}),
     ))
     monkeypatch.setattr(pipeline.subprocess, "run", probe)
     calls = []
@@ -146,8 +148,8 @@ def test_prompt_override_reaches_real_analyzer_only(tmp_path, monkeypatch):
     # 精确参数断言：固定方案替身只收三个位置参数，prompt_override 不得透传。
     stub.assert_called_once_with(
         [
-            Source("video_01", (tmp_path / "z.mp4").resolve(), 11.09),
-            Source("video_02", (tmp_path / "a.mp4").resolve(), 11.09),
+            Source("video_01", (tmp_path / "z.mp4").resolve(), 11.09, False),
+            Source("video_02", (tmp_path / "a.mp4").resolve(), 11.09, False),
         ],
         load_workflow(PRESET_ID),
         tmp_path / "j3",

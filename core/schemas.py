@@ -17,6 +17,7 @@ class Upload:
 class Source(Upload):
     # 由管线使用 FFprobe 从原片获得。
     duration_s: float
+    has_audio: bool | None = None
 
 
 @dataclass(frozen=True)
@@ -45,6 +46,7 @@ class JobResult:
     output_path: Path | None = None
     plan: EditPlan | None = None
     error: str | None = None
+    sources: tuple[Source, ...] = ()
 
 
 def _seconds(value: object) -> float:
