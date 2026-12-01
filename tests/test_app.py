@@ -421,7 +421,7 @@ def test_workspace_reassesses_after_chat_and_keeps_previous_mp4(tmp_path, monkey
     def model(sources, workflow, folder, *, prompt_override, response_contract=None, **kwargs):
         prompts.append(prompt_override)
         if response_contract == ASSESSMENT_CONTRACT:
-            return _assessment(campus, missing="补拍已上传" not in prompt_override)
+            return _assessment(campus, source_id=sources[-1].source_id, missing=len(sources) < 3)
         return _edit(sources[0].source_id, end=2)
 
     monkeypatch.setattr(workspace_mod, "analyze", model)
@@ -450,8 +450,16 @@ def test_workspace_reassesses_after_chat_and_keeps_previous_mp4(tmp_path, monkey
     at.chat_input[0].set_value("补拍已上传，请补全活动收尾。").run()
     assert not at.exception
     assert job.creation is None and job.last_success.output_path == first
+    uploader = at.file_uploader[0]
+    existing_records = [(file.file_id, file.name, file.getvalue(), file.type) for file in uploader.value]
+    uploader.set_value([("ending.mp4", sources[-1].path.read_bytes(), "video/mp4")])
+    # 保留前两份的上传 ID，模拟浏览器在多选控件中追加一份素材。
+    uploader._files[:0] = existing_records
+    at.run()
     click("评估素材")
     assert "补拍已上传" in prompts[-1]
     assert not any("缺少素材" in warning.value for warning in at.warning)
+    assert [source.source_id for source in job.sources] == ["video_01", "video_02", "video_03"]
+    assert job.creation.steps[-1].source_ids == ("video_03",)
     assert job.creation.revision > job.artifact_revision
     assert job.last_success.output_path == first

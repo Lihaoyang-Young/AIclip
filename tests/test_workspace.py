@@ -98,6 +98,7 @@ def test_stage_authorization_and_retained_artifact(mode, tmp_path, monkeypatch):
         job.approve("cut", selected_revision)
     if mode != "auto":
         job.approve("creation", job.creation.revision)
+
     def request_render(*args, **kwargs):
         return _edit().replace('{"workflow_id"', '{"tool":"render","workflow_id"')
 
@@ -120,3 +121,24 @@ def test_stage_authorization_and_retained_artifact(mode, tmp_path, monkeypatch):
     assert job.last_success.output_path == output and output.read_bytes() == b"known result"
     assert len(list(tmp_path.rglob("output.mp4"))) == 1
     assert any(event.get("code") == "SOURCE_UNKNOWN" for event in job.events)
+
+    monkeypatch.setattr(workspace, "analyze", select)
+
+    def fail_render(*args, **kwargs):
+        raise RuntimeError("模拟渲染中断")
+
+    monkeypatch.setattr(workspace, "publish_plan", fail_render)
+    job.advance()
+    if mode != "auto":
+        if mode == "fine":
+            job.approve("preference", job.validation.revision)
+        job.approve("cut", job.validation.revision)
+        job.advance()
+    assert job.stage == "render" and job.error == "模拟渲染中断"
+    assert job.last_success.output_path == output
+    monkeypatch.setattr(workspace, "publish_plan", render)
+    job.advance()
+    assert job.stage == "complete" and job.last_success.output_path != output
+    assert output.read_bytes() == b"known result"
+    with pytest.raises(PermissionError):
+        job.render()
