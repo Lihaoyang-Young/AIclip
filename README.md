@@ -1,10 +1,10 @@
 # AIclip · 校园 Vlog 智能剪辑
 
-四人团队的中期 MVP。目标是上传真实 MP4、应用预置工作流并自动导出粗剪成片，随后用两组独立校园素材验证复用。骨架已提供公共类型、预置配置、剪辑计划样例和离线检查。千问调用、FFprobe 探测、FFmpeg 渲染和页面交互由各工作包接入。
+上传 MP4、应用校园 Vlog 工作流并导出粗剪成片。第二阶段将加入素材评估、创作计划确认和更完整的成片能力。版本目标和发布条件见[第二阶段路线图](docs/ROADMAP.md)和[验收标准](docs/ACCEPTANCE.md)。
 
 ## 本地启动
 
-使用 Python 3.13、Git，以及能通过 `ffmpeg -version` 和 `ffprobe -version` 检查的 FFmpeg。编写和测试公共接口时可以先运行标准库测试。
+使用 Python 3.13、Git，以及能通过 `ffmpeg -version` 和 `ffprobe -version` 检查的 FFmpeg。导出对白字幕需要 FFmpeg 提供 `subtitles` 滤镜（libass），可用 `ffmpeg -filters` 检查。
 
 ```bash
 python -m venv .venv
@@ -18,7 +18,25 @@ python -m pytest
 python -m streamlit run app.py
 ```
 
-离线契约检查可用 `python -m unittest discover -s tests -v`。接入千问时复制 `.env.example` 为 `.env`，再填入 `DASHSCOPE_API_KEY`。真实素材放在 `samples/`，成片和响应保存在 `outputs/`。
+接入千问时复制 `.env.example` 为 `.env`，再填入 `DASHSCOPE_API_KEY`。真实素材放在 `samples/`，成片和响应保存在 `outputs/`。
+
+默认的创作工作区先评估素材，显示可用画面、缺口和补拍建议。协作模式依次确认创作计划和开剪，精细控制模式会额外确认策略偏差，全自动模式按预授权继续执行。上传补拍素材或在对话框补充目标后重新评估即可。上次成片仍可查看。选择「快速粗剪」可使用一步生成的入口。
+
+在配置好模型的环境中，可用以下命令从页面复现协作流程。将两个路径换成实际原片，流程会发起至少两次选段相关的模型调用。启用字幕后，有声选段也会调用语音识别。
+
+```powershell
+python -m scripts.check_workspace samples/intro.mp4 samples/action.mp4 --target 12 --subtitles
+```
+
+### 复现第二阶段开工基线
+
+将第一阶段复现包中的 `15276696_1920_1080_24fps.mp4` 放入 `samples/`。这个样例使用 Pexels 的公开视频，也可从[素材来源](https://www.pexels.com/video/15276696/)获取。配置千问密钥后，在仓库根目录运行：
+
+```powershell
+python -m scripts.check_baseline samples/15276696_1920_1080_24fps.mp4
+```
+
+命令使用页面默认的真实剪辑管线，会发起一次模型调用。在独立任务目录中保存校验后的方案和成片，并完整解码音视频轨。样例指纹、预期结果和实测记录见 [V0.0 基线](docs/evidence/V0.0.md)。
 
 ### 用固定方案联调
 
@@ -39,7 +57,11 @@ python -m streamlit run app.py
 
 切模式时注意：前两个变量都会覆盖默认行为，回到真实管线要把它们都清掉。真实模型调用较慢（46 秒素材实测单次约 2.5 分钟），纯界面调试建议用模拟模式。
 
-## 四人分工
+在原任务中再次点击「生成粗剪」，会沿用已保存的原片。重试失败时仍可预览和下载上次成功的成片。要单独剪另一组素材，点击「新建任务」。真实管线和固定方案模式会显示每份素材的编号、时长和原声音轨状态。
+
+真实管线可填写成片目标时长，模型按内容组织镜头。展开「字幕、声音和转场」可启用对白字幕、静音原声、淡黑转场，或上传可用于成片的 MP3、WAV、M4A 配乐。配乐会循环，并以较低音量与原声混合。启用字幕且识别到对白时，字幕直接写入画面，预览和下载后播放均无需另行开启。有声选段的对白识别使用同一个千问 API 密钥，服务地址默认沿用千问的域名，可用 `AICLIP_ASR_API_URL` 单独配置。识别失败或配乐不可用时，页面会提示并继续导出。
+
+## 第一阶段代码入口
 
 | 工作包 | 主要文件 | 独立调试方式 | 分支 |
 | --- | --- | --- | --- |

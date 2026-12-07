@@ -163,8 +163,8 @@ def test_analyze_offline_round_trip_records_evidence(ready_env, monkeypatch):
     assert base64.b64decode(videos[0]["video_url"]["url"].split(",", 1)[1]) == b"x" * 16
     task = payload["messages"][1]["content"][-1]["text"]
     assert f"workflow_id 固定为 {PRESET_ID}" in task
-    assert "video_01，原片时长 11.09 秒" in task
-    assert "video_02，原片时长 5.60 秒" in task
+    assert "video_01，可剪视频区间 0.000–11.090 秒" in task
+    assert "video_02，可剪视频区间 0.000–5.600 秒" in task
     assert "目标总时长" in task
     assert "只返回一个 JSON 对象" in task
 

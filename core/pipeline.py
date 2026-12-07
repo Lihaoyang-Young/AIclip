@@ -3,12 +3,14 @@
 import json
 import subprocess
 from collections.abc import Callable, Sequence
+from dataclasses import replace
 from math import isfinite
 from pathlib import Path
 
 from .analyzer import analyze
-from .editor import render
-from .schemas import JobResult, Source, Upload, Workflow, validate_plan
+from .editor import render, render_with_options
+from .schemas import EditPlan, JobResult, RenderOptions, Source, Upload, Workflow, validate_captions, validate_plan
+from .transcription import transcribe_selected
 from .workflow import load_workflow
 
 PlanAnalyzer = Callable[[list[Source], Workflow, Path], str]
@@ -24,7 +26,7 @@ def _probe_source(upload: Upload) -> Source:
         result = subprocess.run(
             [
                 "ffprobe", "-v", "error", "-f", "mov", "-protocol_whitelist", "file",
-                "-select_streams", "V:0", "-show_entries", "stream=index:format=duration",
+                "-show_entries", "stream=index,codec_type,start_time,duration:stream_disposition=attached_pic:format=start_time",
                 "-of", "json", str(path),
             ],
             check=True,
@@ -41,15 +43,56 @@ def _probe_source(upload: Upload) -> Source:
         raise RuntimeError(f"{label} 的 FFprobe 探测超时") from exc
 
     metadata = json.loads(result.stdout)
-    if not metadata.get("streams"):
+    streams = metadata.get("streams", [])
+    video = next((
+        stream for stream in streams
+        if stream["codec_type"] == "video" and not stream.get("disposition", {}).get("attached_pic")
+    ), None)
+    if video is None:
         raise ValueError(f"{label} 没有可剪辑的视频轨")
     try:
-        duration = float(metadata["format"]["duration"])
+        origin = float(metadata.get("format", {}).get("start_time", 0))
+        offset = float(video.get("start_time", origin)) - origin
+        duration = float(video["duration"])
+        end = offset + duration
     except (KeyError, TypeError, ValueError) as exc:
-        raise ValueError(f"{label} 没有可用的时长") from exc
-    if not isfinite(duration) or duration <= 0:
-        raise ValueError(f"{label} 没有可用的时长")
-    return Source(upload.source_id, path, duration)
+        raise ValueError(f"{label} 没有可用的视频轨时长") from exc
+    if not isfinite(end) or not isfinite(offset) or duration <= 0 or end <= 0:
+        raise ValueError(f"{label} 没有可用的视频轨时长")
+    audio = next((stream for stream in streams if stream["codec_type"] == "audio"), None)
+    return Source(
+        upload.source_id, path, end, audio is not None, max(0, offset),
+        video["index"], audio["index"] if audio is not None else None,
+    )
+
+
+def probe_uploads(uploads: Sequence[Upload]) -> list[Source]:
+    if not uploads:
+        raise ValueError("请先上传至少一个 MP4 文件")
+    if len({upload.source_id for upload in uploads}) != len(uploads):
+        raise ValueError("上传素材的 source_id 重复")
+    return [_probe_source(upload) for upload in uploads]
+
+
+def publish_plan(
+    plan: EditPlan, sources: list[Source], job_dir: Path, options: RenderOptions | None,
+    *, transcribe: bool,
+) -> JobResult:
+    warnings = ()
+    if transcribe:
+        rows, warnings = transcribe_selected(plan, sources, job_dir)
+        captions, discarded = validate_captions(rows, sources)
+        plan = replace(plan, captions=captions, discarded_captions=discarded)
+    media = render_with_options(plan, sources, job_dir, options) if options is not None else None
+    output = media.path if media else render(plan, sources, job_dir)
+    if not output.is_file() or output.stat().st_size == 0:
+        raise RuntimeError("没有生成可用的 MP4 文件")
+    return JobResult(
+        status="success", output_path=output, plan=plan, sources=tuple(sources),
+        subtitles_vtt=media.subtitles_vtt if media else None,
+        warnings=warnings + (media.warnings if media else ()),
+        effects=media.effects if media else (),
+    )
 
 
 def run_pipeline(
@@ -59,20 +102,19 @@ def run_pipeline(
     *,
     analyze_plan: PlanAnalyzer | None = None,
     prompt_override: str | None = None,
+    allow_reorder: bool = False,
+    options: RenderOptions | None = None,
+    target_total_s: float | None = None,
 ) -> JobResult:
     """在独立任务目录执行；可传入固定方案提供者做离线联调。
 
     prompt_override 仅作用于真实分析器；固定方案/模拟模式忽略自定义提示词。
     """
-    stage = "检查上传素材"
+    stage = "探测素材" if uploads else "检查上传素材"
+    sources: list[Source] = []
+    include_captions = options is not None and options.subtitles
     try:
-        if not uploads:
-            raise ValueError("请先上传至少一个 MP4 文件")
-        if len({upload.source_id for upload in uploads}) != len(uploads):
-            raise ValueError("上传素材的 source_id 重复")
-
-        stage = "探测素材"
-        sources = [_probe_source(upload) for upload in uploads]
+        sources = probe_uploads(uploads)
 
         stage = "加载工作流"
         workflow = load_workflow(workflow_id)
@@ -81,23 +123,31 @@ def run_pipeline(
         job_dir.mkdir(parents=True, exist_ok=True)
         if analyze_plan is not None:
             raw = analyze_plan(sources, workflow, job_dir)
-        elif prompt_override:
-            raw = analyze(sources, workflow, job_dir, prompt_override=prompt_override)
         else:
-            raw = analyze(sources, workflow, job_dir)
+            analysis_options = {}
+            if prompt_override:
+                analysis_options["prompt_override"] = prompt_override
+            if allow_reorder:
+                analysis_options["allow_reorder"] = True
+            if target_total_s is not None:
+                analysis_options["target_total_s"] = target_total_s
+            raw = analyze(sources, workflow, job_dir, **analysis_options)
         if not isinstance(raw, str):
             raise ValueError("方案提供者未返回 JSON 文本")
 
         stage = "校验剪辑方案"
-        plan = validate_plan(raw, sources, workflow.workflow_id)
+        plan = validate_plan(
+            raw, sources, workflow.workflow_id, allow_reorder=allow_reorder,
+            include_captions=include_captions and analyze_plan is not None,
+        )
 
         stage = "渲染成片"
-        output = render(plan, sources, job_dir)
-        if not output.is_file() or output.stat().st_size == 0:
-            raise RuntimeError("没有生成可用的 MP4 文件")
+        return publish_plan(
+            plan, sources, job_dir, options, transcribe=include_captions and analyze_plan is None,
+        )
     except (TimeoutError, subprocess.TimeoutExpired):
-        return JobResult(status="error", error=f"{stage}失败：等待结果超时，请重试")
+        return JobResult(
+            status="error", error=f"{stage}失败：等待结果超时，请重试", sources=tuple(sources),
+        )
     except (OSError, RuntimeError, ValueError) as exc:
-        return JobResult(status="error", error=f"{stage}失败：{exc}")
-
-    return JobResult(status="success", output_path=output, plan=plan)
+        return JobResult(status="error", error=f"{stage}失败：{exc}", sources=tuple(sources))

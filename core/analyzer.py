@@ -94,9 +94,12 @@ def build_proxy(source: Source, job_dir: Path) -> Path:
     job_dir.mkdir(parents=True, exist_ok=True)
     output = job_dir / f"proxy_{source.source_id}.mp4"
     label = f"素材 {source.source_id}"
+    video_map = "0:V:0" if source.video_stream_index is None else f"0:{source.video_stream_index}"
+    audio_map = "0:a:0?" if source.audio_stream_index is None else f"0:{source.audio_stream_index}"
     command = [
         "ffmpeg", "-y", "-v", "error",
         "-i", str(source.path),
+        "-map", video_map, "-map", audio_map,
         "-vf", (
             f"scale={PROXY_BOX}:{PROXY_BOX}:"
             "force_original_aspect_ratio=decrease:force_divisible_by=2"
@@ -148,10 +151,11 @@ def build_payload(
     model: str,
     target_total_s: float,
     prompt: str,
+    response_contract: str | None = None,
 ) -> dict:
     """组装 DashScope OpenAI 兼容格式的多模态请求（视频以 base64 内嵌）。"""
     listing = [
-        f"- source_id={source.source_id}，原片时长 {source.duration_s:.2f} 秒"
+        f"- source_id={source.source_id}，可剪视频区间 {source.video_start_s:.3f}–{source.duration_s:.3f} 秒"
         for source in sources
     ]
     content: list[dict] = []
@@ -159,7 +163,8 @@ def build_payload(
         content.append({
             "type": "text",
             "text": (
-                f"素材 {source.source_id}：原片时长 {source.duration_s:.2f} 秒。"
+                f"素材 {source.source_id}：可剪视频区间 "
+                f"{source.video_start_s:.3f}–{source.duration_s:.3f} 秒。"
                 "下面是它的代理视频，未裁切、未变速，时间与原片同起点。"
             ),
         })
@@ -172,9 +177,11 @@ def build_payload(
             "素材清单（按上传顺序）：\n"
             + "\n".join(listing)
             + f"\n\n成片目标总时长约 {target_total_s:g} 秒，围绕它做取舍。\n"
-            '只输出一个 JSON 对象，形如 {"workflow_id": "...", "clips": '
-            '[{"source_id": "...", "start": 0.0, "end": 0.0, "reason": "..."}]}，'
-            "不要输出解释或代码块标记。"
+             + (response_contract or (
+                 '只输出一个 JSON 对象，形如 {"workflow_id": "...", "clips": '
+                 '[{"source_id": "...", "start": 0.0, "end": 0.0, "reason": "..."}]}'
+             ))
+             + "。不要输出解释或代码块标记。"
         ),
     })
     return {
@@ -184,12 +191,13 @@ def build_payload(
                 "role": "system",
                 "content": [{
                     "type": "text",
-                    "text": "你是校园 Vlog 的粗剪助手，只依据画面与声音中可见可听的事实做取舍。",
+                    "text": "你是视频粗剪助手，只依据画面与声音中可见可听的事实做取舍。",
                 }],
             },
             {"role": "user", "content": content},
         ],
         "stream": True,
+        "stream_options": {"include_usage": True},
         "modalities": ["text"],
     }
 
@@ -213,7 +221,7 @@ def _delta_texts(event: dict) -> list[str]:
     return texts
 
 
-def _extract_text(raw: str) -> str:
+def _extract_text(raw: str, usage: dict | None = None) -> str:
     """聚合一次性 JSON 或流式（SSE）响应中的正文文本。"""
     stripped = raw.strip()
     lines = raw.splitlines()
@@ -221,7 +229,10 @@ def _extract_text(raw: str) -> str:
     # 正文里出现字面量 "data:" 时不会被误判为 SSE 而丢正文。
     if stripped.startswith("{"):
         try:
-            return "".join(_delta_texts(json.loads(stripped)))
+            event = json.loads(stripped)
+            if usage is not None and isinstance(event.get("usage"), dict):
+                usage.update(event["usage"])
+            return "".join(_delta_texts(event))
         except ValueError:
             return stripped
     # 流式 SSE：聚合所有 data: 行的正文。
@@ -235,7 +246,10 @@ def _extract_text(raw: str) -> str:
             if data == "[DONE]":
                 break
             try:
-                parts.extend(_delta_texts(json.loads(data)))
+                event = json.loads(data)
+                if usage is not None and isinstance(event.get("usage"), dict):
+                    usage.update(event["usage"])
+                parts.extend(_delta_texts(event))
             except ValueError:
                 continue
         return "".join(parts)
@@ -258,8 +272,7 @@ def _make_opener() -> urllib.request.OpenerDirector:
     return urllib.request.build_opener(_NoRedirectHandler)
 
 
-def call_model(payload: dict, api_key: str, *, url: str, timeout_s: float) -> tuple[str, float]:
-    """标准库 HTTP 调用模型，返回（响应正文，耗时秒）。"""
+def _request_model(payload: dict, api_key: str, *, url: str, timeout_s: float) -> tuple[str, float]:
     request = urllib.request.Request(
         url,
         data=json.dumps(payload).encode("utf-8"),
@@ -290,8 +303,15 @@ def call_model(payload: dict, api_key: str, *, url: str, timeout_s: float) -> tu
         raise RuntimeError(f"无法连接模型服务：{exc.reason}") from exc
     except TimeoutError as exc:
         raise TimeoutError(f"等待模型响应超过 {timeout_s:g} 秒") from exc
-    elapsed = time.monotonic() - started
-    text = _extract_text(raw.decode("utf-8", "replace"))
+    return raw.decode("utf-8", "replace"), time.monotonic() - started
+
+
+def call_model(
+    payload: dict, api_key: str, *, url: str, timeout_s: float, usage: dict | None = None,
+) -> tuple[str, float]:
+    """标准库 HTTP 调用模型，返回（响应正文，耗时秒）。"""
+    raw, elapsed = _request_model(payload, api_key, url=url, timeout_s=timeout_s)
+    text = _extract_text(raw, usage)
     if not text.strip():
         raise RuntimeError("模型返回了空响应")
     return text, elapsed
@@ -302,6 +322,10 @@ def analyze(
     workflow: Workflow,
     job_dir: Path,
     prompt_override: str | None = None,
+    *,
+    allow_reorder: bool = False,
+    target_total_s: float | None = None,
+    response_contract: str | None = None,
 ) -> str:
     """返回模型原始 JSON 正文，时间基准为各自原片的 0 秒。
 
@@ -315,18 +339,29 @@ def analyze(
     if not _is_secure_url(url):
         raise ValueError("AICLIP_API_URL 必须以 https:// 开头（本地调试可用 http://localhost）")
     timeout_s = float(os.environ.get("AICLIP_TIMEOUT_S") or DEFAULT_TIMEOUT_S)
-    target_total_s = float(os.environ.get("AICLIP_TARGET_TOTAL_S") or DEFAULT_TARGET_TOTAL_S)
+    if target_total_s is None:
+        target_total_s = float(os.environ.get("AICLIP_TARGET_TOTAL_S") or DEFAULT_TARGET_TOTAL_S)
+    if not 0 < target_total_s < float("inf"):
+        raise ValueError("目标时长必须为正数")
 
     job_dir.mkdir(parents=True, exist_ok=True)
     custom = (prompt_override or "").strip()
     prompt_text = custom or PROMPT_PATH.read_text(encoding="utf-8").strip()
     prompt_source = "custom" if custom else "preset"
+    if allow_reorder:
+        prompt_text += (
+            "\n播放顺序以 clips 数组为准，可为叙事跨素材重排。"
+            "按剪辑目标组织镜头，无需遵循上传顺序。"
+        )
+    elif not custom:
+        prompt_text += "\n片段按素材上传顺序组织，同一素材内按起始时间递增。"
     proxies = [build_proxy(source, job_dir) for source in sources]
     payload = build_payload(
         sources, workflow, proxies, model=model, target_total_s=target_total_s,
-        prompt=prompt_text,
+        prompt=prompt_text, response_contract=response_contract,
     )
-    text, elapsed = call_model(payload, api_key, url=url, timeout_s=timeout_s)
+    usage: dict = {}
+    text, elapsed = call_model(payload, api_key, url=url, timeout_s=timeout_s, usage=usage)
 
     (job_dir / "analysis_response.txt").write_text(text, encoding="utf-8")
     meta = {
@@ -337,6 +372,7 @@ def analyze(
         "prompt_source": prompt_source,
         "prompt_sha256": hashlib.sha256(prompt_text.encode("utf-8")).hexdigest()[:16],
         "elapsed_s": round(elapsed, 3),
+        "usage": usage or None,
         "finished_at": datetime.now().isoformat(timespec="seconds"),
         "sources": [
             {"source_id": s.source_id, "duration_s": s.duration_s} for s in sources
