@@ -324,7 +324,7 @@ def workspace_page() -> None:
 
     if workspace.sources:
         st.table([
-            {"素材": source.source_id, "时长（秒）": round(source.duration_s, 2),
+            {"素材": source.source_id, "时长（秒）": round(source.video_duration_s, 2),
              "原声音轨": "有" if source.has_audio else "无"}
             for source in workspace.sources
         ])
@@ -490,7 +490,7 @@ def main() -> None:
             st.table([
                 {
                     "素材": source.source_id,
-                    "时长（秒）": f"{source.duration_s:.2f}",
+                    "时长（秒）": f"{source.video_duration_s:.2f}",
                     "原声音轨": "有" if source.has_audio else "无",
                 }
                 for source in result.sources

@@ -39,6 +39,8 @@ def _run(program: str, stage: str, args: list[str], *, cwd: Path | None = None) 
 
 
 def _streams(source: Source) -> tuple[int, int | None]:
+    if source.video_stream_index is not None:
+        return source.video_stream_index, source.audio_stream_index
     stage = f"探测素材 {source.source_id}"
     result = _run("ffprobe", stage, [
         "-v", "error", "-show_entries", "stream=index,codec_type:stream_disposition=attached_pic",

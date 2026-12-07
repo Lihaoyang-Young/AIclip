@@ -533,3 +533,42 @@ def test_longer_audio_does_not_extend_the_video_cut_range(tmp_path):
     )
     assert result.status == "success"
     assert float(_probe(result.output_path)["format"]["duration"]) == pytest.approx(0.5, abs=0.04)
+
+
+@pytest.mark.skipif(
+    not (shutil.which("ffmpeg") and shutil.which("ffprobe")), reason="需要 FFmpeg 和 FFprobe",
+)
+def test_proxy_and_render_use_same_video_track(tmp_path):
+    from core.analyzer import build_proxy
+    from core.schemas import Upload
+    from core.workflow import PRESET_ID
+
+    video = tmp_path / "dual.mp4"
+    _media(
+        "ffmpeg", "-f", "lavfi", "-i", "color=red:s=160x90:d=1",
+        "-f", "lavfi", "-i", "color=blue:s=320x180:d=4",
+        "-map", "0:v", "-map", "1:v", "-disposition:v:0", "0", "-disposition:v:1", "default",
+        "-c:v", "libx264", str(video),
+    )
+    info = _probe(video)
+    assert info["streams"][1]["disposition"]["default"] == 1
+    proxies = []
+
+    def proposal(sources, workflow, folder):
+        assert sources[0].video_stream_index == 0
+        assert sources[0].video_duration_s == pytest.approx(1)
+        proxies.append(build_proxy(sources[0], folder))
+        data = json.loads(_edit(end=0.75))
+        data["clips"][0]["start"] = 0.25
+        return json.dumps(data)
+
+    result = pipeline_mod.run_pipeline(
+        [Upload("video_01", video)], PRESET_ID, tmp_path / "job", analyze_plan=proposal,
+    )
+    assert result.status == "success", result.error
+    for path in (proxies[0], result.output_path):
+        rgb = _media(
+            "ffmpeg", "-i", str(path), "-frames:v", "1", "-vf", "scale=1:1",
+            "-pix_fmt", "rgb24", "-f", "rawvideo", "-",
+        )
+        assert rgb[0] > 200 and rgb[2] < 30

@@ -94,9 +94,12 @@ def build_proxy(source: Source, job_dir: Path) -> Path:
     job_dir.mkdir(parents=True, exist_ok=True)
     output = job_dir / f"proxy_{source.source_id}.mp4"
     label = f"素材 {source.source_id}"
+    video_map = "0:V:0" if source.video_stream_index is None else f"0:{source.video_stream_index}"
+    audio_map = "0:a:0?" if source.audio_stream_index is None else f"0:{source.audio_stream_index}"
     command = [
         "ffmpeg", "-y", "-v", "error",
         "-i", str(source.path),
+        "-map", video_map, "-map", audio_map,
         "-vf", (
             f"scale={PROXY_BOX}:{PROXY_BOX}:"
             "force_original_aspect_ratio=decrease:force_divisible_by=2"
@@ -160,7 +163,8 @@ def build_payload(
         content.append({
             "type": "text",
             "text": (
-                f"素材 {source.source_id}：原片时长 {source.duration_s:.2f} 秒。"
+                f"素材 {source.source_id}：可剪视频区间 "
+                f"{source.video_start_s:.3f}–{source.duration_s:.3f} 秒。"
                 "下面是它的代理视频，未裁切、未变速，时间与原片同起点。"
             ),
         })

@@ -26,7 +26,7 @@ def _probe_source(upload: Upload) -> Source:
         result = subprocess.run(
             [
                 "ffprobe", "-v", "error", "-f", "mov", "-protocol_whitelist", "file",
-                "-show_entries", "stream=codec_type,start_time,duration:stream_disposition=attached_pic:format=start_time",
+                "-show_entries", "stream=index,codec_type,start_time,duration:stream_disposition=attached_pic:format=start_time",
                 "-of", "json", str(path),
             ],
             check=True,
@@ -59,7 +59,11 @@ def _probe_source(upload: Upload) -> Source:
         raise ValueError(f"{label} 没有可用的视频轨时长") from exc
     if not isfinite(end) or not isfinite(offset) or duration <= 0 or end <= 0:
         raise ValueError(f"{label} 没有可用的视频轨时长")
-    return Source(upload.source_id, path, end, any(s["codec_type"] == "audio" for s in streams), max(0, offset))
+    audio = next((stream for stream in streams if stream["codec_type"] == "audio"), None)
+    return Source(
+        upload.source_id, path, end, audio is not None, max(0, offset),
+        video["index"], audio["index"] if audio is not None else None,
+    )
 
 
 def probe_uploads(uploads: Sequence[Upload]) -> list[Source]:

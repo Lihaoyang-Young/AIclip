@@ -15,10 +15,16 @@ class Upload:
 
 @dataclass(frozen=True)
 class Source(Upload):
-    # 由管线使用 FFprobe 从原片获得。
+    # 旧字段名：保存可剪区间的终点（相对原片时间轴）。
     duration_s: float
     has_audio: bool | None = None
     video_start_s: float = 0
+    video_stream_index: int | None = None
+    audio_stream_index: int | None = None
+
+    @property
+    def video_duration_s(self) -> float:
+        return self.duration_s - self.video_start_s
 
 
 @dataclass(frozen=True)
