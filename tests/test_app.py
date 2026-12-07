@@ -421,7 +421,9 @@ def test_workspace_reassesses_after_chat_and_keeps_previous_mp4(tmp_path, monkey
     def model(sources, workflow, folder, *, prompt_override, response_contract=None, **kwargs):
         prompts.append(prompt_override)
         if response_contract == ASSESSMENT_CONTRACT:
-            return _assessment(campus, source_id=sources[-1].source_id, missing=len(sources) < 3)
+            assessment = json.loads(_assessment(campus, source_id=sources[-1].source_id, missing=len(sources) < 3))
+            assessment["steps"][0]["fallback"] = "可补拍一段更清楚的开场全景"
+            return json.dumps(assessment)
         return _edit(sources[0].source_id, end=2)
 
     monkeypatch.setattr(workspace_mod, "analyze", model)
@@ -439,6 +441,7 @@ def test_workspace_reassesses_after_chat_and_keeps_previous_mp4(tmp_path, monkey
 
     click("评估素材")
     assert any("结果或收尾缺少素材" in warning.value for warning in at.warning)
+    assert any("可补拍一段更清楚的开场全景" in caption.value for caption in at.caption)
     assert not at.get("video")
     click("确认创作计划")
     click("确认开剪")

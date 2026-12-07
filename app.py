@@ -334,6 +334,8 @@ def workspace_page() -> None:
         for step in creation.steps:
             if step.source_ids:
                 st.write(f"{step.node}（{'、'.join(step.source_ids)}） · {step.evidence}")
+                if step.fallback.strip():
+                    st.caption(f"补充建议 · {step.fallback}")
             else:
                 st.warning(f"{step.node}缺少素材。建议拍摄{step.action}，用于{step.purpose}。")
                 st.caption(f"现有素材可采用的方案 · {step.fallback}")
