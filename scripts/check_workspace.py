@@ -1,6 +1,7 @@
 """从 Streamlit 页面运行创作工作区，保存方案和媒体检查结果。"""
 
 import argparse
+import json
 import os
 import subprocess
 from pathlib import Path
@@ -15,6 +16,34 @@ def _check_page(page: AppTest) -> None:
         raise RuntimeError("；".join(problems))
 
 
+def _click(page: AppTest, label: str) -> None:
+    next(button for button in page.button if button.label == label).click().run()
+    _check_page(page)
+
+
+def _export(page: AppTest) -> Path:
+    for label in ("确认创作计划", "确认开剪"):
+        _click(page, label)
+    workspace = page.session_state["workspace"]
+    if workspace.stage != "complete" or not page.get("video") or not page.get("download_button"):
+        raise RuntimeError("工作区未显示预览和下载入口")
+
+    output = workspace.last_success.output_path
+    media = subprocess.check_output([
+        "ffprobe", "-v", "error", "-show_streams", "-show_format", "-of", "json", str(output),
+    ])
+    output.with_name("ffprobe.json").write_bytes(media)
+    subtitles = workspace.last_success.subtitles_vtt
+    if subtitles:
+        output.with_name("subtitles.vtt").write_text(subtitles, encoding="utf-8")
+    subprocess.run([
+        "ffmpeg", "-v", "error", "-xerror", "-i", str(output),
+        "-map", "0:v:0", "-map", "0:a:0", "-f", "null", "-",
+    ], check=True)
+    print(output, flush=True)
+    return output
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("videos", nargs="+", type=Path)
@@ -22,6 +51,7 @@ def main() -> int:
     parser.add_argument("--goal", default="根据实际素材组织完整叙事，保留关键动作和对白")
     parser.add_argument("--target", type=int, default=30)
     parser.add_argument("--subtitles", action="store_true")
+    parser.add_argument("--pickup", type=Path, help="在第一次导出后追加一条素材并重新评估")
     args = parser.parse_args()
     os.environ.pop("AICLIP_PLAN_FILE", None)
     os.environ.pop("AICLIP_USE_MOCK", None)
@@ -39,23 +69,34 @@ def main() -> int:
     if args.subtitles:
         page.checkbox[0].check()
     page.run()
-    for label in ("评估素材", "确认创作计划", "确认开剪"):
-        next(button for button in page.button if button.label == label).click().run()
-        _check_page(page)
-    workspace = page.session_state["workspace"]
-    if workspace.stage != "complete" or not page.get("video") or not page.get("download_button"):
-        raise RuntimeError("工作区未显示预览和下载入口")
-
-    output = workspace.last_success.output_path
-    media = subprocess.check_output([
-        "ffprobe", "-v", "error", "-show_streams", "-show_format", "-of", "json", str(output),
-    ])
-    output.with_name("ffprobe.json").write_bytes(media)
-    subprocess.run([
-        "ffmpeg", "-v", "error", "-xerror", "-i", str(output),
-        "-map", "0:v:0", "-map", "0:a:0", "-f", "null", "-",
-    ], check=True)
-    print(output, flush=True)
+    _click(page, "评估素材")
+    first = _export(page)
+    if args.pickup:
+        workspace = page.session_state["workspace"]
+        previous_revision = workspace.creation.revision
+        original_sources = [(source.source_id, source.path) for source in workspace.sources]
+        uploader = page.file_uploader[0]
+        original_files = [(file.file_id, file.name, file.getvalue(), file.type) for file in uploader.value]
+        uploader.set_value([(args.pickup.name, args.pickup.read_bytes(), "video/mp4")])
+        # AppTest 的 set_value 会重发 ID，追加时保留已上传文件的 ID。
+        uploader._files[:0] = original_files
+        page.run()
+        _click(page, "评估素材")
+        workspace = page.session_state["workspace"]
+        current_sources = [(source.source_id, source.path) for source in workspace.sources]
+        if current_sources[:-1] != original_sources or len(current_sources) != len(original_sources) + 1:
+            raise RuntimeError("追加素材后原素材编号或路径发生变化")
+        if workspace.creation.revision <= previous_revision or workspace.last_success.output_path != first:
+            raise RuntimeError("追加素材后计划未更新，或上一份成片丢失")
+        second = _export(page)
+        if first == second or not first.is_file():
+            raise RuntimeError("重新导出未保留旧成片")
+        (workspace.directory / "pickup_check.json").write_text(json.dumps({
+            "before": str(first.relative_to(workspace.directory)),
+            "after": str(second.relative_to(workspace.directory)),
+            "source_ids": [source_id for source_id, _ in current_sources],
+            "revisions": [previous_revision, workspace.creation.revision],
+        }, indent=2), encoding="utf-8")
     return 0
 
 

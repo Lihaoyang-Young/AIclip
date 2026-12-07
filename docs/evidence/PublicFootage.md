@@ -31,3 +31,15 @@ Cinestudy 的纪录片项目提供同场活动采访和现场画面。Google Dri
 
 - 补拍前产物 `outputs/phase2-workspace-ynbt2db3/20261207-152557-0e083d/edit-2-n5i35iqd/render-qd_0w7ae/output.mp4`
 - 补拍后产物 `outputs/phase2-workspace-i3s_ko54/20261207-152816-b3054f/edit-2-vudwtv1z/render-lxezvfdg/output.mp4`
+
+## 发布前复验
+
+S1 按场地、比赛、比分的顺序重新剪辑。校验后的方案从第一段原片的 19.000 秒开始，排除了前面的颁奖画面。成片 38.033 秒，保留原声和三条英文字幕，音视频完整解码通过。字幕文本和语音识别时间已提取，仍需按原声人工抽查。
+
+- 成片与字幕保存在 `outputs/phase2-workspace-inuaw4hx/20261207-155837-6648f1/edit-2-s_o_nu9e/render-p5imd3ro/`。
+- 建议抽查成片 16.473–17.833 秒的 “Guys, what are you doing?” 和 34.633–36.393 秒的 “Team Red takes it all!”。
+
+S2 用 `scripts.check_workspace --pickup` 在一个页面会话内两次评估、确认并导出。补拍前模型明确指出缺少操作特写，并用场地画面暂时收尾。追加素材后原始两份素材的编号和路径保留，新增素材登记为 `video_03`。创作计划由第 1 版更新到第 3 版，新剪辑方案用机器人操作近景收尾，两版成片分别为 27.033 秒和 30.000 秒。脚本验证了重新评估时仍能获得上一版成片，以及新导出后旧文件仍可访问。两版均有字幕且通过音视频解码。
+
+- 同一任务的计划、两版成片和 `pickup_check.json` 保存在 `outputs/phase2-workspace-qq57qayq/20261207-155247-df0b02/`。
+- `python -m pytest -q` 通过 66 项测试和 9 个子测试。

@@ -2,6 +2,8 @@
 
 功能细节见 [PRD](PRD.md)，用例步骤见 [ACCEPTANCE](ACCEPTANCE.md)，交付顺序见 [ROADMAP](ROADMAP.md)。在这里维护关联和验收证据。
 
+S1 和 S2 使用公开学生赛事素材完成了页面导出及同任务补拍复验，覆盖 AT-01、AT-02、AT-03 和 AT-08 的实跑路径。剩余核对与产物见[公开素材复验](evidence/PublicFootage.md#发布前复验)。
+
 开工基线和现有样例盘点见 [V0.0 验证记录](evidence/V0.0.md)。P0 的正式验收样例与该基线分别登记。
 
 | 需求 | 优先级 | 目标版本 | 验收用例 | 状态 | 证据 |
