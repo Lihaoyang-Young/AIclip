@@ -36,6 +36,10 @@ def _export(page: AppTest) -> Path:
     subtitles = workspace.last_success.subtitles_vtt
     if subtitles:
         output.with_name("subtitles.vtt").write_text(subtitles, encoding="utf-8")
+    output.with_name("effects.json").write_text(json.dumps({
+        "effects": workspace.last_success.effects,
+        "warnings": workspace.last_success.warnings,
+    }, ensure_ascii=False, indent=2), encoding="utf-8")
     subprocess.run([
         "ffmpeg", "-v", "error", "-xerror", "-i", str(output),
         "-map", "0:v:0", "-map", "0:a:0", "-f", "null", "-",
@@ -52,6 +56,10 @@ def main() -> int:
     parser.add_argument("--target", type=int, default=30)
     parser.add_argument("--subtitles", action="store_true")
     parser.add_argument("--pickup", type=Path, help="在第一次导出后追加一条素材并重新评估")
+    parser.add_argument("--fade", action="store_true")
+    music = parser.add_mutually_exclusive_group()
+    music.add_argument("--music", type=Path)
+    music.add_argument("--missing-music", action="store_true", help="开启配乐，但不上传文件")
     args = parser.parse_args()
     os.environ.pop("AICLIP_PLAN_FILE", None)
     os.environ.pop("AICLIP_USE_MOCK", None)
@@ -67,8 +75,16 @@ def main() -> int:
     page.text_area(key="workspace-goal").set_value(args.goal)
     page.number_input[0].set_value(args.target)
     if args.subtitles:
-        page.checkbox[0].check()
+        page.checkbox(key=f"workspace-subtitles-{args.scene}-0").check()
+    if args.fade:
+        page.checkbox(key="workspace-fade-0").check()
+    if args.music or args.missing_music:
+        page.checkbox(key="workspace-music-enabled-0").check()
     page.run()
+    if args.music:
+        page.file_uploader(key="workspace-music-0").set_value((
+            args.music.name, args.music.read_bytes(), "audio/wav",
+        )).run()
     _click(page, "评估素材")
     first = _export(page)
     if args.pickup:

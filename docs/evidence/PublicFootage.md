@@ -44,4 +44,4 @@ S2 用 `scripts.check_workspace --pickup` 在一个页面会话内两次评估�
 - 同一任务的计划、两版成片和 `pickup_check.json` 保存在 `outputs/phase2-workspace-qq57qayq/20261207-155247-df0b02/`。
 - `python -m pytest -q` 通过 66 项测试和 9 个子测试。
 
-人工看片确认补拍后收尾更清楚。S1 看片反馈字幕不可见：旧版有三条识别结果，保存为可选字幕轨，在所用播放器中未直接显示。现改为启用字幕时直接写入画面。用原复验成片和同一份识别结果重导出，35 秒截图可见 “Team Red takes it all!”；FFmpeg 完整解码和实际帧像素回归通过。新版位于同一 `edit-2-s_o_nu9e/` 下的 `render-visible-subtitles/output.mp4`。字幕是否符合原话仍待人工确认。
+人工看片确认补拍后收尾更清楚。S1 看片反馈字幕不可见：旧版有三条识别结果，保存为可选字幕轨，在所用播放器中未直接显示。现改为启用字幕时直接写入画面。用原复验成片和同一份识别结果重导出，35 秒截图可见 “Team Red takes it all!”；FFmpeg 完整解码和实际帧像素回归通过。新版位于同一 `edit-2-s_o_nu9e/` 下的 `render-visible-subtitles/output.mp4`。用户复听后确认约 17 秒和 35 秒处的抽查字幕与原话一致。
