@@ -26,7 +26,7 @@ def _probe_source(upload: Upload) -> Source:
         result = subprocess.run(
             [
                 "ffprobe", "-v", "error", "-f", "mov", "-protocol_whitelist", "file",
-                "-show_entries", "stream=codec_type:stream_disposition=attached_pic:format=duration",
+                "-show_entries", "stream=codec_type,start_time,duration:stream_disposition=attached_pic:format=start_time",
                 "-of", "json", str(path),
             ],
             check=True,
@@ -44,18 +44,22 @@ def _probe_source(upload: Upload) -> Source:
 
     metadata = json.loads(result.stdout)
     streams = metadata.get("streams", [])
-    if not any(
-        stream["codec_type"] == "video" and not stream.get("disposition", {}).get("attached_pic")
-        for stream in streams
-    ):
+    video = next((
+        stream for stream in streams
+        if stream["codec_type"] == "video" and not stream.get("disposition", {}).get("attached_pic")
+    ), None)
+    if video is None:
         raise ValueError(f"{label} 没有可剪辑的视频轨")
     try:
-        duration = float(metadata["format"]["duration"])
+        origin = float(metadata.get("format", {}).get("start_time", 0))
+        offset = float(video.get("start_time", origin)) - origin
+        duration = float(video["duration"])
+        end = offset + duration
     except (KeyError, TypeError, ValueError) as exc:
-        raise ValueError(f"{label} 没有可用的时长") from exc
-    if not isfinite(duration) or duration <= 0:
-        raise ValueError(f"{label} 没有可用的时长")
-    return Source(upload.source_id, path, duration, any(s["codec_type"] == "audio" for s in streams))
+        raise ValueError(f"{label} 没有可用的视频轨时长") from exc
+    if not isfinite(end) or not isfinite(offset) or duration <= 0 or end <= 0:
+        raise ValueError(f"{label} 没有可用的视频轨时长")
+    return Source(upload.source_id, path, end, any(s["codec_type"] == "audio" for s in streams), max(0, offset))
 
 
 def probe_uploads(uploads: Sequence[Upload]) -> list[Source]:

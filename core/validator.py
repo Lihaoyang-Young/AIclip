@@ -38,19 +38,20 @@ def _repair(raw: str, sources: list[Source]) -> tuple[str, tuple[ValidationIssue
     rows = data.get("clips") if isinstance(data, dict) else None
     if not isinstance(rows, list):
         return text, tuple(issues)
-    durations = {source.source_id: source.duration_s for source in sources}
+    by_id = {source.source_id: source for source in sources}
     for index, row in enumerate(rows, 1):
         if not isinstance(row, dict) or not isinstance(row.get("source_id"), str):
             continue
-        duration = durations.get(row["source_id"])
-        if duration is None:
+        source = by_id.get(row["source_id"])
+        if source is None:
             continue
         try:
             start, end = _seconds(row.get("start")), _seconds(row.get("end"))
         except PlanError:
             continue
-        final_start, final_end = max(0, start), min(end, duration)
-        if (start < 0 or end > duration) and -0.05 <= start < end <= duration + 0.05:
+        first, last = source.video_start_s, source.duration_s
+        final_start, final_end = max(first, start), min(end, last)
+        if (start < first or end > last) and first - 0.05 <= start < end <= last + 0.05:
             if final_start < final_end:
                 row["start"], row["end"] = final_start, final_end
                 issues.append(ValidationIssue("BOUNDARY_ROUNDING", "已修正原片边界取整误差", index, True))

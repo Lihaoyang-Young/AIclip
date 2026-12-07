@@ -470,3 +470,66 @@ def test_workspace_reassesses_after_chat_and_keeps_previous_mp4(tmp_path, monkey
     assert job.creation.steps[-1].source_ids == ("video_03",)
     assert job.creation.revision > job.artifact_revision
     assert job.last_success.output_path == first
+
+
+def test_switching_to_auto_continues_pending_workspace(tmp_path, monkeypatch):
+    from core.scene import load_skills
+    from core.schemas import JobResult, Source
+
+    def model(sources, workflow, folder, *, response_contract=None, **kwargs):
+        return _assessment(load_skills()["campus"]) if response_contract == ASSESSMENT_CONTRACT else _edit()
+
+    def publish(plan, sources, folder, options, **kwargs):
+        output = folder / "output.mp4"
+        output.write_bytes(b"test video")
+        return JobResult("success", output, plan)
+
+    monkeypatch.setattr(workspace_mod, "analyze", model)
+    monkeypatch.setattr(workspace_mod, "publish_plan", publish)
+    monkeypatch.setattr(workspace_mod, "probe_uploads", lambda uploads: [
+        Source(item.source_id, item.path, 2) for item in uploads
+    ])
+    monkeypatch.setenv("AICLIP_OUTPUT_DIR", str(tmp_path))
+    monkeypatch.delenv("AICLIP_PLAN_FILE", raising=False)
+    monkeypatch.delenv(ui.MOCK_ENV, raising=False)
+    at = AppTest.from_file(str(APP_PATH), default_timeout=TIMEOUT).run()
+    at.file_uploader[0].set_value([("a.mp4", b"test", "video/mp4")]).run()
+    next(button for button in at.button if button.label == "评估素材").click().run()
+    assert at.session_state["workspace"].stage == "creation_review"
+    at.selectbox(key="authorization").set_value("auto").run()
+    job = at.session_state["workspace"]
+    assert not at.exception and not at.error
+    assert job.stage == "complete" and at.get("download_button")
+    assert [event["action"] for event in job.events if event.get("automatic")] == ["creation", "cut"]
+
+
+@pytest.mark.skipif(
+    not (shutil.which("ffmpeg") and shutil.which("ffprobe")), reason="需要 FFmpeg 和 FFprobe",
+)
+def test_longer_audio_does_not_extend_the_video_cut_range(tmp_path):
+    video = tmp_path / "uneven.mp4"
+    _media(
+        "ffmpeg", "-f", "lavfi", "-i", "color=s=160x90:d=1", "-f", "lavfi",
+        "-i", "sine=duration=4", "-c:v", "libx264", "-c:a", "aac", str(video),
+    )
+    from core.schemas import Upload
+    from core.workflow import PRESET_ID
+
+    def proposal(start, end):
+        data = json.loads(_edit(end=end))
+        data["clips"][0]["start"] = start
+        return lambda *_: json.dumps(data)
+
+    assert float(_probe(video)["format"]["duration"]) == 4
+    uploads = [Upload("video_01", video)]
+    for start in (0.5, 2.5):
+        result = pipeline_mod.run_pipeline(
+            uploads, PRESET_ID, tmp_path / f"bad-{start}", analyze_plan=proposal(start, 3.5),
+        )
+        assert result.sources[0].duration_s == pytest.approx(1)
+        assert result.status == "error" and "校验剪辑方案" in result.error
+    result = pipeline_mod.run_pipeline(
+        uploads, PRESET_ID, tmp_path / "valid", analyze_plan=proposal(0.5, 1),
+    )
+    assert result.status == "success"
+    assert float(_probe(result.output_path)["format"]["duration"]) == pytest.approx(0.5, abs=0.04)

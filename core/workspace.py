@@ -23,10 +23,17 @@ _TOOL_STAGES = {
     "probe": {"assess"},
     "evaluate": {"assess"},
     "select_segments": {"prepare_edit"},
+    "inspect_sources": {"prepare_edit"},
     "assemble": {"prepare_edit"},
     "validate": {"prepare_edit", "render"},
     "render": {"render"},
 }
+_EDIT_CONTRACT = (
+    '可直接调用 {"tool":"assemble","workflow_id":"campus_vlog_v1",'
+    '"clips":[{"source_id":"video_01","start":0.0,"end":1.0,"reason":"取舍依据"}]}，'
+    '或先调用 {"tool":"inspect_sources","source_ids":["video_01"]} 查询指定原片的精确可剪区间、音轨和关联叙事节点。'
+    '已有足够依据时直接组装；需要核对边界或来源时先查询。每次返回一个工具请求。'
+)
 
 
 class Workspace:
@@ -81,7 +88,7 @@ class Workspace:
                 return
             self.authorization = authorization
             self._approved.clear()
-            if self.creation is not None:
+            if self.creation is not None and self.stage != "complete":
                 self.stage = "creation_review"
             self._event("authorization", "changed", mode=authorization)
 
@@ -171,7 +178,7 @@ class Workspace:
                 previous = min(position for position in positions if position >= previous)
         return replace(validation, preferences=tuple(preferences))
 
-    def _assemble(self, proposal: str) -> str:
+    def _tool_request(self, proposal: str) -> dict:
         if not isinstance(proposal, str):
             raise ValueError("模型没有返回剪辑方案文本")
         text = proposal.strip()
@@ -182,10 +189,39 @@ class Workspace:
             data = json.loads(text)
         except (ValueError, RecursionError):
             # 格式错误交给 Validator 诊断。
-            return proposal
-        if isinstance(data, dict):
-            self._require(data.get("tool", "assemble") == "assemble", "assemble", "模型请求了当前阶段禁止的工具")
-        return proposal
+            return {}
+        return data if isinstance(data, dict) else {}
+
+    def _inspect_sources(self, source_ids: object) -> list[dict]:
+        by_id = {source.source_id: source for source in self.sources}
+        if not isinstance(source_ids, list) or not source_ids or any(
+            not isinstance(source_id, str) or source_id not in by_id for source_id in source_ids
+        ):
+            self._event("inspect_sources", "rejected", code="INVALID_SOURCE_IDS")
+            raise ValueError("查询必须使用当前任务登记的素材编号")
+        return [
+            {"source_id": source_id, "start": by_id[source_id].video_start_s,
+             "end": by_id[source_id].duration_s, "has_audio": by_id[source_id].has_audio,
+             "story_nodes": [step.node for step in self.creation.steps if source_id in step.source_ids]}
+            for source_id in dict.fromkeys(source_ids)
+        ]
+
+    def _select(self, selector, workflow, folder, prompt, target) -> str:
+        for turn in range(2):
+            proposal = self._tool("select_segments", lambda: selector(
+                self.sources, workflow, folder / f"turn-{turn + 1}", prompt_override=prompt,
+                allow_reorder=True, target_total_s=target, response_contract=_EDIT_CONTRACT,
+            ))
+            request = self._tool_request(proposal)
+            name = request.get("tool", "assemble")
+            if name == "assemble":
+                return self._tool("assemble", lambda: proposal)
+            self._require(name == "inspect_sources", "agent_tool", "模型请求了当前阶段禁止的工具")
+            self._require(turn == 0, "inspect_sources", "素材查询次数已达上限，请重新生成剪辑方案")
+            result = self._tool("inspect_sources", lambda: self._inspect_sources(request.get("source_ids")))
+            self._event("inspect_sources", "returned", source_ids=[row["source_id"] for row in result])
+            prompt += "\n素材查询结果：\n" + json.dumps(result, ensure_ascii=False) + "\n现在请调用 assemble。"
+        raise RuntimeError("模型没有完成剪辑方案")
 
     def prepare_edit(self, *, selector=None) -> None:
         with self._lock:
@@ -207,19 +243,11 @@ class Workspace:
             request = prompt
             for attempt in (1, 2):
                 folder = self._edit_dir / f"proposal-{attempt}"
-                proposal = self._tool("select_segments", lambda: (selector or analyze)(
-                    self.sources, workflow, folder, prompt_override=request, allow_reorder=True,
-                    target_total_s=skill.target_s,
-                    response_contract=(
-                        '选择并排序剪辑区间，使用 JSON {"tool":"assemble","workflow_id":"campus_vlog_v1",'
-                        '"clips":[{"source_id":"video_01","start":0.0,"end":1.0,"reason":"取舍依据"}]}。'
-                    ),
-                ))
-                self._raw = self._tool("assemble", lambda: self._assemble(proposal))
+                self._raw = self._select(selector or analyze, workflow, folder, request, skill.target_s)
                 validation = self._tool("validate", lambda: self._review(self._revision))
                 self._revision = validation.revision
                 self.validation = validation
-                folder.mkdir(exist_ok=True)
+                folder.mkdir(parents=True, exist_ok=True)
                 (folder / "validation.json").write_text(
                     json.dumps(asdict(validation), ensure_ascii=False, indent=2), encoding="utf-8",
                 )

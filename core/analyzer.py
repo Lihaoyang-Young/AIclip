@@ -152,7 +152,7 @@ def build_payload(
 ) -> dict:
     """组装 DashScope OpenAI 兼容格式的多模态请求（视频以 base64 内嵌）。"""
     listing = [
-        f"- source_id={source.source_id}，原片时长 {source.duration_s:.2f} 秒"
+        f"- source_id={source.source_id}，可剪视频区间 {source.video_start_s:.3f}–{source.duration_s:.3f} 秒"
         for source in sources
     ]
     content: list[dict] = []

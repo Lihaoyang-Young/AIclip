@@ -271,7 +271,11 @@ def workspace_page() -> None:
     if workspace is not None:
         if st.session_state.get("workspace-settings") != settings and workspace.creation is not None:
             workspace.invalidate()
+        changed_to_auto = authorization == "auto" and workspace.authorization != "auto"
         workspace.set_authorization(authorization)
+        if changed_to_auto and workspace.stage == "creation_review":
+            with st.spinner("正在按全自动授权继续…"):
+                workspace.advance()
 
     if st.button("评估素材", type="primary"):
         problem = check_files(files)

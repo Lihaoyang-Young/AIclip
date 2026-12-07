@@ -26,7 +26,7 @@ def probed_uploads(tmp_path, monkeypatch):
     probe = Mock(side_effect=[
         subprocess.CompletedProcess(
             ["ffprobe"], 0,
-            stdout=json.dumps({"streams": [{"codec_type": "video"}], "format": {"duration": duration}}),
+            stdout=json.dumps({"streams": [{"codec_type": "video", "duration": duration}]}),
         )
         for duration in ("11.09", "5.6")
     ])
@@ -119,7 +119,7 @@ def test_prompt_override_reaches_real_analyzer_only(tmp_path, monkeypatch):
         upload.path.touch()
     probe = Mock(return_value=subprocess.CompletedProcess(
         ["ffprobe"], 0,
-        stdout=json.dumps({"streams": [{"codec_type": "video"}], "format": {"duration": "11.09"}}),
+        stdout=json.dumps({"streams": [{"codec_type": "video", "duration": "11.09"}]}),
     ))
     monkeypatch.setattr(pipeline.subprocess, "run", probe)
     calls = []

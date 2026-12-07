@@ -18,6 +18,7 @@ class Source(Upload):
     # 由管线使用 FFprobe 从原片获得。
     duration_s: float
     has_audio: bool | None = None
+    video_start_s: float = 0
 
 
 @dataclass(frozen=True)
@@ -143,7 +144,7 @@ def validate_plan(
             start, end = _seconds(row.get("start")), _seconds(row.get("end"))
         except PlanError as exc:
             raise PlanError(exc.code, str(exc), index) from exc
-        if not 0 <= start < end <= source.duration_s:
+        if not source.video_start_s <= start < end <= source.duration_s:
             raise PlanError("TIME_RANGE", f"第 {index} 个片段超出原片范围或没有有效时长", index)
         reason = row.get("reason")
         if not isinstance(reason, str) or not reason.strip():

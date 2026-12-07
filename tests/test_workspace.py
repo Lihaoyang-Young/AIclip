@@ -43,6 +43,31 @@ def test_skill_snapshot_and_bounded_repairs(tmp_path):
     assert review_plan(_edit("other"), sources, PRESET_ID, 3, skill).issue.code == "SOURCE_UNKNOWN"
 
 
+def test_agent_can_query_task_sources_before_assembling(tmp_path, monkeypatch):
+    folder = tmp_path / "input"
+    folder.mkdir()
+    path = folder / "video_01.mp4"
+    skill = load_skills()["campus"].customize(target_s=2)
+    monkeypatch.setattr(workspace, "probe_uploads", lambda _: [Source("video_01", path, 2, True, 0.25)])
+    job = workspace.Workspace(tmp_path)
+    job.assess((Upload("video_01", path),), "记录活动", skill, RenderOptions(),
+               assessor=lambda *args, **kwargs: _assessment(skill))
+    job.approve("creation", job.creation.revision)
+    prompts = []
+
+    def selector(*args, prompt_override, **kwargs):
+        prompts.append(prompt_override)
+        if len(prompts) == 1:
+            return '{"tool":"inspect_sources","source_ids":["video_01"]}'
+        assert '"start": 0.25' in prompt_override
+        return _edit().replace('"start": 0', '"start": 0.25')
+
+    job.prepare_edit(selector=selector)
+    assert job.stage == "cut_review"
+    assert job.validation.plan.clips[0].start == 0.25
+    assert any(event["action"] == "inspect_sources" and event["status"] == "returned" for event in job.events)
+
+
 @pytest.mark.parametrize("mode", ["auto", "collaborative", "fine"])
 def test_stage_authorization_and_retained_artifact(mode, tmp_path, monkeypatch):
     folder = tmp_path / "input"
@@ -105,7 +130,7 @@ def test_stage_authorization_and_retained_artifact(mode, tmp_path, monkeypatch):
     monkeypatch.setattr(workspace, "analyze", request_render)
     job.advance()
     assert job.stage == "prepare_edit" and "禁止的工具" in job.error
-    assert any(event["action"] == "assemble" and event["status"] == "denied" for event in job.events)
+    assert any(event["action"] == "agent_tool" and event["status"] == "denied" for event in job.events)
     proposed = []
 
     def illegal(*args, **kwargs):
