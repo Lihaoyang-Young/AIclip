@@ -17,6 +17,8 @@ S2 是美国阿拉巴马州 Maxwell 举办的本地学校机器人比赛。采�
 
 Cinestudy 的纪录片项目提供同场活动采访和现场画面。Google Drive 可读取文件清单，实际下载请求超时。Stray Cinema 的旧域名已跳转到其他站点。[Cinestudy 项目](https://cinestudy.org/2026/02/20/edit-this-podcast-documentary/)
 
+在 Windows 仓库根目录运行 `.\scripts\prepare_public_footage.ps1`，可从 DVIDS 重新下载并核对原片哈希，再生成六个测试片段。原片合计约 660 MB，媒体保存在 Git 忽略的 `samples/public-acceptance/`。
+
 ## S1 实跑
 
 用 `scripts.check_workspace` 从页面上传三段素材，指定 38 秒、保留现场声并开启字幕。真实模型生成的方案使用了三个输入，包含现场与比赛画面，以及可见的最终比分。页面完成两次确认并导出 38.000 秒 MP4。FFprobe 确认有视频、音频和字幕轨，FFmpeg 完整解码通过。
