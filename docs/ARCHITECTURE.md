@@ -13,7 +13,7 @@
 
 V0.1 的首个增量在 Streamlit 会话内保留当前任务。任务目录的 `input/` 保存原片，每次生成使用独立的 `attempt-*` 子目录，重试复用原片路径和素材 ID。`Source.has_audio` 记录 FFprobe 识别的音轨状态，可处理的视频轨在构造 `Source` 前已经校验。`JobResult.sources` 返回已完成的素材探测结果，供页面展示。
 
-V0.1 中，主模型只负责选段和排序。开启字幕后，`core.transcription` 将有声音的入选区间发送给 `qwen-audio-3.1-asr-flash`。识别服务的毫秒时间戳换算成原片秒数，经过校验后保存在 `EditPlan.captions`。渲染器按实际帧数映射到成片时间轴，生成供预览使用的 WebVTT，并在 MP4 写入可开关字幕轨。固定方案联调可直接提供 `captions`，每条含 `source_id`、`start`、`end`、`text`。
+主模型负责选段和排序。开启字幕后，`core.transcription` 将有声音的入选区间发送给 `qwen-audio-3.1-asr-flash`。识别服务的毫秒时间戳换算成原片秒数，经过校验后保存在 `EditPlan.captions`。渲染器按实际帧数映射到成片时间轴，生成供核验的 WebVTT，并用 FFmpeg 的 `subtitles` 滤镜将字幕写入视频画面。固定方案联调可直接提供 `captions`，每条含 `source_id`、`start`、`end`、`text`。
 
 `RenderOptions` 由页面设置。淡黑转场使用相邻片段内各最多 0.2 秒的淡出和淡入，保持成片时长和字幕位置。过短的接缝使用硬切。配乐在本机读取并循环混入所选原声。`JobResult` 返回实际应用的效果和回退提示。FFprobe 核对必要轨道和总时长后，临时 MP4 才会发布。
 

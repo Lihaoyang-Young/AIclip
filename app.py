@@ -182,10 +182,7 @@ def render_result(result: JobResult, mode: str = MODE_REAL) -> None:
         st.caption(" · ".join(result.effects))
     output = Path(result.output_path) if result.output_path else None
     if output is not None and output.is_file():
-        if result.subtitles_vtt:
-            st.video(str(output), subtitles={"对白": result.subtitles_vtt.encode("utf-8")})
-        else:
-            st.video(str(output))
+        st.video(str(output))
         st.download_button(
             "下载成片",
             output.read_bytes(),

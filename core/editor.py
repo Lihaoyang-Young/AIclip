@@ -22,11 +22,11 @@ class RenderedMedia:
     effects: tuple[str, ...]
 
 
-def _run(program: str, stage: str, args: list[str]) -> str:
+def _run(program: str, stage: str, args: list[str], *, cwd: Path | None = None) -> str:
     try:
         result = subprocess.run(
             [program, *args], check=True, stdin=subprocess.DEVNULL,
-            capture_output=True, encoding="utf-8", errors="replace", timeout=900,
+            capture_output=True, encoding="utf-8", errors="replace", timeout=900, cwd=cwd,
         )
     except subprocess.CalledProcessError as exc:
         detail = (exc.stderr or "").strip()
@@ -171,7 +171,7 @@ def _mux(manifest: Path, pending: Path, music: Path | None, vtt: Path | None, du
         "-hide_banner", "-loglevel", "error", "-xerror", "-f", "concat", "-i", str(manifest),
     ]
     audio = ["-map", "0:a:0"]
-    subtitles = []
+    video = ["-c:v", "copy"]
     if music is not None:
         args.extend(["-stream_loop", "-1", "-i", str(music)])
         audio = [
@@ -181,20 +181,19 @@ def _mux(manifest: Path, pending: Path, music: Path | None, vtt: Path | None, du
             "-map", "[a]", "-t", f"{duration:.6f}",
         ]
     if vtt is not None:
-        args.extend(["-i", str(vtt)])
-        subtitles = ["-map", f"{2 if music is not None else 1}:s:0", "-c:s", "mov_text"]
+        # 使用内部文件名，避免 Windows 盘符及目录名进入 FFmpeg 滤镜表达式。
+        video = ["-vf", f"subtitles={vtt.name}", "-c:v", "libx264", "-preset", "veryfast", "-crf", "20"]
     _run("ffmpeg", "拼接成片", [
-        *args, "-map", "0:v:0", *audio, *subtitles, "-c:v", "copy",
+        *args, "-map", "0:v:0", *audio, *video,
         "-c:a", "aac", "-b:a", "192k", "-movflags", "+faststart", str(pending),
-    ])
+    ], cwd=manifest.parent)
 
 
-def _check_output(path: Path, duration: float, subtitles: bool) -> None:
+def _check_output(path: Path, duration: float) -> None:
     metadata = json.loads(_run("ffprobe", "检查成片", [
         "-v", "error", "-show_entries", "stream=codec_type:format=duration", "-of", "json", str(path),
     ]))
-    required = {"video", "audio", "subtitle"} if subtitles else {"video", "audio"}
-    if not required.issubset(stream["codec_type"] for stream in metadata["streams"]):
+    if not {"video", "audio"}.issubset(stream["codec_type"] for stream in metadata["streams"]):
         raise RuntimeError("成片缺少必要的媒体轨道")
     if abs(float(metadata["format"]["duration"]) - duration) > 2 / _FPS:
         raise RuntimeError("成片时长与剪辑方案不符")
@@ -238,7 +237,7 @@ def render_with_options(
         if subtitles is None:
             warnings.append("所选片段未得到可用对白字幕，已继续导出。")
         else:
-            effects.append("已添加可开关字幕")
+            effects.append("字幕已写入画面，播放时直接显示")
 
     boundaries = [0, *fades, 0]
     with TemporaryDirectory(prefix=".render-", dir=job_dir.resolve()) as directory:
@@ -270,7 +269,7 @@ def render_with_options(
             vtt.write_text(subtitles, encoding="utf-8")
         pending = temp / "pending.mp4"
         _mux(manifest, pending, music, vtt, duration)
-        _check_output(pending, duration, subtitles is not None)
+        _check_output(pending, duration)
         pending.replace(output)
     return RenderedMedia(output, subtitles, tuple(warnings), tuple(effects))
 

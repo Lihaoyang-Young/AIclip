@@ -376,12 +376,16 @@ def test_export_reordered_clips_with_subtitles_music_and_fade(tmp_path, monkeypa
     assert [clip.source_id for clip in result.plan.clips] == ["video_02", "video_01"]
     assert "00:00:04.400 --> 00:00:05.400\n第一句中文对白" in result.subtitles_vtt
     assert "这里没有原声音轨" not in result.subtitles_vtt
-    assert len(at.get("video")[0].proto.subtitles) == 1
+    assert len(at.get("video")) == 1
     info = _probe(result.output_path)
-    assert [stream["codec_name"] for stream in info["streams"]] == ["h264", "aac", "mov_text"]
+    assert [stream["codec_name"] for stream in info["streams"]] == ["h264", "aac"]
     assert float(info["format"]["duration"]) == pytest.approx(8.7, abs=0.04)
-    embedded = _media("ffmpeg", "-i", str(result.output_path), "-map", "0:s:0", "-f", "srt", "-")
-    assert "第一句中文对白" in embedded.decode("utf-8")
+    for time, expected in (("5.0", True), ("6.0", False)):
+        frame = _media(
+            "ffmpeg", "-ss", time, "-i", str(result.output_path), "-frames:v", "1",
+            "-vf", "crop=1280:90:0:630,format=gray", "-f", "rawvideo", "-",
+        )
+        assert (sum(pixel > 220 for pixel in frame) > 20) is expected
     pixels = []
     for time in ("0.2", "4.4", "4.8"):
         pixels.append(_media(
