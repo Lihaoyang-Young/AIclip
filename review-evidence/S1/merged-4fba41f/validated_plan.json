@@ -1,0 +1,44 @@
+{
+  "plan": {
+    "workflow_id": "campus_vlog_v1",
+    "clips": [
+      {
+        "source_id": "video_01",
+        "start": 19.0,
+        "end": 24.023999999999997,
+        "reason": "截取19.0秒至24.024秒片段作为视频开篇，展示比赛场地全貌，二楼看台坐满观众，裁判与选手在围栏边就位，现场伴有观众的欢呼与掌声，交代活动地点与赛前紧张热烈的氛围。"
+      },
+      {
+        "source_id": "video_02",
+        "start": 0.033367,
+        "end": 16.0,
+        "reason": "截取0.033秒至16.0秒片段展示比赛核心对抗过程，多台机器人在场地上高速穿梭、相互碰撞并执行抓取任务，伴随明显的电机运转声与现场解说嘈杂声，呈现比赛的激烈程度与关键机械动作。"
+      },
+      {
+        "source_id": "video_03",
+        "start": 6.0,
+        "end": 23.023,
+        "reason": "截取6.0秒至23.023秒片段作为视频结尾，大屏幕先是爆出彩纸动画，随后清晰显示“RED WINS”及最终比分，红队成员激动地拥抱欢呼，现场爆发出热烈的庆祝声，明确公布比赛胜负结果并完成事件收尾。"
+      }
+    ],
+    "captions": [],
+    "discarded_captions": 0
+  },
+  "revision": 3,
+  "issue": null,
+  "repairs": [
+    {
+      "code": "BOUNDARY_ROUNDING",
+      "message": "已修正原片边界取整误差",
+      "clip": 1,
+      "repairable": true
+    },
+    {
+      "code": "BOUNDARY_ROUNDING",
+      "message": "已修正原片边界取整误差",
+      "clip": 2,
+      "repairable": true
+    }
+  ],
+  "preferences": []
+}
