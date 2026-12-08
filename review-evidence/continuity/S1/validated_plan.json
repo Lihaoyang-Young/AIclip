@@ -1,0 +1,44 @@
+{
+  "plan": {
+    "workflow_id": "campus_vlog_v1",
+    "clips": [
+      {
+        "source_id": "video_01",
+        "start": 19.0,
+        "end": 24.023999999999997,
+        "reason": "从19秒后的中庭全景开场：可见二层观众鼓掌、场地内机器人就位、右侧主持人持麦，保留掌声与广播声，交代校园赛事地点和规模，作为后续比赛镜头的空间起点。"
+      },
+      {
+        "source_id": "video_02",
+        "start": 0.033367,
+        "end": 16.0,
+        "reason": "承接开场的场馆全景，进入同一赛事的比赛经过：先保留有裁判、背景计分屏和围栏场地的比赛全景，再连续切到机器人近景，可见机器人穿越黄色横杆并在场内机动，保留电机声与环境声，形成完整活动片段。"
+      },
+      {
+        "source_id": "video_03",
+        "start": 6.0,
+        "end": 23.023,
+        "reason": "承接比赛过程给出结果：跳过0–6秒桌边未获回应的零散问答，从大屏出现彩带和“RED WINS”开始，保留“Finals Match 2 76–110 WINNER”、队员拥抱欢呼、广播宣布与全场掌声，并以另一机位的计分屏收束，完成起因—经过—结果链条。"
+      }
+    ],
+    "captions": [],
+    "discarded_captions": 0
+  },
+  "revision": 3,
+  "issue": null,
+  "repairs": [
+    {
+      "code": "BOUNDARY_ROUNDING",
+      "message": "已修正原片边界取整误差",
+      "clip": 1,
+      "repairable": true
+    },
+    {
+      "code": "BOUNDARY_ROUNDING",
+      "message": "已修正原片边界取整误差",
+      "clip": 2,
+      "repairable": true
+    }
+  ],
+  "preferences": []
+}
