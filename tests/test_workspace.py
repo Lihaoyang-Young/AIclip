@@ -68,6 +68,29 @@ def test_agent_can_query_task_sources_before_assembling(tmp_path, monkeypatch):
     assert any(event["action"] == "inspect_sources" and event["status"] == "returned" for event in job.events)
 
 
+def test_speech_boundary_hint_is_used_before_cut_review(tmp_path, monkeypatch):
+    folder = tmp_path / "input"
+    folder.mkdir()
+    path = folder / "video_01.mp4"
+    skill = load_skills()["campus"].customize(target_s=10)
+    monkeypatch.setattr(workspace, "probe_uploads", lambda _: [Source("video_01", path, 20, True)])
+    monkeypatch.setattr(workspace, "transcribe_selected", lambda *args, **kwargs: ([
+        {"source_id": "video_01", "start": 0, "end": 12, "sentence_stops": [8.977]},
+    ], ()))
+    job = workspace.Workspace(tmp_path)
+    job.assess((Upload("video_01", path),), "保留完整对白", skill, RenderOptions(subtitles=True),
+               assessor=lambda *args, **kwargs: _assessment(skill))
+    job.approve("creation", job.creation.revision)
+
+    def selector(*args, prompt_override, **kwargs):
+        return _edit(end=8.977 if "8.977" in prompt_override else 10)
+
+    job.prepare_edit(selector=selector)
+    assert job.stage == "cut_review"
+    assert job.validation.plan.clips[0].end == 8.977
+    assert any(event.get("code") == "SPEECH_BOUNDARY" for event in job.events)
+
+
 @pytest.mark.parametrize("mode", ["auto", "collaborative", "fine"])
 def test_stage_authorization_and_retained_artifact(mode, tmp_path, monkeypatch):
     folder = tmp_path / "input"

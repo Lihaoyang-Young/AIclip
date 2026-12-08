@@ -15,6 +15,7 @@ from .creation import ASSESSMENT_CONTRACT, CreationPlan, parse_creation
 from .pipeline import probe_uploads, publish_plan
 from .scene import SceneSkill
 from .schemas import JobResult, RenderOptions, Source, Upload
+from .transcription import transcribe_selected
 from .validator import ValidationIssue, ValidationResult, review_plan
 from .workflow import PRESET_ID, load_workflow
 
@@ -236,7 +237,10 @@ class Workspace:
             self._edit_dir = Path(mkdtemp(prefix=f"edit-{self._revision}-", dir=self.directory))
             prompt = (
                 f"{skill.prompt}\n只根据已确认的创作计划安排片段，优先覆盖已有素材的节点。"
-                "按播放顺序列出 clips，理由说明对应内容。不得把缺失内容写成已拍摄事实。\n"
+                "按播放顺序列出 clips，理由说明该段怎样承接上一段。不得把缺失内容写成已拍摄事实。"
+                "采访后优先接可印证刚说内容的现场镜头；比赛过程优先保留同一动作或回合中可见的起因和结果。"
+                "不要用无后续的孤立问句做叙事过渡，也不要仅凭整数秒或画面切点宣称对白完整。"
+                "保留对白时，优先在可辨认语义结束后的停顿切出；若整句放不下，选更短但独立成立的句子。\n"
                 + json.dumps(asdict(creation), ensure_ascii=False)
             )
             workflow = load_workflow(PRESET_ID)
@@ -245,6 +249,34 @@ class Workspace:
                 folder = self._edit_dir / f"proposal-{attempt}"
                 self._raw = self._select(selector or analyze, workflow, folder, request, skill.target_s)
                 validation = self._tool("validate", lambda: self._review(self._revision))
+                if attempt == 1 and validation.plan is not None and self.options.subtitles and (
+                    skill.skill_id == "talk" or any(
+                        phrase in creation.goal.lower()
+                        for phrase in ("完整对白", "完整句", "complete spoken sentences", "complete sentences")
+                    )
+                ):
+                    folder.mkdir(parents=True, exist_ok=True)
+                    rows, _ = transcribe_selected(validation.plan, self.sources, folder, context_s=3)
+                    hints = []
+                    for index, clip in enumerate(validation.plan.clips):
+                        if index + 1 < len(validation.plan.clips):
+                            following = validation.plan.clips[index + 1]
+                            if clip.source_id == following.source_id and abs(clip.end - following.start) < 0.001:
+                                continue
+                        stops = [
+                            stop for row in rows
+                            if row["source_id"] == clip.source_id and row["start"] < clip.end < row["end"] - 0.15
+                            for stop in row.get("sentence_stops", ())
+                            if max(clip.start, clip.end - 2) <= stop < clip.end - 0.15
+                        ]
+                        if stops:
+                            hints.append(f"{clip.source_id} 在 {clip.end:.3f} 秒仍在一句话内，"
+                                         f"附近已识别的上一个句尾在 {max(stops):.3f} 秒。")
+                    if hints:
+                        self._event("validate", "issue", code="SPEECH_BOUNDARY", hints=hints)
+                        self._revision = validation.revision + 1
+                        request = prompt + "\n对白边界复查：" + " ".join(hints) + "请改用已识别的句尾重新组装。"
+                        continue
                 self._revision = validation.revision
                 self.validation = validation
                 folder.mkdir(parents=True, exist_ok=True)

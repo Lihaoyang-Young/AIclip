@@ -58,15 +58,28 @@ def _transcribe(source: Source, start: float, end: float, audio: Path, url: str)
             continue
         begin, finish = sentence.get("begin_time"), sentence.get("end_time")
         if type(begin) is int and type(finish) is int and 0 <= begin < finish:
-            rows.append({
+            stops = [
+                start + word["end_time"] / 1000
+                for word in (sentence.get("words") or ())
+                if isinstance(word, dict) and type(word.get("end_time")) is int
+                and isinstance(word.get("punctuation"), str)
+                and word["punctuation"].strip().endswith((".", "!", "?", "。", "！", "？"))
+                and begin <= word["end_time"] <= finish
+                and start + word["end_time"] / 1000 < end - 0.1
+            ]
+            row = {
                 "source_id": source.source_id, "start": start + begin / 1000,
                 "end": min(end, start + finish / 1000), "text": sentence.get("text"),
-            })
+            }
+            if stops:
+                row["sentence_stops"] = stops
+            rows.append(row)
     return rows, {"elapsed_s": round(elapsed, 3), "usage": reply.get("usage")}
 
 
 def transcribe_selected(
     plan: EditPlan, sources: list[Source], job_dir: Path,
+    *, context_s: float = 0,
 ) -> tuple[list[dict], tuple[str, ...]]:
     selected = [(source, _selected_intervals(plan, source.source_id)) for source in sources if source.has_audio]
     if not any(intervals for _, intervals in selected):
@@ -80,6 +93,9 @@ def transcribe_selected(
         audio = Path(directory) / "selected.wav"
         for source, intervals in selected:
             for start, finish in intervals:
+                if context_s:
+                    start = max(source.video_start_s, start - context_s)
+                    finish = min(source.duration_s, finish + context_s)
                 while start < finish:
                     end = min(finish, start + _MAX_CHUNK_S)
                     record = {"source_id": source.source_id, "start": start, "end": end}

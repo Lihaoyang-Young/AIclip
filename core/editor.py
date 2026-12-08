@@ -83,6 +83,14 @@ def _render_segment(
             f"atrim=end_sample={sample_count}"
         )
 
+    # Short audio ramps soften hard cuts without moving picture, speech, or subtitle timing.
+    ramp = min(_SAMPLE_RATE // 100, sample_count // 4)
+    if audio is not None and keep_original:
+        if not fade_in:
+            audio_filter += f",afade=t=in:ss=0:ns={ramp}"
+        if not fade_out:
+            audio_filter += f",afade=t=out:ss={sample_count - ramp}:ns={ramp}"
+
     # 输出帧数由 trim 限定，末帧可补齐取整后的段长。
     # 缩放使用显示宽高比，兼容带旋转元数据或非方形像素的输入。
     video_filter = (
