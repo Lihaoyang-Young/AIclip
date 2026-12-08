@@ -78,7 +78,8 @@ def test_speech_boundary_hint_is_used_before_cut_review(tmp_path, monkeypatch):
         {"source_id": "video_01", "start": 0, "end": 12, "sentence_stops": [8.977]},
     ], ()))
     job = workspace.Workspace(tmp_path)
-    job.assess((Upload("video_01", path),), "保留完整对白", skill, RenderOptions(subtitles=True),
+    job.assess((Upload("video_01", path),), "Preserve complete spoken thoughts and original audio.",
+               skill, RenderOptions(subtitles=True),
                assessor=lambda *args, **kwargs: _assessment(skill))
     job.approve("creation", job.creation.revision)
 
@@ -89,6 +90,34 @@ def test_speech_boundary_hint_is_used_before_cut_review(tmp_path, monkeypatch):
     assert job.stage == "cut_review"
     assert job.validation.plan.clips[0].end == 8.977
     assert any(event.get("code") == "SPEECH_BOUNDARY" for event in job.events)
+
+
+@pytest.mark.parametrize("recover", [True, False])
+def test_assessment_retries_changed_node_name(tmp_path, monkeypatch, recover):
+    folder = tmp_path / "input"
+    folder.mkdir()
+    path = folder / "video_01.mp4"
+    skill = load_skills()["campus"]
+    monkeypatch.setattr(workspace, "probe_uploads", lambda _: [Source("video_01", path, 20, True)])
+    job = workspace.Workspace(tmp_path)
+    prompts = []
+    valid = _assessment(skill)
+    invalid = valid.replace(json.dumps("结果或收尾"), json.dumps("结果收尾"))
+    assert invalid != valid
+
+    def assessor(*args, prompt_override, **kwargs):
+        prompts.append(prompt_override)
+        return valid if recover and len(prompts) == 2 else invalid
+
+    if recover:
+        job.assess((Upload("video_01", path),), "改剪开场", skill, RenderOptions(), assessor=assessor)
+        assert job.stage == "creation_review"
+        assert job.creation.steps[-1].node == "结果或收尾"
+    else:
+        with pytest.raises(ValueError, match="重试后仍未通过"):
+            job.assess((Upload("video_01", path),), "改剪开场", skill, RenderOptions(), assessor=assessor)
+        assert job.stage == "assess" and job.creation is None
+    assert len(prompts) == 2 and "结果或收尾" in prompts[1]
 
 
 @pytest.mark.parametrize("mode", ["auto", "collaborative", "fine"])

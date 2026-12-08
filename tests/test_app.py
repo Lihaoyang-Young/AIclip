@@ -427,6 +427,8 @@ def test_workspace_reassesses_after_chat_and_keeps_previous_mp4(tmp_path, monkey
         if response_contract == ASSESSMENT_CONTRACT:
             assessment = json.loads(_assessment(campus, source_id=sources[-1].source_id, missing=len(sources) < 3))
             assessment["steps"][0]["fallback"] = "可补拍一段更清楚的开场全景"
+            if len(sources) == 3 and "上一次评估未通过" not in prompt_override:
+                assessment["steps"][-1]["node"] = "结果收尾"
             return json.dumps(assessment)
         return _edit(sources[0].source_id, end=2)
 
@@ -465,6 +467,7 @@ def test_workspace_reassesses_after_chat_and_keeps_previous_mp4(tmp_path, monkey
     at.run()
     click("评估素材")
     assert "补拍已上传" in prompts[-1]
+    assert "上一次评估未通过" in prompts[-1]
     assert not any("缺少素材" in warning.value for warning in at.warning)
     assert [source.source_id for source in job.sources] == ["video_01", "video_02", "video_03"]
     assert job.creation.steps[-1].source_ids == ("video_03",)

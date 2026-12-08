@@ -131,18 +131,30 @@ class Workspace:
             self._source_paths = uploads
             prompt = f"{skill.prompt}\n目标：{goal}\n必须逐项评估：{'、'.join(skill.nodes)}。"
             workflow = load_workflow(PRESET_ID)
-            raw = self._tool("evaluate", lambda: (assessor or analyze)(
-                self.sources, workflow, folder, prompt_override=prompt,
-                target_total_s=skill.target_s, response_contract=ASSESSMENT_CONTRACT,
-            ))
-            try:
-                self.creation = parse_creation(raw, self.sources, skill, self._revision, goal)
-            except ValueError:
-                self._event("evaluate", "rejected", code="INVALID_ASSESSMENT")
-                raise
+            request = prompt
+            for attempt in (1, 2):
+                attempt_dir = folder if attempt == 1 else folder / "retry"
+                raw = self._tool("evaluate", lambda: (assessor or analyze)(
+                    self.sources, workflow, attempt_dir, prompt_override=request,
+                    target_total_s=skill.target_s, response_contract=ASSESSMENT_CONTRACT,
+                ))
+                try:
+                    creation = parse_creation(raw, self.sources, skill, self._revision, goal)
+                except ValueError as exc:
+                    self._event("evaluate", "rejected", code="INVALID_ASSESSMENT", attempt=attempt)
+                    if attempt == 2:
+                        raise ValueError(f"素材评估重试后仍未通过：{exc}") from exc
+                    nodes = json.dumps(skill.nodes, ensure_ascii=False)
+                    request = (
+                        f"{prompt}\n上一次评估未通过：{exc}。请重新输出完整 JSON。"
+                        f"steps 中的 node 必须逐字使用这些节点：{nodes}，每个恰好出现一次，不得改写。"
+                    )
+                else:
+                    break
             (folder / "creation.json").write_text(
-                json.dumps(asdict(self.creation), ensure_ascii=False, indent=2), encoding="utf-8",
+                json.dumps(asdict(creation), ensure_ascii=False, indent=2), encoding="utf-8",
             )
+            self.creation = creation
             self.stage = "creation_review"
 
     def approve(self, milestone: str, revision: int, *, automatic: bool = False) -> None:
@@ -249,12 +261,7 @@ class Workspace:
                 folder = self._edit_dir / f"proposal-{attempt}"
                 self._raw = self._select(selector or analyze, workflow, folder, request, skill.target_s)
                 validation = self._tool("validate", lambda: self._review(self._revision))
-                if attempt == 1 and validation.plan is not None and self.options.subtitles and (
-                    skill.skill_id == "talk" or any(
-                        phrase in creation.goal.lower()
-                        for phrase in ("完整对白", "完整句", "complete spoken sentences", "complete sentences")
-                    )
-                ):
+                if attempt == 1 and validation.plan is not None and self.options.subtitles and self.options.keep_original:
                     folder.mkdir(parents=True, exist_ok=True)
                     rows, _ = transcribe_selected(validation.plan, self.sources, folder, context_s=3)
                     hints = []
