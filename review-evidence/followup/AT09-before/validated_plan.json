@@ -1,0 +1,44 @@
+{
+  "plan": {
+    "workflow_id": "campus_vlog_v1",
+    "clips": [
+      {
+        "source_id": "video_01",
+        "start": 19.0,
+        "end": 24.023999999999997,
+        "reason": "开场交代：从第19秒起画面切到比赛场馆全景，场地内已摆好机器人与围栏，二层栏杆处观众站立鼓掌，现场掌声可闻。按创作计划避开0–19秒的颁奖屏幕与领奖走动，仅用这段可见的场地与观众氛围交代校园活动地点，作为叙事起点。"
+      },
+      {
+        "source_id": "video_02",
+        "start": 0.033367,
+        "end": 24.024,
+        "reason": "活动经过：紧接场馆全景进入比赛实况。记分屏与裁判在场边，机器人在场内移动作业，随后近景显示红蓝机器人机械臂动作，地面出现操控手柄与锥形桶，队员在围栏外观看，保留比赛环境声。该段承接上一段的场地交代，提供连续可见的比赛过程依据，覆盖起因后的完整经过。"
+      },
+      {
+        "source_id": "video_03",
+        "start": 6.0,
+        "end": 15.0,
+        "reason": "结果收尾：承接比赛经过，大屏幕先显示彩色庆祝画面，随后出现“RED WINS”，再显示 Final Match 2 比分 76 对 110 与 WINNER，旁边队员拥抱、挥手，现场欢呼与掌声可闻。用屏幕文字、最终比分和队员反应交代比赛结果，完成叙事闭环，且切点落在庆祝动作与欢呼的自然停顿处。"
+      }
+    ],
+    "captions": [],
+    "discarded_captions": 0
+  },
+  "revision": 3,
+  "issue": null,
+  "repairs": [
+    {
+      "code": "BOUNDARY_ROUNDING",
+      "message": "已修正原片边界取整误差",
+      "clip": 1,
+      "repairable": true
+    },
+    {
+      "code": "BOUNDARY_ROUNDING",
+      "message": "已修正原片边界取整误差",
+      "clip": 2,
+      "repairable": true
+    }
+  ],
+  "preferences": []
+}

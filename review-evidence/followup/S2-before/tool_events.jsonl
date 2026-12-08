@@ -1,0 +1,55 @@
+{"stage": "assess", "action": "probe", "status": "started", "revision": 1}
+{"stage": "assess", "action": "probe", "status": "completed", "revision": 1}
+{"stage": "assess", "action": "evaluate", "status": "started", "revision": 1}
+{"stage": "assess", "action": "evaluate", "status": "completed", "revision": 1}
+{"stage": "creation_review", "action": "creation", "status": "approved", "revision": 1, "automatic": false, "mode": "collaborative"}
+{"stage": "prepare_edit", "action": "select_segments", "status": "started", "revision": 2}
+{"stage": "prepare_edit", "action": "select_segments", "status": "completed", "revision": 2}
+{"stage": "prepare_edit", "action": "inspect_sources", "status": "started", "revision": 2}
+{"stage": "prepare_edit", "action": "inspect_sources", "status": "completed", "revision": 2}
+{"stage": "prepare_edit", "action": "inspect_sources", "status": "returned", "revision": 2, "source_ids": ["video_01", "video_02"]}
+{"stage": "prepare_edit", "action": "select_segments", "status": "started", "revision": 2}
+{"stage": "prepare_edit", "action": "select_segments", "status": "completed", "revision": 2}
+{"stage": "prepare_edit", "action": "assemble", "status": "started", "revision": 2}
+{"stage": "prepare_edit", "action": "assemble", "status": "completed", "revision": 2}
+{"stage": "prepare_edit", "action": "validate", "status": "started", "revision": 2}
+{"stage": "prepare_edit", "action": "validate", "status": "completed", "revision": 2}
+{"stage": "prepare_edit", "action": "validate", "status": "issue", "revision": 2, "code": "SPEECH_BOUNDARY", "hints": ["video_01 在 10.000 秒仍在一句话内，附近已识别的上一个句尾在 9.180 秒。"]}
+{"stage": "prepare_edit", "action": "select_segments", "status": "started", "revision": 3}
+{"stage": "prepare_edit", "action": "select_segments", "status": "completed", "revision": 3}
+{"stage": "prepare_edit", "action": "assemble", "status": "started", "revision": 3}
+{"stage": "prepare_edit", "action": "assemble", "status": "completed", "revision": 3}
+{"stage": "prepare_edit", "action": "validate", "status": "started", "revision": 3}
+{"stage": "prepare_edit", "action": "validate", "status": "completed", "revision": 3}
+{"stage": "cut_review", "action": "cut", "status": "approved", "revision": 3, "automatic": false, "mode": "collaborative"}
+{"stage": "render", "action": "validate", "status": "started", "revision": 3}
+{"stage": "render", "action": "validate", "status": "completed", "revision": 3}
+{"stage": "render", "action": "render", "status": "started", "revision": 3}
+{"stage": "render", "action": "render", "status": "completed", "revision": 3}
+{"stage": "complete", "action": "publish", "status": "completed", "revision": 3, "artifact": "edit-2-trkzdqs1\\render-4fuwwrcg\\output.mp4"}
+{"stage": "assess", "action": "revision", "status": "invalidated", "revision": 3}
+{"stage": "assess", "action": "probe", "status": "started", "revision": 4}
+{"stage": "assess", "action": "probe", "status": "completed", "revision": 4}
+{"stage": "assess", "action": "evaluate", "status": "started", "revision": 4}
+{"stage": "assess", "action": "evaluate", "status": "completed", "revision": 4}
+{"stage": "creation_review", "action": "creation", "status": "approved", "revision": 4, "automatic": false, "mode": "collaborative"}
+{"stage": "prepare_edit", "action": "select_segments", "status": "started", "revision": 5}
+{"stage": "prepare_edit", "action": "select_segments", "status": "completed", "revision": 5}
+{"stage": "prepare_edit", "action": "assemble", "status": "started", "revision": 5}
+{"stage": "prepare_edit", "action": "assemble", "status": "completed", "revision": 5}
+{"stage": "prepare_edit", "action": "validate", "status": "started", "revision": 5}
+{"stage": "prepare_edit", "action": "validate", "status": "completed", "revision": 5}
+{"stage": "prepare_edit", "action": "validate", "status": "issue", "revision": 5, "code": "SPEECH_BOUNDARY", "hints": ["video_01 在 9.500 秒仍在一句话内，附近已识别的上一个句尾在 9.242 秒。"]}
+{"stage": "prepare_edit", "action": "select_segments", "status": "started", "revision": 6}
+{"stage": "prepare_edit", "action": "select_segments", "status": "completed", "revision": 6}
+{"stage": "prepare_edit", "action": "assemble", "status": "started", "revision": 6}
+{"stage": "prepare_edit", "action": "assemble", "status": "completed", "revision": 6}
+{"stage": "prepare_edit", "action": "validate", "status": "started", "revision": 6}
+{"stage": "prepare_edit", "action": "validate", "status": "completed", "revision": 6}
+{"stage": "prepare_edit", "action": "validate", "status": "issue", "revision": 6, "code": "STORY_COVERAGE", "clip": null}
+{"stage": "cut_review", "action": "cut", "status": "approved", "revision": 6, "automatic": false, "mode": "collaborative"}
+{"stage": "render", "action": "validate", "status": "started", "revision": 6}
+{"stage": "render", "action": "validate", "status": "completed", "revision": 6}
+{"stage": "render", "action": "render", "status": "started", "revision": 6}
+{"stage": "render", "action": "render", "status": "completed", "revision": 6}
+{"stage": "complete", "action": "publish", "status": "completed", "revision": 6, "artifact": "edit-5-p9kfrhff\\render-x01ugaeo\\output.mp4"}
