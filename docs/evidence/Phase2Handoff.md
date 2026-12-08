@@ -15,7 +15,17 @@
 python -m scripts.check_workspace samples/public-acceptance/S1/01-context.mp4 samples/public-acceptance/S1/02-match.mp4 samples/public-acceptance/S1/03-result.mp4 --target 38 --subtitles --goal 'Use video_01 from 19 seconds onward as venue setup, then video_02 for the match and video_03 for the result. Keep original audio and exclude the earlier award.'
 ```
 
-不运行脚本时，也可在页面上传同样三份素材，设为协作模式，按「评估素材 → 确认创作计划 → 确认开剪」操作，最后预览和下载。素材来源、原片区间和人工反馈见[公开素材复验](PublicFootage.md#发布前复验)。
+也可在页面按以下步骤复现同一组设置：
+
+1. 打开「创作工作区」，选择「校园 Vlog」和「协作」，按 `01-context.mp4`、`02-match.mp4`、`03-result.mp4` 的顺序上传素材。
+2. 在「成片偏好」中将目标时长设为 **38 秒**，勾选「添加对白字幕」和「保留原声」，保持配乐与淡黑转场关闭。
+3. 在「剪辑目标」中粘贴与命令行相同的目标：
+
+   > Use video_01 from 19 seconds onward as venue setup, then video_02 for the match and video_03 for the result. Keep original audio and exclude the earlier award.
+
+4. 点击「评估素材 → 确认创作计划 → 确认开剪」，再预览和下载。
+
+素材来源、原片区间和人工反馈见[公开素材复验](PublicFootage.md#发布前复验)。
 
 ## 合并后复验（2026-12-07）
 
@@ -23,6 +33,9 @@ python -m scripts.check_workspace samples/public-acceptance/S1/01-context.mp4 sa
 
 本次从头重跑的字幕未重新通过人工抽查。开场区间有一次语音识别失败，页面提示后跳过；尾段原先人工确认的 “Team Red takes it all!” 在这次重跑中变成了 “Zebra takes it all!”。这次运行可证明流程可复现，也记录了语音输出波动。现场演示采用已人工抽查的成片。
 
-- 已人工抽查的演示成片：`outputs/phase2-workspace-inuaw4hx/20261207-155837-6648f1/edit-2-s_o_nu9e/render-visible-subtitles/output.mp4`。
-- 合并后成片、方案、字幕、FFprobe 和执行记录：`outputs/phase2-workspace-nmdplto3/20261207-230055-20894a/`。
-- PR 复核时共享的[成片、方案与探测数据](https://github.com/Lihaoyang-Young/AIclip/tree/evidence/pr12-s1-e7fdc13/review-evidence/S1)来自合并前的 `e7fdc13`。
+| 用途 | 代码版本 | 团队下载 |
+| --- | --- | --- |
+| 正式演示，字幕已人工抽查 | `78368c7` 的 S1 成片，按 `6ad3f05` 的画面字幕方式重导出 | [已抽查的演示 MP4](https://github.com/Lihaoyang-Young/AIclip/blob/c7bbd85e3c918d9f72ae13cbb813d7a723e3a9e0/review-evidence/S1/demo/S1-reviewed.mp4) |
+| 合并后复验，用于核对流程和字幕波动 | `main` · `4fba41f` | [成片、校验后剪辑方案、字幕、FFprobe 和工具执行记录](https://github.com/Lihaoyang-Young/AIclip/tree/c7bbd85e3c918d9f72ae13cbb813d7a723e3a9e0/review-evidence/S1/merged-4fba41f) |
+
+以上文件存放在同一私有仓库的证据分支，有仓库读取权限即可访问。PR #12 的[早期复核产物](https://github.com/Lihaoyang-Young/AIclip/tree/evidence/pr12-s1-e7fdc13/review-evidence/S1)来自合并前的 `e7fdc13`。
