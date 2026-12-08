@@ -1,6 +1,6 @@
 # AIclip 第二阶段开发计划
 
-- 状态：开工版
+- 状态：第二阶段代码已合并，交付基线见[交付记录](evidence/Phase2Handoff.md)
 - 周期：14 天，D1 从实际启动日算起
 - 执行方式：单一开发负责人 + Coding Agent
 - 交付入口：Streamlit 应用，使用 Python、Qwen Omni、FFmpeg/FFprobe
