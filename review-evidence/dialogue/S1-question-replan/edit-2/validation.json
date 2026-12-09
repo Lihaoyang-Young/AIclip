@@ -1,0 +1,48 @@
+{
+  "plan": {
+    "workflow_id": "campus_vlog_v1",
+    "clips": [
+      {
+        "source_id": "video_01",
+        "start": 19.0,
+        "end": 24.0,
+        "reason": "开场交代节点：中庭赛场全景，上下两层观众鼓掌欢呼，前景黄色围栏内可见比赛场地与机器人，右侧有主持人，清楚建立“校园机器人锦标赛”的地点与氛围。采用计划内 19–24 秒同类镜头，以补足因排除无回应问句而缩短的总时长。",
+        "audio_end": null
+      },
+      {
+        "source_id": "video_02",
+        "start": 0.033367,
+        "end": 7.313,
+        "reason": "承接开场进入比赛经过：条纹衫裁判站场边、背景大屏显示对阵信息，多台机器人在灰色场地起步移动。在 7.313 秒问句“Guys, what are you doing?”开始前切出，画面中该问句无任何可见回应，故不纳入。",
+        "audio_end": null
+      },
+      {
+        "source_id": "video_02",
+        "start": 12.833,
+        "end": 26.0,
+        "reason": "问句区间结束后恢复同一场比赛：机器人穿越黄色横杆、地面控制器与选手脚部入画，随后 24587 号机器人伸臂靠近黑色计分/放置结构、旁边出现蓝色游戏件，为结果节点提供可见动作依据。与上一段切点间隔超过半秒，不在原片切点附近重复切。",
+        "audio_end": null
+      },
+      {
+        "source_id": "video_03",
+        "start": 6.0,
+        "end": 15.0,
+        "reason": "结果收尾：大屏先出彩纸与 RED WINS，随后 Final Match 2 记分牌显示 76 对 110 及 WINNER 标识，台前学生拥抱、大笑、鼓掌，现场欢呼声完整保留。只呈现同一回合比分，不混用 16–22 秒另一组 88 对 110 的画面，避免把不同回合当同一结果。",
+        "audio_end": null
+      }
+    ],
+    "captions": [],
+    "discarded_captions": 0
+  },
+  "revision": 5,
+  "issue": null,
+  "repairs": [
+    {
+      "code": "BOUNDARY_ROUNDING",
+      "message": "已修正原片边界取整误差",
+      "clip": 2,
+      "repairable": true
+    }
+  ],
+  "preferences": []
+}

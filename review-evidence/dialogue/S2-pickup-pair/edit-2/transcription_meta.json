@@ -1,0 +1,30 @@
+{
+  "model": "qwen-audio-3.1-asr-flash",
+  "calls": [
+    {
+      "source_id": "video_01",
+      "start": 0.0,
+      "end": 8.998,
+      "elapsed_s": 1.362,
+      "usage": {
+        "duration": 9,
+        "input_tokens": 113,
+        "output_tokens": 48,
+        "total_tokens": 161
+      },
+      "status": "success"
+    },
+    {
+      "source_id": "video_02",
+      "start": 0.0,
+      "end": 14.0,
+      "status": "error"
+    },
+    {
+      "source_id": "video_02",
+      "start": 17.0,
+      "end": 22.022,
+      "status": "error"
+    }
+  ]
+}

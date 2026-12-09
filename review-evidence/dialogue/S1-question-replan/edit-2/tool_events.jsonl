@@ -1,0 +1,25 @@
+{"stage": "assess", "action": "probe", "status": "started", "revision": 1}
+{"stage": "assess", "action": "probe", "status": "completed", "revision": 1}
+{"stage": "assess", "action": "evaluate", "status": "started", "revision": 1}
+{"stage": "assess", "action": "evaluate", "status": "completed", "revision": 1}
+{"stage": "creation_review", "action": "creation", "status": "approved", "revision": 1, "automatic": false, "mode": "collaborative"}
+{"stage": "prepare_edit", "action": "select_segments", "status": "started", "revision": 2}
+{"stage": "prepare_edit", "action": "select_segments", "status": "completed", "revision": 2}
+{"stage": "prepare_edit", "action": "assemble", "status": "started", "revision": 2}
+{"stage": "prepare_edit", "action": "assemble", "status": "completed", "revision": 2}
+{"stage": "prepare_edit", "action": "validate", "status": "started", "revision": 2}
+{"stage": "prepare_edit", "action": "validate", "status": "completed", "revision": 2}
+{"stage": "prepare_edit", "action": "validate", "status": "issue", "revision": 2, "code": "SPEECH_BOUNDARY", "hints": ["video_02 7.313–12.833 秒有问句 'Guys, what are you doing?'，随后两秒内未识别到同段对白。核对是否有画面回应，否则从同期声实际选段中排除该问句。"]}
+{"stage": "prepare_edit", "action": "select_segments", "status": "started", "revision": 4}
+{"stage": "prepare_edit", "action": "select_segments", "status": "completed", "revision": 4}
+{"stage": "prepare_edit", "action": "assemble", "status": "started", "revision": 4}
+{"stage": "prepare_edit", "action": "assemble", "status": "completed", "revision": 4}
+{"stage": "prepare_edit", "action": "validate", "status": "started", "revision": 4}
+{"stage": "prepare_edit", "action": "validate", "status": "completed", "revision": 4}
+{"stage": "prepare_edit", "action": "validate", "status": "issue", "revision": 5, "code": "BOUNDARY_ROUNDING", "clip": 2}
+{"stage": "cut_review", "action": "cut", "status": "approved", "revision": 5, "automatic": false, "mode": "collaborative"}
+{"stage": "render", "action": "validate", "status": "started", "revision": 5}
+{"stage": "render", "action": "validate", "status": "completed", "revision": 5}
+{"stage": "render", "action": "render", "status": "started", "revision": 5}
+{"stage": "render", "action": "render", "status": "completed", "revision": 5}
+{"stage": "complete", "action": "publish", "status": "completed", "revision": 5, "artifact": "edit-2-qqqu3t4m\\render-aqyx1snp\\output.mp4"}
