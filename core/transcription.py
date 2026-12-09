@@ -19,7 +19,9 @@ _MAX_CHUNK_S = 120
 
 def _selected_intervals(plan: EditPlan, source_id: str) -> list[tuple[float, float]]:
     intervals = []
-    for start, end in sorted((c.start, c.end) for c in plan.clips if c.source_id == source_id):
+    for start, end in sorted(
+        (c.start, c.end if c.audio_end is None else c.audio_end) for c in plan.clips if c.source_id == source_id
+    ):
         if intervals and start <= intervals[-1][1]:
             intervals[-1] = (intervals[-1][0], max(end, intervals[-1][1]))
         else:
@@ -30,7 +32,9 @@ def _selected_intervals(plan: EditPlan, source_id: str) -> list[tuple[float, flo
 def _transcribe(source: Source, start: float, end: float, audio: Path, url: str) -> tuple[list, dict]:
     subprocess.run([
         "ffmpeg", "-v", "error", "-y", "-xerror", "-ss", f"{start:.9f}",
-        "-i", str(source.path.resolve()), "-map", "0:a:0", "-t", f"{end-start:.9f}",
+        "-i", str(source.path.resolve()), "-map",
+        "0:a:0" if source.audio_stream_index is None else f"0:{source.audio_stream_index}",
+        "-t", f"{end-start:.9f}",
         "-af", "aresample=16000:async=1:first_pts=0", "-ac", "1", "-c:a", "pcm_s16le", str(audio),
     ], check=True, stdin=subprocess.DEVNULL, capture_output=True, timeout=60)
     with wave.open(str(audio)) as recording:
@@ -58,21 +62,26 @@ def _transcribe(source: Source, start: float, end: float, audio: Path, url: str)
             continue
         begin, finish = sentence.get("begin_time"), sentence.get("end_time")
         if type(begin) is int and type(finish) is int and 0 <= begin < finish:
-            stops = [
-                start + word["end_time"] / 1000
-                for word in (sentence.get("words") or ())
-                if isinstance(word, dict) and type(word.get("end_time")) is int
-                and isinstance(word.get("punctuation"), str)
-                and word["punctuation"].strip().endswith((".", "!", "?", "。", "！", "？"))
-                and begin <= word["end_time"] <= finish
-                and start + word["end_time"] / 1000 < end - 0.1
-            ]
+            words = sentence.get("words")
+            words = [word for word in words if isinstance(word, dict)] if isinstance(words, list) else []
+            gaps = {}
+            next_word = finish
+            for word in reversed(words):
+                stop = word.get("end_time")
+                punctuation = word.get("punctuation")
+                if type(stop) is int and begin <= stop <= finish and isinstance(punctuation, str):
+                    stop_s = start + stop / 1000
+                    if stop_s < end - 0.1 and punctuation.strip().endswith((".", "!", "?", "。", "！", "？")):
+                        gaps[stop_s] = max(0, min(end, start + next_word / 1000) - stop_s)
+                if type(word.get("begin_time")) is int and str(word.get("text", "")).strip():
+                    next_word = word["begin_time"]
             row = {
                 "source_id": source.source_id, "start": start + begin / 1000,
                 "end": min(end, start + finish / 1000), "text": sentence.get("text"),
             }
-            if stops:
-                row["sentence_stops"] = stops
+            if gaps:
+                row["sentence_stops"] = sorted(gaps)
+                row["sentence_gaps"] = gaps
             rows.append(row)
     return rows, {"elapsed_s": round(elapsed, 3), "usage": reply.get("usage")}
 

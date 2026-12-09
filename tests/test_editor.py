@@ -9,8 +9,8 @@ import unittest
 from pathlib import Path
 from unittest.mock import patch
 
-from core.editor import render
-from core.schemas import EditPlan, Source, validate_plan
+from core.editor import render, render_with_options
+from core.schemas import EditPlan, PlanError, RenderOptions, Source, validate_plan
 from core.workflow import PRESET_ID
 
 _FIXTURE = Path(__file__).with_name("fixtures") / "edit_plan.json"
@@ -109,6 +109,28 @@ class EditorTest(unittest.TestCase):
         video, audio = _probe(output)["streams"]
         self.assertEqual(video["nb_frames"], "1")
         self.assertEqual(audio["codec_name"], "aac")
+
+    def test_audio_end_keeps_picture_and_excludes_later_audio_and_captions(self) -> None:
+        payload = {
+            "workflow_id": PRESET_ID,
+            "clips": [{"source_id": "video_01", "start": 3.5, "end": 4.5,
+                       "audio_end": 4.1, "reason": "留出句后画面"}],
+            "captions": [
+                {"source_id": "video_01", "start": 3.5, "end": 4.05, "text": "First sentence."},
+                {"source_id": "video_01", "start": 4.15, "end": 4.45, "text": "Next sentence."},
+            ],
+        }
+        plan = validate_plan(json.dumps(payload), self.sources, PRESET_ID, include_captions=True)
+        media = render_with_options(plan, self.sources, self.job_root, RenderOptions(subtitles=True))
+        self.assertAlmostEqual(float(_probe(media.path)["format"]["duration"]), 1, delta=0.034)
+        self.assertIn("First sentence.", media.subtitles_vtt)
+        self.assertNotIn("Next sentence.", media.subtitles_vtt)
+        samples = array.array("h", _media("ffmpeg", "-i", str(media.path), "-vn", "-ac", "1", "-f", "s16le", "-"))
+        self.assertGreater(max(samples[23000:25000]), 1000)
+        self.assertLess(max(map(abs, samples[33500:43000])), 30)
+        payload["clips"][0]["audio_end"] = 3.9
+        with self.assertRaisesRegex(PlanError, "0.5 秒"):
+            validate_plan(json.dumps(payload), self.sources, PRESET_ID)
 
     def test_tc_05b_failed_concat_cleans_up_without_affecting_successful_job(self) -> None:
         successful = render(self.plan, self.sources, self.job_root / "success")

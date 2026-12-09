@@ -76,8 +76,9 @@ def _render_segment(
         audio_filter = f"atrim=end_sample={sample_count}"
     else:
         audio_map = f"0:{audio}"
+        audio_end = end if clip.audio_end is None else clip.audio_end - seek
         audio_filter = (
-            f"atrim=start={start:.9f}:end={end:.9f},asetpts=PTS-{start:.9f}/TB,"
+            f"atrim=start={start:.9f}:end={audio_end:.9f},asetpts=PTS-{start:.9f}/TB,"
             f"aresample={_SAMPLE_RATE}:async=1:first_pts=0,"
             f"aformat=channel_layouts=stereo,apad=whole_len={sample_count},"
             f"atrim=end_sample={sample_count}"
@@ -88,8 +89,11 @@ def _render_segment(
     if audio is not None and keep_original:
         if not fade_in:
             audio_filter += f",afade=t=in:ss=0:ns={ramp}"
-        if not fade_out:
-            audio_filter += f",afade=t=out:ss={sample_count - ramp}:ns={ramp}"
+        if not fade_out or clip.audio_end is not None:
+            speech_samples = sample_count if clip.audio_end is None else min(
+                sample_count, round((audio_end - start) * _SAMPLE_RATE),
+            )
+            audio_filter += f",afade=t=out:ss={max(0, speech_samples - ramp)}:ns={ramp}"
 
     # 输出帧数由 trim 限定，末帧可补齐取整后的段长。
     # 缩放使用显示宽高比，兼容带旋转元数据或非方形像素的输入。
@@ -150,11 +154,12 @@ def _subtitles(plan: EditPlan, lengths: list[int]) -> str | None:
         begin_ms = round(offset * 1000 / _FPS)
         offset += frames
         end_ms = round(offset * 1000 / _FPS)
+        audio_end = clip.end if clip.audio_end is None else clip.audio_end
         for cue in by_source.get(clip.source_id, ()):
-            if cue.end <= clip.start or cue.start >= clip.end:
+            if cue.end <= clip.start or cue.start >= audio_end:
                 continue
             start = max(previous_end, begin_ms + round((max(cue.start, clip.start) - clip.start) * 1000))
-            end = min(end_ms, begin_ms + round((min(cue.end, clip.end) - clip.start) * 1000))
+            end = min(end_ms, begin_ms + round((min(cue.end, audio_end) - clip.start) * 1000))
             if start < end:
                 previous_end = end
                 entries.append(f"{_timestamp(start)} --> {_timestamp(end)}\n{escape(cue.text, quote=False)}")

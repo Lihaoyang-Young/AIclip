@@ -350,7 +350,8 @@ def workspace_page() -> None:
     if validation is not None and validation.plan is not None:
         st.subheader(f"剪辑方案 · 第 {validation.revision} 版")
         st.table([
-            {"素材": clip.source_id, "起（秒）": clip.start, "止（秒）": clip.end, "理由": clip.reason}
+            {"素材": clip.source_id, "起（秒）": clip.start, "止（秒）": clip.end,
+             "原声止（秒）": clip.audio_end if clip.audio_end is not None else clip.end, "理由": clip.reason}
             for clip in validation.plan.clips
         ])
         for issue in validation.repairs + validation.preferences:

@@ -92,6 +92,21 @@ def test_speech_boundary_hint_is_used_before_cut_review(tmp_path, monkeypatch):
     assert any(event.get("code") == "SPEECH_BOUNDARY" for event in job.events)
 
 
+def test_dialogue_review_suggests_picture_tail_and_flags_isolated_question():
+    from core.schemas import Clip, EditPlan
+
+    plan = EditPlan(PRESET_ID, (Clip("video_01", 0, 10, "采访"), Clip("video_02", 4, 9, "现场")))
+    rows = [
+        {"source_id": "video_01", "start": 0, "end": 12, "sentence_stops": [9.1], "sentence_gaps": {9.1: 0}},
+        {"source_id": "video_02", "start": 5, "end": 6, "text": "What are you doing?"},
+        {"source_id": "video_02", "start": 8.5, "end": 9, "text": "An unrelated call."},
+    ]
+    hints = workspace._dialogue_review(plan, rows, review_questions=True)
+    assert len(hints) == 2
+    assert "audio_end=9.100" in hints[0]
+    assert "5.000–6.000" in hints[1]
+
+
 @pytest.mark.parametrize("recover", [True, False])
 def test_assessment_retries_changed_node_name(tmp_path, monkeypatch, recover):
     folder = tmp_path / "input"

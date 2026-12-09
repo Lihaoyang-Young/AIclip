@@ -14,7 +14,7 @@ from .analyzer import analyze
 from .creation import ASSESSMENT_CONTRACT, CreationPlan, parse_creation
 from .pipeline import probe_uploads, publish_plan
 from .scene import SceneSkill
-from .schemas import JobResult, RenderOptions, Source, Upload
+from .schemas import EditPlan, JobResult, RenderOptions, Source, Upload
 from .transcription import transcribe_selected
 from .validator import ValidationIssue, ValidationResult, review_plan
 from .workflow import PRESET_ID, load_workflow
@@ -34,7 +34,55 @@ _EDIT_CONTRACT = (
     '"clips":[{"source_id":"video_01","start":0.0,"end":1.0,"reason":"取舍依据"}]}，'
     '或先调用 {"tool":"inspect_sources","source_ids":["video_01"]} 查询指定原片的精确可剪区间、音轨和关联叙事节点。'
     '已有足够依据时直接组装；需要核对边界或来源时先查询。每次返回一个工具请求。'
+    '对白复查明确给出句尾时，可以设置 audio_end（原片秒数），将后面至多 0.5 秒的画面静音。'
+    'end 仍是画面结束时间，计入用户时长限制。'
 )
+
+
+def _dialogue_review(plan: EditPlan, rows: list[dict], *, review_questions: bool) -> list[str]:
+    hints = []
+    for index, clip in enumerate(plan.clips):
+        audio_end = clip.end if clip.audio_end is None else clip.audio_end
+        following = plan.clips[index + 1] if index + 1 < len(plan.clips) else None
+        continuous = (
+            following is not None and following.source_id == clip.source_id
+            and abs(clip.end - following.start) < 0.001 and audio_end == clip.end
+        )
+        for row in rows:
+            if row["source_id"] != clip.source_id:
+                continue
+            stops = [
+                stop for stop in row.get("sentence_stops", ())
+                if max(clip.start, audio_end - 2) <= stop <= audio_end + 0.05
+            ]
+            if not continuous and stops and row["start"] < audio_end < row["end"] - 0.15:
+                stop = max(stops)
+                hint = f"{clip.source_id} {audio_end:.3f} 秒仍有后续对白，已识别的上一句句尾为 {stop:.3f} 秒。"
+                if following is not None and following.source_id != clip.source_id:
+                    gap = row.get("sentence_gaps", {}).get(stop)
+                    if gap is not None and gap >= 0.33:
+                        hint += f"可保留原声并在 {stop + min(gap - 0.03, 0.4):.3f} 秒切换。"
+                    elif gap is not None:
+                        hint += (
+                            f"下一句紧接。若画面适合短暂停留，设置 audio_end={stop:.3f}，"
+                            "画面 end 晚约 0.35 秒；也可改选有自然停顿的完整句。"
+                        )
+                hints.append(hint)
+            speech = str(row.get("text", "")).strip()
+            if not review_questions or not speech.endswith(("?", "？")):
+                continue
+            if not clip.start <= row["start"] < row["end"] <= audio_end:
+                continue
+            next_speech = any(
+                other["source_id"] == clip.source_id and row["end"] <= other["start"] <= row["end"] + 2
+                and other["end"] <= audio_end for other in rows
+            )
+            if not next_speech:
+                hints.append(
+                    f"{clip.source_id} {row['start']:.3f}–{row['end']:.3f} 秒有问句 {speech!r}，"
+                    "随后两秒内未识别到同段对白。核对是否有画面回应，否则从同期声实际选段中排除该问句。"
+                )
+    return list(dict.fromkeys(hints))
 
 
 class Workspace:
@@ -251,6 +299,10 @@ class Workspace:
                 f"{skill.prompt}\n只根据已确认的创作计划安排片段，优先覆盖已有素材的节点。"
                 "按播放顺序列出 clips，理由说明该段怎样承接上一段。不得把缺失内容写成已拍摄事实。"
                 "采访后优先接可印证刚说内容的现场镜头；比赛过程优先保留同一动作或回合中可见的起因和结果。"
+                "开场受限时优先取同一画面能看到比赛场地与参与者的区间；避免在原片切点前后不到半秒再切一次。"
+                "交代比赛经过时保留可看清的动作、操作结果和对应记分画面，避免把不同回合的比分当成同一个结果。"
+                "采访接现场时优先保留能具体解释下个镜头的完整信息，例如组织者提到学校参与时接学生入场，再接同一场比赛的操作。"
+                "删减控制器、走动、候场等未展示关键动作的插镜，尤其不要在操作展示后倒叙到准备。"
                 "不要用无后续的孤立问句做叙事过渡，也不要仅凭整数秒或画面切点宣称对白完整。"
                 "保留对白时，优先在可辨认语义结束后的停顿切出；若整句放不下，选更短但独立成立的句子。\n"
                 + json.dumps(asdict(creation), ensure_ascii=False)
@@ -264,25 +316,17 @@ class Workspace:
                 if attempt == 1 and validation.plan is not None and self.options.subtitles and self.options.keep_original:
                     folder.mkdir(parents=True, exist_ok=True)
                     rows, _ = transcribe_selected(validation.plan, self.sources, folder, context_s=3)
-                    hints = []
-                    for index, clip in enumerate(validation.plan.clips):
-                        if index + 1 < len(validation.plan.clips):
-                            following = validation.plan.clips[index + 1]
-                            if clip.source_id == following.source_id and abs(clip.end - following.start) < 0.001:
-                                continue
-                        stops = [
-                            stop for row in rows
-                            if row["source_id"] == clip.source_id and row["start"] < clip.end < row["end"] - 0.15
-                            for stop in row.get("sentence_stops", ())
-                            if max(clip.start, clip.end - 2) <= stop < clip.end - 0.15
-                        ]
-                        if stops:
-                            hints.append(f"{clip.source_id} 在 {clip.end:.3f} 秒仍在一句话内，"
-                                         f"附近已识别的上一个句尾在 {max(stops):.3f} 秒。")
+                    hints = _dialogue_review(validation.plan, rows, review_questions=skill.skill_id == "campus")
                     if hints:
                         self._event("validate", "issue", code="SPEECH_BOUNDARY", hints=hints)
                         self._revision = validation.revision + 1
-                        request = prompt + "\n对白边界复查：" + " ".join(hints) + "请改用已识别的句尾重新组装。"
+                        request = (
+                            prompt + "\n请按原声复查结果重新组装：" + " ".join(hints)
+                            + "\n继续严格遵守剪辑目标中的时间窗和时长上限。"
+                            "不要用加长开场或加入无关镜头补足目标时长。保持已有的合规且不受复查影响的段落。"
+                            "如果调整采访句尾，尽量保留已确认的关键事实，让接下来的现场画面能印证采访。"
+                            + "\n上份方案：" + json.dumps(asdict(validation.plan), ensure_ascii=False)
+                        )
                         continue
                 self._revision = validation.revision
                 self.validation = validation

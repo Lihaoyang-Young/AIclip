@@ -39,6 +39,7 @@ class Clip:
     start: float
     end: float
     reason: str
+    audio_end: float | None = None
 
 
 @dataclass(frozen=True)
@@ -158,7 +159,15 @@ def validate_plan(
         current = (source_index, start)
         if not allow_reorder and current < previous:
             raise PlanError("ORDER", f"第 {index} 个片段违反素材顺序或时间顺序", index)
-        clips.append(Clip(source_id=source_id, start=start, end=end, reason=reason))
+        audio_end = row.get("audio_end")
+        if audio_end is not None:
+            try:
+                audio_end = _seconds(audio_end)
+            except PlanError as exc:
+                raise PlanError(exc.code, str(exc), index) from exc
+            if not start < audio_end <= end or end - audio_end > 0.5 + 1e-9:
+                raise PlanError("AUDIO_RANGE", f"第 {index} 个片段的静音尾部必须在片段内且至多 0.5 秒", index)
+        clips.append(Clip(source_id=source_id, start=start, end=end, reason=reason, audio_end=audio_end))
         previous = current
     captions, discarded = (), 0
     if include_captions:
