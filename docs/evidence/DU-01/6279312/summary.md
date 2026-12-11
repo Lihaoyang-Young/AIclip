@@ -1,6 +1,6 @@
 # DU-01 Developer 验收证据
 
-状态：Developer AI 检查完成，独立 Reviewer 与 HC-01 尚未完成。
+状态：Developer AI 检查与独立 Reviewer 均通过；HC-01 尚未执行，当前待人工。
 
 ## 版本、环境与范围
 
