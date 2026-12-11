@@ -18,6 +18,16 @@ React + TypeScript → 同源HTTPS API → FastAPI模块化单体 → 领域服�
 | Validator/Registry | 类型、范围、归属、时间、效果能力、修复边界 | 不静默接受未知效果和不支持的关键帧 |
 | Worker/Renderer | 冻结revision、资源配额、确定性编译、探测发布 | 不覆盖原片，不将临时或陈旧结果标当前成功 |
 
+## DU-01 实际入口
+
+本节的实现位置已建立，实际验证状态以 [RTM](RTM.md) 和 DU-01 证据为准：
+
+- `server/app.py` 的 `create_app()` 提供 `GET /api/health` 与 `GET /api/meta`。元信息含 `app_name`、`version=3.0.0-du01`、`du`、`release_stage=skeleton`、固定 `baseline_commit`、`build_commit` 和四阶段列表。构建提交只从 `AICLIP_BUILD_COMMIT` 注入，缺省为不代表提交的 `local`。
+- `server/models.py` 是响应 Pydantic 模型真源。`scripts/export_openapi.py` 生成 `contracts/openapi.json`，前端 `web/src/api/generated.ts` 由该文件生成；运行时仍校验响应，畸形数据不会冒充成功。
+- `web/` 使用 Vite + React + TypeScript。项目首页 `/` 提供从创意或素材进入的入口；`/workspace/planning`、`assets`、`editing`、`delivery` 为可刷新深链。开发服务器仅代理 `/api` 到本机 FastAPI，不启用宽松 CORS。
+- FastAPI 可同源托管 `web/dist`：真实静态文件优先，非 API 深链回退 `index.html`，未知 `/api` 路径保持 JSON 404；未构建时页面路径明确返回 `web_not_built`，API 不受影响。
+- 当前没有账号、持久项目、上传、AI 调用、Timeline 或渲染 API。页面中的素材、AI 与轨道均为标明边界的空态，不是业务成功证据。第二阶段 `app.py` 仅在 DU-01 保留作累计回归入口，不作为第三阶段长期双架构维护。
+
 ## C-01 ProjectState
 
 字段最少包括 schema_version、project_id、owner_id、name、active_stage、project_revision、scene_skill_snapshot、shooting_plan_ref、creation_plan_ref、asset_refs、active_timeline_id、conversation_ref、export_settings、generation_policy、last_success_artifact_id、timestamps。

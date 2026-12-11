@@ -1,47 +1,83 @@
-# AIclip 第三阶段完整Markdown文档包
+# AIclip · 新手视频创作工作台
 
-版本1.0 · 2026-12-11（Asia/Shanghai）· 固定main：7bdbd350568eac7f90bbe74253e5bc8818bc9aea。
+第三阶段正在把已有剪辑核心迁移为 **React + TypeScript + FastAPI**。当前交付到 **DU-01：项目首页、四阶段导航、真实服务元信息和可交互工作区骨架**。上传、账号、AI 对话和实际导出尚未接入新入口，页面会明确显示原型边界，不会返回假成功。
 
-本包完成25轮决策恢复、最新私有仓库固定版本审查和开发计划编制；尚未执行第三阶段开发DU。采用最终F：直接重构+Git基线保护，最大限度复用Python核心，收敛React/FastAPI/Timeline，不长期维护双架构。
+完整范围见[产品需求](docs/PRD.md)，实际进度见[路线图](docs/ROADMAP.md)，第二阶段原文保存在[历史快照](history/phase2/README.md)。
 
-## 阅读入口
+## 环境准备
 
-- [PROJECT_PLAN](docs/PROJECT_PLAN.md)：总体执行与Git基线。
-- [PRD](docs/PRD.md)：62条唯一需求定义，保留P1/P2并区分候选。
-- [ARCHITECTURE](docs/ARCHITECTURE.md)：核心状态、Timeline、事务、预览、生成和Job契约。
-- [ROADMAP](docs/ROADMAP.md)：14个DU的顺序、工作量、依赖和实际进度主入口。
-- [RTM](docs/RTM.md)：需求→任务→用例→AI证据→人类关卡。
-- [ACCEPTANCE](docs/ACCEPTANCE.md)：通用门槛、逐需求用例、真实媒体与最终发布判断。
-- [DECISIONS](docs/DECISIONS.md)：25轮选择、补充与替代关系。
-- [UI_DESIGN](docs/UI_DESIGN.md)：页面布局、状态、AI上下文与新手交互。
-- [DEPLOYMENT](docs/DEPLOYMENT.md)：单服务器、最多10注册用户、权限/并发/备份恢复。
-- [AGENTS](AGENTS.md)：Developer、独立Reviewer与唯一HC执行协议。
-- [DU-01](tasks/DU-01.md)至DU-14：每DU独立任务、D/R检查点和一个常规Human Checkpoint。
-- [任务模板](tasks/DU-TEMPLATE.md)及[证据模板](templates/EVIDENCE-TEMPLATE.md)、[审查模板](templates/REVIEW-TEMPLATE.md)、[人类关卡模板](templates/HUMAN-CHECKPOINT-TEMPLATE.md)。
-- [仓库审查](docs/REPOSITORY_REVIEW.md)、[未知登记](docs/OPEN_QUESTIONS.md)、[固定源清单](docs/SOURCE_MANIFEST.md)、[来源原文](docs/evidence/GRILL_ME_SOURCE.md)、[包完整性](CHECKSUMS.md)。
+- Python 3.13
+- Node.js 24 与 npm
+- 运行第二阶段媒体回归时需要 FFmpeg/FFprobe；DU-01 页面骨架本身不发起媒体处理
 
-## 审查结果的实际边界
+在仓库根目录创建隔离环境并安装锁定依赖：
 
-固定SHA的GitHub CI已核实72项通过。本地Core46项和媒体6项分组通过，默认含#!临时路径媒体测试曾失败，改普通临时目录后同组通过；本地全量AppTest尝试长时间不完成后中断，未声称本地全量通过。详细环境和原始报告在仓库审查与evidence。
-本次没有实调真实云模型、生成Provider、部署服务器、重新观看历史私有视频或做新手验收。对应事项如实标未验证，不能从文档存在推断功能完成。R12附图未恢复图像，确切菜单文案保留待核。
+```powershell
+python -m venv .venv
+.\.venv\Scripts\python.exe -m pip install -r requirements-lock.txt
+npm ci --prefix web
+```
 
-## 目录与第二阶段保护
+首次运行浏览器测试前安装 Chromium：
 
-history/phase2保存固定SHA的全部54个文本blob（含原AGENTS、README、REPORT、docs、tasks、源码、测试、CI和配置），Git blob摘要全部核对一致。历史Markdown内部相对链接保持原样；旧文档引用的未提交本地outputs和私有证据分支媒体仍需相应访问，不改成虚构的本包文件。
+```powershell
+npm --prefix web exec -- playwright install chromium
+```
 
-本包是文档及审查证据，包含源码历史文本快照以便复核；不是完整Git镜像、不附密钥、虚拟环境、原视频或部署产物。原repo检出未覆盖，未commit、建Tag/分支或push。
+## 启动 DU-01
 
-## 合入现有仓库的方法
+在仓库根目录分别打开两个 PowerShell 窗口。
 
-1. 先检查dirty状态和main SHA；不要覆盖已有未提交工作。
-2. 验证本包CHECKSUMS及history的blob清单，历史文件保留不可覆写。
-3. 依DU-01在正式开发检出创建本地基线Tag与feat/phase3；本次打包未执行这些命令。
-4. 保留history/phase2后，用本包根AGENTS、README、活动docs与tasks/DU-*替换/增加活动第三阶段文档。现有tasks/V*留作历史引用，不继续按14天排期开发。
-5. 从ROADMAP/DU-01开始，只执行当前获授权DU；AI检查和独立Reviewer完成后停在唯一HC。未经人类明确通过不进入下一DU。
-6. 本包未授权任何推送、PR或生产发布。需要公开发布时先完成可审查产物与全部必要验证。
+**窗口 1：API 服务**
 
-## 开发启动提示
+```powershell
+.\.venv\Scripts\python.exe -m uvicorn server.app:app --host 127.0.0.1 --port 8000
+```
 
-以下为可复制的未来工作指令，当前包交付本身不等于执行它：
+**窗口 2：React 页面**
 
-> 阅读根AGENTS、docs/PROJECT_PLAN与docs/ROADMAP，核对当前进度和固定SHA。执行下一个前置HC已通过且尚未完成的DU，按任务书和权威需求/契约自主实现、测试、修复。用独立Reviewer复测正式规格和原始证据，全部AI检查通过后生成真实证据与简明人类体验步骤，停在本DU唯一Human Checkpoint。不得删减需求、隐藏失败或擅自推送。
+```powershell
+npm --prefix web run dev
+```
+
+打开 <http://127.0.0.1:5173>。Vite 将 `/api` 同源代理到 FastAPI；不需要也不应配置宽松 CORS。健康与版本接口为：
+
+- `GET http://127.0.0.1:8000/api/health`
+- `GET http://127.0.0.1:8000/api/meta`
+
+页面可体验：两种创作入口、`/workspace/planning|assets|editing|delivery` 四阶段导航、深链刷新、素材栏和 AI 栏收起，以及服务失败后的可见错误和重试。项目保存、上传、AI 对话和导出属于后续 DU。
+
+## 验证
+
+```powershell
+.\.venv\Scripts\python.exe -m pytest -q
+.\.venv\Scripts\python.exe scripts\export_openapi.py --check
+.\.venv\Scripts\python.exe scripts\check_phase3.py
+npm --prefix web run check
+$env:PATH = "$PWD\.venv\Scripts;$env:PATH"
+npm --prefix web run test:e2e
+```
+
+`scripts/check_phase3.py` 核对第二阶段本地 Tag、54 个历史 Git blob、62 条需求及验收映射、14 个 DU 和活动文档链接。`CHECKSUMS.md` 是 2026-12-11 原始文档包的导入清单；活动文档后续变化以 Git 为准，历史文件不得改写。
+
+修改 API 响应模型后，同步机器可读契约和前端类型：
+
+```powershell
+.\.venv\Scripts\python.exe scripts\export_openapi.py
+npm --prefix web run generate:api
+```
+
+## 静态构建与深链
+
+```powershell
+npm --prefix web run build
+.\.venv\Scripts\python.exe -m uvicorn server.app:app --host 127.0.0.1 --port 8000
+```
+
+构建后也可直接打开 `http://127.0.0.1:8000/workspace/editing`；FastAPI 会为非 API 路径返回 React 入口。正式部署、账号、数据库和 Worker 尚未交付，不能把本地骨架视为生产可用。
+
+## 开发治理
+
+按 `tasks/DU-01.md` 至 `tasks/DU-14.md` 顺序推进。每个 DU 必须经过真实运行、累计回归和独立 Reviewer，最后停在唯一 Human Checkpoint；未经前一关人类明确通过，不启动下一 DU。未经明确授权，不 push、建 PR、合并或部署到公网。
+
+第二阶段计划基线为 `7bdbd350568eac7f90bbe74253e5bc8818bc9aea`，本地注释 Tag 为 `phase2-final-20261208`。恢复代码时使用隔离检出，不覆盖当前工作；Tag 不等于数据库或媒体备份。

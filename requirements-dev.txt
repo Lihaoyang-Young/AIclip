@@ -1,4 +1,5 @@
 -r requirements.txt
-# UI 上传测试使用 Streamlit 1.56 新增的 AppTest.file_uploader。
+# DU-01 保留第二阶段 Streamlit 页面回归；后续真实业务迁移完成后移除旧入口。
 streamlit>=1.56,<2
 pytest>=8,<10
+httpx==0.29.0
