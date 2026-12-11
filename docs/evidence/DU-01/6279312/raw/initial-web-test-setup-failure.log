@@ -1,0 +1,1205 @@
+
+> aiclip-web@0.3.0-du01 check
+> npm run typecheck && npm run test && npm run build
+
+
+> aiclip-web@0.3.0-du01 typecheck
+> tsc --noEmit
+
+
+> aiclip-web@0.3.0-du01 test
+> vitest run
+
+
+ RUN  v5.1.2 C:/Users/lpp/AppData/Local/Temp/opencode/AIclip-phase3/web
+
+ ❯ e2e/du01.spec.ts (0 test)
+ ❯ src/App.test.tsx (7 tests | 4 failed) 2456ms
+   ❯ DU-01 application shell (7)
+     × collapses and restores the asset and AI panels 1022ms
+     × surfaces an HTTP error instead of presenting stale metadata 41ms
+     × rejects malformed success responses without crashing the shell 10ms
+     × redirects an unknown stage and offers a route-level not found page 1033ms
+
+⎯⎯⎯⎯⎯⎯ Failed Suites 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  e2e/du01.spec.ts [ e2e/du01.spec.ts ]
+Error: Playwright Test did not expect test() to be called here.
+Most common reasons include:
+- You are calling test() in a configuration file.
+- You are calling test() in a file that is imported by the configuration file.
+- You have two different versions of @playwright/test. This usually happens
+  when one of the dependencies in your package.json depends on @playwright/test.
+- You are calling test() from an async test.describe() block. Only sync ones are supported.
+ ❯ _TestTypeImpl._currentSuite node_modules/playwright/lib/common/index.js:2362:13
+ ❯ _TestTypeImpl._createTest node_modules/playwright/lib/common/index.js:2376:24
+ ❯ node_modules/playwright/lib/common/index.js:1266:12
+ ❯ e2e/du01.spec.ts:3:1
+      1| import { expect, test } from "@playwright/test";
+      2|
+      3| test("project home reads real API metadata and opens both creation pat…
+       | ^
+      4|   const response = await request.get("/api/meta");
+      5|   expect(response.ok()).toBeTruthy();
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/5]⎯
+
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 4 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/App.test.tsx > DU-01 application shell > collapses and restores the asset and AI panels
+TestingLibraryElementError: Found multiple elements with the role "button" and name "收起素材栏"
+
+Here are the matching elements:
+
+Ignored nodes: comments, script, style
+[36m<button[39m
+  [33maria-controls[39m=[32m"asset-panel"[39m
+  [33maria-expanded[39m=[32m"true"[39m
+  [33maria-label[39m=[32m"收起素材栏"[39m
+  [33mclass[39m=[32m"icon-button"[39m
+  [33mtitle[39m=[32m"收起素材栏"[39m
+  [33mtype[39m=[32m"button"[39m
+[36m>[39m
+  [36m<svg[39m
+    [33maria-hidden[39m=[32m"true"[39m
+    [33mclass[39m=[32m"lucide lucide-panel-left-close lucide-sidebar-close"[39m
+    [33mfill[39m=[32m"none"[39m
+    [33mheight[39m=[32m"19"[39m
+    [33mstroke[39m=[32m"currentColor"[39m
+    [33mstroke-linecap[39m=[32m"round"[39m
+    [33mstroke-linejoin[39m=[32m"round"[39m
+    [33mstroke-width[39m=[32m"2"[39m
+    [33mviewBox[39m=[32m"0 0 24 24"[39m
+    [33mwidth[39m=[32m"19"[39m
+    [33mxmlns[39m=[32m"http://www.w3.org/2000/svg"[39m
+  [36m>[39m
+    [36m<rect[39m
+      [33mheight[39m=[32m"18"[39m
+      [33mrx[39m=[32m"2"[39m
+      [33mwidth[39m=[32m"18"[39m
+      [33mx[39m=[32m"3"[39m
+      [33my[39m=[32m"3"[39m
+    [36m/>[39m
+    [36m<path[39m
+      [33md[39m=[32m"M9 3v18"[39m
+    [36m/>[39m
+    [36m<path[39m
+      [33md[39m=[32m"m16 15-3-3 3-3"[39m
+    [36m/>[39m
+  [36m</svg>[39m
+[36m</button>[39m
+
+Ignored nodes: comments, script, style
+[36m<button[39m
+  [33maria-controls[39m=[32m"asset-panel"[39m
+  [33maria-expanded[39m=[32m"true"[39m
+  [33maria-label[39m=[32m"收起素材栏"[39m
+  [33mclass[39m=[32m"icon-button"[39m
+  [33mtitle[39m=[32m"收起素材栏"[39m
+  [33mtype[39m=[32m"button"[39m
+[36m>[39m
+  [36m<svg[39m
+    [33maria-hidden[39m=[32m"true"[39m
+    [33mclass[39m=[32m"lucide lucide-panel-left-close lucide-sidebar-close"[39m
+    [33mfill[39m=[32m"none"[39m
+    [33mheight[39m=[32m"19"[39m
+    [33mstroke[39m=[32m"currentColor"[39m
+    [33mstroke-linecap[39m=[32m"round"[39m
+    [33mstroke-linejoin[39m=[32m"round"[39m
+    [33mstroke-width[39m=[32m"2"[39m
+    [33mviewBox[39m=[32m"0 0 24 24"[39m
+    [33mwidth[39m=[32m"19"[39m
+    [33mxmlns[39m=[32m"http://www.w3.org/2000/svg"[39m
+  [36m>[39m
+    [36m<rect[39m
+      [33mheight[39m=[32m"18"[39m
+      [33mrx[39m=[32m"2"[39m
+      [33mwidth[39m=[32m"18"[39m
+      [33mx[39m=[32m"3"[39m
+      [33my[39m=[32m"3"[39m
+    [36m/>[39m
+    [36m<path[39m
+      [33md[39m=[32m"M9 3v18"[39m
+    [36m/>[39m
+    [36m<path[39m
+      [33md[39m=[32m"m16 15-3-3 3-3"[39m
+    [36m/>[39m
+  [36m</svg>[39m
+[36m</button>[39m
+
+(If this is intentional, then use the `*AllBy*` variant of the query (like `queryAllByText`, `getAllByText`, or `findAllByText`)).
+
+Ignored nodes: comments, script, style
+[36m<body>[39m
+  [36m<div>[39m
+    [36m<div[39m
+      [33mclass[39m=[32m"home-page"[39m
+    [36m>[39m
+      [36m<a[39m
+        [33mclass[39m=[32m"skip-link"[39m
+        [33mhref[39m=[32m"#main-content"[39m
+      [36m>[39m
+        [0m跳到主要内容[0m
+      [36m</a>[39m
+      [36m<header[39m
+        [33mclass[39m=[32m"home-header"[39m
+      [36m>[39m
+        [36m<a[39m
+          [33maria-label[39m=[32m"AIclip 首页"[39m
+          [33mclass[39m=[32m"brand"[39m
+          [33mdata-discover[39m=[32m"true"[39m
+          [33mhref[39m=[32m"/"[39m
+        [36m>[39m
+          [36m<span[39m
+            [33mclass[39m=[32m"brand-mark"[39m
+          [36m>[39m
+            [36m<svg[39m
+              [33maria-hidden[39m=[32m"true"[39m
+              [33mclass[39m=[32m"lucide lucide-clapperboard"[39m
+              [33mfill[39m=[32m"none"[39m
+              [33mheight[39m=[32m"22"[39m
+              [33mstroke[39m=[32m"currentColor"[39m
+              [33mstroke-linecap[39m=[32m"round"[39m
+              [33mstroke-linejoin[39m=[32m"round"[39m
+              [33mstroke-width[39m=[32m"2"[39m
+              [33mviewBox[39m=[32m"0 0 24 24"[39m
+              [33mwidth[39m=[32m"22"[39m
+              [33mxmlns[39m=[32m"http://www.w3.org/2000/svg"[39m
+            [36m>[39m
+              [36m<path[39m
+                [33md[39m=[32m"m12.296 3.464 3.02 3.956"[39m
+              [36m/>[39m
+              [36m<path[39m
+                [33md[39m=[32m"M20.2 6 3 11l-.9-2.4c-.3-1.1.3-2.2 1.3-2.5l13.5-4c1.1-.3 2.2.3 2.5 1.3z"[39m
+              [36m/>[39m
+              [36m<path[39m
+                [33md[39m=[32m"M3 11h18v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"[39m
+              [36m/>[39m
+              [36m<path[39m
+                [33md[39m=[32m"m6.18 5.276 3.1 3.899"[39m
+              [36m/>[39m
+            [36m</svg>[39m
+          [36m</span>[39m
+          [36m<span>[39m
+            [0mAIclip[0m
+          [36m</span>[39m
+        [36m</a>[39m
+        [36m<span[39m
+          [33mclass[39m=[32m"service-badge is-ready"[39m
+        [36m>[39m
+          [36m<svg[39m
+            [33maria-hidden[39m=[32m"true"[39m
+            [33mclass[39m=[32m"lucide lucide-check"[39m
+            [33mfill[39m=[32m"none"[39m
+            [33mheight[39m=[32m"14"[39m
+            [33mstroke[39m=[32m"currentColor"[39m
+            [33mstroke-linecap[39m=[32m"round"[39m
+            [33mstroke-linejoin[39m=[32m"round"[39m
+            [33mstroke-width[39m=[32m"2"[39m
+            [33mviewBox[39m=[32m"0 0 24 24"[39m
+            [33mwidth[39m=[32m"14"[39m
+            [33mxmlns[39m=[32m"http://www.w3.org/2000/svg"[39m
+          [36m>[39m
+            [36m<path[39m
+              [33md[39m=[32m"M20 6 9 17l-5-5"[39m
+            [36m/>[39m
+          [36m</svg>[39m
+          [0m3.0.0-du01[0m
+        [36m</span>[39m
+      [36m</header>[39m
+      [36m<main[39m
+        [33mclass[39m=[32m"home-main"[39m
+        [33mid[39m=[32m"main-content"[39m
+      [36m>[39m
+        [36m<section[39m
+          [33maria-labelledby[39m=[32m"hero-title"[39m
+          [33mclass[39m=[32m"hero"[39m
+        [36m>[39m
+          [36m<div[39m
+            [33mclass[39m=[32m"eyebrow"[39m
+          [36m>[39m
+            [36m<svg[39m
+              [33maria-hidden[39m=[32m"true"[39m
+              [33mclass[39m=[32m"lucide lucide-sparkles lucide-stars"[39m
+              [33mfill[39m=[32m"none"[39m
+              [33mheight[39m=[32m"15"[39m
+              [33mstroke[39m=[32m"currentColor"[39m
+              [33mstroke-linecap[39m=[32m"round"[39m
+              [33mstroke-linejoin[39m=[32m"round"[39m
+              [33mstroke-width[39m=[32m"2"[39m
+              [33mviewBox[39m=[32m"0 0 24 24"[39m
+              [33mwidth[39m=[32m"15"[39m
+              [33mxmlns[39m=[32m"http://www.w3.org/2000/svg"[39m
+            [36m>[39m
+              [36m<path[39m
+                [33md[39m=[32m"M11.017 2.814a1 1 0 0 1 1.966 0l1.051 5.558a2 2 0 0 0 1.594 1.594l5.558 1.051a1 1 0 0 1 0 1.966l-5.558 1.051a2 2 0 0 0-1.594 1.594l-1.051 5.558a1 1 0 0 1-1.966 0l-1.051-5.558a2 2 0 0 0-1.594-1.594l-5.558-1.051a1 1 0 0 1 0-1.966l5.558-1.051a2 2 0 0 0 1.594-1.594z"[39m
+              [36m/>[39m
+              [36m<path[39m
+                [33md[39m=[32m"M20 2v4"[39m
+              [36m/>[39m
+              [36m<path[39m
+                [33md[39m=[32m"M22 4h-4"[39m
+              [36m/>[39m
+              [36m<circle[39m
+                [33mcx[39m=[32m"4"[39m
+                [33mcy[39m=[32m"20"[39m
+                [33mr[39m=[32m"2"[39m
+              [36m/>[39m
+            [36m</svg>[39m
+            [0m你的创作，从一句想法开始[0m
+          [36m</div>[39m
+          [36m<h1[39m
+            [33mid[39m=[32m"hero-title"[39m
+          [36m>[39m
+            [0m把零散的素材，[0m
+            [36m<br />[39m
+            [36m<span>[39m
+              [0m变成值得分享的故事。[0m
+            [36m</span>[39m
+          [36m</h1>[39m
+          [36m<p>[39m
+            [0m不需要先学会剪辑。AIclip 帮你整理素材、理解内容，[0m
+            [36m<br[39m
+              [33mclass[39m=[32m"desktop-break"[39m
+            [36m/>[39m
+            [0m把复杂的剪辑过程变成清楚、可确认的每一步。[0m
+          [36m</p>[39m
+        [36m</section>[39m
+        [36m<section[39m
+          [33maria-labelledby[39m=[32m"start-title"[39m
+          [33mclass[39m=[32m"start-section"[39m
+        [36m>[39m
+          [36m<div[39m
+            [33mclass[39m=[32m"section-heading"[39m
+          [36m>[39m
+            [36m<div>[39m
+              [36m<span[39m
+                [33mclass[39m=[32m"section-kicker"[39m
+              [36m>[39m
+                [0m新建项目[0m
+              [36m</span>[39m
+              [36m<h2[39m
+                [33mid[39m=[32m"start-title"[39m
+              [36m>[39m
+                [0m今天想做什么？[0m
+              [36m</h2>[39m
+            [36m</div>[39m
+            [36m<span[39m
+              [33mclass[39m=[32m"prototype-tag"[39m
+            [36m>[39m
+              [0mDU-01 布局预览[0m
+            [36m</span>[39m
+          [36m</div>[39m
+          [36m<div[39m
+            [33mclass[39m=[32m"start-grid"[39m
+          [36m>[39m
+            [36m<a[39m
+              [33mclass[39m=[32m"start-card start-card-idea"[39m
+              [33mdata-discover[39m=[32m"true"[39m
+              [33mhref[39m=[32m"/workspace/planning"[39m
+            [36m>[39m
+              [36m<span[39m
+                [33mclass[39m=[32m"card-icon"[39m
+              [36m>[39m
+                [36m<svg[39m
+                  [33maria-hidden[39m=[32m"true"[39m
+                  [33mclass[39m=[32m"lucide lucide-lightbulb"[39m
+                  [33mfill[39m=[32m"none"[39m
+                  [33mheight[39m=[32m...
+
+Ignored nodes: comments, script, style
+[36m<body>[39m
+  [36m<div>[39m
+    [36m<div[39m
+      [33mclass[39m=[32m"home-page"[39m
+    [36m>[39m
+      [36m<a[39m
+        [33mclass[39m=[32m"skip-link"[39m
+        [33mhref[39m=[32m"#main-content"[39m
+      [36m>[39m
+        [0m跳到主要内容[0m
+      [36m</a>[39m
+      [36m<header[39m
+        [33mclass[39m=[32m"home-header"[39m
+      [36m>[39m
+        [36m<a[39m
+          [33maria-label[39m=[32m"AIclip 首页"[39m
+          [33mclass[39m=[32m"brand"[39m
+          [33mdata-discover[39m=[32m"true"[39m
+          [33mhref[39m=[32m"/"[39m
+        [36m>[39m
+          [36m<span[39m
+            [33mclass[39m=[32m"brand-mark"[39m
+          [36m>[39m
+            [36m<svg[39m
+              [33maria-hidden[39m=[32m"true"[39m
+              [33mclass[39m=[32m"lucide lucide-clapperboard"[39m
+              [33mfill[39m=[32m"none"[39m
+              [33mheight[39m=[32m"22"[39m
+              [33mstroke[39m=[32m"currentColor"[39m
+              [33mstroke-linecap[39m=[32m"round"[39m
+              [33mstroke-linejoin[39m=[32m"round"[39m
+              [33mstroke-width[39m=[32m"2"[39m
+              [33mviewBox[39m=[32m"0 0 24 24"[39m
+              [33mwidth[39m=[32m"22"[39m
+              [33mxmlns[39m=[32m"http://www.w3.org/2000/svg"[39m
+            [36m>[39m
+              [36m<path[39m
+                [33md[39m=[32m"m12.296 3.464 3.02 3.956"[39m
+              [36m/>[39m
+              [36m<path[39m
+                [33md[39m=[32m"M20.2 6 3 11l-.9-2.4c-.3-1.1.3-2.2 1.3-2.5l13.5-4c1.1-.3 2.2.3 2.5 1.3z"[39m
+              [36m/>[39m
+              [36m<path[39m
+                [33md[39m=[32m"M3 11h18v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"[39m
+              [36m/>[39m
+              [36m<path[39m
+                [33md[39m=[32m"m6.18 5.276 3.1 3.899"[39m
+              [36m/>[39m
+            [36m</svg>[39m
+          [36m</span>[39m
+          [36m<span>[39m
+            [0mAIclip[0m
+          [36m</span>[39m
+        [36m</a>[39m
+        [36m<span[39m
+          [33mclass[39m=[32m"service-badge is-ready"[39m
+        [36m>[39m
+          [36m<svg[39m
+            [33maria-hidden[39m=[32m"true"[39m
+            [33mclass[39m=[32m"lucide lucide-check"[39m
+            [33mfill[39m=[32m"none"[39m
+            [33mheight[39m=[32m"14"[39m
+            [33mstroke[39m=[32m"currentColor"[39m
+            [33mstroke-linecap[39m=[32m"round"[39m
+            [33mstroke-linejoin[39m=[32m"round"[39m
+            [33mstroke-width[39m=[32m"2"[39m
+            [33mviewBox[39m=[32m"0 0 24 24"[39m
+            [33mwidth[39m=[32m"14"[39m
+            [33mxmlns[39m=[32m"http://www.w3.org/2000/svg"[39m
+          [36m>[39m
+            [36m<path[39m
+              [33md[39m=[32m"M20 6 9 17l-5-5"[39m
+            [36m/>[39m
+          [36m</svg>[39m
+          [0m3.0.0-du01[0m
+        [36m</span>[39m
+      [36m</header>[39m
+      [36m<main[39m
+        [33mclass[39m=[32m"home-main"[39m
+        [33mid[39m=[32m"main-content"[39m
+      [36m>[39m
+        [36m<section[39m
+          [33maria-labelledby[39m=[32m"hero-title"[39m
+          [33mclass[39m=[32m"hero"[39m
+        [36m>[39m
+          [36m<div[39m
+            [33mclass[39m=[32m"eyebrow"[39m
+          [36m>[39m
+            [36m<svg[39m
+              [33maria-hidden[39m=[32m"true"[39m
+              [33mclass[39m=[32m"lucide lucide-sparkles lucide-stars"[39m
+              [33mfill[39m=[32m"none"[39m
+              [33mheight[39m=[32m"15"[39m
+              [33mstroke[39m=[32m"currentColor"[39m
+              [33mstroke-linecap[39m=[32m"round"[39m
+              [33mstroke-linejoin[39m=[32m"round"[39m
+              [33mstroke-width[39m=[32m"2"[39m
+              [33mviewBox[39m=[32m"0 0 24 24"[39m
+              [33mwidth[39m=[32m"15"[39m
+              [33mxmlns[39m=[32m"http://www.w3.org/2000/svg"[39m
+            [36m>[39m
+              [36m<path[39m
+                [33md[39m=[32m"M11.017 2.814a1 1 0 0 1 1.966 0l1.051 5.558a2 2 0 0 0 1.594 1.594l5.558 1.051a1 1 0 0 1 0 1.966l-5.558 1.051a2 2 0 0 0-1.594 1.594l-1.051 5.558a1 1 0 0 1-1.966 0l-1.051-5.558a2 2 0 0 0-1.594-1.594l-5.558-1.051a1 1 0 0 1 0-1.966l5.558-1.051a2 2 0 0 0 1.594-1.594z"[39m
+              [36m/>[39m
+              [36m<path[39m
+                [33md[39m=[32m"M20 2v4"[39m
+              [36m/>[39m
+              [36m<path[39m
+                [33md[39m=[32m"M22 4h-4"[39m
+              [36m/>[39m
+              [36m<circle[39m
+                [33mcx[39m=[32m"4"[39m
+                [33mcy[39m=[32m"20"[39m
+                [33mr[39m=[32m"2"[39m
+              [36m/>[39m
+            [36m</svg>[39m
+            [0m你的创作，从一句想法开始[0m
+          [36m</div>[39m
+          [36m<h1[39m
+            [33mid[39m=[32m"hero-title"[39m
+          [36m>[39m
+            [0m把零散的素材，[0m
+            [36m<br />[39m
+            [36m<span>[39m
+              [0m变成值得分享的故事。[0m
+            [36m</span>[39m
+          [36m</h1>[39m
+          [36m<p>[39m
+            [0m不需要先学会剪辑。AIclip 帮你整理素材、理解内容，[0m
+            [36m<br[39m
+              [33mclass[39m=[32m"desktop-break"[39m
+            [36m/>[39m
+            [0m把复杂的剪辑过程变成清楚、可确认的每一步。[0m
+          [36m</p>[39m
+        [36m</section>[39m
+        [36m<section[39m
+          [33maria-labelledby[39m=[32m"start-title"[39m
+          [33mclass[39m=[32m"start-section"[39m
+        [36m>[39m
+          [36m<div[39m
+            [33mclass[39m=[32m"section-heading"[39m
+          [36m>[39m
+            [36m<div>[39m
+              [36m<span[39m
+                [33mclass[39m=[32m"section-kicker"[39m
+              [36m>[39m
+                [0m新建项目[0m
+              [36m</span>[39m
+              [36m<h2[39m
+                [33mid[39m=[32m"start-title"[39m
+              [36m>[39m
+                [0m今天想做什么？[0m
+              [36m</h2>[39m
+            [36m</div>[39m
+            [36m<span[39m
+              [33mclass[39m=[32m"prototype-tag"[39m
+            [36m>[39m
+              [0mDU-01 布局预览[0m
+            [36m</span>[39m
+          [36m</div>[39m
+          [36m<div[39m
+            [33mclass[39m=[32m"start-grid"[39m
+          [36m>[39m
+            [36m<a[39m
+              [33mclass[39m=[32m"start-card start-card-idea"[39m
+              [33mdata-discover[39m=[32m"true"[39m
+              [33mhref[39m=[32m"/workspace/planning"[39m
+            [36m>[39m
+              [36m<span[39m
+                [33mclass[39m=[32m"card-icon"[39m
+              [36m>[39m
+                [36m<svg[39m
+                  [33maria-hidden[39m=[32m"true"[39m
+                  [33mclass[39m=[32m"lucide lucide-lightbulb"[39m
+                  [33mfill[39m=[32m"none"[39m
+                  [33mheight[39m=[32m...
+ ❯ waitForWrapper node_modules/@testing-library/dom/dist/wait-for.js:163:27
+ ❯ node_modules/@testing-library/dom/dist/query-helpers.js:86:33
+ ❯ src/App.test.tsx:60:35
+     58|     const user = userEvent.setup();
+     59|     renderApp("/workspace/assets");
+     60|     await user.click(await screen.findByRole("button", { name: "收起素材栏"…
+       |                                   ^
+     61|     expect(screen.queryByRole("complementary", { name: "素材库" })).not.t…
+     62|     await user.click(screen.getByRole("button", { name: "展开素材栏" }));
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/5]⎯
+
+ FAIL  src/App.test.tsx > DU-01 application shell > surfaces an HTTP error instead of presenting stale metadata
+TestingLibraryElementError: Found multiple elements with the text: 3.0.0-du01
+
+Here are the matching elements:
+
+Ignored nodes: comments, script, style
+[36m<span[39m
+  [33mclass[39m=[32m"service-badge is-ready"[39m
+[36m>[39m
+  [36m<svg[39m
+    [33maria-hidden[39m=[32m"true"[39m
+    [33mclass[39m=[32m"lucide lucide-check"[39m
+    [33mfill[39m=[32m"none"[39m
+    [33mheight[39m=[32m"14"[39m
+    [33mstroke[39m=[32m"currentColor"[39m
+    [33mstroke-linecap[39m=[32m"round"[39m
+    [33mstroke-linejoin[39m=[32m"round"[39m
+    [33mstroke-width[39m=[32m"2"[39m
+    [33mviewBox[39m=[32m"0 0 24 24"[39m
+    [33mwidth[39m=[32m"14"[39m
+    [33mxmlns[39m=[32m"http://www.w3.org/2000/svg"[39m
+  [36m>[39m
+    [36m<path[39m
+      [33md[39m=[32m"M20 6 9 17l-5-5"[39m
+    [36m/>[39m
+  [36m</svg>[39m
+  [0m3.0.0-du01[0m
+[36m</span>[39m
+
+Ignored nodes: comments, script, style
+[36m<span[39m
+  [33mclass[39m=[32m"service-badge is-ready"[39m
+[36m>[39m
+  [36m<svg[39m
+    [33maria-hidden[39m=[32m"true"[39m
+    [33mclass[39m=[32m"lucide lucide-check"[39m
+    [33mfill[39m=[32m"none"[39m
+    [33mheight[39m=[32m"14"[39m
+    [33mstroke[39m=[32m"currentColor"[39m
+    [33mstroke-linecap[39m=[32m"round"[39m
+    [33mstroke-linejoin[39m=[32m"round"[39m
+    [33mstroke-width[39m=[32m"2"[39m
+    [33mviewBox[39m=[32m"0 0 24 24"[39m
+    [33mwidth[39m=[32m"14"[39m
+    [33mxmlns[39m=[32m"http://www.w3.org/2000/svg"[39m
+  [36m>[39m
+    [36m<path[39m
+      [33md[39m=[32m"M20 6 9 17l-5-5"[39m
+    [36m/>[39m
+  [36m</svg>[39m
+  [0m3.0.0-du01[0m
+[36m</span>[39m
+
+Ignored nodes: comments, script, style
+[36m<span[39m
+  [33mclass[39m=[32m"service-badge is-ready"[39m
+[36m>[39m
+  [36m<svg[39m
+    [33maria-hidden[39m=[32m"true"[39m
+    [33mclass[39m=[32m"lucide lucide-check"[39m
+    [33mfill[39m=[32m"none"[39m
+    [33mheight[39m=[32m"14"[39m
+    [33mstroke[39m=[32m"currentColor"[39m
+    [33mstroke-linecap[39m=[32m"round"[39m
+    [33mstroke-linejoin[39m=[32m"round"[39m
+    [33mstroke-width[39m=[32m"2"[39m
+    [33mviewBox[39m=[32m"0 0 24 24"[39m
+    [33mwidth[39m=[32m"14"[39m
+    [33mxmlns[39m=[32m"http://www.w3.org/2000/svg"[39m
+  [36m>[39m
+    [36m<path[39m
+      [33md[39m=[32m"M20 6 9 17l-5-5"[39m
+    [36m/>[39m
+  [36m</svg>[39m
+  [0m3.0.0-du01[0m
+[36m</span>[39m
+
+Ignored nodes: comments, script, style
+[36m<span[39m
+  [33mclass[39m=[32m"service-badge is-ready"[39m
+[36m>[39m
+  [36m<svg[39m
+    [33maria-hidden[39m=[32m"true"[39m
+    [33mclass[39m=[32m"lucide lucide-check"[39m
+    [33mfill[39m=[32m"none"[39m
+    [33mheight[39m=[32m"14"[39m
+    [33mstroke[39m=[32m"currentColor"[39m
+    [33mstroke-linecap[39m=[32m"round"[39m
+    [33mstroke-linejoin[39m=[32m"round"[39m
+    [33mstroke-width[39m=[32m"2"[39m
+    [33mviewBox[39m=[32m"0 0 24 24"[39m
+    [33mwidth[39m=[32m"14"[39m
+    [33mxmlns[39m=[32m"http://www.w3.org/2000/svg"[39m
+  [36m>[39m
+    [36m<path[39m
+      [33md[39m=[32m"M20 6 9 17l-5-5"[39m
+    [36m/>[39m
+  [36m</svg>[39m
+  [0m3.0.0-du01[0m
+[36m</span>[39m
+
+(If this is intentional, then use the `*AllBy*` variant of the query (like `queryAllByText`, `getAllByText`, or `findAllByText`)).
+
+Ignored nodes: comments, script, style
+[36m<body>[39m
+  [36m<div>[39m
+    [36m<div[39m
+      [33mclass[39m=[32m"home-page"[39m
+    [36m>[39m
+      [36m<a[39m
+        [33mclass[39m=[32m"skip-link"[39m
+        [33mhref[39m=[32m"#main-content"[39m
+      [36m>[39m
+        [0m跳到主要内容[0m
+      [36m</a>[39m
+      [36m<header[39m
+        [33mclass[39m=[32m"home-header"[39m
+      [36m>[39m
+        [36m<a[39m
+          [33maria-label[39m=[32m"AIclip 首页"[39m
+          [33mclass[39m=[32m"brand"[39m
+          [33mdata-discover[39m=[32m"true"[39m
+          [33mhref[39m=[32m"/"[39m
+        [36m>[39m
+          [36m<span[39m
+            [33mclass[39m=[32m"brand-mark"[39m
+          [36m>[39m
+            [36m<svg[39m
+              [33maria-hidden[39m=[32m"true"[39m
+              [33mclass[39m=[32m"lucide lucide-clapperboard"[39m
+              [33mfill[39m=[32m"none"[39m
+              [33mheight[39m=[32m"22"[39m
+              [33mstroke[39m=[32m"currentColor"[39m
+              [33mstroke-linecap[39m=[32m"round"[39m
+              [33mstroke-linejoin[39m=[32m"round"[39m
+              [33mstroke-width[39m=[32m"2"[39m
+              [33mviewBox[39m=[32m"0 0 24 24"[39m
+              [33mwidth[39m=[32m"22"[39m
+              [33mxmlns[39m=[32m"http://www.w3.org/2000/svg"[39m
+            [36m>[39m
+              [36m<path[39m
+                [33md[39m=[32m"m12.296 3.464 3.02 3.956"[39m
+              [36m/>[39m
+              [36m<path[39m
+                [33md[39m=[32m"M20.2 6 3 11l-.9-2.4c-.3-1.1.3-2.2 1.3-2.5l13.5-4c1.1-.3 2.2.3 2.5 1.3z"[39m
+              [36m/>[39m
+              [36m<path[39m
+                [33md[39m=[32m"M3 11h18v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"[39m
+              [36m/>[39m
+              [36m<path[39m
+                [33md[39m=[32m"m6.18 5.276 3.1 3.899"[39m
+              [36m/>[39m
+            [36m</svg>[39m
+          [36m</span>[39m
+          [36m<span>[39m
+            [0mAIclip[0m
+          [36m</span>[39m
+        [36m</a>[39m
+        [36m<span[39m
+          [33mclass[39m=[32m"service-badge is-ready"[39m
+        [36m>[39m
+          [36m<svg[39m
+            [33maria-hidden[39m=[32m"true"[39m
+            [33mclass[39m=[32m"lucide lucide-check"[39m
+            [33mfill[39m=[32m"none"[39m
+            [33mheight[39m=[32m"14"[39m
+            [33mstroke[39m=[32m"currentColor"[39m
+            [33mstroke-linecap[39m=[32m"round"[39m
+            [33mstroke-linejoin[39m=[32m"round"[39m
+            [33mstroke-width[39m=[32m"2"[39m
+            [33mviewBox[39m=[32m"0 0 24 24"[39m
+            [33mwidth[39m=[32m"14"[39m
+            [33mxmlns[39m=[32m"http://www.w3.org/2000/svg"[39m
+          [36m>[39m
+            [36m<path[39m
+              [33md[39m=[32m"M20 6 9 17l-5-5"[39m
+            [36m/>[39m
+          [36m</svg>[39m
+          [0m3.0.0-du01[0m
+        [36m</span>[39m
+      [36m</header>[39m
+      [36m<main[39m
+        [33mclass[39m=[32m"home-main"[39m
+        [33mid[39m=[32m"main-content"[39m
+      [36m>[39m
+        [36m<section[39m
+          [33maria-labelledby[39m=[32m"hero-title"[39m
+          [33mclass[39m=[32m"hero"[39m
+        [36m>[39m
+          [36m<div[39m
+            [33mclass[39m=[32m"eyebrow"[39m
+          [36m>[39m
+            [36m<svg[39m
+              [33maria-hidden[39m=[32m"true"[39m
+              [33mclass[39m=[32m"lucide lucide-sparkles lucide-stars"[39m
+              [33mfill[39m=[32m"none"[39m
+              [33mheight[39m=[32m"15"[39m
+              [33mstroke[39m=[32m"currentColor"[39m
+              [33mstroke-linecap[39m=[32m"round"[39m
+              [33mstroke-linejoin[39m=[32m"round"[39m
+              [33mstroke-width[39m=[32m"2"[39m
+              [33mviewBox[39m=[32m"0 0 24 24"[39m
+              [33mwidth[39m=[32m"15"[39m
+              [33mxmlns[39m=[32m"http://www.w3.org/2000/svg"[39m
+            [36m>[39m
+              [36m<path[39m
+                [33md[39m=[32m"M11.017 2.814a1 1 0 0 1 1.966 0l1.051 5.558a2 2 0 0 0 1.594 1.594l5.558 1.051a1 1 0 0 1 0 1.966l-5.558 1.051a2 2 0 0 0-1.594 1.594l-1.051 5.558a1 1 0 0 1-1.966 0l-1.051-5.558a2 2 0 0 0-1.594-1.594l-5.558-1.051a1 1 0 0 1 0-1.966l5.558-1.051a2 2 0 0 0 1.594-1.594z"[39m
+              [36m/>[39m
+              [36m<path[39m
+                [33md[39m=[32m"M20 2v4"[39m
+              [36m/>[39m
+              [36m<path[39m
+                [33md[39m=[32m"M22 4h-4"[39m
+              [36m/>[39m
+              [36m<circle[39m
+                [33mcx[39m=[32m"4"[39m
+                [33mcy[39m=[32m"20"[39m
+                [33mr[39m=[32m"2"[39m
+              [36m/>[39m
+            [36m</svg>[39m
+            [0m你的创作，从一句想法开始[0m
+          [36m</div>[39m
+          [36m<h1[39m
+            [33mid[39m=[32m"hero-title"[39m
+          [36m>[39m
+            [0m把零散的素材，[0m
+            [36m<br />[39m
+            [36m<span>[39m
+              [0m变成值得分享的故事。[0m
+            [36m</span>[39m
+          [36m</h1>[39m
+          [36m<p>[39m
+            [0m不需要先学会剪辑。AIclip 帮你整理素材、理解内容，[0m
+            [36m<br[39m
+              [33mclass[39m=[32m"desktop-break"[39m
+            [36m/>[39m
+            [0m把复杂的剪辑过程变成清楚、可确认的每一步。[0m
+          [36m</p>[39m
+        [36m</section>[39m
+        [36m<section[39m
+          [33maria-labelledby[39m=[32m"start-title"[39m
+          [33mclass[39m=[32m"start-section"[39m
+        [36m>[39m
+          [36m<div[39m
+            [33mclass[39m=[32m"section-heading"[39m
+          [36m>[39m
+            [36m<div>[39m
+              [36m<span[39m
+                [33mclass[39m=[32m"section-kicker"[39m
+              [36m>[39m
+                [0m新建项目[0m
+              [36m</span>[39m
+              [36m<h2[39m
+                [33mid[39m=[32m"start-title"[39m
+              [36m>[39m
+                [0m今天想做什么？[0m
+              [36m</h2>[39m
+            [36m</div>[39m
+            [36m<span[39m
+              [33mclass[39m=[32m"prototype-tag"[39m
+            [36m>[39m
+              [0mDU-01 布局预览[0m
+            [36m</span>[39m
+          [36m</div>[39m
+          [36m<div[39m
+            [33mclass[39m=[32m"start-grid"[39m
+          [36m>[39m
+            [36m<a[39m
+              [33mclass[39m=[32m"start-card start-card-idea"[39m
+              [33mdata-discover[39m=[32m"true"[39m
+              [33mhref[39m=[32m"/workspace/planning"[39m
+            [36m>[39m
+              [36m<span[39m
+                [33mclass[39m=[32m"card-icon"[39m
+              [36m>[39m
+                [36m<svg[39m
+                  [33maria-hidden[39m=[32m"true"[39m
+                  [33mclass[39m=[32m"lucide lucide-lightbulb"[39m
+                  [33mfill[39m=[32m"none"[39m
+                  [33mheight[39m=[32m...
+ ❯ Object.getElementError node_modules/@testing-library/dom/dist/config.js:37:19
+ ❯ getElementError node_modules/@testing-library/dom/dist/query-helpers.js:20:35
+ ❯ getMultipleElementsFoundError node_modules/@testing-library/dom/dist/query-helpers.js:23:10
+ ❯ node_modules/@testing-library/dom/dist/query-helpers.js:55:13
+ ❯ node_modules/@testing-library/dom/dist/query-helpers.js:95:19
+ ❯ src/App.test.tsx:88:19
+     86|     renderApp("/workspace/planning");
+     87|     expect(await screen.findByRole("alert")).toHaveTextContent("HTTP 5…
+     88|     expect(screen.queryByText(APP_META.version)).not.toBeInTheDocument…
+       |                   ^
+     89|     expect(screen.getByRole("heading", { level: 1, name: "拍摄规划" })).to…
+     90|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/5]⎯
+
+ FAIL  src/App.test.tsx > DU-01 application shell > rejects malformed success responses without crashing the shell
+Error: [2mexpect([22m[31melement[39m[2m).toHaveTextContent()[22m
+
+Expected element to have text content:
+[32m  版本信息不完整[39m
+Received:
+[31m  暂时无法读取服务信息创作服务暂时不可用（HTTP 503），请稍后重试。 页面布局仍可浏览。重新连接[39m
+ ❯ src/App.test.tsx:95:46
+     93|     vi.stubGlobal("fetch", vi.fn().mockResolvedValue(jsonResponse({ ve…
+     94|     renderApp();
+     95|     expect(await screen.findByRole("alert")).toHaveTextContent("版本信息不完…
+       |                                              ^
+     96|     expect(screen.getByRole("heading", { name: /把零散的素材/ })).toBeInTheD…
+     97|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/5]⎯
+
+ FAIL  src/App.test.tsx > DU-01 application shell > redirects an unknown stage and offers a route-level not found page
+TestingLibraryElementError: Found multiple elements with the role "heading" and name "拍摄规划"
+
+Here are the matching elements:
+
+Ignored nodes: comments, script, style
+[36m<h1[39m
+  [33mid[39m=[32m"stage-title"[39m
+[36m>[39m
+  [0m拍摄规划[0m
+[36m</h1>[39m
+
+Ignored nodes: comments, script, style
+[36m<h1[39m
+  [33mid[39m=[32m"stage-title"[39m
+[36m>[39m
+  [0m拍摄规划[0m
+[36m</h1>[39m
+
+(If this is intentional, then use the `*AllBy*` variant of the query (like `queryAllByText`, `getAllByText`, or `findAllByText`)).
+
+Ignored nodes: comments, script, style
+[36m<body>[39m
+  [36m<div>[39m
+    [36m<div[39m
+      [33mclass[39m=[32m"home-page"[39m
+    [36m>[39m
+      [36m<a[39m
+        [33mclass[39m=[32m"skip-link"[39m
+        [33mhref[39m=[32m"#main-content"[39m
+      [36m>[39m
+        [0m跳到主要内容[0m
+      [36m</a>[39m
+      [36m<header[39m
+        [33mclass[39m=[32m"home-header"[39m
+      [36m>[39m
+        [36m<a[39m
+          [33maria-label[39m=[32m"AIclip 首页"[39m
+          [33mclass[39m=[32m"brand"[39m
+          [33mdata-discover[39m=[32m"true"[39m
+          [33mhref[39m=[32m"/"[39m
+        [36m>[39m
+          [36m<span[39m
+            [33mclass[39m=[32m"brand-mark"[39m
+          [36m>[39m
+            [36m<svg[39m
+              [33maria-hidden[39m=[32m"true"[39m
+              [33mclass[39m=[32m"lucide lucide-clapperboard"[39m
+              [33mfill[39m=[32m"none"[39m
+              [33mheight[39m=[32m"22"[39m
+              [33mstroke[39m=[32m"currentColor"[39m
+              [33mstroke-linecap[39m=[32m"round"[39m
+              [33mstroke-linejoin[39m=[32m"round"[39m
+              [33mstroke-width[39m=[32m"2"[39m
+              [33mviewBox[39m=[32m"0 0 24 24"[39m
+              [33mwidth[39m=[32m"22"[39m
+              [33mxmlns[39m=[32m"http://www.w3.org/2000/svg"[39m
+            [36m>[39m
+              [36m<path[39m
+                [33md[39m=[32m"m12.296 3.464 3.02 3.956"[39m
+              [36m/>[39m
+              [36m<path[39m
+                [33md[39m=[32m"M20.2 6 3 11l-.9-2.4c-.3-1.1.3-2.2 1.3-2.5l13.5-4c1.1-.3 2.2.3 2.5 1.3z"[39m
+              [36m/>[39m
+              [36m<path[39m
+                [33md[39m=[32m"M3 11h18v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"[39m
+              [36m/>[39m
+              [36m<path[39m
+                [33md[39m=[32m"m6.18 5.276 3.1 3.899"[39m
+              [36m/>[39m
+            [36m</svg>[39m
+          [36m</span>[39m
+          [36m<span>[39m
+            [0mAIclip[0m
+          [36m</span>[39m
+        [36m</a>[39m
+        [36m<span[39m
+          [33mclass[39m=[32m"service-badge is-ready"[39m
+        [36m>[39m
+          [36m<svg[39m
+            [33maria-hidden[39m=[32m"true"[39m
+            [33mclass[39m=[32m"lucide lucide-check"[39m
+            [33mfill[39m=[32m"none"[39m
+            [33mheight[39m=[32m"14"[39m
+            [33mstroke[39m=[32m"currentColor"[39m
+            [33mstroke-linecap[39m=[32m"round"[39m
+            [33mstroke-linejoin[39m=[32m"round"[39m
+            [33mstroke-width[39m=[32m"2"[39m
+            [33mviewBox[39m=[32m"0 0 24 24"[39m
+            [33mwidth[39m=[32m"14"[39m
+            [33mxmlns[39m=[32m"http://www.w3.org/2000/svg"[39m
+          [36m>[39m
+            [36m<path[39m
+              [33md[39m=[32m"M20 6 9 17l-5-5"[39m
+            [36m/>[39m
+          [36m</svg>[39m
+          [0m3.0.0-du01[0m
+        [36m</span>[39m
+      [36m</header>[39m
+      [36m<main[39m
+        [33mclass[39m=[32m"home-main"[39m
+        [33mid[39m=[32m"main-content"[39m
+      [36m>[39m
+        [36m<section[39m
+          [33maria-labelledby[39m=[32m"hero-title"[39m
+          [33mclass[39m=[32m"hero"[39m
+        [36m>[39m
+          [36m<div[39m
+            [33mclass[39m=[32m"eyebrow"[39m
+          [36m>[39m
+            [36m<svg[39m
+              [33maria-hidden[39m=[32m"true"[39m
+              [33mclass[39m=[32m"lucide lucide-sparkles lucide-stars"[39m
+              [33mfill[39m=[32m"none"[39m
+              [33mheight[39m=[32m"15"[39m
+              [33mstroke[39m=[32m"currentColor"[39m
+              [33mstroke-linecap[39m=[32m"round"[39m
+              [33mstroke-linejoin[39m=[32m"round"[39m
+              [33mstroke-width[39m=[32m"2"[39m
+              [33mviewBox[39m=[32m"0 0 24 24"[39m
+              [33mwidth[39m=[32m"15"[39m
+              [33mxmlns[39m=[32m"http://www.w3.org/2000/svg"[39m
+            [36m>[39m
+              [36m<path[39m
+                [33md[39m=[32m"M11.017 2.814a1 1 0 0 1 1.966 0l1.051 5.558a2 2 0 0 0 1.594 1.594l5.558 1.051a1 1 0 0 1 0 1.966l-5.558 1.051a2 2 0 0 0-1.594 1.594l-1.051 5.558a1 1 0 0 1-1.966 0l-1.051-5.558a2 2 0 0 0-1.594-1.594l-5.558-1.051a1 1 0 0 1 0-1.966l5.558-1.051a2 2 0 0 0 1.594-1.594z"[39m
+              [36m/>[39m
+              [36m<path[39m
+                [33md[39m=[32m"M20 2v4"[39m
+              [36m/>[39m
+              [36m<path[39m
+                [33md[39m=[32m"M22 4h-4"[39m
+              [36m/>[39m
+              [36m<circle[39m
+                [33mcx[39m=[32m"4"[39m
+                [33mcy[39m=[32m"20"[39m
+                [33mr[39m=[32m"2"[39m
+              [36m/>[39m
+            [36m</svg>[39m
+            [0m你的创作，从一句想法开始[0m
+          [36m</div>[39m
+          [36m<h1[39m
+            [33mid[39m=[32m"hero-title"[39m
+          [36m>[39m
+            [0m把零散的素材，[0m
+            [36m<br />[39m
+            [36m<span>[39m
+              [0m变成值得分享的故事。[0m
+            [36m</span>[39m
+          [36m</h1>[39m
+          [36m<p>[39m
+            [0m不需要先学会剪辑。AIclip 帮你整理素材、理解内容，[0m
+            [36m<br[39m
+              [33mclass[39m=[32m"desktop-break"[39m
+            [36m/>[39m
+            [0m把复杂的剪辑过程变成清楚、可确认的每一步。[0m
+          [36m</p>[39m
+        [36m</section>[39m
+        [36m<section[39m
+          [33maria-labelledby[39m=[32m"start-title"[39m
+          [33mclass[39m=[32m"start-section"[39m
+        [36m>[39m
+          [36m<div[39m
+            [33mclass[39m=[32m"section-heading"[39m
+          [36m>[39m
+            [36m<div>[39m
+              [36m<span[39m
+                [33mclass[39m=[32m"section-kicker"[39m
+              [36m>[39m
+                [0m新建项目[0m
+              [36m</span>[39m
+              [36m<h2[39m
+                [33mid[39m=[32m"start-title"[39m
+              [36m>[39m
+                [0m今天想做什么？[0m
+              [36m</h2>[39m
+            [36m</div>[39m
+            [36m<span[39m
+              [33mclass[39m=[32m"prototype-tag"[39m
+            [36m>[39m
+              [0mDU-01 布局预览[0m
+            [36m</span>[39m
+          [36m</div>[39m
+          [36m<div[39m
+            [33mclass[39m=[32m"start-grid"[39m
+          [36m>[39m
+            [36m<a[39m
+              [33mclass[39m=[32m"start-card start-card-idea"[39m
+              [33mdata-discover[39m=[32m"true"[39m
+              [33mhref[39m=[32m"/workspace/planning"[39m
+            [36m>[39m
+              [36m<span[39m
+                [33mclass[39m=[32m"card-icon"[39m
+              [36m>[39m
+                [36m<svg[39m
+                  [33maria-hidden[39m=[32m"true"[39m
+                  [33mclass[39m=[32m"lucide lucide-lightbulb"[39m
+                  [33mfill[39m=[32m"none"[39m
+                  [33mheight[39m=[32m...
+
+Ignored nodes: comments, script, style
+[36m<body>[39m
+  [36m<div>[39m
+    [36m<div[39m
+      [33mclass[39m=[32m"home-page"[39m
+    [36m>[39m
+      [36m<a[39m
+        [33mclass[39m=[32m"skip-link"[39m
+        [33mhref[39m=[32m"#main-content"[39m
+      [36m>[39m
+        [0m跳到主要内容[0m
+      [36m</a>[39m
+      [36m<header[39m
+        [33mclass[39m=[32m"home-header"[39m
+      [36m>[39m
+        [36m<a[39m
+          [33maria-label[39m=[32m"AIclip 首页"[39m
+          [33mclass[39m=[32m"brand"[39m
+          [33mdata-discover[39m=[32m"true"[39m
+          [33mhref[39m=[32m"/"[39m
+        [36m>[39m
+          [36m<span[39m
+            [33mclass[39m=[32m"brand-mark"[39m
+          [36m>[39m
+            [36m<svg[39m
+              [33maria-hidden[39m=[32m"true"[39m
+              [33mclass[39m=[32m"lucide lucide-clapperboard"[39m
+              [33mfill[39m=[32m"none"[39m
+              [33mheight[39m=[32m"22"[39m
+              [33mstroke[39m=[32m"currentColor"[39m
+              [33mstroke-linecap[39m=[32m"round"[39m
+              [33mstroke-linejoin[39m=[32m"round"[39m
+              [33mstroke-width[39m=[32m"2"[39m
+              [33mviewBox[39m=[32m"0 0 24 24"[39m
+              [33mwidth[39m=[32m"22"[39m
+              [33mxmlns[39m=[32m"http://www.w3.org/2000/svg"[39m
+            [36m>[39m
+              [36m<path[39m
+                [33md[39m=[32m"m12.296 3.464 3.02 3.956"[39m
+              [36m/>[39m
+              [36m<path[39m
+                [33md[39m=[32m"M20.2 6 3 11l-.9-2.4c-.3-1.1.3-2.2 1.3-2.5l13.5-4c1.1-.3 2.2.3 2.5 1.3z"[39m
+              [36m/>[39m
+              [36m<path[39m
+                [33md[39m=[32m"M3 11h18v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"[39m
+              [36m/>[39m
+              [36m<path[39m
+                [33md[39m=[32m"m6.18 5.276 3.1 3.899"[39m
+              [36m/>[39m
+            [36m</svg>[39m
+          [36m</span>[39m
+          [36m<span>[39m
+            [0mAIclip[0m
+          [36m</span>[39m
+        [36m</a>[39m
+        [36m<span[39m
+          [33mclass[39m=[32m"service-badge is-ready"[39m
+        [36m>[39m
+          [36m<svg[39m
+            [33maria-hidden[39m=[32m"true"[39m
+            [33mclass[39m=[32m"lucide lucide-check"[39m
+            [33mfill[39m=[32m"none"[39m
+            [33mheight[39m=[32m"14"[39m
+            [33mstroke[39m=[32m"currentColor"[39m
+            [33mstroke-linecap[39m=[32m"round"[39m
+            [33mstroke-linejoin[39m=[32m"round"[39m
+            [33mstroke-width[39m=[32m"2"[39m
+            [33mviewBox[39m=[32m"0 0 24 24"[39m
+            [33mwidth[39m=[32m"14"[39m
+            [33mxmlns[39m=[32m"http://www.w3.org/2000/svg"[39m
+          [36m>[39m
+            [36m<path[39m
+              [33md[39m=[32m"M20 6 9 17l-5-5"[39m
+            [36m/>[39m
+          [36m</svg>[39m
+          [0m3.0.0-du01[0m
+        [36m</span>[39m
+      [36m</header>[39m
+      [36m<main[39m
+        [33mclass[39m=[32m"home-main"[39m
+        [33mid[39m=[32m"main-content"[39m
+      [36m>[39m
+        [36m<section[39m
+          [33maria-labelledby[39m=[32m"hero-title"[39m
+          [33mclass[39m=[32m"hero"[39m
+        [36m>[39m
+          [36m<div[39m
+            [33mclass[39m=[32m"eyebrow"[39m
+          [36m>[39m
+            [36m<svg[39m
+              [33maria-hidden[39m=[32m"true"[39m
+              [33mclass[39m=[32m"lucide lucide-sparkles lucide-stars"[39m
+              [33mfill[39m=[32m"none"[39m
+              [33mheight[39m=[32m"15"[39m
+              [33mstroke[39m=[32m"currentColor"[39m
+              [33mstroke-linecap[39m=[32m"round"[39m
+              [33mstroke-linejoin[39m=[32m"round"[39m
+              [33mstroke-width[39m=[32m"2"[39m
+              [33mviewBox[39m=[32m"0 0 24 24"[39m
+              [33mwidth[39m=[32m"15"[39m
+              [33mxmlns[39m=[32m"http://www.w3.org/2000/svg"[39m
+            [36m>[39m
+              [36m<path[39m
+                [33md[39m=[32m"M11.017 2.814a1 1 0 0 1 1.966 0l1.051 5.558a2 2 0 0 0 1.594 1.594l5.558 1.051a1 1 0 0 1 0 1.966l-5.558 1.051a2 2 0 0 0-1.594 1.594l-1.051 5.558a1 1 0 0 1-1.966 0l-1.051-5.558a2 2 0 0 0-1.594-1.594l-5.558-1.051a1 1 0 0 1 0-1.966l5.558-1.051a2 2 0 0 0 1.594-1.594z"[39m
+              [36m/>[39m
+              [36m<path[39m
+                [33md[39m=[32m"M20 2v4"[39m
+              [36m/>[39m
+              [36m<path[39m
+                [33md[39m=[32m"M22 4h-4"[39m
+              [36m/>[39m
+              [36m<circle[39m
+                [33mcx[39m=[32m"4"[39m
+                [33mcy[39m=[32m"20"[39m
+                [33mr[39m=[32m"2"[39m
+              [36m/>[39m
+            [36m</svg>[39m
+            [0m你的创作，从一句想法开始[0m
+          [36m</div>[39m
+          [36m<h1[39m
+            [33mid[39m=[32m"hero-title"[39m
+          [36m>[39m
+            [0m把零散的素材，[0m
+            [36m<br />[39m
+            [36m<span>[39m
+              [0m变成值得分享的故事。[0m
+            [36m</span>[39m
+          [36m</h1>[39m
+          [36m<p>[39m
+            [0m不需要先学会剪辑。AIclip 帮你整理素材、理解内容，[0m
+            [36m<br[39m
+              [33mclass[39m=[32m"desktop-break"[39m
+            [36m/>[39m
+            [0m把复杂的剪辑过程变成清楚、可确认的每一步。[0m
+          [36m</p>[39m
+        [36m</section>[39m
+        [36m<section[39m
+          [33maria-labelledby[39m=[32m"start-title"[39m
+          [33mclass[39m=[32m"start-section"[39m
+        [36m>[39m
+          [36m<div[39m
+            [33mclass[39m=[32m"section-heading"[39m
+          [36m>[39m
+            [36m<div>[39m
+              [36m<span[39m
+                [33mclass[39m=[32m"section-kicker"[39m
+              [36m>[39m
+                [0m新建项目[0m
+              [36m</span>[39m
+              [36m<h2[39m
+                [33mid[39m=[32m"start-title"[39m
+              [36m>[39m
+                [0m今天想做什么？[0m
+              [36m</h2>[39m
+            [36m</div>[39m
+            [36m<span[39m
+              [33mclass[39m=[32m"prototype-tag"[39m
+            [36m>[39m
+              [0mDU-01 布局预览[0m
+            [36m</span>[39m
+          [36m</div>[39m
+          [36m<div[39m
+            [33mclass[39m=[32m"start-grid"[39m
+          [36m>[39m
+            [36m<a[39m
+              [33mclass[39m=[32m"start-card start-card-idea"[39m
+              [33mdata-discover[39m=[32m"true"[39m
+              [33mhref[39m=[32m"/workspace/planning"[39m
+            [36m>[39m
+              [36m<span[39m
+                [33mclass[39m=[32m"card-icon"[39m
+              [36m>[39m
+                [36m<svg[39m
+                  [33maria-hidden[39m=[32m"true"[39m
+                  [33mclass[39m=[32m"lucide lucide-lightbulb"[39m
+                  [33mfill[39m=[32m"none"[39m
+                  [33mheight[39m=[32m...
+ ❯ waitForWrapper node_modules/@testing-library/dom/dist/wait-for.js:163:27
+ ❯ node_modules/@testing-library/dom/dist/query-helpers.js:86:33
+ ❯ src/App.test.tsx:102:25
+    100|     vi.stubGlobal("fetch", vi.fn().mockResolvedValue(jsonResponse(APP_…
+    101|     const first = renderApp("/workspace/not-a-stage");
+    102|     expect(await screen.findByRole("heading", { level: 1, name: "拍摄规划"…
+       |                         ^
+    103|     first.unmount();
+    104|     renderApp("/not-a-page");
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/5]⎯
+
+
+ Test Files  2 failed (2)
+      Tests  4 failed | 3 passed (7)
+   Start at  21:06:57
+   Duration  4.14s (tests 47%, environment 38%, setup 8%, import 4%, transform 2%)
+

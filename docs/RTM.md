@@ -4,8 +4,8 @@ PRD为需求权威、ACCEPTANCE为用例权威。本表维护关联与**实际�
 
 | 需求 | 主DU | 用例 | 建议自动测试入口（待创建） | Developer / Reviewer证据 | Human | 状态 |
 | --- | --- | --- | --- | --- | --- | --- |
-| [P3-R001](PRD.md#p3-r001) | [DU-01](../tasks/DU-01.md) | [P3-AT001](ACCEPTANCE.md#p3-at001) | scripts/check_phase3.py | Developer检查完成；待提交证据与独立复核 | HC-01 未执行 | 已实现/待复核 |
-| [P3-R002](PRD.md#p3-r002) | [DU-01](../tasks/DU-01.md) | [P3-AT002](ACCEPTANCE.md#p3-at002) | tests/p3/test_du01.py；web/src/App.test.tsx；web/e2e/du01.spec.ts | Developer检查完成；待提交证据与独立复核 | HC-01 未执行 | 已实现/待复核 |
+| [P3-R001](PRD.md#p3-r001) | [DU-01](../tasks/DU-01.md) | [P3-AT001](ACCEPTANCE.md#p3-at001) | scripts/check_phase3.py | [Developer证据](evidence/DU-01/6279312/summary.md)；Reviewer待复核 | HC-01 未执行 | 已实现/待复核 |
+| [P3-R002](PRD.md#p3-r002) | [DU-01](../tasks/DU-01.md) | [P3-AT002](ACCEPTANCE.md#p3-at002) | tests/p3/test_du01.py；web/src/App.test.tsx；web/e2e/du01.spec.ts | [Developer证据](evidence/DU-01/6279312/summary.md)；Reviewer待复核 | HC-01 未执行 | 已实现/待复核 |
 | [P3-R003](PRD.md#p3-r003) | [DU-02](../tasks/DU-02.md) | [P3-AT003](ACCEPTANCE.md#p3-at003) | tests/p3/test_du02.py；涉及GUI配e2e/du02.spec.ts | 待记录 | HC-02 未执行 | 未实现/未执行 |
 | [P3-R004](PRD.md#p3-r004) | [DU-02](../tasks/DU-02.md) | [P3-AT004](ACCEPTANCE.md#p3-at004) | tests/p3/test_du02.py；涉及GUI配e2e/du02.spec.ts | 待记录 | HC-02 未执行 | 未实现/未执行 |
 | [P3-R005](PRD.md#p3-r005) | [DU-02](../tasks/DU-02.md) | [P3-AT005](ACCEPTANCE.md#p3-at005) | tests/p3/test_du02.py；涉及GUI配e2e/du02.spec.ts | 待记录 | HC-02 未执行 | 未实现/未执行 |
