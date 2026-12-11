@@ -1,0 +1,54 @@
+{
+  "plan": {
+    "workflow_id": "campus_vlog_v1",
+    "clips": [
+      {
+        "source_id": "video_01",
+        "start": 19.0,
+        "end": 24.023999999999997,
+        "reason": "开场交代：双层校园中庭全景，二楼看台观众鼓掌，前景赛场摆放机器人与黄红护栏，原声为欢呼掌声，交代地点与赛事氛围；此前0–19秒颁奖画面按计划排除，本段从场景切换点起切。",
+        "audio_end": null
+      },
+      {
+        "source_id": "video_02",
+        "start": 0.033367,
+        "end": 7.0,
+        "reason": "承接开场进入比赛经过（宽景）：机器人穿梭护栏、裁判监场、大屏显示分数。在7秒切点收住，避开后续7.3–12.8秒无画面回应的孤立问句。",
+        "audio_end": null
+      },
+      {
+        "source_id": "video_02",
+        "start": 20.0,
+        "end": 29.0,
+        "reason": "比赛经过（近景操作）：跳过16–20秒控制器特写，从20秒切点起选取机器人24587与12463的实际动作镜头，展示操作结果，补足活动经过时长且无孤立对白干扰。",
+        "audio_end": null
+      },
+      {
+        "source_id": "video_03",
+        "start": 6.0,
+        "end": 23.023,
+        "reason": "结果收尾：大屏打出RED WINS及决赛比分76:110，学生拥抱、观众鼓掌，播报'It's over! … Team Red takes it all!'贯穿原声；从6秒切点起避开备赛桌，完成闭环。",
+        "audio_end": null
+      }
+    ],
+    "captions": [],
+    "discarded_captions": 0
+  },
+  "revision": 5,
+  "issue": null,
+  "repairs": [
+    {
+      "code": "BOUNDARY_ROUNDING",
+      "message": "已修正原片边界取整误差",
+      "clip": 1,
+      "repairable": true
+    },
+    {
+      "code": "BOUNDARY_ROUNDING",
+      "message": "已修正原片边界取整误差",
+      "clip": 2,
+      "repairable": true
+    }
+  ],
+  "preferences": []
+}

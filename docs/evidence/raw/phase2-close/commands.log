@@ -1,0 +1,46 @@
+第二阶段工程收尾 / 2026-12-11
+
+[Windows 全量]
+工作目录：D:\dev\projects\AIclip
+.\.venv\Scripts\python.exe -m pytest -q
+结果：79 passed, 9 subtests passed in 15.46s
+
+[修复前 Linux 媒体组]
+代码：独立 detached worktree，95ce98e
+环境：Ubuntu 26.04，FFmpeg 8.0.1-3ubuntu2，Python 3.14.4
+wsl -d Ubuntu --cd <95ce98e-worktree> -- env -i PATH=<ffmpeg-8-root>/usr/bin:<system-path> LD_LIBRARY_PATH=<ffmpeg-8-root>/usr/lib/x86_64-linux-gnu HOME=/home/lpp PYTHONIOENCODING=utf-8 timeout --kill-after=5s 30s python3 -m unittest discover -s tests -p test_editor.py -v
+结果：停在 test_audio_end_keeps_picture...，由外层超时终止；原 CI 同用例为 900 秒超时。
+
+[修复后 Linux 媒体组]
+代码：6a1e053
+同上命令，工作目录改为 D:\dev\projects\AIclip，外层上限 45 秒。
+结果：6 tests OK in 16.533s
+
+[Linux 全量最终环境]
+1. 用 get-pip.py 将 pip 与 requirements-dev.txt 安装到隔离目录 aiclip-phase2-linux-packages。
+2. 以 `git archive HEAD` 导出 6a1e053 到 `/home/lpp/aiclip-phase2-full-6a1e053`，并复制隔离依赖到该目录的 packages。
+3. FFmpeg/FFprobe 使用包装脚本，仅在包装进程内设置 LD_LIBRARY_PATH，避免影响 Python 模块加载。
+4. 实际执行：
+   wsl -d Ubuntu -- env -i PATH=<system-path> HOME=/home/lpp bash <tools>/run-phase2-linux-native-home.sh
+   脚本最终命令：timeout --kill-after=5s 300s python3 -m pytest -q tests
+   PYTHONPATH=/home/lpp/aiclip-phase2-full-6a1e053/packages
+   PATH 以 ffmpeg-8-ubuntu/bin 开头。
+结果：79 passed, 9 subtests passed in 136.50s
+
+[Streamlit]
+.\.venv\Scripts\python.exe -m streamlit run app.py --server.headless true --server.address 127.0.0.1 --server.port 8502
+Invoke-WebRequest http://127.0.0.1:8502 -UseBasicParsing -TimeoutSec 30
+# home_http=200 bytes=7863
+Invoke-WebRequest http://127.0.0.1:8502/_stcore/health -UseBasicParsing -TimeoutSec 30
+# health_http=200 body=ok
+
+[真实模型和改剪]
+.\.venv\Scripts\python.exe -m scripts.check_workspace samples/public-acceptance/S1/01-context.mp4 samples/public-acceptance/S1/02-match.mp4 samples/public-acceptance/S1/03-result.mp4 --target 38 --subtitles --chat --goal "Use video_01 from 19 seconds onward as venue setup, then video_02 for the match and video_03 for the result. Keep original audio and exclude the earlier award."
+结果：初版与改剪版均输出；开场 [20,23)，3.000 秒；两版完整解码 exit 0，旧成片保留。
+
+[环境失败保留]
+linux-full-initial-python-path-failure.log：全局 LD_LIBRARY_PATH 干扰 pluggy 导入。
+linux-full-mounted-timeout.log：挂载目录 120 秒只推进 39 项，由环境超时终止。
+linux-full-third-party-collection-failure.log：临时根目录误收集第三方依赖自测。
+linux-full-temp-directory-cleaned.log：/tmp 环境被清理，改用 $HOME 持久目录。
+以上均不计为产品通过，最终有效结果以 linux-pytest.log 为准。

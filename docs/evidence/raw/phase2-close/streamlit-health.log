@@ -1,0 +1,14 @@
+2026-12-11 / Windows / Streamlit 1.56+
+
+首次检查默认监听：本机日志出现 WinError 64（指定网络名不再可用），首页请求不稳定；未将该次计为通过。
+
+显式回环地址启动：
+.\.venv\Scripts\python.exe -m streamlit run app.py --server.headless true --server.address 127.0.0.1 --server.port 8502
+
+PowerShell 实测：
+Invoke-WebRequest http://127.0.0.1:8502 -UseBasicParsing -TimeoutSec 30
+# home_http=200 bytes=7863
+Invoke-WebRequest http://127.0.0.1:8502/_stcore/health -UseBasicParsing -TimeoutSec 30
+# health_http=200 body=ok
+
+README 启动命令已统一显式使用 --server.address 127.0.0.1。日志未保留本机网络地址。

@@ -1,0 +1,48 @@
+{
+  "plan": {
+    "workflow_id": "campus_vlog_v1",
+    "clips": [
+      {
+        "source_id": "video_01",
+        "start": 20.0,
+        "end": 23.0,
+        "reason": "按修订只取20秒后且不超过3秒：多层校园中庭、栏杆旁观众鼓掌、地面黄色比赛围栏与机器人设备同框，保留原声掌声欢呼，交代地点并排除19秒前颁奖内容。",
+        "audio_end": null
+      },
+      {
+        "source_id": "video_02",
+        "start": 0.033367,
+        "end": 7.033,
+        "reason": "承接开场进入比赛全貌：红幕前计分屏、条纹衫裁判、学生与机器人在同一场地可见；在7.313秒问句开始前的镜头切换点收束，不纳入该问句，保留原声。",
+        "audio_end": null
+      },
+      {
+        "source_id": "video_02",
+        "start": 20.033,
+        "end": 33.033,
+        "reason": "跳过已确认无画面回应的问句段和控制器插镜，从后续镜头切换点接入，保留机器人靠近面板/游戏元素的可见操作、人群与现场声，为结果段提供过程依据。",
+        "audio_end": null
+      },
+      {
+        "source_id": "video_03",
+        "start": 6.0,
+        "end": 21.0,
+        "reason": "承接比赛过程给出结果：大屏由花朵图案切到 RED WINS，随后显示 Final Match 2 比分 76 对 110 与 WINNER，队伍拥抱庆祝、观众鼓掌，保留原声收尾。",
+        "audio_end": null
+      }
+    ],
+    "captions": [],
+    "discarded_captions": 0
+  },
+  "revision": 10,
+  "issue": null,
+  "repairs": [
+    {
+      "code": "BOUNDARY_ROUNDING",
+      "message": "已修正原片边界取整误差",
+      "clip": 2,
+      "repairable": true
+    }
+  ],
+  "preferences": []
+}

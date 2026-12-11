@@ -1,6 +1,6 @@
 # AIclip · 校园 Vlog 智能剪辑
 
-上传 MP4、应用校园 Vlog 工作流并导出粗剪成片。第二阶段将加入素材评估、创作计划确认和更完整的成片能力。版本目标和发布条件见[第二阶段路线图](docs/ROADMAP.md)和[验收标准](docs/ACCEPTANCE.md)。
+上传 MP4、应用校园 Vlog 工作流并导出粗剪成片。第二阶段将加入素材评估、创作计划确认和更完整的成片能力。版本目标和发布条件见[第二阶段路线图](docs/ROADMAP.md)和[验收标准](docs/ACCEPTANCE.md)。2026-12-11 的软件运行收尾见[工程收尾记录](docs/evidence/Phase2EngineeringClose.md)。
 
 ## 本地启动
 
@@ -15,7 +15,7 @@ Windows PowerShell 激活虚拟环境用 `.\.venv\Scripts\Activate.ps1`，WSL �
 ```bash
 python -m pip install -r requirements-dev.txt
 python -m pytest
-python -m streamlit run app.py
+python -m streamlit run app.py --server.address 127.0.0.1
 ```
 
 接入千问时复制 `.env.example` 为 `.env`，再填入 `DASHSCOPE_API_KEY`。真实素材放在 `samples/`，成片和响应保存在 `outputs/`。
@@ -44,7 +44,7 @@ python -m scripts.check_baseline samples/15276696_1920_1080_24fps.mp4
 
 ```powershell
 $env:AICLIP_PLAN_FILE = 'tests/fixtures/edit_plan.json'
-python -m streamlit run app.py
+python -m streamlit run app.py --server.address 127.0.0.1
 ```
 
 示例方案需要按顺序上传两条 MP4，原片时长分别至少为 7.8 秒和 5.6 秒。也可以将变量指向适合你所用素材的方案 JSON。页面会探测实际时长、校验方案并从上传的原片生成可下载的 MP4。

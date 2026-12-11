@@ -1,0 +1,19 @@
+2026-12-11 / 真实 S1 初版与对话改剪版 / Windows FFmpeg
+
+初版 output.mp4
+路径：outputs/phase2-workspace-zpueei_i/20261211-210435-370985/edit-2-u0hzzf4x/render-y3f70osj/output.mp4
+bytes=18499347
+sha256=4ba4fc4ec5679be44593f48fa2c6d62afa36ad833a02ad74cda33459a05d2cba
+FFprobe：38.000 秒，H.264 1280x720 / 30fps / yuv420p，AAC 48kHz 双声道
+完整解码：ffmpeg -v error -xerror -i <file> -map 0:v:0 -map 0:a:0 -f null -
+decode_exit=0
+
+对话改剪版 output.mp4
+路径：outputs/phase2-workspace-zpueei_i/20261211-210435-370985/edit-7-9g985go_/render-zsfauy3h/output.mp4
+bytes=17740511
+sha256=7f66b91f6bdb60461e63cff526dae8a9862300671584205776c5cde15bd5b775
+FFprobe：38.000 秒，H.264 1280x720 / 30fps / yuv420p，AAC 48kHz 双声道
+完整解码：同上
+decode_exit=0
+
+两版均真实存在，旧成片在新版本发布后仍可读取。字幕/叙事质量未在本轮做人工验收。
