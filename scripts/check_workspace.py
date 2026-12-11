@@ -56,6 +56,7 @@ def main() -> int:
     parser.add_argument("--target", type=int, default=30)
     parser.add_argument("--subtitles", action="store_true")
     parser.add_argument("--pickup", type=Path, help="在第一次导出后追加一条素材并重新评估")
+    parser.add_argument("--chat", action="store_true", help="在第一次导出后复验 S1 开场的对话改剪")
     parser.add_argument("--fade", action="store_true")
     music = parser.add_mutually_exclusive_group()
     music.add_argument("--music", type=Path)
@@ -113,6 +114,37 @@ def main() -> int:
             "source_ids": [source_id for source_id, _ in current_sources],
             "revisions": [previous_revision, workspace.creation.revision],
         }, indent=2), encoding="utf-8")
+    if args.chat:
+        workspace = page.session_state["workspace"]
+        first = workspace.last_success.output_path
+        previous_revision = workspace.artifact_revision
+        instruction = (
+            "Change only the opening: use video_01 from 20 seconds or later, for at most 3 seconds. "
+            "Keep video_02 for the match and video_03 for the result, and keep original audio."
+        )
+        page.chat_input[0].set_value(instruction).run()
+        _check_page(page)
+        if workspace.creation is not None or workspace.last_success.output_path != first:
+            raise RuntimeError("对话改剪未作废旧确认，或旧成片在重新评估前丢失")
+        _click(page, "评估素材")
+        second = _export(page)
+        opening = [
+            clip for clip in workspace.validation.plan.clips if clip.source_id == "video_01"
+        ]
+        opening_duration = sum(clip.end - clip.start for clip in opening)
+        if not opening or any(clip.start < 20 for clip in opening) or opening_duration > 3.001:
+            raise RuntimeError("对话改剪后的 video_01 开场不符合 20 秒以后、累计最多 3 秒")
+        if second == first or not first.is_file():
+            raise RuntimeError("对话改剪未保留初版成片")
+        (workspace.directory / "chat_check.json").write_text(json.dumps({
+            "instruction": instruction,
+            "before": str(first.relative_to(workspace.directory)),
+            "after": str(second.relative_to(workspace.directory)),
+            "opening": [clip.__dict__ for clip in opening],
+            "opening_duration": opening_duration,
+            "artifact_revisions": [previous_revision, workspace.artifact_revision],
+        }, ensure_ascii=False, indent=2), encoding="utf-8")
+        print(second, flush=True)
     return 0
 
 

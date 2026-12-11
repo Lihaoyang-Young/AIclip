@@ -9,8 +9,8 @@ import unittest
 from pathlib import Path
 from unittest.mock import patch
 
-from core.editor import render, render_with_options
-from core.schemas import EditPlan, PlanError, RenderOptions, Source, validate_plan
+from core.editor import _render_segment, _run, render, render_with_options
+from core.schemas import Clip, EditPlan, PlanError, RenderOptions, Source, validate_plan
 from core.workflow import PRESET_ID
 
 _FIXTURE = Path(__file__).with_name("fixtures") / "edit_plan.json"
@@ -109,6 +109,26 @@ class EditorTest(unittest.TestCase):
         video, audio = _probe(output)["streams"]
         self.assertEqual(video["nb_frames"], "1")
         self.assertEqual(audio["codec_name"], "aac")
+
+    def test_segment_render_has_finite_filters_and_output_limits(self) -> None:
+        clip = Clip("video_01", 3.5, 4.5, "留出句后画面", audio_end=4.1)
+        with patch("core.editor._run") as run:
+            _render_segment(
+                clip, self.sources[0], (0, 1), 30, self.job_root / "bounded.mov",
+                keep_original=True, fade_in=0, fade_out=0,
+            )
+        args = run.call_args.args[2]
+        video_filter = args[args.index("-vf") + 1]
+        self.assertNotIn("stop=-1", video_filter)
+        self.assertIn("stop_duration=2.000000000", video_filter)
+        self.assertEqual(args[args.index("-frames:v") + 1], "30")
+        self.assertEqual(args[args.index("-t") + 1], "1.000000000")
+
+    def test_ffmpeg_timeout_is_a_readable_stage_error(self) -> None:
+        failure = subprocess.TimeoutExpired(["ffmpeg"], 900)
+        with patch("core.editor.subprocess.run", side_effect=failure):
+            with self.assertRaisesRegex(RuntimeError, "裁切片段.*超过 900 秒.*重试"):
+                _run("ffmpeg", "裁切片段 0001", [])
 
     def test_audio_end_keeps_picture_and_excludes_later_audio_and_captions(self) -> None:
         payload = {

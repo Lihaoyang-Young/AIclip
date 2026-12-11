@@ -31,6 +31,8 @@ def _run(program: str, stage: str, args: list[str], *, cwd: Path | None = None) 
     except subprocess.CalledProcessError as exc:
         detail = (exc.stderr or "").strip()
         raise RuntimeError(f"{stage}失败（{program} 退出码 {exc.returncode}）\n{detail}") from exc
+    except subprocess.TimeoutExpired as exc:
+        raise RuntimeError(f"{stage}失败，{program} 运行超过 {exc.timeout} 秒，请重试") from exc
     except FileNotFoundError as exc:
         raise RuntimeError(f"{stage}失败，找不到 {program}，请检查 FFmpeg 安装和 PATH") from exc
     except OSError as exc:
@@ -98,8 +100,8 @@ def _render_segment(
     # 输出帧数由 trim 限定，末帧可补齐取整后的段长。
     # 缩放使用显示宽高比，兼容带旋转元数据或非方形像素的输入。
     video_filter = (
-        f"trim=end={end:.9f},tpad=stop_mode=clone:stop=-1,setpts=PTS-{start:.9f}/TB,"
-        f"fps={_FPS}:start_time=0,trim=end_frame={frames},"
+        f"trim=end={end:.9f},tpad=stop_mode=clone:stop_duration={end - start + 1:.9f},"
+        f"setpts=PTS-{start:.9f}/TB,fps={_FPS}:start_time=0,trim=end_frame={frames},"
         f"scale=w='max(2,trunc(min({_WIDTH},{_HEIGHT}*dar)/2)*2)'"
         f":h='max(2,trunc(min({_HEIGHT},{_WIDTH}/dar)/2)*2)',"
         f"setsar=1,pad={_WIDTH}:{_HEIGHT}:(ow-iw)/2:(oh-ih)/2"
@@ -116,6 +118,8 @@ def _render_segment(
     args.extend([
         "-map", f"0:{video}", "-map", audio_map, "-map_metadata", "-1", "-map_chapters", "-1",
         "-vf", video_filter, "-af", audio_filter,
+        # 不让进程存活依赖无限滤镜及音视频 EOF 的调度顺序。
+        "-t", f"{frames / _FPS:.9f}", "-frames:v", str(frames),
         "-c:v", "libx264", "-preset", "veryfast", "-crf", "20", "-bf", "0",
         "-pix_fmt", "yuv420p", "-video_track_timescale", str(_FPS * 1000),
         "-c:a", "pcm_s16le", "-ar", str(_SAMPLE_RATE), "-ac", "2", "-movie_timescale", str(_FPS * 1000),
