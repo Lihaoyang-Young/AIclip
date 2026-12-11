@@ -1,83 +1,47 @@
-# AIclip · 校园 Vlog 智能剪辑
+# AIclip 第三阶段完整Markdown文档包
 
-上传 MP4、应用校园 Vlog 工作流并导出粗剪成片。第二阶段将加入素材评估、创作计划确认和更完整的成片能力。版本目标和发布条件见[第二阶段路线图](docs/ROADMAP.md)和[验收标准](docs/ACCEPTANCE.md)。
+版本1.0 · 2026-12-11（Asia/Shanghai）· 固定main：7bdbd350568eac7f90bbe74253e5bc8818bc9aea。
 
-## 本地启动
+本包完成25轮决策恢复、最新私有仓库固定版本审查和开发计划编制；尚未执行第三阶段开发DU。采用最终F：直接重构+Git基线保护，最大限度复用Python核心，收敛React/FastAPI/Timeline，不长期维护双架构。
 
-使用 Python 3.13、Git，以及能通过 `ffmpeg -version` 和 `ffprobe -version` 检查的 FFmpeg。导出对白字幕需要 FFmpeg 提供 `subtitles` 滤镜（libass），可用 `ffmpeg -filters` 检查。
+## 阅读入口
 
-```bash
-python -m venv .venv
-```
+- [PROJECT_PLAN](docs/PROJECT_PLAN.md)：总体执行与Git基线。
+- [PRD](docs/PRD.md)：62条唯一需求定义，保留P1/P2并区分候选。
+- [ARCHITECTURE](docs/ARCHITECTURE.md)：核心状态、Timeline、事务、预览、生成和Job契约。
+- [ROADMAP](docs/ROADMAP.md)：14个DU的顺序、工作量、依赖和实际进度主入口。
+- [RTM](docs/RTM.md)：需求→任务→用例→AI证据→人类关卡。
+- [ACCEPTANCE](docs/ACCEPTANCE.md)：通用门槛、逐需求用例、真实媒体与最终发布判断。
+- [DECISIONS](docs/DECISIONS.md)：25轮选择、补充与替代关系。
+- [UI_DESIGN](docs/UI_DESIGN.md)：页面布局、状态、AI上下文与新手交互。
+- [DEPLOYMENT](docs/DEPLOYMENT.md)：单服务器、最多10注册用户、权限/并发/备份恢复。
+- [AGENTS](AGENTS.md)：Developer、独立Reviewer与唯一HC执行协议。
+- [DU-01](tasks/DU-01.md)至DU-14：每DU独立任务、D/R检查点和一个常规Human Checkpoint。
+- [任务模板](tasks/DU-TEMPLATE.md)及[证据模板](templates/EVIDENCE-TEMPLATE.md)、[审查模板](templates/REVIEW-TEMPLATE.md)、[人类关卡模板](templates/HUMAN-CHECKPOINT-TEMPLATE.md)。
+- [仓库审查](docs/REPOSITORY_REVIEW.md)、[未知登记](docs/OPEN_QUESTIONS.md)、[固定源清单](docs/SOURCE_MANIFEST.md)、[来源原文](docs/evidence/GRILL_ME_SOURCE.md)、[包完整性](CHECKSUMS.md)。
 
-Windows PowerShell 激活虚拟环境用 `.\.venv\Scripts\Activate.ps1`，WSL 或 macOS 用 `source .venv/bin/activate`。激活后运行：
+## 审查结果的实际边界
 
-```bash
-python -m pip install -r requirements-dev.txt
-python -m pytest
-python -m streamlit run app.py
-```
+固定SHA的GitHub CI已核实72项通过。本地Core46项和媒体6项分组通过，默认含#!临时路径媒体测试曾失败，改普通临时目录后同组通过；本地全量AppTest尝试长时间不完成后中断，未声称本地全量通过。详细环境和原始报告在仓库审查与evidence。
+本次没有实调真实云模型、生成Provider、部署服务器、重新观看历史私有视频或做新手验收。对应事项如实标未验证，不能从文档存在推断功能完成。R12附图未恢复图像，确切菜单文案保留待核。
 
-接入千问时复制 `.env.example` 为 `.env`，再填入 `DASHSCOPE_API_KEY`。真实素材放在 `samples/`，成片和响应保存在 `outputs/`。
+## 目录与第二阶段保护
 
-默认的创作工作区先评估素材，显示可用画面、缺口和补拍建议。协作模式依次确认创作计划和开剪，精细控制模式会额外确认策略偏差，全自动模式按预授权继续执行。上传补拍素材或在对话框补充目标后重新评估即可。上次成片仍可查看。选择「快速粗剪」可使用一步生成的入口。
+history/phase2保存固定SHA的全部54个文本blob（含原AGENTS、README、REPORT、docs、tasks、源码、测试、CI和配置），Git blob摘要全部核对一致。历史Markdown内部相对链接保持原样；旧文档引用的未提交本地outputs和私有证据分支媒体仍需相应访问，不改成虚构的本包文件。
 
-在配置好模型的环境中，可用以下命令从页面复现协作流程。将两个路径换成实际原片，流程会发起至少两次选段相关的模型调用。启用字幕后，有声选段也会调用语音识别。
+本包是文档及审查证据，包含源码历史文本快照以便复核；不是完整Git镜像、不附密钥、虚拟环境、原视频或部署产物。原repo检出未覆盖，未commit、建Tag/分支或push。
 
-```powershell
-python -m scripts.check_workspace samples/intro.mp4 samples/action.mp4 --target 12 --subtitles
-```
+## 合入现有仓库的方法
 
-### 复现第二阶段开工基线
+1. 先检查dirty状态和main SHA；不要覆盖已有未提交工作。
+2. 验证本包CHECKSUMS及history的blob清单，历史文件保留不可覆写。
+3. 依DU-01在正式开发检出创建本地基线Tag与feat/phase3；本次打包未执行这些命令。
+4. 保留history/phase2后，用本包根AGENTS、README、活动docs与tasks/DU-*替换/增加活动第三阶段文档。现有tasks/V*留作历史引用，不继续按14天排期开发。
+5. 从ROADMAP/DU-01开始，只执行当前获授权DU；AI检查和独立Reviewer完成后停在唯一HC。未经人类明确通过不进入下一DU。
+6. 本包未授权任何推送、PR或生产发布。需要公开发布时先完成可审查产物与全部必要验证。
 
-将第一阶段复现包中的 `15276696_1920_1080_24fps.mp4` 放入 `samples/`。这个样例使用 Pexels 的公开视频，也可从[素材来源](https://www.pexels.com/video/15276696/)获取。配置千问密钥后，在仓库根目录运行：
+## 开发启动提示
 
-```powershell
-python -m scripts.check_baseline samples/15276696_1920_1080_24fps.mp4
-```
+以下为可复制的未来工作指令，当前包交付本身不等于执行它：
 
-命令使用页面默认的真实剪辑管线，会发起一次模型调用。在独立任务目录中保存校验后的方案和成片，并完整解码音视频轨。样例指纹、预期结果和实测记录见 [V0.0 基线](docs/evidence/V0.0.md)。
-
-### 用固定方案联调
-
-从仓库根目录启动。在 Windows PowerShell 设置方案文件，再启动页面。
-
-```powershell
-$env:AICLIP_PLAN_FILE = 'tests/fixtures/edit_plan.json'
-python -m streamlit run app.py
-```
-
-示例方案需要按顺序上传两条 MP4，原片时长分别至少为 7.8 秒和 5.6 秒。也可以将变量指向适合你所用素材的方案 JSON。页面会探测实际时长、校验方案并从上传的原片生成可下载的 MP4。
-
-页面有三种模式，优先级从高到低：
-
-1. **固定方案联调**：设 `AICLIP_PLAN_FILE`，跳过分析器，按固定方案走真实 FFprobe 与 FFmpeg 渲染。
-2. **模拟模式**：设 `AICLIP_USE_MOCK=1`，用固定样例结果，不调用模型；页面会标明结果不代表真实分析。
-3. **真实管线**（默认）：复制 `.env.example` 为 `.env`，再填入 `DASHSCOPE_API_KEY`。`.env` 已被 git 忽略，`.env.example` 受版本控制，**不要往里写真实密钥**。
-
-切模式时注意：前两个变量都会覆盖默认行为，回到真实管线要把它们都清掉。真实模型调用较慢（46 秒素材实测单次约 2.5 分钟），纯界面调试建议用模拟模式。
-
-在原任务中再次点击「生成粗剪」，会沿用已保存的原片。重试失败时仍可预览和下载上次成功的成片。要单独剪另一组素材，点击「新建任务」。真实管线和固定方案模式会显示每份素材的编号、时长和原声音轨状态。
-
-真实管线可填写成片目标时长，模型按内容组织镜头。展开「字幕、声音和转场」可启用对白字幕、静音原声、淡黑转场，或上传可用于成片的 MP3、WAV、M4A 配乐。配乐会循环，并以较低音量与原声混合。启用字幕且识别到对白时，字幕直接写入画面，预览和下载后播放均无需另行开启。有声选段的对白识别使用同一个千问 API 密钥，服务地址默认沿用千问的域名，可用 `AICLIP_ASR_API_URL` 单独配置。识别失败或配乐不可用时，页面会提示并继续导出。
-
-## 第一阶段代码入口
-
-| 工作包 | 主要文件 | 独立调试方式 | 分支 |
-| --- | --- | --- | --- |
-| 成员 1 · 视频理解 | `core/analyzer.py`、`core/prompts/` | 真实原片、代理视频及模型响应 | `feat/analyzer` |
-| 成员 2 · 剪辑引擎 | `core/editor.py` | 读取 `tests/fixtures/edit_plan.json`，把其素材 ID 映射到本地原片 | `feat/editor` |
-| 成员 3 · Web 界面 | `app.py` | 从 `job_result.json` 取得模拟结果元数据，用本地 MP4 验证预览与下载 | `feat/ui` |
-| 成员 4 · 架构、集成和测试 | `core/schemas.py`、`core/workflow.py`、`core/pipeline.py`、`workflows/`、`tests/fixtures/`、`.github/` | 替身分析器和编辑器，随后切换真实模块 | `feat/integration` |
-
-## 公共接口
-
-1. 界面按上传顺序生成 `video_01`、`video_02` 等 ID，并把任务内的保存路径装入 `Upload`。
-2. `run_pipeline(uploads, workflow_id, job_dir)` 负责 FFprobe 探测并生成 `Source`，再用 `load_workflow(workflow_id)` 加载 `campus_vlog_v1`。
-3. `analyze(sources, workflow, job_dir)` 使用 `qwen3.8-omni-flash`，返回待校验的 JSON 正文。代理视频沿用各原片的相对时间基准。
-4. `validate_plan(raw, sources, workflow_id)` 校验素材 ID、秒数范围和顺序，返回 `EditPlan`。剪辑 JSON 见 `tests/fixtures/edit_plan.json`。
-5. `render(plan, sources, job_dir)` 按 `clips` 顺序从原片裁切、拼接并返回 MP4 路径。管线成功时返回 `JobResult(status="success", output_path=..., plan=...)`，失败时返回 `JobResult(status="error", error=...)`。
-
-## 提交与合并
-
-每人从 `main` 创建自己的工作分支。PR 写明需求 ID、测试用例 ID、运行命令及验收证据。接口变更先由成员 4 同步契约、样例与说明，再让受影响分支更新。成员 4 在离线测试和冒烟检查通过后合并。
+> 阅读根AGENTS、docs/PROJECT_PLAN与docs/ROADMAP，核对当前进度和固定SHA。执行下一个前置HC已通过且尚未完成的DU，按任务书和权威需求/契约自主实现、测试、修复。用独立Reviewer复测正式规格和原始证据，全部AI检查通过后生成真实证据与简明人类体验步骤，停在本DU唯一Human Checkpoint。不得删减需求、隐藏失败或擅自推送。

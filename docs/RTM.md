@@ -1,24 +1,89 @@
-# 需求关联矩阵
+# 第三阶段需求追踪矩阵
 
-功能细节见 [PRD](PRD.md)，用例步骤见 [ACCEPTANCE](ACCEPTANCE.md)，交付顺序见 [ROADMAP](ROADMAP.md)。在这里维护关联和验收证据。
+PRD为需求权威、ACCEPTANCE为用例权威。本表维护关联与**实际状态**，初始均未实现/未执行；不得继承P2“通过”。测试文件名称为建议落点，Coding Agent可调整路径但不得丢ID映射。
 
-S1 和 S2 使用公开学生赛事素材完成了页面导出及同任务补拍复验，覆盖 AT-01、AT-02、AT-03 和 AT-08 的实跑路径。剩余核对与产物见[公开素材复验](evidence/PublicFootage.md#发布前复验)。
+| 需求 | 主DU | 用例 | 建议自动测试入口（待创建） | Developer / Reviewer证据 | Human | 状态 |
+| --- | --- | --- | --- | --- | --- | --- |
+| [P3-R001](PRD.md#p3-r001) | [DU-01](../tasks/DU-01.md) | [P3-AT001](ACCEPTANCE.md#p3-at001) | tests/p3/test_du01.py；涉及GUI配e2e/du01.spec.ts | 待记录 | HC-01 未执行 | 未实现/未执行 |
+| [P3-R002](PRD.md#p3-r002) | [DU-01](../tasks/DU-01.md) | [P3-AT002](ACCEPTANCE.md#p3-at002) | tests/p3/test_du01.py；涉及GUI配e2e/du01.spec.ts | 待记录 | HC-01 未执行 | 未实现/未执行 |
+| [P3-R003](PRD.md#p3-r003) | [DU-02](../tasks/DU-02.md) | [P3-AT003](ACCEPTANCE.md#p3-at003) | tests/p3/test_du02.py；涉及GUI配e2e/du02.spec.ts | 待记录 | HC-02 未执行 | 未实现/未执行 |
+| [P3-R004](PRD.md#p3-r004) | [DU-02](../tasks/DU-02.md) | [P3-AT004](ACCEPTANCE.md#p3-at004) | tests/p3/test_du02.py；涉及GUI配e2e/du02.spec.ts | 待记录 | HC-02 未执行 | 未实现/未执行 |
+| [P3-R005](PRD.md#p3-r005) | [DU-02](../tasks/DU-02.md) | [P3-AT005](ACCEPTANCE.md#p3-at005) | tests/p3/test_du02.py；涉及GUI配e2e/du02.spec.ts | 待记录 | HC-02 未执行 | 未实现/未执行 |
+| [P3-R006](PRD.md#p3-r006) | [DU-02](../tasks/DU-02.md) | [P3-AT006](ACCEPTANCE.md#p3-at006) | tests/p3/test_du02.py；涉及GUI配e2e/du02.spec.ts | 待记录 | HC-02 未执行 | 未实现/未执行 |
+| [P3-R007](PRD.md#p3-r007) | [DU-03](../tasks/DU-03.md) | [P3-AT007](ACCEPTANCE.md#p3-at007) | tests/p3/test_du03.py；涉及GUI配e2e/du03.spec.ts | 待记录 | HC-03 未执行 | 未实现/未执行 |
+| [P3-R008](PRD.md#p3-r008) | [DU-03](../tasks/DU-03.md) | [P3-AT008](ACCEPTANCE.md#p3-at008) | tests/p3/test_du03.py；涉及GUI配e2e/du03.spec.ts | 待记录 | HC-03 未执行 | 未实现/未执行 |
+| [P3-R009](PRD.md#p3-r009) | [DU-03](../tasks/DU-03.md) | [P3-AT009](ACCEPTANCE.md#p3-at009) | tests/p3/test_du03.py；涉及GUI配e2e/du03.spec.ts | 待记录 | HC-03 未执行 | 未实现/未执行 |
+| [P3-R010](PRD.md#p3-r010) | [DU-03](../tasks/DU-03.md) | [P3-AT010](ACCEPTANCE.md#p3-at010) | tests/p3/test_du03.py；涉及GUI配e2e/du03.spec.ts | 待记录 | HC-03 未执行 | 未实现/未执行 |
+| [P3-R011](PRD.md#p3-r011) | [DU-03](../tasks/DU-03.md) | [P3-AT011](ACCEPTANCE.md#p3-at011) | tests/p3/test_du03.py；涉及GUI配e2e/du03.spec.ts | 待记录 | HC-03 未执行 | 未实现/未执行 |
+| [P3-R012](PRD.md#p3-r012) | [DU-03](../tasks/DU-03.md) | [P3-AT012](ACCEPTANCE.md#p3-at012) | tests/p3/test_du03.py；涉及GUI配e2e/du03.spec.ts | 待记录 | HC-03 未执行 | 未实现/未执行 |
+| [P3-R013](PRD.md#p3-r013) | [DU-03](../tasks/DU-03.md) | [P3-AT013](ACCEPTANCE.md#p3-at013) | tests/p3/test_du03.py；涉及GUI配e2e/du03.spec.ts | 待记录 | HC-03 未执行 | 未实现/未执行 |
+| [P3-R014](PRD.md#p3-r014) | [DU-03](../tasks/DU-03.md) | [P3-AT014](ACCEPTANCE.md#p3-at014) | tests/p3/test_du03.py；涉及GUI配e2e/du03.spec.ts | 待记录 | HC-03 未执行 | 未实现/未执行 |
+| [P3-R015](PRD.md#p3-r015) | [DU-03](../tasks/DU-03.md) | [P3-AT015](ACCEPTANCE.md#p3-at015) | tests/p3/test_du03.py；涉及GUI配e2e/du03.spec.ts | 待记录 | HC-03 未执行 | 未实现/未执行 |
+| [P3-R016](PRD.md#p3-r016) | [DU-04](../tasks/DU-04.md) | [P3-AT016](ACCEPTANCE.md#p3-at016) | tests/p3/test_du04.py；涉及GUI配e2e/du04.spec.ts | 待记录 | HC-04 未执行 | 未实现/未执行 |
+| [P3-R017](PRD.md#p3-r017) | [DU-04](../tasks/DU-04.md) | [P3-AT017](ACCEPTANCE.md#p3-at017) | tests/p3/test_du04.py；涉及GUI配e2e/du04.spec.ts | 待记录 | HC-04 未执行 | 未实现/未执行 |
+| [P3-R018](PRD.md#p3-r018) | [DU-04](../tasks/DU-04.md) | [P3-AT018](ACCEPTANCE.md#p3-at018) | tests/p3/test_du04.py；涉及GUI配e2e/du04.spec.ts | 待记录 | HC-04 未执行 | 未实现/未执行 |
+| [P3-R019](PRD.md#p3-r019) | [DU-04](../tasks/DU-04.md) | [P3-AT019](ACCEPTANCE.md#p3-at019) | tests/p3/test_du04.py；涉及GUI配e2e/du04.spec.ts | 待记录 | HC-04 未执行 | 未实现/未执行 |
+| [P3-R020](PRD.md#p3-r020) | [DU-05](../tasks/DU-05.md) | [P3-AT020](ACCEPTANCE.md#p3-at020) | tests/p3/test_du05.py；涉及GUI配e2e/du05.spec.ts | 待记录 | HC-05 未执行 | 未实现/未执行 |
+| [P3-R021](PRD.md#p3-r021) | [DU-05](../tasks/DU-05.md) | [P3-AT021](ACCEPTANCE.md#p3-at021) | tests/p3/test_du05.py；涉及GUI配e2e/du05.spec.ts | 待记录 | HC-05 未执行 | 未实现/未执行 |
+| [P3-R022](PRD.md#p3-r022) | [DU-05](../tasks/DU-05.md) | [P3-AT022](ACCEPTANCE.md#p3-at022) | tests/p3/test_du05.py；涉及GUI配e2e/du05.spec.ts | 待记录 | HC-05 未执行 | 未实现/未执行 |
+| [P3-R023](PRD.md#p3-r023) | [DU-05](../tasks/DU-05.md) | [P3-AT023](ACCEPTANCE.md#p3-at023) | tests/p3/test_du05.py；涉及GUI配e2e/du05.spec.ts | 待记录 | HC-05 未执行 | 未实现/未执行 |
+| [P3-R024](PRD.md#p3-r024) | [DU-05](../tasks/DU-05.md) | [P3-AT024](ACCEPTANCE.md#p3-at024) | tests/p3/test_du05.py；涉及GUI配e2e/du05.spec.ts | 待记录 | HC-05 未执行 | 未实现/未执行 |
+| [P3-R025](PRD.md#p3-r025) | [DU-05](../tasks/DU-05.md) | [P3-AT025](ACCEPTANCE.md#p3-at025) | tests/p3/test_du05.py；涉及GUI配e2e/du05.spec.ts | 待记录 | HC-05 未执行 | 未实现/未执行 |
+| [P3-R026](PRD.md#p3-r026) | [DU-06](../tasks/DU-06.md) | [P3-AT026](ACCEPTANCE.md#p3-at026) | tests/p3/test_du06.py；涉及GUI配e2e/du06.spec.ts | 待记录 | HC-06 未执行 | 未实现/未执行 |
+| [P3-R027](PRD.md#p3-r027) | [DU-06](../tasks/DU-06.md) | [P3-AT027](ACCEPTANCE.md#p3-at027) | tests/p3/test_du06.py；涉及GUI配e2e/du06.spec.ts | 待记录 | HC-06 未执行 | 未实现/未执行 |
+| [P3-R028](PRD.md#p3-r028) | [DU-06](../tasks/DU-06.md) | [P3-AT028](ACCEPTANCE.md#p3-at028) | tests/p3/test_du06.py；涉及GUI配e2e/du06.spec.ts | 待记录 | HC-06 未执行 | 未实现/未执行 |
+| [P3-R029](PRD.md#p3-r029) | [DU-06](../tasks/DU-06.md) | [P3-AT029](ACCEPTANCE.md#p3-at029) | tests/p3/test_du06.py；涉及GUI配e2e/du06.spec.ts | 待记录 | HC-06 未执行 | 未实现/未执行 |
+| [P3-R030](PRD.md#p3-r030) | [DU-07](../tasks/DU-07.md) | [P3-AT030](ACCEPTANCE.md#p3-at030) | tests/p3/test_du07.py；涉及GUI配e2e/du07.spec.ts | 待记录 | HC-07 未执行 | 未实现/未执行 |
+| [P3-R031](PRD.md#p3-r031) | [DU-07](../tasks/DU-07.md) | [P3-AT031](ACCEPTANCE.md#p3-at031) | tests/p3/test_du07.py；涉及GUI配e2e/du07.spec.ts | 待记录 | HC-07 未执行 | 未实现/未执行 |
+| [P3-R032](PRD.md#p3-r032) | [DU-08](../tasks/DU-08.md) | [P3-AT032](ACCEPTANCE.md#p3-at032) | tests/p3/test_du08.py；涉及GUI配e2e/du08.spec.ts | 待记录 | HC-08 未执行 | 未实现/未执行 |
+| [P3-R033](PRD.md#p3-r033) | [DU-08](../tasks/DU-08.md) | [P3-AT033](ACCEPTANCE.md#p3-at033) | tests/p3/test_du08.py；涉及GUI配e2e/du08.spec.ts | 待记录 | HC-08 未执行 | 未实现/未执行 |
+| [P3-R034](PRD.md#p3-r034) | [DU-08](../tasks/DU-08.md) | [P3-AT034](ACCEPTANCE.md#p3-at034) | tests/p3/test_du08.py；涉及GUI配e2e/du08.spec.ts | 待记录 | HC-08 未执行 | 未实现/未执行 |
+| [P3-R035](PRD.md#p3-r035) | [DU-09](../tasks/DU-09.md) | [P3-AT035](ACCEPTANCE.md#p3-at035) | tests/p3/test_du09.py；涉及GUI配e2e/du09.spec.ts | 待记录 | HC-09 未执行 | 未实现/未执行 |
+| [P3-R036](PRD.md#p3-r036) | [DU-09](../tasks/DU-09.md) | [P3-AT036](ACCEPTANCE.md#p3-at036) | tests/p3/test_du09.py；涉及GUI配e2e/du09.spec.ts | 待记录 | HC-09 未执行 | 未实现/未执行 |
+| [P3-R037](PRD.md#p3-r037) | [DU-09](../tasks/DU-09.md) | [P3-AT037](ACCEPTANCE.md#p3-at037) | tests/p3/test_du09.py；涉及GUI配e2e/du09.spec.ts | 待记录 | HC-09 未执行 | 未实现/未执行 |
+| [P3-R038](PRD.md#p3-r038) | [DU-09](../tasks/DU-09.md) | [P3-AT038](ACCEPTANCE.md#p3-at038) | tests/p3/test_du09.py；涉及GUI配e2e/du09.spec.ts | 待记录 | HC-09 未执行 | 未实现/未执行 |
+| [P3-R039](PRD.md#p3-r039) | [DU-10](../tasks/DU-10.md) | [P3-AT039](ACCEPTANCE.md#p3-at039) | tests/p3/test_du10.py；涉及GUI配e2e/du10.spec.ts | 待记录 | HC-10 未执行 | 未实现/未执行 |
+| [P3-R040](PRD.md#p3-r040) | [DU-10](../tasks/DU-10.md) | [P3-AT040](ACCEPTANCE.md#p3-at040) | tests/p3/test_du10.py；涉及GUI配e2e/du10.spec.ts | 待记录 | HC-10 未执行 | 未实现/未执行 |
+| [P3-R041](PRD.md#p3-r041) | [DU-10](../tasks/DU-10.md) | [P3-AT041](ACCEPTANCE.md#p3-at041) | tests/p3/test_du10.py；涉及GUI配e2e/du10.spec.ts | 待记录 | HC-10 未执行 | 未实现/未执行 |
+| [P3-R042](PRD.md#p3-r042) | [DU-10](../tasks/DU-10.md) | [P3-AT042](ACCEPTANCE.md#p3-at042) | tests/p3/test_du10.py；涉及GUI配e2e/du10.spec.ts | 待记录 | HC-10 未执行 | 未实现/未执行 |
+| [P3-R043](PRD.md#p3-r043) | [DU-11](../tasks/DU-11.md) | [P3-AT043](ACCEPTANCE.md#p3-at043) | tests/p3/test_du11.py；涉及GUI配e2e/du11.spec.ts | 待记录 | HC-11 未执行 | 未实现/未执行 |
+| [P3-R044](PRD.md#p3-r044) | [DU-11](../tasks/DU-11.md) | [P3-AT044](ACCEPTANCE.md#p3-at044) | tests/p3/test_du11.py；涉及GUI配e2e/du11.spec.ts | 待记录 | HC-11 未执行 | 未实现/未执行 |
+| [P3-R045](PRD.md#p3-r045) | [DU-11](../tasks/DU-11.md) | [P3-AT045](ACCEPTANCE.md#p3-at045) | tests/p3/test_du11.py；涉及GUI配e2e/du11.spec.ts | 待记录 | HC-11 未执行 | 未实现/未执行 |
+| [P3-R046](PRD.md#p3-r046) | [DU-11](../tasks/DU-11.md) | [P3-AT046](ACCEPTANCE.md#p3-at046) | tests/p3/test_du11.py；涉及GUI配e2e/du11.spec.ts | 待记录 | HC-11 未执行 | 未实现/未执行 |
+| [P3-R047](PRD.md#p3-r047) | [DU-11](../tasks/DU-11.md) | [P3-AT047](ACCEPTANCE.md#p3-at047) | tests/p3/test_du11.py；涉及GUI配e2e/du11.spec.ts | 待记录 | HC-11 未执行 | 未实现/未执行 |
+| [P3-R048](PRD.md#p3-r048) | [DU-11](../tasks/DU-11.md) | [P3-AT048](ACCEPTANCE.md#p3-at048) | tests/p3/test_du11.py；涉及GUI配e2e/du11.spec.ts | 待记录 | HC-11 未执行 | 未实现/未执行 |
+| [P3-R049](PRD.md#p3-r049) | [DU-11](../tasks/DU-11.md) | [P3-AT049](ACCEPTANCE.md#p3-at049) | tests/p3/test_du11.py；涉及GUI配e2e/du11.spec.ts | 待记录 | HC-11 未执行 | 未实现/未执行 |
+| [P3-R050](PRD.md#p3-r050) | [DU-12](../tasks/DU-12.md) | [P3-AT050](ACCEPTANCE.md#p3-at050) | tests/p3/test_du12.py；涉及GUI配e2e/du12.spec.ts | 待记录 | HC-12 未执行 | 未实现/未执行 |
+| [P3-R051](PRD.md#p3-r051) | [DU-12](../tasks/DU-12.md) | [P3-AT051](ACCEPTANCE.md#p3-at051) | tests/p3/test_du12.py；涉及GUI配e2e/du12.spec.ts | 待记录 | HC-12 未执行 | 未实现/未执行 |
+| [P3-R052](PRD.md#p3-r052) | [DU-12](../tasks/DU-12.md) | [P3-AT052](ACCEPTANCE.md#p3-at052) | tests/p3/test_du12.py；涉及GUI配e2e/du12.spec.ts | 待记录 | HC-12 未执行 | 未实现/未执行 |
+| [P3-R053](PRD.md#p3-r053) | [DU-12](../tasks/DU-12.md) | [P3-AT053](ACCEPTANCE.md#p3-at053) | tests/p3/test_du12.py；涉及GUI配e2e/du12.spec.ts | 待记录 | HC-12 未执行 | 未实现/未执行 |
+| [P3-R054](PRD.md#p3-r054) | [DU-12](../tasks/DU-12.md) | [P3-AT054](ACCEPTANCE.md#p3-at054) | tests/p3/test_du12.py；涉及GUI配e2e/du12.spec.ts | 待记录 | HC-12 未执行 | 未实现/未执行 |
+| [P3-R055](PRD.md#p3-r055) | [DU-13](../tasks/DU-13.md) | [P3-AT055](ACCEPTANCE.md#p3-at055) | tests/p3/test_du13.py；涉及GUI配e2e/du13.spec.ts | 待记录 | HC-13 未执行 | 未实现/未执行 |
+| [P3-R056](PRD.md#p3-r056) | [DU-13](../tasks/DU-13.md) | [P3-AT056](ACCEPTANCE.md#p3-at056) | tests/p3/test_du13.py；涉及GUI配e2e/du13.spec.ts | 待记录 | HC-13 未执行 | 未实现/未执行 |
+| [P3-R057](PRD.md#p3-r057) | [DU-13](../tasks/DU-13.md) | [P3-AT057](ACCEPTANCE.md#p3-at057) | tests/p3/test_du13.py；涉及GUI配e2e/du13.spec.ts | 待记录 | HC-13 未执行 | 未实现/未执行 |
+| [P3-R058](PRD.md#p3-r058) | [DU-13](../tasks/DU-13.md) | [P3-AT058](ACCEPTANCE.md#p3-at058) | tests/p3/test_du13.py；涉及GUI配e2e/du13.spec.ts | 待记录 | HC-13 未执行 | 未实现/未执行 |
+| [P3-R059](PRD.md#p3-r059) | [DU-14](../tasks/DU-14.md) | [P3-AT059](ACCEPTANCE.md#p3-at059) | tests/p3/test_du14.py；涉及GUI配e2e/du14.spec.ts | 待记录 | HC-14 未执行 | 未实现/未执行 |
+| [P3-R060](PRD.md#p3-r060) | [DU-14](../tasks/DU-14.md) | [P3-AT060](ACCEPTANCE.md#p3-at060) | tests/p3/test_du14.py；涉及GUI配e2e/du14.spec.ts | 待记录 | HC-14 未执行 | 未实现/未执行 |
+| [P3-R061](PRD.md#p3-r061) | [DU-14](../tasks/DU-14.md) | [P3-AT061](ACCEPTANCE.md#p3-at061) | tests/p3/test_du14.py；涉及GUI配e2e/du14.spec.ts | 待记录 | HC-14 未执行 | 未实现/未执行 |
+| [P3-R062](PRD.md#p3-r062) | [DU-14](../tasks/DU-14.md) | [P3-AT062](ACCEPTANCE.md#p3-at062) | tests/p3/test_du14.py；涉及GUI配e2e/du14.spec.ts | 待记录 | HC-14 未执行 | 未实现/未执行 |
 
-开工基线和现有样例盘点见 [V0.0 验证记录](evidence/V0.0.md)。P0 的正式验收样例与该基线分别登记。
+## 第二阶段回归映射
 
-合并后实跑、演示版本和已知限制见[第二阶段交付记录](evidence/Phase2Handoff.md)。
+| 历史需求 | P3覆盖ID | 原用例 | 历史结论 | 新架构复验 |
+| --- | --- | --- | --- | --- |
+| [P2-R01](../history/phase2/docs/PRD.md) | P3-R007 | [AT-01、11](../history/phase2/docs/ACCEPTANCE.md) | 通过 | DU-03及DU-14待执行 |
+| [P2-R02](../history/phase2/docs/PRD.md) | P3-R008 | [AT-02、11、12](../history/phase2/docs/ACCEPTANCE.md) | 通过 | DU-03及DU-14待执行 |
+| [P2-R03](../history/phase2/docs/PRD.md) | P3-R009 | [AT-03](../history/phase2/docs/ACCEPTANCE.md) | 通过；重跑字幕波动 | DU-03及DU-14待执行 |
+| [P2-R04](../history/phase2/docs/PRD.md) | P3-R010 | [AT-04](../history/phase2/docs/ACCEPTANCE.md) | 通过 | DU-03及DU-14待执行 |
+| [P2-R05](../history/phase2/docs/PRD.md) | P3-R040 | [AT-05、10](../history/phase2/docs/ACCEPTANCE.md) | 降级（校园复用通过） | DU-10及DU-14待执行 |
+| [P2-R06](../history/phase2/docs/PRD.md) | P3-R011 | [AT-06、11](../history/phase2/docs/ACCEPTANCE.md) | 通过 | DU-03及DU-14待执行 |
+| [P2-R07](../history/phase2/docs/PRD.md) | P3-R012 | [AT-07、11](../history/phase2/docs/ACCEPTANCE.md) | 通过 | DU-03及DU-14待执行 |
+| [P2-R08](../history/phase2/docs/PRD.md) | P3-R013 | [AT-08、12](../history/phase2/docs/ACCEPTANCE.md) | 通过 | DU-03及DU-14待执行 |
+| [P2-R09](../history/phase2/docs/PRD.md) | P3-R014 | [AT-09、11、12](../history/phase2/docs/ACCEPTANCE.md) | 通过 | DU-03及DU-14待执行 |
+| [P2-R10](../history/phase2/docs/PRD.md) | P3-R041 | [AT-10](../history/phase2/docs/ACCEPTANCE.md) | 口播句尾/篮球动作边界降级 | DU-10及DU-14待执行 |
 
-| 需求 | 优先级 | 目标版本 | 验收用例 | 状态 | 证据 |
-| --- | --- | --- | --- | --- | --- |
-| P2-R01 多素材与任务上下文 | P0 | V0.1 | AT-01、AT-11 | 通过 | [S1、S2 任务与追加素材](evidence/PublicFootage.md#发布前复验)，[错误回归](evidence/Workspace.md#路线图检查) |
-| P2-R02 自动剪辑与导出 | P0 | V0.1 | AT-02、AT-11、AT-12 | 通过 | [原片剪辑及干净环境导出](evidence/PublicFootage.md#发布前复验)，[错误回归](evidence/Workspace.md#路线图检查) |
-| P2-R03 字幕与原声 | P0 | V0.1 | AT-03 | 通过 | [S1 字幕人工抽查](evidence/PublicFootage.md#发布前复验)，[无可用对白正常导出](evidence/V0.1.md#回归与验收状态) |
-| P2-R04 配乐与转场 | P0 | V0.1 | AT-04 | 通过 | [S1 实际混音、淡黑和配乐不可用回退](evidence/PublicFootage.md#干净环境与配乐转场at-04at-12) |
-| P2-R05 Scene Skill 与定制 | P0 | V0.2 | AT-05、AT-10 | 降级 | [校园配置复用已通过，扩展场景按演示交付](evidence/PublicFootage.md#场景复用与扩展at-05at-10) |
-| P2-R06 Validator 与修复 | P0 | V0.2 | AT-06、AT-11 | 通过 | [有界修复、非法方案拦截和错误回归](evidence/Workspace.md#路线图检查) |
-| P2-R07 工具调用和授权 | P0 | V0.3 | AT-07、AT-11 | 通过 | [三种确认模式、越权阻止和错误回归](evidence/Workspace.md#路线图检查) |
-| P2-R08 评估、创作计划和补拍 | P0 | V0.4 | AT-08、AT-12 | 通过 | [S2 缺口与人工看片、S1 干净环境导出](evidence/PublicFootage.md#发布前复验) |
-| P2-R09 对话和可视化工作区 | P0 | V0.4 | AT-09、AT-11、AT-12 | 通过 | [S1 对话改剪与干净环境导出](evidence/PublicFootage.md#发布前复验)，[错误回归](evidence/Workspace.md#路线图检查) |
-| P2-R10 场景扩展验证 | P0 | V0.4 | AT-10 | 降级 | [口播和篮球均可导出；句尾及动作边界未通过正式核对](evidence/PublicFootage.md#场景复用与扩展at-05at-10) |
+注意：上表P3映射与PRD核对，ID变更只能追加版本说明，禁止按行号自动复用旧ID。历史原证据保存在history/phase2，未重新下载历史视频或核对其内容。
 
-状态取值为「待验证」「通过」「失败」「降级」。开发负责人在版本检查点记录已完成的用例。需求的全部关联用例通过后，将状态改为「通过」。后续版本的回归用例按路线图执行。证据至少写提交或版本、样例和用例编号、实际结果，以及日志、截图或产物位置。多个用例共用同一次记录时，引用同一个证据位置。降级写清受影响的场景与发布日期，并按[发布条件](ACCEPTANCE.md#发布条件)判断。
+## 变更和状态字段
+
+实现状态：未实现/进行中/已实现；验证：未执行/通过/失败/阻塞/待人工；DU完成还需HC通过。每次记录包含commit、环境、样例、命令、预期/实际值、测试失败与skip、原始日志和产物hash。只有关联的全部必要用例及人工项满足才写通过。一个用例可引用一次完整运行证据，但不得复制一份开发者总结当独立Reviewer证据。
