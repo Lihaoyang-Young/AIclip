@@ -12,6 +12,14 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Reconstruct the documented local baseline tag
+        run: |
+          if ! git rev-parse -q --verify refs/tags/phase2-final-20261208 >/dev/null; then
+            git -c user.name="AIclip CI" -c user.email="aiclip-ci@localhost" tag -a phase2-final-20261208 7bdbd350568eac7f90bbe74253e5bc8818bc9aea -m "Phase 2 reviewed baseline (CI reconstruction)"
+          fi
+          git rev-parse phase2-final-20261208^{}
       - uses: actions/setup-python@v5
         with:
           python-version: "3.13"

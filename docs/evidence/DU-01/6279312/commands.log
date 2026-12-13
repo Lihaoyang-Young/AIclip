@@ -57,9 +57,21 @@ git diff --check
 git diff --name-only -- history
 # 无输出，历史未修改
 
-[未执行]
-新提交远端 CI：未执行（未 push）
+[后续远端检查与 HC-01]
+PR #18 已发布到 GitHub。远端 run 48995313822 的 Python 85 项与 OpenAPI 检查通过，但 clean checkout 没有本地 Tag，`scripts/check_phase3.py` 因此退出 1。原始失败日志：raw/ci-48995313822-failure.log。
+
+HC-01 由 GitHub 用户 yi-1127 在 PR #18 于 2026-12-13 明确通过，并接受本轮仅验证 Chromium。原始回复：raw/hc-01-github-comment.json；结论见 human.md。
+
+[CI 修复与无 Tag 干净克隆演练]
+git clone --no-local --no-tags --single-branch --branch feat/phase3 . <temp>/AIclip-phase3-ci-rehearsal
+# 克隆中确认 refs/tags/phase2-final-20261208 不存在
+git -C <temp>/AIclip-phase3-ci-rehearsal -c user.name="AIclip CI" -c user.email="aiclip-ci@localhost" tag -a phase2-final-20261208 7bdbd350568eac7f90bbe74253e5bc8818bc9aea -m "Phase 2 reviewed baseline (CI reconstruction)"
+python <temp>/AIclip-phase3-ci-rehearsal/scripts/check_phase3.py
+# 54 历史 blob、62 需求/用例、14 DU、624 链接检查通过
+
+GitHub workflow 同步使用 fetch-depth: 0，并在 Tag 不存在时按上述固定 SHA 重建本地锚点；不向远端推送或修改 Tag。当前提交的最终本地复跑见 raw/hc01-followup-*.log。
+
+[仍未执行]
 真实模型/媒体生成：DU-01 不适用，未调用
-其他浏览器与生产服务器：未执行
-独立 Reviewer：见 review.md，不在本 Developer 记录中预写通过
-HC-01：见 human.md，未执行
+Firefox/WebKit 与生产服务器：未执行；HC-01 接受本轮 Chromium 范围
+独立 Reviewer：见 review.md；HC-01：见 human.md，已通过
