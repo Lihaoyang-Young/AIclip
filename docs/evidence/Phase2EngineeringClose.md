@@ -27,7 +27,7 @@
 
 Linux 全量环境准备保留了失败现场：全局动态库路径干扰 Python 模块加载、Windows 挂载目录 I/O 导致 120 秒环境超时、临时根目录误收集第三方依赖测试，以及 `/tmp` 环境被清理。最终改用 `$HOME` 下的原生环境、仅在 FFmpeg 包装命令内注入动态库路径，并显式执行 `pytest tests` 后全量通过。这些日志是测试环境排障记录，不是被删除或放宽的产品失败；见 `raw/phase2-close/linux-full-*.log`。
 
-新提交尚未 push，因而远端 PR #17 的 CI 仍是旧提交 `95ce98e` 的失败记录；不得把本地结果写成远端已通过。
+修复与证据已推送到 PR #17。`60f773e` 的 GitHub CI [run 48995241286](https://github.com/Lihaoyang-Young/AIclip/actions/runs/48995241286) 已成功；审核方 `yi-1127` 于 2026-12-13 在独立 Windows worktree 复跑同一提交，79 项测试及 9 个子测试通过。早期“尚未 push、远端仍失败”的文字只对应推送前状态，不再代表当前状态。
 
 ## 充值后的真实服务复验
 
@@ -50,6 +50,8 @@ Linux 全量环境准备保留了失败现场：全局动态库路径干扰 Pyth
 | 改剪约束与旧片保留 | 初版在新评估和重试期间保持可访问 | `video_01` 仅 `[20.000, 23.000)`，累计 3.000 秒；初版文件仍存在且可读取 |
 
 原始请求用量、方案、轨迹、FFprobe、ASR 状态、解码及哈希见 `raw/phase2-close/live-s1-chat/`。本次真实改剪未再次出现「结果收尾」错误节点；首次写错后重试恢复、连续错误保留旧成片的分支仍由离线回归覆盖。#16 的本地工程路径已恢复，远端 Issue 是否关闭仍需正常审查流程。没有采集到 Provider 请求 ID，实际费用由平台账单决定，本记录不填 0 或估算费用。
+
+团队共享媒体位于证据分支 `evidence/pr17-engineering-close` 的提交 `a170f0e`：[初版 initial.mp4](https://github.com/Lihaoyang-Young/AIclip/blob/evidence/pr17-engineering-close/review-evidence/phase2-engineering-close/initial.mp4)（18,499,347 字节）和[对话改剪版 chat-edit.mp4](https://github.com/Lihaoyang-Young/AIclip/blob/evidence/pr17-engineering-close/review-evidence/phase2-engineering-close/chat-edit.mp4)（17,740,511 字节）。分支内 `manifest.json` 与 README 记录代码对应关系、哈希和生成条件。链接为私有仓库内长期内容地址，无额外有效期；访问者需要仓库读取权限。
 
 ## 工程收尾边界
 
