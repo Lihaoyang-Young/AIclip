@@ -1,0 +1,168 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "AIclip Phase-3 API (DU-01 skeleton)",
+    "description": "AIclip 第三阶段 DU-01 最小真实后端骨架：健康检查、固定版本元信息、可选同源静态托管。业务端点将在后续 DU 按 ARCHITECTURE 契约接入。",
+    "version": "3.0.0-du01"
+  },
+  "paths": {
+    "/api/health": {
+      "get": {
+        "tags": [
+          "system"
+        ],
+        "summary": "Api Health",
+        "description": "存活探针：FastAPI 进程与路由真实可达即 ok。",
+        "operationId": "api_health_api_health_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HealthResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/meta": {
+      "get": {
+        "tags": [
+          "system"
+        ],
+        "summary": "Api Meta",
+        "description": "固定版本元信息与四阶段导航（P3-R002 验收点）。",
+        "operationId": "api_meta_api_meta_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MetaResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "HealthResponse": {
+        "properties": {
+          "status": {
+            "type": "string",
+            "const": "ok",
+            "title": "Status",
+            "default": "ok"
+          },
+          "app_name": {
+            "type": "string",
+            "title": "App Name",
+            "default": "AIclip"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "title": "HealthResponse",
+        "description": "GET /api/health 的响应：进程与路由真实可应答即为 ok。"
+      },
+      "MetaResponse": {
+        "properties": {
+          "app_name": {
+            "type": "string",
+            "title": "App Name"
+          },
+          "version": {
+            "type": "string",
+            "title": "Version"
+          },
+          "phase": {
+            "type": "string",
+            "title": "Phase"
+          },
+          "du": {
+            "type": "string",
+            "title": "Du"
+          },
+          "release_stage": {
+            "type": "string",
+            "const": "skeleton",
+            "title": "Release Stage"
+          },
+          "baseline_commit": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{40}$",
+            "title": "Baseline Commit",
+            "description": "固定计划基线 SHA（docs 与 AGENTS.md），不随构建变化。"
+          },
+          "build_commit": {
+            "type": "string",
+            "title": "Build Commit",
+            "description": "构建注入的真实提交（环境变量 AICLIP_BUILD_COMMIT）；未注入时为 'local'，不代表任何 git 提交。"
+          },
+          "stages": {
+            "items": {
+              "$ref": "#/components/schemas/StageInfo"
+            },
+            "type": "array",
+            "maxItems": 4,
+            "minItems": 4,
+            "title": "Stages"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "app_name",
+          "version",
+          "phase",
+          "du",
+          "release_stage",
+          "baseline_commit",
+          "build_commit",
+          "stages"
+        ],
+        "title": "MetaResponse",
+        "description": "GET /api/meta 的响应：固定版本与阶段元信息。"
+      },
+      "StageInfo": {
+        "properties": {
+          "key": {
+            "type": "string",
+            "enum": [
+              "planning",
+              "assets",
+              "editing",
+              "delivery"
+            ],
+            "title": "Key"
+          },
+          "label": {
+            "type": "string",
+            "title": "Label"
+          },
+          "status": {
+            "type": "string",
+            "const": "planned",
+            "title": "Status"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "key",
+          "label",
+          "status"
+        ],
+        "title": "StageInfo",
+        "description": "四阶段导航项。status=\"planned\" 表示本 DU 仅提供导航契约。"
+      }
+    }
+  }
+}

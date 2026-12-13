@@ -1,65 +1,162 @@
-# AIclip 第二阶段架构与接口
+# AIclip 第三阶段架构与核心契约
 
-本文定义第二阶段的接入边界。第一阶段的实际入口和数据映射如下。保留 `reason`、`prompt`、`video`、`cut` 的调用路径，确需修改时一起验证原调用路径。
+状态：设计契约，尚未实现。源码现状与迁移映射见 [仓库审查](REPOSITORY_REVIEW.md)，产品范围见 [PRD](PRD.md)。DU可调整非关键实现细节；任何契约调整必须同步Schema、调用方、测试和本文件。下列接口名称是契约设计，不代表基线已有API。
 
-| 第一阶段能力 | 实际入口 |
-| --- | --- |
-| `reason` | `core.analyzer.analyze` 返回带 `clips[].reason` 的 JSON，`app.render_result` 逐项展示 |
-| `prompt` | `app.py` 的自定义提示词通过 `run_pipeline(..., prompt_override=...)` 传给分析器，空白时读取 `core/prompts/campus_vlog.txt` |
-| `video` | `app.build_uploads` 保存素材并按上传顺序分配 ID，`core.pipeline` 通过 FFprobe 构造 `Source`，分析器使用与原片同时间起点的代理文件 |
-| `cut` | `core.schemas.validate_plan` 校验后交由 `core.editor.render` 从原片裁切和拼接，应用提供预览和下载 |
+## 运行结构
 
-现有 `Source.duration_s`、`Clip.start` 和 `Clip.end` 用秒表示。V0.1 页面允许跨素材重排，`EditPlan.clips` 的顺序就是成片顺序。使用第一阶段默认参数的管线调用仍按上传顺序校验。
+React + TypeScript → 同源HTTPS API → FastAPI模块化单体 → 领域服务/统一命令 → SQLite与项目文件。
+持久Job由同服务器单独worker进程领取，调用现有Analyzer、ASR、Agent、Validator和FFmpeg。重任务不占HTTP请求、不在SQLite写事务中等待模型。可用轮询获取Job/进度；SSE为可选实现，不能依赖连接存活维持任务。
 
-V0.1 的首个增量在 Streamlit 会话内保留当前任务。任务目录的 `input/` 保存原片，每次生成使用独立的 `attempt-*` 子目录，重试复用原片路径和素材 ID。`Source.has_audio` 记录 FFprobe 识别的音轨状态，可处理的视频轨在构造 `Source` 前已经校验。`JobResult.sources` 返回已完成的素材探测结果，供页面展示。
-
-主模型负责选段和排序。开启字幕后，`core.transcription` 将有声音的入选区间发送给 `qwen-audio-3.1-asr-flash`。识别服务的毫秒时间戳换算成原片秒数，经过校验后保存在 `EditPlan.captions`。渲染器按实际帧数映射到成片时间轴，生成供核验的 WebVTT，并用 FFmpeg 的 `subtitles` 滤镜将字幕写入视频画面。固定方案联调可直接提供 `captions`，每条含 `source_id`、`start`、`end`、`text`。
-
-`RenderOptions` 由页面设置。淡黑转场使用相邻片段内各最多 0.2 秒的淡出和淡入，保持成片时长和字幕位置。过短的接缝使用硬切。配乐在本机读取并循环混入所选原声。`JobResult` 返回实际应用的效果和回退提示。FFprobe 核对必要轨道和总时长后，临时 MP4 才会发布。
-
-## 主流程
-
-`素材提交 → 媒体探测 → 素材评估 → 创作计划 → 计划确认 → 剪辑方案 → 校验与修复 → 渲染 → 预览和下载`
-
-Streamlit 维护当前会话及工作区。外层工作流按当前授权决定里程碑能否推进。待确认或失败时保存当前状态，可从明确的阶段继续。内层 Agent 在阶段内规划工具调用，工具层独立检查授权和参数。
-
-| 边界 | 职责 |
-| --- | --- |
-| 输入与媒体 | 原片持久到当前任务目录，使用 FFprobe 探测时长与轨道。代理如需压缩，保持可回溯到原片的时间关系 |
-| 模型适配 | Qwen Omni 实现主适配器，隔离请求配置、超时、输出解析和模型更换入口 |
-| 字幕与音频 | 字幕生成来源在 D3 根据现有能力接入。保留与源素材的时间关系，裁切和拼接后统一映射到成片时间轴。原声、配乐和转场按方案渲染 |
-| 计划与编排 | 由素材评估生成 CreationPlan，经用户或预授权批准后进入 EditPlan。批准绑定计划修订号和授权，修订导致前一批准失效 |
-| 校验与渲染 | Validator 读源素材探测、方案和 Skill 规则。通过时把获准修订交给 FFmpeg，保留产物描述供工作区读取 |
-| 工作区 | 呈现素材、计划、执行进度、问题和产物。支持在会话内修改和重跑 |
-
-## 数据契约草案
-
-字段名为提案。D1 优先复用现有可兼容类型，将真实映射补在本文。示例分段保存时使用整数毫秒，区间为 `[start_ms, end_ms)`。
-
-| 对象 | 必需信息 | 边界 |
+| 边界 | 负责 | 不越过的边界 |
 | --- | --- | --- |
-| Source | `source_id`、任务内路径、`duration_ms`、音视频轨道状态 | 媒体探测填入真实时长。模型和工具用 ID 引用，由执行端解析到已登记文件 |
-| SceneSkill | `skill_id`、版本、领域知识、可选策略、约束、校验引用、允许覆盖项 | 应用默认值和用户覆盖后形成任务快照。硬规则由 Validator 执行 |
-| CreationPlan | 修订号、目标、叙事步骤、素材覆盖、缺口、补拍建议、可行降级 | 用户可看与可改。只有当前获准修订可进入下一步骤 |
-| EditPlan | 修订号、来源 CreationPlan 修订号、已排序的 `source_id/start_ms/end_ms`、字幕、音频、转场、目标时长 | 以同一时间单位运算，明确区间的原片时间轴与字幕和转场的成片时间轴 |
-| ValidationResult | 通过状态、问题代码、定位、可修复性、最终方案修订号 | 修复后从头复查。校验与渲染使用同一修订 |
-| Job / Artifact | 任务 ID、阶段状态、授权、当前修订、工具事件；产物路径、修订号及探测元数据 | 产物在当前任务内发布；失败保留上次合法产物 |
+| Web | 页面、选择、播放、草稿、近似预览 | 不掌握服务端密钥、不直接决定权限或发布成片 |
+| API/身份 | 用户会话、归属、速率、输入限额、OpenAPI | 不信任客户端owner_id或磁盘路径 |
+| Project Repository | 账号、项目、JSON快照、revision、事务、迁移 | 不将大视频存数据库，不跨用户共享可访问路径 |
+| Command Service | GUI/Agent同一编辑命令、版本检查、保护、撤销 | 不允许Agent直接改JSON、数据库或任意FFmpeg |
+| Agent/工作流 | 全局规划、阶段里程碑、按需工具与上下文 | 不因auto模式绕过硬约束或生成逐次授权 |
+| Skill | 版本知识、策略、允许覆盖字段和规则引用 | Markdown知识不能解除服务端硬约束 |
+| Validator/Registry | 类型、范围、归属、时间、效果能力、修复边界 | 不静默接受未知效果和不支持的关键帧 |
+| Worker/Renderer | 冻结revision、资源配额、确定性编译、探测发布 | 不覆盖原片，不将临时或陈旧结果标当前成功 |
 
-## Scene Skill
+## DU-01 实际入口
 
-轻量目录建议由 `SKILL.md` 写领域知识和可选策略，另用现有配置格式保存覆盖参数以及可执行规则标识。共同规则由 Validator 提供，例如源片时间边界；场景规则通过 Skill 注册，例如校园 Vlog 的事件覆盖检查。沿用已有配置加载方式即可。
+本节的实现位置已建立，实际验证状态以 [RTM](RTM.md) 和 DU-01 证据为准：
 
-知识分四层。领域知识描述素材与场景。策略给出可选择的组织方式。约束声明必须或建议满足的条件。程序校验将可验证的条件落实为规则。定制产生任务快照，同一 Skill 版本可跨素材复用。
+- `server/app.py` 的 `create_app()` 提供 `GET /api/health` 与 `GET /api/meta`。元信息含 `app_name`、`version=3.0.0-du01`、`du`、`release_stage=skeleton`、固定 `baseline_commit`、`build_commit` 和四阶段列表。构建提交只从 `AICLIP_BUILD_COMMIT` 注入，缺省为不代表提交的 `local`。
+- `server/models.py` 是响应 Pydantic 模型真源。`scripts/export_openapi.py` 生成 `contracts/openapi.json`，前端 `web/src/api/generated.ts` 由该文件生成；运行时仍校验响应，畸形数据不会冒充成功。
+- `web/` 使用 Vite + React + TypeScript。项目首页 `/` 提供从创意或素材进入的入口；`/workspace/planning`、`assets`、`editing`、`delivery` 为可刷新深链。开发服务器仅代理 `/api` 到本机 FastAPI，不启用宽松 CORS。
+- FastAPI 可同源托管 `web/dist`：真实静态文件优先，非 API 深链回退 `index.html`，未知 `/api` 路径保持 JSON 404；未构建时页面路径明确返回 `web_not_built`，API 不受影响。
+- 当前没有账号、持久项目、上传、AI 调用、Timeline 或渲染 API。页面中的素材、AI 与轨道均为标明边界的空态，不是业务成功证据。第二阶段 `app.py` 仅在 DU-01 保留作累计回归入口，不作为第三阶段长期双架构维护。
 
-当前场景配置集中在 `workflows/scene_skills.json`。校园 Vlog、口播、篮球的结构节点与策略各自定义。任务只覆盖目标时长、节奏和字幕偏好，评估目录中的 `skill.json` 记录完整版本与实际参数。创作计划要求每个节点恰好一次，已覆盖节点引用任务内已登记的素材并说明依据，缺失节点要提供补拍动作、用途和降级办法。
+## C-01 ProjectState
 
-## 工具与异常处理
+字段最少包括 schema_version、project_id、owner_id、name、active_stage、project_revision、scene_skill_snapshot、shooting_plan_ref、creation_plan_ref、asset_refs、active_timeline_id、conversation_ref、export_settings、generation_policy、last_success_artifact_id、timestamps。
+owner_id来自会话；阶段是可切换导航状态而非强制流水线。数据库是已提交状态权威，浏览器保留未提交草稿并显示“正在保存/已保存/保存失败”。重新打开恢复计划、匹配、对话、已提交编辑与任务状态。项目内“计划版本”和“Timeline版本”分别编号，并通过依赖引用关联。
 
-- 原子工具涵盖素材探测、候选片段分析、结构组装、校验和渲染。只有当前阶段允许的工具、参数及任务素材可被使用。渲染入口再次检查授权、方案修订和有效校验结果。
-- Validator 优先做确定性校验。有明确安全修复时可在授权内执行。需要语义判断时可调用模型提供建议，随后复查全部硬条件；修复次数有限，D1 或接入版本记录上限。若修复改变已批准的用户可见决定，按当前模式重新确认。
-- 产物先写入任务内临时文件，探测通过后再发布。渲染失败保留已上传素材和上一份成功产物。任务 ID 与方案修订号用于避免重复触发产生冲突。
-- 日志记录任务、阶段、工具及结果代码，模型调用写明耗时和用量。密钥从已有环境配置读取，证据使用可共享的测试素材和脱敏日志。
+SQLite建议最少实体：users、sessions、projects、assets、timeline_revisions、edit_transactions、jobs、artifacts、authorizations、events；大结构存版本化JSON。表名可变，唯一约束、外键归属和事务语义不可省略。启用foreign_keys、busy_timeout；WAL可用，但备份必须使用一致性快照。单写者/短事务，不能靠Python对象锁保障跨进程安全。
 
-`core.workspace.Workspace` 管理创作计划版本、剪辑方案版本和授权。评估阶段开放探测与素材分析。确认后，模型可直接请求组装，也可先查询指定素材的视频轨边界、音轨和叙事节点，再根据返回值组装。每份提案最多查询一次，阶段外调用和未登记的素材编号会被拒绝，查询和结果均写入轨迹。工作流校验后才进入开剪确认。确认绑定当前修订和授权模式，修改设置或素材会撤销批准。切换到全自动时，尚未完成且仍有效的计划按新授权继续。精细模式会对时长、节奏或覆盖偏差增加确认。渲染前复查素材归属和同版本校验结果。素材时间边界取自首个非封面视频轨，音轨的尾部不会延长可剪区间。
+## C-02 Asset与分析缓存
 
-`core.validator` 每份提案最多修复一次 JSON 代码块或不超过 0.05 秒的边界取整误差，再完整校验。首次提案仍非法时，工作区最多请求一次模型重提，之后停止并保留已有成片。任务内 `tool_events.jsonl` 记录阶段、批准和拦截，`creation.json` 与 `validation.json` 分别保存创作计划与剪辑版本。
+Asset包含稳定asset_id、project_id、media_type(video/audio/image)、origin(upload/generated)、display_name、内部storage_key、content_hash、probe_metadata、source_time_range、analysis_refs、provenance。
+路径只在服务端解析；API提供需鉴权的媒体地址，不返回任意可读绝对路径。
+同一Asset可供多个Clip引用。原片只读；替换Clip不改原始Asset。生成来源含Provider/model/request_id、prompt摘要或受保护原文、参考Asset、用途、时间、用量与许可信息（未知必须标未知）。
+
+分析缓存键至少含媒体哈希、所选流、分析模型、提示词/Skill版本和相关参数。重复开项目复用已有结果；素材或相关参数变更才失效。不能用“文件同名”判断相同媒体。旧Source.duration_s实际是可剪终点，迁移时取video_start_s与终点差值，不能当作从零开始的时长。
+
+## C-03 ShootingPlan与CreationPlan
+
+ShootingPlan具有version、goal、script、storyboard_shots、checklist和progress。Shot有稳定ID、叙事用途、台词/动作、景别/机位/运镜、必拍标记、状态、参考图及其版本。引用一致性由服务端检查。
+CreationPlan复用当前叙事节点结构，扩充shot_id→asset/interval的匹配依据、缺口、补拍动作、用途、fallback、人工修正来源。拍摄计划只是参考；未匹配镜头不能阻断已有素材开剪。
+局部再生成必须指明目标集合和expected_revision，按编辑事务应用，未选产物与用户保护属性不被覆盖。
+
+## C-04 Timeline IR v1
+
+Project → Timeline → Track → Clip → Effect/Transition → Keyframe。Asset为独立媒体资源。每个对象有稳定ID。Timeline含schema_version、revision、timebase、fps(有理数)、canvas(width/height)、audio_sample_rate、tracks、transitions、duration、metadata。
+设计默认时间单位为**整数微秒**，timebase=1000000；所有区间半开[start,end)，禁止NaN、Inf、布尔值代替数字。API与持久化不混用秒/毫秒/帧。旧秒数仅在输入适配边界转换。渲染时统一量化至目标帧，音频采样至48kHz；避免每段独立取整的累计误差。可替换为等价整数tick方案，但须迁移全部契约测试。
+
+Clip字段：id、asset_id、track_id、source_in/source_out、timeline_start、playback_rate(有理数)、effects、linked_group_id、protected_properties、locked、reason/source。
+source_*使用原片时间轴；timeline_start使用成片时间轴。恒定正速度r下：duration=(source_out-source_in)/r；输出t映射source_in+(t-timeline_start)*r。
+轨道type为video/audio/subtitle，视频层按显式z_order合成，音频相加，字幕有显式内容与显示时间。无视频区间按画布背景呈现，无音频区间为静音，不能隐式延长素材可剪范围。
+基本视频轨非转场重叠拒绝；多层合成需放不同视频轨。音频、字幕允许显式重叠且按混音/层级处理。音画联动组提供“保持联动/仅编辑当前轨”语义，裁切默认保持联动；移动采用显式ripple_group，不能暗中推动其他独立轨。
+
+Transition具有id、from_clip_id、to_clip_id、type、duration、parameters。cross_dissolve使用相邻Clip的显式重叠区，两个端点必须属于同一顺序链；5s+6s重叠1s输出10s。数据中已重叠时，Renderer不能再扣一次duration。设置转场的命令负责移动下游联动组，并在提交前展示时间变化。淡黑采用各片段内部淡出/淡入，默认保持总时长，延续P2行为。其他转场必须声明重叠/内部处理语义，禁止复用错误时长公式。
+
+Effect具有registry_id、version、params和keyframes。Registry定义参数范围、默认值、可动画属性、前端预览能力、后端实现和测试引用。
+Keyframe的时间是**Clip局部播放时间**，非源时间；裁切/变速时必须通过命令裁剪或重映射并展示变化。关键帧递增、时间范围合法，同一属性同一时间只能一值。v1定义linear、hold以及明确函数的smoothstep；禁止把“平滑”交给两端各自解释。
+初期动态属性为scale、position、opacity、volume；其他属性只在Registry明确支持时开放。未支持的动态属性不能退成静态参数而不提示。
+
+## C-05 统一编辑事务
+
+请求包含project_id、timeline_id、expected_revision、idempotency_key、actor、context、commands、authorization_refs。命令集合包含add/trim/move/reorder/delete/replace_clip、subtitle、set_effect、set_transition、set_keyframes、undo/redo等；参数必须Schema验证，不能接受任意执行代码。
+
+1. 验身份、项目/资产归属、阶段、最新revision、用途开关和授权范围。
+2. 在独立候选快照执行全部命令，校验引用、能力、时间和保护字段。
+3. 事务内CAS检查revision未变，写新快照、inverse或旧快照、审计和revision+1；全部成功才提交。
+4. 事务失败不写部分编辑。Agent一次完整任务只产生一个可撤销提交。模型工作在事务外完成，提交仍须复核。
+5. 用户手改按对象+属性路径保护；Agent修改其他字段可行。覆盖批准绑定目标属性、旧/新值摘要和revision，任何相关变更使其过期。
+6. undo/redo和恢复历史都生成新revision，不复用旧数字；不得使陈旧批准重新有效。新编辑清理当前分支redo栈，保留可查历史。分支快照各有独立head，比较不修改任一方案。
+
+409返回current_revision和冲突摘要；客户端保留草稿并选择重读/重提，不无提示last-write-wins。非法参数422、未登录401、无权限403或统一404（策略一致），资源限额413/429，任务接受202。错误包含code、可理解message、retryable、trace_id，不泄露密钥或其他用户路径。
+
+## C-06 AgentContext与授权
+
+AgentContext含project_id、active_stage、timeline_revision、playhead、selected_clip_ids、selected_track_id、selected_time_range、explicit_references和可选region(frame_time、x/y/w/h归一化坐标)。上下文芯片对用户可见、可移除，区域选取不意味着蒙版或生成算法已经实现。服务端按权限与revision重读，删除的对象拒绝而非猜测。先传摘要，详细素材通过工具按需读取，避免重复上传全部视频。
+
+保留P2三协作模式：auto按预授权推进，collaborative确认创作计划与开剪，fine额外确认策略偏离。Must永不可放宽，Should的改变依模式确认，May可自主决定。
+视频生成使用独立的单次授权链，与上述模式正交。总开关、用途、Provider能力、生成请求指纹、参考媒体hash、当前revision、批准用户、expiry、consumed_at均在服务端验证。批准与Job创建/消费原子化，同一幂等键只创建一份任务。重生成是新请求；修改prompt、参考或用途须重新确认。排队到发请求前再次查开关；已发出的请求尝试取消，未知计费先对账，不盲目重试。
+
+## C-07 Job/Artifact状态机与发布
+
+queued → running → succeeded/failed/cancelled/interrupted；可包含waiting_approval，生成成功的候选媒体另有waiting_review → adopted/discarded。重试创建关联的新attempt，不改写原始失败记录。
+Job有user/project、type、input_revision、input_hash、provider_job_id、lease/heartbeat、progress、error_code、cost/usage、attempt、cancel_requested等。领取用数据库原子操作；重启发现租约过期则标interrupted，不假装仍在运行。每项目相同type+revision+输入指纹避免重复。
+Renderer冻结IR、Skill与媒体引用，写独立工作目录pending，成功后FFprobe+完整解码，先原子发布唯一文件，再事务登记Artifact；失败保留上次成功。文件发布与数据库不能形成单一ACID事务，因此使用staging记录与启动对账清理孤儿；只有数据库succeeded且文件校验存在才可下载。
+旧revision渲染完成可登记为历史Artifact，不自动替换新revision当前预览。项目删除先取消/隔离运行Job，再标记删除与回收文件，避免worker晚回包复活资源。
+
+## C-08 Preview/Render能力
+
+前端直接播放原片/代理；裁切、定位、排序、字幕、音量、基础渐变即时更新，常用关键帧近似合成。复杂转场、多层合成走低清FFmpeg预览；局部渲染缓存不在本阶段承诺。
+预览缓存键至少含timeline revision、asset hash、Registry版本、分辨率和渲染配置。对同一输入去重，旧响应不覆盖新画面。界面显示“即时预览/近似预览/渲染预览”和对应保存状态；正式成片始终以FFmpeg为准。
+前后端共享时间函数与Registry元数据；用测试矢量在固定时间采样比对，尤其变速、交叉溶解、字幕与J/L Cut。正式输出基线保留H.264/yuv420p/AAC、720p30/48k立体声，扩展画布与帧率必须逐项验证，不能自行宣传4K或任意fps已支持。
+
+## C-09 Generation Provider
+
+接口语义：capabilities、estimate(允许unknown)、submit、query、cancel(可不支持)、fetch_result。每种能力声明必需输入、时长/尺寸限制、支持参考帧和异步行为。产品用途白名单与模型能力是两个维度；不把“转场用途”误当“任意模型都支持首尾帧”。
+流程：建议→单次用户批准→生成Job→结果下载与合法媒体探测→候选预览→人工采用/重生成/舍弃→Asset→普通编辑工具插Clip。只有采用才插入，合法性不等于创作质量。AI不做自动质量研究。参考图使用图像Provider；是否与视频生成总开关共用需见未决项，不可隐藏费用。
+外部URL仅允许服务端配置Provider域名/签名下载，限制大小、超时、重定向与内网地址；不能把任意模型给出的URL当可信路径。
+
+## C-10 直接重构与回归
+
+P2的schemas/EditPlan仅作迁移输入和回归fixtures；正式状态收敛Timeline。旧对象不作为长期第二真源。Analyzer、CreationPlan、SceneSkill、授权规则、媒体探测、ASR和发布保护按职责复用；Renderer保留有价值的归一化、流选择、音频衔接与发布代码，再扩展为Timeline编译器。
+允许DU内短暂不运行；DU结束当前真实入口必须可运行，并验证到目前已交付的累计能力。尚未开发的未来功能可明确标未提供，不能拿空壳按钮冒充完成。P2整体回归在DU-03和最终关卡执行，涉及接口的后续DU执行相关回归。历史程序不必在第三阶段持续运行，但其行为断言必须迁到新API/页面/IR。
+
+
+## 最小API语义与契约样例
+
+以下路径是待实现设计，可在DU内调整命名；安全/版本/事务语义保持一致，OpenAPI应成为实际请求响应的机器可读契约。客户端类型由同一Schema生成或验证，避免另手写一套失配类型。
+
+| 入口语义 | 建议路径 | 关键约束 |
+| --- | --- | --- |
+| 账号 | POST /auth/register、/login、/logout；GET /auth/me | 10人上限竞争、会话撤销、不接受客户端角色 |
+| 项目 | GET/POST /projects；GET/PATCH/DELETE /projects/{id} | 所有权、project_revision、删除与运行任务协调 |
+| 素材 | POST /projects/{id}/assets；GET /assets/{id}/media | 流式限额、稳定ID、同名隔离、Range权限 |
+| 规划 | GET /projects/{id}/plans；POST /projects/{id}/plan-commands | 目标对象/expected_revision、局部编辑、引用完整 |
+| Timeline | GET /projects/{id}/timeline；POST /projects/{id}/commands | CAS、幂等、整批原子提交、保护属性与撤销 |
+| Agent | POST /projects/{id}/agent-tasks | Context摘要、获准阶段、候选事务、提交时复验 |
+| 批准 | POST /projects/{id}/authorizations | 绑定revision/模式/对象，生成批准单次消费 |
+| 预览/导出 | POST /projects/{id}/preview-jobs、/export-jobs | 冻结输入，202返回持久job_id，不阻塞HTTP |
+| 任务 | GET /jobs/{id}；POST /jobs/{id}/cancel、/retry | 归属、幂等、取消/重试记录和计费未知处理 |
+| 生成 | GET /generation/capabilities；POST /projects/{id}/generation-jobs | 总开关、用途、能力与单次批准同时满足 |
+| 候选采用 | POST /generation-results/{id}/adopt 或 /discard | 先媒体校验，再人工采用；插入走同一事务 |
+| 项目便携 | POST /projects/{id}/export-package；POST /project-imports | 资源清单、hash、schema、路径与展开配额 |
+
+Timeline时间矢量（为说明时间，省略其他必需元数据，不能直接当完整Schema样例）：
+~~~json
+{
+  "schema_version": 1,
+  "revision": 12,
+  "timebase": 1000000,
+  "fps": {"num": 30, "den": 1},
+  "clips": [
+    {"id": "c1", "source_in": 0, "source_out": 5000000, "timeline_start": 0},
+    {"id": "c2", "source_in": 0, "source_out": 6000000, "timeline_start": 4000000}
+  ],
+  "transition": {"from_clip_id": "c1", "to_clip_id": "c2", "type": "cross_dissolve", "duration": 1000000},
+  "expected_end": 10000000
+}
+~~~
+实际clips位于各Track内并带asset_id等字段；该测试矢量仅用于验证5+6-1=10秒，不允许渲染器再次扣除重叠。
+
+编辑请求语义样例：
+~~~json
+{
+  "project_id": "p1",
+  "timeline_id": "tl1",
+  "expected_revision": 12,
+  "idempotency_key": "edit-request-unique-001",
+  "commands": [
+    {"type": "trim_clip", "clip_id": "c1", "source_in": 1000000, "source_out": 5000000},
+    {"type": "set_effect", "clip_id": "c2", "registry_id": "transform", "params": {"scale": 1.1}}
+  ]
+}
+~~~
+两个命令要么一起写新revision13，要么全部失败并保留12；actor和owner从会话生成，不能由请求决定。成功响应给transaction_id/new_revision/changes；冲突409给current_revision，不重放陈旧命令。DU实施时补齐完整JSON Schema、有效/无效样例和OpenAPI快照，不以本节省略字段样例作为已实现证据。

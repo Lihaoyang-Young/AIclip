@@ -1,0 +1,82 @@
+DU-01 / 6279312 / 2026-12-11 / Windows PowerShell
+所有命令在 feat/phase3 工作区执行；长路径略写为 <repo>。
+
+[开工与历史保护]
+git status --short --branch
+# 原第二阶段检出：## fix/phase2-edit-continuity...origin/fix/phase2-edit-continuity；无 dirty 文件
+git rev-parse HEAD
+# 95ce98ec7986aed463b42255a37c2b727e28664e（第二阶段修复分支）
+git ls-remote origin refs/heads/main
+# 7bdbd350568eac7f90bbe74253e5bc8818bc9aea
+git tag -a phase2-final-20261208 7bdbd350568eac7f90bbe74253e5bc8818bc9aea -m "Phase 2 reviewed baseline"
+git worktree add -b feat/phase3 <temp>/AIclip-phase3 7bdbd350568eac7f90bbe74253e5bc8818bc9aea
+# HEAD is now at 7bdbd35
+
+[原始包与历史校验]
+python <temp>/validate_ph3_package.py <temp>/AIclip-Phase3-Plan-20261211-7bdbd35 <repo>
+# SHA-256 files checked: 95
+# History/Git blobs checked: 54
+# Package checksums and fixed-baseline history blobs all match.
+
+[安装]
+python -m venv .venv
+.\.venv\Scripts\python.exe -m pip install -r requirements-dev.txt
+.\.venv\Scripts\python.exe -m pip check
+# No broken requirements found.
+npm install --prefix web
+# added 134 packages；0 vulnerabilities
+npm --prefix web exec -- playwright install chromium
+# Chromium、headless shell、FFmpeg、Winldd 已安装
+pip freeze --exclude-editable > requirements-lock.txt
+
+[真实契约]
+.\.venv\Scripts\python.exe scripts\export_openapi.py
+# WROTE contracts/openapi.json (paths=2)
+npm --prefix web run generate:api
+# openapi-typescript 7.13.0 生成 web/src/api/generated.ts
+.\.venv\Scripts\python.exe scripts\export_openapi.py --check
+# CHECK OK，paths=2
+
+[最终验证]
+.\.venv\Scripts\python.exe -m pytest -q --junitxml=docs/evidence/DU-01/6279312/raw/pytest.xml
+# 85 passed, 9 subtests passed in 16.05s
+npm --prefix web run check
+# TypeScript：通过
+# Vitest：1 file / 7 tests passed / 0 skipped
+# Vite：2223 modules transformed；production build passed
+$env:PATH = "$PWD\.venv\Scripts;$env:PATH"
+npm --prefix web run test:e2e
+# 6 passed in 6.1s
+.\.venv\Scripts\python.exe scripts\check_phase3.py
+# 本地 Tag 与历史 Git blob：54 项
+# 需求/验收映射：62 条；DU：14 个
+# 活动文档相对链接：620 条
+# 第三阶段基线、ID 覆盖和链接检查通过。
+git diff --check
+# 无输出，退出 0
+git diff --name-only -- history
+# 无输出，历史未修改
+
+[后续远端检查与 HC-01]
+PR #18 已发布到 GitHub。远端 run 48995313822 的 Python 85 项与 OpenAPI 检查通过，但 clean checkout 没有本地 Tag，`scripts/check_phase3.py` 因此退出 1。原始失败日志：raw/ci-48995313822-failure.log。
+
+HC-01 由 GitHub 用户 yi-1127 在 PR #18 于 2026-12-13 明确通过，并接受本轮仅验证 Chromium。原始回复：raw/hc-01-github-comment.json；结论见 human.md。
+
+[CI 修复与无 Tag 干净克隆演练]
+git clone --no-local --no-tags --single-branch --branch feat/phase3 . <temp>/AIclip-phase3-ci-rehearsal
+# 克隆中确认 refs/tags/phase2-final-20261208 不存在
+git -C <temp>/AIclip-phase3-ci-rehearsal -c user.name="AIclip CI" -c user.email="aiclip-ci@localhost" tag -a phase2-final-20261208 7bdbd350568eac7f90bbe74253e5bc8818bc9aea -m "Phase 2 reviewed baseline (CI reconstruction)"
+python <temp>/AIclip-phase3-ci-rehearsal/scripts/check_phase3.py
+# 54 历史 blob、62 需求/用例、14 DU、624 链接检查通过
+
+GitHub workflow 同步使用 fetch-depth: 0，并在 Tag 不存在时按上述固定 SHA 重建本地锚点；不向远端推送或修改 Tag。当前提交的最终本地复跑见 raw/hc01-followup-*.log。
+
+[仍未执行]
+真实模型/媒体生成：DU-01 不适用，未调用
+Firefox/WebKit 与生产服务器：未执行；HC-01 接受本轮 Chromium 范围
+独立 Reviewer：见 review.md；HC-01：见 human.md，已通过
+
+[远端 CI 实际监听]
+gh pr checks 18 --watch --interval 20
+# run 49118444097 初始 pending，约 1m43s 后 tests pass
+# DU-01 人工与远端技术检查均通过，PR保持草稿，不合并

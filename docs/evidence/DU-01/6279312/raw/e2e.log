@@ -1,0 +1,19 @@
+
+> aiclip-web@3.0.0-du01 test:e2e
+> playwright test
+
+[WebServer] INFO:     Started server process [14484]
+[WebServer] INFO:     Waiting for application startup.
+[WebServer] INFO:     Application startup complete.
+[WebServer] INFO:     Uvicorn running on http://127.0.0.1:8000 (Press CTRL+C to quit)
+
+Running 6 tests using 1 worker
+
+  ok 1 e2e\du01.spec.ts:3:1 › project home reads real API metadata and opens both creation paths (680ms)
+  ok 2 e2e\du01.spec.ts:21:1 › four-stage navigation and deep-link refresh stay usable (844ms)
+  ok 3 e2e\du01.spec.ts:36:1 › a disconnected backend produces a visible error and retry recovers (464ms)
+  ok 4 e2e\du01.spec.ts:47:1 › 1024px layout keeps navigation and workspace controls in view (365ms)
+  ok 5 e2e\du01.spec.ts:57:1 › FastAPI serves the built SPA deep link without a blank refresh (263ms)
+  ok 6 e2e\du01.spec.ts:66:1 › capture review screenshots (681ms)
+
+  6 passed (6.1s)

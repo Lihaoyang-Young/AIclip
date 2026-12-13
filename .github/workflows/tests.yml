@@ -12,9 +12,32 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Reconstruct the documented local baseline tag
+        run: |
+          if ! git rev-parse -q --verify refs/tags/phase2-final-20261208 >/dev/null; then
+            git -c user.name="AIclip CI" -c user.email="aiclip-ci@localhost" tag -a phase2-final-20261208 7bdbd350568eac7f90bbe74253e5bc8818bc9aea -m "Phase 2 reviewed baseline (CI reconstruction)"
+          fi
+          git rev-parse phase2-final-20261208^{}
       - uses: actions/setup-python@v5
         with:
           python-version: "3.13"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+          cache: npm
+          cache-dependency-path: web/package-lock.json
       - run: sudo apt-get update && sudo apt-get install -y ffmpeg fonts-noto-cjk
-      - run: python -m pip install -r requirements-dev.txt
+      - run: python -m pip install -r requirements-lock.txt
       - run: python -m pytest
+      - run: python scripts/export_openapi.py --check
+      - run: python scripts/check_phase3.py
+      - run: npm ci --prefix web
+      - run: npm run generate:api --prefix web
+      - run: git diff --exit-code -- contracts/openapi.json web/src/api/generated.ts
+      - run: npm run check --prefix web
+      - run: npm exec --prefix web -- playwright install --with-deps chromium
+      - run: npm run test:e2e --prefix web
+        env:
+          CI: "true"

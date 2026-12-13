@@ -1,0 +1,1017 @@
+tests	UNKNOWN STEP	锘?026-12-12T16:05:05.7137287Z Current runner version: '2.338.2'
+tests	UNKNOWN STEP	2026-12-12T16:05:05.7152864Z ##[group]Runner Image Provisioner
+tests	UNKNOWN STEP	2026-12-12T16:05:05.7153368Z Hosted Compute Agent
+tests	UNKNOWN STEP	2026-12-12T16:05:05.7153838Z Version: 20261111.635
+tests	UNKNOWN STEP	2026-12-12T16:05:05.7154206Z Commit: b8a594ea514ff44cadb5342986c68b1eac6e22ed
+tests	UNKNOWN STEP	2026-12-12T16:05:05.7154721Z Build Date: 2026-11-11T01:49:01Z
+tests	UNKNOWN STEP	2026-12-12T16:05:05.7155323Z Worker ID: {aedb04c6-d158-4970-a1f0-78268421f32b}
+tests	UNKNOWN STEP	2026-12-12T16:05:05.7155719Z Region: centralus
+tests	UNKNOWN STEP	2026-12-12T16:05:05.7156085Z Cloud: Azure
+tests	UNKNOWN STEP	2026-12-12T16:05:05.7156407Z ##[endgroup]
+tests	UNKNOWN STEP	2026-12-12T16:05:05.7157409Z ##[group]Operating System
+tests	UNKNOWN STEP	2026-12-12T16:05:05.7157781Z Ubuntu
+tests	UNKNOWN STEP	2026-12-12T16:05:05.7158091Z 26.04.1
+tests	UNKNOWN STEP	2026-12-12T16:05:05.7158422Z LTS
+tests	UNKNOWN STEP	2026-12-12T16:05:05.7158727Z ##[endgroup]
+tests	UNKNOWN STEP	2026-12-12T16:05:05.7159129Z ##[group]Runner Image
+tests	UNKNOWN STEP	2026-12-12T16:05:05.7159484Z Image: ubuntu-26.04
+tests	UNKNOWN STEP	2026-12-12T16:05:05.7159816Z Version: 20261129.15.1
+tests	UNKNOWN STEP	2026-12-12T16:05:05.7160561Z Included Software: https://github.com/actions/runner-images/blob/ubuntu26/20261129.15/images/ubuntu/Ubuntu2604-Readme.md
+tests	UNKNOWN STEP	2026-12-12T16:05:05.7161444Z Image Release: https://github.com/actions/runner-images/releases/tag/ubuntu26%2F20261129.15
+tests	UNKNOWN STEP	2026-12-12T16:05:05.7161991Z ##[endgroup]
+tests	UNKNOWN STEP	2026-12-12T16:05:05.7162607Z ##[group]GITHUB_TOKEN Permissions
+tests	UNKNOWN STEP	2026-12-12T16:05:05.7163802Z Contents: read
+tests	UNKNOWN STEP	2026-12-12T16:05:05.7164167Z Metadata: read
+tests	UNKNOWN STEP	2026-12-12T16:05:05.7164543Z ##[endgroup]
+tests	UNKNOWN STEP	2026-12-12T16:05:05.7165994Z Secret source: Actions
+tests	UNKNOWN STEP	2026-12-12T16:05:05.7166593Z Cache mode: write
+tests	UNKNOWN STEP	2026-12-12T16:05:05.7167019Z Prepare workflow directory
+tests	UNKNOWN STEP	2026-12-12T16:05:05.7374435Z Prepare all required actions
+tests	UNKNOWN STEP	2026-12-12T16:05:05.7426585Z Getting action download info
+tests	UNKNOWN STEP	2026-12-12T16:05:06.0661536Z Download action repository 'actions/checkout@v4' (SHA:11d5960a326750d5838078e36cf38b85af677262)
+tests	UNKNOWN STEP	2026-12-12T16:05:06.1409724Z Download action repository 'actions/setup-python@v5' (SHA:a26af69be951a213d495a4c3e4e4022e16d87065)
+tests	UNKNOWN STEP	2026-12-12T16:05:06.2937106Z Download action repository 'actions/setup-node@v4' (SHA:49933ea5288caeca8642d1e84afbd3f7d6820020)
+tests	UNKNOWN STEP	2026-12-12T16:05:06.5122268Z Complete job name: tests
+tests	UNKNOWN STEP	2026-12-12T16:05:06.5673382Z ##[group]Run actions/checkout@v4
+tests	UNKNOWN STEP	2026-12-12T16:05:06.5673776Z with:
+tests	UNKNOWN STEP	2026-12-12T16:05:06.5674021Z   repository: Lihaoyang-Young/AIclip
+tests	UNKNOWN STEP	2026-12-12T16:05:06.5676378Z   token: ***
+tests	UNKNOWN STEP	2026-12-12T16:05:06.5676609Z   ssh-strict: true
+tests	UNKNOWN STEP	2026-12-12T16:05:06.5676842Z   ssh-user: git
+tests	UNKNOWN STEP	2026-12-12T16:05:06.5677084Z   persist-credentials: true
+tests	UNKNOWN STEP	2026-12-12T16:05:06.5677344Z   clean: true
+tests	UNKNOWN STEP	2026-12-12T16:05:06.5677588Z   sparse-checkout-cone-mode: true
+tests	UNKNOWN STEP	2026-12-12T16:05:06.5677868Z   fetch-depth: 1
+tests	UNKNOWN STEP	2026-12-12T16:05:06.5678100Z   fetch-tags: false
+tests	UNKNOWN STEP	2026-12-12T16:05:06.5678339Z   show-progress: true
+tests	UNKNOWN STEP	2026-12-12T16:05:06.5678579Z   lfs: false
+tests	UNKNOWN STEP	2026-12-12T16:05:06.5678802Z   submodules: false
+tests	UNKNOWN STEP	2026-12-12T16:05:06.5679041Z   set-safe-directory: true
+tests	UNKNOWN STEP	2026-12-12T16:05:06.5679314Z   allow-unsafe-pr-checkout: false
+tests	UNKNOWN STEP	2026-12-12T16:05:06.5679665Z ##[endgroup]
+tests	UNKNOWN STEP	2026-12-12T16:05:06.7990213Z Syncing repository: Lihaoyang-Young/AIclip
+tests	UNKNOWN STEP	2026-12-12T16:05:06.8002289Z ##[group]Getting Git version info
+tests	UNKNOWN STEP	2026-12-12T16:05:06.8015833Z Working directory is '/home/runner/work/AIclip/AIclip'
+tests	UNKNOWN STEP	2026-12-12T16:05:06.8016878Z [command]/usr/bin/git version
+tests	UNKNOWN STEP	2026-12-12T16:05:06.8017360Z git version 2.56.1
+tests	UNKNOWN STEP	2026-12-12T16:05:06.8019043Z ##[endgroup]
+tests	UNKNOWN STEP	2026-12-12T16:05:06.8023706Z Temporarily overriding HOME='/home/runner/work/_temp/37c58d16-b7f9-4348-aa83-ed3bd0338df3' before making global git config changes
+tests	UNKNOWN STEP	2026-12-12T16:05:06.8025252Z Adding repository directory to the temporary git global config as a safe directory
+tests	UNKNOWN STEP	2026-12-12T16:05:06.8026317Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/AIclip/AIclip
+tests	UNKNOWN STEP	2026-12-12T16:05:06.8065834Z Deleting the contents of '/home/runner/work/AIclip/AIclip'
+tests	UNKNOWN STEP	2026-12-12T16:05:06.8083300Z ##[group]Initializing the repository
+tests	UNKNOWN STEP	2026-12-12T16:05:06.8107410Z [command]/usr/bin/git init /home/runner/work/AIclip/AIclip
+tests	UNKNOWN STEP	2026-12-12T16:05:06.8203791Z hint: Using 'master' as the name for the initial branch. This default branch name
+tests	UNKNOWN STEP	2026-12-12T16:05:06.8205649Z hint: will change to "main" in Git 3.0. To configure the initial branch name
+tests	UNKNOWN STEP	2026-12-12T16:05:06.8206560Z hint: to use in all of your new repositories, which will suppress this warning,
+tests	UNKNOWN STEP	2026-12-12T16:05:06.8892054Z hint: call:
+tests	UNKNOWN STEP	2026-12-12T16:05:06.8913128Z hint:
+tests	UNKNOWN STEP	2026-12-12T16:05:06.8945666Z hint: 	git config --global init.defaultBranch <name>
+tests	UNKNOWN STEP	2026-12-12T16:05:06.8947574Z hint:
+tests	UNKNOWN STEP	2026-12-12T16:05:06.8948320Z hint: Names commonly chosen instead of 'master' are 'main', 'trunk' and
+tests	UNKNOWN STEP	2026-12-12T16:05:06.8949285Z hint: 'development'. The just-created branch can be renamed via this command:
+tests	UNKNOWN STEP	2026-12-12T16:05:06.8950073Z hint:
+tests	UNKNOWN STEP	2026-12-12T16:05:06.8950638Z hint: 	git branch -m <name>
+tests	UNKNOWN STEP	2026-12-12T16:05:06.8951203Z hint:
+tests	UNKNOWN STEP	2026-12-12T16:05:06.8951883Z hint: Disable this message with "git config set advice.defaultBranchName false"
+tests	UNKNOWN STEP	2026-12-12T16:05:06.8952973Z Initialized empty Git repository in /home/runner/work/AIclip/AIclip/.git/
+tests	UNKNOWN STEP	2026-12-12T16:05:06.8955178Z [command]/usr/bin/git remote add origin https://github.com/Lihaoyang-Young/AIclip
+tests	UNKNOWN STEP	2026-12-12T16:05:06.8957093Z ##[endgroup]
+tests	UNKNOWN STEP	2026-12-12T16:05:06.8957883Z ##[group]Disabling automatic garbage collection
+tests	UNKNOWN STEP	2026-12-12T16:05:06.8958582Z [command]/usr/bin/git config --local gc.auto 0
+tests	UNKNOWN STEP	2026-12-12T16:05:06.8960194Z ##[endgroup]
+tests	UNKNOWN STEP	2026-12-12T16:05:06.9044595Z ##[group]Setting up auth
+tests	UNKNOWN STEP	2026-12-12T16:05:06.9046105Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+tests	UNKNOWN STEP	2026-12-12T16:05:06.9048424Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+tests	UNKNOWN STEP	2026-12-12T16:05:06.9202939Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+tests	UNKNOWN STEP	2026-12-12T16:05:06.9234687Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+tests	UNKNOWN STEP	2026-12-12T16:05:06.9452978Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+tests	UNKNOWN STEP	2026-12-12T16:05:06.9478483Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+tests	UNKNOWN STEP	2026-12-12T16:05:06.9688739Z [command]/usr/bin/git config --local http.https://github.com/.extraheader AUTHORIZATION: basic ***
+tests	UNKNOWN STEP	2026-12-12T16:05:06.9721860Z ##[endgroup]
+tests	UNKNOWN STEP	2026-12-12T16:05:06.9722813Z ##[group]Fetching the repository
+tests	UNKNOWN STEP	2026-12-12T16:05:06.9727891Z [command]/usr/bin/git -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=1 origin +5cfbe9bce9417331d63002e9f172d2cc08ffd1e5:refs/remotes/pull/18/merge
+tests	UNKNOWN STEP	2026-12-12T16:05:07.4799476Z From https://github.com/Lihaoyang-Young/AIclip
+tests	UNKNOWN STEP	2026-12-12T16:05:07.4800881Z  * [new ref]         5cfbe9bce9417331d63002e9f172d2cc08ffd1e5 -> pull/18/merge
+tests	UNKNOWN STEP	2026-12-12T16:05:07.4803573Z ##[endgroup]
+tests	UNKNOWN STEP	2026-12-12T16:05:07.4804617Z ##[group]Determining the checkout info
+tests	UNKNOWN STEP	2026-12-12T16:05:07.4806097Z ##[endgroup]
+tests	UNKNOWN STEP	2026-12-12T16:05:07.4816698Z [command]/usr/bin/git sparse-checkout disable
+tests	UNKNOWN STEP	2026-12-12T16:05:07.4872212Z [command]/usr/bin/git config --local --unset-all extensions.worktreeConfig
+tests	UNKNOWN STEP	2026-12-12T16:05:07.4897325Z ##[group]Checking out the ref
+tests	UNKNOWN STEP	2026-12-12T16:05:07.4898379Z [command]/usr/bin/git checkout --progress --force refs/remotes/pull/18/merge
+tests	UNKNOWN STEP	2026-12-12T16:05:07.5035717Z Note: switching to 'refs/remotes/pull/18/merge'.
+tests	UNKNOWN STEP	2026-12-12T16:05:07.5038163Z 
+tests	UNKNOWN STEP	2026-12-12T16:05:07.5045980Z You are in 'detached HEAD' state. You can look around, make experimental
+tests	UNKNOWN STEP	2026-12-12T16:05:07.5047229Z changes and commit them, and you can discard any commits you make in this
+tests	UNKNOWN STEP	2026-12-12T16:05:07.5048242Z state without impacting any branches by switching back to a branch.
+tests	UNKNOWN STEP	2026-12-12T16:05:07.5048824Z 
+tests	UNKNOWN STEP	2026-12-12T16:05:07.5049265Z If you want to create a new branch to retain commits you create, you may
+tests	UNKNOWN STEP	2026-12-12T16:05:07.5050217Z do so (now or later) by using -c with the switch command. Example:
+tests	UNKNOWN STEP	2026-12-12T16:05:07.5056652Z 
+tests	UNKNOWN STEP	2026-12-12T16:05:07.5056987Z   git switch -c <new-branch-name>
+tests	UNKNOWN STEP	2026-12-12T16:05:07.5057393Z 
+tests	UNKNOWN STEP	2026-12-12T16:05:07.5057731Z Or undo this operation with:
+tests	UNKNOWN STEP	2026-12-12T16:05:07.5058231Z 
+tests	UNKNOWN STEP	2026-12-12T16:05:07.5058588Z   git switch -
+tests	UNKNOWN STEP	2026-12-12T16:05:07.5059033Z 
+tests	UNKNOWN STEP	2026-12-12T16:05:07.5059629Z Turn off this advice by setting config variable advice.detachedHead to false
+tests	UNKNOWN STEP	2026-12-12T16:05:07.5060356Z 
+tests	UNKNOWN STEP	2026-12-12T16:05:07.5061153Z HEAD is now at 5cfbe9b Merge a761ff38b7cfdb86e2c69888e911cdcdb7be621f into 7bdbd350568eac7f90bbe74253e5bc8818bc9aea
+tests	UNKNOWN STEP	2026-12-12T16:05:07.5064169Z ##[endgroup]
+tests	UNKNOWN STEP	2026-12-12T16:05:07.5093170Z [command]/usr/bin/git log -1 --format=%H
+tests	UNKNOWN STEP	2026-12-12T16:05:07.5107520Z 5cfbe9bce9417331d63002e9f172d2cc08ffd1e5
+tests	UNKNOWN STEP	2026-12-12T16:05:07.5343336Z ##[group]Run actions/setup-python@v5
+tests	UNKNOWN STEP	2026-12-12T16:05:07.5343843Z with:
+tests	UNKNOWN STEP	2026-12-12T16:05:07.5344266Z   python-version: 3.13
+tests	UNKNOWN STEP	2026-12-12T16:05:07.5344715Z   check-latest: false
+tests	UNKNOWN STEP	2026-12-12T16:05:07.5347318Z   token: ***
+tests	UNKNOWN STEP	2026-12-12T16:05:07.5347750Z   update-environment: true
+tests	UNKNOWN STEP	2026-12-12T16:05:07.5348227Z   allow-prereleases: false
+tests	UNKNOWN STEP	2026-12-12T16:05:07.5348694Z   freethreaded: false
+tests	UNKNOWN STEP	2026-12-12T16:05:07.5349125Z ##[endgroup]
+tests	UNKNOWN STEP	2026-12-12T16:05:07.6218745Z ##[group]Installed versions
+tests	UNKNOWN STEP	2026-12-12T16:05:07.6290070Z (node:2058) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+tests	UNKNOWN STEP	2026-12-12T16:05:07.6291462Z Successfully set up CPython (3.13.18)
+tests	UNKNOWN STEP	2026-12-12T16:05:07.6304832Z (Use `node --trace-deprecation ...` to show where the warning was created)
+tests	UNKNOWN STEP	2026-12-12T16:05:07.6306801Z ##[endgroup]
+tests	UNKNOWN STEP	2026-12-12T16:05:07.6531825Z ##[group]Run actions/setup-node@v4
+tests	UNKNOWN STEP	2026-12-12T16:05:07.6532586Z with:
+tests	UNKNOWN STEP	2026-12-12T16:05:07.6533197Z   node-version: 24
+tests	UNKNOWN STEP	2026-12-12T16:05:07.6533853Z   cache: npm
+tests	UNKNOWN STEP	2026-12-12T16:05:07.6534554Z   cache-dependency-path: web/package-lock.json
+tests	UNKNOWN STEP	2026-12-12T16:05:07.6535480Z   always-auth: false
+tests	UNKNOWN STEP	2026-12-12T16:05:07.6536156Z   check-latest: false
+tests	UNKNOWN STEP	2026-12-12T16:05:07.6540488Z   token: ***
+tests	UNKNOWN STEP	2026-12-12T16:05:07.6540990Z env:
+tests	UNKNOWN STEP	2026-12-12T16:05:07.6541666Z   pythonLocation: /opt/hostedtoolcache/Python/3.13.18/x64
+tests	UNKNOWN STEP	2026-12-12T16:05:07.6542701Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.13.18/x64/lib/pkgconfig
+tests	UNKNOWN STEP	2026-12-12T16:05:07.6543693Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.13.18/x64
+tests	UNKNOWN STEP	2026-12-12T16:05:07.6544606Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.13.18/x64
+tests	UNKNOWN STEP	2026-12-12T16:05:07.6545616Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.13.18/x64
+tests	UNKNOWN STEP	2026-12-12T16:05:07.6546547Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.13.18/x64/lib
+tests	UNKNOWN STEP	2026-12-12T16:05:07.6547416Z ##[endgroup]
+tests	UNKNOWN STEP	2026-12-12T16:05:07.7505086Z Found in cache @ /opt/hostedtoolcache/node/24.22.3/x64
+tests	UNKNOWN STEP	2026-12-12T16:05:07.7506646Z (node:2067) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+tests	UNKNOWN STEP	2026-12-12T16:05:07.7508673Z ##[group]Environment details
+tests	UNKNOWN STEP	2026-12-12T16:05:07.7513289Z (Use `node --trace-deprecation ...` to show where the warning was created)
+tests	UNKNOWN STEP	2026-12-12T16:05:08.1007271Z node: v24.22.3
+tests	UNKNOWN STEP	2026-12-12T16:05:08.1008430Z npm: 11.19.1
+tests	UNKNOWN STEP	2026-12-12T16:05:08.1009369Z yarn: 1.22.22
+tests	UNKNOWN STEP	2026-12-12T16:05:08.1010812Z ##[endgroup]
+tests	UNKNOWN STEP	2026-12-12T16:05:08.1021098Z [command]/opt/hostedtoolcache/node/24.22.3/x64/bin/npm config get cache
+tests	UNKNOWN STEP	2026-12-12T16:05:08.1817501Z /home/runner/.npm
+tests	UNKNOWN STEP	2026-12-12T16:05:08.3274380Z npm cache is not found
+tests	UNKNOWN STEP	2026-12-12T16:05:08.3423148Z ##[group]Run sudo apt-get update && sudo apt-get install -y ffmpeg fonts-noto-cjk
+tests	UNKNOWN STEP	2026-12-12T16:05:08.3424423Z ^[[36;1msudo apt-get update && sudo apt-get install -y ffmpeg fonts-noto-cjk^[[0m
+tests	UNKNOWN STEP	2026-12-12T16:05:08.3467775Z shell: /usr/bin/bash -e {0}
+tests	UNKNOWN STEP	2026-12-12T16:05:08.3468316Z env:
+tests	UNKNOWN STEP	2026-12-12T16:05:08.3468890Z   pythonLocation: /opt/hostedtoolcache/Python/3.13.18/x64
+tests	UNKNOWN STEP	2026-12-12T16:05:08.3469872Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.13.18/x64/lib/pkgconfig
+tests	UNKNOWN STEP	2026-12-12T16:05:08.3470845Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.13.18/x64
+tests	UNKNOWN STEP	2026-12-12T16:05:08.3471728Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.13.18/x64
+tests	UNKNOWN STEP	2026-12-12T16:05:08.3472852Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.13.18/x64
+tests	UNKNOWN STEP	2026-12-12T16:05:08.3473744Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.13.18/x64/lib
+tests	UNKNOWN STEP	2026-12-12T16:05:08.3474485Z ##[endgroup]
+tests	UNKNOWN STEP	2026-12-12T16:05:08.4163282Z Get:1 file:/etc/apt/apt-mirrors.txt Mirrorlist [144 B]
+tests	UNKNOWN STEP	2026-12-12T16:05:08.4808622Z Hit:2 http://azure.archive.ubuntu.com/ubuntu resolute InRelease
+tests	UNKNOWN STEP	2026-12-12T16:05:08.4869082Z Get:3 http://azure.archive.ubuntu.com/ubuntu resolute-updates InRelease [137 kB]
+tests	UNKNOWN STEP	2026-12-12T16:05:08.4903843Z Get:6 https://packages.microsoft.com/ubuntu/26.04/prod resolute InRelease [3964 B]
+tests	UNKNOWN STEP	2026-12-12T16:05:08.4958347Z Get:4 http://azure.archive.ubuntu.com/ubuntu resolute-backports InRelease [137 kB]
+tests	UNKNOWN STEP	2026-12-12T16:05:08.4992112Z Get:5 http://azure.archive.ubuntu.com/ubuntu resolute-security InRelease [137 kB]
+tests	UNKNOWN STEP	2026-12-12T16:05:08.5262996Z Get:7 https://packages.microsoft.com/ubuntu/26.04/prod resolute/main amd64 Packages [213 kB]
+tests	UNKNOWN STEP	2026-12-12T16:05:08.5498461Z Get:8 http://azure.archive.ubuntu.com/ubuntu resolute-updates/main amd64v3 Packages [992 kB]
+tests	UNKNOWN STEP	2026-12-12T16:05:08.5556324Z Get:16 https://packages.microsoft.com/ubuntu/26.04/prod resolute/main arm64 Packages [198 kB]
+tests	UNKNOWN STEP	2026-12-12T16:05:08.5633355Z Get:9 http://azure.archive.ubuntu.com/ubuntu resolute-updates/main Translation-en [220 kB]
+tests	UNKNOWN STEP	2026-12-12T16:05:08.5676926Z Get:10 http://azure.archive.ubuntu.com/ubuntu resolute-updates/universe amd64v3 Packages [478 kB]
+tests	UNKNOWN STEP	2026-12-12T16:05:08.5736733Z Get:17 https://packages.microsoft.com/ubuntu/26.04/prod resolute/main armhf Packages [1186 B]
+tests	UNKNOWN STEP	2026-12-12T16:05:08.5748247Z Get:11 http://azure.archive.ubuntu.com/ubuntu resolute-updates/universe Translation-en [161 kB]
+tests	UNKNOWN STEP	2026-12-12T16:05:08.5782459Z Get:12 http://azure.archive.ubuntu.com/ubuntu resolute-updates/restricted amd64v3 Packages [708 kB]
+tests	UNKNOWN STEP	2026-12-12T16:05:08.5801440Z Get:13 http://azure.archive.ubuntu.com/ubuntu resolute-updates/restricted Translation-en [145 kB]
+tests	UNKNOWN STEP	2026-12-12T16:05:08.5808970Z Get:14 http://azure.archive.ubuntu.com/ubuntu resolute-updates/multiverse amd64v3 Packages [18.5 kB]
+tests	UNKNOWN STEP	2026-12-12T16:05:08.5821690Z Get:15 http://azure.archive.ubuntu.com/ubuntu resolute-updates/multiverse Translation-en [2512 B]
+tests	UNKNOWN STEP	2026-12-12T16:05:08.5846729Z Get:18 http://azure.archive.ubuntu.com/ubuntu resolute-backports/universe amd64v3 Packages [3144 B]
+tests	UNKNOWN STEP	2026-12-12T16:05:08.5860279Z Get:19 http://azure.archive.ubuntu.com/ubuntu resolute-security/main amd64v3 Packages [857 kB]
+tests	UNKNOWN STEP	2026-12-12T16:05:08.6297529Z Get:20 http://azure.archive.ubuntu.com/ubuntu resolute-security/main Translation-en [185 kB]
+tests	UNKNOWN STEP	2026-12-12T16:05:08.6316049Z Get:21 http://azure.archive.ubuntu.com/ubuntu resolute-security/universe amd64v3 Packages [613 kB]
+tests	UNKNOWN STEP	2026-12-12T16:05:08.6348863Z Get:22 http://azure.archive.ubuntu.com/ubuntu resolute-security/universe Translation-en [122 kB]
+tests	UNKNOWN STEP	2026-12-12T16:05:08.6376743Z Get:23 http://azure.archive.ubuntu.com/ubuntu resolute-security/restricted amd64v3 Packages [684 kB]
+tests	UNKNOWN STEP	2026-12-12T16:05:08.6390177Z Get:24 http://azure.archive.ubuntu.com/ubuntu resolute-security/restricted Translation-en [142 kB]
+tests	UNKNOWN STEP	2026-12-12T16:05:08.6403538Z Get:25 http://azure.archive.ubuntu.com/ubuntu resolute-security/multiverse amd64v3 Packages [28.7 kB]
+tests	UNKNOWN STEP	2026-12-12T16:05:08.6413813Z Get:26 http://azure.archive.ubuntu.com/ubuntu resolute-security/multiverse Translation-en [4024 B]
+tests	UNKNOWN STEP	2026-12-12T16:05:10.9860882Z Fetched 6192 kB in 0s (13.8 MB/s)
+tests	UNKNOWN STEP	2026-12-12T16:05:11.3876531Z Reading package lists...
+tests	UNKNOWN STEP	2026-12-12T16:05:11.4167052Z Reading package lists...
+tests	UNKNOWN STEP	2026-12-12T16:05:11.5259683Z Building dependency tree...
+tests	UNKNOWN STEP	2026-12-12T16:05:11.5265128Z Reading state information...
+tests	UNKNOWN STEP	2026-12-12T16:05:11.5932514Z Solving dependencies...
+tests	UNKNOWN STEP	2026-12-12T16:05:11.6577882Z The following additional packages will be installed:
+tests	UNKNOWN STEP	2026-12-12T16:05:11.6578771Z   libaacs0 libass9 libasyncns0 libavc1394-0 libavcodec62 libavdevice62
+tests	UNKNOWN STEP	2026-12-12T16:05:11.6579725Z   libavfilter11 libavformat62 libavutil60 libbdplus0 libbluray3 libbs2b0
+tests	UNKNOWN STEP	2026-12-12T16:05:11.6595557Z   libcdio-cdda2t64 libcdio-paranoia2t64 libcdio19t64 libchromaprint1 libcjson1
+tests	UNKNOWN STEP	2026-12-12T16:05:11.6596381Z   libcodec2-1.2 libdav1d7 libdc1394-25 libdecor-0-0 libdecor-0-plugin-1-gtk
+tests	UNKNOWN STEP	2026-12-12T16:05:11.6596929Z   libdvdnav4 libdvdread8t64 libfftw3-single3 libflac14 libflite1 libgme0
+tests	UNKNOWN STEP	2026-12-12T16:05:11.6597470Z   libgsm1 libiec61883-0 libjack-jackd2-0 liblilv-0-0 libmbedcrypto16
+tests	UNKNOWN STEP	2026-12-12T16:05:11.6597979Z   libmp3lame0 libmpg123-0t64 libmysofa1 libopenal-data libopenal1
+tests	UNKNOWN STEP	2026-12-12T16:05:11.6598527Z   libopenmpt0t64 libopus0 libpipewire-0.3-0t64 libpipewire-0.3-common
+tests	UNKNOWN STEP	2026-12-12T16:05:11.6599215Z   libplacebo360 libpulse0 librav1e0.8 libraw1394-11 librist4 librubberband3
+tests	UNKNOWN STEP	2026-12-12T16:05:11.6599897Z   libsamplerate0 libsdl2-2.0-0 libsdl2-classic libserd-0-0 libshine3
+tests	UNKNOWN STEP	2026-12-12T16:05:11.6600583Z   libsndfile1 libsord-0-0 libsoxr0 libspa-0.2-modules libspeex1 libsratom-0-0
+tests	UNKNOWN STEP	2026-12-12T16:05:11.6601206Z   libsrt1.5-gnutls libssh-4 libsvtav1enc2 libswresample6 libswscale9
+tests	UNKNOWN STEP	2026-12-12T16:05:11.6601811Z   libtheoradec2 libtheoraenc2 libtwolame0 libudfread3 libunibreak6 libva-drm2
+tests	UNKNOWN STEP	2026-12-12T16:05:11.6602462Z   libva-x11-2 libva2 libvdpau1 libvidstab1.1 libvorbisenc2 libvpl2 libvpx12
+tests	UNKNOWN STEP	2026-12-12T16:05:11.6603106Z   libwebrtc-audio-processing-1-3 libx264-165 libx265-215 libxcb-shape0 libxv1
+tests	UNKNOWN STEP	2026-12-12T16:05:11.6603700Z   libxvidcore4 libzimg2 libzix-0-0 libzvbi-common libzvbi0t64
+tests	UNKNOWN STEP	2026-12-12T16:05:11.6604132Z   ocl-icd-libopencl1
+tests	UNKNOWN STEP	2026-12-12T16:05:11.6604467Z Suggested packages:
+tests	UNKNOWN STEP	2026-12-12T16:05:11.6604896Z   ffmpeg-doc fonts-noto-cjk-extra libcuda1 libnvcuvid1 libnvidia-encode1
+tests	UNKNOWN STEP	2026-12-12T16:05:11.6605753Z   libbluray-bdj libdvdcss2 libfftw3-bin libfftw3-dev jackd2 libportaudio2
+tests	UNKNOWN STEP	2026-12-12T16:05:11.6606341Z   opus-tools pipewire pulseaudio libraw1394-doc serdi sordi speex opencl-icd
+tests	UNKNOWN STEP	2026-12-12T16:05:11.6880307Z The following NEW packages will be installed:
+tests	UNKNOWN STEP	2026-12-12T16:05:11.6881668Z   ffmpeg fonts-noto-cjk libaacs0 libass9 libasyncns0 libavc1394-0 libavcodec62
+tests	UNKNOWN STEP	2026-12-12T16:05:11.6882639Z   libavdevice62 libavfilter11 libavformat62 libavutil60 libbdplus0 libbluray3
+tests	UNKNOWN STEP	2026-12-12T16:05:11.6883410Z   libbs2b0 libcdio-cdda2t64 libcdio-paranoia2t64 libcdio19t64 libchromaprint1
+tests	UNKNOWN STEP	2026-12-12T16:05:11.6884149Z   libcjson1 libcodec2-1.2 libdav1d7 libdc1394-25 libdecor-0-0
+tests	UNKNOWN STEP	2026-12-12T16:05:11.6884862Z   libdecor-0-plugin-1-gtk libdvdnav4 libdvdread8t64 libfftw3-single3 libflac14
+tests	UNKNOWN STEP	2026-12-12T16:05:11.6885879Z   libflite1 libgme0 libgsm1 libiec61883-0 libjack-jackd2-0 liblilv-0-0
+tests	UNKNOWN STEP	2026-12-12T16:05:11.6886759Z   libmbedcrypto16 libmp3lame0 libmpg123-0t64 libmysofa1 libopenal-data
+tests	UNKNOWN STEP	2026-12-12T16:05:11.6887467Z   libopenal1 libopenmpt0t64 libopus0 libpipewire-0.3-0t64
+tests	UNKNOWN STEP	2026-12-12T16:05:11.6888150Z   libpipewire-0.3-common libplacebo360 libpulse0 librav1e0.8 libraw1394-11
+tests	UNKNOWN STEP	2026-12-12T16:05:11.6888929Z   librist4 librubberband3 libsamplerate0 libsdl2-2.0-0 libsdl2-classic
+tests	UNKNOWN STEP	2026-12-12T16:05:11.6889701Z   libserd-0-0 libshine3 libsndfile1 libsord-0-0 libsoxr0 libspa-0.2-modules
+tests	UNKNOWN STEP	2026-12-12T16:05:11.6890463Z   libspeex1 libsratom-0-0 libsrt1.5-gnutls libssh-4 libsvtav1enc2
+tests	UNKNOWN STEP	2026-12-12T16:05:11.6891196Z   libswresample6 libswscale9 libtheoradec2 libtheoraenc2 libtwolame0
+tests	UNKNOWN STEP	2026-12-12T16:05:11.6891911Z   libudfread3 libunibreak6 libva-drm2 libva-x11-2 libva2 libvdpau1
+tests	UNKNOWN STEP	2026-12-12T16:05:11.6892634Z   libvidstab1.1 libvorbisenc2 libvpl2 libvpx12 libwebrtc-audio-processing-1-3
+tests	UNKNOWN STEP	2026-12-12T16:05:11.6893360Z   libx264-165 libx265-215 libxcb-shape0 libxv1 libxvidcore4 libzimg2
+tests	UNKNOWN STEP	2026-12-12T16:05:11.6894251Z   libzix-0-0 libzvbi-common libzvbi0t64 ocl-icd-libopencl1
+tests	UNKNOWN STEP	2026-12-12T16:05:11.7077903Z 0 upgraded, 90 newly installed, 0 to remove and 206 not upgraded.
+tests	UNKNOWN STEP	2026-12-12T16:05:11.7078566Z Need to get 130 MB of archives.
+tests	UNKNOWN STEP	2026-12-12T16:05:11.7079042Z After this operation, 277 MB of additional disk space will be used.
+tests	UNKNOWN STEP	2026-12-12T16:05:11.7079568Z Get:1 file:/etc/apt/apt-mirrors.txt Mirrorlist [144 B]
+tests	UNKNOWN STEP	2026-12-12T16:05:11.7251962Z Get:2 http://azure.archive.ubuntu.com/ubuntu resolute/main amd64v3 libva2 amd64 2.23.0-1ubuntu1 [77.0 kB]
+tests	UNKNOWN STEP	2026-12-12T16:05:11.8097975Z Get:3 http://azure.archive.ubuntu.com/ubuntu resolute/main amd64v3 libva-drm2 amd64 2.23.0-1ubuntu1 [7126 B]
+tests	UNKNOWN STEP	2026-12-12T16:05:11.9091003Z Get:4 http://azure.archive.ubuntu.com/ubuntu resolute/universe amd64v3 libva-x11-2 amd64 2.23.0-1ubuntu1 [12.2 kB]
+tests	UNKNOWN STEP	2026-12-12T16:05:12.0070774Z Get:5 http://azure.archive.ubuntu.com/ubuntu resolute/main amd64v3 libvdpau1 amd64 1.5-4 [27.7 kB]
+tests	UNKNOWN STEP	2026-12-12T16:05:12.0086156Z Get:6 http://azure.archive.ubuntu.com/ubuntu resolute/universe amd64v3 libvpl2 amd64 1:2.16.0-1 [135 kB]
+tests	UNKNOWN STEP	2026-12-12T16:05:12.0128934Z Get:7 http://azure.archive.ubuntu.com/ubuntu resolute/main amd64v3 ocl-icd-libopencl1 amd64 2.3.4-1 [41.0 kB]
+tests	UNKNOWN STEP	2026-12-12T16:05:12.0148280Z Get:8 http://azure.archive.ubuntu.com/ubuntu resolute/universe amd64v3 libavutil60 amd64 7:8.0.1-3ubuntu2 [485 kB]
+tests	UNKNOWN STEP	2026-12-12T16:05:12.1268212Z Get:9 http://azure.archive.ubuntu.com/ubuntu resolute/universe amd64v3 libcodec2-1.2 amd64 1.2.0-4 [9016 kB]
+tests	UNKNOWN STEP	2026-12-12T16:05:12.3367210Z Get:10 http://azure.archive.ubuntu.com/ubuntu resolute/universe amd64v3 libdav1d7 amd64 1.5.3-1 [561 kB]
+tests	UNKNOWN STEP	2026-12-12T16:05:12.3983197Z Get:11 http://azure.archive.ubuntu.com/ubuntu resolute/universe amd64v3 libgsm1 amd64 1.0.23-2 [30.2 kB]
+tests	UNKNOWN STEP	2026-12-12T16:05:12.4478174Z Get:12 http://azure.archive.ubuntu.com/ubuntu resolute/main amd64v3 libmpg123-0t64 amd64 1.33.3-2 [180 kB]
+tests	UNKNOWN STEP	2026-12-12T16:05:12.5074899Z Get:13 http://azure.archive.ubuntu.com/ubuntu resolute-updates/main amd64v3 libmp3lame0 amd64 3.101~svn6525+dfsg-2ubuntu0.1 [123 kB]
+tests	UNKNOWN STEP	2026-12-12T16:05:12.5168474Z Get:14 http://azure.archive.ubuntu.com/ubuntu resolute/main amd64v3 libopus0 amd64 1.6.1-1 [3557 kB]
+tests	UNKNOWN STEP	2026-12-12T16:05:12.5910340Z Get:15 http://azure.archive.ubuntu.com/ubuntu resolute/universe amd64v3 librav1e0.8 amd64 0.8.1-7 [1062 kB]
+tests	UNKNOWN STEP	2026-12-12T16:05:12.6069816Z Get:16 http://azure.archive.ubuntu.com/ubuntu resolute/universe amd64v3 libshine3 amd64 3.1.1-3build1 [24.9 kB]
+tests	UNKNOWN STEP	2026-12-12T16:05:12.6171225Z Get:17 http://azure.archive.ubuntu.com/ubuntu resolute-updates/main amd64v3 libspeex1 amd64 1.2.1-3ubuntu0.26.04.1 [64.1 kB]
+tests	UNKNOWN STEP	2026-12-12T16:05:12.6371905Z Get:18 http://azure.archive.ubuntu.com/ubuntu resolute/universe amd64v3 libsvtav1enc2 amd64 2.3.0+dfsg-1build1 [2782 kB]
+tests	UNKNOWN STEP	2026-12-12T16:05:12.6936110Z Get:19 http://azure.archive.ubuntu.com/ubuntu resolute/universe amd64v3 libsoxr0 amd64 0.1.3-4.1 [82.0 kB]
+tests	UNKNOWN STEP	2026-12-12T16:05:12.7273790Z Get:20 http://azure.archive.ubuntu.com/ubuntu resolute/universe amd64v3 libswresample6 amd64 7:8.0.1-3ubuntu2 [80.9 kB]
+tests	UNKNOWN STEP	2026-12-12T16:05:12.7955708Z Get:21 http://azure.archive.ubuntu.com/ubuntu resolute/main amd64v3 libtheoradec2 amd64 1.2.0+dfsg-6 [56.5 kB]
+tests	UNKNOWN STEP	2026-12-12T16:05:12.7978411Z Get:22 http://azure.archive.ubuntu.com/ubuntu resolute/main amd64v3 libtheoraenc2 amd64 1.2.0+dfsg-6 [108 kB]
+tests	UNKNOWN STEP	2026-12-12T16:05:12.8376818Z Get:23 http://azure.archive.ubuntu.com/ubuntu resolute/main amd64v3 libtwolame0 amd64 0.4.0-2build4 [53.3 kB]
+tests	UNKNOWN STEP	2026-12-12T16:05:12.8978121Z Get:24 http://azure.archive.ubuntu.com/ubuntu resolute/main amd64v3 libvorbisenc2 amd64 1.3.7-3build2 [79.9 kB]
+tests	UNKNOWN STEP	2026-12-12T16:05:12.8995869Z Get:25 http://azure.archive.ubuntu.com/ubuntu resolute/main amd64v3 libvpx12 amd64 1.16.0-3 [1257 kB]
+tests	UNKNOWN STEP	2026-12-12T16:05:13.0084630Z Get:26 http://azure.archive.ubuntu.com/ubuntu resolute/universe amd64v3 libx264-165 amd64 2:0.165.3222+gitb35605ac-3build1 [610 kB]
+tests	UNKNOWN STEP	2026-12-12T16:05:13.0278663Z Get:27 http://azure.archive.ubuntu.com/ubuntu resolute/universe amd64v3 libx265-215 amd64 4.1-4 [1321 kB]
+tests	UNKNOWN STEP	2026-12-12T16:05:13.0356365Z Get:28 http://azure.archive.ubuntu.com/ubuntu resolute/universe amd64v3 libxvidcore4 amd64 2:1.3.7-3 [221 kB]
+tests	UNKNOWN STEP	2026-12-12T16:05:13.0375423Z Get:29 http://azure.archive.ubuntu.com/ubuntu resolute/universe amd64v3 libzvbi-common all 0.2.44-1ubuntu2 [43.0 kB]
+tests	UNKNOWN STEP	2026-12-12T16:05:13.0385922Z Get:30 http://azure.archive.ubuntu.com/ubuntu resolute/universe amd64v3 libzvbi0t64 amd64 0.2.44-1ubuntu2 [266 kB]
+tests	UNKNOWN STEP	2026-12-12T16:05:13.0429999Z Get:31 http://azure.archive.ubuntu.com/ubuntu resolute/universe amd64v3 libavcodec62 amd64 7:8.0.1-3ubuntu2 [10.2 MB]
+tests	UNKNOWN STEP	2026-12-12T16:05:13.3284646Z Get:32 http://azure.archive.ubuntu.com/ubuntu resolute/main amd64v3 libraw1394-11 amd64 2.1.2-2build4 [26.3 kB]
+tests	UNKNOWN STEP	2026-12-12T16:05:13.4375436Z Get:33 http://azure.archive.ubuntu.com/ubuntu resolute/main amd64v3 libavc1394-0 amd64 0.5.4-5build4 [15.9 kB]
+tests	UNKNOWN STEP	2026-12-12T16:05:13.4388625Z Get:34 http://azure.archive.ubuntu.com/ubuntu resolute/universe amd64v3 libunibreak6 amd64 6.1-3build1 [25.0 kB]
+tests	UNKNOWN STEP	2026-12-12T16:05:13.4393835Z Get:35 http://azure.archive.ubuntu.com/ubuntu resolute/universe amd64v3 libass9 amd64 1:0.17.4-2 [117 kB]
+tests	UNKNOWN STEP	2026-12-12T16:05:13.4417147Z Get:36 http://azure.archive.ubuntu.com/ubuntu resolute/universe amd64v3 libudfread3 amd64 1.2.0-2 [17.2 kB]
+tests	UNKNOWN STEP	2026-12-12T16:05:13.4429738Z Get:37 http://azure.archive.ubuntu.com/ubuntu resolute/universe amd64v3 libbluray3 amd64 1:1.4.1-1 [133 kB]
+tests	UNKNOWN STEP	2026-12-12T16:05:13.4443254Z Get:38 http://azure.archive.ubuntu.com/ubuntu resolute/universe amd64v3 libchromaprint1 amd64 1.6.0-2build1 [34.0 kB]
+tests	UNKNOWN STEP	2026-12-12T16:05:13.4917783Z Get:39 http://azure.archive.ubuntu.com/ubuntu resolute/universe amd64v3 libdvdread8t64 amd64 7.0.1-1 [63.8 kB]
+tests	UNKNOWN STEP	2026-12-12T16:05:13.4925625Z Get:40 http://azure.archive.ubuntu.com/ubuntu resolute/universe amd64v3 libdvdnav4 amd64 7.0.0-2 [40.0 kB]
+tests	UNKNOWN STEP	2026-12-12T16:05:13.4936840Z Get:41 http://azure.archive.ubuntu.com/ubuntu resolute/universe amd64v3 libgme0 amd64 0.6.4-1 [145 kB]
+tests	UNKNOWN STEP	2026-12-12T16:05:13.4962462Z Get:42 http://azure.archive.ubuntu.com/ubuntu resolute/universe amd64v3 libopenmpt0t64 amd64 0.8.4-1 [749 kB]
+tests	UNKNOWN STEP	2026-12-12T16:05:13.5039104Z Get:43 http://azure.archive.ubuntu.com/ubuntu resolute/universe amd64v3 libcjson1 amd64 1.7.19-2 [22.9 kB]
+tests	UNKNOWN STEP	2026-12-12T16:05:13.5048156Z Get:44 http://azure.archive.ubuntu.com/ubuntu resolute/universe amd64v3 libmbedcrypto16 amd64 3.6.5-0.1ubuntu2 [262 kB]
+tests	UNKNOWN STEP	2026-12-12T16:05:13.5080541Z Get:45 http://azure.archive.ubuntu.com/ubuntu resolute/universe amd64v3 librist4 amd64 0.2.11+dfsg-1build1 [76.9 kB]
+tests	UNKNOWN STEP	2026-12-12T16:05:13.5096051Z Get:46 http://azure.archive.ubuntu.com/ubuntu resolute/universe amd64v3 libsrt1.5-gnutls amd64 1.5.4-3 [342 kB]
+tests	UNKNOWN STEP	2026-12-12T16:05:13.5139402Z Get:47 http://azure.archive.ubuntu.com/ubuntu resolute-updates/main amd64v3 libssh-4 amd64 0.11.3-1ubuntu2.1 [209 kB]
+tests	UNKNOWN STEP	2026-12-12T16:05:13.5164166Z Get:48 http://azure.archive.ubuntu.com/ubuntu resolute/universe amd64v3 libavformat62 amd64 7:8.0.1-3ubuntu2 [1330 kB]
+tests	UNKNOWN STEP	2026-12-12T16:05:13.6381357Z Get:49 http://azure.archive.ubuntu.com/ubuntu resolute/universe amd64v3 libbs2b0 amd64 3.1.0+dfsg-8build1 [11.5 kB]
+tests	UNKNOWN STEP	2026-12-12T16:05:13.6399346Z Get:50 http://azure.archive.ubuntu.com/ubuntu resolute/universe amd64v3 libflite1 amd64 2.2-7build1 [13.5 MB]
+tests	UNKNOWN STEP	2026-12-12T16:05:14.0193055Z Get:51 http://azure.archive.ubuntu.com/ubuntu resolute/universe amd64v3 libserd-0-0 amd64 0.32.6-1 [44.5 kB]
+tests	UNKNOWN STEP	2026-12-12T16:05:14.0207470Z Get:52 http://azure.archive.ubuntu.com/ubuntu resolute/universe amd64v3 libzix-0-0 amd64 0.8.0-1 [25.2 kB]
+tests	UNKNOWN STEP	2026-12-12T16:05:14.0220363Z Get:53 http://azure.archive.ubuntu.com/ubuntu resolute/universe amd64v3 libsord-0-0 amd64 0.16.20-1 [16.2 kB]
+tests	UNKNOWN STEP	2026-12-12T16:05:14.0232931Z Get:54 http://azure.archive.ubuntu.com/ubuntu resolute/universe amd64v3 libsratom-0-0 amd64 0.6.20-1 [17.9 kB]
+tests	UNKNOWN STEP	2026-12-12T16:05:14.0244471Z Get:55 http://azure.archive.ubuntu.com/ubuntu resolute/universe amd64v3 liblilv-0-0 amd64 0.26.2-1 [44.4 kB]
+tests	UNKNOWN STEP	2026-12-12T16:05:14.0261048Z Get:56 http://azure.archive.ubuntu.com/ubuntu resolute/universe amd64v3 libmysofa1 amd64 1.3.3+dfsg-1ubuntu2 [1159 kB]
+tests	UNKNOWN STEP	2026-12-12T16:05:14.0455266Z Get:57 http://azure.archive.ubuntu.com/ubuntu resolute/universe amd64v3 libplacebo360 amd64 7.360.0-3 [2985 kB]
+tests	UNKNOWN STEP	2026-12-12T16:05:14.1219294Z Get:58 http://azure.archive.ubuntu.com/ubuntu resolute/main amd64v3 libsamplerate0 amd64 0.2.2-4build2 [1342 kB]
+tests	UNKNOWN STEP	2026-12-12T16:05:14.1510273Z Get:59 http://azure.archive.ubuntu.com/ubuntu resolute/universe amd64v3 librubberband3 amd64 4.0.0+dfsg-2ubuntu1 [154 kB]
+tests	UNKNOWN STEP	2026-12-12T16:05:14.1557266Z Get:60 http://azure.archive.ubuntu.com/ubuntu resolute/universe amd64v3 libswscale9 amd64 7:8.0.1-3ubuntu2 [544 kB]
+tests	UNKNOWN STEP	2026-12-12T16:05:14.1694693Z Get:61 http://azure.archive.ubuntu.com/ubuntu resolute/universe amd64v3 libvidstab1.1 amd64 1.1.0-2.1 [40.2 kB]
+tests	UNKNOWN STEP	2026-12-12T16:05:14.1711560Z Get:62 http://azure.archive.ubuntu.com/ubuntu resolute/universe amd64v3 libzimg2 amd64 3.0.6+ds1-1 [196 kB]
+tests	UNKNOWN STEP	2026-12-12T16:05:14.1769678Z Get:63 http://azure.archive.ubuntu.com/ubuntu resolute/universe amd64v3 libavfilter11 amd64 7:8.0.1-3ubuntu2 [5073 kB]
+tests	UNKNOWN STEP	2026-12-12T16:05:14.2669969Z Get:64 http://azure.archive.ubuntu.com/ubuntu resolute/main amd64v3 libcdio19t64 amd64 2.2.0-4build1 [64.8 kB]
+tests	UNKNOWN STEP	2026-12-12T16:05:14.2692741Z Get:65 http://azure.archive.ubuntu.com/ubuntu resolute/main amd64v3 libcdio-cdda2t64 amd64 10.2+2.0.2-2 [17.1 kB]
+tests	UNKNOWN STEP	2026-12-12T16:05:14.2707780Z Get:66 http://azure.archive.ubuntu.com/ubuntu resolute/main amd64v3 libcdio-paranoia2t64 amd64 10.2+2.0.2-2 [17.3 kB]
+tests	UNKNOWN STEP	2026-12-12T16:05:14.2723447Z Get:67 http://azure.archive.ubuntu.com/ubuntu resolute/universe amd64v3 libdc1394-25 amd64 2.2.6-6 [101 kB]
+tests	UNKNOWN STEP	2026-12-12T16:05:14.2770641Z Get:68 http://azure.archive.ubuntu.com/ubuntu resolute/main amd64v3 libiec61883-0 amd64 1.2.0-8 [26.0 kB]
+tests	UNKNOWN STEP	2026-12-12T16:05:14.2783095Z Get:69 http://azure.archive.ubuntu.com/ubuntu resolute/main amd64v3 libjack-jackd2-0 amd64 1.9.22~dfsg-5build1 [294 kB]
+tests	UNKNOWN STEP	2026-12-12T16:05:14.2836350Z Get:70 http://azure.archive.ubuntu.com/ubuntu resolute/universe amd64v3 libopenal-data all 1:1.25.1-2 [163 kB]
+tests	UNKNOWN STEP	2026-12-12T16:05:14.2878824Z Get:71 http://azure.archive.ubuntu.com/ubuntu resolute/universe amd64v3 libopenal1 amd64 1:1.25.1-2 [775 kB]
+tests	UNKNOWN STEP	2026-12-12T16:05:14.3264864Z Get:72 http://azure.archive.ubuntu.com/ubuntu resolute/main amd64v3 libasyncns0 amd64 0.8-7 [12.5 kB]
+tests	UNKNOWN STEP	2026-12-12T16:05:14.3275212Z Get:73 http://azure.archive.ubuntu.com/ubuntu resolute/main amd64v3 libflac14 amd64 1.5.0+ds-5 [172 kB]
+tests	UNKNOWN STEP	2026-12-12T16:05:14.3311020Z Get:74 http://azure.archive.ubuntu.com/ubuntu resolute-updates/main amd64v3 libsndfile1 amd64 1.2.2-4ubuntu0.26.04.2 [227 kB]
+tests	UNKNOWN STEP	2026-12-12T16:05:14.3353840Z Get:75 http://azure.archive.ubuntu.com/ubuntu resolute/main amd64v3 libpulse0 amd64 1:17.0+dfsg1-2ubuntu4 [295 kB]
+tests	UNKNOWN STEP	2026-12-12T16:05:14.3407811Z Get:76 http://azure.archive.ubuntu.com/ubuntu resolute/main amd64v3 libxcb-shape0 amd64 1.17.0-2ubuntu1 [6196 B]
+tests	UNKNOWN STEP	2026-12-12T16:05:14.3867363Z Get:77 http://azure.archive.ubuntu.com/ubuntu resolute/main amd64v3 libxv1 amd64 2:1.0.13-1 [11.0 kB]
+tests	UNKNOWN STEP	2026-12-12T16:05:14.3898968Z Get:78 http://azure.archive.ubuntu.com/ubuntu resolute/universe amd64v3 libavdevice62 amd64 7:8.0.1-3ubuntu2 [76.5 kB]
+tests	UNKNOWN STEP	2026-12-12T16:05:14.3970492Z Get:79 http://azure.archive.ubuntu.com/ubuntu resolute/main amd64v3 libdecor-0-0 amd64 0.2.5-1 [16.5 kB]
+tests	UNKNOWN STEP	2026-12-12T16:05:14.4025707Z Get:80 http://azure.archive.ubuntu.com/ubuntu resolute/main amd64v3 libsdl2-classic amd64 2.32.10+dfsg-6 [716 kB]
+tests	UNKNOWN STEP	2026-12-12T16:05:14.4158561Z Get:81 http://azure.archive.ubuntu.com/ubuntu resolute/main amd64v3 libsdl2-2.0-0 amd64 2.32.10+dfsg-6 [14.0 kB]
+tests	UNKNOWN STEP	2026-12-12T16:05:14.4170212Z Get:82 http://azure.archive.ubuntu.com/ubuntu resolute/universe amd64v3 ffmpeg amd64 7:8.0.1-3ubuntu2 [2036 kB]
+tests	UNKNOWN STEP	2026-12-12T16:05:14.4313502Z Get:83 http://azure.archive.ubuntu.com/ubuntu resolute/main amd64v3 fonts-noto-cjk all 1:20240730+repack1-1build1 [61.2 MB]
+tests	UNKNOWN STEP	2026-12-12T16:05:17.9317960Z Get:84 http://azure.archive.ubuntu.com/ubuntu resolute/universe amd64v3 libaacs0 amd64 0.11.1-4build1 [65.7 kB]
+tests	UNKNOWN STEP	2026-12-12T16:05:17.9325565Z Get:85 http://azure.archive.ubuntu.com/ubuntu resolute/universe amd64v3 libbdplus0 amd64 0.2.0-4build1 [55.2 kB]
+tests	UNKNOWN STEP	2026-12-12T16:05:17.9336739Z Get:86 http://azure.archive.ubuntu.com/ubuntu resolute/main amd64v3 libdecor-0-plugin-1-gtk amd64 0.2.5-1 [22.7 kB]
+tests	UNKNOWN STEP	2026-12-12T16:05:17.9346405Z Get:87 http://azure.archive.ubuntu.com/ubuntu resolute/main amd64v3 libfftw3-single3 amd64 3.3.10-2fakesync1build3 [865 kB]
+tests	UNKNOWN STEP	2026-12-12T16:05:17.9513234Z Get:88 http://azure.archive.ubuntu.com/ubuntu resolute/main amd64v3 libwebrtc-audio-processing-1-3 amd64 1.3-3build2 [416 kB]
+tests	UNKNOWN STEP	2026-12-12T16:05:17.9546921Z Get:89 http://azure.archive.ubuntu.com/ubuntu resolute-updates/main amd64v3 libspa-0.2-modules amd64 1.6.2-1ubuntu1.3 [1163 kB]
+tests	UNKNOWN STEP	2026-12-12T16:05:17.9590124Z Get:90 http://azure.archive.ubuntu.com/ubuntu resolute-updates/main amd64v3 libpipewire-0.3-0t64 amd64 1.6.2-1ubuntu1.3 [302 kB]
+tests	UNKNOWN STEP	2026-12-12T16:05:17.9611103Z Get:91 http://azure.archive.ubuntu.com/ubuntu resolute-updates/main amd64v3 libpipewire-0.3-common all 1.6.2-1ubuntu1.3 [12.3 kB]
+tests	UNKNOWN STEP	2026-12-12T16:05:18.2706351Z Fetched 130 MB in 6s (20.8 MB/s)
+tests	UNKNOWN STEP	2026-12-12T16:05:18.2996743Z Selecting previously unselected package libva2:amd64.
+tests	UNKNOWN STEP	2026-12-12T16:05:18.3226485Z (Reading database ... 
+tests	UNKNOWN STEP	2026-12-12T16:05:18.3226854Z (Reading database ... 5%
+tests	UNKNOWN STEP	2026-12-12T16:05:18.3227171Z (Reading database ... 10%
+tests	UNKNOWN STEP	2026-12-12T16:05:18.3227472Z (Reading database ... 15%
+tests	UNKNOWN STEP	2026-12-12T16:05:18.3227757Z (Reading database ... 20%
+tests	UNKNOWN STEP	2026-12-12T16:05:18.3228014Z (Reading database ... 25%
+tests	UNKNOWN STEP	2026-12-12T16:05:18.3228706Z (Reading database ... 30%
+tests	UNKNOWN STEP	2026-12-12T16:05:18.3228939Z (Reading database ... 35%
+tests	UNKNOWN STEP	2026-12-12T16:05:18.3229207Z (Reading database ... 40%
+tests	UNKNOWN STEP	2026-12-12T16:05:18.3229433Z (Reading database ... 45%
+tests	UNKNOWN STEP	2026-12-12T16:05:18.3229687Z (Reading database ... 50%
+tests	UNKNOWN STEP	2026-12-12T16:05:18.3462083Z (Reading database ... 55%
+tests	UNKNOWN STEP	2026-12-12T16:05:18.3751049Z (Reading database ... 60%
+tests	UNKNOWN STEP	2026-12-12T16:05:18.4048195Z (Reading database ... 65%
+tests	UNKNOWN STEP	2026-12-12T16:05:18.4344228Z (Reading database ... 70%
+tests	UNKNOWN STEP	2026-12-12T16:05:18.4719926Z (Reading database ... 75%
+tests	UNKNOWN STEP	2026-12-12T16:05:18.5646466Z (Reading database ... 80%
+tests	UNKNOWN STEP	2026-12-12T16:05:18.6677128Z (Reading database ... 85%
+tests	UNKNOWN STEP	2026-12-12T16:05:18.8008452Z (Reading database ... 90%
+tests	UNKNOWN STEP	2026-12-12T16:05:18.9239138Z (Reading database ... 95%
+tests	UNKNOWN STEP	2026-12-12T16:05:18.9239579Z (Reading database ... 100%
+tests	UNKNOWN STEP	2026-12-12T16:05:18.9240242Z (Reading database ... 214387 files and directories currently installed.)
+tests	UNKNOWN STEP	2026-12-12T16:05:18.9272980Z Preparing to unpack .../00-libva2_2.23.0-1ubuntu1_amd64v3.deb ...
+tests	UNKNOWN STEP	2026-12-12T16:05:18.9390043Z Unpacking libva2:amd64 (2.23.0-1ubuntu1) ...
+tests	UNKNOWN STEP	2026-12-12T16:05:18.9610458Z Selecting previously unselected package libva-drm2:amd64.
+tests	UNKNOWN STEP	2026-12-12T16:05:18.9708302Z Preparing to unpack .../01-libva-drm2_2.23.0-1ubuntu1_amd64v3.deb ...
+tests	UNKNOWN STEP	2026-12-12T16:05:18.9725476Z Unpacking libva-drm2:amd64 (2.23.0-1ubuntu1) ...
+tests	UNKNOWN STEP	2026-12-12T16:05:18.9915722Z Selecting previously unselected package libva-x11-2:amd64.
+tests	UNKNOWN STEP	2026-12-12T16:05:18.9998221Z Preparing to unpack .../02-libva-x11-2_2.23.0-1ubuntu1_amd64v3.deb ...
+tests	UNKNOWN STEP	2026-12-12T16:05:19.0016268Z Unpacking libva-x11-2:amd64 (2.23.0-1ubuntu1) ...
+tests	UNKNOWN STEP	2026-12-12T16:05:19.0225521Z Selecting previously unselected package libvdpau1:amd64.
+tests	UNKNOWN STEP	2026-12-12T16:05:19.0308018Z Preparing to unpack .../03-libvdpau1_1.5-4_amd64v3.deb ...
+tests	UNKNOWN STEP	2026-12-12T16:05:19.0314599Z Unpacking libvdpau1:amd64 (1.5-4) ...
+tests	UNKNOWN STEP	2026-12-12T16:05:19.0508981Z Selecting previously unselected package libvpl2.
+tests	UNKNOWN STEP	2026-12-12T16:05:19.0606769Z Preparing to unpack .../04-libvpl2_1%3a2.16.0-1_amd64v3.deb ...
+tests	UNKNOWN STEP	2026-12-12T16:05:19.0613526Z Unpacking libvpl2 (1:2.16.0-1) ...
+tests	UNKNOWN STEP	2026-12-12T16:05:19.0811609Z Selecting previously unselected package ocl-icd-libopencl1:amd64.
+tests	UNKNOWN STEP	2026-12-12T16:05:19.0911174Z Preparing to unpack .../05-ocl-icd-libopencl1_2.3.4-1_amd64v3.deb ...
+tests	UNKNOWN STEP	2026-12-12T16:05:19.0925573Z Unpacking ocl-icd-libopencl1:amd64 (2.3.4-1) ...
+tests	UNKNOWN STEP	2026-12-12T16:05:19.1137906Z Selecting previously unselected package libavutil60:amd64.
+tests	UNKNOWN STEP	2026-12-12T16:05:19.1233576Z Preparing to unpack .../06-libavutil60_7%3a8.0.1-3ubuntu2_amd64v3.deb ...
+tests	UNKNOWN STEP	2026-12-12T16:05:19.1240611Z Unpacking libavutil60:amd64 (7:8.0.1-3ubuntu2) ...
+tests	UNKNOWN STEP	2026-12-12T16:05:19.3905317Z Selecting previously unselected package libcodec2-1.2:amd64.
+tests	UNKNOWN STEP	2026-12-12T16:05:19.4006325Z Preparing to unpack .../07-libcodec2-1.2_1.2.0-4_amd64v3.deb ...
+tests	UNKNOWN STEP	2026-12-12T16:05:19.4204757Z Unpacking libcodec2-1.2:amd64 (1.2.0-4) ...
+tests	UNKNOWN STEP	2026-12-12T16:05:20.3735858Z Selecting previously unselected package libdav1d7:amd64.
+tests	UNKNOWN STEP	2026-12-12T16:05:20.3833250Z Preparing to unpack .../08-libdav1d7_1.5.3-1_amd64v3.deb ...
+tests	UNKNOWN STEP	2026-12-12T16:05:20.3839967Z Unpacking libdav1d7:amd64 (1.5.3-1) ...
+tests	UNKNOWN STEP	2026-12-12T16:05:20.4159335Z Selecting previously unselected package libgsm1:amd64.
+tests	UNKNOWN STEP	2026-12-12T16:05:20.4260333Z Preparing to unpack .../09-libgsm1_1.0.23-2_amd64v3.deb ...
+tests	UNKNOWN STEP	2026-12-12T16:05:20.4266396Z Unpacking libgsm1:amd64 (1.0.23-2) ...
+tests	UNKNOWN STEP	2026-12-12T16:05:20.4455160Z Selecting previously unselected package libmpg123-0t64:amd64.
+tests	UNKNOWN STEP	2026-12-12T16:05:20.4554802Z Preparing to unpack .../10-libmpg123-0t64_1.33.3-2_amd64v3.deb ...
+tests	UNKNOWN STEP	2026-12-12T16:05:20.4561525Z Unpacking libmpg123-0t64:amd64 (1.33.3-2) ...
+tests	UNKNOWN STEP	2026-12-12T16:05:20.4775666Z Selecting previously unselected package libmp3lame0:amd64.
+tests	UNKNOWN STEP	2026-12-12T16:05:20.4858871Z Preparing to unpack .../11-libmp3lame0_3.101~svn6525+dfsg-2ubuntu0.1_amd64v3.deb ...
+tests	UNKNOWN STEP	2026-12-12T16:05:20.4875575Z Unpacking libmp3lame0:amd64 (3.101~svn6525+dfsg-2ubuntu0.1) ...
+tests	UNKNOWN STEP	2026-12-12T16:05:20.5055917Z Selecting previously unselected package libopus0:amd64.
+tests	UNKNOWN STEP	2026-12-12T16:05:20.5153165Z Preparing to unpack .../12-libopus0_1.6.1-1_amd64v3.deb ...
+tests	UNKNOWN STEP	2026-12-12T16:05:20.5159103Z Unpacking libopus0:amd64 (1.6.1-1) ...
+tests	UNKNOWN STEP	2026-12-12T16:05:20.5853757Z Selecting previously unselected package librav1e0.8:amd64.
+tests	UNKNOWN STEP	2026-12-12T16:05:20.5955471Z Preparing to unpack .../13-librav1e0.8_0.8.1-7_amd64v3.deb ...
+tests	UNKNOWN STEP	2026-12-12T16:05:20.5962390Z Unpacking librav1e0.8:amd64 (0.8.1-7) ...
+tests	UNKNOWN STEP	2026-12-12T16:05:20.6534336Z Selecting previously unselected package libshine3:amd64.
+tests	UNKNOWN STEP	2026-12-12T16:05:20.6634271Z Preparing to unpack .../14-libshine3_3.1.1-3build1_amd64v3.deb ...
+tests	UNKNOWN STEP	2026-12-12T16:05:20.6641455Z Unpacking libshine3:amd64 (3.1.1-3build1) ...
+tests	UNKNOWN STEP	2026-12-12T16:05:20.6820880Z Selecting previously unselected package libspeex1:amd64.
+tests	UNKNOWN STEP	2026-12-12T16:05:20.6920164Z Preparing to unpack .../15-libspeex1_1.2.1-3ubuntu0.26.04.1_amd64v3.deb ...
+tests	UNKNOWN STEP	2026-12-12T16:05:20.6926639Z Unpacking libspeex1:amd64 (1.2.1-3ubuntu0.26.04.1) ...
+tests	UNKNOWN STEP	2026-12-12T16:05:20.7113033Z Selecting previously unselected package libsvtav1enc2:amd64.
+tests	UNKNOWN STEP	2026-12-12T16:05:20.7212117Z Preparing to unpack .../16-libsvtav1enc2_2.3.0+dfsg-1build1_amd64v3.deb ...
+tests	UNKNOWN STEP	2026-12-12T16:05:20.7218221Z Unpacking libsvtav1enc2:amd64 (2.3.0+dfsg-1build1) ...
+tests	UNKNOWN STEP	2026-12-12T16:05:20.8327709Z Selecting previously unselected package libsoxr0:amd64.
+tests	UNKNOWN STEP	2026-12-12T16:05:20.8428963Z Preparing to unpack .../17-libsoxr0_0.1.3-4.1_amd64v3.deb ...
+tests	UNKNOWN STEP	2026-12-12T16:05:20.8435526Z Unpacking libsoxr0:amd64 (0.1.3-4.1) ...
+tests	UNKNOWN STEP	2026-12-12T16:05:20.8632099Z Selecting previously unselected package libswresample6:amd64.
+tests	UNKNOWN STEP	2026-12-12T16:05:20.8733633Z Preparing to unpack .../18-libswresample6_7%3a8.0.1-3ubuntu2_amd64v3.deb ...
+tests	UNKNOWN STEP	2026-12-12T16:05:20.8740349Z Unpacking libswresample6:amd64 (7:8.0.1-3ubuntu2) ...
+tests	UNKNOWN STEP	2026-12-12T16:05:20.8933056Z Selecting previously unselected package libtheoradec2:amd64.
+tests	UNKNOWN STEP	2026-12-12T16:05:20.9031979Z Preparing to unpack .../19-libtheoradec2_1.2.0+dfsg-6_amd64v3.deb ...
+tests	UNKNOWN STEP	2026-12-12T16:05:20.9038596Z Unpacking libtheoradec2:amd64 (1.2.0+dfsg-6) ...
+tests	UNKNOWN STEP	2026-12-12T16:05:20.9224639Z Selecting previously unselected package libtheoraenc2:amd64.
+tests	UNKNOWN STEP	2026-12-12T16:05:20.9322098Z Preparing to unpack .../20-libtheoraenc2_1.2.0+dfsg-6_amd64v3.deb ...
+tests	UNKNOWN STEP	2026-12-12T16:05:20.9328131Z Unpacking libtheoraenc2:amd64 (1.2.0+dfsg-6) ...
+tests	UNKNOWN STEP	2026-12-12T16:05:20.9522146Z Selecting previously unselected package libtwolame0:amd64.
+tests	UNKNOWN STEP	2026-12-12T16:05:20.9620800Z Preparing to unpack .../21-libtwolame0_0.4.0-2build4_amd64v3.deb ...
+tests	UNKNOWN STEP	2026-12-12T16:05:20.9665676Z Unpacking libtwolame0:amd64 (0.4.0-2build4) ...
+tests	UNKNOWN STEP	2026-12-12T16:05:20.9855533Z Selecting previously unselected package libvorbisenc2:amd64.
+tests	UNKNOWN STEP	2026-12-12T16:05:20.9936908Z Preparing to unpack .../22-libvorbisenc2_1.3.7-3build2_amd64v3.deb ...
+tests	UNKNOWN STEP	2026-12-12T16:05:20.9945725Z Unpacking libvorbisenc2:amd64 (1.3.7-3build2) ...
+tests	UNKNOWN STEP	2026-12-12T16:05:21.0203054Z Selecting previously unselected package libvpx12:amd64.
+tests	UNKNOWN STEP	2026-12-12T16:05:21.0300828Z Preparing to unpack .../23-libvpx12_1.16.0-3_amd64v3.deb ...
+tests	UNKNOWN STEP	2026-12-12T16:05:21.0315519Z Unpacking libvpx12:amd64 (1.16.0-3) ...
+tests	UNKNOWN STEP	2026-12-12T16:05:21.0954572Z Selecting previously unselected package libx264-165:amd64.
+tests	UNKNOWN STEP	2026-12-12T16:05:21.1056406Z Preparing to unpack .../24-libx264-165_2%3a0.165.3222+gitb35605ac-3build1_amd64v3.deb ...
+tests	UNKNOWN STEP	2026-12-12T16:05:21.1062647Z Unpacking libx264-165:amd64 (2:0.165.3222+gitb35605ac-3build1) ...
+tests	UNKNOWN STEP	2026-12-12T16:05:21.1458786Z Selecting previously unselected package libx265-215:amd64.
+tests	UNKNOWN STEP	2026-12-12T16:05:21.1560484Z Preparing to unpack .../25-libx265-215_4.1-4_amd64v3.deb ...
+tests	UNKNOWN STEP	2026-12-12T16:05:21.1568282Z Unpacking libx265-215:amd64 (4.1-4) ...
+tests	UNKNOWN STEP	2026-12-12T16:05:21.3618684Z Selecting previously unselected package libxvidcore4:amd64.
+tests	UNKNOWN STEP	2026-12-12T16:05:21.3719850Z Preparing to unpack .../26-libxvidcore4_2%3a1.3.7-3_amd64v3.deb ...
+tests	UNKNOWN STEP	2026-12-12T16:05:21.3726163Z Unpacking libxvidcore4:amd64 (2:1.3.7-3) ...
+tests	UNKNOWN STEP	2026-12-12T16:05:21.3918254Z Selecting previously unselected package libzvbi-common.
+tests	UNKNOWN STEP	2026-12-12T16:05:21.4017921Z Preparing to unpack .../27-libzvbi-common_0.2.44-1ubuntu2_all.deb ...
+tests	UNKNOWN STEP	2026-12-12T16:05:21.4023246Z Unpacking libzvbi-common (0.2.44-1ubuntu2) ...
+tests	UNKNOWN STEP	2026-12-12T16:05:21.4275723Z Selecting previously unselected package libzvbi0t64:amd64.
+tests	UNKNOWN STEP	2026-12-12T16:05:21.4365340Z Preparing to unpack .../28-libzvbi0t64_0.2.44-1ubuntu2_amd64v3.deb ...
+tests	UNKNOWN STEP	2026-12-12T16:05:21.4372814Z Unpacking libzvbi0t64:amd64 (0.2.44-1ubuntu2) ...
+tests	UNKNOWN STEP	2026-12-12T16:05:21.4629190Z Selecting previously unselected package libavcodec62:amd64.
+tests	UNKNOWN STEP	2026-12-12T16:05:21.4727289Z Preparing to unpack .../29-libavcodec62_7%3a8.0.1-3ubuntu2_amd64v3.deb ...
+tests	UNKNOWN STEP	2026-12-12T16:05:21.4732873Z Unpacking libavcodec62:amd64 (7:8.0.1-3ubuntu2) ...
+tests	UNKNOWN STEP	2026-12-12T16:05:21.8430462Z Selecting previously unselected package libraw1394-11:amd64.
+tests	UNKNOWN STEP	2026-12-12T16:05:21.8533801Z Preparing to unpack .../30-libraw1394-11_2.1.2-2build4_amd64v3.deb ...
+tests	UNKNOWN STEP	2026-12-12T16:05:21.8540650Z Unpacking libraw1394-11:amd64 (2.1.2-2build4) ...
+tests	UNKNOWN STEP	2026-12-12T16:05:21.8731469Z Selecting previously unselected package libavc1394-0:amd64.
+tests	UNKNOWN STEP	2026-12-12T16:05:21.8832158Z Preparing to unpack .../31-libavc1394-0_0.5.4-5build4_amd64v3.deb ...
+tests	UNKNOWN STEP	2026-12-12T16:05:21.8837931Z Unpacking libavc1394-0:amd64 (0.5.4-5build4) ...
+tests	UNKNOWN STEP	2026-12-12T16:05:21.9045674Z Selecting previously unselected package libunibreak6:amd64.
+tests	UNKNOWN STEP	2026-12-12T16:05:21.9124339Z Preparing to unpack .../32-libunibreak6_6.1-3build1_amd64v3.deb ...
+tests	UNKNOWN STEP	2026-12-12T16:05:21.9141211Z Unpacking libunibreak6:amd64 (6.1-3build1) ...
+tests	UNKNOWN STEP	2026-12-12T16:05:21.9318562Z Selecting previously unselected package libass9:amd64.
+tests	UNKNOWN STEP	2026-12-12T16:05:21.9415732Z Preparing to unpack .../33-libass9_1%3a0.17.4-2_amd64v3.deb ...
+tests	UNKNOWN STEP	2026-12-12T16:05:21.9421638Z Unpacking libass9:amd64 (1:0.17.4-2) ...
+tests	UNKNOWN STEP	2026-12-12T16:05:21.9645766Z Selecting previously unselected package libudfread3:amd64.
+tests	UNKNOWN STEP	2026-12-12T16:05:21.9733870Z Preparing to unpack .../34-libudfread3_1.2.0-2_amd64v3.deb ...
+tests	UNKNOWN STEP	2026-12-12T16:05:21.9745424Z Unpacking libudfread3:amd64 (1.2.0-2) ...
+tests	UNKNOWN STEP	2026-12-12T16:05:21.9926049Z Selecting previously unselected package libbluray3:amd64.
+tests	UNKNOWN STEP	2026-12-12T16:05:22.0024837Z Preparing to unpack .../35-libbluray3_1%3a1.4.1-1_amd64v3.deb ...
+tests	UNKNOWN STEP	2026-12-12T16:05:22.0035679Z Unpacking libbluray3:amd64 (1:1.4.1-1) ...
+tests	UNKNOWN STEP	2026-12-12T16:05:22.0232423Z Selecting previously unselected package libchromaprint1:amd64.
+tests	UNKNOWN STEP	2026-12-12T16:05:22.0330034Z Preparing to unpack .../36-libchromaprint1_1.6.0-2build1_amd64v3.deb ...
+tests	UNKNOWN STEP	2026-12-12T16:05:22.0336181Z Unpacking libchromaprint1:amd64 (1.6.0-2build1) ...
+tests	UNKNOWN STEP	2026-12-12T16:05:22.0525115Z Selecting previously unselected package libdvdread8t64:amd64.
+tests	UNKNOWN STEP	2026-12-12T16:05:22.0645367Z Preparing to unpack .../37-libdvdread8t64_7.0.1-1_amd64v3.deb ...
+tests	UNKNOWN STEP	2026-12-12T16:05:22.0665631Z Unpacking libdvdread8t64:amd64 (7.0.1-1) ...
+tests	UNKNOWN STEP	2026-12-12T16:05:22.0870550Z Selecting previously unselected package libdvdnav4:amd64.
+tests	UNKNOWN STEP	2026-12-12T16:05:22.0971069Z Preparing to unpack .../38-libdvdnav4_7.0.0-2_amd64v3.deb ...
+tests	UNKNOWN STEP	2026-12-12T16:05:22.0978746Z Unpacking libdvdnav4:amd64 (7.0.0-2) ...
+tests	UNKNOWN STEP	2026-12-12T16:05:22.1170476Z Selecting previously unselected package libgme0:amd64.
+tests	UNKNOWN STEP	2026-12-12T16:05:22.1268539Z Preparing to unpack .../39-libgme0_0.6.4-1_amd64v3.deb ...
+tests	UNKNOWN STEP	2026-12-12T16:05:22.1274905Z Unpacking libgme0:amd64 (0.6.4-1) ...
+tests	UNKNOWN STEP	2026-12-12T16:05:22.1474202Z Selecting previously unselected package libopenmpt0t64:amd64.
+tests	UNKNOWN STEP	2026-12-12T16:05:22.1573072Z Preparing to unpack .../40-libopenmpt0t64_0.8.4-1_amd64v3.deb ...
+tests	UNKNOWN STEP	2026-12-12T16:05:22.1585492Z Unpacking libopenmpt0t64:amd64 (0.8.4-1) ...
+tests	UNKNOWN STEP	2026-12-12T16:05:22.1936301Z Selecting previously unselected package libcjson1:amd64.
+tests	UNKNOWN STEP	2026-12-12T16:05:22.2035232Z Preparing to unpack .../41-libcjson1_1.7.19-2_amd64v3.deb ...
+tests	UNKNOWN STEP	2026-12-12T16:05:22.2042209Z Unpacking libcjson1:amd64 (1.7.19-2) ...
+tests	UNKNOWN STEP	2026-12-12T16:05:22.2275563Z Selecting previously unselected package libmbedcrypto16:amd64.
+tests	UNKNOWN STEP	2026-12-12T16:05:22.2362985Z Preparing to unpack .../42-libmbedcrypto16_3.6.5-0.1ubuntu2_amd64v3.deb ...
+tests	UNKNOWN STEP	2026-12-12T16:05:22.2380397Z Unpacking libmbedcrypto16:amd64 (3.6.5-0.1ubuntu2) ...
+tests	UNKNOWN STEP	2026-12-12T16:05:22.2645759Z Selecting previously unselected package librist4:amd64.
+tests	UNKNOWN STEP	2026-12-12T16:05:22.2727193Z Preparing to unpack .../43-librist4_0.2.11+dfsg-1build1_amd64v3.deb ...
+tests	UNKNOWN STEP	2026-12-12T16:05:22.2733334Z Unpacking librist4:amd64 (0.2.11+dfsg-1build1) ...
+tests	UNKNOWN STEP	2026-12-12T16:05:22.2921804Z Selecting previously unselected package libsrt1.5-gnutls:amd64.
+tests	UNKNOWN STEP	2026-12-12T16:05:22.3021664Z Preparing to unpack .../44-libsrt1.5-gnutls_1.5.4-3_amd64v3.deb ...
+tests	UNKNOWN STEP	2026-12-12T16:05:22.3035496Z Unpacking libsrt1.5-gnutls:amd64 (1.5.4-3) ...
+tests	UNKNOWN STEP	2026-12-12T16:05:22.3264830Z Selecting previously unselected package libssh-4:amd64.
+tests	UNKNOWN STEP	2026-12-12T16:05:22.3362533Z Preparing to unpack .../45-libssh-4_0.11.3-1ubuntu2.1_amd64v3.deb ...
+tests	UNKNOWN STEP	2026-12-12T16:05:22.3375465Z Unpacking libssh-4:amd64 (0.11.3-1ubuntu2.1) ...
+tests	UNKNOWN STEP	2026-12-12T16:05:22.3568796Z Selecting previously unselected package libavformat62:amd64.
+tests	UNKNOWN STEP	2026-12-12T16:05:22.3665416Z Preparing to unpack .../46-libavformat62_7%3a8.0.1-3ubuntu2_amd64v3.deb ...
+tests	UNKNOWN STEP	2026-12-12T16:05:22.3671965Z Unpacking libavformat62:amd64 (7:8.0.1-3ubuntu2) ...
+tests	UNKNOWN STEP	2026-12-12T16:05:22.4159819Z Selecting previously unselected package libbs2b0:amd64.
+tests	UNKNOWN STEP	2026-12-12T16:05:22.4258808Z Preparing to unpack .../47-libbs2b0_3.1.0+dfsg-8build1_amd64v3.deb ...
+tests	UNKNOWN STEP	2026-12-12T16:05:22.4264373Z Unpacking libbs2b0:amd64 (3.1.0+dfsg-8build1) ...
+tests	UNKNOWN STEP	2026-12-12T16:05:22.4532924Z Selecting previously unselected package libflite1:amd64.
+tests	UNKNOWN STEP	2026-12-12T16:05:22.4630006Z Preparing to unpack .../48-libflite1_2.2-7build1_amd64v3.deb ...
+tests	UNKNOWN STEP	2026-12-12T16:05:22.4636206Z Unpacking libflite1:amd64 (2.2-7build1) ...
+tests	UNKNOWN STEP	2026-12-12T16:05:22.7455430Z Selecting previously unselected package libserd-0-0:amd64.
+tests	UNKNOWN STEP	2026-12-12T16:05:22.7558976Z Preparing to unpack .../49-libserd-0-0_0.32.6-1_amd64v3.deb ...
+tests	UNKNOWN STEP	2026-12-12T16:05:22.7565727Z Unpacking libserd-0-0:amd64 (0.32.6-1) ...
+tests	UNKNOWN STEP	2026-12-12T16:05:22.7758066Z Selecting previously unselected package libzix-0-0:amd64.
+tests	UNKNOWN STEP	2026-12-12T16:05:22.7858370Z Preparing to unpack .../50-libzix-0-0_0.8.0-1_amd64v3.deb ...
+tests	UNKNOWN STEP	2026-12-12T16:05:22.7864761Z Unpacking libzix-0-0:amd64 (0.8.0-1) ...
+tests	UNKNOWN STEP	2026-12-12T16:05:22.8049828Z Selecting previously unselected package libsord-0-0:amd64.
+tests	UNKNOWN STEP	2026-12-12T16:05:22.8152903Z Preparing to unpack .../51-libsord-0-0_0.16.20-1_amd64v3.deb ...
+tests	UNKNOWN STEP	2026-12-12T16:05:22.8165490Z Unpacking libsord-0-0:amd64 (0.16.20-1) ...
+tests	UNKNOWN STEP	2026-12-12T16:05:22.8346557Z Selecting previously unselected package libsratom-0-0:amd64.
+tests	UNKNOWN STEP	2026-12-12T16:05:22.8445066Z Preparing to unpack .../52-libsratom-0-0_0.6.20-1_amd64v3.deb ...
+tests	UNKNOWN STEP	2026-12-12T16:05:22.8462150Z Unpacking libsratom-0-0:amd64 (0.6.20-1) ...
+tests	UNKNOWN STEP	2026-12-12T16:05:22.8637153Z Selecting previously unselected package liblilv-0-0:amd64.
+tests	UNKNOWN STEP	2026-12-12T16:05:22.8732996Z Preparing to unpack .../53-liblilv-0-0_0.26.2-1_amd64v3.deb ...
+tests	UNKNOWN STEP	2026-12-12T16:05:22.8739502Z Unpacking liblilv-0-0:amd64 (0.26.2-1) ...
+tests	UNKNOWN STEP	2026-12-12T16:05:22.8925901Z Selecting previously unselected package libmysofa1:amd64.
+tests	UNKNOWN STEP	2026-12-12T16:05:22.9021565Z Preparing to unpack .../54-libmysofa1_1.3.3+dfsg-1ubuntu2_amd64v3.deb ...
+tests	UNKNOWN STEP	2026-12-12T16:05:22.9035662Z Unpacking libmysofa1:amd64 (1.3.3+dfsg-1ubuntu2) ...
+tests	UNKNOWN STEP	2026-12-12T16:05:22.9267357Z Selecting previously unselected package libplacebo360:amd64.
+tests	UNKNOWN STEP	2026-12-12T16:05:22.9363877Z Preparing to unpack .../55-libplacebo360_7.360.0-3_amd64v3.deb ...
+tests	UNKNOWN STEP	2026-12-12T16:05:22.9370464Z Unpacking libplacebo360:amd64 (7.360.0-3) ...
+tests	UNKNOWN STEP	2026-12-12T16:05:23.0695866Z Selecting previously unselected package libsamplerate0:amd64.
+tests	UNKNOWN STEP	2026-12-12T16:05:23.0794894Z Preparing to unpack .../56-libsamplerate0_0.2.2-4build2_amd64v3.deb ...
+tests	UNKNOWN STEP	2026-12-12T16:05:23.0801546Z Unpacking libsamplerate0:amd64 (0.2.2-4build2) ...
+tests	UNKNOWN STEP	2026-12-12T16:05:23.1069801Z Selecting previously unselected package librubberband3:amd64.
+tests	UNKNOWN STEP	2026-12-12T16:05:23.1172729Z Preparing to unpack .../57-librubberband3_4.0.0+dfsg-2ubuntu1_amd64v3.deb ...
+tests	UNKNOWN STEP	2026-12-12T16:05:23.1179505Z Unpacking librubberband3:amd64 (4.0.0+dfsg-2ubuntu1) ...
+tests	UNKNOWN STEP	2026-12-12T16:05:23.1376056Z Selecting previously unselected package libswscale9:amd64.
+tests	UNKNOWN STEP	2026-12-12T16:05:23.1475984Z Preparing to unpack .../58-libswscale9_7%3a8.0.1-3ubuntu2_amd64v3.deb ...
+tests	UNKNOWN STEP	2026-12-12T16:05:23.1482177Z Unpacking libswscale9:amd64 (7:8.0.1-3ubuntu2) ...
+tests	UNKNOWN STEP	2026-12-12T16:05:23.1836098Z Selecting previously unselected package libvidstab1.1:amd64.
+tests	UNKNOWN STEP	2026-12-12T16:05:23.1936088Z Preparing to unpack .../59-libvidstab1.1_1.1.0-2.1_amd64v3.deb ...
+tests	UNKNOWN STEP	2026-12-12T16:05:23.1945502Z Unpacking libvidstab1.1:amd64 (1.1.0-2.1) ...
+tests	UNKNOWN STEP	2026-12-12T16:05:23.2127724Z Selecting previously unselected package libzimg2:amd64.
+tests	UNKNOWN STEP	2026-12-12T16:05:23.2225633Z Preparing to unpack .../60-libzimg2_3.0.6+ds1-1_amd64v3.deb ...
+tests	UNKNOWN STEP	2026-12-12T16:05:23.2235828Z Unpacking libzimg2:amd64 (3.0.6+ds1-1) ...
+tests	UNKNOWN STEP	2026-12-12T16:05:23.2433329Z Selecting previously unselected package libavfilter11:amd64.
+tests	UNKNOWN STEP	2026-12-12T16:05:23.2531168Z Preparing to unpack .../61-libavfilter11_7%3a8.0.1-3ubuntu2_amd64v3.deb ...
+tests	UNKNOWN STEP	2026-12-12T16:05:23.2538636Z Unpacking libavfilter11:amd64 (7:8.0.1-3ubuntu2) ...
+tests	UNKNOWN STEP	2026-12-12T16:05:23.4665850Z Selecting previously unselected package libcdio19t64:amd64.
+tests	UNKNOWN STEP	2026-12-12T16:05:23.4770207Z Preparing to unpack .../62-libcdio19t64_2.2.0-4build1_amd64v3.deb ...
+tests	UNKNOWN STEP	2026-12-12T16:05:23.4787719Z Unpacking libcdio19t64:amd64 (2.2.0-4build1) ...
+tests	UNKNOWN STEP	2026-12-12T16:05:23.5049224Z Selecting previously unselected package libcdio-cdda2t64:amd64.
+tests	UNKNOWN STEP	2026-12-12T16:05:23.5149797Z Preparing to unpack .../63-libcdio-cdda2t64_10.2+2.0.2-2_amd64v3.deb ...
+tests	UNKNOWN STEP	2026-12-12T16:05:23.5166043Z Unpacking libcdio-cdda2t64:amd64 (10.2+2.0.2-2) ...
+tests	UNKNOWN STEP	2026-12-12T16:05:23.5344509Z Selecting previously unselected package libcdio-paranoia2t64:amd64.
+tests	UNKNOWN STEP	2026-12-12T16:05:23.5442611Z Preparing to unpack .../64-libcdio-paranoia2t64_10.2+2.0.2-2_amd64v3.deb ...
+tests	UNKNOWN STEP	2026-12-12T16:05:23.5455537Z Unpacking libcdio-paranoia2t64:amd64 (10.2+2.0.2-2) ...
+tests	UNKNOWN STEP	2026-12-12T16:05:23.5648402Z Selecting previously unselected package libdc1394-25:amd64.
+tests	UNKNOWN STEP	2026-12-12T16:05:23.5748409Z Preparing to unpack .../65-libdc1394-25_2.2.6-6_amd64v3.deb ...
+tests	UNKNOWN STEP	2026-12-12T16:05:23.5765561Z Unpacking libdc1394-25:amd64 (2.2.6-6) ...
+tests	UNKNOWN STEP	2026-12-12T16:05:23.5985404Z Selecting previously unselected package libiec61883-0:amd64.
+tests	UNKNOWN STEP	2026-12-12T16:05:23.6069457Z Preparing to unpack .../66-libiec61883-0_1.2.0-8_amd64v3.deb ...
+tests	UNKNOWN STEP	2026-12-12T16:05:23.6077673Z Unpacking libiec61883-0:amd64 (1.2.0-8) ...
+tests	UNKNOWN STEP	2026-12-12T16:05:23.7649221Z Selecting previously unselected package libjack-jackd2-0:amd64.
+tests	UNKNOWN STEP	2026-12-12T16:05:23.7750028Z Preparing to unpack .../67-libjack-jackd2-0_1.9.22~dfsg-5build1_amd64v3.deb ...
+tests	UNKNOWN STEP	2026-12-12T16:05:23.7755496Z Unpacking libjack-jackd2-0:amd64 (1.9.22~dfsg-5build1) ...
+tests	UNKNOWN STEP	2026-12-12T16:05:23.8013370Z Selecting previously unselected package libopenal-data.
+tests	UNKNOWN STEP	2026-12-12T16:05:23.8135704Z Preparing to unpack .../68-libopenal-data_1%3a1.25.1-2_all.deb ...
+tests	UNKNOWN STEP	2026-12-12T16:05:23.8136275Z Unpacking libopenal-data (1:1.25.1-2) ...
+tests	UNKNOWN STEP	2026-12-12T16:05:23.8355282Z Selecting previously unselected package libopenal1:amd64.
+tests	UNKNOWN STEP	2026-12-12T16:05:23.8455115Z Preparing to unpack .../69-libopenal1_1%3a1.25.1-2_amd64v3.deb ...
+tests	UNKNOWN STEP	2026-12-12T16:05:23.8461663Z Unpacking libopenal1:amd64 (1:1.25.1-2) ...
+tests	UNKNOWN STEP	2026-12-12T16:05:23.8870170Z Selecting previously unselected package libasyncns0:amd64.
+tests	UNKNOWN STEP	2026-12-12T16:05:23.8969222Z Preparing to unpack .../70-libasyncns0_0.8-7_amd64v3.deb ...
+tests	UNKNOWN STEP	2026-12-12T16:05:23.8986910Z Unpacking libasyncns0:amd64 (0.8-7) ...
+tests	UNKNOWN STEP	2026-12-12T16:05:23.9160356Z Selecting previously unselected package libflac14:amd64.
+tests	UNKNOWN STEP	2026-12-12T16:05:23.9258081Z Preparing to unpack .../71-libflac14_1.5.0+ds-5_amd64v3.deb ...
+tests	UNKNOWN STEP	2026-12-12T16:05:23.9264191Z Unpacking libflac14:amd64 (1.5.0+ds-5) ...
+tests	UNKNOWN STEP	2026-12-12T16:05:23.9460044Z Selecting previously unselected package libsndfile1:amd64.
+tests	UNKNOWN STEP	2026-12-12T16:05:23.9557883Z Preparing to unpack .../72-libsndfile1_1.2.2-4ubuntu0.26.04.2_amd64v3.deb ...
+tests	UNKNOWN STEP	2026-12-12T16:05:23.9564718Z Unpacking libsndfile1:amd64 (1.2.2-4ubuntu0.26.04.2) ...
+tests	UNKNOWN STEP	2026-12-12T16:05:23.9826694Z Selecting previously unselected package libpulse0:amd64.
+tests	UNKNOWN STEP	2026-12-12T16:05:23.9923621Z Preparing to unpack .../73-libpulse0_1%3a17.0+dfsg1-2ubuntu4_amd64v3.deb ...
+tests	UNKNOWN STEP	2026-12-12T16:05:23.9929761Z Unpacking libpulse0:amd64 (1:17.0+dfsg1-2ubuntu4) ...
+tests	UNKNOWN STEP	2026-12-12T16:05:24.0648387Z Selecting previously unselected package libxcb-shape0:amd64.
+tests	UNKNOWN STEP	2026-12-12T16:05:24.0752870Z Preparing to unpack .../74-libxcb-shape0_1.17.0-2ubuntu1_amd64v3.deb ...
+tests	UNKNOWN STEP	2026-12-12T16:05:24.0765571Z Unpacking libxcb-shape0:amd64 (1.17.0-2ubuntu1) ...
+tests	UNKNOWN STEP	2026-12-12T16:05:24.0949422Z Selecting previously unselected package libxv1:amd64.
+tests	UNKNOWN STEP	2026-12-12T16:05:24.1047315Z Preparing to unpack .../75-libxv1_2%3a1.0.13-1_amd64v3.deb ...
+tests	UNKNOWN STEP	2026-12-12T16:05:24.1065242Z Unpacking libxv1:amd64 (2:1.0.13-1) ...
+tests	UNKNOWN STEP	2026-12-12T16:05:24.1238485Z Selecting previously unselected package libavdevice62:amd64.
+tests	UNKNOWN STEP	2026-12-12T16:05:24.1335454Z Preparing to unpack .../76-libavdevice62_7%3a8.0.1-3ubuntu2_amd64v3.deb ...
+tests	UNKNOWN STEP	2026-12-12T16:05:24.1342251Z Unpacking libavdevice62:amd64 (7:8.0.1-3ubuntu2) ...
+tests	UNKNOWN STEP	2026-12-12T16:05:24.1945536Z Selecting previously unselected package libdecor-0-0:amd64.
+tests	UNKNOWN STEP	2026-12-12T16:05:24.2037922Z Preparing to unpack .../77-libdecor-0-0_0.2.5-1_amd64v3.deb ...
+tests	UNKNOWN STEP	2026-12-12T16:05:24.2045464Z Unpacking libdecor-0-0:amd64 (0.2.5-1) ...
+tests	UNKNOWN STEP	2026-12-12T16:05:24.2226199Z Selecting previously unselected package libsdl2-classic:amd64.
+tests	UNKNOWN STEP	2026-12-12T16:05:24.2321810Z Preparing to unpack .../78-libsdl2-classic_2.32.10+dfsg-6_amd64v3.deb ...
+tests	UNKNOWN STEP	2026-12-12T16:05:24.2328299Z Unpacking libsdl2-classic:amd64 (2.32.10+dfsg-6) ...
+tests	UNKNOWN STEP	2026-12-12T16:05:24.2760055Z Selecting previously unselected package libsdl2-2.0-0:amd64.
+tests	UNKNOWN STEP	2026-12-12T16:05:24.2857233Z Preparing to unpack .../79-libsdl2-2.0-0_2.32.10+dfsg-6_amd64v3.deb ...
+tests	UNKNOWN STEP	2026-12-12T16:05:24.2864040Z Unpacking libsdl2-2.0-0:amd64 (2.32.10+dfsg-6) ...
+tests	UNKNOWN STEP	2026-12-12T16:05:24.3050943Z Selecting previously unselected package ffmpeg.
+tests	UNKNOWN STEP	2026-12-12T16:05:24.3149024Z Preparing to unpack .../80-ffmpeg_7%3a8.0.1-3ubuntu2_amd64v3.deb ...
+tests	UNKNOWN STEP	2026-12-12T16:05:24.3156327Z Unpacking ffmpeg (7:8.0.1-3ubuntu2) ...
+tests	UNKNOWN STEP	2026-12-12T16:05:24.4357510Z Selecting previously unselected package fonts-noto-cjk.
+tests	UNKNOWN STEP	2026-12-12T16:05:24.4457319Z Preparing to unpack .../81-fonts-noto-cjk_1%3a20240730+repack1-1build1_all.deb ...
+tests	UNKNOWN STEP	2026-12-12T16:05:24.4535635Z Unpacking fonts-noto-cjk (1:20240730+repack1-1build1) ...
+tests	UNKNOWN STEP	2026-12-12T16:05:25.5193822Z Selecting previously unselected package libaacs0:amd64.
+tests	UNKNOWN STEP	2026-12-12T16:05:25.5299695Z Preparing to unpack .../82-libaacs0_0.11.1-4build1_amd64v3.deb ...
+tests	UNKNOWN STEP	2026-12-12T16:05:25.5317126Z Unpacking libaacs0:amd64 (0.11.1-4build1) ...
+tests	UNKNOWN STEP	2026-12-12T16:05:25.6048970Z Selecting previously unselected package libbdplus0:amd64.
+tests	UNKNOWN STEP	2026-12-12T16:05:25.6150589Z Preparing to unpack .../83-libbdplus0_0.2.0-4build1_amd64v3.deb ...
+tests	UNKNOWN STEP	2026-12-12T16:05:25.6165473Z Unpacking libbdplus0:amd64 (0.2.0-4build1) ...
+tests	UNKNOWN STEP	2026-12-12T16:05:25.6345613Z Selecting previously unselected package libdecor-0-plugin-1-gtk:amd64.
+tests	UNKNOWN STEP	2026-12-12T16:05:25.6443440Z Preparing to unpack .../84-libdecor-0-plugin-1-gtk_0.2.5-1_amd64v3.deb ...
+tests	UNKNOWN STEP	2026-12-12T16:05:25.6455650Z Unpacking libdecor-0-plugin-1-gtk:amd64 (0.2.5-1) ...
+tests	UNKNOWN STEP	2026-12-12T16:05:25.6632605Z Selecting previously unselected package libfftw3-single3:amd64.
+tests	UNKNOWN STEP	2026-12-12T16:05:25.6732337Z Preparing to unpack .../85-libfftw3-single3_3.3.10-2fakesync1build3_amd64v3.deb ...
+tests	UNKNOWN STEP	2026-12-12T16:05:25.6738123Z Unpacking libfftw3-single3:amd64 (3.3.10-2fakesync1build3) ...
+tests	UNKNOWN STEP	2026-12-12T16:05:25.7232333Z Selecting previously unselected package libwebrtc-audio-processing-1-3:amd64.
+tests	UNKNOWN STEP	2026-12-12T16:05:25.7331278Z Preparing to unpack .../86-libwebrtc-audio-processing-1-3_1.3-3build2_amd64v3.deb ...
+tests	UNKNOWN STEP	2026-12-12T16:05:25.7337394Z Unpacking libwebrtc-audio-processing-1-3:amd64 (1.3-3build2) ...
+tests	UNKNOWN STEP	2026-12-12T16:05:25.7585575Z Selecting previously unselected package libspa-0.2-modules:amd64.
+tests	UNKNOWN STEP	2026-12-12T16:05:25.7673165Z Preparing to unpack .../87-libspa-0.2-modules_1.6.2-1ubuntu1.3_amd64v3.deb ...
+tests	UNKNOWN STEP	2026-12-12T16:05:25.7679308Z Unpacking libspa-0.2-modules:amd64 (1.6.2-1ubuntu1.3) ...
+tests	UNKNOWN STEP	2026-12-12T16:05:25.8967964Z Selecting previously unselected package libpipewire-0.3-0t64:amd64.
+tests	UNKNOWN STEP	2026-12-12T16:05:25.9068784Z Preparing to unpack .../88-libpipewire-0.3-0t64_1.6.2-1ubuntu1.3_amd64v3.deb ...
+tests	UNKNOWN STEP	2026-12-12T16:05:25.9074135Z Unpacking libpipewire-0.3-0t64:amd64 (1.6.2-1ubuntu1.3) ...
+tests	UNKNOWN STEP	2026-12-12T16:05:25.9355954Z Selecting previously unselected package libpipewire-0.3-common.
+tests	UNKNOWN STEP	2026-12-12T16:05:25.9454899Z Preparing to unpack .../89-libpipewire-0.3-common_1.6.2-1ubuntu1.3_all.deb ...
+tests	UNKNOWN STEP	2026-12-12T16:05:25.9461872Z Unpacking libpipewire-0.3-common (1.6.2-1ubuntu1.3) ...
+tests	UNKNOWN STEP	2026-12-12T16:05:25.9837309Z Setting up libgme0:amd64 (0.6.4-1) ...
+tests	UNKNOWN STEP	2026-12-12T16:05:25.9868323Z Setting up libchromaprint1:amd64 (1.6.0-2build1) ...
+tests	UNKNOWN STEP	2026-12-12T16:05:25.9884406Z Setting up libpipewire-0.3-common (1.6.2-1ubuntu1.3) ...
+tests	UNKNOWN STEP	2026-12-12T16:05:25.9900992Z Setting up libdvdread8t64:amd64 (7.0.1-1) ...
+tests	UNKNOWN STEP	2026-12-12T16:05:25.9946968Z Setting up libraw1394-11:amd64 (2.1.2-2build4) ...
+tests	UNKNOWN STEP	2026-12-12T16:05:25.9962647Z Setting up libfftw3-single3:amd64 (3.3.10-2fakesync1build3) ...
+tests	UNKNOWN STEP	2026-12-12T16:05:25.9977671Z Setting up libudfread3:amd64 (1.2.0-2) ...
+tests	UNKNOWN STEP	2026-12-12T16:05:25.9993453Z Setting up libspeex1:amd64 (1.2.1-3ubuntu0.26.04.1) ...
+tests	UNKNOWN STEP	2026-12-12T16:05:26.0050518Z Setting up libshine3:amd64 (3.1.1-3build1) ...
+tests	UNKNOWN STEP	2026-12-12T16:05:26.0065855Z Setting up libvpl2 (1:2.16.0-1) ...
+tests	UNKNOWN STEP	2026-12-12T16:05:26.0082001Z Setting up libtwolame0:amd64 (0.4.0-2build4) ...
+tests	UNKNOWN STEP	2026-12-12T16:05:26.0144132Z Setting up libgsm1:amd64 (1.0.23-2) ...
+tests	UNKNOWN STEP	2026-12-12T16:05:26.0159588Z Setting up libsoxr0:amd64 (0.1.3-4.1) ...
+tests	UNKNOWN STEP	2026-12-12T16:05:26.0175067Z Setting up libzix-0-0:amd64 (0.8.0-1) ...
+tests	UNKNOWN STEP	2026-12-12T16:05:26.0188571Z Setting up libx264-165:amd64 (2:0.165.3222+gitb35605ac-3build1) ...
+tests	UNKNOWN STEP	2026-12-12T16:05:26.0201561Z Setting up libcodec2-1.2:amd64 (1.2.0-4) ...
+tests	UNKNOWN STEP	2026-12-12T16:05:26.0247750Z Setting up fonts-noto-cjk (1:20240730+repack1-1build1) ...
+tests	UNKNOWN STEP	2026-12-12T16:05:26.0306727Z Setting up libmysofa1:amd64 (1.3.3+dfsg-1ubuntu2) ...
+tests	UNKNOWN STEP	2026-12-12T16:05:26.0319928Z Setting up libxcb-shape0:amd64 (1.17.0-2ubuntu1) ...
+tests	UNKNOWN STEP	2026-12-12T16:05:26.0332695Z Setting up libcdio19t64:amd64 (2.2.0-4build1) ...
+tests	UNKNOWN STEP	2026-12-12T16:05:26.0346307Z Setting up libmpg123-0t64:amd64 (1.33.3-2) ...
+tests	UNKNOWN STEP	2026-12-12T16:05:26.0359808Z Setting up libcjson1:amd64 (1.7.19-2) ...
+tests	UNKNOWN STEP	2026-12-12T16:05:26.0373466Z Setting up libxvidcore4:amd64 (2:1.3.7-3) ...
+tests	UNKNOWN STEP	2026-12-12T16:05:26.0386994Z Setting up libwebrtc-audio-processing-1-3:amd64 (1.3-3build2) ...
+tests	UNKNOWN STEP	2026-12-12T16:05:26.0419792Z Setting up libtheoraenc2:amd64 (1.2.0+dfsg-6) ...
+tests	UNKNOWN STEP	2026-12-12T16:05:26.0434133Z Setting up libcdio-cdda2t64:amd64 (10.2+2.0.2-2) ...
+tests	UNKNOWN STEP	2026-12-12T16:05:26.0447440Z Setting up librav1e0.8:amd64 (0.8.1-7) ...
+tests	UNKNOWN STEP	2026-12-12T16:05:26.0460539Z Setting up libtheoradec2:amd64 (1.2.0+dfsg-6) ...
+tests	UNKNOWN STEP	2026-12-12T16:05:26.0473487Z Setting up libvpx12:amd64 (1.16.0-3) ...
+tests	UNKNOWN STEP	2026-12-12T16:05:26.0487466Z Setting up libva2:amd64 (2.23.0-1ubuntu1) ...
+tests	UNKNOWN STEP	2026-12-12T16:05:26.0519049Z Setting up libsvtav1enc2:amd64 (2.3.0+dfsg-1build1) ...
+tests	UNKNOWN STEP	2026-12-12T16:05:26.0532836Z Setting up libopus0:amd64 (1.6.1-1) ...
+tests	UNKNOWN STEP	2026-12-12T16:05:26.0547044Z Setting up libcdio-paranoia2t64:amd64 (10.2+2.0.2-2) ...
+tests	UNKNOWN STEP	2026-12-12T16:05:26.0560613Z Setting up libdc1394-25:amd64 (2.2.6-6) ...
+tests	UNKNOWN STEP	2026-12-12T16:05:26.0573734Z Setting up libxv1:amd64 (2:1.0.13-1) ...
+tests	UNKNOWN STEP	2026-12-12T16:05:26.0591887Z Setting up libflac14:amd64 (1.5.0+ds-5) ...
+tests	UNKNOWN STEP	2026-12-12T16:05:26.0619030Z Setting up libaacs0:amd64 (0.11.1-4build1) ...
+tests	UNKNOWN STEP	2026-12-12T16:05:26.0638369Z Setting up libssh-4:amd64 (0.11.3-1ubuntu2.1) ...
+tests	UNKNOWN STEP	2026-12-12T16:05:26.0653153Z Setting up libplacebo360:amd64 (7.360.0-3) ...
+tests	UNKNOWN STEP	2026-12-12T16:05:26.0667072Z Setting up libbdplus0:amd64 (0.2.0-4build1) ...
+tests	UNKNOWN STEP	2026-12-12T16:05:26.0682426Z Setting up libvidstab1.1:amd64 (1.1.0-2.1) ...
+tests	UNKNOWN STEP	2026-12-12T16:05:26.0696685Z Setting up libsrt1.5-gnutls:amd64 (1.5.4-3) ...
+tests	UNKNOWN STEP	2026-12-12T16:05:26.0724576Z Setting up libflite1:amd64 (2.2-7build1) ...
+tests	UNKNOWN STEP	2026-12-12T16:05:26.0738968Z Setting up libdav1d7:amd64 (1.5.3-1) ...
+tests	UNKNOWN STEP	2026-12-12T16:05:26.0753437Z Setting up libva-drm2:amd64 (2.23.0-1ubuntu1) ...
+tests	UNKNOWN STEP	2026-12-12T16:05:26.0768390Z Setting up ocl-icd-libopencl1:amd64 (2.3.4-1) ...
+tests	UNKNOWN STEP	2026-12-12T16:05:26.0782426Z Setting up libasyncns0:amd64 (0.8-7) ...
+tests	UNKNOWN STEP	2026-12-12T16:05:26.0796192Z Setting up libvdpau1:amd64 (1.5-4) ...
+tests	UNKNOWN STEP	2026-12-12T16:05:26.0829830Z Setting up libbs2b0:amd64 (3.1.0+dfsg-8build1) ...
+tests	UNKNOWN STEP	2026-12-12T16:05:26.0844244Z Setting up libdecor-0-0:amd64 (0.2.5-1) ...
+tests	UNKNOWN STEP	2026-12-12T16:05:26.0858615Z Setting up libzimg2:amd64 (3.0.6+ds1-1) ...
+tests	UNKNOWN STEP	2026-12-12T16:05:26.0873271Z Setting up libopenal-data (1:1.25.1-2) ...
+tests	UNKNOWN STEP	2026-12-12T16:05:26.0891134Z Setting up libbluray3:amd64 (1:1.4.1-1) ...
+tests	UNKNOWN STEP	2026-12-12T16:05:26.0920567Z Setting up libunibreak6:amd64 (6.1-3build1) ...
+tests	UNKNOWN STEP	2026-12-12T16:05:26.0938370Z Setting up libmbedcrypto16:amd64 (3.6.5-0.1ubuntu2) ...
+tests	UNKNOWN STEP	2026-12-12T16:05:26.0952651Z Setting up libx265-215:amd64 (4.1-4) ...
+tests	UNKNOWN STEP	2026-12-12T16:05:26.0966485Z Setting up libsamplerate0:amd64 (0.2.2-4build2) ...
+tests	UNKNOWN STEP	2026-12-12T16:05:26.0980665Z Setting up libva-x11-2:amd64 (2.23.0-1ubuntu1) ...
+tests	UNKNOWN STEP	2026-12-12T16:05:26.0995281Z Setting up libdecor-0-plugin-1-gtk:amd64 (0.2.5-1) ...
+tests	UNKNOWN STEP	2026-12-12T16:05:26.1021361Z Setting up libopenmpt0t64:amd64 (0.8.4-1) ...
+tests	UNKNOWN STEP	2026-12-12T16:05:26.1034394Z Setting up libzvbi-common (0.2.44-1ubuntu2) ...
+tests	UNKNOWN STEP	2026-12-12T16:05:26.1049695Z Setting up libmp3lame0:amd64 (3.101~svn6525+dfsg-2ubuntu0.1) ...
+tests	UNKNOWN STEP	2026-12-12T16:05:26.1064349Z Setting up libvorbisenc2:amd64 (1.3.7-3build2) ...
+tests	UNKNOWN STEP	2026-12-12T16:05:26.1078285Z Setting up libdvdnav4:amd64 (7.0.0-2) ...
+tests	UNKNOWN STEP	2026-12-12T16:05:26.1092538Z Setting up libiec61883-0:amd64 (1.2.0-8) ...
+tests	UNKNOWN STEP	2026-12-12T16:05:26.1123297Z Setting up libserd-0-0:amd64 (0.32.6-1) ...
+tests	UNKNOWN STEP	2026-12-12T16:05:26.1138531Z Setting up libavc1394-0:amd64 (0.5.4-5build4) ...
+tests	UNKNOWN STEP	2026-12-12T16:05:26.1153799Z Setting up libzvbi0t64:amd64 (0.2.44-1ubuntu2) ...
+tests	UNKNOWN STEP	2026-12-12T16:05:26.1167960Z Setting up libavutil60:amd64 (7:8.0.1-3ubuntu2) ...
+tests	UNKNOWN STEP	2026-12-12T16:05:26.1181714Z Setting up libopenal1:amd64 (1:1.25.1-2) ...
+tests	UNKNOWN STEP	2026-12-12T16:05:26.1194861Z Setting up librist4:amd64 (0.2.11+dfsg-1build1) ...
+tests	UNKNOWN STEP	2026-12-12T16:05:26.1219548Z Setting up libass9:amd64 (1:0.17.4-2) ...
+tests	UNKNOWN STEP	2026-12-12T16:05:26.1235419Z Setting up libswscale9:amd64 (7:8.0.1-3ubuntu2) ...
+tests	UNKNOWN STEP	2026-12-12T16:05:26.1249502Z Setting up librubberband3:amd64 (4.0.0+dfsg-2ubuntu1) ...
+tests	UNKNOWN STEP	2026-12-12T16:05:26.1262927Z Setting up libswresample6:amd64 (7:8.0.1-3ubuntu2) ...
+tests	UNKNOWN STEP	2026-12-12T16:05:26.1276471Z Setting up libjack-jackd2-0:amd64 (1.9.22~dfsg-5build1) ...
+tests	UNKNOWN STEP	2026-12-12T16:05:26.1290286Z Setting up libsord-0-0:amd64 (0.16.20-1) ...
+tests	UNKNOWN STEP	2026-12-12T16:05:26.1328653Z Setting up libsratom-0-0:amd64 (0.6.20-1) ...
+tests	UNKNOWN STEP	2026-12-12T16:05:26.1342507Z Setting up libsndfile1:amd64 (1.2.2-4ubuntu0.26.04.2) ...
+tests	UNKNOWN STEP	2026-12-12T16:05:26.1355776Z Setting up liblilv-0-0:amd64 (0.26.2-1) ...
+tests	UNKNOWN STEP	2026-12-12T16:05:26.1369387Z Setting up libpulse0:amd64 (1:17.0+dfsg1-2ubuntu4) ...
+tests	UNKNOWN STEP	2026-12-12T16:05:26.1388160Z Setting up libspa-0.2-modules:amd64 (1.6.2-1ubuntu1.3) ...
+tests	UNKNOWN STEP	2026-12-12T16:05:26.1420029Z Setting up libavcodec62:amd64 (7:8.0.1-3ubuntu2) ...
+tests	UNKNOWN STEP	2026-12-12T16:05:26.1813972Z Setting up libpipewire-0.3-0t64:amd64 (1.6.2-1ubuntu1.3) ...
+tests	UNKNOWN STEP	2026-12-12T16:05:26.1826819Z Setting up libsdl2-classic:amd64 (2.32.10+dfsg-6) ...
+tests	UNKNOWN STEP	2026-12-12T16:05:26.1840820Z Setting up libavformat62:amd64 (7:8.0.1-3ubuntu2) ...
+tests	UNKNOWN STEP	2026-12-12T16:05:26.1853291Z Setting up libavfilter11:amd64 (7:8.0.1-3ubuntu2) ...
+tests	UNKNOWN STEP	2026-12-12T16:05:26.1865869Z Setting up libsdl2-2.0-0:amd64 (2.32.10+dfsg-6) ...
+tests	UNKNOWN STEP	2026-12-12T16:05:26.1879376Z Setting up libavdevice62:amd64 (7:8.0.1-3ubuntu2) ...
+tests	UNKNOWN STEP	2026-12-12T16:05:26.1891897Z Setting up ffmpeg (7:8.0.1-3ubuntu2) ...
+tests	UNKNOWN STEP	2026-12-12T16:05:26.1927042Z Processing triggers for libc-bin (2.43-2ubuntu2.7) ...
+tests	UNKNOWN STEP	2026-12-12T16:05:26.3746754Z Processing triggers for man-db (2.13.1-1build1) ...
+tests	UNKNOWN STEP	2026-12-12T16:05:26.3763946Z Not building database; man-db/auto-update is not 'true'.
+tests	UNKNOWN STEP	2026-12-12T16:05:26.3771813Z Processing triggers for fontconfig (2.17.1-3ubuntu1) ...
+tests	UNKNOWN STEP	2026-12-12T16:05:26.8597353Z 
+tests	UNKNOWN STEP	2026-12-12T16:05:26.8598447Z Running kernel seems to be up-to-date.
+tests	UNKNOWN STEP	2026-12-12T16:05:26.8598898Z 
+tests	UNKNOWN STEP	2026-12-12T16:05:26.8599123Z Restarting services...
+tests	UNKNOWN STEP	2026-12-12T16:05:26.8665459Z 
+tests	UNKNOWN STEP	2026-12-12T16:05:26.8666461Z Service restarts being deferred:
+tests	UNKNOWN STEP	2026-12-12T16:05:26.8668835Z  systemctl restart hosted-compute-agent.service
+tests	UNKNOWN STEP	2026-12-12T16:05:26.8669206Z 
+tests	UNKNOWN STEP	2026-12-12T16:05:26.8685636Z No containers need to be restarted.
+tests	UNKNOWN STEP	2026-12-12T16:05:26.8695609Z 
+tests	UNKNOWN STEP	2026-12-12T16:05:26.8695918Z No user sessions are running outdated binaries.
+tests	UNKNOWN STEP	2026-12-12T16:05:26.8696297Z 
+tests	UNKNOWN STEP	2026-12-12T16:05:26.8696705Z No VM guests are running outdated hypervisor (qemu) binaries on this host.
+tests	UNKNOWN STEP	2026-12-12T16:05:27.5376362Z ##[group]Run python -m pip install -r requirements-lock.txt
+tests	UNKNOWN STEP	2026-12-12T16:05:27.5376773Z ^[[36;1mpython -m pip install -r requirements-lock.txt^[[0m
+tests	UNKNOWN STEP	2026-12-12T16:05:27.5405795Z shell: /usr/bin/bash -e {0}
+tests	UNKNOWN STEP	2026-12-12T16:05:27.5405951Z env:
+tests	UNKNOWN STEP	2026-12-12T16:05:27.5406110Z   pythonLocation: /opt/hostedtoolcache/Python/3.13.18/x64
+tests	UNKNOWN STEP	2026-12-12T16:05:27.5406384Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.13.18/x64/lib/pkgconfig
+tests	UNKNOWN STEP	2026-12-12T16:05:27.5406637Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.13.18/x64
+tests	UNKNOWN STEP	2026-12-12T16:05:27.5406865Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.13.18/x64
+tests	UNKNOWN STEP	2026-12-12T16:05:27.5407092Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.13.18/x64
+tests	UNKNOWN STEP	2026-12-12T16:05:27.5407322Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.13.18/x64/lib
+tests	UNKNOWN STEP	2026-12-12T16:05:27.5407522Z ##[endgroup]
+tests	UNKNOWN STEP	2026-12-12T16:05:28.2193317Z Collecting altair==6.4.0 (from -r requirements-lock.txt (line 1))
+tests	UNKNOWN STEP	2026-12-12T16:05:28.2744705Z   Downloading altair-6.4.0-py3-none-any.whl.metadata (9.7 kB)
+tests	UNKNOWN STEP	2026-12-12T16:05:28.2940024Z Collecting annotated-doc==0.0.7 (from -r requirements-lock.txt (line 2))
+tests	UNKNOWN STEP	2026-12-12T16:05:28.3065356Z   Downloading annotated_doc-0.0.7-py3-none-any.whl.metadata (6.4 kB)
+tests	UNKNOWN STEP	2026-12-12T16:05:28.3238634Z Collecting annotated-types==0.8.0 (from -r requirements-lock.txt (line 3))
+tests	UNKNOWN STEP	2026-12-12T16:05:28.3367700Z   Downloading annotated_types-0.8.0-py3-none-any.whl.metadata (15 kB)
+tests	UNKNOWN STEP	2026-12-12T16:05:28.3616435Z Collecting anyio==4.16.0 (from -r requirements-lock.txt (line 4))
+tests	UNKNOWN STEP	2026-12-12T16:05:28.3742751Z   Downloading anyio-4.16.0-py3-none-any.whl.metadata (4.7 kB)
+tests	UNKNOWN STEP	2026-12-12T16:05:28.3936134Z Collecting attrs==26.1.0 (from -r requirements-lock.txt (line 5))
+tests	UNKNOWN STEP	2026-12-12T16:05:28.4063255Z   Downloading attrs-26.1.0-py3-none-any.whl.metadata (8.8 kB)
+tests	UNKNOWN STEP	2026-12-12T16:05:28.4284635Z Collecting certifi==2026.11.20 (from -r requirements-lock.txt (line 6))
+tests	UNKNOWN STEP	2026-12-12T16:05:28.4410140Z   Downloading certifi-2026.11.20-py3-none-any.whl.metadata (2.5 kB)
+tests	UNKNOWN STEP	2026-12-12T16:05:28.5348672Z Collecting charset-normalizer==3.5.3 (from -r requirements-lock.txt (line 7))
+tests	UNKNOWN STEP	2026-12-12T16:05:28.5473888Z   Downloading charset_normalizer-3.5.3-cp313-cp313-manylinux1_x86_64.manylinux_2_28_x86_64.manylinux_2_5_x86_64.whl.metadata (43 kB)
+tests	UNKNOWN STEP	2026-12-12T16:05:28.5801425Z Collecting click==8.5.1 (from -r requirements-lock.txt (line 8))
+tests	UNKNOWN STEP	2026-12-12T16:05:28.5911252Z   Downloading click-8.5.1-py3-none-any.whl.metadata (2.6 kB)
+tests	UNKNOWN STEP	2026-12-12T16:05:28.6087915Z Collecting colorama==0.4.6 (from -r requirements-lock.txt (line 9))
+tests	UNKNOWN STEP	2026-12-12T16:05:28.6225989Z   Downloading colorama-0.4.6-py2.py3-none-any.whl.metadata (17 kB)
+tests	UNKNOWN STEP	2026-12-12T16:05:28.6553734Z Collecting fastapi==0.167.0 (from -r requirements-lock.txt (line 10))
+tests	UNKNOWN STEP	2026-12-12T16:05:28.6687219Z   Downloading fastapi-0.167.0-py3-none-any.whl.metadata (27 kB)
+tests	UNKNOWN STEP	2026-12-12T16:05:28.6884446Z Collecting h11==0.16.0 (from -r requirements-lock.txt (line 11))
+tests	UNKNOWN STEP	2026-12-12T16:05:28.7007054Z   Downloading h11-0.16.0-py3-none-any.whl.metadata (8.3 kB)
+tests	UNKNOWN STEP	2026-12-12T16:05:28.7189914Z Collecting httpcore==1.0.9 (from -r requirements-lock.txt (line 12))
+tests	UNKNOWN STEP	2026-12-12T16:05:28.7316692Z   Downloading httpcore-1.0.9-py3-none-any.whl.metadata (21 kB)
+tests	UNKNOWN STEP	2026-12-12T16:05:28.7695419Z Collecting httptools==0.9.0 (from -r requirements-lock.txt (line 13))
+tests	UNKNOWN STEP	2026-12-12T16:05:28.7818099Z   Downloading httptools-0.9.0-cp313-cp313-manylinux1_x86_64.manylinux_2_28_x86_64.manylinux_2_5_x86_64.whl.metadata (3.5 kB)
+tests	UNKNOWN STEP	2026-12-12T16:05:28.8027564Z Collecting httpx==0.29.0 (from -r requirements-lock.txt (line 14))
+tests	UNKNOWN STEP	2026-12-12T16:05:28.8155724Z   Downloading httpx-0.29.0-py3-none-any.whl.metadata (7.1 kB)
+tests	UNKNOWN STEP	2026-12-12T16:05:28.8335845Z Collecting idna==3.22 (from -r requirements-lock.txt (line 15))
+tests	UNKNOWN STEP	2026-12-12T16:05:28.8462201Z   Downloading idna-3.22-py3-none-any.whl.metadata (7.2 kB)
+tests	UNKNOWN STEP	2026-12-12T16:05:28.8630242Z Collecting iniconfig==2.3.1 (from -r requirements-lock.txt (line 16))
+tests	UNKNOWN STEP	2026-12-12T16:05:28.8755637Z   Downloading iniconfig-2.3.1-py3-none-any.whl.metadata (2.8 kB)
+tests	UNKNOWN STEP	2026-12-12T16:05:28.8925938Z Collecting itsdangerous==2.2.0 (from -r requirements-lock.txt (line 17))
+tests	UNKNOWN STEP	2026-12-12T16:05:28.9049955Z   Downloading itsdangerous-2.2.0-py3-none-any.whl.metadata (1.9 kB)
+tests	UNKNOWN STEP	2026-12-12T16:05:28.9226746Z Collecting Jinja2==3.1.6 (from -r requirements-lock.txt (line 18))
+tests	UNKNOWN STEP	2026-12-12T16:05:28.9352998Z   Downloading jinja2-3.1.6-py3-none-any.whl.metadata (2.9 kB)
+tests	UNKNOWN STEP	2026-12-12T16:05:28.9554757Z Collecting jsonschema==4.26.0 (from -r requirements-lock.txt (line 19))
+tests	UNKNOWN STEP	2026-12-12T16:05:28.9684112Z   Downloading jsonschema-4.26.0-py3-none-any.whl.metadata (7.6 kB)
+tests	UNKNOWN STEP	2026-12-12T16:05:28.9860924Z Collecting jsonschema-specifications==2025.9.1 (from -r requirements-lock.txt (line 20))
+tests	UNKNOWN STEP	2026-12-12T16:05:28.9987213Z   Downloading jsonschema_specifications-2025.9.1-py3-none-any.whl.metadata (2.9 kB)
+tests	UNKNOWN STEP	2026-12-12T16:05:29.0338617Z Collecting MarkupSafe==3.0.4 (from -r requirements-lock.txt (line 21))
+tests	UNKNOWN STEP	2026-12-12T16:05:29.0465582Z   Downloading markupsafe-3.0.4-cp313-cp313-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl.metadata (2.7 kB)
+tests	UNKNOWN STEP	2026-12-12T16:05:29.0715450Z Collecting narwhals==2.31.0 (from -r requirements-lock.txt (line 22))
+tests	UNKNOWN STEP	2026-12-12T16:05:29.0841439Z   Downloading narwhals-2.31.0-py3-none-any.whl.metadata (15 kB)
+tests	UNKNOWN STEP	2026-12-12T16:05:29.1939988Z Collecting numpy==2.5.5 (from -r requirements-lock.txt (line 23))
+tests	UNKNOWN STEP	2026-12-12T16:05:29.2067213Z   Downloading numpy-2.5.5-cp313-cp313-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl.metadata (6.6 kB)
+tests	UNKNOWN STEP	2026-12-12T16:05:29.2263144Z Collecting opentelemetry-api==1.46.1 (from -r requirements-lock.txt (line 24))
+tests	UNKNOWN STEP	2026-12-12T16:05:29.2390004Z   Downloading opentelemetry_api-1.46.1-py3-none-any.whl.metadata (1.5 kB)
+tests	UNKNOWN STEP	2026-12-12T16:05:29.2575663Z Collecting packaging==26.4 (from -r requirements-lock.txt (line 25))
+tests	UNKNOWN STEP	2026-12-12T16:05:29.2697250Z   Downloading packaging-26.4-py3-none-any.whl.metadata (3.5 kB)
+tests	UNKNOWN STEP	2026-12-12T16:05:29.3330174Z Collecting pandas==3.1.2 (from -r requirements-lock.txt (line 26))
+tests	UNKNOWN STEP	2026-12-12T16:05:29.3457040Z   Downloading pandas-3.1.2-cp313-cp313-manylinux_2_24_x86_64.manylinux_2_28_x86_64.whl.metadata (16 kB)
+tests	UNKNOWN STEP	2026-12-12T16:05:29.4298877Z Collecting pillow==13.0.0 (from -r requirements-lock.txt (line 27))
+tests	UNKNOWN STEP	2026-12-12T16:05:29.4428354Z   Downloading pillow-13.0.0-cp313-cp313-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl.metadata (9.1 kB)
+tests	UNKNOWN STEP	2026-12-12T16:05:29.4610863Z Collecting pluggy==1.7.0 (from -r requirements-lock.txt (line 28))
+tests	UNKNOWN STEP	2026-12-12T16:05:29.4736191Z   Downloading pluggy-1.7.0-py3-none-any.whl.metadata (5.0 kB)
+tests	UNKNOWN STEP	2026-12-12T16:05:29.5453464Z Collecting protobuf==7.37.0 (from -r requirements-lock.txt (line 29))
+tests	UNKNOWN STEP	2026-12-12T16:05:29.5579747Z   Downloading protobuf-7.37.0-cp310-abi3-manylinux2014_x86_64.whl.metadata (587 bytes)
+tests	UNKNOWN STEP	2026-12-12T16:05:29.6056500Z Collecting pyarrow==26.0.1 (from -r requirements-lock.txt (line 30))
+tests	UNKNOWN STEP	2026-12-12T16:05:29.6198876Z   Downloading pyarrow-26.0.1-cp313-cp313-manylinux_2_28_x86_64.whl.metadata (3.0 kB)
+tests	UNKNOWN STEP	2026-12-12T16:05:29.6740288Z Collecting pydantic==2.14.4 (from -r requirements-lock.txt (line 31))
+tests	UNKNOWN STEP	2026-12-12T16:05:29.6867220Z   Downloading pydantic-2.14.4-py3-none-any.whl.metadata (143 kB)
+tests	UNKNOWN STEP	2026-12-12T16:05:30.0627051Z Collecting pydantic_core==2.50.5 (from -r requirements-lock.txt (line 32))
+tests	UNKNOWN STEP	2026-12-12T16:05:30.0757739Z   Downloading pydantic_core-2.50.5-cp313-cp313-manylinux2014_x86_64.manylinux_2_17_x86_64.whl.metadata (6.6 kB)
+tests	UNKNOWN STEP	2026-12-12T16:05:30.0945645Z Collecting pydeck==0.9.4 (from -r requirements-lock.txt (line 33))
+tests	UNKNOWN STEP	2026-12-12T16:05:30.1076734Z   Downloading pydeck-0.9.4-py2.py3-none-any.whl.metadata (4.2 kB)
+tests	UNKNOWN STEP	2026-12-12T16:05:30.1278296Z Collecting Pygments==2.21.0 (from -r requirements-lock.txt (line 34))
+tests	UNKNOWN STEP	2026-12-12T16:05:30.1405322Z   Downloading pygments-2.21.0-py3-none-any.whl.metadata (2.5 kB)
+tests	UNKNOWN STEP	2026-12-12T16:05:30.1631672Z Collecting pytest==9.2.0 (from -r requirements-lock.txt (line 35))
+tests	UNKNOWN STEP	2026-12-12T16:05:30.1759985Z   Downloading pytest-9.2.0-py3-none-any.whl.metadata (7.9 kB)
+tests	UNKNOWN STEP	2026-12-12T16:05:30.1942834Z Collecting python-dateutil==4.0.0 (from -r requirements-lock.txt (line 36))
+tests	UNKNOWN STEP	2026-12-12T16:05:30.2070343Z   Downloading python_dateutil-4.0.0-py3-none-any.whl.metadata (7.3 kB)
+tests	UNKNOWN STEP	2026-12-12T16:05:30.2251718Z Collecting python-dotenv==1.2.4 (from -r requirements-lock.txt (line 37))
+tests	UNKNOWN STEP	2026-12-12T16:05:30.2378291Z   Downloading python_dotenv-1.2.4-py3-none-any.whl.metadata (29 kB)
+tests	UNKNOWN STEP	2026-12-12T16:05:30.2561295Z Collecting python-multipart==0.0.34 (from -r requirements-lock.txt (line 38))
+tests	UNKNOWN STEP	2026-12-12T16:05:30.2688143Z   Downloading python_multipart-0.0.34-py3-none-any.whl.metadata (6.3 kB)
+tests	UNKNOWN STEP	2026-12-12T16:05:30.2975611Z Collecting PyYAML==6.0.4 (from -r requirements-lock.txt (line 39))
+tests	UNKNOWN STEP	2026-12-12T16:05:30.3102468Z   Downloading pyyaml-6.0.4-cp313-cp313-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl.metadata (2.3 kB)
+tests	UNKNOWN STEP	2026-12-12T16:05:30.3302814Z Collecting referencing==0.37.0 (from -r requirements-lock.txt (line 40))
+tests	UNKNOWN STEP	2026-12-12T16:05:30.3429556Z   Downloading referencing-0.37.0-py3-none-any.whl.metadata (2.8 kB)
+tests	UNKNOWN STEP	2026-12-12T16:05:30.3640017Z Collecting requests==2.34.2 (from -r requirements-lock.txt (line 41))
+tests	UNKNOWN STEP	2026-12-12T16:05:30.3768056Z   Downloading requests-2.34.2-py3-none-any.whl.metadata (4.8 kB)
+tests	UNKNOWN STEP	2026-12-12T16:05:30.5040027Z Collecting rpds-py==2026.9.1 (from -r requirements-lock.txt (line 42))
+tests	UNKNOWN STEP	2026-12-12T16:05:30.5170783Z   Downloading rpds_py-2026.9.1-cp313-cp313-manylinux_2_17_x86_64.manylinux2014_x86_64.whl.metadata (4.1 kB)
+tests	UNKNOWN STEP	2026-12-12T16:05:30.5391034Z Collecting starlette==1.10.0 (from -r requirements-lock.txt (line 43))
+tests	UNKNOWN STEP	2026-12-12T16:05:30.5517479Z   Downloading starlette-1.10.0-py3-none-any.whl.metadata (6.6 kB)
+tests	UNKNOWN STEP	2026-12-12T16:05:30.5771099Z Collecting streamlit==1.68.0 (from -r requirements-lock.txt (line 44))
+tests	UNKNOWN STEP	2026-12-12T16:05:30.5899148Z   Downloading streamlit-1.68.0-py3-none-any.whl.metadata (14 kB)
+tests	UNKNOWN STEP	2026-12-12T16:05:30.6077372Z Collecting typing-inspection==0.4.5 (from -r requirements-lock.txt (line 45))
+tests	UNKNOWN STEP	2026-12-12T16:05:30.6203336Z   Downloading typing_inspection-0.4.5-py3-none-any.whl.metadata (2.6 kB)
+tests	UNKNOWN STEP	2026-12-12T16:05:30.6401904Z Collecting typing_extensions==4.16.0 (from -r requirements-lock.txt (line 46))
+tests	UNKNOWN STEP	2026-12-12T16:05:30.6528325Z   Downloading typing_extensions-4.16.0-py3-none-any.whl.metadata (3.3 kB)
+tests	UNKNOWN STEP	2026-12-12T16:05:30.6704372Z Collecting tzdata==2026.6 (from -r requirements-lock.txt (line 47))
+tests	UNKNOWN STEP	2026-12-12T16:05:30.6842661Z   Downloading tzdata-2026.6-py2.py3-none-any.whl.metadata (1.4 kB)
+tests	UNKNOWN STEP	2026-12-12T16:05:30.7046322Z Collecting urllib3==2.8.0 (from -r requirements-lock.txt (line 48))
+tests	UNKNOWN STEP	2026-12-12T16:05:30.7172406Z   Downloading urllib3-2.8.0-py3-none-any.whl.metadata (7.4 kB)
+tests	UNKNOWN STEP	2026-12-12T16:05:30.7391230Z Collecting uvicorn==0.56.0 (from -r requirements-lock.txt (line 49))
+tests	UNKNOWN STEP	2026-12-12T16:05:30.7519330Z   Downloading uvicorn-0.56.0-py3-none-any.whl.metadata (6.8 kB)
+tests	UNKNOWN STEP	2026-12-12T16:05:30.7842234Z Collecting watchdog==7.1.1 (from -r requirements-lock.txt (line 50))
+tests	UNKNOWN STEP	2026-12-12T16:05:30.7974816Z   Downloading watchdog-7.1.1-py3-none-manylinux_2_17_x86_64.whl.metadata (69 kB)
+tests	UNKNOWN STEP	2026-12-12T16:05:30.8429815Z Collecting watchfiles==1.3.0 (from -r requirements-lock.txt (line 51))
+tests	UNKNOWN STEP	2026-12-12T16:05:30.8555901Z   Downloading watchfiles-1.3.0-cp310-abi3-manylinux_2_17_x86_64.manylinux2014_x86_64.whl.metadata (4.9 kB)
+tests	UNKNOWN STEP	2026-12-12T16:05:30.9213753Z Collecting websockets==17.4 (from -r requirements-lock.txt (line 52))
+tests	UNKNOWN STEP	2026-12-12T16:05:30.9344682Z   Downloading websockets-17.4-cp313-cp313-manylinux1_x86_64.manylinux_2_28_x86_64.manylinux_2_5_x86_64.whl.metadata (6.3 kB)
+tests	UNKNOWN STEP	2026-12-12T16:05:31.0005074Z Downloading altair-6.4.0-py3-none-any.whl (799 kB)
+tests	UNKNOWN STEP	2026-12-12T16:05:31.0292152Z    鈹佲攣鈹佲攣鈹佲攣鈹佲攣鈹佲攣鈹佲攣鈹佲攣鈹佲攣鈹佲攣鈹佲攣鈹佲攣鈹佲攣鈹佲攣鈹佲攣鈹佲攣鈹佲攣鈹佲攣鈹佲攣鈹佲攣鈹佲攣 799.0/799.0 kB 39.7 MB/s  0:00:00
+tests	UNKNOWN STEP	2026-12-12T16:05:31.0419327Z Downloading annotated_doc-0.0.7-py3-none-any.whl (5.3 kB)
+tests	UNKNOWN STEP	2026-12-12T16:05:31.0559828Z Downloading annotated_types-0.8.0-py3-none-any.whl (13 kB)
+tests	UNKNOWN STEP	2026-12-12T16:05:31.0705898Z Downloading anyio-4.16.0-py3-none-any.whl (134 kB)
+tests	UNKNOWN STEP	2026-12-12T16:05:31.0848512Z Downloading attrs-26.1.0-py3-none-any.whl (67 kB)
+tests	UNKNOWN STEP	2026-12-12T16:05:31.0991254Z Downloading certifi-2026.11.20-py3-none-any.whl (127 kB)
+tests	UNKNOWN STEP	2026-12-12T16:05:31.1135311Z Downloading charset_normalizer-3.5.3-cp313-cp313-manylinux1_x86_64.manylinux_2_28_x86_64.manylinux_2_5_x86_64.whl (256 kB)
+tests	UNKNOWN STEP	2026-12-12T16:05:31.1281895Z Downloading click-8.5.1-py3-none-any.whl (126 kB)
+tests	UNKNOWN STEP	2026-12-12T16:05:31.1425514Z Downloading colorama-0.4.6-py2.py3-none-any.whl (25 kB)
+tests	UNKNOWN STEP	2026-12-12T16:05:31.1566536Z Downloading fastapi-0.167.0-py3-none-any.whl (161 kB)
+tests	UNKNOWN STEP	2026-12-12T16:05:31.1714309Z Downloading h11-0.16.0-py3-none-any.whl (37 kB)
+tests	UNKNOWN STEP	2026-12-12T16:05:31.1855270Z Downloading httpcore-1.0.9-py3-none-any.whl (78 kB)
+tests	UNKNOWN STEP	2026-12-12T16:05:31.1995794Z Downloading httptools-0.9.0-cp313-cp313-manylinux1_x86_64.manylinux_2_28_x86_64.manylinux_2_5_x86_64.whl (520 kB)
+tests	UNKNOWN STEP	2026-12-12T16:05:31.2162269Z Downloading httpx-0.29.0-py3-none-any.whl (73 kB)
+tests	UNKNOWN STEP	2026-12-12T16:05:31.2304522Z Downloading idna-3.22-py3-none-any.whl (70 kB)
+tests	UNKNOWN STEP	2026-12-12T16:05:31.2449955Z Downloading iniconfig-2.3.1-py3-none-any.whl (7.6 kB)
+tests	UNKNOWN STEP	2026-12-12T16:05:31.2588290Z Downloading itsdangerous-2.2.0-py3-none-any.whl (16 kB)
+tests	UNKNOWN STEP	2026-12-12T16:05:31.2727265Z Downloading jinja2-3.1.6-py3-none-any.whl (134 kB)
+tests	UNKNOWN STEP	2026-12-12T16:05:31.2869208Z Downloading jsonschema-4.26.0-py3-none-any.whl (90 kB)
+tests	UNKNOWN STEP	2026-12-12T16:05:31.3008182Z Downloading jsonschema_specifications-2025.9.1-py3-none-any.whl (18 kB)
+tests	UNKNOWN STEP	2026-12-12T16:05:31.3150030Z Downloading markupsafe-3.0.4-cp313-cp313-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl (23 kB)
+tests	UNKNOWN STEP	2026-12-12T16:05:31.3289644Z Downloading narwhals-2.31.0-py3-none-any.whl (510 kB)
+tests	UNKNOWN STEP	2026-12-12T16:05:31.3452658Z Downloading numpy-2.5.5-cp313-cp313-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl (15.7 MB)
+tests	UNKNOWN STEP	2026-12-12T16:05:31.5606526Z    鈹佲攣鈹佲攣鈹佲攣鈹佲攣鈹佲攣鈹佲攣鈹佲攣鈹佲攣鈹佲攣鈹佲攣鈹佲攣鈹佲攣鈹佲攣鈹佲攣鈹佲攣鈹佲攣鈹佲攣鈹佲攣鈹佲攣鈹佲攣 15.7/15.7 MB 72.4 MB/s  0:00:00
+tests	UNKNOWN STEP	2026-12-12T16:05:31.5855303Z Downloading opentelemetry_api-1.46.1-py3-none-any.whl (65 kB)
+tests	UNKNOWN STEP	2026-12-12T16:05:31.5999548Z Downloading packaging-26.4-py3-none-any.whl (140 kB)
+tests	UNKNOWN STEP	2026-12-12T16:05:31.6146731Z Downloading pandas-3.1.2-cp313-cp313-manylinux_2_24_x86_64.manylinux_2_28_x86_64.whl (12.0 MB)
+tests	UNKNOWN STEP	2026-12-12T16:05:31.7612654Z    鈹佲攣鈹佲攣鈹佲攣鈹佲攣鈹佲攣鈹佲攣鈹佲攣鈹佲攣鈹佲攣鈹佲攣鈹佲攣鈹佲攣鈹佲攣鈹佲攣鈹佲攣鈹佲攣鈹佲攣鈹佲攣鈹佲攣鈹佲攣 12.0/12.0 MB 80.8 MB/s  0:00:00
+tests	UNKNOWN STEP	2026-12-12T16:05:31.7741446Z Downloading pillow-13.0.0-cp313-cp313-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl (7.1 MB)
+tests	UNKNOWN STEP	2026-12-12T16:05:31.8595207Z    鈹佲攣鈹佲攣鈹佲攣鈹佲攣鈹佲攣鈹佲攣鈹佲攣鈹佲攣鈹佲攣鈹佲攣鈹佲攣鈹佲攣鈹佲攣鈹佲攣鈹佲攣鈹佲攣鈹佲攣鈹佲攣鈹佲攣鈹佲攣 7.1/7.1 MB 81.9 MB/s  0:00:00
+tests	UNKNOWN STEP	2026-12-12T16:05:31.8723584Z Downloading pluggy-1.7.0-py3-none-any.whl (27 kB)
+tests	UNKNOWN STEP	2026-12-12T16:05:31.8864623Z Downloading protobuf-7.37.0-cp310-abi3-manylinux2014_x86_64.whl (360 kB)
+tests	UNKNOWN STEP	2026-12-12T16:05:31.9015235Z Downloading pyarrow-26.0.1-cp313-cp313-manylinux_2_28_x86_64.whl (55.0 MB)
+tests	UNKNOWN STEP	2026-12-12T16:05:32.5641477Z    鈹佲攣鈹佲攣鈹佲攣鈹佲攣鈹佲攣鈹佲攣鈹佲攣鈹佲攣鈹佲攣鈹佲攣鈹佲攣鈹佲攣鈹佲攣鈹佲攣鈹佲攣鈹佲攣鈹佲攣鈹佲攣鈹佲攣鈹佲攣 55.0/55.0 MB 82.8 MB/s  0:00:00
+tests	UNKNOWN STEP	2026-12-12T16:05:32.5772759Z Downloading pydantic-2.14.4-py3-none-any.whl (494 kB)
+tests	UNKNOWN STEP	2026-12-12T16:05:32.5922302Z Downloading pydantic_core-2.50.5-cp313-cp313-manylinux2014_x86_64.manylinux_2_17_x86_64.whl (2.3 MB)
+tests	UNKNOWN STEP	2026-12-12T16:05:32.6171919Z    鈹佲攣鈹佲攣鈹佲攣鈹佲攣鈹佲攣鈹佲攣鈹佲攣鈹佲攣鈹佲攣鈹佲攣鈹佲攣鈹佲攣鈹佲攣鈹佲攣鈹佲攣鈹佲攣鈹佲攣鈹佲攣鈹佲攣鈹佲攣 2.3/2.3 MB 85.6 MB/s  0:00:00
+tests	UNKNOWN STEP	2026-12-12T16:05:32.6300255Z Downloading pydeck-0.9.4-py2.py3-none-any.whl (13.1 MB)
+tests	UNKNOWN STEP	2026-12-12T16:05:32.7909313Z    鈹佲攣鈹佲攣鈹佲攣鈹佲攣鈹佲攣鈹佲攣鈹佲攣鈹佲攣鈹佲攣鈹佲攣鈹佲攣鈹佲攣鈹佲攣鈹佲攣鈹佲攣鈹佲攣鈹佲攣鈹佲攣鈹佲攣鈹佲攣 13.1/13.1 MB 80.3 MB/s  0:00:00
+tests	UNKNOWN STEP	2026-12-12T16:05:32.8038675Z Downloading pygments-2.21.0-py3-none-any.whl (1.3 MB)
+tests	UNKNOWN STEP	2026-12-12T16:05:32.8171152Z    鈹佲攣鈹佲攣鈹佲攣鈹佲攣鈹佲攣鈹佲攣鈹佲攣鈹佲攣鈹佲攣鈹佲攣鈹佲攣鈹佲攣鈹佲攣鈹佲攣鈹佲攣鈹佲攣鈹佲攣鈹佲攣鈹佲攣鈹佲攣 1.3/1.3 MB 83.0 MB/s  0:00:00
+tests	UNKNOWN STEP	2026-12-12T16:05:32.8301211Z Downloading pytest-9.2.0-py3-none-any.whl (411 kB)
+tests	UNKNOWN STEP	2026-12-12T16:05:32.8450376Z Downloading python_dateutil-4.0.0-py3-none-any.whl (92 kB)
+tests	UNKNOWN STEP	2026-12-12T16:05:32.8590672Z Downloading python_dotenv-1.2.4-py3-none-any.whl (23 kB)
+tests	UNKNOWN STEP	2026-12-12T16:05:32.8729892Z Downloading python_multipart-0.0.34-py3-none-any.whl (32 kB)
+tests	UNKNOWN STEP	2026-12-12T16:05:32.8871091Z Downloading pyyaml-6.0.4-cp313-cp313-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl (838 kB)
+tests	UNKNOWN STEP	2026-12-12T16:05:32.8909729Z    鈹佲攣鈹佲攣鈹佲攣鈹佲攣鈹佲攣鈹佲攣鈹佲攣鈹佲攣鈹佲攣鈹佲攣鈹佲攣鈹佲攣鈹佲攣鈹佲攣鈹佲攣鈹佲攣鈹佲攣鈹佲攣鈹佲攣鈹佲攣 838.5/838.5 kB 253.5 MB/s  0:00:00
+tests	UNKNOWN STEP	2026-12-12T16:05:32.9044745Z Downloading referencing-0.37.0-py3-none-any.whl (26 kB)
+tests	UNKNOWN STEP	2026-12-12T16:05:32.9238569Z Downloading requests-2.34.2-py3-none-any.whl (73 kB)
+tests	UNKNOWN STEP	2026-12-12T16:05:32.9380794Z Downloading urllib3-2.8.0-py3-none-any.whl (135 kB)
+tests	UNKNOWN STEP	2026-12-12T16:05:32.9530096Z Downloading rpds_py-2026.9.1-cp313-cp313-manylinux_2_17_x86_64.manylinux2014_x86_64.whl (370 kB)
+tests	UNKNOWN STEP	2026-12-12T16:05:32.9674634Z Downloading starlette-1.10.0-py3-none-any.whl (80 kB)
+tests	UNKNOWN STEP	2026-12-12T16:05:32.9814819Z Downloading streamlit-1.68.0-py3-none-any.whl (11.4 MB)
+tests	UNKNOWN STEP	2026-12-12T16:05:33.1118759Z    鈹佲攣鈹佲攣鈹佲攣鈹佲攣鈹佲攣鈹佲攣鈹佲攣鈹佲攣鈹佲攣鈹佲攣鈹佲攣鈹佲攣鈹佲攣鈹佲攣鈹佲攣鈹佲攣鈹佲攣鈹佲攣鈹佲攣鈹佲攣 11.4/11.4 MB 87.7 MB/s  0:00:00
+tests	UNKNOWN STEP	2026-12-12T16:05:33.1237959Z Downloading typing_extensions-4.16.0-py3-none-any.whl (45 kB)
+tests	UNKNOWN STEP	2026-12-12T16:05:33.1382251Z Downloading uvicorn-0.56.0-py3-none-any.whl (88 kB)
+tests	UNKNOWN STEP	2026-12-12T16:05:33.1525952Z Downloading watchdog-7.1.1-py3-none-manylinux_2_17_x86_64.whl (116 kB)
+tests	UNKNOWN STEP	2026-12-12T16:05:33.1667757Z Downloading websockets-17.4-cp313-cp313-manylinux1_x86_64.manylinux_2_28_x86_64.manylinux_2_5_x86_64.whl (226 kB)
+tests	UNKNOWN STEP	2026-12-12T16:05:33.1815679Z Downloading typing_inspection-0.4.5-py3-none-any.whl (14 kB)
+tests	UNKNOWN STEP	2026-12-12T16:05:33.1955618Z Downloading tzdata-2026.6-py2.py3-none-any.whl (348 kB)
+tests	UNKNOWN STEP	2026-12-12T16:05:33.2107503Z Downloading watchfiles-1.3.0-cp310-abi3-manylinux_2_17_x86_64.manylinux2014_x86_64.whl (458 kB)
+tests	UNKNOWN STEP	2026-12-12T16:05:33.4365757Z Installing collected packages: websockets, watchdog, urllib3, tzdata, typing_extensions, rpds-py, PyYAML, python-multipart, python-dotenv, Pygments, pyarrow, protobuf, pluggy, pillow, packaging, numpy, narwhals, MarkupSafe, itsdangerous, iniconfig, idna, httptools, h11, colorama, click, charset-normalizer, certifi, attrs, annotated-types, annotated-doc, uvicorn, typing-inspection, requests, referencing, python-dateutil, pytest, pydantic_core, opentelemetry-api, Jinja2, httpcore, anyio, watchfiles, starlette, pydeck, pydantic, pandas, jsonschema-specifications, httpx, jsonschema, fastapi, altair, streamlit
+tests	UNKNOWN STEP	2026-12-12T16:05:42.0765711Z 
+tests	UNKNOWN STEP	2026-12-12T16:05:42.0785763Z Successfully installed Jinja2-3.1.6 MarkupSafe-3.0.4 PyYAML-6.0.4 Pygments-2.21.0 altair-6.4.0 annotated-doc-0.0.7 annotated-types-0.8.0 anyio-4.16.0 attrs-26.1.0 certifi-2026.11.20 charset-normalizer-3.5.3 click-8.5.1 colorama-0.4.6 fastapi-0.167.0 h11-0.16.0 httpcore-1.0.9 httptools-0.9.0 httpx-0.29.0 idna-3.22 iniconfig-2.3.1 itsdangerous-2.2.0 jsonschema-4.26.0 jsonschema-specifications-2025.9.1 narwhals-2.31.0 numpy-2.5.5 opentelemetry-api-1.46.1 packaging-26.4 pandas-3.1.2 pillow-13.0.0 pluggy-1.7.0 protobuf-7.37.0 pyarrow-26.0.1 pydantic-2.14.4 pydantic_core-2.50.5 pydeck-0.9.4 pytest-9.2.0 python-dateutil-4.0.0 python-dotenv-1.2.4 python-multipart-0.0.34 referencing-0.37.0 requests-2.34.2 rpds-py-2026.9.1 starlette-1.10.0 streamlit-1.68.0 typing-inspection-0.4.5 typing_extensions-4.16.0 tzdata-2026.6 urllib3-2.8.0 uvicorn-0.56.0 watchdog-7.1.1 watchfiles-1.3.0 websockets-17.4
+tests	UNKNOWN STEP	2026-12-12T16:05:42.0791560Z 
+tests	UNKNOWN STEP	2026-12-12T16:05:42.0791821Z [notice] A new release of pip is available: 26.3 -> 26.3.1
+tests	UNKNOWN STEP	2026-12-12T16:05:42.0792242Z [notice] To update, run: pip install --upgrade pip
+tests	UNKNOWN STEP	2026-12-12T16:05:42.3607646Z ##[group]Run python -m pytest
+tests	UNKNOWN STEP	2026-12-12T16:05:42.3607955Z ^[[36;1mpython -m pytest^[[0m
+tests	UNKNOWN STEP	2026-12-12T16:05:42.3644347Z shell: /usr/bin/bash -e {0}
+tests	UNKNOWN STEP	2026-12-12T16:05:42.3644592Z env:
+tests	UNKNOWN STEP	2026-12-12T16:05:42.3644848Z   pythonLocation: /opt/hostedtoolcache/Python/3.13.18/x64
+tests	UNKNOWN STEP	2026-12-12T16:05:42.3645520Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.13.18/x64/lib/pkgconfig
+tests	UNKNOWN STEP	2026-12-12T16:05:42.3646139Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.13.18/x64
+tests	UNKNOWN STEP	2026-12-12T16:05:42.3646510Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.13.18/x64
+tests	UNKNOWN STEP	2026-12-12T16:05:42.3646880Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.13.18/x64
+tests	UNKNOWN STEP	2026-12-12T16:05:42.3647258Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.13.18/x64/lib
+tests	UNKNOWN STEP	2026-12-12T16:05:42.3647578Z ##[endgroup]
+tests	UNKNOWN STEP	2026-12-12T16:05:43.2471248Z ============================= test session starts ==============================
+tests	UNKNOWN STEP	2026-12-12T16:05:43.2471937Z platform linux -- Python 3.13.18, pytest-9.2.0, pluggy-1.7.0
+tests	UNKNOWN STEP	2026-12-12T16:05:43.2472587Z rootdir: /home/runner/work/AIclip/AIclip
+tests	UNKNOWN STEP	2026-12-12T16:05:43.2473035Z configfile: pytest.ini
+tests	UNKNOWN STEP	2026-12-12T16:05:43.2473391Z testpaths: tests
+tests	UNKNOWN STEP	2026-12-12T16:05:43.2473759Z plugins: anyio-4.16.0
+tests	UNKNOWN STEP	2026-12-12T16:05:43.2474141Z collected 85 items
+tests	UNKNOWN STEP	2026-12-12T16:05:43.2474401Z 
+tests	UNKNOWN STEP	2026-12-12T16:05:43.3267281Z tests/p3/test_du01.py .............                                      [ 15%]
+tests	UNKNOWN STEP	2026-12-12T16:05:44.2283065Z tests/test_analyzer.py ........................                          [ 43%]
+tests	UNKNOWN STEP	2026-12-12T16:05:54.3427323Z tests/test_app.py ....................                                   [ 67%]
+tests	UNKNOWN STEP	2026-12-12T16:05:54.3472992Z tests/test_contract.py .....                                             [ 72%]
+tests	UNKNOWN STEP	2026-12-12T16:05:55.7360719Z tests/test_e2e.py ..                                                     [ 75%]
+tests	UNKNOWN STEP	2026-12-12T16:05:58.5551767Z tests/test_editor.py ...                                                 [ 78%]
+tests	UNKNOWN STEP	2026-12-12T16:05:58.5700731Z tests/test_pipeline.py ............                                      [ 92%]
+tests	UNKNOWN STEP	2026-12-12T16:05:58.6814086Z tests/test_transcription.py .                                            [ 94%]
+tests	UNKNOWN STEP	2026-12-12T16:05:58.7736865Z tests/test_workspace.py .....                                            [100%]
+tests	UNKNOWN STEP	2026-12-12T16:05:58.7737427Z 
+tests	UNKNOWN STEP	2026-12-12T16:05:58.7738005Z ============================= 85 passed in 15.91s ==============================
+tests	UNKNOWN STEP	2026-12-12T16:05:58.9068398Z ##[group]Run python scripts/export_openapi.py --check
+tests	UNKNOWN STEP	2026-12-12T16:05:58.9068827Z ^[[36;1mpython scripts/export_openapi.py --check^[[0m
+tests	UNKNOWN STEP	2026-12-12T16:05:58.9105743Z shell: /usr/bin/bash -e {0}
+tests	UNKNOWN STEP	2026-12-12T16:05:58.9105983Z env:
+tests	UNKNOWN STEP	2026-12-12T16:05:58.9106226Z   pythonLocation: /opt/hostedtoolcache/Python/3.13.18/x64
+tests	UNKNOWN STEP	2026-12-12T16:05:58.9106650Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.13.18/x64/lib/pkgconfig
+tests	UNKNOWN STEP	2026-12-12T16:05:58.9107066Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.13.18/x64
+tests	UNKNOWN STEP	2026-12-12T16:05:58.9107430Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.13.18/x64
+tests	UNKNOWN STEP	2026-12-12T16:05:58.9107797Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.13.18/x64
+tests	UNKNOWN STEP	2026-12-12T16:05:58.9108168Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.13.18/x64/lib
+tests	UNKNOWN STEP	2026-12-12T16:05:58.9108485Z ##[endgroup]
+tests	UNKNOWN STEP	2026-12-12T16:05:59.0947124Z CHECK OK: /home/runner/work/AIclip/AIclip/contracts/openapi.json 涓?app.openapi() 涓€鑷?(paths=2)
+tests	UNKNOWN STEP	2026-12-12T16:05:59.1237343Z ##[group]Run python scripts/check_phase3.py
+tests	UNKNOWN STEP	2026-12-12T16:05:59.1237704Z ^[[36;1mpython scripts/check_phase3.py^[[0m
+tests	UNKNOWN STEP	2026-12-12T16:05:59.1269847Z shell: /usr/bin/bash -e {0}
+tests	UNKNOWN STEP	2026-12-12T16:05:59.1270007Z env:
+tests	UNKNOWN STEP	2026-12-12T16:05:59.1270177Z   pythonLocation: /opt/hostedtoolcache/Python/3.13.18/x64
+tests	UNKNOWN STEP	2026-12-12T16:05:59.1270445Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.13.18/x64/lib/pkgconfig
+tests	UNKNOWN STEP	2026-12-12T16:05:59.1270712Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.13.18/x64
+tests	UNKNOWN STEP	2026-12-12T16:05:59.1270945Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.13.18/x64
+tests	UNKNOWN STEP	2026-12-12T16:05:59.1271317Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.13.18/x64
+tests	UNKNOWN STEP	2026-12-12T16:05:59.1271682Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.13.18/x64/lib
+tests	UNKNOWN STEP	2026-12-12T16:05:59.1271995Z ##[endgroup]
+tests	UNKNOWN STEP	2026-12-12T16:05:59.1621944Z fatal: ambiguous argument 'phase2-final-20261208^{}': unknown revision or path not in the working tree.
+tests	UNKNOWN STEP	2026-12-12T16:05:59.1622759Z Use '--' to separate paths from revisions, like this:
+tests	UNKNOWN STEP	2026-12-12T16:05:59.1623326Z 'git <command> [<revision>...] -- [<file>...]'
+tests	UNKNOWN STEP	2026-12-12T16:05:59.1932184Z Traceback (most recent call last):
+tests	UNKNOWN STEP	2026-12-12T16:05:59.1962518Z   File "/home/runner/work/AIclip/AIclip/scripts/check_phase3.py", line 145, in <module>
+tests	UNKNOWN STEP	2026-12-12T16:05:59.1985453Z     raise SystemExit(main())
+tests	UNKNOWN STEP	2026-12-12T16:05:59.1992511Z                      ~~~~^^
+tests	UNKNOWN STEP	2026-12-12T16:05:59.2005715Z   File "/home/runner/work/AIclip/AIclip/scripts/check_phase3.py", line 130, in main
+tests	UNKNOWN STEP	2026-12-12T16:05:59.2023342Z     history_count = check_history(errors)
+tests	UNKNOWN STEP	2026-12-12T16:05:59.2024153Z   File "/home/runner/work/AIclip/AIclip/scripts/check_phase3.py", line 24, in check_history
+tests	UNKNOWN STEP	2026-12-12T16:05:59.2024827Z     tag_target = git("rev-parse", "phase2-final-20261208^{}")
+tests	UNKNOWN STEP	2026-12-12T16:05:59.2025724Z   File "/home/runner/work/AIclip/AIclip/scripts/check_phase3.py", line 20, in git
+tests	UNKNOWN STEP	2026-12-12T16:05:59.2026715Z     return subprocess.check_output(["git", "-C", str(ROOT), *args], text=True, encoding="utf-8").strip()
+tests	UNKNOWN STEP	2026-12-12T16:05:59.2027406Z            ~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests	UNKNOWN STEP	2026-12-12T16:05:59.2028145Z   File "/opt/hostedtoolcache/Python/3.13.18/x64/lib/python3.13/subprocess.py", line 473, in check_output
+tests	UNKNOWN STEP	2026-12-12T16:05:59.2028853Z     return run(*popenargs, stdout=PIPE, timeout=timeout, check=True,
+tests	UNKNOWN STEP	2026-12-12T16:05:59.2029372Z            ~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests	UNKNOWN STEP	2026-12-12T16:05:59.2029794Z                **kwargs).stdout
+tests	UNKNOWN STEP	2026-12-12T16:05:59.2030149Z                ^^^^^^^^^
+tests	UNKNOWN STEP	2026-12-12T16:05:59.2030701Z   File "/opt/hostedtoolcache/Python/3.13.18/x64/lib/python3.13/subprocess.py", line 578, in run
+tests	UNKNOWN STEP	2026-12-12T16:05:59.2031352Z     raise CalledProcessError(retcode, process.args,
+tests	UNKNOWN STEP	2026-12-12T16:05:59.2031840Z                              output=stdout, stderr=stderr)
+tests	UNKNOWN STEP	2026-12-12T16:05:59.2032830Z subprocess.CalledProcessError: Command '['git', '-C', '/home/runner/work/AIclip/AIclip', 'rev-parse', 'phase2-final-20261208^{}']' returned non-zero exit status 128.
+tests	UNKNOWN STEP	2026-12-12T16:05:59.2053936Z ##[error]Process completed with exit code 1.
+tests	UNKNOWN STEP	2026-12-12T16:05:59.2154901Z Post job cleanup.
+tests	UNKNOWN STEP	2026-12-12T16:05:59.2757735Z [command]/usr/bin/git version
+tests	UNKNOWN STEP	2026-12-12T16:05:59.2774267Z git version 2.56.1
+tests	UNKNOWN STEP	2026-12-12T16:05:59.2806002Z Temporarily overriding HOME='/home/runner/work/_temp/5d53bdac-7cb9-4857-a422-689ff5547f90' before making global git config changes
+tests	UNKNOWN STEP	2026-12-12T16:05:59.2806985Z Adding repository directory to the temporary git global config as a safe directory
+tests	UNKNOWN STEP	2026-12-12T16:05:59.2828023Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/AIclip/AIclip
+tests	UNKNOWN STEP	2026-12-12T16:05:59.2885622Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+tests	UNKNOWN STEP	2026-12-12T16:05:59.2926121Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+tests	UNKNOWN STEP	2026-12-12T16:05:59.3277854Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+tests	UNKNOWN STEP	2026-12-12T16:05:59.3325802Z http.https://github.com/.extraheader
+tests	UNKNOWN STEP	2026-12-12T16:05:59.3331943Z [command]/usr/bin/git config --local --unset-all http.https://github.com/.extraheader
+tests	UNKNOWN STEP	2026-12-12T16:05:59.3380789Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+tests	UNKNOWN STEP	2026-12-12T16:05:59.3713809Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+tests	UNKNOWN STEP	2026-12-12T16:05:59.3743617Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+tests	UNKNOWN STEP	2026-12-12T16:05:59.4090859Z Cleaning up orphan processes
+tests	UNKNOWN STEP	2026-12-12T16:05:59.4346593Z ##[warning]Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/checkout@v4, actions/setup-node@v4, actions/setup-python@v5. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/
