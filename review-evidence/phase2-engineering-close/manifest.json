@@ -1,0 +1,36 @@
+{
+  "schema_version": 1,
+  "code_commit": "60f773e438e948fb19c16f2b487db2fdfee14215",
+  "render_fix_commit": "6a1e0531648614653bde41314a874dc734bd299c",
+  "recorded_on": "2026-12-11",
+  "scene": "campus",
+  "mode": "collaborative",
+  "target_seconds": 38,
+  "subtitles": true,
+  "keep_original_audio": true,
+  "analysis_model": "qwen3.8-omni-flash",
+  "asr_model": "qwen-audio-3.1-asr-flash",
+  "artifacts": [
+    {
+      "id": "initial",
+      "file": "initial.mp4",
+      "description": "真实 S1 初版，发布修订 5",
+      "bytes": 18499347,
+      "duration_seconds": 38.0,
+      "sha256": "4ba4fc4ec5679be44593f48fa2c6d62afa36ad833a02ad74cda33459a05d2cba"
+    },
+    {
+      "id": "chat-edit",
+      "file": "chat-edit.mp4",
+      "description": "同任务对话改剪版，发布修订 10；video_01 开场 [20,23) 秒",
+      "bytes": 17740511,
+      "duration_seconds": 38.0,
+      "sha256": "7f66b91f6bdb60461e63cff526dae8a9862300671584205776c5cde15bd5b775"
+    }
+  ],
+  "notes": [
+    "两版均通过 FFprobe 和 FFmpeg 完整音视频解码。",
+    "真实 ASR 部分区间失败并按既有规则跳过对应字幕。",
+    "共享媒体用于工程复核和后续人工复审，不代表 #14/#15 创作质量通过。"
+  ]
+}
