@@ -27,6 +27,10 @@ npm ci --prefix web
 npm run check --prefix web
 # TypeScript通过；7 tests passed；Vite production build通过
 
+[只读契约盘点]
+独立 explore 子代理阅读 DU-02任务、PRD/ACCEPTANCE/ARCHITECTURE、server/web/core真实代码；未修改文件、未提交。
+输出整理为 contract.md。发现 AT004–006 的真实资源路径依赖 DU-03，已保留为待负责人决定的验收时序风险，未自行改标准。
+
 [未执行]
 DU-02 新功能测试：尚未实现
 HC-02：未执行
