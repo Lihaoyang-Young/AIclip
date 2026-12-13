@@ -59,4 +59,4 @@
 | 日期 | 变更 | 状态 |
 | --- | --- | --- |
 | 2026-12-11 | 基于最新固定SHA编制本计划，14DU与需求映射 | 文档已编制，代码与产品未验收 |
-| 2026-12-11 | DU-01选择Vite、React 19、TypeScript 5.9、原生CSS、Lucide图标；FastAPI提供同源健康与元信息API，OpenAPI生成前端类型。原生CSS减少新手项目的构建和主题依赖；TypeScript 5.9受openapi-typescript 7.13对等依赖约束。仅改变非关键实现库，不改变产品范围或验收口径。 | HC-01已由组员明确通过并接受本轮Chromium范围；远端CI收口进行中 |
+| 2026-12-11 | DU-01选择Vite、React 19、TypeScript 5.9、原生CSS、Lucide图标；FastAPI提供同源健康与元信息API，OpenAPI生成前端类型。原生CSS减少新手项目的构建和主题依赖；TypeScript 5.9受openapi-typescript 7.13对等依赖约束。仅改变非关键实现库，不改变产品范围或验收口径。 | HC-01通过并接受本轮Chromium范围；远端CI run 49118444097 已成功，DU-01收口 |

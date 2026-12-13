@@ -75,3 +75,8 @@ GitHub workflow 同步使用 fetch-depth: 0，并在 Tag 不存在时按上述�
 真实模型/媒体生成：DU-01 不适用，未调用
 Firefox/WebKit 与生产服务器：未执行；HC-01 接受本轮 Chromium 范围
 独立 Reviewer：见 review.md；HC-01：见 human.md，已通过
+
+[远端 CI 实际监听]
+gh pr checks 18 --watch --interval 20
+# run 49118444097 初始 pending，约 1m43s 后 tests pass
+# DU-01 人工与远端技术检查均通过，PR保持草稿，不合并

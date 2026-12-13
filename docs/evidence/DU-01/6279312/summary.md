@@ -1,6 +1,6 @@
 # DU-01 Developer 验收证据
 
-状态：Developer、独立 Reviewer 与 HC-01 均通过；正在修复审核方指出的远端 CI 本地 Tag 依赖，成功检查前不宣称本DU全部收口。
+状态：Developer、独立 Reviewer、HC-01 与远端 CI 均通过；DU-01 已收口。远端修复验证为 run 49118444097。
 
 ## 版本、环境与范围
 

@@ -32,7 +32,7 @@
 
 ## 收口边界
 
-审核方同时指出同一 HEAD 的远端 CI 因 `phase2-final-20261208` 在 clean checkout 中不存在而失败，要求修复后收口。该反馈属实；当前正在通过完整检出和从固定 SHA 重建本地锚点修复 CI。**HC-01 本身已通过；DU-01 的最终 CI 状态以 PR #18 最新检查为准，未收到成功检查前不把本 DU 写成全部收口。**
+审核方同时指出同一 HEAD 的远端 CI 因 `phase2-final-20261208` 在 clean checkout 中不存在而失败，要求修复后收口。该反馈属实；工作流已改为完整检出并在需要时从固定 SHA 重建本地锚点，不推送或修改远端 Tag。修复提交 `e016abd` 的远端 [run 49118444097](https://github.com/Lihaoyang-Young/AIclip/actions/runs/49118444097) 已通过，Developer 使用 `gh pr checks 18 --watch` 实际等待到 `tests pass`。**HC-01 与远端 CI 均通过，DU-01 已收口。**
 
 | 参与者匿名ID | 路径/任务 | 独立完成 | 耗时 | 求助/阻断 | 反馈与产物 |
 | --- | --- | --- | --- | --- | --- |
