@@ -185,6 +185,30 @@ def _seed_artifact(
     return artifact_id
 
 
+def _seed_document_and_cache(
+    database: Database, project: dict[str, Any], owner_id: str,
+) -> None:
+    with database.write() as connection:
+        connection.execute(
+            "INSERT INTO project_documents(project_id, owner_id, kind, revision, "
+            "schema_version, payload_json, payload_hash, created_at, updated_at) "
+            "VALUES (?, ?, 'conversation', 1, 1, '{}', ?, ?, ?)",
+            (project["project_id"], owner_id, "0" * 64, _now(), _now()),
+        )
+        connection.execute(
+            "INSERT INTO analysis_cache(project_id, owner_id, cache_key, analysis_type, "
+            "input_json, input_hash, model_json, prompt_hash, skill_json, parameters_json, "
+            "analyzer_version, result_schema_version, result_schema_json, result_json, "
+            "result_hash, status, created_at, updated_at) "
+            "VALUES (?, ?, ?, 'analysis', '{}', ?, '{}', ?, '{}', '{}', 'a', 'r', "
+            "'{\"type\":\"object\"}', '{\"ready\":true}', ?, 'ready', ?, ?)",
+            (
+                project["project_id"], owner_id, uuid.uuid4().hex, "1" * 64,
+                "2" * 64, "3" * 64, _now(), _now(),
+            ),
+        )
+
+
 @pytest.fixture
 def app(tmp_path: Path) -> Any:
     return create_app(
@@ -289,9 +313,18 @@ def test_auth_real_flow_cookie_csrf_hashes_rotation_and_expiry(app: Any) -> None
             headers=ORIGIN_HEADERS,
         ).status_code == 200
         latest = client.cookies.get(SESSION_COOKIE)
-        logout = client.post("/api/auth/logout", headers=_csrf(client))
+        latest_csrf = client.cookies.get(CSRF_COOKIE)
+        logout_headers = _csrf(client)
+        logout = client.post("/api/auth/logout", headers=logout_headers)
         assert logout.status_code == 204 and logout.content == b""
         assert app.state.auth_service.get_session(latest) is None
+        # Retry after a lost first response: old cookies must be accepted only by
+        # the logout path, and the response must clear them again.
+        client.cookies.set(SESSION_COOKIE, latest)
+        client.cookies.set(CSRF_COOKIE, latest_csrf)
+        repeated = client.post("/api/auth/logout", headers=logout_headers)
+        assert repeated.status_code == 204
+        assert len(repeated.headers.get_list("set-cookie")) == 2
         assert client.get("/api/auth/me").status_code == 401
 
 
@@ -526,6 +559,11 @@ def test_project_ownership_delete_isolation_and_active_job_coordination(app: Any
         asset_id, _ = _seed_asset(app.state.database, first, owner_a)
         job_id = _seed_job(app.state.database, first, owner_a, status="running")
         artifact_id = _seed_artifact(app.state.database, first, owner_a, job_id)
+        _seed_document_and_cache(app.state.database, first, owner_a)
+        second_asset = _seed_asset(app.state.database, second, owner_a)[0]
+        second_job = _seed_job(app.state.database, second, owner_a, status="succeeded")
+        _seed_artifact(app.state.database, second, owner_a, second_job)
+        _seed_document_and_cache(app.state.database, second, owner_a)
         unknown = str(uuid.uuid4())
         with _client(app) as bob:
             _register(bob, "Bob")
@@ -626,6 +664,46 @@ def test_project_ownership_delete_isolation_and_active_job_coordination(app: Any
             ).fetchone()
         assert tombstone["status"] == "deleted"
         assert json.loads(tombstone["state_json"])["status"] == "deleted"
+        with app.state.database.read() as connection:
+            for table in ("assets", "jobs", "artifacts", "project_documents", "analysis_cache"):
+                assert connection.execute(
+                    f"SELECT COUNT(*) FROM {table} WHERE project_id = ?",
+                    (first["project_id"],),
+                ).fetchone()[0] == 0, table
+                assert connection.execute(
+                    f"SELECT COUNT(*) FROM {table} WHERE project_id = ?",
+                    (second["project_id"],),
+                ).fetchone()[0] == 1, table
+
+        # Inject a failure after earlier DELETE statements have run. Everything,
+        # including the tombstone transition, must roll back as one transaction.
+        rollback = _create(alice, "delete-rollback").json()
+        _seed_asset(app.state.database, rollback, owner_a)
+        rollback_job = _seed_job(app.state.database, rollback, owner_a, status="succeeded")
+        _seed_artifact(app.state.database, rollback, owner_a, rollback_job)
+        _seed_document_and_cache(app.state.database, rollback, owner_a)
+        with app.state.database.write() as connection:
+            connection.execute(
+                "CREATE TRIGGER reject_document_delete BEFORE DELETE ON project_documents "
+                "BEGIN SELECT RAISE(ABORT, 'injected delete failure'); END"
+            )
+        try:
+            with pytest.raises(sqlite3.IntegrityError, match="injected delete failure"):
+                app.state.project_service.delete(
+                    owner_a, rollback["project_id"], expected_revision=1,
+                )
+        finally:
+            with app.state.database.write() as connection:
+                connection.execute("DROP TRIGGER reject_document_delete")
+        with app.state.database.read() as connection:
+            assert connection.execute(
+                "SELECT status FROM projects WHERE project_id = ?", (rollback["project_id"],),
+            ).fetchone()[0] == "active"
+            for table in ("assets", "jobs", "artifacts", "project_documents", "analysis_cache"):
+                assert connection.execute(
+                    f"SELECT COUNT(*) FROM {table} WHERE project_id = ?",
+                    (rollback["project_id"],),
+                ).fetchone()[0] == 1, table
 
 
 def test_analysis_cache_complete_key_hit_isolation_invalidation_and_schema(app: Any) -> None:
@@ -1001,3 +1079,26 @@ def test_openapi_exposes_only_du02_real_routes_and_unknown_api_error_shape(app: 
         assert malformed.status_code == 422
         assert malformed.json()["code"] == "validation_failed"
         assert set(malformed.json()) == {"code", "message", "retryable", "trace_id"}
+
+
+@pytest.mark.parametrize("built", [False, True])
+def test_bare_and_unknown_api_never_fall_back_to_spa(
+    tmp_path: Path, built: bool,
+) -> None:
+    dist = tmp_path / "dist"
+    if built:
+        dist.mkdir()
+        (dist / "index.html").write_text("<html>SPA</html>", encoding="utf-8")
+    app = create_app(
+        web_dist=dist,
+        data_dir=tmp_path / "private-data",
+        secure_cookies=False,
+    )
+    with _client(app) as client:
+        for path in ("/api", "/api/", "/api/not-implemented"):
+            for method in ("GET", "POST"):
+                response = client.request(method, path, follow_redirects=False)
+                assert response.status_code == 404, (built, method, path, response.text)
+                assert response.headers["content-type"].startswith("application/json")
+                assert response.json()["code"] == response.json()["error"] == "api_not_found"
+                assert "text/html" not in response.headers["content-type"]

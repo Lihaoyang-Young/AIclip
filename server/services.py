@@ -291,6 +291,17 @@ class AuthService:
                 (_now_epoch(), principal.session_id),
             )
 
+    def logout_token(self, raw_token: str | None, csrf_hash: str) -> None:
+        """Revoke only the matching raw-token/CSRF hashes; safe to replay logout."""
+        if not raw_token:
+            return
+        with self.database.write(immediate=True) as connection:
+            connection.execute(
+                "UPDATE sessions SET revoked_at = COALESCE(revoked_at, ?) "
+                "WHERE token_hash = ? AND csrf_hash = ?",
+                (_now_epoch(), token_hash(raw_token), csrf_hash),
+            )
+
 
 class ResourceService:
     """Single nested ownership boundary reused by current and future services."""
@@ -588,4 +599,13 @@ class ProjectService:
                 status="deleted",
                 now=now,
             )
+            # Keep the project tombstone, but delete associated data in the same
+            # transaction. Artifacts precede jobs because of their job FK.
+            for table in (
+                "artifacts", "analysis_cache", "project_documents", "assets", "jobs",
+            ):
+                connection.execute(
+                    f"DELETE FROM {table} WHERE project_id = ? AND owner_id = ?",
+                    (project_id, owner_id),
+                )
             return 204, None

@@ -234,6 +234,20 @@ def create_app(
             raise ServiceError(403, "csrf_failed", "安全令牌与会话不匹配")
         return principal
 
+    def require_logout_csrf(request: Request) -> str:
+        """Allow safe logout retries without granting access to any other API."""
+        _same_origin(request, signal_required=False)
+        cookie_value = request.cookies.get(CSRF_COOKIE)
+        header_value = request.headers.get(CSRF_HEADER)
+        if not cookie_value or not header_value or not hmac.compare_digest(
+            cookie_value, header_value
+        ):
+            raise ServiceError(403, "csrf_failed", "安全令牌缺失或不匹配")
+        try:
+            return token_hash(header_value)
+        except (UnicodeEncodeError, ValueError):
+            raise ServiceError(403, "csrf_failed", "安全令牌缺失或不匹配")
+
     def run_throttled(request: Request, key: str, operation: Any) -> Any:
         try:
             throttler.check(key)
@@ -334,9 +348,10 @@ def create_app(
         tags=["auth"],
     )
     def api_logout(
-        principal: SessionPrincipal = Depends(require_csrf),
+        request: Request,
+        csrf_hash: str = Depends(require_logout_csrf),
     ) -> Response:
-        auth.logout(principal)
+        auth.logout_token(request.cookies.get(SESSION_COOKIE), csrf_hash)
         response = Response(status_code=204, headers={"Cache-Control": "no-store"})
         _clear_auth_cookies(response, settings)
         return response
@@ -432,11 +447,16 @@ def create_app(
 
     # This catch-all must stay after every real API registration.
     @app.api_route(
+        "/api",
+        methods=["GET", "HEAD", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
+        include_in_schema=False,
+    )
+    @app.api_route(
         "/api/{unhandled_path:path}",
         methods=["GET", "HEAD", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
         include_in_schema=False,
     )
-    def api_unknown(request: Request, unhandled_path: str) -> JSONResponse:
+    def api_unknown(request: Request, unhandled_path: str = "") -> JSONResponse:
         message = f"未知的 API 路径：/api/{unhandled_path}"
         error = ServiceError(404, "api_not_found", message)
         return JSONResponse(

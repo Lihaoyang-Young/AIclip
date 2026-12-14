@@ -42,4 +42,20 @@ raw/process-restart-first-failure.log：测试客户端CSRF 403
 真实模型/真实新媒体/Worker执行：DU-03范围
 独立Reviewer：见review.md，尚未执行
 HC-02：见human.md，尚未执行
+
+[首次审查退回后的修复]
+.\.venv\Scripts\python.exe -m pytest tests/p3/test_du02.py tests/p3/test_du02_process.py -q
+# 13 passed in 20.53s
+npm --prefix web run check
+# 22 tests passed，TypeScript与build通过
+.\.venv\Scripts\python.exe -m pytest -q --junitxml=<temp>/du02-review-fix-pytest.xml
+# 98 passed, 9 subtests, 0 skipped in 56.12s
+npm --prefix web run test:e2e
+# 首次Vite command-lock，未进入测试；清理本工作区遗留PID后8 passed in 23.1s
+.\.venv\Scripts\python.exe scripts\export_openapi.py --check
+.\.venv\Scripts\python.exe scripts\check_phase3.py
+git diff --check
+# 全部通过
+辅助证据：Lighthouse登录页accessibility=1、best-practices=1；npm audit 0 vulnerabilities。
+独立Reviewer修复复查：尚未执行，见review.md
 新分支push/PR：待独立Reviewer后按人工审核要求处理

@@ -316,6 +316,28 @@ describe("DU-01 workspace regressions in a DU-02 project context", () => {
     expect((await screen.findAllByText(APP_META.version)).length).toBeGreaterThan(0);
   });
 
+  it("preserves the HTTP 503 meta regression without stale version or a blank workspace", async () => {
+    let unavailable = true;
+    installApi({
+      initialProjects: [projectFixture("p1", "503项目")],
+      onRequest: (url) => {
+        if (url.pathname === "/api/meta" && unavailable) {
+          return errorResponse(503, "service_unavailable", "HTTP 503：服务暂时不可用。");
+        }
+        return undefined;
+      },
+    });
+    const user = userEvent.setup();
+    renderApp("/projects/p1/workspace/planning");
+    expect(await screen.findByRole("alert")).toHaveTextContent("HTTP 503");
+    expect(screen.queryByText(APP_META.version)).not.toBeInTheDocument();
+    expect(screen.getByRole("heading", { level: 1, name: "拍摄规划" })).toBeInTheDocument();
+    unavailable = false;
+    await user.click(screen.getByRole("button", { name: "重新连接" }));
+    await waitFor(() => expect(screen.queryByRole("alert")).not.toBeInTheDocument());
+    expect((await screen.findAllByText(APP_META.version)).length).toBeGreaterThan(0);
+  });
+
   it("rejects malformed success responses without crashing the shell", async () => {
     installApi({ onRequest: (url) => url.pathname === "/api/meta" ? jsonResponse({ version: 42, stages: [] }) : undefined });
     renderApp();

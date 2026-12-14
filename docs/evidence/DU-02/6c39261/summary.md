@@ -1,6 +1,6 @@
 # DU-02 Developer 验收证据
 
-状态：Developer AI 检查完成，待独立 Reviewer；HC-02 未执行。
+状态：首次独立审查退回后的修复回归已通过，待同一 Reviewer 复查；HC-02 未执行。
 
 ## 提交、环境与范围
 
@@ -18,8 +18,8 @@
 | P3-AT004 / R004 | 两用户项目API及服务层Asset/Job/Artifact归属、随机未知ID、owner/角色篡改、嵌套项目关系 | 自己正查成功，他人和未知资源一致拒绝；未实现未来API保持404，未拿它冒充权限通过 | 同上 |
 | P3-AT005 / R005 | 两种入口、同名不同ID、创建幂等、改名、阶段CAS、删除目标隔离、活跃Job 202/deleting | 项目CRUD通过；冲突409含current_revision；运行中项目不会伪装已停止或已清理 | 同上 |
 | P3-AT006 / R006 | 版本化SQLite、状态/索引一致、迁移/备份/写入失败、缓存键/Schema/NaN/hash、真实进程重启 | 新Uvicorn进程使用同一DB恢复名称、阶段和revision；首次真实进程用例因测试客户端漏CSRF失败，修正后3.19秒通过 | `raw/process-restart-*.log`、`raw/pytest-final.log` |
-| 全量累计回归 | `python -m pytest -q --junitxml=.../pytest.xml` | **96 passed、9 subtests、0 failed、0 skipped**，44.92秒；1个Starlette TestClient弃用警告 | `raw/pytest-final.log`、`raw/pytest.xml` |
-| 前端 | `npm run check` | TypeScript、2文件21项组件测试、生产构建通过；无skip | `raw/web-check.log` |
+| 全量累计回归 | `python -m pytest -q --junitxml=.../pytest.xml` | **98 passed、9 subtests、0 failed、0 skipped**，56.12秒（首次审查修复后的全量）；1个Starlette TestClient弃用警告 | `raw/pytest-final.log`、`raw/pytest.xml` |
+| 前端 | `npm run check` | TypeScript、2文件22项组件测试、生产构建通过；无skip（含恢复的HTTP 503回归） | `raw/web-check.log` |
 | 真实浏览器 | `npm run test:e2e` | **8/8通过**，40.5秒；真实Uvicorn/SQLite/Chromium，隔离数据目录和端口 | `raw/e2e.log` |
 | 契约与历史 | OpenAPI `--check`、`check_phase3.py`、pip check、git diff --check | 8条真实API路径与生成类型一致；54历史blob、62需求/用例、14DU、634链接通过；无依赖冲突/格式错误 | `raw/docs-final.log` |
 
