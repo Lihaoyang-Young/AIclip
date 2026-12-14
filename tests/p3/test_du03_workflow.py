@@ -13,6 +13,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from typing import Any
 
+import numpy as np
 import pytest
 from fastapi.testclient import TestClient
 
@@ -27,6 +28,7 @@ class Provider:
     def __init__(self) -> None:
         self.analysis_calls = 0
         self.asr_calls = 0
+        self.clips: list[dict[str, Any]] | None = None
         self.server: ThreadingHTTPServer
         self.thread: threading.Thread
 
@@ -55,7 +57,7 @@ class Provider:
                         content = {
                             "tool": "assemble",
                             "workflow_id": "campus_vlog_v1",
-                            "clips": [{
+                            "clips": provider.clips or [{
                                 "source_id": "video_01",
                                 "start": 0,
                                 "end": 1,
@@ -136,12 +138,12 @@ def _register(client: TestClient, username: str) -> None:
     assert response.status_code == 201, response.text
 
 
-def _make_video(path: Path) -> Path:
+def _make_video(path: Path, duration: float = 1) -> Path:
     path.parent.mkdir(parents=True, exist_ok=True)
     subprocess.run([
         "ffmpeg", "-nostdin", "-v", "error", "-xerror", "-y",
-        "-f", "lavfi", "-i", "color=c=red:s=320x180:r=30:d=1",
-        "-f", "lavfi", "-i", "sine=frequency=1000:sample_rate=48000:duration=1",
+        "-f", "lavfi", "-i", f"color=c=red:s=320x180:r=30:d={duration}",
+        "-f", "lavfi", "-i", f"sine=frequency=1000:sample_rate=48000:duration={duration}",
         "-map", "0:v:0", "-map", "1:a:0", "-c:v", "libx264",
         "-pix_fmt", "yuv420p", "-c:a", "aac", str(path),
     ], check=True, capture_output=True, timeout=60)
@@ -183,11 +185,27 @@ def _create_project(client: TestClient, name: str = "Workflow") -> dict[str, Any
     return response.json()
 
 
-def _upload(client: TestClient, project_id: str, video: Path) -> dict[str, Any]:
+def _upload(
+    client: TestClient,
+    project_id: str,
+    video: Path,
+    *,
+    expected_revision: int = 1,
+    media_type: str = "video",
+    key: str = "video-1",
+) -> dict[str, Any]:
     response = client.post(
         f"/api/projects/{project_id}/assets",
-        data={"expected_revision": "1", "idempotency_key": "video-1"},
-        files={"file": ("sample.mp4", video.read_bytes(), "video/mp4")},
+        data={
+            "expected_revision": str(expected_revision),
+            "idempotency_key": key,
+            "media_type": media_type,
+        },
+        files={"file": (
+            video.name,
+            video.read_bytes(),
+            "audio/wav" if media_type == "audio" else "video/mp4",
+        )},
         headers=_csrf(client),
     )
     assert response.status_code == 201, response.text
@@ -210,6 +228,8 @@ def _create_assessment(
     target_us: int = 1_000_000,
     goal: str = "完整展示测试事件",
     subtitles: bool = False,
+    music_asset_id: str | None = None,
+    fade: bool = False,
 ) -> dict[str, Any]:
     current = _workspace(client, project_id)["project"]
     response = client.post(
@@ -224,7 +244,8 @@ def _create_assessment(
             "render_options": {
                 "subtitles": subtitles,
                 "keep_original": True,
-                "fade": False,
+                "fade": fade,
+                "music_asset_id": music_asset_id,
             },
             "expected_revision": current["project_revision"],
             "idempotency_key": key,
@@ -444,3 +465,123 @@ def test_fine_mode_requires_preference_before_cut_and_render(
             _approve(client, project["project_id"], "cut")
             assert worker.run_once() is True
             assert _workspace(client, project["project_id"])["artifacts"][0]["current"] is True
+
+
+@pytest.mark.parametrize("failure_mode", ["missing", "corrupt"])
+def test_music_mix_fade_and_missing_or_corrupt_music_fallback(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, failure_mode: str,
+) -> None:
+    video = _make_video(tmp_path / "music-input.mp4", duration=2)
+    music_path = tmp_path / "music.wav"
+    subprocess.run([
+        "ffmpeg", "-nostdin", "-v", "error", "-xerror", "-y",
+        "-f", "lavfi", "-i", "sine=frequency=330:sample_rate=48000:duration=2",
+        str(music_path),
+    ], check=True, capture_output=True, timeout=60)
+    with Provider() as provider:
+        provider.clips = [
+            {"source_id": "video_01", "start": 0, "end": 1, "reason": "前半段"},
+            {"source_id": "video_01", "start": 1, "end": 2, "reason": "后半段"},
+        ]
+        app = _stack(tmp_path, monkeypatch, provider)
+        worker = _worker(app)
+        with _client(app) as client:
+            _register(client, f"MusicOwner-{failure_mode}")
+            project = _create_project(client, f"Music-{failure_mode}")
+            asset = _upload(client, project["project_id"], video)
+            music = _upload(
+                client,
+                project["project_id"],
+                music_path,
+                expected_revision=2,
+                media_type="audio",
+                key="music-asset",
+            )
+            _create_assessment(
+                client,
+                project["project_id"],
+                asset["asset_id"],
+                key="music-assessment",
+                mode="collaborative",
+                target_us=2_000_000,
+                music_asset_id=music["asset_id"],
+                fade=True,
+            )
+            assert worker.run_once() is True
+            _approve(client, project["project_id"], "creation")
+            assert worker.run_once() is True
+            _approve(client, project["project_id"], "cut")
+            assert worker.run_once() is True
+            workspace = _workspace(client, project["project_id"])
+            artifact = workspace["artifacts"][0]
+            rendered = client.get(artifact["download_url"])
+            assert rendered.status_code == 200
+            rendered_path = tmp_path / f"valid-{failure_mode}.mp4"
+            rendered_path.write_bytes(rendered.content)
+            probe = json.loads(subprocess.run([
+                "ffprobe", "-v", "error", "-show_entries", "format=duration",
+                "-of", "json", str(rendered_path),
+            ], check=True, capture_output=True).stdout)
+            assert float(probe["format"]["duration"]) == pytest.approx(2, abs=2 / 30)
+
+            pcm = subprocess.run([
+                "ffmpeg", "-v", "error", "-i", str(rendered_path),
+                "-ac", "1", "-ar", "48000", "-f", "s16le", "-",
+            ], check=True, capture_output=True, timeout=60).stdout
+            samples = np.frombuffer(pcm, dtype=np.int16).astype(np.float64)
+            frequencies = np.fft.rfftfreq(len(samples), 1 / 48_000)
+            spectrum = np.abs(np.fft.rfft(samples))
+            amp330 = spectrum[np.argmin(np.abs(frequencies - 330))]
+            amp1000 = spectrum[np.argmin(np.abs(frequencies - 1000))]
+            assert amp330 > amp1000 * 0.05
+
+            # A real fade at the shared boundary, without changing total duration.
+            dark = subprocess.run([
+                "ffmpeg", "-v", "error", "-ss", "1.0", "-i", str(rendered_path),
+                "-frames:v", "1", "-vf", "crop=2:2:(iw-2)/2:(ih-2)/2",
+                "-pix_fmt", "rgb24", "-f", "rawvideo", "-",
+            ], check=True, capture_output=True, timeout=60).stdout
+            bright = subprocess.run([
+                "ffmpeg", "-v", "error", "-ss", "0.2", "-i", str(rendered_path),
+                "-frames:v", "1", "-pix_fmt", "rgb24", "-f", "rawvideo", "-",
+            ], check=True, capture_output=True, timeout=60).stdout
+            assert max(dark) < 80 and max(bright) > 100
+
+            with app.state.database.read() as connection:
+                storage_key = connection.execute(
+                    "SELECT storage_key FROM assets WHERE asset_id = ?", (music["asset_id"],),
+                ).fetchone()[0]
+            stored_music = app.state.asset_service.store.resolve(storage_key)
+            if failure_mode == "missing":
+                stored_music.unlink()
+            else:
+                stored_music.write_bytes(b"corrupt music")
+
+            _create_assessment(
+                client,
+                project["project_id"],
+                asset["asset_id"],
+                key="music-fallback-assessment",
+                mode="collaborative",
+                target_us=2_000_000,
+                goal=f"{failure_mode}配乐回退但保留成片",
+                music_asset_id=music["asset_id"],
+                fade=True,
+            )
+            assert worker.run_once() is True
+            _approve(client, project["project_id"], "creation")
+            assert worker.run_once() is True
+            _approve(client, project["project_id"], "cut")
+            assert worker.run_once() is True
+            fallback_workspace = _workspace(client, project["project_id"])
+            latest_job = fallback_workspace["jobs"][-1]
+            assert latest_job["type"] == "render" and latest_job["status"] == "succeeded"
+            assert any(
+                "配乐不存在或无法读取" in warning
+                for warning in latest_job["result"]["warnings"]
+            )
+            fallback_artifact = fallback_workspace["artifacts"][0]
+            fallback = client.get(fallback_artifact["download_url"])
+            assert fallback.status_code == 200 and len(fallback.content) > 1000
+            _assert_valid_download(client, artifact)
+            assert fallback_workspace["last_success_artifact_id"] == fallback_artifact["artifact_id"]

@@ -12,7 +12,12 @@ import {
   type StageId,
 } from "../api/client";
 
-type OptionsState = { subtitles: boolean; keep_original: boolean; fade: boolean };
+type OptionsState = {
+  subtitles: boolean;
+  keep_original: boolean;
+  fade: boolean;
+  music_asset_id: string | null;
+};
 
 type Props = {
   workspace: Workspace;
@@ -44,6 +49,7 @@ function optionsOf(workspace: Workspace): OptionsState {
     subtitles: workspace.render_options?.subtitles ?? false,
     keep_original: workspace.render_options?.keep_original ?? true,
     fade: workspace.render_options?.fade ?? false,
+    music_asset_id: workspace.render_options?.music_asset_id ?? null,
   };
 }
 
@@ -93,7 +99,9 @@ export function WorkflowPanel({ workspace, stage, disabled, onProjectChange, onR
     await run(async () => {
       const latest = await onRefresh();
       const result = await createAssessmentJob(latest.project.project_id, {
-        asset_ids: latest.assets.map((asset) => asset.asset_id),
+        asset_ids: latest.assets
+          .filter((asset) => asset.media_type === "video")
+          .map((asset) => asset.asset_id),
         goal,
         target_duration_us: Math.round(targetSeconds) * 1_000_000,
         prompt: null,
@@ -135,6 +143,7 @@ export function WorkflowPanel({ workspace, stage, disabled, onProjectChange, onR
     ?? workspace.artifacts.find((artifact) => artifact.artifact_id === workspace.last_success_artifact_id)
     ?? workspace.artifacts[0];
   const conversation = workspace.conversation ?? [];
+  const audioAssets = workspace.assets.filter((asset) => asset.media_type === "audio");
   const controlsDisabled = disabled || busy;
 
   return (
@@ -159,11 +168,22 @@ export function WorkflowPanel({ workspace, stage, disabled, onProjectChange, onR
             <label><input type="checkbox" checked={options.keep_original} disabled={controlsDisabled} onChange={(event) => { setOptions({ ...options, keep_original: event.target.checked }); setDirty(true); }} />保留原声</label>
             <label><input type="checkbox" checked={options.fade} disabled={controlsDisabled} onChange={(event) => { setOptions({ ...options, fade: event.target.checked }); setDirty(true); }} />基础淡黑</label>
           </div>
-          <button className="button button-primary" type="submit" disabled={controlsDisabled || workspace.assets.length === 0 || !goal.trim()}>
+          {audioAssets.length > 0 && (
+            <label className="music-select">本地配乐
+              <select value={options.music_asset_id ?? ""} disabled={controlsDisabled} onChange={(event) => {
+                setOptions({ ...options, music_asset_id: event.target.value || null });
+                setDirty(true);
+              }}>
+                <option value="">不使用配乐</option>
+                {audioAssets.map((asset) => <option key={asset.asset_id} value={asset.asset_id}>{asset.display_name}</option>)}
+              </select>
+            </label>
+          )}
+          <button className="button button-primary" type="submit" disabled={controlsDisabled || workspace.assets.filter((asset) => asset.media_type === "video").length === 0 || !goal.trim()}>
             {busy ? <LoaderCircle className="spin" size={16} /> : <Sparkles size={16} />}
             {workspace.creation_plan ? "更新目标并重新评估" : "开始素材评估"}
           </button>
-          {workspace.assets.length === 0 && <p className="workflow-hint">请先上传至少一个真实 MP4。</p>}
+          {workspace.assets.filter((asset) => asset.media_type === "video").length === 0 && <p className="workflow-hint">请先上传至少一个真实视频；音频仅用作配乐。</p>}
         </form>
       )}
 
@@ -237,6 +257,9 @@ export function WorkflowPanel({ workspace, stage, disabled, onProjectChange, onR
               <div><strong>{TYPE_LABELS[job.type] ?? job.type}</strong><span>{JOB_LABELS[job.status]} · attempt {job.attempt}</span></div>
               <progress max={1} value={job.progress} aria-label={`${TYPE_LABELS[job.type] ?? job.type}进度`} />
               {job.error_message && <p role="alert">{job.error_message}</p>}
+              {Array.isArray(job.result?.warnings) && job.result.warnings.length > 0 && (
+                <ul className="job-warnings">{job.result.warnings.map((warning, index) => <li key={`${warning}-${index}`}>{warning}</li>)}</ul>
+              )}
               {["queued", "running", "waiting_approval"].includes(job.status) && <button className="button button-quiet" type="button" disabled={controlsDisabled} onClick={() => void run(async () => { await cancelJob(workspace.project.project_id, job.job_id); })}>取消任务</button>}
               {["failed", "interrupted"].includes(job.status) && <button className="button button-secondary" type="button" disabled={controlsDisabled} onClick={() => void run(async () => {
                 const latest = await onRefresh();

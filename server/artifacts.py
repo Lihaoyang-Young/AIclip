@@ -102,6 +102,7 @@ class ArtifactService:
         output: Path,
         revision: int,
         expected_duration_us: int,
+        result_details: dict[str, Any] | None = None,
         cancel_event: threading.Event | None = None,
     ) -> ArtifactResponse:
         """Verify and publish one attempt, then atomically commit Job+Artifact+state."""
@@ -168,7 +169,10 @@ class ArtifactService:
                         "WHERE artifact_id = ? AND status = 'pending'",
                         (now, artifact_id),
                     )
-                result = None if cancelled else {"artifact_id": artifact_id}
+                result = None if cancelled else {
+                    **(result_details or {}),
+                    "artifact_id": artifact_id,
+                }
                 connection.execute(
                     "UPDATE jobs SET status = ?, progress = ?, result_json = ?, "
                     "error_code = ?, error_message = ?, finished_at = ?, lease_owner = NULL, "

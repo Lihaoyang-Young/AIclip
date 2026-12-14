@@ -114,3 +114,8 @@ python -m pytest -q
 截图：screenshots/workflow-delivery.png（实际通过用例，已人工查看）
 失败/竞态与修复：workflow-ui.md；原始输出：raw/ui-workflow-*
 边界：本地Provider为离线工程验证；真实Qwen/ASR/S1/S2和HC-03未执行。
+[配乐WIP中断保存]
+保存前完整验证HEAD：2022cbdd21790225f1fa76efff2a4301cacf64b1。
+本次配乐/音频改动：仅py_compile与git diff --check通过；未运行新增测试/全量/E2E，不标通过。
+恢复说明：music-pause.md；本地Tag：du-03-music-paused-20261214。
+未push、未合并、未调用真实Qwen/ASR，未删除任何项目或媒体。

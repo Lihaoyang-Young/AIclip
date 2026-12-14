@@ -340,9 +340,15 @@ function isAsset(value: unknown): value is Asset {
   if (!isRecord(value.probe) || !isRecord(value.source_range)) return false;
   const probe = value.probe;
   const range = value.source_range;
-  if (typeof probe.has_audio !== "boolean" || typeof probe.video_codec !== "string") return false;
-  const probeNumbers = ["video_start_us", "video_end_us", "video_stream_index", "width", "height"];
-  if (!probeNumbers.every((key) => typeof probe[key] === "number" && Number.isInteger(probe[key]))) return false;
+  if (typeof probe.has_audio !== "boolean") return false;
+  if (value.media_type === "video") {
+    if (typeof probe.video_codec !== "string") return false;
+    const probeNumbers = ["video_start_us", "video_end_us", "video_stream_index", "width", "height"];
+    if (!probeNumbers.every((key) => typeof probe[key] === "number" && Number.isInteger(probe[key]))) return false;
+  } else if (value.media_type === "audio" && (
+    !probe.has_audio || typeof probe.audio_codec !== "string"
+    || typeof probe.audio_stream_index !== "number" || !Number.isInteger(probe.audio_stream_index)
+  )) return false;
   if (typeof range.start_us !== "number" || !Number.isInteger(range.start_us) || range.start_us < 0) return false;
   return typeof range.end_us === "number" && Number.isInteger(range.end_us)
     && range.end_us > range.start_us;
@@ -367,6 +373,7 @@ export async function uploadAsset(
     file: File;
     expectedRevision: number;
     idempotencyKey: string;
+    mediaType?: "video" | "audio";
     onProgress?: (progress: UploadProgress) => void;
     signal?: AbortSignal;
   },
@@ -431,6 +438,7 @@ export async function uploadAsset(
     const form = new FormData();
     form.append("expected_revision", String(input.expectedRevision));
     form.append("idempotency_key", input.idempotencyKey);
+    form.append("media_type", input.mediaType ?? "video");
     form.append("file", input.file, input.file.name);
     xhr.send(form);
   });
@@ -498,6 +506,7 @@ function isWorkspace(value: unknown): value is Workspace {
   const renderOptions = value.render_options;
   if (!isRecord(renderOptions)) return false;
   if (!["subtitles", "keep_original", "fade"].every((key) => typeof renderOptions[key] === "boolean")) return false;
+  if (renderOptions.music_asset_id !== undefined && renderOptions.music_asset_id !== null && typeof renderOptions.music_asset_id !== "string") return false;
   if (!Array.isArray(value.conversation) || !value.conversation.every((message) => (
     isRecord(message) && (message.role === "user" || message.role === "system")
     && typeof message.text === "string" && typeof message.created_at === "string"

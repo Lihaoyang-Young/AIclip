@@ -502,6 +502,7 @@ def create_app(
                                 "file": {"type": "string", "format": "binary"},
                                 "expected_revision": {"type": "integer", "minimum": 1},
                                 "idempotency_key": {"type": "string", "minLength": 1, "maxLength": 128},
+                                "media_type": {"type": "string", "enum": ["video", "audio"], "default": "video"},
                             },
                         }
                     }
@@ -540,12 +541,16 @@ def create_app(
             raw_key = form.get("idempotency_key")
             if raw_key is not None and not isinstance(raw_key, str):
                 raise ServiceError(422, "validation_failed", "幂等键必须是字符串")
+            raw_media_type = form.get("media_type", "video")
+            if not isinstance(raw_media_type, str):
+                raise ServiceError(422, "validation_failed", "素材类型必须是字符串")
             asset, created = await assets.upload(
                 owner_id=principal.user_id,
                 project_id=project_id,
                 upload=upload,
                 expected_revision=expected_revision,
                 idempotency_key=raw_key,
+                media_type=raw_media_type,
             )
         finally:
             if upload is not None:

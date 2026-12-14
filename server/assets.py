@@ -3,8 +3,10 @@
 from __future__ import annotations
 
 import hashlib
+import json
 import os
 import sqlite3
+import subprocess
 import unicodedata
 import uuid
 from math import isfinite
@@ -208,6 +210,80 @@ class AssetService:
                 422, "invalid_media", "文件不是可剪辑的有效MP4，或缺少可剪视频轨",
             ) from exc
 
+    @staticmethod
+    def _probe_audio(path: Path, asset_id: str) -> tuple[dict[str, Any], dict[str, int], str]:
+        try:
+            result = subprocess.run(
+                [
+                    "ffprobe", "-v", "error", "-f", "mov", "-protocol_whitelist", "file",
+                    "-show_entries",
+                    "stream=index,codec_type,codec_name,start_time,duration,sample_rate,channels:"
+                    "format=start_time,duration,format_name",
+                    "-of", "json", str(path),
+                ],
+                check=True,
+                stdin=subprocess.DEVNULL,
+                capture_output=True,
+                encoding="utf-8",
+                timeout=15,
+            )
+            raw = json.loads(result.stdout)
+            audio = next(
+                stream for stream in raw["streams"] if stream["codec_type"] == "audio"
+            )
+            format_name = str(raw.get("format", {}).get("format_name", ""))
+            if not any(name in format_name for name in ("mp3", "wav", "mov")):
+                raise ValueError("unsupported audio container")
+            origin = float(raw.get("format", {}).get("start_time", 0))
+            offset = float(audio.get("start_time", origin)) - origin
+            duration = float(audio["duration"])
+            start = max(0, offset)
+            end = offset + duration
+            if not isfinite(start) or not isfinite(end) or duration <= 0 or end <= start:
+                raise ValueError("invalid audio duration")
+            start_us = _micros(start)
+            end_us = _micros(end)
+            codec = str(audio["codec_name"])
+            sample_rate = _optional_positive_int(audio.get("sample_rate"))
+            channels = _optional_positive_int(audio.get("channels"))
+            if not codec or sample_rate is None or channels is None:
+                raise ValueError("incomplete audio metadata")
+            probe = {
+                "video_start_us": None,
+                "video_end_us": None,
+                "container_duration_us": _optional_micros(
+                    raw.get("format", {}).get("duration")
+                ),
+                "has_audio": True,
+                "video_stream_index": None,
+                "audio_stream_index": int(audio["index"]),
+                "video_codec": None,
+                "audio_codec": codec,
+                "width": None,
+                "height": None,
+                "pix_fmt": None,
+                "frame_rate": None,
+                "audio_sample_rate": sample_rate,
+                "audio_channels": channels,
+            }
+            AssetProbeResponse(**probe)
+            mime_type = (
+                "audio/wav" if codec.startswith("pcm") else
+                "audio/mpeg" if codec == "mp3" else "audio/mp4"
+            )
+            return {"schema_version": 1, **probe, "raw": raw}, {
+                "start_us": start_us, "end_us": end_us,
+            }, mime_type
+        except RuntimeError as exc:
+            raise ServiceError(
+                503, "media_probe_unavailable", "音频探测工具暂时不可用，请稍后重试",
+                retryable=True,
+            ) from exc
+        except (OSError, KeyError, TypeError, ValueError, StopIteration, subprocess.SubprocessError) as exc:
+            raise ServiceError(
+                422, "invalid_media", "配乐必须是可读取的WAV、MP3或MOV音频",
+            ) from exc
+
     async def upload(
         self,
         *,
@@ -216,11 +292,14 @@ class AssetService:
         upload: UploadFile,
         expected_revision: int,
         idempotency_key: str | None,
+        media_type: str = "video",
     ) -> tuple[AssetResponse, bool]:
         """Upload one file with early/final CAS and immutable content storage."""
         if type(expected_revision) is not int or expected_revision < 1:
             raise ServiceError(422, "validation_failed", "expected_revision必须为正整数")
         key = _idempotency_key(idempotency_key)
+        if media_type not in {"video", "audio"}:
+            raise ServiceError(422, "validation_failed", "素材类型只能是video或audio")
         current = self.projects.get(owner_id, project_id)
         if current.status != "active":
             raise ServiceError(409, "project_deleting", "项目正在删除，不能上传素材")
@@ -268,7 +347,7 @@ class AssetService:
                     "display_name": display_name,
                     "content_hash": content_hash,
                     "size_bytes": size,
-                    "media_type": "video",
+                    "media_type": media_type,
                 }).encode("utf-8")
             ).hexdigest()
 
@@ -286,8 +365,15 @@ class AssetService:
                 return self._response(replay), False
 
             asset_id = uuid.uuid4().hex
-            probe, source_range = self._probe(staging, asset_id)
-            storage_key = f"{project_id}/{asset_id}.mp4"
+            if media_type == "audio":
+                probe, source_range, mime_type = self._probe_audio(staging, asset_id)
+            else:
+                probe, source_range = self._probe(staging, asset_id)
+                mime_type = "video/mp4"
+            storage_key = (
+                f"{project_id}/{asset_id}.mp4" if media_type == "video"
+                else f"{project_id}/{asset_id}.audio"
+            )
             with staging.open("rb") as source:
                 published, published_created = self.store.publish(
                     storage_key,
@@ -328,12 +414,12 @@ class AssetService:
                     "display_name, storage_key, content_hash, probe_json, source_range_json, "
                     "provenance_json, created_at, updated_at, size_bytes, mime_type, "
                     "idempotency_key, request_hash) "
-                    "VALUES (?, ?, ?, 'video', 'upload', ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+                    "VALUES (?, ?, ?, ?, 'upload', ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
                     (
-                        asset_id, project_id, owner_id, display_name, storage_key,
+                        asset_id, project_id, owner_id, media_type, display_name, storage_key,
                         content_hash, _json_dumps(probe), _json_dumps(source_range),
                         _json_dumps({"source": "user_upload"}), now, now, size,
-                        "video/mp4", key, request_hash,
+                        mime_type, key, request_hash,
                     ),
                 )
                 try:

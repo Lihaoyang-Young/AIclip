@@ -368,14 +368,25 @@ export function WorkspacePage({ meta }: Props) {
           <div className={`video-canvas ${selectedAsset ? "has-media" : ""}`}>
             {selectedAsset ? (
               <>
-                <video
-                  key={selectedAsset.asset_id}
-                  className="asset-preview"
-                  controls
-                  preload="metadata"
-                  src={selectedAsset.media_url}
-                  aria-label={`原片预览 ${selectedAsset.display_name}`}
-                />
+                {selectedAsset.media_type === "audio" ? (
+                  <audio
+                    key={selectedAsset.asset_id}
+                    className="asset-audio-preview"
+                    controls
+                    preload="metadata"
+                    src={selectedAsset.media_url}
+                    aria-label={`音频预览 ${selectedAsset.display_name}`}
+                  />
+                ) : (
+                  <video
+                    key={selectedAsset.asset_id}
+                    className="asset-preview"
+                    controls
+                    preload="metadata"
+                    src={selectedAsset.media_url}
+                    aria-label={`原片预览 ${selectedAsset.display_name}`}
+                  />
+                )}
                 <span className="canvas-time">{((selectedAsset.source_range.end_us - selectedAsset.source_range.start_us) / 1_000_000).toFixed(2)} 秒原片</span>
               </>
             ) : (

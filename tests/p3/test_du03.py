@@ -579,3 +579,51 @@ def test_asset_upload_concurrent_idempotency_and_cas_retry(
             assert len(rows) == 3
             assert len({row["asset_id"] for row in rows}) == 3
             assert len(list(media_app.state.settings.media_root.rglob("*.mp4"))) == 3
+
+
+def test_audio_asset_upload_probe_and_media_download(media_app: Any, tmp_path: Path) -> None:
+    music = tmp_path / "music.wav"
+    subprocess.run([
+        "ffmpeg", "-nostdin", "-v", "error", "-xerror", "-y",
+        "-f", "lavfi", "-i", "sine=frequency=330:sample_rate=48000:duration=1",
+        str(music),
+    ], check=True, capture_output=True, timeout=60)
+    with _client(media_app) as client:
+        _register(client, "AudioOwner")
+        project = _create_project(client, "AudioProject")
+        response = client.post(
+            f"/api/projects/{project['project_id']}/assets",
+            data={
+                "expected_revision": "1",
+                "idempotency_key": "music-1",
+                "media_type": "audio",
+            },
+            files={"file": ("music.wav", music.read_bytes(), "audio/wav")},
+            headers=_csrf(client),
+        )
+        assert response.status_code == 201, response.text
+        asset = response.json()
+        assert asset["media_type"] == "audio"
+        assert asset["probe"]["video_stream_index"] is None
+        assert asset["probe"]["video_codec"] is None
+        assert asset["probe"]["has_audio"] is True
+        assert asset["probe"]["audio_stream_index"] == 0
+        assert asset["probe"]["audio_sample_rate"] == 48_000
+        assert asset["source_range"]["end_us"] >= 900_000
+        media = client.get(asset["media_url"])
+        assert media.status_code == 200
+        assert media.content == music.read_bytes()
+        assert media.headers["content-type"].startswith("audio/wav")
+
+        bad = client.post(
+            f"/api/projects/{project['project_id']}/assets",
+            data={
+                "expected_revision": "2",
+                "idempotency_key": "bad-audio",
+                "media_type": "audio",
+            },
+            files={"file": ("bad.wav", b"not audio", "audio/wav")},
+            headers=_csrf(client),
+        )
+        assert bad.status_code == 422
+        assert len(client.get(f"/api/projects/{project['project_id']}/assets").json()["assets"]) == 1

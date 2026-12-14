@@ -262,16 +262,16 @@ class SourceRangeResponse(BaseModel):
 class AssetProbeResponse(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
-    video_start_us: int = Field(ge=0)
-    video_end_us: int = Field(ge=1)
+    video_start_us: int | None = Field(default=None, ge=0)
+    video_end_us: int | None = Field(default=None, ge=1)
     container_duration_us: int | None = Field(default=None, ge=1)
     has_audio: bool
-    video_stream_index: int = Field(ge=0)
+    video_stream_index: int | None = Field(default=None, ge=0)
     audio_stream_index: int | None = Field(default=None, ge=0)
-    video_codec: str
+    video_codec: str | None = None
     audio_codec: str | None = None
-    width: int = Field(gt=0)
-    height: int = Field(gt=0)
+    width: int | None = Field(default=None, gt=0)
+    height: int | None = Field(default=None, gt=0)
     pix_fmt: str | None = None
     frame_rate: str | None = None
     audio_sample_rate: int | None = Field(default=None, gt=0)
@@ -293,6 +293,27 @@ class AssetResponse(BaseModel):
     source_range: SourceRangeResponse
     media_url: str
     created_at: datetime
+
+    @model_validator(mode="after")
+    def _probe_matches_media_type(self) -> "AssetResponse":
+        if self.media_type == "video" and any(
+            value is None for value in (
+                self.probe.video_start_us,
+                self.probe.video_end_us,
+                self.probe.video_stream_index,
+                self.probe.video_codec,
+                self.probe.width,
+                self.probe.height,
+            )
+        ):
+            raise ValueError("video Asset requires complete selected video metadata")
+        if self.media_type == "audio" and (
+            not self.probe.has_audio
+            or self.probe.audio_stream_index is None
+            or not self.probe.audio_codec
+        ):
+            raise ValueError("audio Asset requires selected audio metadata")
+        return self
 
 
 class AssetListResponse(BaseModel):
@@ -367,6 +388,7 @@ class RenderOptionsRequest(BaseModel):
     subtitles: bool = False
     keep_original: bool = True
     fade: bool = False
+    music_asset_id: str | None = None
 
 
 class AssessmentJobCreateRequest(BaseModel):

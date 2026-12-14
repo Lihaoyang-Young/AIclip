@@ -153,7 +153,16 @@ class AnalysisService:
             subtitles=render_options["subtitles"],
         )
         for asset_id in asset_ids:
-            self.assets.resources.get_asset(owner_id, project_id, asset_id)
+            asset = self.assets.resources.get_asset(owner_id, project_id, asset_id)
+            if asset["media_type"] != "video":
+                raise ServiceError(422, "validation_failed", "素材分析只接受视频Asset；音频请用作配乐")
+        music_asset_id = render_options.get("music_asset_id")
+        if music_asset_id is not None:
+            music_asset = self.assets.resources.get_asset(
+                owner_id, project_id, music_asset_id,
+            )
+            if music_asset["media_type"] != "audio":
+                raise ServiceError(422, "validation_failed", "配乐必须引用音频Asset")
         endpoint = self._endpoint(self.settings.analysis_api_url)
         input_data = {
             "asset_ids": asset_ids,
@@ -163,7 +172,11 @@ class AnalysisService:
             "skill_snapshot": asdict(skill),
             "mode": mode,
             "render_options": {
-                key: render_options[key] for key in ("subtitles", "keep_original", "fade")
+                **{
+                    key: render_options[key]
+                    for key in ("subtitles", "keep_original", "fade")
+                },
+                "music_asset_id": music_asset_id,
             },
             "model": {
                 "id": self.settings.analysis_model,
@@ -228,10 +241,21 @@ class AnalysisService:
         sources = probe_uploads(uploads)
         skill = _skill(settings["skill_snapshot"])
         options_data = settings["render_options"]
+        music = None
+        if options_data.get("music_asset_id"):
+            music_asset = self.assets.resources.get_asset(
+                claimed.owner_id, claimed.project_id, options_data["music_asset_id"],
+            )
+            if music_asset["media_type"] != "audio":
+                raise ServiceError(422, "validation_failed", "配乐必须引用音频Asset")
+            # Do not pre-validate the music file here: the Renderer must expose a
+            # visible fallback for a missing or corrupt optional music track.
+            music = self.assets.store.resolve(music_asset["storage_key"])
         options = RenderOptions(
             subtitles=options_data["subtitles"],
             keep_original=options_data["keep_original"],
             fade=options_data["fade"],
+            music=music,
         )
         workspace = Workspace(workdir)
         workspace.authorization = settings["mode"]
@@ -607,6 +631,10 @@ class AnalysisService:
             output=result.output_path,
             revision=validation.revision,
             expected_duration_us=expected_us,
+            result_details={
+                "warnings": list(result.warnings),
+                "effects": list(result.effects),
+            },
             cancel_event=context.cancel_event,
         )
         return JobOutcome("succeeded", {

@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { AlertCircle, CheckCircle2, Film, LoaderCircle, RefreshCw, Video } from "lucide-react";
+import { AlertCircle, CheckCircle2, Film, LoaderCircle, Music2, RefreshCw, Video } from "lucide-react";
 import {
   ApiError,
   getProject,
@@ -13,6 +13,7 @@ type UploadItem = {
   id: string;
   file: File;
   idempotencyKey: string;
+  mediaType: "video" | "audio";
   loaded: number;
   total: number;
   status: "uploading" | "done" | "error";
@@ -108,6 +109,7 @@ export function AssetPanel({
         file: item.file,
         expectedRevision: latest.project_revision,
         idempotencyKey: item.idempotencyKey,
+        mediaType: item.mediaType,
         signal: controller.signal,
         onProgress: (progress) => updateItem(item.id, progress),
       });
@@ -137,11 +139,12 @@ export function AssetPanel({
     }
   }
 
-  function startUploads(files: File[]) {
+  function startUploads(files: File[], mediaType: "video" | "audio" = "video") {
     const newItems: UploadItem[] = files.map((file) => ({
       id: crypto.randomUUID(),
       file,
       idempotencyKey: `upload-${crypto.randomUUID()}`,
+      mediaType,
       loaded: 0,
       total: file.size,
       status: "uploading",
@@ -175,6 +178,19 @@ export function AssetPanel({
           }}
         />
         <p>逐文件校验并保留原始素材；同名文件不会互相覆盖。</p>
+        <label htmlFor="asset-audio-input">上传配乐/音频</label>
+        <input
+          id="asset-audio-input"
+          className="asset-file-input"
+          type="file"
+          accept=".wav,.mp3,.m4a,audio/*"
+          disabled={disabled || busy}
+          onChange={(event) => {
+            const file = event.currentTarget.files?.[0];
+            event.currentTarget.value = "";
+            if (file) startUploads([file], "audio");
+          }}
+        />
       </div>
       {items.length > 0 && (
         <div className="upload-progress-list" aria-label="上传进度">
@@ -223,11 +239,11 @@ export function AssetPanel({
                 aria-pressed={selected?.asset_id === asset.asset_id}
                 onClick={() => onSelect(asset)}
               >
-                <span className="asset-card-icon"><Video size={17} /></span>
+                <span className="asset-card-icon">{asset.media_type === "audio" ? <Music2 size={17} /> : <Video size={17} />}</span>
                 <span className="asset-card-copy">
                   <strong title={asset.display_name}>{asset.display_name}</strong>
                   <span>{formatDuration(asset)} · {formatBytes(asset.size_bytes)}</span>
-                  <span>{asset.probe.has_audio ? "含原声" : "无音轨，将使用合法静音"}</span>
+                  <span>{asset.media_type === "audio" ? "本地配乐/音频" : asset.probe.has_audio ? "含原声" : "无音轨，将使用合法静音"}</span>
                   <code title={asset.content_hash}>SHA-256 {asset.content_hash.slice(0, 12)}…</code>
                 </span>
               </button>
