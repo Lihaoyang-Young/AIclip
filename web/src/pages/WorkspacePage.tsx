@@ -1,4 +1,4 @@
-import { useState, type ComponentType } from "react";
+import { useEffect, useRef, useState, type ComponentType } from "react";
 import {
   AlertCircle,
   Captions,
@@ -9,21 +9,24 @@ import {
   Film,
   FolderOpen,
   Lightbulb,
+  LoaderCircle,
   Music2,
   PanelLeftClose,
   PanelLeftOpen,
   PanelRightClose,
   PanelRightOpen,
+  RefreshCw,
   Scissors,
   Sparkles,
   Upload,
   Video,
 } from "lucide-react";
-import { Link, NavLink, Navigate, useParams } from "react-router-dom";
+import { Link, useLocation, useNavigate, useParams } from "react-router-dom";
+import { ApiError, getProject, updateProject, type Project, type StageId } from "../api/client";
 import { ConnectionError, ServiceBadge } from "../components/ServiceStatus";
+import { UserMenu } from "../components/UserMenu";
 import type { MetaState } from "../useAppMeta";
 
-type StageId = "planning" | "assets" | "editing" | "delivery";
 type Icon = ComponentType<{ size?: number; strokeWidth?: number; "aria-hidden"?: boolean }>;
 type Stage = { id: StageId; label: string; shortLabel: string; title: string; description: string; icon: Icon };
 
@@ -34,15 +37,178 @@ const STAGES: Stage[] = [
   { id: "delivery", label: "成片交付", shortLabel: "交付", title: "检查、导出、分享", description: "最终成片会与预览版本清楚区分。下载和失败恢复将在真实剪辑链路接入后开放。", icon: Download },
 ];
 
+type LoadState =
+  | { status: "loading" | "ready"; error: null; statusCode: null }
+  | { status: "error"; error: string; statusCode: number | null };
+type SaveState = {
+  status: "saved" | "saving" | "error" | "conflict";
+  message: string | null;
+  currentRevision: number | null;
+  target: StageId | null;
+};
+
+const savedState: SaveState = { status: "saved", message: null, currentRevision: null, target: null };
 type Props = { meta: MetaState & { retry: () => void } };
 
+function isStageId(value: string | undefined): value is StageId {
+  return STAGES.some((stage) => stage.id === value);
+}
+
+function saveFailure(cause: unknown, target: StageId): SaveState {
+  const conflict = cause instanceof ApiError && cause.status === 409;
+  return {
+    status: conflict ? "conflict" : "error",
+    message: cause instanceof Error ? cause.message : "保存失败，请重试。",
+    currentRevision: cause instanceof ApiError ? cause.currentRevision : null,
+    target,
+  };
+}
+
 export function WorkspacePage({ meta }: Props) {
-  const { stageId } = useParams();
+  const { projectId, stageId } = useParams();
+  const requestedStage = isStageId(stageId) ? stageId : null;
+  const navigate = useNavigate();
+  const location = useLocation();
+  const [project, setProject] = useState<Project | null>(null);
+  const [loadState, setLoadState] = useState<LoadState>({ status: "loading", error: null, statusCode: null });
+  const [saveState, setSaveState] = useState<SaveState>(savedState);
+  const [attempt, setAttempt] = useState(0);
   const [assetsOpen, setAssetsOpen] = useState(true);
   const [assistantOpen, setAssistantOpen] = useState(true);
-  const stage = STAGES.find((item) => item.id === stageId);
-  if (!stage) return <Navigate to="/workspace/planning" replace />;
+  const saveLock = useRef(false);
+
+  useEffect(() => {
+    if (!projectId || !requestedStage) return;
+    const currentProjectId = projectId;
+    const currentStage = requestedStage;
+    const controller = new AbortController();
+    setLoadState({ status: "loading", error: null, statusCode: null });
+    setProject((current) => current?.project_id === currentProjectId ? current : null);
+
+    async function load() {
+      let loaded: Project;
+      try {
+        loaded = await getProject(currentProjectId, controller.signal);
+      } catch (cause) {
+        if (cause instanceof DOMException && cause.name === "AbortError") return;
+        setProject(null);
+        const statusCode = cause instanceof ApiError ? cause.status : null;
+        setLoadState({
+          status: "error",
+          error: statusCode === 404 || statusCode === 403
+            ? "项目不存在或无权访问，请返回项目首页。"
+            : cause instanceof Error ? cause.message : "无法读取项目，请重试。",
+          statusCode,
+        });
+        return;
+      }
+      if (controller.signal.aborted) return;
+      setProject(loaded);
+      setLoadState({ status: "ready", error: null, statusCode: null });
+
+      // A pasted project deep link selects a real stage, never another project.
+      // Reconcile its active_stage with the same CAS contract as button navigation.
+      if (loaded.active_stage !== currentStage) {
+        saveLock.current = true;
+        setSaveState({ status: "saving", message: null, currentRevision: null, target: currentStage });
+        try {
+          const updated = await updateProject(
+            loaded.project_id,
+            { active_stage: currentStage },
+            loaded.project_revision,
+          );
+          if (controller.signal.aborted) return;
+          setProject(updated);
+          setSaveState(savedState);
+        } catch (cause) {
+          if (!controller.signal.aborted) setSaveState(saveFailure(cause, currentStage));
+        } finally {
+          saveLock.current = false;
+        }
+      } else {
+        setSaveState(savedState);
+      }
+    }
+    void load();
+    return () => controller.abort();
+  }, [projectId, requestedStage, attempt]);
+
+  async function changeStage(target: StageId, force = false) {
+    if (!project || !requestedStage || saveLock.current || loadState.status !== "ready") return;
+    if (!force && target === requestedStage && project.active_stage === target) return;
+    saveLock.current = true;
+    setSaveState({ status: "saving", message: null, currentRevision: null, target });
+    try {
+      const updated = await updateProject(
+        project.project_id,
+        { active_stage: target },
+        project.project_revision,
+      );
+      setProject(updated);
+      setSaveState(savedState);
+      if (target !== requestedStage) {
+        navigate(`/projects/${encodeURIComponent(updated.project_id)}/workspace/${target}`);
+      }
+    } catch (cause) {
+      setSaveState(saveFailure(cause, target));
+    } finally {
+      saveLock.current = false;
+    }
+  }
+
+  if (!projectId || !requestedStage) {
+    return (
+      <main className="not-found">
+        <span className="brand-mark"><Clapperboard size={24} /></span>
+        <p className="section-kicker">无效工作区链接</p>
+        <h1>没有找到这个创作阶段</h1>
+        <p>请回到项目首页，从真实项目进入拍摄规划、素材准备、智能剪辑或成片交付。</p>
+        <Link className="button button-primary" to="/">返回项目首页</Link>
+      </main>
+    );
+  }
+
+  if (loadState.status === "error") {
+    const missing = loadState.statusCode === 404 || loadState.statusCode === 403;
+    return (
+      <main className="not-found workspace-load-error">
+        <span className="brand-mark"><Clapperboard size={24} /></span>
+        <p className="section-kicker">{missing ? "项目不可用" : "连接失败"}</p>
+        <h1>{missing ? "无法打开这个项目" : "暂时无法读取项目"}</h1>
+        <p role="alert">{loadState.error}</p>
+        <p>{missing ? "项目可能已删除、不存在，或不属于当前账号。" : "项目没有被修改，可以检查服务后重试。"}</p>
+        <div className="not-found-actions">
+          {loadState.statusCode === 401 && <Link className="button button-primary" to="/login" state={{ from: location.pathname }}>重新登录</Link>}
+          {loadState.statusCode !== 404 && loadState.statusCode !== 403 && loadState.statusCode !== 401 && (
+            <button className="button button-primary" type="button" onClick={() => setAttempt((value) => value + 1)}><RefreshCw size={16} />重试</button>
+          )}
+          <Link className="button button-secondary" to="/">返回项目首页</Link>
+        </div>
+      </main>
+    );
+  }
+
+  if (!project) {
+    return (
+      <main className="session-page" aria-busy="true">
+        <LoaderCircle className="spin" size={23} />
+        <h1>正在打开项目</h1>
+        <p role="status">正在读取项目名称和保存进度…</p>
+      </main>
+    );
+  }
+
+  const stage = STAGES.find((item) => item.id === requestedStage)!;
   const StageIcon = stage.icon;
+  const saving = saveState.status === "saving";
+  const controlsDisabled = saving || loadState.status === "loading";
+  const saveLabel = saving
+    ? `保存中… · revision ${project.project_revision}`
+    : saveState.status === "conflict"
+      ? `保存冲突 · revision ${project.project_revision}`
+      : saveState.status === "error"
+        ? `保存失败 · revision ${project.project_revision}`
+        : `已保存 · revision ${project.project_revision}`;
 
   return (
     <div className="workspace-page">
@@ -54,10 +220,14 @@ export function WorkspacePage({ meta }: Props) {
           </Link>
           <span className="header-divider" />
           <Link className="back-home" to="/" aria-label="返回项目首页"><ChevronLeft size={16} /></Link>
-          <div className="project-name"><strong>未命名项目</strong><span>布局原型 · 不会保存更改</span></div>
+          <div className="project-name">
+            <strong title={project.name}>{project.name}</strong>
+            <span className={`save-state is-${saveState.status}`} role="status" aria-live="polite">{saveLabel}</span>
+          </div>
         </div>
         <div className="workspace-actions">
           <ServiceBadge meta={meta} />
+          <UserMenu compact />
           <button type="button" className="icon-button" onClick={() => setAssetsOpen((value) => !value)} aria-label={assetsOpen ? "收起素材栏" : "展开素材栏"} aria-expanded={assetsOpen} aria-controls="asset-panel" title={assetsOpen ? "收起素材栏" : "展开素材栏"}>
             {assetsOpen ? <PanelLeftClose size={19} /> : <PanelLeftOpen size={19} />}
           </button>
@@ -69,15 +239,37 @@ export function WorkspacePage({ meta }: Props) {
 
       <nav className="stage-navigation" aria-label="创作阶段">
         {STAGES.map((item, index) => (
-          <NavLink key={item.id} to={`/workspace/${item.id}`} className={({ isActive }) => isActive ? "stage-link is-active" : "stage-link"}>
+          <button
+            key={item.id}
+            type="button"
+            className={item.id === requestedStage ? "stage-link is-active" : "stage-link"}
+            aria-current={item.id === requestedStage ? "page" : undefined}
+            onClick={() => void changeStage(item.id)}
+            disabled={controlsDisabled}
+          >
             <span className="stage-number">0{index + 1}</span><span>{item.label}</span>
-          </NavLink>
+          </button>
         ))}
       </nav>
 
       <ConnectionError meta={meta} />
+      {(saveState.status === "error" || saveState.status === "conflict") && (
+        <div className={`save-error ${saveState.status === "conflict" ? "is-conflict" : ""}`} role="alert">
+          <AlertCircle size={20} />
+          <div>
+            <strong>{saveState.status === "conflict" ? "项目已在其他地方更新" : "阶段保存失败"}</strong>
+            <p>{saveState.message}</p>
+            {saveState.currentRevision !== null && <p>服务器当前 revision：{saveState.currentRevision}</p>}
+          </div>
+          {saveState.status === "conflict" ? (
+            <button className="button button-secondary" type="button" onClick={() => setAttempt((value) => value + 1)}><RefreshCw size={16} />载入最新项目</button>
+          ) : (
+            <button className="button button-secondary" type="button" onClick={() => saveState.target && void changeStage(saveState.target, true)}><RefreshCw size={16} />重试保存</button>
+          )}
+        </div>
+      )}
 
-      <main id="workspace-main" className={`workspace-grid ${assetsOpen ? "" : "assets-collapsed"} ${assistantOpen ? "" : "assistant-collapsed"}`}>
+      <main id="workspace-main" className={`workspace-grid ${assetsOpen ? "" : "assets-collapsed"} ${assistantOpen ? "" : "assistant-collapsed"}`} aria-busy={loadState.status === "loading"}>
         {assetsOpen && (
           <aside id="asset-panel" className="asset-panel" aria-label="素材库">
             <div className="panel-heading"><div><Film size={18} /><h2>素材库</h2></div><span className="count-badge">0</span></div>
@@ -94,7 +286,7 @@ export function WorkspacePage({ meta }: Props) {
         <section className="preview-column" aria-labelledby="stage-title">
           <div className="preview-heading">
             <div><span className="section-kicker">当前阶段</span><h1 id="stage-title">{stage.label}</h1></div>
-            <span className="preview-mode">预览区域</span>
+            <span className="preview-mode">预览区域 · 暂无内容</span>
           </div>
           <div className="video-canvas">
             <div className="canvas-grid" aria-hidden="true" />
@@ -113,15 +305,15 @@ export function WorkspacePage({ meta }: Props) {
 
         {assistantOpen && (
           <aside id="assistant-panel" className="assistant-panel" aria-label="AI 剪辑助手">
-            <div className="panel-heading"><div><Sparkles size={18} /><h2>AI 剪辑助手</h2></div><span className="assistant-status">待开始</span></div>
-            <div className="assistant-context"><span>当前上下文</span><span className="context-chip">{stage.label}</span></div>
+            <div className="panel-heading"><div><Sparkles size={18} /><h2>AI 剪辑助手</h2></div><span className="assistant-status">尚未接入</span></div>
+            <div className="assistant-context"><span>当前上下文</span><span className="context-chip">{stage.label} · revision {project.project_revision}</span></div>
             <div className="assistant-empty">
               <div className="assistant-orb"><Sparkles size={25} /></div>
               <h3>一起把故事剪清楚</h3>
               <p>素材或片段准备好后，可以用自然语言告诉 AI 你想怎么改。</p>
               <ul><li>“开场缩短到 3 秒”</li><li>“让这句话说完再切换”</li><li>“只调整选中的片段”</li></ul>
             </div>
-            <div className="assistant-notice"><AlertCircle size={16} /><span>当前为布局预览，尚未接入 AI 对话。</span></div>
+            <div className="assistant-notice"><AlertCircle size={16} /><span>AI 对话与编辑将在后续开发单元接入；当前不会发送内容或修改项目。</span></div>
           </aside>
         )}
 
@@ -139,12 +331,24 @@ export function WorkspacePage({ meta }: Props) {
               <div className="track track-video" />
               <div className="track" />
               <div className="track" />
-              <div className="timeline-empty"><Film size={16} />加入素材后，在这里裁切、排序和调整</div>
+              <div className="timeline-empty"><Film size={16} />编辑功能尚未接入；加入素材后可在这里裁切、排序和调整</div>
             </div>
           </div>
         </section>
       </main>
-      <footer className="workspace-footer"><span>DU-01 · 真实应用骨架</span><span>{meta.status === "ready" ? `版本 ${meta.data.version} · 构建 ${meta.data.build_commit}` : "等待服务元信息"}</span></footer>
+      <footer className="workspace-footer"><span>DU-02 · 账号与持久项目</span><span>{meta.status === "ready" ? `版本 ${meta.data.version} · 构建 ${meta.data.build_commit}` : "等待服务元信息"}</span></footer>
     </div>
+  );
+}
+
+export function LegacyWorkspacePage() {
+  return (
+    <main className="not-found">
+      <span className="brand-mark"><Clapperboard size={24} /></span>
+      <p className="section-kicker">链接需要项目 ID</p>
+      <h1>请先选择一个真实项目</h1>
+      <p>旧工作区链接没有项目身份，系统不会替你随机选择或隐式创建项目。</p>
+      <Link className="button button-primary" to="/">返回项目首页选择项目</Link>
+    </main>
   );
 }

@@ -1,0 +1,19 @@
+# Editable sources and documents use consistent LF line endings.
+*.md text eol=lf
+*.py text eol=lf
+*.ps1 text eol=lf
+*.json text eol=lf
+*.yml text eol=lf
+*.yaml text eol=lf
+*.ts text eol=lf
+*.tsx text eol=lf
+*.css text eol=lf
+*.html text eol=lf
+
+# Raw evidence preserves captured bytes and is not rewritten for formatting.
+docs/evidence/**/raw/** -text whitespace=-blank-at-eol,-blank-at-eof,-space-before-tab
+*.png -text
+*.mp4 -text
+
+# Historical snapshots must retain their original Git blob bytes on every OS.
+history/** -text

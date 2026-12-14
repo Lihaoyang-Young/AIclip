@@ -60,3 +60,13 @@
 | --- | --- | --- |
 | 2026-12-11 | 基于最新固定SHA编制本计划，14DU与需求映射 | 文档已编制，代码与产品未验收 |
 | 2026-12-11 | DU-01选择Vite、React 19、TypeScript 5.9、原生CSS、Lucide图标；FastAPI提供同源健康与元信息API，OpenAPI生成前端类型。原生CSS减少新手项目的构建和主题依赖；TypeScript 5.9受openapi-typescript 7.13对等依赖约束。仅改变非关键实现库，不改变产品范围或验收口径。 | HC-01通过并接受本轮Chromium范围；远端CI run 49118444097 已成功，DU-01收口 |
+| 2026-12-13 | DU-02采用组员合并 PR #18 后的 `main@b0b8551` 作为新开工基线。该提交仅合并元信息，与已验收 `a599f10` 无内容差异；固定计划基线、Tag 和 `history/phase2` 不变。记录见 evidence/DU-02/b0b8551。 | D-02-1进行中，不改变需求或验收口径 |
+| 2026-12-13 | DU-02契约盘点确认需以SQLite跨进程事务替代Workspace对象锁，并登记AT004–006真实素材/Job/下载/分析路径依赖DU-03的验收时序风险。详见 evidence/DU-02/b0b8551/contract.md。 | 负责人已明确选择DU-03累计补验：允许DU-02先过HC-02，DU-03在HC-03前补齐真实子项并回链；RTM保持部分通过直至完成，总标准不降低 |
+| 2026-12-14 | DU-02实现选用Python stdlib sqlite3、Argon2id（argon2-cffi 25.1.0）、SHA-256会话/CSRF哈希和双提交Cookie；项目API采用CAS与创建幂等键，真实Uvicorn进程重启纳入测试。仅改变非关键实现细节，不引入新模型或改变范围。 | Developer检查完成，待独立Reviewer |
+| 2026-12-14 | DU-02首次审查的R02-01～03阻断已修复，修复后全量98项+9子测试、前端22项、E2E 8项通过；修复后独立复查因5小时额度中断，尚未通过。保存恢复入口 evidence/DU-02/6c39261/resume.md。 | 阻塞，HC-02未执行，不启动DU-03 |
+| 2026-12-14 | 子代理成本与Provider沟通约定：后续优先使用Flash级低成本模型，调用前用models工具核对当前可用准确ID（可评估DeepSeek V4.1 Flash等）。阿里平台Key曾被误删；此前Alibaba/qwen3.8-flash子代理不可用时主会话回退默认代理但未主动通知，属于沟通遗漏。以后Provider不可用必须显式报告，不静默替换。不记录或恢复旧Key。 | 长期执行约定；DU-02不受影响，DU-03真实模型前需新授权配置 |
+| 2026-12-14 | 新独立Reviewer使用已核对的 `opencode/deepseek-v4.1-flash-free#high`，对 `17cc0ef` 逐项复测R02-01～06并明确AI复核通过。新增低风险R02-07：非ASCII CSRF比较产生500；Developer在HC前统一修复普通修改与退出路径，新增真实Uvicorn原始Latin-1回归。最终全量99项+9子测试、前端22项、E2E 8项通过。 | 最终修复提交待同一Reviewer针对复审；HC-02未执行，不启动DU-03 |
+| 2026-12-14 | `a5b01f0` 的R02-07针对复审通过。复审新增R02-08清单Windows路径和R02-09中文缓存静默miss；均在HC前修复，后者改为UTF-8字节常量时间比较并增加中文material/result连续命中回归。后续复杂独立Review/排障使用Flash时优先 `#max`，不以降低成本为由削弱推理和复测。 | 最终候选待Flash max针对复审；HC-02未执行，不启动DU-03 |
+| 2026-12-14 | 最终代码 `e5a49406592aaf83ef0d15613555eb0a5d49f98f` 经同一独立Reviewer以DeepSeek V4.1 Flash max针对复审通过，R02-01～09全部关闭；Reviewer实测全量100项+9子测试、真实E2E 8项、缓存矩阵13/13、清单79/79及契约检查通过。 | Developer/Reviewer AI检查全部通过，进入唯一HC-02等待组员；不启动DU-03 |
+| 2026-12-14 | 模型选择补充：本轮使用 `opencode/deepseek-v4.1-flash-free`。官方可用准确ID为 `deepseek/deepseek-flash`（DeepSeek V4.1 Flash 1017），清单报价输入$0.15/M、输出$0.60/M；负责人提示官方上下文更长，但当前无实测质量/上下文对比。长上下文Review可优先评估官方版，使用前核对Provider配置和费用，不宣称未测优势。 | 长期模型选择参考；不为已通过的DU-02复审重复调用 |
+| 2026-12-14 | 组员 `yi-1127` 在PR #19明确登记HC-02通过，用户原文“确认通过，反馈吧”“正常，没有困惑”；审核机100项+9子测试、前端22项、E2E 8项及同HEAD CI通过。验收反馈H02-01：Windows autocrlf使7个历史文件字节变化；新增 `history/** -text`，Developer干净工作树复现修复前失败和修复后通过。 | DU-02通过，允许DU-03；只修验收环境属性，不重开HC；AT004～006剩余真实子项继续DU-03补验，合并需另行授权 |

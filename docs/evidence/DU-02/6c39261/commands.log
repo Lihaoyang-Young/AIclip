@@ -1,0 +1,138 @@
+DU-02 / 6c39261 / Windows / 2026-12-14
+
+[依赖与后端]
+.\.venv\Scripts\python.exe -m pip install -r requirements-dev.txt
+.\.venv\Scripts\python.exe -m pip check
+# No broken requirements found；锁文件56包与当前环境一致
+.\.venv\Scripts\python.exe -m pytest tests/p3/test_du02.py -q
+# 10 passed, 0 skipped
+.\.venv\Scripts\python.exe -m pytest tests/p3/test_du02_process.py -q
+# 首次1 failed：测试客户端漏CSRF头；修复后1 passed in 3.19s
+
+[最终全量]
+.\.venv\Scripts\python.exe -m pytest -q --junitxml=<temp>/du02-final-pytest.xml
+# 96 passed, 1 warning, 9 subtests passed in 44.92s
+# 警告：Starlette对当前httpx TestClient的弃用提示；无失败或skip
+
+[前端与真实浏览器]
+npm --prefix web run check
+# 2 files / 21 tests passed；TypeScript和Vite build通过
+$env:PATH = "$PWD\.venv\Scripts;$env:PATH"
+npm --prefix web run test:e2e
+# 8 passed in 40.5s；真实FastAPI/SQLite/Chromium，独立15173/18002端口和唯一数据目录
+
+[契约、历史与格式]
+.\.venv\Scripts\python.exe scripts\export_openapi.py
+npm --prefix web run generate:api
+# paths=8；前端类型完全由真实OpenAPI生成
+.\.venv\Scripts\python.exe scripts\export_openapi.py --check
+.\.venv\Scripts\python.exe scripts\check_phase3.py
+# 54历史blob、62需求/用例、14DU、634链接通过
+git diff --check
+# 通过
+
+[原始失败]
+raw/du02-first-failure.log：迁移backup写锁问题
+raw/du02-second-run.log：8 passed / 2 failed
+raw/du02-full-first.log：93 passed / 2 failed（DU01版本预期）
+raw/process-restart-first-failure.log：测试客户端CSRF 403
+最终日志：raw/pytest-final.log、web-check.log、e2e.log、process-restart-final.log
+
+[未执行]
+真实模型/真实新媒体/Worker执行：DU-03范围
+独立Reviewer：见review.md，尚未执行
+HC-02：见human.md，尚未执行
+
+[首次审查退回后的修复]
+.\.venv\Scripts\python.exe -m pytest tests/p3/test_du02.py tests/p3/test_du02_process.py -q
+# 13 passed in 20.53s
+npm --prefix web run check
+# 22 tests passed，TypeScript与build通过
+.\.venv\Scripts\python.exe -m pytest -q --junitxml=<temp>/du02-review-fix-pytest.xml
+# 98 passed, 9 subtests, 0 skipped in 56.12s
+npm --prefix web run test:e2e
+# 首次Vite command-lock，未进入测试；清理本工作区遗留PID后8 passed in 23.1s
+.\.venv\Scripts\python.exe scripts\export_openapi.py --check
+.\.venv\Scripts\python.exe scripts\check_phase3.py
+git diff --check
+# 全部通过
+辅助证据：Lighthouse登录页accessibility=1、best-practices=1；npm audit 0 vulnerabilities。
+独立Reviewer修复复查：已启动但因5小时额度中断，未取得结论；恢复步骤见resume.md
+新分支push/PR：待独立Reviewer后按人工审核要求处理
+
+[恢复后的独立复查]
+Reviewer：ses_d8d0e0ef7ffe4kFBu59vGUrq24 / opencode/deepseek-v4.1-flash-free#high
+目标：17cc0efe704f92686ad5b60e2bcabeaeacf1cdce
+全量pytest：98 passed、9 subtests、0 skipped，34.15s
+npm --prefix web run check：22/22、typecheck、build通过
+真实E2E：8/8，20.7s；独立负向脚本28/28、真实HTTP 10/10、active-job 3/3
+OpenAPI、check_phase3、pip check、diff --check均通过
+结论：R02-01～06全部通过，AI复核通过；新增R02-07低风险非ASCII CSRF 500
+原始报告：review-r2.md；原始输出/复现脚本：raw/independent-r2/
+
+[R02-07修复与最终累计回归]
+python -m pytest tests/p3/test_du02_process.py::test_real_uvicorn_rejects_nonascii_csrf_without_500 -q
+# 修复前1 failed（真实请求未得到预期403）；修复后1 passed in 1.82s
+python -m pytest -q --junitxml=<temp>/du02-final-pytest.xml
+# 99 passed、9 subtests、0 skipped in 43.38s
+npm --prefix web run check
+# 22/22、typecheck、build通过
+npm --prefix web run test:e2e
+# 8 passed in 24.8s
+scripts/export_openapi.py --check；scripts/check_phase3.py；pip check；git diff --check
+# paths=8；54历史blob；62需求/用例；14DU；638活动链接；依赖与格式通过
+最终修复提交针对复审：待执行
+HC-02：未执行；DU-03未开始
+
+[R02-07独立针对复审]
+目标：a5b01f076a023c4fde5c8a0fd96be4f59ec39006
+新增真实Uvicorn测试：1 passed；旧nonascii_csrf.py复现由500变403
+正常CSRF/重复退出/旧会话/非ASCII修改矩阵：18/18 PASS
+全量：99 passed、9 subtests、0 skipped，36.10s；真实E2E 8/8，21.1s
+OpenAPI、check_phase3、pip check、diff --check均通过
+结论：最终提交AI复核通过；新增R02-08证据路径和R02-09中文缓存miss
+报告：review-r2-final.md；原始输出：raw/independent-r2-final/
+
+[R02-08/09修复与发布候选回归]
+python -m pytest tests/p3/test_du02.py::test_analysis_cache_nonascii_material_and_result_repeatedly_hit -q
+# 修复前1 failed（连续命中为None）；修复后与既有缓存用例合计2 passed in 1.74s
+python -m pytest tests/p3/test_du02.py tests/p3/test_du02_process.py -q
+# 15 passed in 17.61s
+python -m pytest -q --junitxml=<temp>/du02-release-pytest.xml
+# 100 passed、9 subtests、0 skipped in 42.24s
+npm --prefix web run test:e2e
+# 8 passed in 25.4s
+证据清单生成：Resolve-Path -Relative后使用 .Replace('\','/') 并去除 ./ 前缀，统一仓库相对POSIX路径
+Flash max最终针对复审：待执行
+HC-02：未执行；DU-03未开始
+
+[Flash max最终独立复审]
+Reviewer：ses_d8d0e0ef7ffe4kFBu59vGUrq24 / opencode/deepseek-v4.1-flash-free#max
+目标：e5a49406592aaf83ef0d15613555eb0a5d49f98f
+中文+既有缓存：2 passed；独立缓存矩阵13/13；DU-02专项15 passed
+全量pytest：100 passed、9 subtests、0 skipped，37.22s；XML 109 testcase
+真实E2E：8/8，21.1s；R02-07进程测试2项、CSRF矩阵18/18
+最终清单79/79与基线清单8/8：相对路径、Git跟踪、bytes/SHA256全部一致
+OpenAPI、check_phase3、pip check、git diff --check均通过；history/Tag未改
+结论：R02-01～09全部关闭，最终提交AI复核通过，可进入HC-02
+报告：review-max.md；原始输出：raw/independent-max/
+后续：发布GitHub草稿PR并等待组员HC-02；DU-03不得开始
+
+[HC-02发布、人工验收与CI]
+PR：https://github.com/Lihaoyang-Young/AIclip/pull/19
+发布HEAD：022e044f7b2448ea10e8fc4378e919a2cdbe2638
+gh pr checks 19 --watch：tests pass，3m3s；run 49223446420
+组员回复：2026-12-14T06:22:15Z，HC-02通过；comment 7689665095
+用户原文：“确认通过，反馈吧”“正常，没有困惑”
+审核机：100 passed+9 subtests（85.94s）、前端22、E2E 8（47.8s）、OpenAPI/pip/CI通过
+原始回复：raw/hc02-comment.json；完整结论：human.md
+
+[H02-01 Windows历史字节反馈]
+git -c core.autocrlf=true worktree add --detach <temp> 022e044
+# 修复前7个历史文件w/crlf；check_phase3退出1，明确列出7个blob变化
+.gitattributes增加：history/** -text
+在core.autocrlf=true临时工作树应用属性并重新检出history
+# 修复后w/crlf为0；54历史blob、62需求/用例、14DU、642链接通过，exit 0
+原始输出：raw/hc02-autocrlf-before.log / raw/hc02-autocrlf-after.log
+处理：仅归档属性与文档，不改产品UI/API/数据，不重开HC-02
+最终属性/证据提交需再通过干净工作树与远端CI；最新状态以PR #19 checks为准

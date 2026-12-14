@@ -1,0 +1,38 @@
+F                                                                        [100%]
+================================== FAILURES ===================================
+___________ test_real_uvicorn_process_restart_preserves_project[1] ____________
+
+tmp_path = WindowsPath('C:/Users/lpp/AppData/Local/Temp/pytest-of-lpp/pytest-57/test_real_uvicorn_process_rest0')
+runs = 1
+
+    @pytest.mark.parametrize("runs", [1])
+    def test_real_uvicorn_process_restart_preserves_project(
+        tmp_path: Path, runs: int,
+    ) -> None:
+        root = Path(__file__).resolve().parents[2]
+        data_dir = tmp_path / "persistent"
+        port = _free_port()
+        origin = {"Origin": f"http://127.0.0.1:{port}", "Sec-Fetch-Site": "same-origin"}
+        process = _start(root, data_dir, port)
+        try:
+            with httpx.Client(base_url=f"http://127.0.0.1:{port}", timeout=10) as client:
+                registered = client.post(
+                    "/api/auth/register",
+                    json={"username": "RestartOwner", "password": PASSWORD},
+                    headers=origin,
+                )
+                assert registered.status_code == 201, registered.text
+                created = client.post(
+                    "/api/projects",
+                    json={"name": "重启前项目", "start_mode": "idea", "idempotency_key": "restart-1"},
+                    headers=origin,
+                )
+>               assert created.status_code == 201, created.text
+E               AssertionError: {"code":"csrf_failed","message":"安全令牌缺失或不匹配","retryable":false,"trace_id":"f878bdab76c846ccbd38bebedf1942ce"}
+E               assert 403 == 201
+E                +  where 403 = <Response [403 Forbidden]>.status_code
+
+tests\p3\test_du02_process.py:93: AssertionError
+=========================== short test summary info ===========================
+FAILED tests/p3/test_du02_process.py::test_real_uvicorn_process_restart_preserves_project[1]
+1 failed in 6.95s

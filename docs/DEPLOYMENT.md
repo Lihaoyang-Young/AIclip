@@ -27,7 +27,8 @@ runtime/
 | --- | --- |
 | 程序 | commit、Python/Node/包管理器、锁文件hash、前端build版本、FFmpeg/FFprobe版本与字体 |
 | 网络 | 域名、TLS、监听地址、反向代理和可信代理、CORS同源、外部Provider域名白名单 |
-| 身份 | session密钥、有效期、secure/httpOnly/SameSite cookie、CSRF策略、安全密码哈希参数 |
+| 身份 | 随机高熵会话、有效期、Secure/HttpOnly/SameSite Cookie、会话绑定CSRF、Argon2id参数；数据库不存原始会话/CSRF令牌 |
+| DU-02本地/生产配置 | `AICLIP_DATA_DIR`指定SQLite与项目数据根；`AICLIP_SECURE_COOKIES`生产必须为true，仅显式本地开发可false；测试必须用隔离数据目录 |
 | 存储 | 数据根、数据库位置、单文件与项目/用户配额、临时目录、最低剩余磁盘、保留期 |
 | 资源 | render/proxy/analysis/generation并发、队列上限、超时、线程、最大媒体时长/尺寸、内存限制 |
 | Provider | DASHSCOPE_API_KEY及实际模型ID/URL；ASR配置；生成/图像Provider、能力、预算/费用授权 |

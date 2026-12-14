@@ -1,92 +1,286 @@
-"""FastAPI 应用工厂（DU-01 / P3-R002 最小真实骨架）。
+"""AIclip Phase-3 FastAPI application (DU-01 skeleton + DU-02 real APIs).
 
-设计契约
---------
-- 端点：仅 ``GET /api/health`` 与 ``GET /api/meta``。业务 API（账号、项目、
-  素材、规划、Timeline、生成、交付）属于后续 DU，此处不建空壳。
-- 同源部署：不配置 CORS 中间件。前端与 API 由同一进程（uvicorn）提供服务。
-- 静态托管（可选）：``web_dist`` 指向 ``web/dist``；存在 ``index.html`` 时
-  挂载 ``/assets`` 并为任意 SPA 深链（如 ``/projects/p1/timeline``）回退到
-  index.html，保证刷新不空白（P3-AT002）。
-- 未构建行为：找不到 ``web/dist/index.html`` 时，页面路径返回明确 JSON
-  （``web_not_built``），不抛异常、不返回 HTML 错误页；API 仍可用。
-- API 未知路径：``/api/`` 下未注册路径（任意方法）一律返回 JSON 404，
-  绝不回退为 HTML。
+Importing this module and generating OpenAPI never opens or creates a database.
+The configured ``AICLIP_DATA_DIR`` is initialized by FastAPI lifespan (or on the
+first real persistence service call for explicit ASGI embedding).  No historical
+Streamlit outputs are imported automatically.
 """
 
 from __future__ import annotations
 
+import hashlib
+import hmac
 import json
+import uuid
+from contextlib import asynccontextmanager
 from pathlib import Path
 from typing import Any
+from urllib.parse import urlsplit
 
-from fastapi import FastAPI, Request
+from fastapi import Depends, FastAPI, Query, Request, Response
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import FileResponse, JSONResponse
 from starlette.exceptions import HTTPException as StarletteHTTPException
 from starlette.staticfiles import StaticFiles
 
+from server.config import Settings
+from server.database import Database
 from server.models import (
     API_VERSION,
     APP_NAME,
     BASELINE_COMMIT,
     CURRENT_DU,
-    HealthResponse,
-    MetaResponse,
     PHASE,
     RELEASE_STAGE,
+    AuthResponse,
+    ConflictResponse,
+    ErrorResponse,
+    HealthResponse,
+    LoginRequest,
+    MetaResponse,
+    ProjectCreateRequest,
+    ProjectListResponse,
+    ProjectPatchRequest,
+    ProjectResponse,
+    RegisterRequest,
     build_static_not_built_payload,
     resolve_build_commit,
     stages,
 )
+from server.security import FailureThrottler, RateLimited, normalize_username, token_hash
+from server.services import AuthService, ProjectService, ServiceError, SessionPrincipal
 
 REPO_ROOT: Path = Path(__file__).resolve().parents[1]
 DEFAULT_WEB_DIST: Path = REPO_ROOT / "web" / "dist"
+SESSION_COOKIE = "aiclip_session"
+CSRF_COOKIE = "aiclip_csrf"
+CSRF_HEADER = "X-CSRF-Token"
+
+_ERROR_RESPONSES = {
+    401: {"model": ErrorResponse},
+    403: {"model": ErrorResponse},
+    404: {"model": ErrorResponse},
+    409: {"model": ErrorResponse},
+    422: {"model": ErrorResponse},
+    429: {"model": ErrorResponse},
+}
 
 
-def create_app(web_dist: Path | None = None) -> FastAPI:
-    """构建一个真实可运行的最小 FastAPI 应用。
+def _trace_id(request: Request) -> str:
+    existing = getattr(request.state, "trace_id", None)
+    if existing:
+        return str(existing)
+    value = uuid.uuid4().hex
+    request.state.trace_id = value
+    return value
 
-    参数
-    ----
-    web_dist:
-        前端构建目录。``None`` 表示使用仓库默认位置 ``<repo>/web/dist``
-        （存在 index.html 才启用托管）；传入显式路径则按该路径探测。
 
-    说明
-    ----
-    - ``build_commit`` 在应用创建时从环境变量 ``AICLIP_BUILD_COMMIT`` 解析，
-      缺省为 ``"local"``；不会读取运行机器的 git HEAD 进行伪装。
-    - 本函数无全局状态，测试可为不同静态目录分别创建独立实例。
-    """
-    dist_dir: Path = (DEFAULT_WEB_DIST if web_dist is None else Path(web_dist)).resolve()
-    build_commit: str = resolve_build_commit()
+def _error_content(
+    request: Request, error: ServiceError
+) -> dict[str, str | bool | int]:
+    content: dict[str, str | bool | int] = {
+        "code": error.code,
+        "message": error.message,
+        "retryable": error.retryable,
+        "trace_id": _trace_id(request),
+    }
+    if error.current_revision is not None:
+        content["current_revision"] = error.current_revision
+    return content
+
+
+def _origin_tuple(value: str) -> tuple[str, str | None, int | None] | None:
+    try:
+        parsed = urlsplit(value)
+        if parsed.scheme not in {"http", "https"} or not parsed.hostname:
+            return None
+        if parsed.path not in {"", "/"} or parsed.query or parsed.fragment:
+            return None
+        port = parsed.port
+        if port is None:
+            port = 443 if parsed.scheme == "https" else 80
+        return parsed.scheme.lower(), parsed.hostname.lower(), port
+    except (ValueError, UnicodeError):
+        return None
+
+
+def _same_origin(request: Request, *, signal_required: bool) -> None:
+    """Strict browser-origin guard; never treats ``same-site`` as same-origin."""
+    origin = request.headers.get("origin")
+    fetch_site = request.headers.get("sec-fetch-site")
+    if fetch_site is not None and fetch_site.strip().casefold() != "same-origin":
+        raise ServiceError(403, "cross_origin_denied", "只允许同源请求")
+    if origin is not None:
+        actual = _origin_tuple(origin)
+        expected = _origin_tuple(f"{request.url.scheme}://{request.headers.get('host', '')}")
+        if actual is None or expected is None or actual != expected:
+            raise ServiceError(403, "cross_origin_denied", "只允许同源请求")
+    elif signal_required and fetch_site is None:
+        # Public credential-changing endpoints require at least one browser
+        # provenance signal.  Non-browser clients can explicitly supply Origin.
+        raise ServiceError(403, "origin_required", "登录与注册请求必须包含同源 Origin")
+
+
+def _throttle_key(request: Request, scope: str, username: str | None = None) -> str:
+    host = request.client.host if request.client is not None else "unknown"
+    suffix = ""
+    if username is not None:
+        try:
+            _, normalized = normalize_username(username)
+        except ValueError:
+            normalized = username.strip().casefold()
+        suffix = hashlib.sha256(normalized.encode("utf-8")).hexdigest()
+    return f"{scope}:{host}:{suffix}"
+
+
+def _csrf_values_match(cookie_value: str | None, header_value: str | None) -> bool:
+    if not cookie_value or not header_value:
+        return False
+    try:
+        return hmac.compare_digest(cookie_value, header_value)
+    except (TypeError, UnicodeEncodeError):
+        # compare_digest rejects non-ASCII str input; malformed CSRF is a
+        # client authentication failure, never an unhandled server error.
+        return False
+
+
+def _set_auth_cookies(
+    response: Response, tokens: Any, settings: Settings
+) -> None:
+    common = {
+        "path": "/",
+        "secure": settings.secure_cookies,
+        "samesite": "strict",
+        "max_age": settings.session_ttl_seconds,
+    }
+    response.set_cookie(
+        SESSION_COOKIE, tokens.session_token, httponly=True, **common
+    )
+    # The SPA reads this value for X-CSRF-Token; only the session cookie is
+    # HttpOnly.  Raw values are never returned in JSON or persisted to SQLite.
+    response.set_cookie(
+        CSRF_COOKIE, tokens.csrf_token, httponly=False, **common
+    )
+
+
+def _clear_auth_cookies(response: Response, settings: Settings) -> None:
+    response.delete_cookie(
+        SESSION_COOKIE,
+        path="/",
+        secure=settings.secure_cookies,
+        httponly=True,
+        samesite="strict",
+    )
+    response.delete_cookie(
+        CSRF_COOKIE,
+        path="/",
+        secure=settings.secure_cookies,
+        httponly=False,
+        samesite="strict",
+    )
+
+
+def create_app(
+    web_dist: Path | None = None,
+    *,
+    data_dir: Path | str | None = None,
+    secure_cookies: bool | None = None,
+) -> FastAPI:
+    """Build an isolated app; tests should pass a temporary ``data_dir``."""
+    dist_dir = (DEFAULT_WEB_DIST if web_dist is None else Path(web_dist)).resolve()
+    build_commit = resolve_build_commit()
+    settings = Settings.from_env(
+        data_dir=data_dir, secure_cookies=secure_cookies
+    )
+    database = Database(settings)
+    auth = AuthService(database)
+    projects = ProjectService(database)
+    throttler = FailureThrottler(limit=5, window_seconds=60)
+
+    @asynccontextmanager
+    async def lifespan(_: FastAPI):
+        database.initialize()
+        yield
 
     app = FastAPI(
-        title="AIclip Phase-3 API (DU-01 skeleton)",
+        title="AIclip Phase-3 API (DU-02 accounts and projects)",
         version=API_VERSION,
         description=(
-            "AIclip 第三阶段 DU-01 最小真实后端骨架：健康检查、固定版本元信息、"
-            "可选同源静态托管。业务端点将在后续 DU 按 ARCHITECTURE 契约接入。"
+            "AIclip 第三阶段 DU-02：健康/元信息、Argon2id 账号、安全 Cookie/CSRF、"
+            "SQLite 持久项目与统一资源归属服务。素材/模型/Worker API 留待后续 DU。"
         ),
         docs_url="/docs",
         redoc_url=None,
         openapi_url="/openapi.json",
+        lifespan=lifespan,
     )
-    # 同源部署：有意不添加 CORSMiddleware（见模块 docstring 与 DU-01 约束）。
+    app.state.settings = settings
+    app.state.database = database
+    app.state.auth_service = auth
+    app.state.project_service = projects
+    app.state.resource_service = projects.resources
+    app.state.auth_throttler = throttler
 
-    # ------------------------------------------------------------------
-    # API 路由（先注册，确保精确匹配优先于一切回退路由）
-    # ------------------------------------------------------------------
+    def require_session(request: Request) -> SessionPrincipal:
+        principal = auth.get_session(request.cookies.get(SESSION_COOKIE))
+        if principal is None:
+            raise ServiceError(401, "authentication_required", "请登录后继续")
+        return principal
 
+    def require_csrf(
+        request: Request, principal: SessionPrincipal = Depends(require_session)
+    ) -> SessionPrincipal:
+        _same_origin(request, signal_required=False)
+        cookie_value = request.cookies.get(CSRF_COOKIE)
+        header_value = request.headers.get(CSRF_HEADER)
+        if not _csrf_values_match(cookie_value, header_value):
+            raise ServiceError(403, "csrf_failed", "安全令牌缺失或不匹配")
+        try:
+            supplied_hash = token_hash(header_value)
+        except (UnicodeEncodeError, ValueError):
+            raise ServiceError(403, "csrf_failed", "安全令牌缺失或不匹配")
+        if not hmac.compare_digest(supplied_hash, principal.csrf_hash):
+            raise ServiceError(403, "csrf_failed", "安全令牌与会话不匹配")
+        return principal
+
+    def require_logout_csrf(request: Request) -> str:
+        """Allow safe logout retries without granting access to any other API."""
+        _same_origin(request, signal_required=False)
+        cookie_value = request.cookies.get(CSRF_COOKIE)
+        header_value = request.headers.get(CSRF_HEADER)
+        if not _csrf_values_match(cookie_value, header_value):
+            raise ServiceError(403, "csrf_failed", "安全令牌缺失或不匹配")
+        try:
+            return token_hash(header_value)
+        except (UnicodeEncodeError, ValueError):
+            raise ServiceError(403, "csrf_failed", "安全令牌缺失或不匹配")
+
+    def run_throttled(request: Request, key: str, operation: Any) -> Any:
+        try:
+            throttler.check(key)
+        except RateLimited as exc:
+            raise ServiceError(
+                429,
+                "auth_throttled",
+                f"失败次数过多，请在{exc.retry_after}秒后重试",
+                retryable=True,
+            ) from exc
+        try:
+            result = operation()
+        except ServiceError as exc:
+            if exc.code not in {"auth_throttled", "cross_origin_denied", "origin_required"}:
+                throttler.failure(key)
+            raise
+        throttler.success(key)
+        return result
+
+    # Existing DU-01 routes remain before every fallback.
     @app.get("/api/health", response_model=HealthResponse, tags=["system"])
-    async def api_health() -> HealthResponse:
-        """存活探针：FastAPI 进程与路由真实可达即 ok。"""
+    def api_health() -> HealthResponse:
         return HealthResponse()
 
     @app.get("/api/meta", response_model=MetaResponse, tags=["system"])
-    async def api_meta() -> MetaResponse:
-        """固定版本元信息与四阶段导航（P3-R002 验收点）。"""
+    def api_meta() -> MetaResponse:
         return MetaResponse(
             app_name=APP_NAME,
             version=API_VERSION,
@@ -98,57 +292,235 @@ def create_app(web_dist: Path | None = None) -> FastAPI:
             stages=stages(),
         )
 
+    @app.post(
+        "/api/auth/register",
+        response_model=AuthResponse,
+        status_code=201,
+        responses=_ERROR_RESPONSES,
+        tags=["auth"],
+    )
+    def api_register(request: Request, payload: RegisterRequest) -> JSONResponse:
+        _same_origin(request, signal_required=True)
+        key = _throttle_key(request, "register")
+        result = run_throttled(
+            request, key, lambda: auth.register(payload.username, payload.password)
+        )
+        response = JSONResponse(
+            status_code=201,
+            content=result.response.model_dump(mode="json"),
+            headers={"Cache-Control": "no-store"},
+        )
+        _set_auth_cookies(response, result.tokens, settings)
+        return response
+
+    @app.post(
+        "/api/auth/login",
+        response_model=AuthResponse,
+        responses=_ERROR_RESPONSES,
+        tags=["auth"],
+    )
+    def api_login(request: Request, payload: LoginRequest) -> JSONResponse:
+        _same_origin(request, signal_required=True)
+        key = _throttle_key(request, "login", payload.username)
+        result = run_throttled(
+            request,
+            key,
+            lambda: auth.login(
+                payload.username,
+                payload.password,
+                request.cookies.get(SESSION_COOKIE),
+            ),
+        )
+        response = JSONResponse(
+            status_code=200,
+            content=result.response.model_dump(mode="json"),
+            headers={"Cache-Control": "no-store"},
+        )
+        _set_auth_cookies(response, result.tokens, settings)
+        return response
+
+    @app.get(
+        "/api/auth/me",
+        response_model=AuthResponse,
+        responses=_ERROR_RESPONSES,
+        tags=["auth"],
+    )
+    def api_me(principal: SessionPrincipal = Depends(require_session)) -> AuthResponse:
+        return auth.me(principal)
+
+    @app.post(
+        "/api/auth/logout",
+        status_code=204,
+        responses=_ERROR_RESPONSES,
+        tags=["auth"],
+    )
+    def api_logout(
+        request: Request,
+        csrf_hash: str = Depends(require_logout_csrf),
+    ) -> Response:
+        auth.logout_token(request.cookies.get(SESSION_COOKIE), csrf_hash)
+        response = Response(status_code=204, headers={"Cache-Control": "no-store"})
+        _clear_auth_cookies(response, settings)
+        return response
+
+    @app.get(
+        "/api/projects",
+        response_model=ProjectListResponse,
+        responses=_ERROR_RESPONSES,
+        tags=["projects"],
+    )
+    def api_list_projects(
+        principal: SessionPrincipal = Depends(require_session),
+    ) -> ProjectListResponse:
+        return projects.list(principal.user_id)
+
+    @app.post(
+        "/api/projects",
+        response_model=ProjectResponse,
+        status_code=201,
+        responses={200: {"model": ProjectResponse}, **_ERROR_RESPONSES},
+        tags=["projects"],
+    )
+    def api_create_project(
+        payload: ProjectCreateRequest,
+        response: Response,
+        principal: SessionPrincipal = Depends(require_csrf),
+    ) -> ProjectResponse:
+        project, created = projects.create(
+            principal.user_id,
+            payload.name,
+            payload.start_mode,
+            payload.idempotency_key,
+        )
+        response.status_code = 201 if created else 200
+        response.headers["Cache-Control"] = "no-store"
+        return project
+
+    @app.get(
+        "/api/projects/{project_id}",
+        response_model=ProjectResponse,
+        responses=_ERROR_RESPONSES,
+        tags=["projects"],
+    )
+    def api_get_project(
+        project_id: str, principal: SessionPrincipal = Depends(require_session)
+    ) -> ProjectResponse:
+        return projects.get(principal.user_id, project_id)
+
+    @app.patch(
+        "/api/projects/{project_id}",
+        response_model=ProjectResponse,
+        responses={**_ERROR_RESPONSES, 409: {"model": ConflictResponse}},
+        tags=["projects"],
+    )
+    def api_patch_project(
+        project_id: str,
+        payload: ProjectPatchRequest,
+        principal: SessionPrincipal = Depends(require_csrf),
+    ) -> ProjectResponse:
+        return projects.patch(
+            principal.user_id,
+            project_id,
+            name=payload.name,
+            active_stage=payload.active_stage,
+            expected_revision=payload.expected_revision,
+        )
+
+    @app.delete(
+        "/api/projects/{project_id}",
+        status_code=204,
+        responses={
+            202: {"model": ProjectResponse},
+            204: {"description": "Project marked deleted; no response body"},
+            **_ERROR_RESPONSES,
+            409: {"model": ConflictResponse},
+        },
+        tags=["projects"],
+    )
+    def api_delete_project(
+        project_id: str,
+        expected_revision: int = Query(ge=1),
+        principal: SessionPrincipal = Depends(require_csrf),
+    ) -> Response:
+        status, project = projects.delete(
+            principal.user_id, project_id, expected_revision=expected_revision
+        )
+        if status == 204:
+            return Response(status_code=204)
+        assert project is not None
+        return JSONResponse(
+            status_code=202, content=project.model_dump(mode="json")
+        )
+
+    # This catch-all must stay after every real API registration.
+    @app.api_route(
+        "/api",
+        methods=["GET", "HEAD", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
+        include_in_schema=False,
+    )
     @app.api_route(
         "/api/{unhandled_path:path}",
         methods=["GET", "HEAD", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
         include_in_schema=False,
     )
-    async def api_unknown(unhandled_path: str) -> JSONResponse:
-        """未知 /api/ 路径：JSON 404，不允许被静态回退吞成 HTML。"""
+    def api_unknown(request: Request, unhandled_path: str = "") -> JSONResponse:
+        message = f"未知的 API 路径：/api/{unhandled_path}"
+        error = ServiceError(404, "api_not_found", message)
         return JSONResponse(
             status_code=404,
             content={
+                **_error_content(request, error),
+                # DU-01 compatibility fields; new clients consume `code`.
                 "error": "api_not_found",
-                "detail": f"未知的 API 路径：/api/{unhandled_path}",
+                "detail": message,
             },
         )
 
-    # ------------------------------------------------------------------
-    # 静态托管与 SPA 深链回退
-    # ------------------------------------------------------------------
-    index_file: Path = dist_dir / "index.html"
-    is_built: bool = index_file.is_file()
-
+    index_file = dist_dir / "index.html"
+    is_built = index_file.is_file()
     if is_built:
-        assets_dir: Path = dist_dir / "assets"
+        assets_dir = dist_dir / "assets"
         if assets_dir.is_dir():
             app.mount("/assets", StaticFiles(directory=str(assets_dir)), name="web-assets")
 
         @app.get("/{full_path:path}", include_in_schema=False)
-        async def spa_fallback(full_path: str) -> FileResponse:
-            """任意已构建的非 API GET 路径：真实静态文件优先，否则回退 index.html。"""
-            candidate: Path | None = _resolve_static_file(dist_dir, full_path)
+        def spa_fallback(full_path: str) -> FileResponse:
+            candidate = _resolve_static_file(dist_dir, full_path)
             if candidate is not None:
                 return FileResponse(candidate)
             return FileResponse(index_file)
     else:
 
         @app.get("/{full_path:path}", include_in_schema=False)
-        async def not_built(full_path: str) -> JSONResponse:
-            """未构建：返回明确 JSON 指引，而不是异常或 HTML 错误页。"""
+        def not_built(full_path: str) -> JSONResponse:
             return JSONResponse(
-                status_code=503,
-                content=build_static_not_built_payload(),
+                status_code=503, content=build_static_not_built_payload()
             )
 
-    # ------------------------------------------------------------------
-    # 统一 JSON 错误形状（含 404/405/校验失败，保证 API 面向机器可读）
-    # ------------------------------------------------------------------
+    @app.exception_handler(ServiceError)
+    def service_exception_handler(request: Request, exc: ServiceError) -> JSONResponse:
+        return JSONResponse(
+            status_code=exc.status_code,
+            content=_error_content(request, exc),
+            headers={"Cache-Control": "no-store"},
+        )
 
     @app.exception_handler(StarletteHTTPException)
-    async def http_exception_handler(
+    def http_exception_handler(
         request: Request, exc: StarletteHTTPException
     ) -> JSONResponse:
+        if request.url.path.startswith("/api"):
+            error = ServiceError(
+                exc.status_code,
+                "http_error",
+                str(exc.detail),
+                retryable=exc.status_code >= 500,
+            )
+            return JSONResponse(
+                status_code=exc.status_code,
+                content=_error_content(request, error),
+                headers=exc.headers,
+            )
         return JSONResponse(
             status_code=exc.status_code,
             content={"error": "http_error", "detail": str(exc.detail)},
@@ -156,22 +528,27 @@ def create_app(web_dist: Path | None = None) -> FastAPI:
         )
 
     @app.exception_handler(RequestValidationError)
-    async def validation_exception_handler(
+    def validation_exception_handler(
         request: Request, exc: RequestValidationError
     ) -> JSONResponse:
-        return JSONResponse(
-            status_code=422,
-            content={"error": "validation_failed", "detail": _jsonable(exc.errors())},
-        )
+        error = ServiceError(422, "validation_failed", "请求格式或字段不合法")
+        return JSONResponse(status_code=422, content=_error_content(request, error))
+
+    @app.exception_handler(Exception)
+    def unhandled_exception_handler(request: Request, exc: Exception) -> JSONResponse:
+        if request.url.path.startswith("/api"):
+            error = ServiceError(
+                500, "internal_error", "服务器处理失败", retryable=True
+            )
+            return JSONResponse(status_code=500, content=_error_content(request, error))
+        return JSONResponse(status_code=500, content={"error": "internal_error"})
 
     return app
 
 
 def _resolve_static_file(root: Path, relative: str) -> Path | None:
-    """把 URL 路径安全解析为 root 内的普通文件；越界/目录/不存在返回 None。"""
     if not relative:
         return None
-    candidate: Path
     try:
         candidate = (root / relative).resolve()
     except OSError:
@@ -179,21 +556,19 @@ def _resolve_static_file(root: Path, relative: str) -> Path | None:
     try:
         candidate.relative_to(root)
     except ValueError:
-        return None  # ../ 等越界尝试：不泄露 root 之外任何文件
+        return None
     if candidate.is_file():
         return candidate
     return None
 
 
 def _jsonable(errors: Any) -> Any:
-    """把 pydantic/FastAPI 校验错误转换为可 JSON 序列化的结构（异常对象转字符串）。"""
     return json.loads(json.dumps(errors, default=str, ensure_ascii=False))
 
 
 def default_web_dist() -> Path:
-    """仓库默认前端构建目录（存在与否由 create_app 探测）。"""
     return DEFAULT_WEB_DIST
 
 
-#: 全局应用实例（uvicorn server.app:app）。默认探测仓库 web/dist。
+# Global ASGI entry point.  Construction performs no filesystem/database writes.
 app: FastAPI = create_app()

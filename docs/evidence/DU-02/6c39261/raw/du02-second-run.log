@@ -1,0 +1,171 @@
+============================= test session starts =============================
+platform win32 -- Python 3.13.14, pytest-9.2.0, pluggy-1.7.0 -- C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-phase3-du02\.venv\Scripts\python.exe
+cachedir: .pytest_cache
+rootdir: C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-phase3-du02
+configfile: pytest.ini
+plugins: anyio-4.16.0
+collecting ... collected 10 items
+
+tests/p3/test_du02.py::test_auth_real_flow_cookie_csrf_hashes_rotation_and_expiry PASSED [ 10%]
+tests/p3/test_du02.py::test_auth_validation_secure_cookie_origin_and_failure_throttling PASSED [ 20%]
+tests/p3/test_du02.py::test_registration_tenth_slot_and_same_username_races PASSED [ 30%]
+tests/p3/test_du02.py::test_project_crud_both_entry_points_idempotency_cas_and_restart PASSED [ 40%]
+tests/p3/test_du02.py::test_project_ownership_delete_isolation_and_active_job_coordination PASSED [ 50%]
+tests/p3/test_du02.py::test_analysis_cache_complete_key_hit_isolation_invalidation_and_schema PASSED [ 60%]
+tests/p3/test_du02.py::test_import_openapi_has_no_database_side_effect PASSED [ 70%]
+tests/p3/test_du02.py::test_migration_checksum_future_version_partial_rollback_and_backup_failure FAILED [ 80%]
+tests/p3/test_du02.py::test_consistent_backup_atomic_write_and_immutable_publication PASSED [ 90%]
+tests/p3/test_du02.py::test_openapi_exposes_only_du02_real_routes_and_unknown_api_error_shape FAILED [100%]
+
+================================== FAILURES ===================================
+_ test_migration_checksum_future_version_partial_rollback_and_backup_failure __
+
+tmp_path = WindowsPath('C:/Users/lpp/AppData/Local/Temp/pytest-of-lpp/pytest-51/test_migration_checksum_future0')
+
+    def test_migration_checksum_future_version_partial_rollback_and_backup_failure(tmp_path: Path) -> None:
+        settings = Settings.from_env(data_dir=tmp_path / "new", secure_cookies=False)
+        database = Database(settings)
+        database.initialize()
+        with database.read() as connection:
+            tables = {row[0] for row in connection.execute(
+                "SELECT name FROM sqlite_master WHERE type='table'"
+            )}
+            migration = connection.execute("SELECT * FROM schema_migrations").fetchone()
+            assert int(connection.execute("PRAGMA user_version").fetchone()[0]) == SCHEMA_VERSION
+            assert connection.execute("PRAGMA integrity_check").fetchone()[0] == "ok"
+        assert EXPECTED_TABLES <= tables
+        assert migration["checksum"] == MIGRATIONS[1].checksum
+        database.initialize()  # restart/idempotent validation
+    
+        # Inject invalid DDL after users would have been created.  Transactional DDL
+        # must leave no half registry/users, then the same path must recover.
+        failing_settings = Settings.from_env(data_dir=tmp_path / "partial", secure_cookies=False)
+        failing = Database(failing_settings)
+        original = MIGRATIONS[1]
+        statements = list(original.statements)
+        statements[3] = "CREATE TABLE sessions ("
+        broken = Migration(version=1, statements=tuple(statements))
+        MIGRATIONS[1] = broken
+        try:
+            with pytest.raises(MigrationError):
+                failing.initialize()
+        finally:
+            MIGRATIONS[1] = original
+        with sqlite3.connect(failing.path) as connection:
+            names = {row[0] for row in connection.execute(
+                "SELECT name FROM sqlite_master WHERE type='table'"
+            )}
+            assert int(connection.execute("PRAGMA user_version").fetchone()[0]) == 0
+        assert not names, f"partial migration leaked tables: {names}"
+        failing.initialize()
+        with failing.read() as connection:
+            assert connection.execute("SELECT COUNT(*) FROM schema_migrations").fetchone()[0] == 1
+    
+        # Existing registry-only v0 gives us a real pre-migration object to back up.
+        backup_settings = Settings.from_env(data_dir=tmp_path / "backup", secure_cookies=False)
+        backup_settings.data_dir.mkdir(parents=True)
+        with sqlite3.connect(backup_settings.database_path) as connection:
+            connection.execute(
+                "CREATE TABLE schema_migrations(version INTEGER PRIMARY KEY, checksum TEXT NOT NULL, "
+                "applied_at TEXT NOT NULL, app_build TEXT NOT NULL)"
+            )
+        backup_db = Database(backup_settings)
+        real_backup = Database._backup_locked
+    
+        def fail_backup(self: Database, source: sqlite3.Connection, *, target_version: int) -> Path:
+            raise MigrationError("injected backup failure")
+    
+        Database._backup_locked = fail_backup  # type: ignore[method-assign]
+        try:
+            with pytest.raises(MigrationError, match="injected backup failure"):
+                backup_db.initialize()
+        finally:
+            Database._backup_locked = real_backup  # type: ignore[method-assign]
+        with sqlite3.connect(backup_db.path) as connection:
+            assert int(connection.execute("PRAGMA user_version").fetchone()[0]) == 0
+            assert connection.execute(
+                "SELECT COUNT(*) FROM sqlite_master WHERE name='users'"
+            ).fetchone()[0] == 0
+        backup_db.initialize()
+        backups = list(backup_settings.backups_dir.glob("*.sqlite3"))
+        assert len(backups) == 1
+        with sqlite3.connect(backups[0]) as connection:
+            assert connection.execute("PRAGMA integrity_check").fetchone()[0] == "ok"
+            assert int(connection.execute("PRAGMA user_version").fetchone()[0]) == 0
+    
+        future_settings = Settings.from_env(data_dir=tmp_path / "future", secure_cookies=False)
+        future_settings.data_dir.mkdir(parents=True)
+        with sqlite3.connect(future_settings.database_path) as connection:
+            connection.execute(
+                "CREATE TABLE schema_migrations(version INTEGER PRIMARY KEY, checksum TEXT NOT NULL, "
+                "applied_at TEXT NOT NULL, app_build TEXT NOT NULL)"
+            )
+            connection.execute(
+                "INSERT INTO schema_migrations VALUES (99, 'future', 'now', 'future-build')"
+            )
+            connection.execute("PRAGMA user_version = 99")
+        before = future_settings.database_path.read_bytes()
+        with pytest.raises(MigrationError):
+            Database(future_settings).initialize()
+        assert future_settings.database_path.read_bytes() == before
+        assert not future_settings.backups_dir.exists()
+    
+        # A historical checksum is immutable and checked before enabling WAL/writes.
+        checksum_settings = Settings.from_env(data_dir=tmp_path / "checksum", secure_cookies=False)
+        checksum_db = Database(checksum_settings)
+        checksum_db.initialize()
+        with sqlite3.connect(checksum_db.path) as connection:
+            connection.execute("UPDATE schema_migrations SET checksum = 'tampered'")
+>           connection.execute("PRAGMA wal_checkpoint(TRUNCATE)")
+E           sqlite3.OperationalError: database table is locked
+
+tests\p3\test_du02.py:874: OperationalError
+___ test_openapi_exposes_only_du02_real_routes_and_unknown_api_error_shape ____
+
+app = <fastapi.applications.FastAPI object at 0x0000015C0EFE4050>
+
+    def test_openapi_exposes_only_du02_real_routes_and_unknown_api_error_shape(app: Any) -> None:
+        schema = app.openapi()
+        assert schema["info"]["version"] == "3.0.0-du02"
+        expected = {
+            "/api/health",
+            "/api/meta",
+            "/api/auth/register",
+            "/api/auth/login",
+            "/api/auth/logout",
+            "/api/auth/me",
+            "/api/projects",
+            "/api/projects/{project_id}",
+        }
+        assert set(schema["paths"]) == expected
+        with _client(app) as client:
+            unknown = client.get("/api/not-implemented")
+            assert unknown.status_code == 404
+            assert unknown.json()["code"] == unknown.json()["error"] == "api_not_found"
+            assert unknown.json()["retryable"] is False
+            assert unknown.json()["trace_id"]
+            unauthorized = client.get("/api/projects")
+            assert unauthorized.status_code == 401
+            assert unauthorized.json()["code"] == "authentication_required"
+            malformed = client.post(
+                "/api/projects",
+                content="{not-json",
+                headers={**ORIGIN_HEADERS, "Content-Type": "application/json"},
+            )
+            # Authentication precedes body validation; this request has no session.
+>           assert malformed.status_code == 401
+E           assert 422 == 401
+E            +  where 422 = <Response [422 Unprocessable Entity]>.status_code
+
+tests\p3\test_du02.py:974: AssertionError
+============================== warnings summary ===============================
+.venv\Lib\site-packages\fastapi\testclient.py:1
+  C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-phase3-du02\.venv\Lib\site-packages\fastapi\testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.
+    from starlette.testclient import TestClient as TestClient  # noqa
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ===========================
+FAILED tests/p3/test_du02.py::test_migration_checksum_future_version_partial_rollback_and_backup_failure - sqlite3.OperationalError: database table is locked
+FAILED tests/p3/test_du02.py::test_openapi_exposes_only_du02_real_routes_and_unknown_api_error_shape - assert 422 == 401
+ +  where 422 = <Response [422 Unprocessable Entity]>.status_code
+=================== 2 failed, 8 passed, 1 warning in 15.98s ===================

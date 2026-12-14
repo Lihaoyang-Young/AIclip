@@ -1,28 +1,172 @@
 import type { paths } from "./generated";
+import type {
+  AuthResponse,
+  LoginRequest,
+  Project,
+  ProjectCreateRequest,
+  ProjectListResponse,
+  ProjectPatchRequest,
+  RegisterRequest,
+  StageId,
+} from "./contracts";
 
+export type { AuthResponse, Project, ProjectCreateRequest, StageId, StartMode } from "./contracts";
 export type AppMeta = paths["/api/meta"]["get"]["responses"][200]["content"]["application/json"];
 export type Health = paths["/api/health"]["get"]["responses"][200]["content"]["application/json"];
 
-async function readJson<T>(path: string, signal?: AbortSignal): Promise<T> {
-  let response: Response;
-  try {
-    response = await fetch(path, { signal, headers: { Accept: "application/json" } });
-  } catch (error) {
-    if (error instanceof DOMException && error.name === "AbortError") throw error;
-    throw new Error("无法连接创作服务，请确认服务已启动后重试。", { cause: error });
-  }
-  if (!response.ok) {
-    throw new Error(`创作服务暂时不可用（HTTP ${response.status}），请稍后重试。`);
-  }
-  try {
-    return await response.json() as T;
-  } catch (error) {
-    throw new Error("创作服务返回了无法读取的数据，请重试。", { cause: error });
+export const SESSION_EXPIRED_EVENT = "aiclip:session-expired";
+// The raw, non-HttpOnly double-submit cookie. Never persist it in web storage.
+export const CSRF_COOKIE_NAME = "aiclip_csrf";
+
+type ErrorDetails = {
+  status: number | null;
+  code: string;
+  retryable: boolean;
+  traceId: string | null;
+  currentRevision: number | null;
+};
+
+export class ApiError extends Error {
+  readonly status: number | null;
+  readonly code: string;
+  readonly retryable: boolean;
+  readonly traceId: string | null;
+  readonly currentRevision: number | null;
+
+  constructor(message: string, details: ErrorDetails, options?: ErrorOptions) {
+    super(message, options);
+    this.name = "ApiError";
+    this.status = details.status;
+    this.code = details.code;
+    this.retryable = details.retryable;
+    this.traceId = details.traceId;
+    this.currentRevision = details.currentRevision;
   }
 }
 
+type RequestOptions = {
+  method?: "GET" | "POST" | "PATCH" | "DELETE";
+  body?: unknown;
+  query?: Record<string, string | number>;
+  signal?: AbortSignal;
+  expectedStatuses?: number[];
+  notifyUnauthorized?: boolean;
+};
+
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null;
+}
+
+function isAbortError(error: unknown): boolean {
+  return error instanceof DOMException && error.name === "AbortError";
+}
+
+function defaultErrorMessage(status: number): string {
+  switch (status) {
+    case 401: return "登录状态已失效，请重新登录。";
+    case 403: return "安全校验失败，或你没有权限执行此操作。";
+    case 404: return "请求的内容不存在，或你没有访问权限。";
+    case 409: return "项目已在其他地方更新，请载入最新版本后重试。";
+    case 422: return "提交的信息不符合要求，请检查后重试。";
+    case 429: return "操作太频繁，请稍等片刻再重试。";
+    default: return `创作服务暂时不可用（HTTP ${status}），请稍后重试。`;
+  }
+}
+
+function notifySessionExpired(message: string): void {
+  if (typeof window !== "undefined") {
+    window.dispatchEvent(new CustomEvent(SESSION_EXPIRED_EVENT, { detail: { message } }));
+  }
+}
+
+/** Return the exact cookie value; do not decode or store the token elsewhere. */
+export function readCsrfCookie(cookieHeader = document.cookie): string | null {
+  for (const item of cookieHeader.split(";")) {
+    const entry = item.trim();
+    const separator = entry.indexOf("=");
+    if (separator > 0 && entry.slice(0, separator) === CSRF_COOKIE_NAME) {
+      return entry.slice(separator + 1) || null;
+    }
+  }
+  return null;
+}
+
+async function request(
+  path: string,
+  options: RequestOptions,
+  validate: (value: unknown) => boolean,
+): Promise<unknown> {
+  const method = options.method ?? "GET";
+  const headers: Record<string, string> = { Accept: "application/json" };
+  if (options.body !== undefined) headers["Content-Type"] = "application/json";
+  if (method !== "GET") {
+    const csrfToken = readCsrfCookie();
+    if (csrfToken) headers["X-CSRF-Token"] = csrfToken;
+  }
+  const query = options.query
+    ? `?${new URLSearchParams(Object.entries(options.query).map(([key, value]) => [key, String(value)])).toString()}`
+    : "";
+
+  let response: Response;
+  try {
+    response = await fetch(`${path}${query}`, {
+      method,
+      credentials: "same-origin",
+      headers,
+      body: options.body === undefined ? undefined : JSON.stringify(options.body),
+      signal: options.signal,
+    });
+  } catch (error) {
+    if (isAbortError(error)) throw error;
+    throw new ApiError(
+      "无法连接创作服务，请确认服务已启动后重试。",
+      { status: null, code: "network_error", retryable: true, traceId: null, currentRevision: null },
+      { cause: error },
+    );
+  }
+
+  let data: unknown;
+  const text = await response.text();
+  if (text) {
+    try {
+      data = JSON.parse(text) as unknown;
+    } catch (error) {
+      if (response.ok) {
+        throw new ApiError(
+          "创作服务返回了无法读取的数据，请重试。",
+          { status: response.status, code: "invalid_response", retryable: true, traceId: null, currentRevision: null },
+          { cause: error },
+        );
+      }
+    }
+  }
+
+  const expected = options.expectedStatuses ?? [200];
+  if (!response.ok || !expected.includes(response.status)) {
+    const envelope = isRecord(data) ? data : {};
+    const message = typeof envelope.message === "string" && envelope.message.trim()
+      ? envelope.message
+      : defaultErrorMessage(response.status);
+    const error = new ApiError(message, {
+      status: response.status,
+      code: typeof envelope.code === "string" ? envelope.code : `http_${response.status}`,
+      retryable: typeof envelope.retryable === "boolean" ? envelope.retryable : response.status === 429 || response.status >= 500,
+      traceId: typeof envelope.trace_id === "string" ? envelope.trace_id : null,
+      currentRevision: typeof envelope.current_revision === "number" && Number.isInteger(envelope.current_revision)
+        ? envelope.current_revision
+        : null,
+    });
+    if (response.status === 401 && options.notifyUnauthorized !== false) notifySessionExpired(message);
+    throw error;
+  }
+
+  if (!validate(data)) {
+    throw new ApiError(
+      "创作服务返回的数据不完整，请重试。",
+      { status: response.status, code: "invalid_response", retryable: true, traceId: null, currentRevision: null },
+    );
+  }
+  return data;
 }
 
 function isAppMeta(value: unknown): value is AppMeta {
@@ -30,20 +174,124 @@ function isAppMeta(value: unknown): value is AppMeta {
   const strings = ["app_name", "version", "phase", "du", "release_stage", "baseline_commit", "build_commit"];
   if (!strings.every((key) => typeof value[key] === "string")) return false;
   return Array.isArray(value.stages) && value.stages.length === 4 && value.stages.every(
-    (stage) => isRecord(stage) && typeof stage.key === "string" && typeof stage.label === "string" && stage.status === "planned",
+    (stage) => isRecord(stage)
+      && typeof stage.key === "string"
+      && ["planning", "assets", "editing", "delivery"].includes(stage.key)
+      && typeof stage.label === "string"
+      && typeof stage.status === "string",
   );
 }
 
+function isAuthResponse(value: unknown): value is AuthResponse {
+  if (!isRecord(value) || !isRecord(value.user) || typeof value.expires_at !== "string") return false;
+  return typeof value.user.user_id === "string" && value.user.user_id.length > 0
+    && typeof value.user.username === "string" && value.user.username.length > 0;
+}
+
+function isStage(value: unknown): value is StageId {
+  return value === "planning" || value === "assets" || value === "editing" || value === "delivery";
+}
+
+function isProject(value: unknown): value is Project {
+  if (!isRecord(value)) return false;
+  return typeof value.project_id === "string" && value.project_id.length > 0
+    && typeof value.name === "string"
+    && (value.start_mode === "idea" || value.start_mode === "assets")
+    && typeof value.status === "string" && value.status.length > 0
+    && isStage(value.active_stage)
+    && typeof value.project_revision === "number" && Number.isInteger(value.project_revision) && value.project_revision >= 0
+    && typeof value.schema_version === "number" && Number.isInteger(value.schema_version) && value.schema_version >= 1
+    && typeof value.created_at === "string"
+    && typeof value.updated_at === "string";
+}
+
+function isProjectList(value: unknown): value is ProjectListResponse {
+  return isRecord(value) && Array.isArray(value.projects) && value.projects.every(isProject);
+}
+
 export async function getAppMeta(signal?: AbortSignal): Promise<AppMeta> {
-  const data: unknown = await readJson<unknown>("/api/meta", signal);
-  if (!isAppMeta(data)) throw new Error("创作服务返回的版本信息不完整，请重试。");
-  return data;
+  return await request("/api/meta", { signal }, isAppMeta) as AppMeta;
 }
 
 export async function getHealth(signal?: AbortSignal): Promise<Health> {
-  const data: unknown = await readJson<unknown>("/api/health", signal);
-  if (!isRecord(data) || typeof data.status !== "string") {
-    throw new Error("创作服务返回的健康信息不完整，请重试。");
-  }
-  return data as Health;
+  return await request("/api/health", { signal }, (value) => (
+    isRecord(value) && value.status === "ok" && typeof value.app_name === "string"
+  )) as Health;
+}
+
+export async function getMe(signal?: AbortSignal): Promise<AuthResponse> {
+  return await request("/api/auth/me", { signal, notifyUnauthorized: false }, isAuthResponse) as AuthResponse;
+}
+
+export async function login(input: LoginRequest): Promise<AuthResponse> {
+  return await request(
+    "/api/auth/login",
+    { method: "POST", body: input, notifyUnauthorized: false },
+    isAuthResponse,
+  ) as AuthResponse;
+}
+
+export async function register(input: RegisterRequest): Promise<AuthResponse> {
+  return await request(
+    "/api/auth/register",
+    { method: "POST", body: input, expectedStatuses: [201], notifyUnauthorized: false },
+    isAuthResponse,
+  ) as AuthResponse;
+}
+
+export async function logout(): Promise<void> {
+  await request("/api/auth/logout", { method: "POST", expectedStatuses: [204] }, (value) => value === undefined);
+}
+
+export async function listProjects(signal?: AbortSignal): Promise<Project[]> {
+  const result = await request("/api/projects", { signal }, isProjectList) as ProjectListResponse;
+  return result.projects;
+}
+
+export async function createProject(input: ProjectCreateRequest): Promise<Project> {
+  return await request(
+    "/api/projects",
+    { method: "POST", body: input, expectedStatuses: [200, 201] },
+    isProject,
+  ) as Project;
+}
+
+export async function getProject(projectId: string, signal?: AbortSignal): Promise<Project> {
+  return await request(
+    `/api/projects/${encodeURIComponent(projectId)}`,
+    { signal },
+    isProject,
+  ) as Project;
+}
+
+export async function updateProject(
+  projectId: string,
+  changes: Partial<Pick<ProjectPatchRequest, "name" | "active_stage">>,
+  expectedRevision: number,
+): Promise<Project> {
+  const body: ProjectPatchRequest = { ...changes, expected_revision: expectedRevision };
+  return await request(
+    `/api/projects/${encodeURIComponent(projectId)}`,
+    { method: "PATCH", body },
+    isProject,
+  ) as Project;
+}
+
+export type DeleteProjectResult =
+  | { status: "deleted" }
+  | { status: "deleting"; project: Project | null };
+
+export async function deleteProject(projectId: string, expectedRevision: number): Promise<DeleteProjectResult> {
+  const result = await request(
+    `/api/projects/${encodeURIComponent(projectId)}`,
+    {
+      method: "DELETE",
+      query: { expected_revision: expectedRevision },
+      expectedStatuses: [202, 204],
+    },
+    (value) => value === undefined || isProject(value) || (isRecord(value) && value.status === "deleting"),
+  );
+  if (result === undefined) return { status: "deleted" };
+  if (isProject(result)) return { status: "deleting", project: result };
+  return { status: "deleting", project: null };
 }

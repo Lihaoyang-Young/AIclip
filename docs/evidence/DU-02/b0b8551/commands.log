@@ -1,0 +1,38 @@
+DU-02 / D-02-1 / 2026-12-13
+
+[PR 与基线核对]
+gh pr view 17 --json url,state,isDraft,headRefOid,updatedAt,statusCheckRollup
+gh pr view 18 --json url,state,isDraft,headRefOid,updatedAt,statusCheckRollup,reviews,mergedAt,mergedBy,mergeCommit
+# PR17 OPEN / 174dc2d / tests SUCCESS；最新组员评论确认两版媒体完整性与人工播放通过，质量节奏继续DU-10。
+# PR18 MERGED / a599f10 / tests SUCCESS；由 yi-1127 合并。
+
+git ls-remote origin refs/heads/main refs/heads/feat/phase3 refs/heads/fix/phase2-edit-continuity
+# main b0b855147d97ed91a43ec04d5f7f244f0d148335
+git fetch origin main
+git show --no-patch --pretty=raw b0b855147d97ed91a43ec04d5f7f244f0d148335
+# parents：7bdbd35 与 a599f10；Merge pull request #18
+git diff --stat a599f105758ec39c9059ea6d944cddd00e97c2f6..b0b855147d97ed91a43ec04d5f7f244f0d148335
+# 无内容差异
+
+git worktree add -b feat/phase3-du02 <temp>/AIclip-phase3-du02 b0b855147d97ed91a43ec04d5f7f244f0d148335
+git status --short --branch
+# 开工时 clean
+
+[当前基线实测]
+$env:PYTHONIOENCODING='utf-8'
+<previous-workspace>/.venv/Scripts/python.exe -m pytest -q
+# 85 passed, 9 subtests passed in 35.23s
+npm ci --prefix web
+# added 134 packages；0 vulnerabilities
+npm run check --prefix web
+# TypeScript通过；7 tests passed；Vite production build通过
+
+[只读契约盘点]
+独立 explore 子代理阅读 DU-02任务、PRD/ACCEPTANCE/ARCHITECTURE、server/web/core真实代码；未修改文件、未提交。
+输出整理为 contract.md。发现 AT004–006 的真实资源路径依赖 DU-03。负责人随后明确选择 DU-03 累计补验：允许DU-02先过HC-02，DU-03在HC-03前补齐并回链；ACCEPTANCE、DU-02/03任务书和DECISIONS均已同步，总标准不降低。
+
+[未执行]
+DU-02 新功能测试：尚未实现
+HC-02：未执行
+新分支 push/PR：准备阶段未执行
+真实模型/FFmpeg新媒体：本基线未调用；沿用DU-01媒体回归

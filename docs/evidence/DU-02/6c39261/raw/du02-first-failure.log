@@ -1,0 +1,15 @@
+============================= test session starts =============================
+platform win32 -- Python 3.13.14, pytest-9.2.0, pluggy-1.7.0 -- C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-phase3-du02\.venv\Scripts\python.exe
+cachedir: .pytest_cache
+rootdir: C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-phase3-du02
+configfile: pytest.ini
+plugins: anyio-4.16.0
+collecting ... collected 10 items
+
+tests/p3/test_du02.py::test_auth_real_flow_cookie_csrf_hashes_rotation_and_expiry PASSED [ 10%]
+tests/p3/test_du02.py::test_auth_validation_secure_cookie_origin_and_failure_throttling PASSED [ 20%]
+tests/p3/test_du02.py::test_registration_tenth_slot_and_same_username_races PASSED [ 30%]
+tests/p3/test_du02.py::test_project_crud_both_entry_points_idempotency_cas_and_restart PASSED [ 40%]
+tests/p3/test_du02.py::test_project_ownership_delete_isolation_and_active_job_coordination PASSED [ 50%]
+tests/p3/test_du02.py::test_analysis_cache_complete_key_hit_isolation_invalidation_and_schema PASSED [ 60%]
+tests/p3/test_du02.py::test_import_openapi_has_no_database_side_effect PASSED [ 70%]
