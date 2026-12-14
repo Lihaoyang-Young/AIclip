@@ -8,4 +8,4 @@
 
 新增 `tests/p3/test_du03_acceptance_tools.py` 两项：输出目录拒绝；合成1秒真实FFmpeg媒体的正向/无字幕/错误快照。实测2项通过，全量 **156 passed + 9 subtests，0 skip**，见 `raw/pytest-after-review-tool-fixes.txt`。
 
-仍需同一Reviewer针对关闭R3-F1～F3；真实S1/S2/ASR及HC-03未完成。
+同一Reviewer已在 `review-r3-closure.md` 关闭R3-F1～F4；真实S1/S2/ASR及HC-03未完成。

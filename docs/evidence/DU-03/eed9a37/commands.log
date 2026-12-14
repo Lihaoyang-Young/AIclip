@@ -20,6 +20,6 @@ node scripts/du03_real_acceptance.mjs s1 runtime/du03-real-acceptance/s1-2026121
 
 node --check scripts/du03_real_acceptance.mjs
 .\.venv\Scripts\python.exe -m py_compile scripts/du03_verify_real_media.py
-# 均通过。
+# 均通过。Reviewer另独立执行两轮验收工具测试均2 passed，并检查越界拒绝和所有媒体日志脱敏；见 review-r3-closure.md。
 
 # 未执行真实ASR、S1成功成片、S2或HC-03；未push/合并。

@@ -77,3 +77,4 @@
 | 2026-12-15 | 同一Reviewer对 `dd18ea7` 独立复测后明确签署：离线工程R2通过，R1/R2全部发现关闭，无新增；全量153项+9子测试、前端28、E2E12通过。 | 仅离线R2通过；真实Qwen/ASR、S1/S2、真实计数与HC-03仍阻塞，DU-03未完成，不启动DU-04。证据见 evidence/DU-03/dd18ea7 |
 | 2026-12-15 | 新授权环境下首次真实S1调用 `qwen3.8-omni-flash` 成功返回并记录14909 total tokens，但自定义英文prompt替代默认提示后未携带目标及Skill合法节点，模型返回 venue_setup/match/result 而被拒绝。修复为保留完整custom文本并始终附加目标和原样节点枚举；新增实际请求payload回归，修复前失败、修复后全量154项+9子测试通过。 | 真实验收继续，需重启Worker复跑；ASR、S1成片、S2与HC-03仍未完成。实际费用未知，不填0；不读取或记录Key。 |
 | 2026-12-15 | Reviewer签署 `5fd55de` 产品prompt修复，独立核对custom/default实际payload、prompt hash和完成后的cache命中；同时发现验收工具R3-F1～F3。Developer在 `eed9a37` 修复输出路径/本地密码、合法1～4次选段调用和字幕/Artifact绑定校验，新增工具回归，全量156项+9子测试通过。 | 产品修复可继续真实验收；工具修复待同一Reviewer针对关闭。真实S1/S2/ASR与HC-03未完成。证据见 evidence/DU-03/eed9a37 |
+| 2026-12-15 | 同一Reviewer针对复审关闭R3-F1～F3，并将日志绝对路径残余R3-F4在 `bb046b6` 独立复测关闭；工具测试两轮2/2通过，无新增缺陷。 | 产品和工具均签署可继续真实验收；仍需原授权Worker重启，真实S1/S2/ASR及HC-03未完成。证据见 evidence/DU-03/eed9a37/review-r3-closure.md |
