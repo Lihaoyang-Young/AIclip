@@ -363,6 +363,21 @@ def test_prompt_keeps_contract_rules():
         assert phrase in prompt
 
 
+def test_worker_mode_never_falls_back_to_repository_dotenv(monkeypatch, tmp_path):
+    monkeypatch.delenv("DASHSCOPE_API_KEY", raising=False)
+
+    def forbidden_read(_path):
+        raise AssertionError("repository .env must not be read")
+
+    monkeypatch.setattr(analyzer, "_read_env_file", forbidden_read)
+    source = Source("video_01", tmp_path / "unused.mp4", 1.0)
+    with pytest.raises(RuntimeError, match="禁用仓库 .env"):
+        analyze(
+            [source], load_workflow(PRESET_ID), tmp_path / "job",
+            allow_dotenv=False,
+        )
+
+
 def _media(program: str, *args: str) -> bytes:
     return subprocess.run(
         [program, "-v", "error", *args], check=True, capture_output=True,

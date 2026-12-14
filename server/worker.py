@@ -8,6 +8,7 @@ from contextlib import nullcontext
 from dataclasses import dataclass
 from typing import Callable, Literal
 
+from server.artifacts import ArtifactService
 from server.config import Settings
 from server.database import Database
 from server.jobs import ClaimedJob, JobService, LeaseLost
@@ -61,6 +62,7 @@ class Worker:
         self.database = database
         self.projects = projects
         self.jobs = JobService(database, projects)
+        self.artifacts = ArtifactService(database, settings, projects, self.jobs)
         self.handlers = handlers or {}
         self.worker_id = f"worker-{threading.get_ident()}-{id(self):x}"
         self._stop = threading.Event()
@@ -68,7 +70,9 @@ class Worker:
         self._render_semaphore = threading.BoundedSemaphore(settings.render_concurrency)
 
     def recover(self) -> dict[str, int]:
-        return self.jobs.recover()
+        recovered = self.jobs.recover()
+        recovered["orphan_files_removed"] = self.artifacts.reconcile_files()
+        return recovered
 
     def _heartbeat_loop(self, context: JobContext, stop: threading.Event) -> None:
         while not stop.wait(self.settings.job_heartbeat_seconds):
@@ -107,6 +111,9 @@ class Worker:
             with semaphore:
                 context.check(progress=0.05)
                 outcome = handler(claimed, context)
+                # Artifact publication may have committed Job+Artifact atomically.
+                if not self.jobs.is_running(claimed):
+                    return
                 context.check(progress=outcome.progress)
             if outcome.status == "waiting_approval":
                 self.jobs.wait_approval(
@@ -186,7 +193,19 @@ def main() -> None:
     settings = Settings.from_env()
     database = Database(settings)
     projects = ProjectService(database)
-    worker = Worker(settings, database, projects)
+    # Import lazily so Worker unit fixtures never import or trigger Provider setup.
+    from server.analysis import AnalysisService
+    from server.assets import AssetService
+    from server.plans import PlanService
+
+    assets = AssetService(database, settings, projects)
+    jobs = JobService(database, projects)
+    plans = PlanService(database, projects, jobs)
+    artifacts = ArtifactService(database, settings, projects, jobs)
+    analysis = AnalysisService(
+        settings, database, projects, assets, jobs, plans, artifacts,
+    )
+    worker = Worker(settings, database, projects, analysis.handlers())
     print(
         f"AIclip worker ready: concurrency={settings.worker_concurrency}, "
         f"analysis={settings.analysis_concurrency}, render={settings.render_concurrency}",

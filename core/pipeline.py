@@ -2,6 +2,7 @@
 
 import json
 import subprocess
+import threading
 from collections.abc import Callable, Sequence
 from dataclasses import replace
 from math import isfinite
@@ -92,13 +93,20 @@ def probe_uploads(uploads: Sequence[Upload]) -> list[Source]:
 def publish_plan(
     plan: EditPlan, sources: list[Source], job_dir: Path, options: RenderOptions | None,
     *, transcribe: bool,
+    cancel_event: threading.Event | None = None,
+    asr_config: dict | None = None,
 ) -> JobResult:
     warnings = ()
     if transcribe:
-        rows, warnings = transcribe_selected(plan, sources, job_dir)
+        rows, warnings = transcribe_selected(
+            plan, sources, job_dir, cancel_event=cancel_event,
+            **(asr_config or {}),
+        )
         captions, discarded = validate_captions(rows, sources)
         plan = replace(plan, captions=captions, discarded_captions=discarded)
-    media = render_with_options(plan, sources, job_dir, options) if options is not None else None
+    media = render_with_options(
+        plan, sources, job_dir, options, cancel_event=cancel_event,
+    ) if options is not None else None
     output = media.path if media else render(plan, sources, job_dir)
     if not output.is_file() or output.stat().st_size == 0:
         raise RuntimeError("没有生成可用的 MP4 文件")

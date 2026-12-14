@@ -332,3 +332,103 @@ class JobListResponse(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
     jobs: list[JobResponse]
+
+
+class ArtifactResponse(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    artifact_id: str
+    project_id: str
+    job_id: str
+    kind: str
+    revision: int = Field(ge=1)
+    content_hash: str = Field(pattern=r"^[0-9a-f]{64}$")
+    size_bytes: int = Field(ge=0)
+    mime_type: str
+    status: Literal["pending", "ready", "failed", "deleted"]
+    current: bool
+    download_url: str
+    created_at: datetime
+
+
+class ArtifactListResponse(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    artifacts: list[ArtifactResponse]
+
+
+WorkflowMode = Literal["auto", "collaborative", "fine"]
+Milestone = Literal["creation", "preference", "cut"]
+
+
+class RenderOptionsRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    subtitles: bool = False
+    keep_original: bool = True
+    fade: bool = False
+
+
+class AssessmentJobCreateRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    asset_ids: list[str] = Field(min_length=1, max_length=50)
+    goal: str
+    target_duration_us: int = Field(ge=1_000_000, le=600_000_000)
+    prompt: str | None = None
+    skill_id: str = "campus"
+    mode: WorkflowMode = "collaborative"
+    render_options: RenderOptionsRequest = Field(default_factory=RenderOptionsRequest)
+    expected_revision: int = Field(ge=1)
+    idempotency_key: str = Field(min_length=1, max_length=128)
+
+
+class JobCreateResponse(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    job: JobResponse
+    project: ProjectResponse
+    created: bool
+
+
+class ApprovalRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    milestone: Milestone
+    plan_revision: int = Field(ge=1)
+    plan_hash: str = Field(pattern=r"^[0-9a-f]{64}$")
+    expected_revision: int = Field(ge=1)
+
+
+class ApprovalResponse(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    project: ProjectResponse
+    approved: bool
+
+
+class JobRetryRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    expected_revision: int = Field(ge=1)
+    idempotency_key: str = Field(min_length=1, max_length=128)
+
+
+class WorkspaceResponse(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    project: ProjectResponse
+    assets: list[AssetResponse]
+    jobs: list[JobResponse]
+    artifacts: list[ArtifactResponse]
+    workflow_mode: WorkflowMode
+    workflow_stage: str
+    pending_milestone: Milestone | None = None
+    goal: str = ""
+    target_duration_us: int | None = None
+    render_options: RenderOptionsRequest = Field(default_factory=RenderOptionsRequest)
+    creation_plan: dict[str, Any] | None = None
+    edit_plan: dict[str, Any] | None = None
+    creation_plan_ref: dict[str, Any] | None = None
+    edit_plan_ref: dict[str, Any] | None = None
+    last_success_artifact_id: str | None = None

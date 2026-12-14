@@ -18,6 +18,7 @@ import urllib.error
 import urllib.parse
 import urllib.request
 from datetime import datetime
+from math import isfinite
 from pathlib import Path
 
 from .schemas import Source, Workflow
@@ -58,12 +59,14 @@ def _read_env_file(path: Path) -> dict[str, str]:
     return values
 
 
-def _api_key() -> str:
+def _api_key(*, allow_dotenv: bool = True) -> str:
     key = os.environ.get("DASHSCOPE_API_KEY", "").strip()
-    if not key:
+    if not key and allow_dotenv:
         key = _read_env_file(PROJECT_ROOT / ".env").get("DASHSCOPE_API_KEY", "").strip()
     if not key:
-        raise RuntimeError("缺少 DASHSCOPE_API_KEY：请复制 .env.example 为 .env 并填入密钥")
+        if allow_dotenv:
+            raise RuntimeError("缺少 DASHSCOPE_API_KEY：请复制 .env.example 为 .env 并填入密钥")
+        raise RuntimeError("服务端未配置 DASHSCOPE_API_KEY，且已禁用仓库 .env 回退")
     return key
 
 
@@ -326,6 +329,11 @@ def analyze(
     allow_reorder: bool = False,
     target_total_s: float | None = None,
     response_contract: str | None = None,
+    api_key: str | None = None,
+    model: str | None = None,
+    api_url: str | None = None,
+    timeout_s: float | None = None,
+    allow_dotenv: bool = True,
 ) -> str:
     """返回模型原始 JSON 正文，时间基准为各自原片的 0 秒。
 
@@ -333,12 +341,16 @@ def analyze(
     """
     if not sources:
         raise ValueError("没有可分析的素材")
-    api_key = _api_key()
-    model = os.environ.get("AICLIP_MODEL") or DEFAULT_MODEL
-    url = os.environ.get("AICLIP_API_URL") or DEFAULT_API_URL
+    api_key = (api_key or "").strip() or _api_key(allow_dotenv=allow_dotenv)
+    model = model or os.environ.get("AICLIP_MODEL") or DEFAULT_MODEL
+    url = api_url or os.environ.get("AICLIP_API_URL") or DEFAULT_API_URL
     if not _is_secure_url(url):
         raise ValueError("AICLIP_API_URL 必须以 https:// 开头（本地调试可用 http://localhost）")
-    timeout_s = float(os.environ.get("AICLIP_TIMEOUT_S") or DEFAULT_TIMEOUT_S)
+    timeout_s = timeout_s if timeout_s is not None else float(
+        os.environ.get("AICLIP_TIMEOUT_S") or DEFAULT_TIMEOUT_S
+    )
+    if timeout_s <= 0 or not isfinite(timeout_s):
+        raise ValueError("模型超时必须为正数")
     if target_total_s is None:
         target_total_s = float(os.environ.get("AICLIP_TARGET_TOTAL_S") or DEFAULT_TARGET_TOTAL_S)
     if not 0 < target_total_s < float("inf"):

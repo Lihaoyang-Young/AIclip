@@ -8,7 +8,7 @@ exporting OpenAPI therefore remain side-effect free with respect to user data.
 from __future__ import annotations
 
 import os
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Mapping
 
@@ -41,7 +41,9 @@ def _positive_float(value: str | None, *, name: str, default: float) -> float:
     return parsed
 
 
-def _as_bool(value: str | None, *, default: bool) -> bool:
+def _as_bool(
+    value: str | None, *, default: bool, name: str = SECURE_COOKIES_ENV,
+) -> bool:
     if value is None:
         return default
     normalized = value.strip().casefold()
@@ -50,7 +52,7 @@ def _as_bool(value: str | None, *, default: bool) -> bool:
     if normalized in {"0", "false", "no", "off"}:
         return False
     raise ValueError(
-        f"{SECURE_COOKIES_ENV} must be one of 1/0, true/false, yes/no or on/off"
+        f"{name} must be one of 1/0, true/false, yes/no or on/off"
     )
 
 
@@ -75,6 +77,18 @@ class Settings:
     job_lease_seconds: int = 30
     job_heartbeat_seconds: float = 5
     worker_poll_seconds: float = 0.5
+    dashscope_api_key: str | None = field(default=None, repr=False)
+    analysis_model: str = "qwen3.8-omni-flash"
+    analysis_model_revision: str | None = None
+    analysis_api_url: str = (
+        "https://dashscope.aliyuncs.com/compatible-mode/v1/chat/completions"
+    )
+    asr_api_url: str = (
+        "https://dashscope.aliyuncs.com/api/v1/services/aigc/"
+        "multimodal-generation/generation"
+    )
+    analysis_timeout_s: float = 300
+    provider_allow_loopback: bool = False
 
     @classmethod
     def from_env(
@@ -129,6 +143,27 @@ class Settings:
             worker_poll_seconds=_positive_float(
                 env.get("AICLIP_WORKER_POLL_SECONDS"),
                 name="AICLIP_WORKER_POLL_SECONDS", default=0.5,
+            ),
+            dashscope_api_key=(env.get("DASHSCOPE_API_KEY", "").strip() or None),
+            analysis_model=(env.get("AICLIP_MODEL", "").strip() or "qwen3.8-omni-flash"),
+            analysis_model_revision=(env.get("AICLIP_MODEL_REVISION", "").strip() or None),
+            analysis_api_url=(
+                env.get("AICLIP_API_URL", "").strip()
+                or "https://dashscope.aliyuncs.com/compatible-mode/v1/chat/completions"
+            ),
+            asr_api_url=(
+                env.get("AICLIP_ASR_API_URL", "").strip()
+                or "https://dashscope.aliyuncs.com/api/v1/services/aigc/"
+                "multimodal-generation/generation"
+            ),
+            analysis_timeout_s=_positive_float(
+                env.get("AICLIP_TIMEOUT_S"),
+                name="AICLIP_TIMEOUT_S", default=300,
+            ),
+            provider_allow_loopback=_as_bool(
+                env.get("AICLIP_PROVIDER_ALLOW_LOOPBACK"),
+                default=False,
+                name="AICLIP_PROVIDER_ALLOW_LOOPBACK",
             ),
         )
 

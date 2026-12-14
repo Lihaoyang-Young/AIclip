@@ -2,6 +2,7 @@
 
 import json
 import re
+import threading
 from collections.abc import Callable
 from dataclasses import asdict, replace
 from pathlib import Path
@@ -265,7 +266,12 @@ class Workspace:
                 "preference_review" if self.authorization == "fine" and validation.preferences else "cut_review"
             )
 
-    def render(self) -> JobResult:
+    def render(
+        self,
+        *,
+        cancel_event: threading.Event | None = None,
+        asr_config: dict | None = None,
+    ) -> JobResult:
         with self._lock:
             validation = self.validation
             self._require(
@@ -291,7 +297,9 @@ class Workspace:
             self._require(checked == validation, "render", "校验结果与已批准的剪辑方案不一致")
             render_dir = Path(mkdtemp(prefix="render-", dir=self._edit_dir))
             result = self._tool("render", lambda: publish_plan(
-                validation.plan, self.sources, render_dir, self.options, transcribe=self.options.subtitles,
+                validation.plan, self.sources, render_dir, self.options,
+                transcribe=self.options.subtitles, cancel_event=cancel_event,
+                asr_config=asr_config,
             ))
             self.last_success = result
             self.artifact_revision = validation.revision

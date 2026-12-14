@@ -7,7 +7,7 @@ import sqlite3
 import time
 import uuid
 from dataclasses import dataclass
-from typing import Any
+from typing import Any, Mapping
 
 from server.database import Database
 from server.models import JobListResponse, JobResponse
@@ -43,6 +43,12 @@ class ClaimedJob:
 
 
 class JobService:
+    @staticmethod
+    def input_digest(job_type: str, input_data: dict[str, Any]) -> str:
+        return hashlib.sha256(
+            _json_dumps({"type": job_type, "input": input_data}).encode("utf-8")
+        ).hexdigest()
+
     def __init__(self, database: Database, projects: ProjectService) -> None:
         self.database = database
         self.projects = projects
@@ -130,6 +136,8 @@ class JobService:
         idempotency_key: str | None,
         attempt: int = 1,
         retry_of: str | None = None,
+        state_changes: Mapping[str, Any] | None = None,
+        job_id: str | None = None,
     ) -> tuple[JobResponse, bool]:
         """Create or deduplicate a queued job without advancing project revision."""
         if not job_type or not isinstance(input_data, dict) or attempt < 1:
@@ -137,9 +145,7 @@ class JobService:
         key = _idempotency_key(idempotency_key)
         try:
             serialized_input = _json_dumps(input_data)
-            request_hash = hashlib.sha256(
-                _json_dumps({"type": job_type, "input": input_data}).encode("utf-8")
-            ).hexdigest()
+            request_hash = self.input_digest(job_type, input_data)
         except (TypeError, ValueError) as exc:
             raise ServiceError(422, "validation_failed", "任务输入必须是严格JSON") from exc
         current = self.projects.get(owner_id, project_id)
@@ -179,7 +185,19 @@ class JobService:
                     409, "revision_conflict", "项目版本已变化，请重新加载后创建任务",
                     current_revision=int(current_row["project_revision"]),
                 )
-            job_id = uuid.uuid4().hex
+            input_revision = int(current_row["project_revision"])
+            if state_changes is not None:
+                updated_project = self.projects._commit_index_and_state(
+                    connection,
+                    current_row,
+                    name=current_row["name"],
+                    active_stage=current_row["active_stage"],
+                    status=current_row["status"],
+                    now=_now_text(),
+                    state_changes=state_changes,
+                )
+                input_revision = updated_project.project_revision
+            job_id = job_id or uuid.uuid4().hex
             now = _now_text()
             row_values = {
                 "job_id": job_id,
@@ -194,7 +212,7 @@ class JobService:
                 "VALUES (?, ?, ?, ?, 'queued', ?, ?, ?, 0, 0, '{}', ?, ?, ?, ?, ?, ?, 0)",
                 (
                     job_id, project_id, owner_id, job_type,
-                    int(current_row["project_revision"]), request_hash, attempt,
+                    input_revision, request_hash, attempt,
                     now, now, key, request_hash, serialized_input, retry_of,
                 ),
             )
@@ -316,6 +334,15 @@ class JobService:
                 updated = connection.execute("SELECT * FROM jobs WHERE job_id = ?", (row["job_id"],)).fetchone()
                 self._event(connection, updated, stage=row["type"], action="cancelled", status="cancelled")
                 recovered["cancelled"] += 1
+            failed_artifacts = connection.execute(
+                "UPDATE artifacts SET status = 'failed', updated_at = ? "
+                "WHERE status = 'pending' AND EXISTS ("
+                "SELECT 1 FROM jobs j WHERE j.job_id = artifacts.job_id "
+                "AND j.status IN ('failed', 'cancelled', 'interrupted', 'succeeded')"
+                ")",
+                (_now_text(),),
+            ).rowcount
+            recovered["artifacts_failed"] = int(failed_artifacts)
         return recovered
 
     def claim(
@@ -388,6 +415,15 @@ class JobService:
                 "SELECT cancel_requested FROM jobs WHERE job_id = ?", (claimed.job_id,),
             ).fetchone()
             return not bool(row["cancel_requested"])
+
+    def is_running(self, claimed: ClaimedJob) -> bool:
+        with self.database.read() as connection:
+            row = connection.execute(
+                "SELECT 1 FROM jobs WHERE job_id = ? AND status = 'running' "
+                "AND lease_owner = ? AND lease_generation = ?",
+                (claimed.job_id, claimed.lease_owner, claimed.lease_generation),
+            ).fetchone()
+        return row is not None
 
     def should_cancel(self, claimed: ClaimedJob) -> bool:
         with self.database.read() as connection:
@@ -476,6 +512,46 @@ class JobService:
             error_code=code,
             error_message=message,
         )
+
+    def record_event(
+        self,
+        claimed: ClaimedJob,
+        *,
+        action: str,
+        status: str = "running",
+        payload: dict[str, Any] | None = None,
+    ) -> None:
+        """Record a real provider/tool event only while this lease still owns the Job."""
+        with self.database.write(immediate=True) as connection:
+            row = self._owned_running(connection, claimed)
+            self._event(
+                connection, row, stage=claimed.type, action=action,
+                status=status, payload=payload,
+            )
+
+    def complete_waiting(self, owner_id: str, project_id: str, job_id: str) -> JobResponse:
+        """A waiting analysis Job needs no model rerun after its approval."""
+        with self.database.write(immediate=True) as connection:
+            self._project_row(connection, owner_id, project_id)
+            row = connection.execute(
+                "SELECT * FROM jobs WHERE job_id = ? AND project_id = ? AND owner_id = ? "
+                "AND status = 'waiting_approval' AND cancel_requested = 0",
+                (job_id, project_id, owner_id),
+            ).fetchone()
+            if row is None:
+                raise ServiceError(409, "job_not_waiting", "任务不在待批准状态")
+            now = _now_text()
+            connection.execute(
+                "UPDATE jobs SET status = 'succeeded', progress = 1, finished_at = ?, "
+                "updated_at = ? WHERE job_id = ?",
+                (now, now, job_id),
+            )
+            updated = connection.execute("SELECT * FROM jobs WHERE job_id = ?", (job_id,)).fetchone()
+            self._event(
+                connection, updated, stage=row["type"],
+                action="approved_complete", status="succeeded",
+            )
+            return self._response(updated)
 
     def requeue_after_approval(self, owner_id: str, project_id: str, job_id: str) -> JobResponse:
         with self.database.write(immediate=True) as connection:

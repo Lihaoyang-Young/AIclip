@@ -91,3 +91,16 @@ python -m pytest -q
 # 109 passed、9 subtests、0 skipped in 80.68s
 原始输出：raw/jobs-pytest.log / jobs-pytest.xml
 边界：仅队列与恢复基础；Analyzer/ASR/Renderer正式处理器和API尚未接入。
+[D-03-2真实Core/本地Provider/FFmpeg闭环]
+python -m pytest tests/p3/test_du03_workflow.py -q
+# 3 passed in 15.30s；collaborative/auto/fine、缓存、失败保留和重试
+python -m pytest -q
+# 114 passed、9 subtests、0 skipped in 90.05s
+npm --prefix web run check
+# 23/23、typecheck、build通过
+npm --prefix web run test:e2e
+# 10/10 passed in 40.3s
+scripts/export_openapi.py / --check；npm --prefix web run generate:api
+# 19条真实API；生成类型一致
+原始输出：raw/analysis-pytest.* / analysis-web-check.log / analysis-e2e.log
+说明：本地Provider仅离线工程证据；真实Qwen/ASR/S1/S2/HC-03未执行。

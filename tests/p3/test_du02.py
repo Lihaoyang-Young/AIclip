@@ -1121,6 +1121,15 @@ def test_openapi_exposes_du03_asset_routes_and_unknown_api_error_shape(app: Any)
         "/api/projects/{project_id}",
         "/api/projects/{project_id}/assets",
         "/api/projects/{project_id}/assets/{asset_id}/media",
+        "/api/projects/{project_id}/workspace",
+        "/api/projects/{project_id}/assessment-jobs",
+        "/api/projects/{project_id}/plan-approvals",
+        "/api/projects/{project_id}/jobs",
+        "/api/projects/{project_id}/jobs/{job_id}",
+        "/api/projects/{project_id}/jobs/{job_id}/cancel",
+        "/api/projects/{project_id}/jobs/{job_id}/retry",
+        "/api/projects/{project_id}/artifacts",
+        "/api/projects/{project_id}/artifacts/{artifact_id}/download",
     }
     assert set(schema["paths"]) == expected
     with _client(app) as client:

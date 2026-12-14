@@ -4,13 +4,19 @@ import base64
 import json
 import os
 import subprocess
+import threading
 import wave
 from pathlib import Path
 from tempfile import TemporaryDirectory
 from urllib.parse import urlsplit, urlunsplit
 
 from .analyzer import DEFAULT_API_URL, _api_key, _is_secure_url, _request_model
+from .editor import _run
 from .schemas import EditPlan, Source
+
+
+class TranscriptionCancelled(RuntimeError):
+    """Cancellation must escape the normal per-chunk ASR warning fallback."""
 
 _MODEL = "qwen-audio-3.1-asr-flash"
 _ENDPOINT = "/api/v1/services/aigc/multimodal-generation/generation"
@@ -27,12 +33,24 @@ def _selected_intervals(plan: EditPlan, source_id: str) -> list[tuple[float, flo
     return intervals
 
 
-def _transcribe(source: Source, start: float, end: float, audio: Path, url: str) -> tuple[list, dict]:
-    subprocess.run([
-        "ffmpeg", "-v", "error", "-y", "-xerror", "-ss", f"{start:.9f}",
-        "-i", str(source.path.resolve()), "-map", "0:a:0", "-t", f"{end-start:.9f}",
-        "-af", "aresample=16000:async=1:first_pts=0", "-ac", "1", "-c:a", "pcm_s16le", str(audio),
-    ], check=True, stdin=subprocess.DEVNULL, capture_output=True, timeout=60)
+def _transcribe(
+    source: Source,
+    start: float,
+    end: float,
+    audio: Path,
+    url: str,
+    *,
+    api_key: str | None = None,
+    allow_dotenv: bool = True,
+    cancel_event: threading.Event | None = None,
+) -> tuple[list, dict]:
+    audio_stream = source.audio_stream_index if source.audio_stream_index is not None else "a:0"
+    _run("ffmpeg", "提取识别音频", [
+        "-v", "error", "-y", "-xerror", "-ss", f"{start:.9f}",
+        "-i", str(source.path.resolve()), "-map", f"0:{audio_stream}",
+        "-t", f"{end-start:.9f}", "-af", "aresample=16000:async=1:first_pts=0",
+        "-ac", "1", "-c:a", "pcm_s16le", str(audio),
+    ], cancel_event=cancel_event)
     with wave.open(str(audio)) as recording:
         if recording.getnframes() == 0:
             return [], {}
@@ -44,7 +62,10 @@ def _transcribe(source: Source, start: float, end: float, audio: Path, url: str)
         ]}]},
         "parameters": {"format": "wav", "sample_rate": "16000", "speaker_diarization_enabled": True},
     }
-    raw, elapsed = _request_model(payload, _api_key(), url=url, timeout_s=60)
+    key = (api_key or "").strip() or _api_key(allow_dotenv=allow_dotenv)
+    raw, elapsed = _request_model(payload, key, url=url, timeout_s=60)
+    if cancel_event is not None and cancel_event.is_set():
+        raise TranscriptionCancelled("任务已取消，识别结果不发布")
     reply = json.loads(raw)
     if not isinstance(reply, dict) or not isinstance(reply.get("output"), dict):
         raise ValueError("语音识别响应无输出")
@@ -66,26 +87,45 @@ def _transcribe(source: Source, start: float, end: float, audio: Path, url: str)
 
 
 def transcribe_selected(
-    plan: EditPlan, sources: list[Source], job_dir: Path,
+    plan: EditPlan,
+    sources: list[Source],
+    job_dir: Path,
+    *,
+    cancel_event: threading.Event | None = None,
+    api_key: str | None = None,
+    api_url: str | None = None,
+    allow_dotenv: bool = True,
 ) -> tuple[list[dict], tuple[str, ...]]:
     selected = [(source, _selected_intervals(plan, source.source_id)) for source in sources if source.has_audio]
     if not any(intervals for _, intervals in selected):
         return [], ()
     origin = urlsplit(os.environ.get("AICLIP_API_URL") or DEFAULT_API_URL)
-    url = os.environ.get("AICLIP_ASR_API_URL") or urlunsplit((origin.scheme, origin.netloc, _ENDPOINT, "", ""))
+    url = api_url or os.environ.get("AICLIP_ASR_API_URL") or urlunsplit(
+        (origin.scheme, origin.netloc, _ENDPOINT, "", "")
+    )
     if not _is_secure_url(url):
         return [], ("语音识别地址配置无效，已跳过字幕。",)
+    if not allow_dotenv and not api_key:
+        return [], ("语音识别服务未配置，已跳过字幕；不会读取仓库旧配置。",)
     rows, calls, failed = [], [], set()
     with TemporaryDirectory(prefix=".asr-", dir=job_dir) as directory:
         audio = Path(directory) / "selected.wav"
         for source, intervals in selected:
             for start, finish in intervals:
                 while start < finish:
+                    if cancel_event is not None and cancel_event.is_set():
+                        raise TranscriptionCancelled("任务已取消，识别结果不发布")
                     end = min(finish, start + _MAX_CHUNK_S)
                     record = {"source_id": source.source_id, "start": start, "end": end}
                     try:
-                        captions, meta = _transcribe(source, start, end, audio, url)
-                    except (OSError, ValueError, RuntimeError, subprocess.SubprocessError, wave.Error):
+                        captions, meta = _transcribe(
+                            source, start, end, audio, url,
+                            api_key=api_key, allow_dotenv=allow_dotenv,
+                            cancel_event=cancel_event,
+                        )
+                    except (OSError, ValueError, RuntimeError, subprocess.SubprocessError, wave.Error) as exc:
+                        if cancel_event is not None and cancel_event.is_set():
+                            raise TranscriptionCancelled("任务已取消，识别结果不发布") from exc
                         failed.add(source.source_id)
                         record["status"] = "error"
                     else:
