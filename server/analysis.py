@@ -419,10 +419,15 @@ class AnalysisService:
             claimed.owner_id, claimed.project_id, "creation_plan",
         )
         custom = settings.get("prompt")
-        prompt = custom or (
-            f"{skill.prompt}\n目标：{settings['goal']}\n"
+        requirements = (
+            f"目标：{settings['goal']}\n"
             f"必须逐项评估：{'、'.join(skill.nodes)}。"
+            "每个 step 的 node 必须原样使用上述名称，不得翻译或改写。"
         )
+        # A custom prompt replaces the preset creative guidance, not the user's
+        # goal or the Skill's structural node contract. Keep its full text while
+        # always sending the exact enum required by parse_creation.
+        prompt = f"{custom}\n{requirements}" if custom else f"{skill.prompt}\n{requirements}"
         workspace, sources, bindings, skill = self._stage_workspace(
             claimed, settings, "assessment",
         )

@@ -75,3 +75,4 @@
 | 2026-12-15 | DU-03独立R1未通过：Reviewer实测145项+9子测试、前端28、E2E12通过并实际抽帧/频谱，但复现custom prompt未发送、selection缓存过度失效、批准删除残留等7项缺陷。Developer逐项修复后全量151项+9子测试、E2E12通过。 | R1退回修复完成，待同一Reviewer针对修复提交R2；不得进入HC-03，真实Qwen/ASR仍阻塞。证据见 evidence/DU-03/bc7ca84 |
 | 2026-12-15 | DU-03 R2确认F1～F6及F7原场景关闭，但新增旧waiting assessment/A→B→A和替代评估pending旧批准2项时序缺陷。Developer补精确回归并修复，当前全量153项+9子测试、E2E12通过。 | R2仍未签，待同一Reviewer对修复提交复核；不得进入HC-03。证据见 evidence/DU-03/2408524 |
 | 2026-12-15 | 同一Reviewer对 `dd18ea7` 独立复测后明确签署：离线工程R2通过，R1/R2全部发现关闭，无新增；全量153项+9子测试、前端28、E2E12通过。 | 仅离线R2通过；真实Qwen/ASR、S1/S2、真实计数与HC-03仍阻塞，DU-03未完成，不启动DU-04。证据见 evidence/DU-03/dd18ea7 |
+| 2026-12-15 | 新授权环境下首次真实S1调用 `qwen3.8-omni-flash` 成功返回并记录14909 total tokens，但自定义英文prompt替代默认提示后未携带目标及Skill合法节点，模型返回 venue_setup/match/result 而被拒绝。修复为保留完整custom文本并始终附加目标和原样节点枚举；新增实际请求payload回归，修复前失败、修复后全量154项+9子测试通过。 | 真实验收继续，需重启Worker复跑；ASR、S1成片、S2与HC-03仍未完成。实际费用未知，不填0；不读取或记录Key。 |

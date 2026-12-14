@@ -411,6 +411,42 @@ def _assert_valid_download(client: TestClient, artifact: dict[str, Any]) -> None
     assert partial.content == response.content[:100]
 
 
+def test_custom_assessment_prompt_keeps_goal_and_exact_skill_nodes(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    video = _make_video(tmp_path / "custom-assessment-contract.mp4")
+    prompt = (
+        "Use video_01 from 19 seconds onward as venue setup, then video_02 for the match "
+        "and video_03 for the result. Keep original audio and exclude the earlier award."
+    )
+    with Provider() as provider:
+        app = _stack(tmp_path, monkeypatch, provider)
+        worker = _worker(app)
+        with _client(app) as client:
+            _register(client, "CustomAssessmentContract")
+            project = _create_project(client, "CustomAssessmentContract")
+            asset = _upload(client, project["project_id"], video)
+            created = _create_assessment(
+                client, project["project_id"], asset["asset_id"],
+                key="custom-assessment-contract", mode="collaborative",
+                goal="38秒交代场地、比赛过程和最终结果", prompt=prompt,
+            )
+            assert worker.run_once() is True
+            job = next(
+                row for row in _workspace(client, project["project_id"])["jobs"]
+                if row["job_id"] == created["job"]["job_id"]
+            )
+            assert job["status"] == "waiting_approval"
+            content = provider.analysis_payloads[0]["messages"][1]["content"]
+            sent_text = "\n".join(
+                item["text"] for item in content if item.get("type") == "text"
+            )
+            assert prompt in sent_text
+            assert "目标：38秒交代场地、比赛过程和最终结果" in sent_text
+            assert "必须逐项评估：开场交代、活动经过、结果或收尾" in sent_text
+            assert "不得翻译或改写" in sent_text
+
+
 def test_collaborative_real_api_local_provider_ffmpeg_cache_and_failure_recovery(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch,
 ) -> None:
