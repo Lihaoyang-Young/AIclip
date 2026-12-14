@@ -72,6 +72,8 @@ npm --prefix web run test:e2e
 
 `scripts/check_phase3.py` 核对第二阶段本地 Tag、54 个历史 Git blob、62 条需求及验收映射、14 个 DU 和活动文档链接。`CHECKSUMS.md` 是原始文档包的导入清单；活动文档后续变化以 Git 为准，历史文件不得改写。
 
+`.gitattributes` 对 `history/**` 明确设置 `-text`，即使 Windows 使用 `core.autocrlf=true` 也不得转换历史快照的原始字节。旧工作树若已发生CRLF转换，请使用新的干净检出；不要逐个改写历史文件或放宽blob断言。
+
 修改 API 响应模型后，同步机器可读契约和前端类型：
 
 ```powershell
@@ -93,6 +95,6 @@ FastAPI 会为非 API 的 React 路径返回入口。登录并创建项目后，
 
 ## 开发治理
 
-按 `tasks/DU-01.md` 至 `tasks/DU-14.md` 顺序推进。每个 DU 必须经过真实运行、累计回归和独立 Reviewer，最后停在唯一 Human Checkpoint。DU-02 已通过 Developer 和独立 Reviewer，当前等待 HC-02 人类验收；未取得通过结论前不进入 DU-03。
+按 `tasks/DU-01.md` 至 `tasks/DU-14.md` 顺序推进。每个 DU 必须经过真实运行、累计回归和独立 Reviewer，最后停在唯一 Human Checkpoint。DU-02 已通过 Developer、独立 Reviewer 和 HC-02 人类验收；AT-004～006 的真实路径子项仍按正式安排由 DU-03 累计补验。
 
 第二阶段计划基线为 `7bdbd350568eac7f90bbe74253e5bc8818bc9aea`，本地注释 Tag 为 `phase2-final-20261208`。恢复代码时使用隔离检出，不覆盖当前工作；Tag 不等于数据库或媒体备份。

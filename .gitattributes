@@ -14,3 +14,6 @@
 docs/evidence/**/raw/** -text whitespace=-blank-at-eol,-blank-at-eof,-space-before-tab
 *.png -text
 *.mp4 -text
+
+# Historical snapshots must retain their original Git blob bytes on every OS.
+history/** -text

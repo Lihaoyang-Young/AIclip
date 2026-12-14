@@ -1,6 +1,6 @@
 # DU-02 Developer 验收证据
 
-状态：Developer与独立Reviewer全部通过，最终代码目标 `e5a4940`，R02-01～09全部关闭；当前待HC-02人类验收，DU-03未开始。
+状态：**DU-02已通过HC-02（2026-12-14）**。Developer、独立Reviewer、用户人工体验、审核机复验及通过时HEAD的远端CI均通过；R02-01～09关闭。验收反馈的H02-01历史文件CRLF问题已用 `history/** -text` 修复并验证。允许进入DU-03，PR合并需另行授权。
 
 ## 提交、环境与范围
 
@@ -41,6 +41,12 @@
 
 同一独立Reviewer先用Flash high复查R02-01～07，再以Flash max复核最终 `e5a4940`：R02-01～09全部关闭。Reviewer实测全量100项+9子测试（37.22秒）、真实E2E 8项、缓存矩阵13/13、CSRF矩阵18/18、最终清单79/79及基线清单8/8；OpenAPI、历史、文档、依赖和格式检查通过。明确结论为“最终提交AI复核通过，可进入HC-02”，详见 `review.md` 和 `review-max.md`。
 
+## HC-02人类验收结论
+
+组员 `yi-1127` 已在[PR #19](https://github.com/Lihaoyang-Young/AIclip/pull/19#issuecomment-7689665095)明确登记 **HC-02通过**。用户实际完成注册/退出登录、双项目、改名/阶段/刷新、真实API重启恢复和删除隔离，反馈“正常，没有困惑”。审核机独立得到100项+9子测试、前端22项、E2E 8项及同HEAD CI通过。原始回复、时间、链接和边界完整保存在 `human.md` 与 `raw/hc02-comment.json`。
+
+验收发现的H02-01 Windows历史文件换行问题未被隐去：修复前7个CRLF文件且检查退出1，`history/** -text` 后CRLF为0且全部检查通过；见 `raw/hc02-autocrlf-before.log`、`raw/hc02-autocrlf-after.log`。该修复不改变产品行为，不重开HC。
+
 ## DU-03累计补验边界
 
 按负责人2026-12-13确认：DU-02可先完成HC-02；DU-03必须在HC-03前补齐并回链：
@@ -55,4 +61,4 @@
 
 - `screenshots/project-home.png`：真实认证后的项目首页。
 - `screenshots/workspace.png`：真实项目、revision与四阶段工作区。
-- `human.md` 当前为待组员验收；Developer和独立Reviewer已全部通过，只有人类明确通过HC-02后才可进入DU-03。
+- `human.md` 已登记HC-02通过及可追溯原文；DU-03可进入，但必须继续完成累计补验，PR合并仍需另行授权。

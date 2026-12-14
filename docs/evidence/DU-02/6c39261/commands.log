@@ -117,3 +117,22 @@ OpenAPI、check_phase3、pip check、git diff --check均通过；history/Tag未�
 结论：R02-01～09全部关闭，最终提交AI复核通过，可进入HC-02
 报告：review-max.md；原始输出：raw/independent-max/
 后续：发布GitHub草稿PR并等待组员HC-02；DU-03不得开始
+
+[HC-02发布、人工验收与CI]
+PR：https://github.com/Lihaoyang-Young/AIclip/pull/19
+发布HEAD：022e044f7b2448ea10e8fc4378e919a2cdbe2638
+gh pr checks 19 --watch：tests pass，3m3s；run 49223446420
+组员回复：2026-12-14T06:22:15Z，HC-02通过；comment 7689665095
+用户原文：“确认通过，反馈吧”“正常，没有困惑”
+审核机：100 passed+9 subtests（85.94s）、前端22、E2E 8（47.8s）、OpenAPI/pip/CI通过
+原始回复：raw/hc02-comment.json；完整结论：human.md
+
+[H02-01 Windows历史字节反馈]
+git -c core.autocrlf=true worktree add --detach <temp> 022e044
+# 修复前7个历史文件w/crlf；check_phase3退出1，明确列出7个blob变化
+.gitattributes增加：history/** -text
+在core.autocrlf=true临时工作树应用属性并重新检出history
+# 修复后w/crlf为0；54历史blob、62需求/用例、14DU、642链接通过，exit 0
+原始输出：raw/hc02-autocrlf-before.log / raw/hc02-autocrlf-after.log
+处理：仅归档属性与文档，不改产品UI/API/数据，不重开HC-02
+最终属性/证据提交需再通过干净工作树与远端CI；最新状态以PR #19 checks为准
