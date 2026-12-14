@@ -1,0 +1,172 @@
+FFF                                                                      [100%]
+================================== FAILURES ===================================
+_ test_delete_cancels_queued_or_waiting_job_and_reclaims_only_target_project[False] _
+
+tmp_path = WindowsPath('C:/Users/lpp/AppData/Local/Temp/pytest-of-lpp/pytest-137/test_delete_cancels_queued_or_0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x00000182CBD163F0>
+execute_assessment = False
+
+    @pytest.mark.parametrize("execute_assessment", [False, True])
+    def test_delete_cancels_queued_or_waiting_job_and_reclaims_only_target_project(
+        tmp_path: Path, monkeypatch: pytest.MonkeyPatch, execute_assessment: bool,
+    ) -> None:
+        video = _make_video(tmp_path / "delete-target.mp4")
+        sibling_video = _make_video(tmp_path / "delete-sibling.mp4")
+        with Provider() as provider:
+            app = _stack(tmp_path, monkeypatch, provider)
+            worker = _worker(app)
+            with _client(app) as client:
+                _register(client, f"Delete-nonrunning-{execute_assessment}")
+                project = _create_project(client, "DeleteTarget")
+                asset = _upload(client, project["project_id"], video)
+                sibling = _create_project(client, "DeleteSibling")
+                sibling_asset = _upload(client, sibling["project_id"], sibling_video)
+                assessment = _create_assessment(
+                    client, project["project_id"], asset["asset_id"],
+                    key=f"delete-assessment-{execute_assessment}", mode="collaborative",
+                )["job"]
+                if execute_assessment:
+                    assert worker.run_once() is True
+                    waiting = next(
+                        job for job in _workspace(client, project["project_id"])["jobs"]
+                        if job["job_id"] == assessment["job_id"]
+                    )
+                    assert waiting["status"] == "waiting_approval"
+                with app.state.database.read() as connection:
+                    storage_key = connection.execute(
+                        "SELECT storage_key FROM assets WHERE asset_id = ?", (asset["asset_id"],),
+                    ).fetchone()[0]
+                stored_media = app.state.asset_service.store.resolve(storage_key)
+                assert stored_media.is_file()
+    
+                current = _workspace(client, project["project_id"])["project"]
+                deleted = client.delete(
+                    f"/api/projects/{project['project_id']}?expected_revision={current['project_revision']}",
+                    headers=_csrf(client),
+                )
+>               assert deleted.status_code == 204, deleted.text
+E               AssertionError: {"project_id":"44ba146b-e162-425c-a76a-27457f50302b","name":"DeleteTarget","start_mode":"assets","status":"deleting","active_stage":"assets","project_revision":5,"schema_version":1,"created_at":"2026-12-14T15:18:17.493312Z","updated_at":"2026-12-14T15:18:17.784245Z"}
+E               assert 202 == 204
+E                +  where 202 = <Response [202 Accepted]>.status_code
+
+tests\p3\test_du03_workflow.py:648: AssertionError
+_ test_delete_cancels_queued_or_waiting_job_and_reclaims_only_target_project[True] _
+
+tmp_path = WindowsPath('C:/Users/lpp/AppData/Local/Temp/pytest-of-lpp/pytest-137/test_delete_cancels_queued_or_1')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x00000182CBD16520>
+execute_assessment = True
+
+    @pytest.mark.parametrize("execute_assessment", [False, True])
+    def test_delete_cancels_queued_or_waiting_job_and_reclaims_only_target_project(
+        tmp_path: Path, monkeypatch: pytest.MonkeyPatch, execute_assessment: bool,
+    ) -> None:
+        video = _make_video(tmp_path / "delete-target.mp4")
+        sibling_video = _make_video(tmp_path / "delete-sibling.mp4")
+        with Provider() as provider:
+            app = _stack(tmp_path, monkeypatch, provider)
+            worker = _worker(app)
+            with _client(app) as client:
+                _register(client, f"Delete-nonrunning-{execute_assessment}")
+                project = _create_project(client, "DeleteTarget")
+                asset = _upload(client, project["project_id"], video)
+                sibling = _create_project(client, "DeleteSibling")
+                sibling_asset = _upload(client, sibling["project_id"], sibling_video)
+                assessment = _create_assessment(
+                    client, project["project_id"], asset["asset_id"],
+                    key=f"delete-assessment-{execute_assessment}", mode="collaborative",
+                )["job"]
+                if execute_assessment:
+                    assert worker.run_once() is True
+                    waiting = next(
+                        job for job in _workspace(client, project["project_id"])["jobs"]
+                        if job["job_id"] == assessment["job_id"]
+                    )
+                    assert waiting["status"] == "waiting_approval"
+                with app.state.database.read() as connection:
+                    storage_key = connection.execute(
+                        "SELECT storage_key FROM assets WHERE asset_id = ?", (asset["asset_id"],),
+                    ).fetchone()[0]
+                stored_media = app.state.asset_service.store.resolve(storage_key)
+                assert stored_media.is_file()
+    
+                current = _workspace(client, project["project_id"])["project"]
+                deleted = client.delete(
+                    f"/api/projects/{project['project_id']}?expected_revision={current['project_revision']}",
+                    headers=_csrf(client),
+                )
+>               assert deleted.status_code == 204, deleted.text
+E               AssertionError: {"project_id":"fe51404c-4493-41ee-b170-c7ce155f7876","name":"DeleteTarget","start_mode":"assets","status":"deleting","active_stage":"assets","project_revision":6,"schema_version":1,"created_at":"2026-12-14T15:18:18.774917Z","updated_at":"2026-12-14T15:18:19.459432Z"}
+E               assert 202 == 204
+E                +  where 202 = <Response [202 Accepted]>.status_code
+
+tests\p3\test_du03_workflow.py:648: AssertionError
+_ test_running_worker_delete_waits_for_cancellation_and_late_reply_cannot_resurrect _
+
+tmp_path = WindowsPath('C:/Users/lpp/AppData/Local/Temp/pytest-of-lpp/pytest-137/test_running_worker_delete_wai0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x00000182E5214DD0>
+
+    def test_running_worker_delete_waits_for_cancellation_and_late_reply_cannot_resurrect(
+        tmp_path: Path, monkeypatch: pytest.MonkeyPatch,
+    ) -> None:
+        video = _make_video(tmp_path / "delete-running.mp4")
+        with Provider() as provider:
+            provider.analysis_started = threading.Event()
+            provider.analysis_release = threading.Event()
+            app = _stack(tmp_path, monkeypatch, provider)
+            worker = _worker(app)
+            with _client(app) as client:
+                _register(client, "Delete-running")
+                project = _create_project(client, "DeleteRunning")
+                asset = _upload(client, project["project_id"], video)
+                assessment = _create_assessment(
+                    client, project["project_id"], asset["asset_id"],
+                    key="delete-running-assessment", mode="collaborative",
+                )["job"]
+                with app.state.database.read() as connection:
+                    storage_key = connection.execute(
+                        "SELECT storage_key FROM assets WHERE asset_id = ?", (asset["asset_id"],),
+                    ).fetchone()[0]
+                stored_media = app.state.asset_service.store.resolve(storage_key)
+                thread = threading.Thread(target=worker.run_once)
+                thread.start()
+                try:
+                    assert provider.analysis_started.wait(timeout=5)
+                    running = next(
+                        job for job in _workspace(client, project["project_id"])["jobs"]
+                        if job["job_id"] == assessment["job_id"]
+                    )
+                    assert running["status"] == "running"
+                    current = _workspace(client, project["project_id"])["project"]
+                    deleting = client.delete(
+                        f"/api/projects/{project['project_id']}?expected_revision={current['project_revision']}",
+                        headers=_csrf(client),
+                    )
+                    assert deleting.status_code == 202, deleting.text
+                    assert deleting.json()["status"] == "deleting"
+                    still_running = client.delete(
+                        f"/api/projects/{project['project_id']}?expected_revision={deleting.json()['project_revision']}",
+                        headers=_csrf(client),
+                    )
+                    assert still_running.status_code == 202, still_running.text
+                finally:
+                    provider.analysis_release.set()
+                    thread.join(timeout=15)
+                assert not thread.is_alive()
+>               assert client.get(f"/api/projects/{project['project_id']}").status_code == 404
+E               AssertionError: assert 200 == 404
+E                +  where 200 = <Response [200 OK]>.status_code
+E                +    where <Response [200 OK]> = get('/api/projects/ca21941b-841f-4f99-95d2-92f0cd4b684f')
+E                +      where get = <starlette.testclient.TestClient object at 0x00000182E5213C50>.get
+
+tests\p3\test_du03_workflow.py:721: AssertionError
+============================== warnings summary ===============================
+.venv\Lib\site-packages\fastapi\testclient.py:1
+  C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-phase3-du02\.venv\Lib\site-packages\fastapi\testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.
+    from starlette.testclient import TestClient as TestClient  # noqa
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ===========================
+FAILED tests/p3/test_du03_workflow.py::test_delete_cancels_queued_or_waiting_job_and_reclaims_only_target_project[False]
+FAILED tests/p3/test_du03_workflow.py::test_delete_cancels_queued_or_waiting_job_and_reclaims_only_target_project[True]
+FAILED tests/p3/test_du03_workflow.py::test_running_worker_delete_waits_for_cancellation_and_late_reply_cannot_resurrect
+3 failed, 9 deselected, 1 warning in 4.86s

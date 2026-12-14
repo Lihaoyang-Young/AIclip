@@ -420,6 +420,15 @@ export interface components {
             /** Idempotency Key */
             idempotency_key: string;
         };
+        /** AssetBindingResponse */
+        AssetBindingResponse: {
+            /** Source Id */
+            source_id: string;
+            /** Asset Id */
+            asset_id: string;
+            /** Content Hash */
+            content_hash: string;
+        };
         /** AssetListResponse */
         AssetListResponse: {
             /** Assets */
@@ -540,6 +549,8 @@ export interface components {
             summary: string;
             /** Steps */
             steps: components["schemas"]["CreationStepResponse"][];
+            /** Asset Bindings */
+            asset_bindings: components["schemas"]["AssetBindingResponse"][];
         };
         /** CreationStepResponse */
         CreationStepResponse: {
@@ -581,6 +592,8 @@ export interface components {
             repairs: components["schemas"]["ValidationIssueResponse"][];
             /** Preferences */
             preferences: components["schemas"]["ValidationIssueResponse"][];
+            /** Asset Bindings */
+            asset_bindings: components["schemas"]["AssetBindingResponse"][];
         };
         /** ErrorResponse */
         ErrorResponse: {

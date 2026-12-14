@@ -19,6 +19,17 @@ type OptionsState = {
   music_asset_id: string | null;
 };
 
+type AssetBinding = NonNullable<Workspace["creation_plan"]>["asset_bindings"][number];
+
+function sourceLabel(sourceId: string, bindings: AssetBinding[], assets: Workspace["assets"]): string {
+  const binding = bindings.find((item) => item.source_id === sourceId);
+  const asset = assets.find((item) => item.asset_id === binding?.asset_id);
+  if (!binding || !asset || asset.content_hash !== binding.content_hash) {
+    return `${sourceId}（素材关联不可用）`;
+  }
+  return `${sourceId} · ${asset.display_name}`;
+}
+
 type Props = {
   workspace: Workspace;
   stage: StageId;
@@ -148,10 +159,11 @@ export function WorkflowPanel({ workspace, stage, disabled, onProjectChange, onR
       ? "同意采用调整后的策略"
       : "确认开剪";
   const currentArtifact = workspace.artifacts.find((artifact) => artifact.current)
-    ?? workspace.artifacts.find((artifact) => artifact.artifact_id === workspace.last_success_artifact_id)
-    ?? workspace.artifacts[0];
+    ?? workspace.artifacts.find((artifact) => artifact.artifact_id === workspace.last_success_artifact_id);
   const conversation = workspace.conversation ?? [];
   const audioAssets = workspace.assets.filter((asset) => asset.media_type === "audio");
+  const creationBindings = workspace.creation_plan?.asset_bindings ?? [];
+  const editBindings = workspace.edit_plan?.asset_bindings ?? [];
   const controlsDisabled = disabled || busy;
 
   return (
@@ -206,8 +218,10 @@ export function WorkflowPanel({ workspace, stage, disabled, onProjectChange, onR
                 {workspace.creation_plan.steps.map((step) => (
                   <article key={step.node} className="creation-step">
                     <strong>{step.node}</strong>
-                    <span>{step.source_ids.join("、") || "缺口"}</span>
-                    {step.evidence && <p>{step.evidence}</p>}
+                    <span>{step.source_ids.length > 0
+                      ? step.source_ids.map((id) => sourceLabel(id, creationBindings, workspace.assets)).join("、")
+                      : "缺口"}</span>
+                    {step.source_ids.length > 0 && step.evidence && <p>{step.evidence}</p>}
                     {step.action && <p>补拍：{step.action}；用途：{step.purpose}</p>}
                     {step.fallback && <p>降级：{step.fallback}</p>}
                   </article>
@@ -221,7 +235,7 @@ export function WorkflowPanel({ workspace, stage, disabled, onProjectChange, onR
               <div className="clip-list">
                 {workspace.edit_plan.clips.map((clip, index) => (
                   <div className="clip-row" key={`${clip.source_id}-${clip.start_us}-${index}`}>
-                    <strong>{index + 1}. {clip.source_id}</strong>
+                    <strong>{index + 1}. {sourceLabel(clip.source_id, editBindings, workspace.assets)}</strong>
                     <span>{(clip.start_us / 1_000_000).toFixed(3)}–{(clip.end_us / 1_000_000).toFixed(3)} 秒</span>
                     <p>{clip.reason}</p>
                   </div>

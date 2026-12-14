@@ -71,6 +71,7 @@ class Worker:
 
     def recover(self) -> dict[str, int]:
         recovered = self.jobs.recover()
+        recovered["deleting_finalized"] = self.projects.reconcile_deleting()
         recovered["orphan_files_removed"] = self.artifacts.reconcile_files()
         return recovered
 
@@ -149,6 +150,8 @@ class Worker:
         finally:
             heartbeat_stop.set()
             heartbeat.join(timeout=2)
+            # The last producer finalizes deletion; late replies remain fenced.
+            self.projects.reconcile_deleting()
 
     def run_once(self) -> bool:
         claimed = self.jobs.claim(

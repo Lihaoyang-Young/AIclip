@@ -180,6 +180,9 @@ describe("WorkflowPanel real API actions", () => {
         revision: 1,
         goal: "测试目标",
         summary: "开场、活动、结果均有依据",
+        asset_bindings: [{
+          source_id: "video_01", asset_id: "a1", content_hash: "a".repeat(64),
+        }],
         steps: [{
           node: "开场交代",
           source_ids: ["video_01"],
@@ -201,6 +204,7 @@ describe("WorkflowPanel real API actions", () => {
 
     expect(screen.getByText("开场、活动、结果均有依据")).toBeInTheDocument();
     expect(screen.getByText("可见场地")).toBeInTheDocument();
+    expect(screen.getByText("video_01 · sample.mp4")).toBeInTheDocument();
     await user.click(screen.getByRole("button", { name: "确认创作计划" }));
     expect(approvePlan).toHaveBeenCalledWith("p1", {
       milestone: "creation",
@@ -259,5 +263,33 @@ describe("WorkflowPanel real API actions", () => {
     }));
     expect(vi.mocked(retryJob).mock.calls[0][2].idempotency_key).toMatch(/^retry-/);
     expect(onRefresh).toHaveBeenCalledTimes(2);
+  });
+
+  it("does not present a stale historical artifact as the current new-goal success", () => {
+    const workspace = {
+      ...baseWorkspace(),
+      project: { ...project, active_stage: "delivery" as const },
+      workflow_stage: "assess",
+      goal: "新目标",
+      artifacts: [{
+        artifact_id: "old-render",
+        project_id: "p1",
+        job_id: "old-job",
+        kind: "render",
+        revision: 1,
+        content_hash: "d".repeat(64),
+        size_bytes: 1000,
+        mime_type: "video/mp4",
+        status: "ready" as const,
+        current: false,
+        download_url: "/api/projects/p1/artifacts/old-render/download",
+        created_at: "2026-12-14T08:00:00Z",
+      }],
+      last_success_artifact_id: null,
+    };
+    render(<WorkflowPanel workspace={workspace} stage="delivery" disabled={false} onProjectChange={vi.fn()} onRefresh={vi.fn()} />);
+    expect(screen.queryByLabelText("当前成功成片")).not.toBeInTheDocument();
+    expect(screen.queryByRole("link", { name: /下载 MP4/ })).not.toBeInTheDocument();
+    expect(screen.getByText(/还没有成功成片/)).toBeInTheDocument();
   });
 });

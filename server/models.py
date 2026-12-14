@@ -436,6 +436,14 @@ class JobRetryRequest(BaseModel):
     idempotency_key: str = Field(min_length=1, max_length=128)
 
 
+class AssetBindingResponse(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    source_id: str
+    asset_id: str
+    content_hash: str = Field(pattern=r"^[0-9a-f]{64}$")
+
+
 class CreationStepResponse(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
@@ -454,6 +462,7 @@ class CreationPlanResponse(BaseModel):
     goal: str
     summary: str
     steps: list[CreationStepResponse]
+    asset_bindings: list[AssetBindingResponse]
 
 
 class EditClipResponse(BaseModel):
@@ -483,6 +492,7 @@ class EditPlanResponse(BaseModel):
     clips: list[EditClipResponse]
     repairs: list[ValidationIssueResponse]
     preferences: list[ValidationIssueResponse]
+    asset_bindings: list[AssetBindingResponse]
 
 
 class PlanRefResponse(BaseModel):

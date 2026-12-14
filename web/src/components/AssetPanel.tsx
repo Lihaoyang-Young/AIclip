@@ -55,17 +55,25 @@ export function AssetPanel({
   const controllers = useRef(new Map<string, AbortController>());
   const active = useRef(new Set<string>());
   const mounted = useRef(true);
+  const localChanges = useRef(0);
 
   useEffect(() => {
     mounted.current = true;
     const controller = new AbortController();
+    const changeAtLoad = localChanges.current;
     setAssets([]);
     setItems([]);
     setLoadState("loading");
     setLoadError(null);
     void listAssets(project.project_id, controller.signal).then((rows) => {
       if (controller.signal.aborted) return;
-      setAssets(rows);
+      setAssets((current) => {
+        if (localChanges.current === changeAtLoad) return rows;
+        // The list request may have completed on the server before an upload
+        // committed. Keep later local Asset additions instead of erasing them.
+        const listed = new Set(rows.map((asset) => asset.asset_id));
+        return [...rows, ...current.filter((asset) => !listed.has(asset.asset_id))];
+      });
       setLoadState("ready");
     }).catch((cause: unknown) => {
       if (controller.signal.aborted) return;
@@ -114,6 +122,7 @@ export function AssetPanel({
         onProgress: (progress) => updateItem(item.id, progress),
       });
       if (controller.signal.aborted) return;
+      localChanges.current += 1;
       setAssets((current) => current.some((asset) => asset.asset_id === result.asset.asset_id)
         ? current
         : [...current, result.asset]);

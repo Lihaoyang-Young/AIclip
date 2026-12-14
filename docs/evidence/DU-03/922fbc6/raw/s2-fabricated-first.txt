@@ -1,0 +1,56 @@
+F                                                                        [100%]
+================================== FAILURES ===================================
+_____ test_s2_assessment_rejects_fabricated_evidence_for_missing_footage ______
+
+tmp_path = WindowsPath('C:/Users/lpp/AppData/Local/Temp/pytest-of-lpp/pytest-143/test_s2_assessment_rejects_fab0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x000001F62C6863F0>
+
+    def test_s2_assessment_rejects_fabricated_evidence_for_missing_footage(
+        tmp_path: Path, monkeypatch: pytest.MonkeyPatch,
+    ) -> None:
+        video = _make_video(tmp_path / "fabricated-gap.mp4")
+        with Provider() as provider:
+            provider.assessment_steps = [
+                {
+                    "node": "寮€鍦轰氦浠?, "source_ids": ["video_01"],
+                    "evidence": "鍙鍦哄湴", "action": "", "purpose": "", "fallback": "",
+                },
+                {
+                    "node": "娲诲姩缁忚繃", "source_ids": [],
+                    "evidence": "宸叉媿鍒版満鍣ㄤ汉鎶撳彇杩戞櫙",
+                    "action": "琛ユ媿鎶撳彇杩戞櫙", "purpose": "灞曠ず鍔ㄤ綔", "fallback": "鐢ㄥ満棣嗛檷绾?,
+                },
+                {
+                    "node": "缁撴灉鎴栨敹灏?, "source_ids": ["video_01"],
+                    "evidence": "鍙缁撴灉", "action": "", "purpose": "", "fallback": "",
+                },
+            ]
+            app = _stack(tmp_path, monkeypatch, provider)
+            worker = _worker(app)
+            with _client(app) as client:
+                _register(client, "S2-fabricated-gap")
+                project = _create_project(client, "S2FabricatedGap")
+                asset = _upload(client, project["project_id"], video)
+                _create_assessment(
+                    client, project["project_id"], asset["asset_id"],
+                    key="s2-fabricated-assessment", mode="collaborative",
+                )
+                assert worker.run_once() is True
+                workspace = _workspace(client, project["project_id"])
+                job = workspace["jobs"][0]
+>               assert job["status"] == "failed" and job["error_code"] == "invalid_assessment"
+E               AssertionError: assert ('waiting_approval' == 'failed'
+E                 
+E                 - failed
+E                 + waiting_approval)
+
+tests\p3\test_du03_workflow.py:679: AssertionError
+============================== warnings summary ===============================
+.venv\Lib\site-packages\fastapi\testclient.py:1
+  C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-phase3-du02\.venv\Lib\site-packages\fastapi\testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.
+    from starlette.testclient import TestClient as TestClient  # noqa
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ===========================
+FAILED tests/p3/test_du03_workflow.py::test_s2_assessment_rejects_fabricated_evidence_for_missing_footage
+1 failed, 13 deselected, 1 warning in 4.06s

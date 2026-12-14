@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import shutil
 import sqlite3
 import time
 import unicodedata
@@ -582,31 +583,63 @@ class ProjectService:
                 )
             placeholders = ",".join("?" for _ in ACTIVE_JOB_STATUSES)
             active_jobs = connection.execute(
-                f"SELECT job_id FROM jobs WHERE project_id = ? AND owner_id = ? "
-                f"AND status IN ({placeholders})",
+                f"SELECT * FROM jobs WHERE project_id = ? AND owner_id = ? "
+                f"AND status IN ({placeholders}) ORDER BY created_at, job_id",
                 (project_id, owner_id, *ACTIVE_JOB_STATUSES),
             ).fetchall()
+            job_ids = [
+                row["job_id"] for row in connection.execute(
+                    "SELECT job_id FROM jobs WHERE project_id = ? AND owner_id = ?",
+                    (project_id, owner_id),
+                ).fetchall()
+            ]
             now = _now_text()
             if active_jobs:
-                # DU-02 records cancellation and deletion intent only.  DU-03's
-                # real worker must stop/isolate jobs and finish reclamation.
-                connection.execute(
-                    f"UPDATE jobs SET cancel_requested = 1, updated_at = ? "
-                    f"WHERE project_id = ? AND owner_id = ? AND status IN ({placeholders})",
-                    (now, project_id, owner_id, *ACTIVE_JOB_STATUSES),
-                )
-                project = self._commit_index_and_state(
-                    connection,
-                    current,
-                    name=current["name"],
-                    active_stage=current["active_stage"],
-                    status="deleting",
-                    now=now,
-                )
-                return 202, project
+                # Queued/waiting work has no executing producer and can finish
+                # cancellation in this transaction. Only running jobs need 202.
+                from server.jobs import JobService
 
-            # A tombstone prevents stale responses from resurrecting the ID.
-            # No external file is reported deleted by this DU-02 operation.
+                for job in active_jobs:
+                    immediate = job["status"] in {"queued", "waiting_approval"}
+                    if immediate:
+                        connection.execute(
+                            "UPDATE jobs SET status = 'cancelled', cancel_requested = 1, "
+                            "error_code = 'cancelled', error_message = '任务已取消', "
+                            "finished_at = ?, lease_owner = NULL, lease_expires_at = NULL, "
+                            "heartbeat_at = NULL, updated_at = ? WHERE job_id = ?",
+                            (now, now, job["job_id"]),
+                        )
+                    else:
+                        connection.execute(
+                            "UPDATE jobs SET cancel_requested = 1, updated_at = ? "
+                            "WHERE job_id = ? AND status = 'running'",
+                            (now, job["job_id"]),
+                        )
+                    updated = connection.execute(
+                        "SELECT * FROM jobs WHERE job_id = ?", (job["job_id"],),
+                    ).fetchone()
+                    JobService._event(
+                        connection,
+                        updated,
+                        stage=job["type"],
+                        action="cancelled" if immediate else "cancel_requested",
+                        status="cancelled" if immediate else "running",
+                        payload={"reason": "project_delete"},
+                    )
+                if any(job["status"] == "running" for job in active_jobs):
+                    project = self._commit_index_and_state(
+                        connection,
+                        current,
+                        name=current["name"],
+                        active_stage=current["active_stage"],
+                        status="deleting",
+                        now=now,
+                        state_changes={"deleted_job_ids": job_ids},
+                    )
+                    return 202, project
+
+            # A tombstone prevents stale responses from resurrecting the ID. Job
+            # IDs remain only there so crash/restart cleanup can find attempt dirs.
             self._commit_index_and_state(
                 connection,
                 current,
@@ -614,6 +647,7 @@ class ProjectService:
                 active_stage=current["active_stage"],
                 status="deleted",
                 now=now,
+                state_changes={"deleted_job_ids": job_ids},
             )
             # Keep the project tombstone, but delete associated data in the same
             # transaction. Artifacts precede jobs because of their job FK.
@@ -624,4 +658,76 @@ class ProjectService:
                     f"DELETE FROM {table} WHERE project_id = ? AND owner_id = ?",
                     (project_id, owner_id),
                 )
-            return 204, None
+        self.cleanup_deleted_files()
+        return 204, None
+
+    def cleanup_deleted_files(self) -> None:
+        """Best-effort, restartable reclamation rooted only at deleted tombstones."""
+        with self.database.read() as connection:
+            rows = connection.execute(
+                "SELECT project_id, state_json FROM projects WHERE status = 'deleted'"
+            ).fetchall()
+        settings = self.database.settings
+        for row in rows:
+            project_id = row["project_id"]
+            try:
+                state = _json_loads(row["state_json"])
+            except (ValueError, json.JSONDecodeError):
+                state = {}
+            for root in (settings.media_root, settings.artifact_root):
+                try:
+                    target = (root / project_id).resolve()
+                    target.relative_to(root.resolve())
+                    if target != root.resolve():
+                        shutil.rmtree(target)
+                except FileNotFoundError:
+                    pass
+                except (OSError, ValueError):
+                    # The deleted tombstone makes this idempotent; a later Worker
+                    # recovery retries without exposing any media through the API.
+                    pass
+            job_ids = state.get("deleted_job_ids", []) if isinstance(state, dict) else []
+            if not isinstance(job_ids, list):
+                continue
+            for job_id in dict.fromkeys(job_ids):
+                if not isinstance(job_id, str) or len(job_id) != 32 or any(
+                    character not in "0123456789abcdef" for character in job_id
+                ):
+                    continue
+                for candidate in settings.work_root.glob(f"{job_id}-*"):
+                    try:
+                        target = candidate.resolve()
+                        target.relative_to(settings.work_root.resolve())
+                        if target.parent == settings.work_root.resolve():
+                            shutil.rmtree(target)
+                    except FileNotFoundError:
+                        pass
+                    except (OSError, ValueError):
+                        pass
+
+    def reconcile_deleting(self) -> int:
+        """Finalize deleting projects only after no producer remains active."""
+        placeholders = ",".join("?" for _ in ACTIVE_JOB_STATUSES)
+        with self.database.read() as connection:
+            rows = connection.execute(
+                "SELECT project_id, owner_id, project_revision FROM projects p "
+                "WHERE status = 'deleting' AND NOT EXISTS ("
+                "SELECT 1 FROM jobs j WHERE j.project_id = p.project_id "
+                "AND j.owner_id = p.owner_id "
+                f"AND j.status IN ({placeholders}))",
+                ACTIVE_JOB_STATUSES,
+            ).fetchall()
+        finalized = 0
+        for row in rows:
+            try:
+                status, _ = self.delete(
+                    row["owner_id"], row["project_id"],
+                    expected_revision=int(row["project_revision"]),
+                )
+            except ServiceError as exc:
+                if exc.code not in {"revision_conflict", "project_not_found"}:
+                    raise
+                continue
+            finalized += int(status == 204)
+        self.cleanup_deleted_files()
+        return finalized

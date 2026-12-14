@@ -171,14 +171,18 @@ class PlanService:
         creation = None
         edit = None
         if state.get("creation_plan_ref"):
-            creation = self.document(
+            creation_payload = self.document(
                 owner_id, project_id, state["creation_plan_ref"],
-            )["plan"]
+            )
+            creation = {
+                **creation_payload["plan"],
+                "asset_bindings": creation_payload["asset_bindings"],
+            }
         if state.get("edit_plan_ref"):
             payload = self.document(owner_id, project_id, state["edit_plan_ref"])
             edit = {
                 key: value for key, value in payload.items()
-                if key not in {"raw_plan", "asset_bindings"}
+                if key != "raw_plan"
             }
         conversation = []
         if state.get("conversation_ref"):

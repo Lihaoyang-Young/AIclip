@@ -1,0 +1,72 @@
+F                                                                        [100%]
+================================== FAILURES ===================================
+________ test_s2_gap_pickup_traceability_and_scoped_cache_invalidation ________
+
+tmp_path = WindowsPath('C:/Users/lpp/AppData/Local/Temp/pytest-of-lpp/pytest-142/test_s2_gap_pickup_traceabilit0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x00000178F93A63F0>
+
+    def test_s2_gap_pickup_traceability_and_scoped_cache_invalidation(
+        tmp_path: Path, monkeypatch: pytest.MonkeyPatch,
+    ) -> None:
+        interview = _make_video(tmp_path / "01-interview.mp4", duration=1)
+        venue = _make_video(tmp_path / "02-venue.mp4", duration=2)
+        pickup = _make_video(tmp_path / "03-pickup.mp4", duration=3)
+        with Provider() as provider:
+            provider.assessment_steps = [
+                {
+                    "node": "寮€鍦轰氦浠?, "source_ids": ["video_01"],
+                    "evidence": "閲囪浠嬬粛鑳屾櫙", "action": "", "purpose": "", "fallback": "",
+                },
+                {
+                    "node": "娲诲姩缁忚繃", "source_ids": [], "evidence": "",
+                    "action": "琛ユ媿鏈哄櫒浜烘姄鍙栦笌鎼繍鍔ㄤ綔杩戞櫙鍙婂悓鏈熷０",
+                    "purpose": "灞曠ず瀹為檯鎿嶄綔杩囩▼", "fallback": "浣跨敤鍦洪涓庨噰璁夸綔涓洪檷绾ц鏄?,
+                },
+                {
+                    "node": "缁撴灉鎴栨敹灏?, "source_ids": ["video_02"],
+                    "evidence": "鍦洪鐢婚潰浜や唬鐜", "action": "", "purpose": "", "fallback": "",
+                },
+            ]
+            app = _stack(tmp_path, monkeypatch, provider)
+            worker = _worker(app)
+            with _client(app) as client:
+                _register(client, "S2-gap-pickup")
+                project = _create_project(client, "S2GapPickup")
+                first = _upload(client, project["project_id"], interview, key="s2-interview")
+                second = _upload(
+                    client, project["project_id"], venue, expected_revision=2, key="s2-venue",
+                )
+                _create_assessment(
+                    client, project["project_id"], [first["asset_id"], second["asset_id"]],
+                    key="s2-assessment-gap", mode="collaborative", target_us=3_000_000,
+                    goal="涓夌鍚堟垚灏忔牱鐨勭己鍙ｄ笌琛ユ媿楠岃瘉",
+                )
+                assert worker.run_once() is True
+                gap_workspace = _workspace(client, project["project_id"])
+                gap_plan = gap_workspace["creation_plan"]
+                gap = gap_plan["steps"][1]
+                assert gap["source_ids"] == [] and gap["evidence"] == ""
+                assert "鎶撳彇涓庢惉杩? in gap["action"] and gap["purpose"] and gap["fallback"]
+>               assert gap_plan["asset_bindings"] == [
+                       ^^^^^^^^^^^^^^^^^^^^^^^^^^
+                    {
+                        "source_id": "video_01", "asset_id": first["asset_id"],
+                        "content_hash": first["content_hash"],
+                    },
+                    {
+                        "source_id": "video_02", "asset_id": second["asset_id"],
+                        "content_hash": second["content_hash"],
+                    },
+                ]
+E               KeyError: 'asset_bindings'
+
+tests\p3\test_du03_workflow.py:556: KeyError
+============================== warnings summary ===============================
+.venv\Lib\site-packages\fastapi\testclient.py:1
+  C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-phase3-du02\.venv\Lib\site-packages\fastapi\testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.
+    from starlette.testclient import TestClient as TestClient  # noqa
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ===========================
+FAILED tests/p3/test_du03_workflow.py::test_s2_gap_pickup_traceability_and_scoped_cache_invalidation
+1 failed, 13 deselected, 1 warning in 4.72s

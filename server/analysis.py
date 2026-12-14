@@ -209,6 +209,13 @@ class AnalysisService:
                 "workflow_stage": "assess",
                 "scene_skill_snapshot": asdict(skill),
                 "export_settings": input_data["render_options"],
+                # Invalidate descendants before the new assessment finishes. An
+                # already-running render may remain historical, never current.
+                "selection_job_id": None,
+                "selection_input_hash": None,
+                "render_job_id": None,
+                "render_input_hash": None,
+                "edit_plan_ref": None,
             },
             job_id=job_id,
         )
@@ -412,13 +419,18 @@ class AnalysisService:
                 provider_calls += 1
                 return self._analyze(claimed, context, source_rows, workflow, folder, kwargs)
 
-            workspace.assess(
-                tuple(workspace._source_paths),
-                settings["goal"],
-                skill,
-                workspace.options,
-                assessor=assessor,
-            )
+            try:
+                workspace.assess(
+                    tuple(workspace._source_paths),
+                    settings["goal"],
+                    skill,
+                    workspace.options,
+                    assessor=assessor,
+                )
+            except ValueError as exc:
+                raise ServiceError(
+                    422, "invalid_assessment", "素材评估结果未通过校验，请调整后重试",
+                ) from exc
             creation = workspace.creation
             if creation is None:
                 raise ServiceError(422, "invalid_assessment", "素材评估没有生成有效计划")

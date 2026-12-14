@@ -1,0 +1,67 @@
+
+> aiclip-web@3.0.0-du03 test:e2e
+> playwright test
+
+[WebServer] INFO:     Started server process [10280]
+[WebServer] INFO:     Waiting for application startup.
+[WebServer] INFO:     Application startup complete.
+[WebServer] INFO:     Uvicorn running on http://127.0.0.1:18002 (Press CTRL+C to quit)
+
+Running 12 tests using 1 worker
+
+  ok  1 e2e\du01.spec.ts:5:1 鈥?project home reads real API metadata and both entries create real projects (1.2s)
+  ok  2 e2e\du01.spec.ts:21:1 鈥?four-stage navigation and project deep-link refresh stay usable (2.1s)
+  ok  3 e2e\du01.spec.ts:40:1 鈥?a disconnected metadata request produces a visible error and retry recovers (1.4s)
+  ok  4 e2e\du01.spec.ts:53:1 鈥?1024px layout keeps project navigation and workspace controls in view (1.2s)
+  ok  5 e2e\du01.spec.ts:66:1 鈥?FastAPI serves the built project SPA deep link without a blank refresh (1.3s)
+  ok  6 e2e\du01.spec.ts:78:1 鈥?capture authenticated project home and workspace review screenshots (1.3s)
+  ok  7 e2e\du02.spec.ts:4:1 鈥?register, logout/login, two-project lifecycle, refresh and second-user isolation (2.9s)
+  ok  8 e2e\du02.spec.ts:59:1 鈥?small screens keep registration, logout and real project creation reachable (1.1s)
+  x   9 e2e\du03.spec.ts:34:1 鈥?upload a real MP4, preview it and recover the Asset after refresh (30.3s)
+  ok 10 e2e\du03.spec.ts:70:1 鈥?local audio uploads, previews and reaches assessment only as selected music (3.2s)
+  ok 11 e2e\du03.spec.ts:90:1 鈥?a lost successful upload response retries with the same key without duplication (1.5s)
+  ok 12 e2e\du03.spec.ts:149:1 鈥?Chromium completes assessment, approvals, real Worker FFmpeg render and download (6.1s)
+
+
+  1) e2e\du03.spec.ts:34:1 鈥?upload a real MP4, preview it and recover the Asset after refresh 鈹€鈹€鈹€鈹€鈹€
+
+    Test timeout of 30000ms exceeded.
+
+    Error: expect(locator).toBeVisible() failed
+
+    Locator: getByRole('button', { name: /browser-sample\.mp4/ })
+    Expected: visible
+    Error: element(s) not found
+
+    Call log:
+      - Expect "toBeVisible" getByRole('button', { name: /browser-sample\.mp4/ }) with timeout 30000ms
+      - waiting for getByRole('button', { name: /browser-sample\.mp4/ })
+      - Test timeout of 30000ms exceeded.
+
+
+      39 |   await page.getByLabel("涓婁紶鐪熷疄 MP4", { exact: true }).setInputFiles(file);
+      40 |   const card = page.getByRole("button", { name: /browser-sample\.mp4/ });
+    > 41 |   await expect(card).toBeVisible({ timeout: 30_000 });
+         |                      ^
+      42 |   await expect(card).toContainText(`SHA-256 ${sha256.slice(0, 12)}`);
+      43 |   await expect(page.locator(".upload-progress-item.is-done")).toContainText("瀹屾垚");
+      44 |   const video = page.getByLabel("鍘熺墖棰勮 browser-sample.mp4");
+        at C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-phase3-du02\web\e2e\du03.spec.ts:41:22
+
+    attachment #1: screenshot (image/png) 鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€
+    test-results\du03-upload-a-real-MP4-pre-08ac3-ver-the-Asset-after-refresh\test-failed-1.png
+    鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€
+
+    Error Context: test-results\du03-upload-a-real-MP4-pre-08ac3-ver-the-Asset-after-refresh\error-context.md
+
+    attachment #3: trace (application/zip) 鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€
+    test-results\du03-upload-a-real-MP4-pre-08ac3-ver-the-Asset-after-refresh\trace.zip
+    Usage:
+
+        npx playwright show-trace test-results\du03-upload-a-real-MP4-pre-08ac3-ver-the-Asset-after-refresh\trace.zip
+
+    鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€
+
+  1 failed
+    e2e\du03.spec.ts:34:1 鈥?upload a real MP4, preview it and recover the Asset after refresh 鈹€鈹€鈹€鈹€鈹€鈹€
+  11 passed (1.1m)

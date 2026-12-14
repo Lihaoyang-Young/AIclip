@@ -20,12 +20,43 @@ function makeBrowserVideo(name = "browser-sample.mp4") {
   return { file, bytes, sha256: createHash("sha256").update(bytes).digest("hex") };
 }
 
+function makeBrowserAudio(name = "browser-music.wav") {
+  const directory = mkdtempSync(join(tmpdir(), "aiclip-du03-audio-"));
+  const file = join(directory, name);
+  execFileSync("ffmpeg", [
+    "-nostdin", "-v", "error", "-xerror", "-y",
+    "-f", "lavfi", "-i", "sine=frequency=330:sample_rate=48000:duration=1",
+    file,
+  ], { stdio: "pipe" });
+  return { file, bytes: readFileSync(file) };
+}
+
 test("upload a real MP4, preview it and recover the Asset after refresh", async ({ page }, testInfo) => {
   const { file, bytes, sha256 } = makeBrowserVideo();
 
   await registerUser(page);
+  let markStaleReady!: () => void;
+  const staleReady = new Promise<void>((resolve) => { markStaleReady = resolve; });
+  let releaseStale!: () => void;
+  const staleRelease = new Promise<void>((resolve) => { releaseStale = resolve; });
+  let firstList = true;
+  await page.route(/\/api\/projects\/[^/]+\/assets$/, async (route) => {
+    if (firstList && route.request().method() === "GET") {
+      firstList = false;
+      const stale = await route.fetch();
+      markStaleReady();
+      await staleRelease;
+      await route.fulfill({ response: stale });
+      return;
+    }
+    await route.continue();
+  });
   const projectId = await createProject(page, "DU03 真实上传", "assets");
+  await staleReady;
   await page.getByLabel("上传真实 MP4", { exact: true }).setInputFiles(file);
+  await expect(page.locator(".upload-progress-item.is-done")).toBeVisible({ timeout: 30_000 });
+  // Deliberately deliver the pre-upload empty list after the successful upload.
+  releaseStale();
   const card = page.getByRole("button", { name: /browser-sample\.mp4/ });
   await expect(card).toBeVisible({ timeout: 30_000 });
   await expect(card).toContainText(`SHA-256 ${sha256.slice(0, 12)}`);
@@ -54,6 +85,26 @@ test("upload a real MP4, preview it and recover the Asset after refresh", async 
     body: await page.screenshot({ fullPage: true }),
     contentType: "image/png",
   });
+});
+
+test("local audio uploads, previews and reaches assessment only as selected music", async ({ page }) => {
+  const video = makeBrowserVideo("music-video.mp4");
+  const music = makeBrowserAudio();
+  await registerUser(page);
+  await createProject(page, "DU03 本地配乐", "assets");
+  await page.getByLabel("上传真实 MP4", { exact: true }).setInputFiles(video.file);
+  await expect(page.getByRole("button", { name: /music-video\.mp4/ })).toBeVisible({ timeout: 30_000 });
+  await page.getByLabel("上传配乐/音频", { exact: true }).setInputFiles(music.file);
+  const musicCard = page.getByRole("button", { name: /browser-music\.wav/ });
+  await expect(musicCard).toBeVisible({ timeout: 30_000 });
+  await musicCard.click();
+  await expect(page.getByLabel("音频预览 browser-music.wav")).toBeVisible();
+  await page.getByLabel("本地配乐").selectOption({ label: "browser-music.wav" });
+  await page.getByLabel("剪辑目标").fill("用1秒视频验证本地配乐选择");
+  await page.getByLabel("目标时长（秒）").fill("1");
+  await page.getByRole("button", { name: "开始素材评估" }).click();
+  // Reaching this server-side milestone also proves the audio ID was not sent as video input.
+  await expect(page.getByRole("button", { name: "确认创作计划" })).toBeVisible({ timeout: 30_000 });
 });
 
 test("a lost successful upload response retries with the same key without duplication", async ({ page }) => {

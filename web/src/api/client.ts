@@ -477,13 +477,19 @@ function isPlanRef(value: unknown): boolean {
     && typeof value.hash === "string" && /^[0-9a-f]{64}$/.test(value.hash);
 }
 
+function isAssetBinding(value: unknown): boolean {
+  return isRecord(value) && typeof value.source_id === "string"
+    && typeof value.asset_id === "string" && typeof value.content_hash === "string"
+    && /^[0-9a-f]{64}$/.test(value.content_hash);
+}
+
 function isCreationPlan(value: unknown): boolean {
   return isRecord(value) && typeof value.summary === "string" && typeof value.goal === "string"
     && Array.isArray(value.steps) && value.steps.every((step) => (
       isRecord(step) && typeof step.node === "string"
       && Array.isArray(step.source_ids) && step.source_ids.every((id) => typeof id === "string")
       && ["evidence", "action", "purpose", "fallback"].every((key) => typeof step[key] === "string")
-    ));
+    )) && Array.isArray(value.asset_bindings) && value.asset_bindings.every(isAssetBinding);
 }
 
 function isEditPlan(value: unknown): boolean {
@@ -491,7 +497,8 @@ function isEditPlan(value: unknown): boolean {
     isRecord(clip) && typeof clip.source_id === "string" && typeof clip.reason === "string"
     && typeof clip.start_us === "number" && Number.isInteger(clip.start_us)
     && typeof clip.end_us === "number" && Number.isInteger(clip.end_us) && clip.end_us > clip.start_us
-  )) && Array.isArray(value.repairs) && Array.isArray(value.preferences);
+  )) && Array.isArray(value.repairs) && Array.isArray(value.preferences)
+    && Array.isArray(value.asset_bindings) && value.asset_bindings.every(isAssetBinding);
 }
 
 function isWorkspace(value: unknown): value is Workspace {

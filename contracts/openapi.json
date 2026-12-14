@@ -2347,6 +2347,31 @@
         ],
         "title": "AssessmentJobCreateRequest"
       },
+      "AssetBindingResponse": {
+        "properties": {
+          "source_id": {
+            "type": "string",
+            "title": "Source Id"
+          },
+          "asset_id": {
+            "type": "string",
+            "title": "Asset Id"
+          },
+          "content_hash": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$",
+            "title": "Content Hash"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "source_id",
+          "asset_id",
+          "content_hash"
+        ],
+        "title": "AssetBindingResponse"
+      },
       "AssetListResponse": {
         "properties": {
           "assets": {
@@ -2714,6 +2739,13 @@
             },
             "type": "array",
             "title": "Steps"
+          },
+          "asset_bindings": {
+            "items": {
+              "$ref": "#/components/schemas/AssetBindingResponse"
+            },
+            "type": "array",
+            "title": "Asset Bindings"
           }
         },
         "additionalProperties": false,
@@ -2722,7 +2754,8 @@
           "revision",
           "goal",
           "summary",
-          "steps"
+          "steps",
+          "asset_bindings"
         ],
         "title": "CreationPlanResponse"
       },
@@ -2835,6 +2868,13 @@
             },
             "type": "array",
             "title": "Preferences"
+          },
+          "asset_bindings": {
+            "items": {
+              "$ref": "#/components/schemas/AssetBindingResponse"
+            },
+            "type": "array",
+            "title": "Asset Bindings"
           }
         },
         "additionalProperties": false,
@@ -2845,7 +2885,8 @@
           "revision",
           "clips",
           "repairs",
-          "preferences"
+          "preferences",
+          "asset_bindings"
         ],
         "title": "EditPlanResponse"
       },

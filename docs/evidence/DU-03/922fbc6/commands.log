@@ -1,0 +1,32 @@
+# 2026-12-14；仓库根目录；Python 使用 .venv。
+
+python -m pytest tests/p3/test_du03_workflow.py -k 'retry_of_waiting or new_assessment_immediately' -q
+# 修复前：4 failed，raw/state-tests-first.txt；修复后：4 passed。
+python -m pytest tests/p3/test_du03_workflow.py tests/p3/test_du03_jobs.py -q
+# 13 passed。
+
+python -m pytest tests/p3/test_du03_workflow.py -k 'delete_cancels or running_worker_delete' -q
+# 修复前：3 failed，raw/delete-tests-first.txt；修复后：3 passed。
+python -m pytest tests/p3 -q
+# 50 passed。
+
+python -m pytest -q
+# 一次并行启动只到58%退出1，raw/pytest-all-state-fixes.txt，不计通过。
+# 单独完整重跑：124 passed, 9 subtests passed, 0 skipped。
+npm --prefix web run test:e2e
+# 首次1 failed/11 passed（Asset列表晚回包），raw/e2e-state-and-audio.txt。
+# 强制晚回包修复后完整重跑：12 passed。
+
+python -m pytest tests/p3/test_du03_workflow.py -k s2_ -q
+# 首次缺asset_bindings失败，raw/s2-tests-first.txt；修复后2 passed。
+python -m pytest tests/p3/test_du03_workflow.py -k s2_assessment_rejects -q
+# 修复前虚构证据被接受，raw/s2-fabricated-first.txt；修复后包含于S2 2 passed。
+python -m pytest tests/test_workspace.py tests/p3/test_du03_workflow.py -q
+# 19 passed。
+
+python scripts/export_openapi.py
+npm --prefix web run generate:api
+npm --prefix web run check
+# 27 passed，typecheck/build passed。
+
+# E2E需要把 .venv/Scripts 加入PATH。未运行真实Qwen/ASR，未push/合并。

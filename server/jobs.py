@@ -242,6 +242,29 @@ class JobService:
         input_data = _json_loads(old["input_json"]) if old["input_json"] else {}
         if not isinstance(input_data, dict):
             raise ServiceError(500, "job_input_invalid", "任务输入损坏，不能重试")
+        state_changes = None
+        new_job_id = None
+        pointers = {
+            "assessment": ("assessment_job_id", "analysis_input_hash"),
+            "selection": ("selection_job_id", "selection_input_hash"),
+            "render": ("render_job_id", "render_input_hash"),
+        }
+        if old["type"] in pointers:
+            with self.database.read() as connection:
+                project = connection.execute(
+                    "SELECT state_json FROM projects WHERE project_id = ? AND owner_id = ? "
+                    "AND status = 'active'",
+                    (project_id, owner_id),
+                ).fetchone()
+            if project is None:
+                raise ResourceNotFound("project")
+            state = _json_loads(project["state_json"])
+            job_key, hash_key = pointers[old["type"]]
+            # A retry of the current failed attempt becomes the new pointer used
+            # by approval/fencing. A replay after that advance stays idempotent.
+            if state.get(job_key) == job_id and state.get(hash_key) == old["input_hash"]:
+                new_job_id = uuid.uuid4().hex
+                state_changes = {job_key: new_job_id}
         return self.create(
             owner_id=owner_id,
             project_id=project_id,
@@ -251,6 +274,8 @@ class JobService:
             idempotency_key=idempotency_key,
             attempt=int(old["attempt"]) + 1,
             retry_of=job_id,
+            state_changes=state_changes,
+            job_id=new_job_id,
         )
 
     def cancel(self, owner_id: str, project_id: str, job_id: str) -> JobResponse:
