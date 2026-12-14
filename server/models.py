@@ -9,9 +9,10 @@ app.openapi()，不由前端另行手写。
 from __future__ import annotations
 
 import os
+from datetime import datetime
 from typing import Literal
 
-from pydantic import BaseModel, ConfigDict, Field, field_validator
+from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
 
 # ---------------------------------------------------------------------------
 # 固定常量（DU-01 契约，修改必须同步 tests/p3/test_du01.py 与证据）
@@ -23,14 +24,14 @@ APP_NAME: str = "AIclip"
 PHASE: str = "phase3"
 """当前开发阶段：第三阶段。"""
 
-CURRENT_DU: str = "DU-01"
-"""当前交付单元。本骨架明确标识 DU-01，不冒充后续 DU 的能力。"""
+CURRENT_DU: str = "DU-02"
+"""当前交付单元：账号、权限与持久项目。"""
 
 RELEASE_STAGE: Literal["skeleton"] = "skeleton"
 """发布形态：真实但最小的应用骨架（非完整业务、非 Mock 产品）。"""
 
-API_VERSION: str = "3.0.0-du01"
-"""第三阶段骨架版本标识。业务 API（账号/项目/Timeline 等）在后续 DU 引入。"""
+API_VERSION: str = "3.0.0-du02"
+"""第三阶段 DU-02 版本标识。"""
 
 BASELINE_COMMIT: str = "7bdbd350568eac7f90bbe74253e5bc8818bc9aea"
 """AGENTS.md 与 tasks/DU-01.md 固定的计划基线 SHA，不随当前 HEAD 变化。"""
@@ -136,3 +137,111 @@ class MetaResponse(BaseModel):
 def stages() -> list[StageInfo]:
     """构造四阶段导航列表（稳定顺序：planning/assets/editing/delivery）。"""
     return [StageInfo(key=key, label=label, status="planned") for key, label in _STAGE_DEFS]
+
+
+# ---------------------------------------------------------------------------
+# DU-02 authentication and project contracts
+# ---------------------------------------------------------------------------
+
+StartMode = Literal["idea", "assets"]
+ProjectStatus = Literal["active", "deleting", "deleted"]
+ActiveStage = Literal["planning", "assets", "editing", "delivery"]
+
+
+class UserResponse(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    user_id: str
+    username: str
+
+
+class AuthResponse(BaseModel):
+    """Successful register/login/me; raw session and CSRF stay in cookies only."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    user: UserResponse
+    expires_at: datetime
+
+
+class RegisterRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    username: str
+    password: str
+
+
+class LoginRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    username: str
+    password: str
+
+
+class ProjectResponse(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    project_id: str
+    name: str
+    start_mode: StartMode
+    status: ProjectStatus
+    active_stage: ActiveStage
+    project_revision: int = Field(ge=1)
+    schema_version: int = Field(ge=1)
+    created_at: datetime
+    updated_at: datetime
+
+
+class ProjectListResponse(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    projects: list[ProjectResponse]
+
+
+class ProjectCreateRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    name: str
+    start_mode: StartMode
+    idempotency_key: str | None = None
+
+
+class ProjectPatchRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    name: str | None = None
+    active_stage: ActiveStage | None = None
+    expected_revision: int = Field(ge=1)
+
+    @field_validator("name")
+    @classmethod
+    def _explicit_null_name_is_invalid(cls, value: str | None) -> str | None:
+        if value is None:
+            raise ValueError("name cannot be null")
+        return value
+
+    @field_validator("active_stage")
+    @classmethod
+    def _explicit_null_stage_is_invalid(cls, value: ActiveStage | None) -> ActiveStage | None:
+        if value is None:
+            raise ValueError("active_stage cannot be null")
+        return value
+
+    @model_validator(mode="after")
+    def _at_least_one_change(self) -> "ProjectPatchRequest":
+        if self.name is None and self.active_stage is None:
+            raise ValueError("at least one of name or active_stage is required")
+        return self
+
+
+class ErrorResponse(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    code: str
+    message: str
+    retryable: bool
+    trace_id: str
+
+
+class ConflictResponse(ErrorResponse):
+    current_revision: int = Field(ge=1)

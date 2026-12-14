@@ -62,3 +62,4 @@
 | 2026-12-11 | DU-01选择Vite、React 19、TypeScript 5.9、原生CSS、Lucide图标；FastAPI提供同源健康与元信息API，OpenAPI生成前端类型。原生CSS减少新手项目的构建和主题依赖；TypeScript 5.9受openapi-typescript 7.13对等依赖约束。仅改变非关键实现库，不改变产品范围或验收口径。 | HC-01通过并接受本轮Chromium范围；远端CI run 49118444097 已成功，DU-01收口 |
 | 2026-12-13 | DU-02采用组员合并 PR #18 后的 `main@b0b8551` 作为新开工基线。该提交仅合并元信息，与已验收 `a599f10` 无内容差异；固定计划基线、Tag 和 `history/phase2` 不变。记录见 evidence/DU-02/b0b8551。 | D-02-1进行中，不改变需求或验收口径 |
 | 2026-12-13 | DU-02契约盘点确认需以SQLite跨进程事务替代Workspace对象锁，并登记AT004–006真实素材/Job/下载/分析路径依赖DU-03的验收时序风险。详见 evidence/DU-02/b0b8551/contract.md。 | 负责人已明确选择DU-03累计补验：允许DU-02先过HC-02，DU-03在HC-03前补齐真实子项并回链；RTM保持部分通过直至完成，总标准不降低 |
+| 2026-12-14 | DU-02实现选用Python stdlib sqlite3、Argon2id（argon2-cffi 25.1.0）、SHA-256会话/CSRF哈希和双提交Cookie；项目API采用CAS与创建幂等键，真实Uvicorn进程重启纳入测试。仅改变非关键实现细节，不引入新模型或改变范围。 | Developer检查完成，待独立Reviewer |

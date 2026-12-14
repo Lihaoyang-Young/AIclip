@@ -1,7 +1,10 @@
 import { Clapperboard } from "lucide-react";
 import { Link, Route, Routes } from "react-router-dom";
+import { AuthProvider } from "./auth/AuthContext";
+import { ProtectedRoute } from "./components/ProtectedRoute";
+import { AuthPage } from "./pages/AuthPage";
 import { HomePage } from "./pages/HomePage";
-import { WorkspacePage } from "./pages/WorkspacePage";
+import { LegacyWorkspacePage, WorkspacePage } from "./pages/WorkspacePage";
 import { useAppMeta } from "./useAppMeta";
 
 function NotFoundPage() {
@@ -19,10 +22,18 @@ function NotFoundPage() {
 export default function App() {
   const meta = useAppMeta();
   return (
-    <Routes>
-      <Route path="/" element={<HomePage meta={meta} />} />
-      <Route path="/workspace/:stageId" element={<WorkspacePage meta={meta} />} />
-      <Route path="*" element={<NotFoundPage />} />
-    </Routes>
+    <AuthProvider>
+      <Routes>
+        <Route path="/login" element={<AuthPage mode="login" meta={meta} />} />
+        <Route path="/register" element={<AuthPage mode="register" meta={meta} />} />
+        <Route element={<ProtectedRoute />}>
+          <Route path="/" element={<HomePage meta={meta} />} />
+          <Route path="/projects/:projectId/workspace/:stageId" element={<WorkspacePage meta={meta} />} />
+          <Route path="/workspace/:stageId" element={<LegacyWorkspacePage />} />
+          <Route path="/workspace" element={<LegacyWorkspacePage />} />
+          <Route path="*" element={<NotFoundPage />} />
+        </Route>
+      </Routes>
+    </AuthProvider>
   );
 }

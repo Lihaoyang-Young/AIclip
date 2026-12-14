@@ -28,6 +28,18 @@ React + TypeScript → 同源HTTPS API → FastAPI模块化单体 → 领域服�
 - FastAPI 可同源托管 `web/dist`：真实静态文件优先，非 API 深链回退 `index.html`，未知 `/api` 路径保持 JSON 404；未构建时页面路径明确返回 `web_not_built`，API 不受影响。
 - 当前没有账号、持久项目、上传、AI 调用、Timeline 或渲染 API。页面中的素材、AI 与轨道均为标明边界的空态，不是业务成功证据。第二阶段 `app.py` 仅在 DU-01 保留作累计回归入口，不作为第三阶段长期双架构维护。
 
+## DU-02 实施契约（独立复核）
+
+以下为本DU的实际实现目标，状态与证据以 RTM 为准，不代表已完成：
+
+- SQLite 使用短事务和唯一约束管理 `users`、`sessions`、`projects`、`project_documents`、`assets`、`analysis_cache`、`jobs`、`artifacts` 与迁移记录。`Workspace` 对象锁不再承担跨进程持久化；项目索引和版本化 JSON 状态在同一事务更新。
+- 新增 `/api/auth/register|login|logout|me` 与 `/api/projects` 项目生命周期接口。密码采用成熟 Argon2id 哈希；数据库只存会话和 CSRF 令牌的 SHA-256 哈希，浏览器使用 HttpOnly 会话 Cookie 与 CSRF 双提交 Cookie。生产 Secure 与本地开发模式明确区分。
+- 注册人数 `<10` 的检查与插入在同一写事务内；用户名规范化唯一。项目 owner 来自会话，修改采用 expected_revision CAS；删除通过状态机和 Job 协调，不能先删目录或让晚回包复活项目。
+- 项目、Asset、Job、Artifact 的仓储查询同时校验 project_id 和 owner_id；嵌套路由还须校验 ID 关系。未登录401，登录后他人和未知资源统一404。DU-03 的真实资源 API 出现时按累计补验安排复测，不能用不存在的路由冒充权限通过。
+- 缓存键包含完整有序媒体清单/hash/所选流/区间、模型、完整 prompt hash、Skill 快照、相关参数、分析器与结果 Schema；权威 JSON 存 SQLite。外部大结果若落文件，必须临时写入、完整校验、不可变原子发布后才登记 ready。
+- 新前端使用项目级深链 `/projects/{id}/workspace/{stage}`，认证、项目和阶段全部来自真实 API；旧无项目 ID 的深链不得隐式选择或新建项目。DU-01 的四阶段、面板和断连断言迁移到真实项目上下文。
+- 应用导入和 OpenAPI 导出不得写入默认生产数据库；迁移由显式启动/lifespan 执行。测试使用隔离数据目录，不消耗真实10人名额。
+
 ## C-01 ProjectState
 
 字段最少包括 schema_version、project_id、owner_id、name、active_stage、project_revision、scene_skill_snapshot、shooting_plan_ref、creation_plan_ref、asset_refs、active_timeline_id、conversation_ref、export_settings、generation_policy、last_success_artifact_id、timestamps。

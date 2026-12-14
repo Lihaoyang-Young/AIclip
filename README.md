@@ -1,14 +1,14 @@
 # AIclip · 新手视频创作工作台
 
-第三阶段正在把已有剪辑核心迁移为 **React + TypeScript + FastAPI**。当前交付到 **DU-01：项目首页、四阶段导航、真实服务元信息和可交互工作区骨架**。上传、账号、AI 对话和实际导出尚未接入新入口，页面会明确显示原型边界，不会返回假成功。
+第三阶段使用 **React + TypeScript + FastAPI + SQLite**。当前开发到 **DU-02：注册登录、10 人上限、两用户隔离和可持久恢复的真实项目**。DU-01 的首页、四阶段导航、真实服务元信息和工作区布局继续保留。
 
-完整范围见[产品需求](docs/PRD.md)，实际进度见[路线图](docs/ROADMAP.md)，第二阶段原文保存在[历史快照](history/phase2/README.md)。
+上传、真实模型分析、AI 对话、Timeline 编辑和实际导出仍属于后续 DU，页面会明确显示空态，不返回假成功。完整范围见[产品需求](docs/PRD.md)，实际进度见[路线图](docs/ROADMAP.md)，第二阶段原文保存在[历史快照](history/phase2/README.md)。
 
 ## 环境准备
 
 - Python 3.13
 - Node.js 24 与 npm
-- 运行第二阶段媒体回归时需要 FFmpeg/FFprobe；DU-01 页面骨架本身不发起媒体处理
+- 运行第二阶段媒体回归时需要 FFmpeg/FFprobe；DU-02 的账号和项目路径本身不发起媒体处理
 
 在仓库根目录创建隔离环境并安装锁定依赖：
 
@@ -24,13 +24,15 @@ npm ci --prefix web
 npm --prefix web exec -- playwright install chromium
 ```
 
-## 启动 DU-01
+## 启动 DU-02
 
 在仓库根目录分别打开两个 PowerShell 窗口。
 
 **窗口 1：API 服务**
 
 ```powershell
+$env:AICLIP_DATA_DIR = "$PWD\runtime\du02"
+$env:AICLIP_SECURE_COOKIES = '0'
 .\.venv\Scripts\python.exe -m uvicorn server.app:app --host 127.0.0.1 --port 8000
 ```
 
@@ -40,12 +42,20 @@ npm --prefix web exec -- playwright install chromium
 npm --prefix web run dev
 ```
 
-打开 <http://127.0.0.1:5173>。Vite 将 `/api` 同源代理到 FastAPI；不需要也不应配置宽松 CORS。健康与版本接口为：
+打开 <http://127.0.0.1:5173>，注册一个本机测试账号。随后可新建、打开、重命名和删除真实项目，或进入项目级深链：
+
+```text
+/projects/{project_id}/workspace/planning|assets|editing|delivery
+```
+
+`AICLIP_DATA_DIR` 指向需要持久保存的 SQLite 和项目数据根，重启同一命令即可恢复。`AICLIP_SECURE_COOKIES=0` **仅用于本机 HTTP 开发**；生产部署必须使用安全 HTTPS 和 Secure Cookie，详见[部署契约](docs/DEPLOYMENT.md)。
+
+Vite 将 `/api` 同源代理到 FastAPI，不需要也不应配置宽松 CORS。健康与版本接口为：
 
 - `GET http://127.0.0.1:8000/api/health`
 - `GET http://127.0.0.1:8000/api/meta`
 
-页面可体验：两种创作入口、`/workspace/planning|assets|editing|delivery` 四阶段导航、深链刷新、素材栏和 AI 栏收起，以及服务失败后的可见错误和重试。项目保存、上传、AI 对话和导出属于后续 DU。
+会话 Cookie 为 HttpOnly；修改请求使用会话绑定的 CSRF 双提交 Cookie。数据库不保存明文密码、原始会话或原始 CSRF 令牌。
 
 ## 验证
 
@@ -58,7 +68,9 @@ $env:PATH = "$PWD\.venv\Scripts;$env:PATH"
 npm --prefix web run test:e2e
 ```
 
-`scripts/check_phase3.py` 核对第二阶段本地 Tag、54 个历史 Git blob、62 条需求及验收映射、14 个 DU 和活动文档链接。`CHECKSUMS.md` 是 2026-12-11 原始文档包的导入清单；活动文档后续变化以 Git 为准，历史文件不得改写。
+测试包括真实进程重启、10 人注册竞争、CSRF、会话撤销、项目 CAS/幂等、两用户隔离、迁移失败回滚和缓存键失效。Playwright 使用独立端口和每次唯一的隔离数据目录，不消耗真实账号名额。
+
+`scripts/check_phase3.py` 核对第二阶段本地 Tag、54 个历史 Git blob、62 条需求及验收映射、14 个 DU 和活动文档链接。`CHECKSUMS.md` 是原始文档包的导入清单；活动文档后续变化以 Git 为准，历史文件不得改写。
 
 修改 API 响应模型后，同步机器可读契约和前端类型：
 
@@ -67,17 +79,20 @@ npm --prefix web run test:e2e
 npm --prefix web run generate:api
 ```
 
-## 静态构建与深链
+## 静态构建与项目深链
 
 ```powershell
 npm --prefix web run build
+$env:AICLIP_SECURE_COOKIES = '0'
 .\.venv\Scripts\python.exe -m uvicorn server.app:app --host 127.0.0.1 --port 8000
 ```
 
-构建后也可直接打开 `http://127.0.0.1:8000/workspace/editing`；FastAPI 会为非 API 路径返回 React 入口。正式部署、账号、数据库和 Worker 尚未交付，不能把本地骨架视为生产可用。
+FastAPI 会为非 API 的 React 路径返回入口。登录并创建项目后，可直接刷新 `/projects/<项目ID>/workspace/editing`，不会空白或隐式选择其他项目。
+
+正式公网部署、真实上传/模型/Worker、Timeline 编辑和成片导出尚未交付；本 DU 不作为生产发布完成证明。AT-004～006 的真实资源 API、运行任务删除和真实分析调用计数按负责人确认的安排由 DU-03 累计补验，详见[验收契约](docs/ACCEPTANCE.md#du-02--du-03-累计补验安排)。
 
 ## 开发治理
 
-按 `tasks/DU-01.md` 至 `tasks/DU-14.md` 顺序推进。每个 DU 必须经过真实运行、累计回归和独立 Reviewer，最后停在唯一 Human Checkpoint；未经前一关人类明确通过，不启动下一 DU。未经明确授权，不 push、建 PR、合并或部署到公网。
+按 `tasks/DU-01.md` 至 `tasks/DU-14.md` 顺序推进。每个 DU 必须经过真实运行、累计回归和独立 Reviewer，最后停在唯一 Human Checkpoint。DU-02 的 HC-02 尚未执行。
 
 第二阶段计划基线为 `7bdbd350568eac7f90bbe74253e5bc8818bc9aea`，本地注释 Tag 为 `phase2-final-20261208`。恢复代码时使用隔离检出，不覆盖当前工作；Tag 不等于数据库或媒体备份。
