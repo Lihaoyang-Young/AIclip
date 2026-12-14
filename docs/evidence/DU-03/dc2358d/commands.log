@@ -104,3 +104,13 @@ scripts/export_openapi.py / --check；npm --prefix web run generate:api
 # 19条真实API；生成类型一致
 原始输出：raw/analysis-pytest.* / analysis-web-check.log / analysis-e2e.log
 说明：本地Provider仅离线工程证据；真实Qwen/ASR/S1/S2/HC-03未执行。
+[D-03-2 React完整粗剪工作流]
+npm --prefix web run check
+# 26/26组件测试、TypeScript、生产构建通过
+npm --prefix web run test:e2e
+# 11/11 passed in 33.5s；含真实Worker+本地Provider完整粗剪
+python -m pytest -q
+# 114 passed、9 subtests、0 skipped in 62.65s
+截图：screenshots/workflow-delivery.png（实际通过用例，已人工查看）
+失败/竞态与修复：workflow-ui.md；原始输出：raw/ui-workflow-*
+边界：本地Provider为离线工程验证；真实Qwen/ASR/S1/S2和HC-03未执行。

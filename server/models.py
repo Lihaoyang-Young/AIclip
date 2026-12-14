@@ -414,6 +414,71 @@ class JobRetryRequest(BaseModel):
     idempotency_key: str = Field(min_length=1, max_length=128)
 
 
+class CreationStepResponse(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    node: str
+    source_ids: list[str]
+    evidence: str
+    action: str
+    purpose: str
+    fallback: str
+
+
+class CreationPlanResponse(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    revision: int = Field(ge=1)
+    goal: str
+    summary: str
+    steps: list[CreationStepResponse]
+
+
+class EditClipResponse(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    source_id: str
+    start_us: int = Field(ge=0)
+    end_us: int = Field(ge=1)
+    reason: str
+
+
+class ValidationIssueResponse(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    code: str
+    message: str
+    clip: int | None = None
+    repairable: bool = False
+
+
+class EditPlanResponse(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    schema_version: int = Field(ge=1)
+    workflow_id: str
+    revision: int = Field(ge=1)
+    clips: list[EditClipResponse]
+    repairs: list[ValidationIssueResponse]
+    preferences: list[ValidationIssueResponse]
+
+
+class PlanRefResponse(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    kind: str
+    revision: int = Field(ge=1)
+    hash: str = Field(pattern=r"^[0-9a-f]{64}$")
+
+
+class ConversationMessageResponse(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    role: Literal["user", "system"]
+    text: str
+    created_at: datetime
+
+
 class WorkspaceResponse(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
@@ -427,8 +492,9 @@ class WorkspaceResponse(BaseModel):
     goal: str = ""
     target_duration_us: int | None = None
     render_options: RenderOptionsRequest = Field(default_factory=RenderOptionsRequest)
-    creation_plan: dict[str, Any] | None = None
-    edit_plan: dict[str, Any] | None = None
-    creation_plan_ref: dict[str, Any] | None = None
-    edit_plan_ref: dict[str, Any] | None = None
+    conversation: list[ConversationMessageResponse] = Field(default_factory=list)
+    creation_plan: CreationPlanResponse | None = None
+    edit_plan: EditPlanResponse | None = None
+    creation_plan_ref: PlanRefResponse | None = None
+    edit_plan_ref: PlanRefResponse | None = None
     last_success_artifact_id: str | None = None

@@ -1,8 +1,15 @@
 import type { paths } from "./generated";
 import type {
+  ApprovalRequest,
+  ApprovalResponse,
   Asset,
   AssetListResponse,
+  AssessmentJobCreateRequest,
   AuthResponse,
+  Artifact,
+  Job,
+  JobCreateResponse,
+  JobRetryRequest,
   LoginRequest,
   Project,
   ProjectCreateRequest,
@@ -10,9 +17,21 @@ import type {
   ProjectPatchRequest,
   RegisterRequest,
   StageId,
+  Workspace,
 } from "./contracts";
 
-export type { Asset, AuthResponse, Project, ProjectCreateRequest, StageId, StartMode } from "./contracts";
+export type {
+  Asset,
+  AuthResponse,
+  Job,
+  Project,
+  ProjectCreateRequest,
+  RenderOptions,
+  StageId,
+  StartMode,
+  WorkflowMode,
+  Workspace,
+} from "./contracts";
 export type AppMeta = paths["/api/meta"]["get"]["responses"][200]["content"]["application/json"];
 export type Health = paths["/api/health"]["get"]["responses"][200]["content"]["application/json"];
 
@@ -415,4 +434,133 @@ export async function uploadAsset(
     form.append("file", input.file, input.file.name);
     xhr.send(form);
   });
+}
+
+function isJob(value: unknown): value is Job {
+  if (!isRecord(value)) return false;
+  const strings = ["job_id", "project_id", "type", "status", "input_hash", "created_at", "updated_at"];
+  if (!strings.every((key) => typeof value[key] === "string" && value[key])) return false;
+  if (!/^[0-9a-f]{64}$/.test(value.input_hash as string)) return false;
+  if (!["queued", "running", "waiting_approval", "succeeded", "failed", "cancelled", "interrupted"].includes(value.status as string)) return false;
+  if (typeof value.input_revision !== "number" || !Number.isInteger(value.input_revision) || value.input_revision < 1) return false;
+  if (typeof value.attempt !== "number" || !Number.isInteger(value.attempt) || value.attempt < 1) return false;
+  if (typeof value.progress !== "number" || value.progress < 0 || value.progress > 1) return false;
+  if (typeof value.cancel_requested !== "boolean") return false;
+  if (value.error_code !== null && typeof value.error_code !== "string") return false;
+  if (value.error_message !== null && typeof value.error_message !== "string") return false;
+  if (value.finished_at !== null && typeof value.finished_at !== "string") return false;
+  return value.retry_of_job_id === null || typeof value.retry_of_job_id === "string";
+}
+
+function isArtifact(value: unknown): value is Artifact {
+  if (!isRecord(value)) return false;
+  const strings = ["artifact_id", "project_id", "job_id", "kind", "content_hash", "mime_type", "download_url", "created_at"];
+  if (!strings.every((key) => typeof value[key] === "string" && value[key])) return false;
+  if (!/^[0-9a-f]{64}$/.test(value.content_hash as string)) return false;
+  if (!["pending", "ready", "failed", "deleted"].includes(value.status as string)) return false;
+  if (typeof value.current !== "boolean") return false;
+  if (typeof value.size_bytes !== "number" || !Number.isInteger(value.size_bytes) || value.size_bytes < 0) return false;
+  return typeof value.revision === "number" && Number.isInteger(value.revision) && value.revision >= 1;
+}
+
+function isPlanRef(value: unknown): boolean {
+  return isRecord(value) && typeof value.kind === "string"
+    && typeof value.revision === "number" && Number.isInteger(value.revision) && value.revision >= 1
+    && typeof value.hash === "string" && /^[0-9a-f]{64}$/.test(value.hash);
+}
+
+function isCreationPlan(value: unknown): boolean {
+  return isRecord(value) && typeof value.summary === "string" && typeof value.goal === "string"
+    && Array.isArray(value.steps) && value.steps.every((step) => (
+      isRecord(step) && typeof step.node === "string"
+      && Array.isArray(step.source_ids) && step.source_ids.every((id) => typeof id === "string")
+      && ["evidence", "action", "purpose", "fallback"].every((key) => typeof step[key] === "string")
+    ));
+}
+
+function isEditPlan(value: unknown): boolean {
+  return isRecord(value) && Array.isArray(value.clips) && value.clips.every((clip) => (
+    isRecord(clip) && typeof clip.source_id === "string" && typeof clip.reason === "string"
+    && typeof clip.start_us === "number" && Number.isInteger(clip.start_us)
+    && typeof clip.end_us === "number" && Number.isInteger(clip.end_us) && clip.end_us > clip.start_us
+  )) && Array.isArray(value.repairs) && Array.isArray(value.preferences);
+}
+
+function isWorkspace(value: unknown): value is Workspace {
+  if (!isRecord(value) || !isProject(value.project)) return false;
+  if (!Array.isArray(value.assets) || !value.assets.every(isAsset)) return false;
+  if (!Array.isArray(value.jobs) || !value.jobs.every(isJob)) return false;
+  if (!Array.isArray(value.artifacts) || !value.artifacts.every(isArtifact)) return false;
+  if (!["auto", "collaborative", "fine"].includes(value.workflow_mode as string)) return false;
+  if (typeof value.workflow_stage !== "string" || typeof value.goal !== "string") return false;
+  if (!(value.pending_milestone === null || ["creation", "preference", "cut"].includes(value.pending_milestone as string))) return false;
+  if (!(value.target_duration_us === null || (typeof value.target_duration_us === "number" && Number.isInteger(value.target_duration_us)))) return false;
+  const renderOptions = value.render_options;
+  if (!isRecord(renderOptions)) return false;
+  if (!["subtitles", "keep_original", "fade"].every((key) => typeof renderOptions[key] === "boolean")) return false;
+  if (!Array.isArray(value.conversation) || !value.conversation.every((message) => (
+    isRecord(message) && (message.role === "user" || message.role === "system")
+    && typeof message.text === "string" && typeof message.created_at === "string"
+  ))) return false;
+  if (!(value.creation_plan === null || isCreationPlan(value.creation_plan))) return false;
+  if (!(value.edit_plan === null || isEditPlan(value.edit_plan))) return false;
+  if (!(value.creation_plan_ref === null || isPlanRef(value.creation_plan_ref))) return false;
+  if (!(value.edit_plan_ref === null || isPlanRef(value.edit_plan_ref))) return false;
+  return value.last_success_artifact_id === null || typeof value.last_success_artifact_id === "string";
+}
+
+export async function getWorkspace(projectId: string, signal?: AbortSignal): Promise<Workspace> {
+  return await request(
+    `/api/projects/${encodeURIComponent(projectId)}/workspace`,
+    { signal },
+    isWorkspace,
+  ) as Workspace;
+}
+
+function isJobCreateResponse(value: unknown): value is JobCreateResponse {
+  return isRecord(value) && isJob(value.job) && isProject(value.project) && typeof value.created === "boolean";
+}
+
+export async function createAssessmentJob(
+  projectId: string,
+  input: AssessmentJobCreateRequest,
+): Promise<JobCreateResponse> {
+  return await request(
+    `/api/projects/${encodeURIComponent(projectId)}/assessment-jobs`,
+    { method: "POST", body: input, expectedStatuses: [200, 201] },
+    isJobCreateResponse,
+  ) as JobCreateResponse;
+}
+
+export async function approvePlan(
+  projectId: string,
+  input: ApprovalRequest,
+): Promise<ApprovalResponse> {
+  return await request(
+    `/api/projects/${encodeURIComponent(projectId)}/plan-approvals`,
+    { method: "POST", body: input },
+    (value): value is ApprovalResponse => (
+      isRecord(value) && isProject(value.project) && typeof value.approved === "boolean"
+    ),
+  ) as ApprovalResponse;
+}
+
+export async function cancelJob(projectId: string, jobId: string): Promise<Job> {
+  return await request(
+    `/api/projects/${encodeURIComponent(projectId)}/jobs/${encodeURIComponent(jobId)}/cancel`,
+    { method: "POST" },
+    isJob,
+  ) as Job;
+}
+
+export async function retryJob(
+  projectId: string,
+  jobId: string,
+  input: JobRetryRequest,
+): Promise<Job> {
+  return await request(
+    `/api/projects/${encodeURIComponent(projectId)}/jobs/${encodeURIComponent(jobId)}/retry`,
+    { method: "POST", body: input, expectedStatuses: [200, 201] },
+    isJob,
+  ) as Job;
 }

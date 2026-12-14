@@ -20,8 +20,18 @@ import {
   Video,
 } from "lucide-react";
 import { Link, useLocation, useNavigate, useParams } from "react-router-dom";
-import { ApiError, getProject, updateProject, type Asset, type Project, type StageId } from "../api/client";
+import {
+  ApiError,
+  getProject,
+  getWorkspace,
+  updateProject,
+  type Asset,
+  type Project,
+  type StageId,
+  type Workspace,
+} from "../api/client";
 import { AssetPanel } from "../components/AssetPanel";
+import { WorkflowPanel } from "../components/WorkflowPanel";
 import { ConnectionError, ServiceBadge } from "../components/ServiceStatus";
 import { UserMenu } from "../components/UserMenu";
 import type { MetaState } from "../useAppMeta";
@@ -76,9 +86,17 @@ export function WorkspacePage({ meta }: Props) {
   const [assistantOpen, setAssistantOpen] = useState(true);
   const [selectedAsset, setSelectedAsset] = useState<Asset | null>(null);
   const [uploading, setUploading] = useState(false);
+  const [workflow, setWorkflow] = useState<Workspace | null>(null);
+  const [workflowError, setWorkflowError] = useState<string | null>(null);
+  const [workflowBusy, setWorkflowBusy] = useState(false);
   const saveLock = useRef(false);
 
-  useEffect(() => setSelectedAsset(null), [projectId]);
+  useEffect(() => {
+    setSelectedAsset(null);
+    setWorkflow(null);
+    setWorkflowError(null);
+    setWorkflowBusy(false);
+  }, [projectId]);
 
   useEffect(() => {
     if (!projectId || !requestedStage) return;
@@ -136,16 +154,68 @@ export function WorkspacePage({ meta }: Props) {
     return () => controller.abort();
   }, [projectId, requestedStage, attempt]);
 
+  const shouldPoll = workflow?.jobs.some((job) => job.status === "queued" || job.status === "running") ?? false;
+
+  async function refreshWorkflow(): Promise<Workspace> {
+    if (!projectId) throw new Error("项目尚未加载，请稍后重试。");
+    try {
+      const loaded = await getWorkspace(projectId);
+      setWorkflow(loaded);
+      setWorkflowError(null);
+      setProject((current) => (
+        current?.project_id === loaded.project.project_id
+        && current.project_revision === loaded.project.project_revision
+          ? current
+          : loaded.project
+      ));
+      return loaded;
+    } catch (cause) {
+      setWorkflowError(cause instanceof Error ? cause.message : "无法读取工作流，请重试。");
+      throw cause;
+    }
+  }
+
+  useEffect(() => {
+    if (!projectId || loadState.status !== "ready") return;
+    const controller = new AbortController();
+    const load = async () => {
+      try {
+        const loaded = await getWorkspace(projectId, controller.signal);
+        if (controller.signal.aborted) return;
+        setWorkflow(loaded);
+        setWorkflowError(null);
+        setProject((current) => (
+          current?.project_id === loaded.project.project_id
+          && current.project_revision === loaded.project.project_revision
+            ? current
+            : loaded.project
+        ));
+      } catch (cause) {
+        if (controller.signal.aborted) return;
+        setWorkflowError(cause instanceof Error ? cause.message : "无法读取工作流，请重试。");
+      }
+    };
+    void load();
+    const interval = shouldPoll ? window.setInterval(() => void load(), 1000) : null;
+    return () => {
+      controller.abort();
+      if (interval !== null) window.clearInterval(interval);
+    };
+  }, [projectId, loadState.status, project?.project_revision, shouldPoll]);
+
   async function changeStage(target: StageId, force = false) {
     if (!project || !requestedStage || saveLock.current || loadState.status !== "ready") return;
     if (!force && target === requestedStage && project.active_stage === target) return;
     saveLock.current = true;
     setSaveState({ status: "saving", message: null, currentRevision: null, target });
     try {
+      // Background analysis/render may advance project state while the user clicks.
+      const latest = await getProject(project.project_id);
+      setProject(latest);
       const updated = await updateProject(
         project.project_id,
         { active_stage: target },
-        project.project_revision,
+        latest.project_revision,
       );
       setProject(updated);
       setSaveState(savedState);
@@ -204,7 +274,7 @@ export function WorkspacePage({ meta }: Props) {
   const stage = STAGES.find((item) => item.id === requestedStage)!;
   const StageIcon = stage.icon;
   const saving = saveState.status === "saving";
-  const controlsDisabled = saving || uploading || loadState.status === "loading";
+  const controlsDisabled = saving || uploading || workflowBusy || loadState.status === "loading";
   const saveLabel = saving
     ? `保存中… · revision ${project.project_revision}`
     : saveState.status === "conflict"
@@ -256,6 +326,12 @@ export function WorkspacePage({ meta }: Props) {
       </nav>
 
       <ConnectionError meta={meta} />
+      {workflowError && (
+        <div className="workflow-load-error" role="alert">
+          <AlertCircle size={18} /><span>{workflowError}</span>
+          <button className="button button-secondary" type="button" onClick={() => void refreshWorkflow().catch(() => undefined)}><RefreshCw size={14} />重试工作流</button>
+        </div>
+      )}
       {(saveState.status === "error" || saveState.status === "conflict") && (
         <div className={`save-error ${saveState.status === "conflict" ? "is-conflict" : ""}`} role="alert">
           <AlertCircle size={20} />
@@ -318,6 +394,16 @@ export function WorkspacePage({ meta }: Props) {
             <StageIcon size={19} />
             <div><strong>{stage.title}</strong><p>{stage.description}</p></div>
           </div>
+          {workflow && (
+            <WorkflowPanel
+              workspace={workflow}
+              stage={requestedStage}
+              disabled={controlsDisabled}
+              onProjectChange={setProject}
+              onRefresh={refreshWorkflow}
+              onBusyChange={setWorkflowBusy}
+            />
+          )}
         </section>
 
         {assistantOpen && (

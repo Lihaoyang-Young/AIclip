@@ -114,3 +114,39 @@ test("a lost successful upload response retries with the same key without duplic
   expect(statuses).toEqual([201, 200]);
   await expect(page.locator(".save-state")).toContainText("已保存 · revision 2");
 });
+
+test("Chromium completes assessment, approvals, real Worker FFmpeg render and download", async ({ page }, testInfo) => {
+  test.setTimeout(90_000);
+  const { file } = makeBrowserVideo("workflow.mp4");
+  await registerUser(page);
+  await createProject(page, "DU03 完整粗剪", "assets");
+  await page.getByLabel("上传真实 MP4", { exact: true }).setInputFiles(file);
+  await expect(page.getByRole("button", { name: /workflow\.mp4/ })).toBeVisible({ timeout: 30_000 });
+  await page.getByLabel("剪辑目标").fill("用1秒完整展示测试事件");
+  await page.getByLabel("目标时长（秒）").fill("1");
+  await page.getByRole("button", { name: "开始素材评估" }).click();
+
+  await expect(page.getByRole("button", { name: "确认创作计划" })).toBeVisible({ timeout: 30_000 });
+  await page.getByRole("navigation", { name: "创作阶段" }).getByRole("button", { name: /智能剪辑/ }).click();
+  await expect(page.getByText("已识别开场、活动经过和结果")).toBeVisible();
+  await expect(page.getByText("场地与人物已入场")).toBeVisible();
+  await page.getByRole("button", { name: "确认创作计划" }).click();
+  await expect(page.getByText("保留完整测试动作")).toBeVisible({ timeout: 30_000 });
+  await page.getByRole("button", { name: "确认开剪" }).click();
+
+  await page.getByRole("navigation", { name: "创作阶段" }).getByRole("button", { name: /成片交付/ }).click();
+  const artifactVideo = page.getByLabel("当前成功成片");
+  await expect(artifactVideo).toBeVisible({ timeout: 30_000 });
+  const download = page.getByRole("link", { name: /下载 MP4/ });
+  const href = await download.getAttribute("href");
+  expect(href).toContain("/api/projects/");
+  const full = await page.request.get(href!);
+  expect(full.status()).toBe(200);
+  expect((await full.body()).length).toBeGreaterThan(1000);
+  const partial = await page.request.get(href!, { headers: { Range: "bytes=0-99" } });
+  expect(partial.status()).toBe(206);
+  await testInfo.attach("du03-real-worker-workflow", {
+    body: await page.screenshot({ fullPage: true }),
+    contentType: "image/png",
+  });
+});

@@ -171,6 +171,14 @@ class AnalysisService:
             },
             "provider_endpoint": endpoint,
         }
+        conversation = self.plans.record_conversation(
+            owner_id=owner_id,
+            project_id=project_id,
+            goal=goal,
+            expected_revision=expected_revision,
+            idempotency_key=idempotency_key,
+        )
+        expected_revision = conversation.project_revision
         job_id = uuid.uuid4().hex
         digest = self.jobs.input_digest("assessment", input_data)
         job, created = self.jobs.create(

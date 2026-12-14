@@ -3,7 +3,7 @@ import userEvent from "@testing-library/user-event";
 import { MemoryRouter } from "react-router-dom";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import App from "./App";
-import type { AppMeta, Asset, Project } from "./api/client";
+import type { AppMeta, Asset, Project, Workspace } from "./api/client";
 
 const APP_META: AppMeta = {
   app_name: "AIclip",
@@ -71,6 +71,27 @@ function assetFixture(projectId = "p1"): Asset {
   };
 }
 
+function workspaceFixture(project: Project): Workspace {
+  return {
+    project,
+    assets: [],
+    jobs: [],
+    artifacts: [],
+    workflow_mode: "collaborative",
+    workflow_stage: "assess",
+    pending_milestone: null,
+    goal: "",
+    target_duration_us: null,
+    render_options: { subtitles: false, keep_original: true, fade: false },
+    conversation: [],
+    creation_plan: null,
+    edit_plan: null,
+    creation_plan_ref: null,
+    edit_plan_ref: null,
+    last_success_artifact_id: null,
+  };
+}
+
 function jsonResponse(body: unknown, status = 200): Response {
   if (status === 204) return new Response(null, { status });
   return new Response(JSON.stringify(body), { status, headers: { "Content-Type": "application/json" } });
@@ -132,6 +153,11 @@ function installApi({ authenticated = true, initialProjects = [], onRequest }: {
       );
       projects = [...projects, created];
       return jsonResponse(created, 201);
+    }
+    const workspaceMatch = /^\/api\/projects\/([^/]+)\/workspace$/.exec(url.pathname);
+    if (workspaceMatch && method === "GET") {
+      const current = projects.find((item) => item.project_id === decodeURIComponent(workspaceMatch[1]));
+      return current ? jsonResponse(workspaceFixture(current)) : errorResponse(404, "project_not_found", "项目不存在或无权访问。");
     }
     const assetMatch = /^\/api\/projects\/([^/]+)\/assets$/.exec(url.pathname);
     if (assetMatch && method === "GET") {

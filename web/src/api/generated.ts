@@ -515,6 +515,73 @@ export interface components {
             /** Current Revision */
             current_revision: number;
         };
+        /** ConversationMessageResponse */
+        ConversationMessageResponse: {
+            /**
+             * Role
+             * @enum {string}
+             */
+            role: "user" | "system";
+            /** Text */
+            text: string;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+        };
+        /** CreationPlanResponse */
+        CreationPlanResponse: {
+            /** Revision */
+            revision: number;
+            /** Goal */
+            goal: string;
+            /** Summary */
+            summary: string;
+            /** Steps */
+            steps: components["schemas"]["CreationStepResponse"][];
+        };
+        /** CreationStepResponse */
+        CreationStepResponse: {
+            /** Node */
+            node: string;
+            /** Source Ids */
+            source_ids: string[];
+            /** Evidence */
+            evidence: string;
+            /** Action */
+            action: string;
+            /** Purpose */
+            purpose: string;
+            /** Fallback */
+            fallback: string;
+        };
+        /** EditClipResponse */
+        EditClipResponse: {
+            /** Source Id */
+            source_id: string;
+            /** Start Us */
+            start_us: number;
+            /** End Us */
+            end_us: number;
+            /** Reason */
+            reason: string;
+        };
+        /** EditPlanResponse */
+        EditPlanResponse: {
+            /** Schema Version */
+            schema_version: number;
+            /** Workflow Id */
+            workflow_id: string;
+            /** Revision */
+            revision: number;
+            /** Clips */
+            clips: components["schemas"]["EditClipResponse"][];
+            /** Repairs */
+            repairs: components["schemas"]["ValidationIssueResponse"][];
+            /** Preferences */
+            preferences: components["schemas"]["ValidationIssueResponse"][];
+        };
         /** ErrorResponse */
         ErrorResponse: {
             /** Code */
@@ -644,6 +711,15 @@ export interface components {
             /** Stages */
             stages: components["schemas"]["StageInfo"][];
         };
+        /** PlanRefResponse */
+        PlanRefResponse: {
+            /** Kind */
+            kind: string;
+            /** Revision */
+            revision: number;
+            /** Hash */
+            hash: string;
+        };
         /** ProjectCreateRequest */
         ProjectCreateRequest: {
             /** Name */
@@ -763,6 +839,20 @@ export interface components {
             /** Username */
             username: string;
         };
+        /** ValidationIssueResponse */
+        ValidationIssueResponse: {
+            /** Code */
+            code: string;
+            /** Message */
+            message: string;
+            /** Clip */
+            clip?: number | null;
+            /**
+             * Repairable
+             * @default false
+             */
+            repairable: boolean;
+        };
         /** WorkspaceResponse */
         WorkspaceResponse: {
             project: components["schemas"]["ProjectResponse"];
@@ -789,22 +879,12 @@ export interface components {
             /** Target Duration Us */
             target_duration_us?: number | null;
             render_options?: components["schemas"]["RenderOptionsRequest"];
-            /** Creation Plan */
-            creation_plan?: {
-                [key: string]: unknown;
-            } | null;
-            /** Edit Plan */
-            edit_plan?: {
-                [key: string]: unknown;
-            } | null;
-            /** Creation Plan Ref */
-            creation_plan_ref?: {
-                [key: string]: unknown;
-            } | null;
-            /** Edit Plan Ref */
-            edit_plan_ref?: {
-                [key: string]: unknown;
-            } | null;
+            /** Conversation */
+            conversation?: components["schemas"]["ConversationMessageResponse"][];
+            creation_plan?: components["schemas"]["CreationPlanResponse"] | null;
+            edit_plan?: components["schemas"]["EditPlanResponse"] | null;
+            creation_plan_ref?: components["schemas"]["PlanRefResponse"] | null;
+            edit_plan_ref?: components["schemas"]["PlanRefResponse"] | null;
             /** Last Success Artifact Id */
             last_success_artifact_id?: string | null;
         };

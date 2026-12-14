@@ -102,6 +102,69 @@ class PlanService:
             raise ServiceError(500, "plan_invalid", "计划文档损坏")
         return payload
 
+    def record_conversation(
+        self,
+        *,
+        owner_id: str,
+        project_id: str,
+        goal: str,
+        expected_revision: int,
+        idempotency_key: str,
+    ) -> ProjectResponse:
+        """Persist goal changes with the assessment idempotency key."""
+        with self.database.write(immediate=True) as connection:
+            current = connection.execute(
+                "SELECT * FROM projects WHERE project_id = ? AND owner_id = ? "
+                "AND status = 'active'",
+                (project_id, owner_id),
+            ).fetchone()
+            if current is None:
+                raise ResourceNotFound("project")
+            latest = connection.execute(
+                "SELECT * FROM project_documents WHERE project_id = ? AND owner_id = ? "
+                "AND kind = 'conversation' ORDER BY revision DESC LIMIT 1",
+                (project_id, owner_id),
+            ).fetchone()
+            latest_payload = _json_loads(latest["payload_json"]) if latest is not None else {}
+            if latest_payload.get("idempotency_key") == idempotency_key:
+                return self.projects.get(owner_id, project_id)
+            if int(current["project_revision"]) != expected_revision:
+                raise ServiceError(
+                    409, "revision_conflict", "项目版本已变化，请重新加载目标",
+                    current_revision=int(current["project_revision"]),
+                )
+            messages = latest_payload.get("messages", [])
+            if not isinstance(messages, list):
+                raise ServiceError(500, "conversation_invalid", "对话状态损坏")
+            now = _now_text()
+            revision = int(latest["revision"]) + 1 if latest is not None else 1
+            payload = {
+                "schema_version": 1,
+                "idempotency_key": idempotency_key,
+                "goal": goal,
+                "messages": [
+                    *messages,
+                    {"role": "user", "text": goal, "created_at": now},
+                    {
+                        "role": "system",
+                        "text": "已更新剪辑目标，将重新评估素材；上一成功成片保留。",
+                        "created_at": now,
+                    },
+                ],
+            }
+            ref = self._ref("conversation", revision, payload)
+            connection.execute(
+                "INSERT INTO project_documents(project_id, owner_id, kind, revision, "
+                "schema_version, payload_json, payload_hash, created_at, updated_at) "
+                "VALUES (?, ?, 'conversation', ?, 1, ?, ?, ?, ?)",
+                (
+                    project_id, owner_id, revision, _json_dumps(payload),
+                    ref["hash"], now, now,
+                ),
+            )
+            self._commit(connection, current, {"conversation_ref": ref})
+        return self.projects.get(owner_id, project_id)
+
     def current_workspace(self, owner_id: str, project_id: str) -> dict[str, Any]:
         project = self.projects.resources.get_project(owner_id, project_id)
         state = self._state(project)
@@ -117,6 +180,12 @@ class PlanService:
                 key: value for key, value in payload.items()
                 if key not in {"raw_plan", "asset_bindings"}
             }
+        conversation = []
+        if state.get("conversation_ref"):
+            conversation_payload = self.document(
+                owner_id, project_id, state["conversation_ref"],
+            )
+            conversation = conversation_payload.get("messages", [])
         analysis = state.get("analysis_settings", {})
         pending = {
             "creation_review": "creation",
@@ -130,6 +199,7 @@ class PlanService:
             "goal": analysis.get("goal", ""),
             "target_duration_us": analysis.get("target_duration_us"),
             "render_options": state.get("export_settings", {}),
+            "conversation": conversation,
             "creation_plan": creation,
             "edit_plan": edit,
             "creation_plan_ref": state.get("creation_plan_ref"),
@@ -271,6 +341,7 @@ class PlanService:
         project_id: str,
         milestone: str,
         approval_id: str,
+        expected_ref: dict[str, Any],
     ) -> ProjectResponse:
         project = self.projects.get(owner_id, project_id)
         with self.database.read() as connection:
@@ -278,6 +349,9 @@ class PlanService:
                 "SELECT * FROM projects WHERE project_id = ?", (project_id,),
             ).fetchone()
         state = self._state(row)
+        ref_key = "creation_plan_ref" if milestone == "creation" else "edit_plan_ref"
+        if state.get(ref_key) != expected_ref:
+            raise ServiceError(409, "stale_plan", "批准后的计划已变化，不创建旧任务")
         if milestone == "creation":
             job_id = uuid.uuid4().hex
             input_data = {
@@ -404,10 +478,22 @@ class PlanService:
         # The waiting Job has no active lease and must not rerun its provider call.
         if not automatic:
             self._complete_waiting(state, milestone)
-        project = self._queue_next(
-            owner_id=owner_id,
-            project_id=project_id,
-            milestone=milestone,
-            approval_id=approval_id,
+        expected_ref = state.get(
+            "creation_plan_ref" if milestone == "creation" else "edit_plan_ref"
         )
+        for attempt in (0, 1):
+            try:
+                project = self._queue_next(
+                    owner_id=owner_id,
+                    project_id=project_id,
+                    milestone=milestone,
+                    approval_id=approval_id,
+                    expected_ref=expected_ref,
+                )
+                break
+            except ServiceError as exc:
+                # A stage navigation may advance CAS after approval.  Retry once
+                # only while the approved plan reference is still identical.
+                if exc.code != "revision_conflict" or attempt == 1:
+                    raise
         return project, existing is None

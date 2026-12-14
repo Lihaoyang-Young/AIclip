@@ -2620,6 +2620,191 @@
         ],
         "title": "ConflictResponse"
       },
+      "ConversationMessageResponse": {
+        "properties": {
+          "role": {
+            "type": "string",
+            "enum": [
+              "user",
+              "system"
+            ],
+            "title": "Role"
+          },
+          "text": {
+            "type": "string",
+            "title": "Text"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "role",
+          "text",
+          "created_at"
+        ],
+        "title": "ConversationMessageResponse"
+      },
+      "CreationPlanResponse": {
+        "properties": {
+          "revision": {
+            "type": "integer",
+            "minimum": 1.0,
+            "title": "Revision"
+          },
+          "goal": {
+            "type": "string",
+            "title": "Goal"
+          },
+          "summary": {
+            "type": "string",
+            "title": "Summary"
+          },
+          "steps": {
+            "items": {
+              "$ref": "#/components/schemas/CreationStepResponse"
+            },
+            "type": "array",
+            "title": "Steps"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "revision",
+          "goal",
+          "summary",
+          "steps"
+        ],
+        "title": "CreationPlanResponse"
+      },
+      "CreationStepResponse": {
+        "properties": {
+          "node": {
+            "type": "string",
+            "title": "Node"
+          },
+          "source_ids": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Source Ids"
+          },
+          "evidence": {
+            "type": "string",
+            "title": "Evidence"
+          },
+          "action": {
+            "type": "string",
+            "title": "Action"
+          },
+          "purpose": {
+            "type": "string",
+            "title": "Purpose"
+          },
+          "fallback": {
+            "type": "string",
+            "title": "Fallback"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "node",
+          "source_ids",
+          "evidence",
+          "action",
+          "purpose",
+          "fallback"
+        ],
+        "title": "CreationStepResponse"
+      },
+      "EditClipResponse": {
+        "properties": {
+          "source_id": {
+            "type": "string",
+            "title": "Source Id"
+          },
+          "start_us": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Start Us"
+          },
+          "end_us": {
+            "type": "integer",
+            "minimum": 1.0,
+            "title": "End Us"
+          },
+          "reason": {
+            "type": "string",
+            "title": "Reason"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "source_id",
+          "start_us",
+          "end_us",
+          "reason"
+        ],
+        "title": "EditClipResponse"
+      },
+      "EditPlanResponse": {
+        "properties": {
+          "schema_version": {
+            "type": "integer",
+            "minimum": 1.0,
+            "title": "Schema Version"
+          },
+          "workflow_id": {
+            "type": "string",
+            "title": "Workflow Id"
+          },
+          "revision": {
+            "type": "integer",
+            "minimum": 1.0,
+            "title": "Revision"
+          },
+          "clips": {
+            "items": {
+              "$ref": "#/components/schemas/EditClipResponse"
+            },
+            "type": "array",
+            "title": "Clips"
+          },
+          "repairs": {
+            "items": {
+              "$ref": "#/components/schemas/ValidationIssueResponse"
+            },
+            "type": "array",
+            "title": "Repairs"
+          },
+          "preferences": {
+            "items": {
+              "$ref": "#/components/schemas/ValidationIssueResponse"
+            },
+            "type": "array",
+            "title": "Preferences"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "schema_version",
+          "workflow_id",
+          "revision",
+          "clips",
+          "repairs",
+          "preferences"
+        ],
+        "title": "EditPlanResponse"
+      },
       "ErrorResponse": {
         "properties": {
           "code": {
@@ -2935,6 +3120,32 @@
         "title": "MetaResponse",
         "description": "GET /api/meta 的响应：固定版本与阶段元信息。"
       },
+      "PlanRefResponse": {
+        "properties": {
+          "kind": {
+            "type": "string",
+            "title": "Kind"
+          },
+          "revision": {
+            "type": "integer",
+            "minimum": 1.0,
+            "title": "Revision"
+          },
+          "hash": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$",
+            "title": "Hash"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "kind",
+          "revision",
+          "hash"
+        ],
+        "title": "PlanRefResponse"
+      },
       "ProjectCreateRequest": {
         "properties": {
           "name": {
@@ -3215,6 +3426,41 @@
         ],
         "title": "UserResponse"
       },
+      "ValidationIssueResponse": {
+        "properties": {
+          "code": {
+            "type": "string",
+            "title": "Code"
+          },
+          "message": {
+            "type": "string",
+            "title": "Message"
+          },
+          "clip": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Clip"
+          },
+          "repairable": {
+            "type": "boolean",
+            "title": "Repairable",
+            "default": false
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "code",
+          "message"
+        ],
+        "title": "ValidationIssueResponse"
+      },
       "WorkspaceResponse": {
         "properties": {
           "project": {
@@ -3289,53 +3535,52 @@
           "render_options": {
             "$ref": "#/components/schemas/RenderOptionsRequest"
           },
+          "conversation": {
+            "items": {
+              "$ref": "#/components/schemas/ConversationMessageResponse"
+            },
+            "type": "array",
+            "title": "Conversation"
+          },
           "creation_plan": {
             "anyOf": [
               {
-                "additionalProperties": true,
-                "type": "object"
+                "$ref": "#/components/schemas/CreationPlanResponse"
               },
               {
                 "type": "null"
               }
-            ],
-            "title": "Creation Plan"
+            ]
           },
           "edit_plan": {
             "anyOf": [
               {
-                "additionalProperties": true,
-                "type": "object"
+                "$ref": "#/components/schemas/EditPlanResponse"
               },
               {
                 "type": "null"
               }
-            ],
-            "title": "Edit Plan"
+            ]
           },
           "creation_plan_ref": {
             "anyOf": [
               {
-                "additionalProperties": true,
-                "type": "object"
+                "$ref": "#/components/schemas/PlanRefResponse"
               },
               {
                 "type": "null"
               }
-            ],
-            "title": "Creation Plan Ref"
+            ]
           },
           "edit_plan_ref": {
             "anyOf": [
               {
-                "additionalProperties": true,
-                "type": "object"
+                "$ref": "#/components/schemas/PlanRefResponse"
               },
               {
                 "type": "null"
               }
-            ],
-            "title": "Edit Plan Ref"
+            ]
           },
           "last_success_artifact_id": {
             "anyOf": [
