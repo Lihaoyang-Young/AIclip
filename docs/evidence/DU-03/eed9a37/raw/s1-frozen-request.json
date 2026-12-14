@@ -1,0 +1,35 @@
+{
+  "commit": "c888fc9d5382156acdf7c64b08b88950ab5661e5",
+  "startedAt": "2026-12-14T17:27:16.632Z",
+  "baseUrl": "http://127.0.0.1:5173",
+  "projectId": "595ce60a-caa3-4faf-9f4b-b42c656075e8",
+  "goal": "制作38秒机器人比赛短片：先交代场地/现场，再展示机器人比赛过程，最后呈现可见最终比分或结果；保留原声并烧录真实识别字幕。",
+  "targetSeconds": 38,
+  "prompt": "Use video_01 from 19 seconds onward as venue setup, then video_02 for the match and video_03 for the result. Keep original audio and exclude the earlier award.",
+  "promptSha256": "40c9626d2dedbcf349fa73dd0ac0497c120adb9d938e3f2b180679e7f274da7e",
+  "skillId": "campus",
+  "mode": "collaborative",
+  "renderOptions": {
+    "subtitles": true,
+    "keepOriginal": true,
+    "fade": false,
+    "music": null
+  },
+  "inputs": [
+    {
+      "name": "01-context.mp4",
+      "bytes": 11276953,
+      "sha256": "5dbdd8150105196c22ea3e646de1c40673ce56044bd8554fdf30db34e38fa687"
+    },
+    {
+      "name": "02-match.mp4",
+      "bytes": 14212322,
+      "sha256": "32cf5d534fc029db7b6cc0fb23e913675de3428e68c09dc33365a93ee069524c"
+    },
+    {
+      "name": "03-result.mp4",
+      "bytes": 10848359,
+      "sha256": "decd3a57beec82d18668c596f38134231f67475971be48575d99eba2cd566a0f"
+    }
+  ]
+}
