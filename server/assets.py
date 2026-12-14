@@ -215,7 +215,7 @@ class AssetService:
         try:
             result = subprocess.run(
                 [
-                    "ffprobe", "-v", "error", "-f", "mov", "-protocol_whitelist", "file",
+                    "ffprobe", "-v", "error", "-protocol_whitelist", "file",
                     "-show_entries",
                     "stream=index,codec_type,codec_name,start_time,duration,sample_rate,channels:"
                     "format=start_time,duration,format_name",
@@ -414,7 +414,7 @@ class AssetService:
                     "display_name, storage_key, content_hash, probe_json, source_range_json, "
                     "provenance_json, created_at, updated_at, size_bytes, mime_type, "
                     "idempotency_key, request_hash) "
-                    "VALUES (?, ?, ?, ?, 'upload', ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+                    "VALUES (?, ?, ?, ?, 'upload', ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
                     (
                         asset_id, project_id, owner_id, media_type, display_name, storage_key,
                         content_hash, _json_dumps(probe), _json_dumps(source_range),

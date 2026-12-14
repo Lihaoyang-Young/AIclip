@@ -983,6 +983,14 @@
                     "type": "string",
                     "minLength": 1,
                     "maxLength": 128
+                  },
+                  "media_type": {
+                    "type": "string",
+                    "enum": [
+                      "video",
+                      "audio"
+                    ],
+                    "default": "video"
                   }
                 }
               }
@@ -2359,13 +2367,27 @@
       "AssetProbeResponse": {
         "properties": {
           "video_start_us": {
-            "type": "integer",
-            "minimum": 0.0,
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
             "title": "Video Start Us"
           },
           "video_end_us": {
-            "type": "integer",
-            "minimum": 1.0,
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 1.0
+              },
+              {
+                "type": "null"
+              }
+            ],
             "title": "Video End Us"
           },
           "container_duration_us": {
@@ -2385,8 +2407,15 @@
             "title": "Has Audio"
           },
           "video_stream_index": {
-            "type": "integer",
-            "minimum": 0.0,
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
             "title": "Video Stream Index"
           },
           "audio_stream_index": {
@@ -2402,7 +2431,14 @@
             "title": "Audio Stream Index"
           },
           "video_codec": {
-            "type": "string",
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
             "title": "Video Codec"
           },
           "audio_codec": {
@@ -2417,13 +2453,27 @@
             "title": "Audio Codec"
           },
           "width": {
-            "type": "integer",
-            "exclusiveMinimum": 0.0,
+            "anyOf": [
+              {
+                "type": "integer",
+                "exclusiveMinimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
             "title": "Width"
           },
           "height": {
-            "type": "integer",
-            "exclusiveMinimum": 0.0,
+            "anyOf": [
+              {
+                "type": "integer",
+                "exclusiveMinimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
             "title": "Height"
           },
           "pix_fmt": {
@@ -2476,13 +2526,7 @@
         "additionalProperties": false,
         "type": "object",
         "required": [
-          "video_start_us",
-          "video_end_us",
-          "has_audio",
-          "video_stream_index",
-          "video_codec",
-          "width",
-          "height"
+          "has_audio"
         ],
         "title": "AssetProbeResponse"
       },
@@ -3348,6 +3392,17 @@
             "type": "boolean",
             "title": "Fade",
             "default": false
+          },
+          "music_asset_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Music Asset Id"
           }
         },
         "additionalProperties": false,

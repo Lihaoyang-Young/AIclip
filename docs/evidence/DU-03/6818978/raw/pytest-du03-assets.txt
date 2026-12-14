@@ -1,0 +1,202 @@
+.FFFFF                                                                   [100%]
+================================== FAILURES ===================================
+______ test_asset_upload_idempotency_stable_append_range_and_permissions ______
+
+media_app = <fastapi.applications.FastAPI object at 0x0000022797D43750>
+tmp_path = WindowsPath('C:/Users/lpp/AppData/Local/Temp/pytest-of-lpp/pytest-124/test_asset_upload_idempotency_0')
+
+    def test_asset_upload_idempotency_stable_append_range_and_permissions(
+        media_app: Any, tmp_path: Path,
+    ) -> None:
+        first_path = _make_video(tmp_path / "media" / "first.mp4")
+        different_path = _make_video(tmp_path / "media" / "different.mp4", color="green")
+        third_path = _make_video(tmp_path / "media" / "third.mp4", color="blue")
+        with _client(media_app) as alice, _client(media_app) as bob:
+            _register(alice, "AssetAlice")
+            project = _create_project(alice)
+            project_id = project["project_id"]
+            first = _upload(
+                alice, project_id, first_path, expected_revision=1, key="upload-1",
+            )
+>           assert first.status_code == 201, first.text
+E           AssertionError: {"code":"internal_error","message":"鏈嶅姟鍣ㄥ鐞嗗け璐?,"retryable":true,"trace_id":"b5a458543a574cab967f360efdf679b8"}
+E           assert 500 == 201
+E            +  where 500 = <Response [500 Internal Server Error]>.status_code
+
+tests\p3\test_du03.py:288: AssertionError
+_______ test_asset_upload_rejects_bad_input_and_rolls_back_orphan_file ________
+
+media_app = <fastapi.applications.FastAPI object at 0x0000022797F056D0>
+tmp_path = WindowsPath('C:/Users/lpp/AppData/Local/Temp/pytest-of-lpp/pytest-124/test_asset_upload_rejects_bad_0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x0000022797F08C30>
+
+    def test_asset_upload_rejects_bad_input_and_rolls_back_orphan_file(
+        media_app: Any, tmp_path: Path, monkeypatch: pytest.MonkeyPatch,
+    ) -> None:
+        valid = _make_video(tmp_path / "valid.mp4")
+        with _client(media_app) as client:
+            _register(client, "BadInput")
+            project = _create_project(client, "BadInputProject")
+            project_id = project["project_id"]
+            empty = tmp_path / "empty.mp4"
+            empty.write_bytes(b"")
+            empty_response = _upload(
+                client, project_id, empty, expected_revision=1, key="empty",
+            )
+            assert empty_response.status_code == 422
+            assert empty_response.json()["code"] == "invalid_media"
+            bad = tmp_path / "bad.mp4"
+            bad.write_bytes(b"not an mp4")
+            bad_response = _upload(
+                client, project_id, bad, expected_revision=1, key="bad",
+            )
+            assert bad_response.status_code == 422
+            assert bad_response.json()["code"] == "invalid_media"
+            assert client.get(f"/api/projects/{project_id}/assets").json()["assets"] == []
+    
+            original = media_app.state.project_service._commit_index_and_state
+    
+            def fail_commit(*args: Any, **kwargs: Any) -> None:
+                raise sqlite3.IntegrityError("injected commit failure")
+    
+            monkeypatch.setattr(
+                media_app.state.project_service, "_commit_index_and_state", fail_commit,
+            )
+            failed = _upload(
+                client, project_id, valid, expected_revision=1, key="db-failure",
+            )
+            assert failed.status_code == 500
+            assert failed.json()["code"] == "internal_error"
+            monkeypatch.setattr(
+                media_app.state.project_service, "_commit_index_and_state", original,
+            )
+            assert list(media_app.state.settings.media_root.rglob("*.mp4")) == []
+            assert list(media_app.state.settings.work_root.rglob("*.upload")) == []
+            recovered = _upload(
+                client, project_id, valid, expected_revision=1, key="recovered",
+            )
+>           assert recovered.status_code == 201, recovered.text
+E           AssertionError: {"code":"internal_error","message":"鏈嶅姟鍣ㄥ鐞嗗け璐?,"retryable":true,"trace_id":"a320eeb09e9940db9e69801358ffb54a"}
+E           assert 500 == 201
+E            +  where 500 = <Response [500 Internal Server Error]>.status_code
+
+tests\p3\test_du03.py:428: AssertionError
+_______ test_asset_probe_preserves_short_video_dual_stream_and_no_audio _______
+
+media_app = <fastapi.applications.FastAPI object at 0x0000022798029A90>
+tmp_path = WindowsPath('C:/Users/lpp/AppData/Local/Temp/pytest-of-lpp/pytest-124/test_asset_probe_preserves_sho0')
+
+    def test_asset_probe_preserves_short_video_dual_stream_and_no_audio(
+        media_app: Any, tmp_path: Path,
+    ) -> None:
+        long_audio = _make_video(
+            tmp_path / "long-audio.mp4", duration=1, audio_duration=4,
+        )
+        dual = _make_video(
+            tmp_path / "dual.mp4", duration=1, audio_duration=4, second_video=True,
+        )
+        silent = _make_video(tmp_path / "silent.mp4", audio_duration=None)
+        with _client(media_app) as client:
+            _register(client, "ProbeOwner")
+            project = _create_project(client, "ProbeProject")
+            long_response = _upload(
+                client, project["project_id"], long_audio, expected_revision=1, key="long",
+            )
+            dual_response = _upload(
+                client, project["project_id"], dual, expected_revision=2, key="dual",
+            )
+            silent_response = _upload(
+                client, project["project_id"], silent, expected_revision=3, key="silent",
+            )
+>           assert long_response.status_code == dual_response.status_code == silent_response.status_code == 201
+E           assert 500 == 409
+E            +  where 500 = <Response [500 Internal Server Error]>.status_code
+E            +  and   409 = <Response [409 Conflict]>.status_code
+
+tests\p3\test_du03.py:494: AssertionError
+___________ test_asset_upload_concurrent_idempotency_and_cas_retry ____________
+
+media_app = <fastapi.applications.FastAPI object at 0x0000022797E23750>
+tmp_path = WindowsPath('C:/Users/lpp/AppData/Local/Temp/pytest-of-lpp/pytest-124/test_asset_upload_concurrent_i0')
+
+    def test_asset_upload_concurrent_idempotency_and_cas_retry(
+        media_app: Any, tmp_path: Path,
+    ) -> None:
+        first_path = _make_video(tmp_path / "race" / "first.mp4")
+        second_path = _make_video(tmp_path / "race" / "second.mp4", color="green")
+        third_path = _make_video(tmp_path / "race" / "third.mp4", color="blue")
+        with _client(media_app) as owner:
+            _register(owner, "ConcurrentUpload")
+            project = _create_project(owner, "ConcurrentProject")
+            session = owner.cookies.get(SESSION_COOKIE)
+            csrf = owner.cookies.get(CSRF_COOKIE)
+            assert session and csrf
+            with _client(media_app) as first, _client(media_app) as second:
+                for client in (first, second):
+                    client.cookies.set(SESSION_COOKIE, session)
+                    client.cookies.set(CSRF_COOKIE, csrf)
+                with ThreadPoolExecutor(max_workers=2) as executor:
+                    responses = list(executor.map(
+                        lambda client: _upload(
+                            client,
+                            project["project_id"],
+                            first_path,
+                            expected_revision=1,
+                            key="same-race",
+                        ),
+                        (first, second),
+                    ))
+>               assert sorted(response.status_code for response in responses) == [200, 201], [
+                    (response.status_code, response.text) for response in responses
+                ]
+E               AssertionError: [(500, '{"code":"internal_error","message":"鏈嶅姟鍣ㄥ鐞嗗け璐?,"retryable":true,"trace_id":"e3f63d8bbfb7451480ff2d3d0d98562a"}'), (500, '{"code":"internal_error","message":"鏈嶅姟鍣ㄥ鐞嗗け璐?,"retryable":true,"trace_id":"68677f035a4745a39f2bf8bca4950ff1"}')]
+E               assert [500, 500] == [200, 201]
+E                 
+E                 At index 0 diff: 500 != 200
+E                 Use -v to get more diff
+
+tests\p3\test_du03.py:535: AssertionError
+______________ test_audio_asset_upload_probe_and_media_download _______________
+
+media_app = <fastapi.applications.FastAPI object at 0x0000022797E21450>
+tmp_path = WindowsPath('C:/Users/lpp/AppData/Local/Temp/pytest-of-lpp/pytest-124/test_audio_asset_upload_probe_0')
+
+    def test_audio_asset_upload_probe_and_media_download(media_app: Any, tmp_path: Path) -> None:
+        music = tmp_path / "music.wav"
+        subprocess.run([
+            "ffmpeg", "-nostdin", "-v", "error", "-xerror", "-y",
+            "-f", "lavfi", "-i", "sine=frequency=330:sample_rate=48000:duration=1",
+            str(music),
+        ], check=True, capture_output=True, timeout=60)
+        with _client(media_app) as client:
+            _register(client, "AudioOwner")
+            project = _create_project(client, "AudioProject")
+            response = client.post(
+                f"/api/projects/{project['project_id']}/assets",
+                data={
+                    "expected_revision": "1",
+                    "idempotency_key": "music-1",
+                    "media_type": "audio",
+                },
+                files={"file": ("music.wav", music.read_bytes(), "audio/wav")},
+                headers=_csrf(client),
+            )
+>           assert response.status_code == 201, response.text
+E           AssertionError: {"code":"invalid_media","message":"閰嶄箰蹇呴』鏄彲璇诲彇鐨刉AV銆丮P3鎴朚OV闊抽","retryable":false,"trace_id":"aecc5094c12d4092ab6843d538baa412"}
+E           assert 422 == 201
+E            +  where 422 = <Response [422 Unprocessable Entity]>.status_code
+
+tests\p3\test_du03.py:604: AssertionError
+============================== warnings summary ===============================
+.venv\Lib\site-packages\fastapi\testclient.py:1
+  C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-phase3-du02\.venv\Lib\site-packages\fastapi\testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.
+    from starlette.testclient import TestClient as TestClient  # noqa
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ===========================
+FAILED tests/p3/test_du03.py::test_asset_upload_idempotency_stable_append_range_and_permissions
+FAILED tests/p3/test_du03.py::test_asset_upload_rejects_bad_input_and_rolls_back_orphan_file
+FAILED tests/p3/test_du03.py::test_asset_probe_preserves_short_video_dual_stream_and_no_audio
+FAILED tests/p3/test_du03.py::test_asset_upload_concurrent_idempotency_and_cas_retry
+FAILED tests/p3/test_du03.py::test_audio_asset_upload_probe_and_media_download
+5 failed, 1 passed, 1 warning in 4.35s

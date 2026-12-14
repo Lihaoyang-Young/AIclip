@@ -265,7 +265,7 @@ def _approve(
 ) -> dict[str, Any]:
     workspace = _workspace(client, project_id)
     ref = workspace["creation_plan_ref"] if milestone == "creation" else workspace["edit_plan_ref"]
-    assert ref
+    assert ref, json.dumps(workspace["jobs"], ensure_ascii=False)
     response = client.post(
         f"/api/projects/{project_id}/plan-approvals",
         json={

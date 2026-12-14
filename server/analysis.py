@@ -248,9 +248,17 @@ class AnalysisService:
             )
             if music_asset["media_type"] != "audio":
                 raise ServiceError(422, "validation_failed", "配乐必须引用音频Asset")
-            # Do not pre-validate the music file here: the Renderer must expose a
-            # visible fallback for a missing or corrupt optional music track.
-            music = self.assets.store.resolve(music_asset["storage_key"])
+            # Freeze the optional input inside this attempt, as required by Core.
+            # A copy/probe failure must not bypass the Renderer's visible fallback.
+            staged_music = workdir / "music.audio"
+            try:
+                shutil.copyfile(
+                    self.assets.store.resolve(music_asset["storage_key"]), staged_music,
+                )
+            except OSError:
+                music = workdir / "unavailable-music.audio"
+            else:
+                music = staged_music
         options = RenderOptions(
             subtitles=options_data["subtitles"],
             keep_original=options_data["keep_original"],

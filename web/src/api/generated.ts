@@ -428,25 +428,25 @@ export interface components {
         /** AssetProbeResponse */
         AssetProbeResponse: {
             /** Video Start Us */
-            video_start_us: number;
+            video_start_us?: number | null;
             /** Video End Us */
-            video_end_us: number;
+            video_end_us?: number | null;
             /** Container Duration Us */
             container_duration_us?: number | null;
             /** Has Audio */
             has_audio: boolean;
             /** Video Stream Index */
-            video_stream_index: number;
+            video_stream_index?: number | null;
             /** Audio Stream Index */
             audio_stream_index?: number | null;
             /** Video Codec */
-            video_codec: string;
+            video_codec?: string | null;
             /** Audio Codec */
             audio_codec?: string | null;
             /** Width */
-            width: number;
+            width?: number | null;
             /** Height */
-            height: number;
+            height?: number | null;
             /** Pix Fmt */
             pix_fmt?: string | null;
             /** Frame Rate */
@@ -806,6 +806,8 @@ export interface components {
              * @default false
              */
             fade: boolean;
+            /** Music Asset Id */
+            music_asset_id?: string | null;
         };
         /** SourceRangeResponse */
         SourceRangeResponse: {
@@ -1733,6 +1735,11 @@ export interface operations {
                     file: string;
                     expected_revision: number;
                     idempotency_key?: string;
+                    /**
+                     * @default video
+                     * @enum {string}
+                     */
+                    media_type?: "video" | "audio";
                 };
             };
         };

@@ -44,6 +44,14 @@ const TYPE_LABELS: Record<string, string> = {
   render: "粗剪渲染",
 };
 
+function jobWarnings(job: Job): string[] {
+  if (typeof job.result !== "object" || job.result === null || Array.isArray(job.result)) return [];
+  const warnings = (job.result as Record<string, unknown>).warnings;
+  return Array.isArray(warnings)
+    ? warnings.filter((warning): warning is string => typeof warning === "string")
+    : [];
+}
+
 function optionsOf(workspace: Workspace): OptionsState {
   return {
     subtitles: workspace.render_options?.subtitles ?? false,
@@ -257,8 +265,8 @@ export function WorkflowPanel({ workspace, stage, disabled, onProjectChange, onR
               <div><strong>{TYPE_LABELS[job.type] ?? job.type}</strong><span>{JOB_LABELS[job.status]} · attempt {job.attempt}</span></div>
               <progress max={1} value={job.progress} aria-label={`${TYPE_LABELS[job.type] ?? job.type}进度`} />
               {job.error_message && <p role="alert">{job.error_message}</p>}
-              {Array.isArray(job.result?.warnings) && job.result.warnings.length > 0 && (
-                <ul className="job-warnings">{job.result.warnings.map((warning, index) => <li key={`${warning}-${index}`}>{warning}</li>)}</ul>
+              {jobWarnings(job).length > 0 && (
+                <ul className="job-warnings">{jobWarnings(job).map((warning, index) => <li key={`${warning}-${index}`}>{warning}</li>)}</ul>
               )}
               {["queued", "running", "waiting_approval"].includes(job.status) && <button className="button button-quiet" type="button" disabled={controlsDisabled} onClick={() => void run(async () => { await cancelJob(workspace.project.project_id, job.job_id); })}>取消任务</button>}
               {["failed", "interrupted"].includes(job.status) && <button className="button button-secondary" type="button" disabled={controlsDisabled} onClick={() => void run(async () => {

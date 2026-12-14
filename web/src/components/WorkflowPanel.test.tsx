@@ -65,6 +65,32 @@ const asset: Asset = {
   created_at: "2026-12-14T08:00:00Z",
 };
 
+const musicAsset: Asset = {
+  ...asset,
+  asset_id: "music1",
+  media_type: "audio",
+  display_name: "music.wav",
+  content_hash: "e".repeat(64),
+  mime_type: "audio/wav",
+  probe: {
+    video_start_us: null,
+    video_end_us: null,
+    container_duration_us: 1_000_000,
+    has_audio: true,
+    video_stream_index: null,
+    audio_stream_index: 0,
+    video_codec: null,
+    audio_codec: "pcm_s16le",
+    width: null,
+    height: null,
+    pix_fmt: null,
+    frame_rate: null,
+    audio_sample_rate: 48000,
+    audio_channels: 2,
+  },
+  media_url: "/api/projects/p1/assets/music1/media",
+};
+
 function jobFixture(type = "assessment", status: Job["status"] = "queued"): Job {
   return {
     job_id: `${type}-1`,
@@ -118,7 +144,7 @@ describe("WorkflowPanel real API actions", () => {
       created: true,
     });
     const onProjectChange = vi.fn();
-    const workspace = baseWorkspace();
+    const workspace = { ...baseWorkspace(), assets: [asset, musicAsset] };
     const onRefresh = vi.fn().mockResolvedValue(workspace);
     render(<WorkflowPanel workspace={workspace} stage="assets" disabled={false} onProjectChange={onProjectChange} onRefresh={onRefresh} />);
 
@@ -127,6 +153,7 @@ describe("WorkflowPanel real API actions", () => {
     await user.type(screen.getByLabelText("目标时长（秒）"), "5");
     await user.selectOptions(screen.getByLabelText("协作模式"), "fine");
     await user.click(screen.getByLabelText("烧录字幕"));
+    await user.selectOptions(screen.getByLabelText("本地配乐"), "music1");
     await user.click(screen.getByRole("button", { name: "开始素材评估" }));
 
     expect(createAssessmentJob).toHaveBeenCalledWith("p1", expect.objectContaining({
@@ -134,7 +161,7 @@ describe("WorkflowPanel real API actions", () => {
       goal: "5秒测试目标",
       target_duration_us: 5_000_000,
       mode: "fine",
-      render_options: { subtitles: true, keep_original: true, fade: false },
+      render_options: { subtitles: true, keep_original: true, fade: false, music_asset_id: "music1" },
       expected_revision: 1,
     }));
     const input = vi.mocked(createAssessmentJob).mock.calls[0][1];
@@ -190,6 +217,7 @@ describe("WorkflowPanel real API actions", () => {
       ...jobFixture("render", "failed"),
       error_code: "internal_error",
       error_message: "渲染失败，可安全重试",
+      result: { warnings: ["配乐不存在或无法读取，已按原声设置继续导出。"] },
       finished_at: "2026-12-14T08:01:00Z",
     };
     const artifact = {
@@ -222,6 +250,7 @@ describe("WorkflowPanel real API actions", () => {
     render(<WorkflowPanel workspace={workspace} stage="delivery" disabled={false} onProjectChange={vi.fn()} onRefresh={onRefresh} />);
 
     expect(screen.getByText("渲染失败，可安全重试")).toBeInTheDocument();
+    expect(screen.getByText("配乐不存在或无法读取，已按原声设置继续导出。")).toBeInTheDocument();
     expect(screen.getByLabelText("当前成功成片")).toHaveAttribute("src", `${artifact.download_url}?inline=1`);
     expect(screen.getByRole("link", { name: /下载 MP4/ })).toHaveAttribute("href", artifact.download_url);
     await user.click(screen.getByRole("button", { name: "重试任务" }));

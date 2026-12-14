@@ -1,0 +1,37 @@
+# 所有命令在仓库根目录执行；Python 为 .venv，时间为 2026-12-14。
+
+# 保存点首次复测：保留失败，不标通过。
+python -m pytest tests/p3/test_du03.py -q
+# => 5 failed, 1 passed；见 raw/pytest-du03-assets.txt
+python -m pytest tests/p3/test_du03_workflow.py -k music -q
+# => 2 failed, 3 deselected；见 raw/pytest-music-first.txt
+
+# 修正上传 SQL/音频探测后。
+python -m pytest tests/p3/test_du03.py -q
+# => 6 passed
+python -m pytest tests/p3/test_du03_workflow.py -k music -q
+# => 首次仍2 failed；见 raw/pytest-music-after-upload-fix.txt
+
+# 配乐改为attempt内冻结副本后。
+python -m pytest tests/p3/test_du03_workflow.py -k music -q
+# => 2 passed, 3 deselected
+python -m pytest tests/p3/test_du03.py tests/p3/test_du03_workflow.py tests/p3/test_du03_jobs.py -q
+# => 15 passed
+
+# 同步真实契约和前端。
+python scripts/export_openapi.py
+npm --prefix web run generate:api
+npm --prefix web run check
+# => 首次类型错误；随后Vitest发现请求新增字段；最终26/26及build通过。
+# => 最终原始输出见 raw/web-check-after-music-fix.txt
+
+# 全量及真实浏览器/Worker/FFmpeg。
+python -m pytest -q
+# => 117 passed, 9 subtests passed；见 raw/pytest-all-after-music-fix.txt
+npm --prefix web run test:e2e
+# => 未继承.venv，服务启动缺jsonschema，0用例；见 raw/e2e-after-music-fix.txt
+# 将 .venv/Scripts 显式加入 PATH 后重跑：
+npm --prefix web run test:e2e
+# => 11 passed；见 raw/e2e-after-music-fix-venv.txt
+
+# 未运行真实Qwen/ASR；未push、未合并、未进入HC-03。
