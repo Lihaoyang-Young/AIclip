@@ -9,14 +9,26 @@ import subprocess
 from pathlib import Path
 
 
-def run(command: list[str], log: Path) -> str:
+def run(command: list[str], log: Path, *, private_paths: tuple[Path, ...] = ()) -> str:
     result = subprocess.run(
         command, stdin=subprocess.DEVNULL, capture_output=True,
         encoding="utf-8", errors="replace", timeout=600,
     )
+    safe_command = [Path(argument).name if Path(argument).is_absolute() else argument for argument in command]
+    safe_stdout, safe_stderr = result.stdout, result.stderr
+    for private in private_paths:
+        resolved = str(private.resolve())
+        variants = {
+            resolved, resolved.replace("\\", "/"),
+            json.dumps(resolved, ensure_ascii=False)[1:-1],
+            json.dumps(resolved.replace("\\", "/"), ensure_ascii=False)[1:-1],
+        }
+        for variant in variants:
+            safe_stdout = safe_stdout.replace(variant, private.name)
+            safe_stderr = safe_stderr.replace(variant, private.name)
     log.write_text(
-        f"command={json.dumps(command, ensure_ascii=False)}\nexit={result.returncode}\n"
-        f"stdout:\n{result.stdout}\nstderr:\n{result.stderr}",
+        f"command={json.dumps(safe_command, ensure_ascii=False)}\nexit={result.returncode}\n"
+        f"stdout:\n{safe_stdout}\nstderr:\n{safe_stderr}",
         encoding="utf-8",
     )
     if result.returncode != 0:
@@ -76,15 +88,16 @@ def main() -> None:
     probe_text = run([
         "ffprobe", "-v", "error", "-count_frames", "-show_streams", "-show_format",
         "-of", "json", str(media),
-    ], output / "ffprobe.log")
+    ], output / "ffprobe.log", private_paths=(media,))
     probe = json.loads(probe_text)
+    probe.get("format", {}).pop("filename", None)
     (output / "ffprobe.json").write_text(
         json.dumps(probe, ensure_ascii=False, indent=2) + "\n", encoding="utf-8",
     )
     run([
         "ffmpeg", "-nostdin", "-v", "error", "-xerror", "-i", str(media),
         "-f", "null", "-",
-    ], output / "full-decode.log")
+    ], output / "full-decode.log", private_paths=(media,))
     videos = [stream for stream in probe["streams"] if stream.get("codec_type") == "video"]
     audios = [stream for stream in probe["streams"] if stream.get("codec_type") == "audio"]
     if len(videos) != 1 or len(audios) != 1:
@@ -140,7 +153,7 @@ def main() -> None:
             "ffmpeg", "-nostdin", "-v", "error", "-xerror", "-y",
             "-ss", timestamp(seconds_value), "-i", str(media), "-frames:v", "1",
             "-vf", "scale=640:360", str(target),
-        ], output / f"frame-{index:02d}.log")
+        ], output / f"frame-{index:02d}.log", private_paths=(media, target))
         frame_rows.append({"time_s": seconds_value, "file": target.name})
     report = {
         "verdict": "technical_media_passed_creative_and_audio_review_pending",

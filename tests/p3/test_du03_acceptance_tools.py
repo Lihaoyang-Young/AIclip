@@ -80,6 +80,15 @@ def test_real_media_verifier_binds_render_job_and_requires_frozen_subtitles(tmp_
     assert report["subtitle_cue_count"] == 1 and report["subtitles_required"] is True
     assert report["render_warnings"] == ["synthetic ASR warning"]
     assert report["media"] == "real.mp4" and str(tmp_path) not in report["media"]
+    private_variants = (
+        str(tmp_path), str(tmp_path).replace("\\", "/"),
+        json.dumps(str(tmp_path))[1:-1],
+    )
+    for evidence_file in (tmp_path / "valid").rglob("*"):
+        if evidence_file.suffix in {".log", ".json"}:
+            text = evidence_file.read_text(encoding="utf-8")
+            assert all(variant not in text for variant in private_variants), evidence_file.name
+    assert "filename" not in json.loads((tmp_path / "valid" / "ffprobe.json").read_text(encoding="utf-8"))["format"]
 
     missing = _workspace(media, subtitles=False)
     workspace.write_text(json.dumps(missing), encoding="utf-8")
