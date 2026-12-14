@@ -83,3 +83,25 @@ scripts/export_openapi.py --check；scripts/check_phase3.py；pip check；git di
 # paths=8；54历史blob；62需求/用例；14DU；638活动链接；依赖与格式通过
 最终修复提交针对复审：待执行
 HC-02：未执行；DU-03未开始
+
+[R02-07独立针对复审]
+目标：a5b01f076a023c4fde5c8a0fd96be4f59ec39006
+新增真实Uvicorn测试：1 passed；旧nonascii_csrf.py复现由500变403
+正常CSRF/重复退出/旧会话/非ASCII修改矩阵：18/18 PASS
+全量：99 passed、9 subtests、0 skipped，36.10s；真实E2E 8/8，21.1s
+OpenAPI、check_phase3、pip check、diff --check均通过
+结论：最终提交AI复核通过；新增R02-08证据路径和R02-09中文缓存miss
+报告：review-r2-final.md；原始输出：raw/independent-r2-final/
+
+[R02-08/09修复与发布候选回归]
+python -m pytest tests/p3/test_du02.py::test_analysis_cache_nonascii_material_and_result_repeatedly_hit -q
+# 修复前1 failed（连续命中为None）；修复后与既有缓存用例合计2 passed in 1.74s
+python -m pytest tests/p3/test_du02.py tests/p3/test_du02_process.py -q
+# 15 passed in 17.61s
+python -m pytest -q --junitxml=<temp>/du02-release-pytest.xml
+# 100 passed、9 subtests、0 skipped in 42.24s
+npm --prefix web run test:e2e
+# 8 passed in 25.4s
+证据清单生成：Resolve-Path -Relative后使用 .Replace('\','/') 并去除 ./ 前缀，统一仓库相对POSIX路径
+Flash max最终针对复审：待执行
+HC-02：未执行；DU-03未开始

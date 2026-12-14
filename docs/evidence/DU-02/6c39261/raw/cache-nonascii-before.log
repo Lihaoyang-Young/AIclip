@@ -1,0 +1,69 @@
+F                                                                        [100%]
+================================== FAILURES ===================================
+_______ test_analysis_cache_nonascii_material_and_result_repeatedly_hit _______
+
+app = <fastapi.applications.FastAPI object at 0x00000243C55C79D0>
+
+    def test_analysis_cache_nonascii_material_and_result_repeatedly_hit(app: Any) -> None:
+        with _client(app) as client:
+            _register(client, "LocalizedCacheUser")
+            owner = _owner_id(client)
+            project = _create(client, "涓枃缂撳瓨").json()
+            asset_id, content_hash = _seed_asset(
+                app.state.database, project, owner, content=b"localized-cache",
+            )
+            material = build_cache_material(
+                analysis_type="media-assessment",
+                media=[{
+                    "asset_id": asset_id,
+                    "content_hash": content_hash,
+                    "selected_streams": [{"type": "video", "index": 0}],
+                    "source_range": {"start": 0, "end": 1_000_000},
+                }],
+                model={"id": "qwen-vl", "revision": "2026-12"},
+                prompt="瀹屾暣鎻愮ず璇嶏細鍒嗘瀽姣忎竴涓暅澶淬€?,
+                skill={"id": "campus", "version": "v3", "snapshot": {"must": ["鐪熷疄绱犳潗"]}},
+                parameters={"target_duration": 30},
+                analyzer_version="analyzer-1.0.0",
+                result_schema_version="assessment-v1",
+                target={"language": "zh-CN", "note": "涓枃鐩爣"},
+            )
+            schema = {
+                "type": "object",
+                "properties": {"鐞嗙敱": {"type": "string"}},
+                "required": ["鐞嗙敱"],
+                "additionalProperties": False,
+            }
+            result = {"鐞嗙敱": "鐢婚潰杩囨殫锛屽缓璁彁浜?}
+            cache = AnalysisCacheService(app.state.database)
+            key = cache.store_ready(
+                owner_id=owner, project_id=project["project_id"], material=material,
+                result=result, result_schema=schema,
+            )
+    
+            # ensure_ascii=False intentionally persists readable Chinese. Both input
+            # and result comparisons must nevertheless hit on every reopen.
+            with app.state.database.read() as connection:
+                row = connection.execute(
+                    "SELECT input_json, result_json FROM analysis_cache WHERE cache_key = ?",
+                    (key,),
+                ).fetchone()
+            assert "涓枃鐩爣" in row["input_json"]
+            assert "鐢婚潰杩囨殫" in row["result_json"]
+            for _ in range(2):
+                hit = cache.lookup_ready(
+                    owner_id=owner, project_id=project["project_id"], material=material,
+                )
+>               assert hit and hit["cache_key"] == key and hit["result"] == result
+E               assert (None)
+
+tests\p3\test_du02.py:921: AssertionError
+============================== warnings summary ===============================
+.venv\Lib\site-packages\fastapi\testclient.py:1
+  C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-phase3-du02\.venv\Lib\site-packages\fastapi\testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.
+    from starlette.testclient import TestClient as TestClient  # noqa
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ===========================
+FAILED tests/p3/test_du02.py::test_analysis_cache_nonascii_material_and_result_repeatedly_hit
+1 failed, 1 warning in 1.49s

@@ -46,6 +46,11 @@ def full_text_sha256(value: str) -> str:
     return hashlib.sha256(value.encode("utf-8")).hexdigest()
 
 
+def _constant_time_text_equal(left: str, right: str) -> bool:
+    """Compare canonical UTF-8 bytes; str comparison rejects non-ASCII text."""
+    return hmac.compare_digest(left.encode("utf-8"), right.encode("utf-8"))
+
+
 def _strict_canonical(value: Any) -> str:
     """Reject NaN/Inf and non-JSON values instead of silently stringifying them."""
     serialized = _json_dumps(value)
@@ -159,7 +164,7 @@ class AnalysisCacheService:
         resources.get_project(owner_id, project_id)
         for item in material["media"]:  # type: ignore[index]
             asset = resources.get_asset(owner_id, project_id, str(item["asset_id"]))
-            if require_current_hash and not hmac.compare_digest(
+            if require_current_hash and not _constant_time_text_equal(
                 str(asset["content_hash"]).lower(), str(item["content_hash"]).lower()
             ):
                 return False
@@ -272,7 +277,7 @@ class AnalysisCacheService:
                 return None
             # A ready row is trusted only after every persisted input, schema and
             # result digest still parses and agrees with the requested material.
-            if not hmac.compare_digest(str(row["input_json"]), canonical_material):
+            if not _constant_time_text_equal(str(row["input_json"]), canonical_material):
                 return None
             if row["analyzer_version"] != parsed_material["analyzer_version"]:
                 return None
@@ -281,9 +286,9 @@ class AnalysisCacheService:
             result = _json_loads(row["result_json"])
             schema = _json_loads(row["result_schema_json"])
             serialized_result, result_hash = self._validate_result(result, schema)
-            if not hmac.compare_digest(serialized_result, row["result_json"]):
+            if not _constant_time_text_equal(serialized_result, str(row["result_json"])):
                 return None
-            if not hmac.compare_digest(result_hash, row["result_hash"]):
+            if not _constant_time_text_equal(result_hash, str(row["result_hash"])):
                 return None
             return {
                 "cache_key": key,

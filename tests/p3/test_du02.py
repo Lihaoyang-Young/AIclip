@@ -868,6 +868,59 @@ def test_analysis_cache_complete_key_hit_isolation_invalidation_and_schema(app: 
         assert cache.lookup_ready(owner_id=owner, project_id=project_b["project_id"], material=material_b) is None
 
 
+def test_analysis_cache_nonascii_material_and_result_repeatedly_hit(app: Any) -> None:
+    with _client(app) as client:
+        _register(client, "LocalizedCacheUser")
+        owner = _owner_id(client)
+        project = _create(client, "中文缓存").json()
+        asset_id, content_hash = _seed_asset(
+            app.state.database, project, owner, content=b"localized-cache",
+        )
+        material = build_cache_material(
+            analysis_type="media-assessment",
+            media=[{
+                "asset_id": asset_id,
+                "content_hash": content_hash,
+                "selected_streams": [{"type": "video", "index": 0}],
+                "source_range": {"start": 0, "end": 1_000_000},
+            }],
+            model={"id": "qwen-vl", "revision": "2026-12"},
+            prompt="完整提示词：分析每一个镜头。",
+            skill={"id": "campus", "version": "v3", "snapshot": {"must": ["真实素材"]}},
+            parameters={"target_duration": 30},
+            analyzer_version="analyzer-1.0.0",
+            result_schema_version="assessment-v1",
+            target={"language": "zh-CN", "note": "中文目标"},
+        )
+        schema = {
+            "type": "object",
+            "properties": {"理由": {"type": "string"}},
+            "required": ["理由"],
+            "additionalProperties": False,
+        }
+        result = {"理由": "画面过暗，建议提亮"}
+        cache = AnalysisCacheService(app.state.database)
+        key = cache.store_ready(
+            owner_id=owner, project_id=project["project_id"], material=material,
+            result=result, result_schema=schema,
+        )
+
+        # ensure_ascii=False intentionally persists readable Chinese. Both input
+        # and result comparisons must nevertheless hit on every reopen.
+        with app.state.database.read() as connection:
+            row = connection.execute(
+                "SELECT input_json, result_json FROM analysis_cache WHERE cache_key = ?",
+                (key,),
+            ).fetchone()
+        assert "中文目标" in row["input_json"]
+        assert "画面过暗" in row["result_json"]
+        for _ in range(2):
+            hit = cache.lookup_ready(
+                owner_id=owner, project_id=project["project_id"], material=material,
+            )
+            assert hit and hit["cache_key"] == key and hit["result"] == result
+
+
 def test_import_openapi_has_no_database_side_effect(tmp_path: Path) -> None:
     data_dir = tmp_path / "must-not-exist"
     environment = os.environ.copy()

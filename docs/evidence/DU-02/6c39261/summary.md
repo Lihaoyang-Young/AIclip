@@ -1,6 +1,6 @@
 # DU-02 Developer 验收证据
 
-状态：`17cc0ef` 已由独立 DeepSeek V4.1 Flash Reviewer 复查通过；其新增的低风险非ASCII CSRF发现已修复，最终累计回归通过，待同一Reviewer对最终修复提交针对复审。HC-02未执行。
+状态：`17cc0ef` 与非ASCII CSRF修复 `a5b01f0` 均已由独立 DeepSeek V4.1 Flash Reviewer 明确通过；针对复审新增的证据路径与中文缓存问题已修复，最终累计回归通过，待同一Reviewer使用Flash max针对复审。HC-02未执行。
 
 ## 提交、环境与范围
 
@@ -17,11 +17,11 @@
 | P3-AT003 / R003 | 注册登录退出、Argon2/会话/Cookie/CSRF/过期、9个已有账号下两个独立连接争第10人、同规范用户名竞争 | 仅1个最后名额成功；总账号10；无密码或原令牌入库；退出后旧会话失效 | `raw/pytest-final.log`、`raw/pytest.xml` |
 | P3-AT004 / R004 | 两用户项目API及服务层Asset/Job/Artifact归属、随机未知ID、owner/角色篡改、嵌套项目关系 | 自己正查成功，他人和未知资源一致拒绝；未实现未来API保持404，未拿它冒充权限通过 | 同上 |
 | P3-AT005 / R005 | 两种入口、同名不同ID、创建幂等、改名、阶段CAS、删除目标隔离、活跃Job 202/deleting | 项目CRUD通过；冲突409含current_revision；运行中项目不会伪装已停止或已清理 | 同上 |
-| P3-AT006 / R006 | 版本化SQLite、状态/索引一致、迁移/备份/写入失败、缓存键/Schema/NaN/hash、真实进程重启 | 新Uvicorn进程使用同一DB恢复名称、阶段和revision；首次真实进程用例因测试客户端漏CSRF失败，修正后3.19秒通过 | `raw/process-restart-*.log`、`raw/pytest-final.log` |
-| 全量累计回归 | `python -m pytest -q --junitxml=.../pytest.xml` | **99 passed、9 subtests、0 failed、0 skipped**，43.38秒（含新增真实非ASCII CSRF用例）；1个Starlette TestClient弃用警告 | `raw/final-pytest.log`、`raw/final-pytest.xml` |
+| P3-AT006 / R006 | 版本化SQLite、状态/索引一致、迁移/备份/写入失败、缓存键/Schema/NaN/hash、中文material/result连续命中、真实进程重启 | 新Uvicorn进程使用同一DB恢复名称、阶段和revision；中文缓存修复前稳定miss，改UTF-8字节比较后连续命中且既有隔离/失效不变；未声称真实模型调用计数 | `raw/release-pytest.log`、`raw/cache-nonascii-*.log` |
+| 全量累计回归 | `python -m pytest -q --junitxml=.../pytest.xml` | **100 passed、9 subtests、0 failed、0 skipped**，42.24秒（含真实非ASCII CSRF及中文缓存用例）；1个Starlette TestClient弃用警告 | `raw/release-pytest.log`、`raw/release-pytest.xml` |
 | 前端 | `npm run check` | TypeScript、2文件22项组件测试、生产构建通过；无skip（含恢复的HTTP 503回归） | `raw/final-web-check.log` |
-| 真实浏览器 | `npm run test:e2e` | **8/8通过**，24.8秒；真实Uvicorn/SQLite/Chromium，隔离数据目录和端口 | `raw/final-e2e.log` |
-| 契约与历史 | OpenAPI `--check`、`check_phase3.py`、pip check、git diff --check | 8条真实API路径与生成类型一致；54历史blob、62需求/用例、14DU、638链接通过；无依赖冲突/格式错误 | `raw/final-contract-checks.log` |
+| 真实浏览器 | `npm run test:e2e` | **8/8通过**，25.4秒；真实Uvicorn/SQLite/Chromium，隔离数据目录和端口 | `raw/release-e2e.log` |
+| 契约与历史 | OpenAPI `--check`、`check_phase3.py`、pip check、git diff --check | 8条真实API路径与生成类型一致；54历史blob、62需求/用例、14DU、638链接通过；无依赖冲突/格式错误 | `raw/release-contract-checks.log` |
 
 ## 失败与修复
 
@@ -31,9 +31,11 @@
 - 真实进程用例首次因测试客户端未回传CSRF头而403；补齐与浏览器一致的CSRF行为后通过，没有放宽服务端检查。
 - 锁文件新增行最初有尾随空白；统一LF后 `git diff --check` 通过。
 - 首次审查的R02-01～06修复后，独立Reviewer逐项复测通过，完整报告见 `review-r2.md`。
-- Reviewer新增R02-07：真实Uvicorn下非ASCII CSRF导致500。新增原始Latin-1请求回归，修复前未得到403；统一安全比较后logout与项目创建均为403 `csrf_failed`，会话保持有效且未写项目。专项与全量回归通过，针对复审状态见 `review.md`。
+- Reviewer新增R02-07：真实Uvicorn下非ASCII CSRF导致500。新增原始Latin-1请求回归，修复前未得到403；统一安全比较后logout与项目创建均为403 `csrf_failed`，会话保持有效且未写项目。`a5b01f0` 针对复审通过，见 `review-r2-final.md`。
+- R02-08：证据清单中的Windows路径统一为仓库相对 `/`，文件内容字节不变，重新计算并逐项验证清单。
+- R02-09：中文target/result在修复前稳定miss；缓存文本比较改为UTF-8字节后连续两次命中，既有缓存键、隔离、Schema与失效回归不变。没有调用真实模型或伪造分析调用计数。
 
-原始失败日志：`raw/du02-first-failure.log`、`raw/du02-second-run.log`、`raw/du02-full-first.log`、`raw/process-restart-first-failure.log`、`raw/nonascii-regression-before.log`。独立复查报告、复现脚本和原始输出另见 `review-r2.md` 与 `raw/independent-r2/`。
+原始失败日志：`raw/du02-first-failure.log`、`raw/du02-second-run.log`、`raw/du02-full-first.log`、`raw/process-restart-first-failure.log`、`raw/nonascii-regression-before.log`、`raw/cache-nonascii-before.log`。独立复查报告、复现脚本和原始输出另见 `review-r2.md`、`review-r2-final.md` 与对应 `raw/independent-r2*/`。
 
 ## DU-03累计补验边界
 

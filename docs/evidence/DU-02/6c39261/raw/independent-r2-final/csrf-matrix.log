@@ -1,0 +1,19 @@
+PASS A0 register 201
+PASS A0 cookies present 
+PASS A1 normal CSRF create project 201
+PASS B1 first logout 204 + 2 clearing cookies (204, 2)
+PASS B2 repeated logout 204 + 2 clearing cookies (204, 2)
+PASS C1 old session me 401 401
+PASS C2 old session projects 401 401
+PASS C3 old session create 401 401
+PASS D0 register second user 201
+PASS D1 non-ASCII CSRF create -> 403 csrf_failed (403, 'csrf_failed')
+PASS D2 non-ASCII CSRF logout -> 403 csrf_failed (403, 'csrf_failed')
+PASS E1 session survives rejected malformed CSRF 200
+PASS E2 rejected create wrote nothing {'projects': []}
+PASS F0 normal create for PATCH/DELETE 201
+PASS F1 non-ASCII CSRF PATCH -> 403 csrf_failed (403, 'csrf_failed')
+PASS F2 non-ASCII CSRF DELETE -> 403 csrf_failed (403, 'csrf_failed')
+PASS F3 rejected PATCH/DELETE changed nothing 200
+db file exists: True
+failures: 0

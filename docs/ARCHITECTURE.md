@@ -36,7 +36,7 @@ React + TypeScript → 同源HTTPS API → FastAPI模块化单体 → 领域服�
 - 新增 `/api/auth/register|login|logout|me` 与 `/api/projects` 项目生命周期接口。密码采用成熟 Argon2id 哈希；数据库只存会话和 CSRF 令牌的 SHA-256 哈希，浏览器使用 HttpOnly 会话 Cookie 与 CSRF 双提交 Cookie。生产 Secure 与本地开发模式明确区分。缺失、不匹配或非 ASCII 的 CSRF 值统一返回403，不能形成500或业务写入。退出允许安全重试并重复清 Cookie，但不能用旧会话访问其他 API。
 - 注册人数 `<10` 的检查与插入在同一写事务内；用户名规范化唯一。项目 owner 来自会话，修改采用 expected_revision CAS；删除通过状态机和 Job 协调，不能先删目录或让晚回包复活项目。无活跃 Job 的最终删除在同一事务清理 Artifact、缓存、文档、Asset 和已结束 Job，仅保留项目 tombstone；任一步失败全部回滚。
 - 项目、Asset、Job、Artifact 的仓储查询同时校验 project_id 和 owner_id；嵌套路由还须校验 ID 关系。未登录401，登录后他人和未知资源统一404。DU-03 的真实资源 API 出现时按累计补验安排复测，不能用不存在的路由冒充权限通过。
-- 缓存键包含完整有序媒体清单/hash/所选流/区间、模型、完整 prompt hash、Skill 快照、相关参数、分析器与结果 Schema；权威 JSON 存 SQLite。外部大结果若落文件，必须临时写入、完整校验、不可变原子发布后才登记 ready。
+- 缓存键包含完整有序媒体清单/hash/所选流/区间、模型、完整 prompt hash、Skill 快照、相关参数、分析器与结果 Schema；权威 JSON 存 SQLite。缓存输入和结果的常量时间文本比较使用UTF-8字节，中文target/result必须能重复命中，不能因非ASCII异常静默miss。外部大结果若落文件，必须临时写入、完整校验、不可变原子发布后才登记 ready。
 - 新前端使用项目级深链 `/projects/{id}/workspace/{stage}`，认证、项目和阶段全部来自真实 API；旧无项目 ID 的深链不得隐式选择或新建项目。DU-01 的四阶段、面板和断连断言迁移到真实项目上下文。
 - 应用导入和 OpenAPI 导出不得写入默认生产数据库；迁移由显式启动/lifespan 执行。测试使用隔离数据目录，不消耗真实10人名额。
 
