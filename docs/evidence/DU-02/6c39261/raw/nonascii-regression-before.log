@@ -1,0 +1,71 @@
+F                                                                        [100%]
+================================== FAILURES ===================================
+_____________ test_real_uvicorn_rejects_nonascii_csrf_without_500 _____________
+
+tmp_path = WindowsPath('C:/Users/lpp/AppData/Local/Temp/pytest-of-lpp/pytest-65/test_real_uvicorn_rejects_nona0')
+
+    def test_real_uvicorn_rejects_nonascii_csrf_without_500(tmp_path: Path) -> None:
+        root = Path(__file__).resolve().parents[2]
+        port = _free_port()
+        origin = {"Origin": f"http://127.0.0.1:{port}", "Sec-Fetch-Site": "same-origin"}
+        process = _start(root, tmp_path / "nonascii-csrf", port)
+        try:
+            with httpx.Client(base_url=f"http://127.0.0.1:{port}", timeout=10) as client:
+                registered = client.post(
+                    "/api/auth/register",
+                    json={"username": "NonAsciiCsrf", "password": PASSWORD},
+                    headers=origin,
+                )
+                assert registered.status_code == 201, registered.text
+                session = client.cookies.get("aiclip_session")
+                assert session
+    
+                for path, active_session, body in (
+                    ("/api/auth/logout", None, b""),
+                    (
+                        "/api/projects",
+                        session,
+                        b'{"name":"must-not-save","start_mode":"idea"}',
+                    ),
+                ):
+>                   status, payload = _raw_nonascii_csrf(
+                        port, path, session=active_session, body=body,
+                    )
+
+tests\p3\test_du02_process.py:129: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+tests\p3\test_du02_process.py:98: in _raw_nonascii_csrf
+    response_body = response.read()
+                    ^^^^^^^^^^^^^^^
+C:\Program Files\WindowsApps\PythonSoftwareFoundation.Python.3.13_3.13.3824.0_x64__qbz5n2kfra8p0\Lib\http\client.py:500: in read
+    s = self._safe_read(self.length)
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+C:\Program Files\WindowsApps\PythonSoftwareFoundation.Python.3.13_3.13.3824.0_x64__qbz5n2kfra8p0\Lib\http\client.py:648: in _safe_read
+    data = self.fp.read(cursize)
+           ^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = <socket.SocketIO object at 0x000001E577B58DC0>
+b = <memory at 0x000001E5779D7580>
+
+    def readinto(self, b):
+        """Read up to len(b) bytes into the writable buffer *b* and return
+        the number of bytes read.  If the socket is non-blocking and no bytes
+        are available, None is returned.
+    
+        If *b* is non-empty, a 0 return value indicates that the connection
+        was shutdown at the other end.
+        """
+        self._checkClosed()
+        self._checkReadable()
+        if self._timeout_occurred:
+            raise OSError("cannot read from timed out object")
+        try:
+>           return self._sock.recv_into(b)
+                   ^^^^^^^^^^^^^^^^^^^^^^^
+E           TimeoutError: timed out
+
+C:\Program Files\WindowsApps\PythonSoftwareFoundation.Python.3.13_3.13.3824.0_x64__qbz5n2kfra8p0\Lib\socket.py:723: TimeoutError
+=========================== short test summary info ===========================
+FAILED tests/p3/test_du02_process.py::test_real_uvicorn_rejects_nonascii_csrf_without_500
+1 failed in 11.86s

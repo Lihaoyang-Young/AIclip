@@ -1,0 +1,13 @@
+web dist exists: True
+PASS R02-02 real GET /api 404 application/json
+PASS R02-02 real POST /api 404 application/json
+PASS R02-02 real GET /api/ 404 application/json
+PASS R02-02 real POST /api/ 404 application/json
+PASS R02-02 real GET /api/reviewer-unknown 404 application/json
+PASS R02-02 real POST /api/reviewer-unknown 404 application/json
+PASS register real HTTP 201
+PASS first logout 204 set-cookie-count 2
+PASS repeated logout 204 set-cookie-count 2
+PASS old session me 401
+db file exists: True
+failures: 0

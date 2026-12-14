@@ -17,7 +17,7 @@
 - 前端：TypeScript通过，`22/22`组件测试通过，生产构建通过。
 - 修复后全量：`98 passed、9 subtests、0 skipped`，56.12秒；原始日志 `raw/review-fix-pytest.log` 与 XML。
 - 修复后真实E2E：`8/8 passed`，23.1秒；原始日志 `raw/review-fix-e2e.log`。
-- 独立Reviewer对修复提交的复查尚未执行，HC-02尚未执行。
+- 独立Reviewer对 `17cc0ef` 的复查已完成并明确通过，见 `review-r2.md`；复查新增的低风险非ASCII CSRF问题另行修复和针对复审，最终状态见 `review.md`。HC-02尚未执行。
 
 ## E2E 环境故障
 

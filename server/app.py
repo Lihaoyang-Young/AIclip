@@ -133,6 +133,17 @@ def _throttle_key(request: Request, scope: str, username: str | None = None) -> 
     return f"{scope}:{host}:{suffix}"
 
 
+def _csrf_values_match(cookie_value: str | None, header_value: str | None) -> bool:
+    if not cookie_value or not header_value:
+        return False
+    try:
+        return hmac.compare_digest(cookie_value, header_value)
+    except (TypeError, UnicodeEncodeError):
+        # compare_digest rejects non-ASCII str input; malformed CSRF is a
+        # client authentication failure, never an unhandled server error.
+        return False
+
+
 def _set_auth_cookies(
     response: Response, tokens: Any, settings: Settings
 ) -> None:
@@ -222,9 +233,7 @@ def create_app(
         _same_origin(request, signal_required=False)
         cookie_value = request.cookies.get(CSRF_COOKIE)
         header_value = request.headers.get(CSRF_HEADER)
-        if not cookie_value or not header_value or not hmac.compare_digest(
-            cookie_value, header_value
-        ):
+        if not _csrf_values_match(cookie_value, header_value):
             raise ServiceError(403, "csrf_failed", "安全令牌缺失或不匹配")
         try:
             supplied_hash = token_hash(header_value)
@@ -239,9 +248,7 @@ def create_app(
         _same_origin(request, signal_required=False)
         cookie_value = request.cookies.get(CSRF_COOKIE)
         header_value = request.headers.get(CSRF_HEADER)
-        if not cookie_value or not header_value or not hmac.compare_digest(
-            cookie_value, header_value
-        ):
+        if not _csrf_values_match(cookie_value, header_value):
             raise ServiceError(403, "csrf_failed", "安全令牌缺失或不匹配")
         try:
             return token_hash(header_value)

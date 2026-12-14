@@ -65,3 +65,4 @@
 | 2026-12-14 | DU-02实现选用Python stdlib sqlite3、Argon2id（argon2-cffi 25.1.0）、SHA-256会话/CSRF哈希和双提交Cookie；项目API采用CAS与创建幂等键，真实Uvicorn进程重启纳入测试。仅改变非关键实现细节，不引入新模型或改变范围。 | Developer检查完成，待独立Reviewer |
 | 2026-12-14 | DU-02首次审查的R02-01～03阻断已修复，修复后全量98项+9子测试、前端22项、E2E 8项通过；修复后独立复查因5小时额度中断，尚未通过。保存恢复入口 evidence/DU-02/6c39261/resume.md。 | 阻塞，HC-02未执行，不启动DU-03 |
 | 2026-12-14 | 子代理成本与Provider沟通约定：后续优先使用Flash级低成本模型，调用前用models工具核对当前可用准确ID（可评估DeepSeek V4.1 Flash等）。阿里平台Key曾被误删；此前Alibaba/qwen3.8-flash子代理不可用时主会话回退默认代理但未主动通知，属于沟通遗漏。以后Provider不可用必须显式报告，不静默替换。不记录或恢复旧Key。 | 长期执行约定；DU-02不受影响，DU-03真实模型前需新授权配置 |
+| 2026-12-14 | 新独立Reviewer使用已核对的 `opencode/deepseek-v4.1-flash-free#high`，对 `17cc0ef` 逐项复测R02-01～06并明确AI复核通过。新增低风险R02-07：非ASCII CSRF比较产生500；Developer在HC前统一修复普通修改与退出路径，新增真实Uvicorn原始Latin-1回归。最终全量99项+9子测试、前端22项、E2E 8项通过。 | 最终修复提交待同一Reviewer针对复审；HC-02未执行，不启动DU-03 |

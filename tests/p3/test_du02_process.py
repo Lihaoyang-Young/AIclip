@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import http.client
+import json
 import os
 import socket
 import subprocess
@@ -72,6 +74,71 @@ def _mutation_headers(client: httpx.Client, origin: dict[str, str]) -> dict[str,
     token = client.cookies.get("aiclip_csrf")
     assert token
     return {**origin, "X-CSRF-Token": token}
+
+
+def _raw_nonascii_csrf(
+    port: int, path: str, *, session: str | None = None, body: bytes = b"",
+) -> tuple[int, dict[str, object]]:
+    """Send latin-1 bytes that high-level HTTP clients reject before transport."""
+    connection = http.client.HTTPConnection("127.0.0.1", port, timeout=10)
+    try:
+        connection.putrequest("POST", path)
+        connection.putheader("Host", f"127.0.0.1:{port}")
+        connection.putheader("Origin", f"http://127.0.0.1:{port}")
+        connection.putheader("Sec-Fetch-Site", "same-origin")
+        connection.putheader("X-CSRF-Token", "\xe9")
+        cookie = "aiclip_csrf=\xe9"
+        if session is not None:
+            cookie = f"aiclip_session={session}; {cookie}"
+        connection.putheader("Cookie", cookie)
+        connection.putheader("Content-Type", "application/json")
+        connection.putheader("Content-Length", str(len(body)))
+        connection.endheaders(body)
+        response = connection.getresponse()
+        response_body = response.read()
+        assert response.getheader("content-type", "").startswith("application/json")
+        return response.status, json.loads(response_body)
+    finally:
+        connection.close()
+
+
+def test_real_uvicorn_rejects_nonascii_csrf_without_500(tmp_path: Path) -> None:
+    root = Path(__file__).resolve().parents[2]
+    port = _free_port()
+    origin = {"Origin": f"http://127.0.0.1:{port}", "Sec-Fetch-Site": "same-origin"}
+    process = _start(root, tmp_path / "nonascii-csrf", port)
+    try:
+        with httpx.Client(base_url=f"http://127.0.0.1:{port}", timeout=10) as client:
+            registered = client.post(
+                "/api/auth/register",
+                json={"username": "NonAsciiCsrf", "password": PASSWORD},
+                headers=origin,
+            )
+            assert registered.status_code == 201, registered.text
+            session = client.cookies.get("aiclip_session")
+            assert session
+
+            for path, active_session, body in (
+                ("/api/auth/logout", None, b""),
+                (
+                    "/api/projects",
+                    session,
+                    b'{"name":"must-not-save","start_mode":"idea"}',
+                ),
+            ):
+                status, payload = _raw_nonascii_csrf(
+                    port, path, session=active_session, body=body,
+                )
+                assert status == 403, (path, status, payload)
+                assert payload["code"] == "csrf_failed"
+
+            # Rejected malformed tokens neither revoke the session nor save data.
+            assert client.get("/api/auth/me").status_code == 200
+            projects = client.get("/api/projects")
+            assert projects.status_code == 200
+            assert projects.json()["projects"] == []
+    finally:
+        _stop(process)
 
 
 def test_real_uvicorn_process_restart_preserves_project(tmp_path: Path) -> None:

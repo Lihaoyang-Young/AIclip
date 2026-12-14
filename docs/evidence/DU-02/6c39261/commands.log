@@ -59,3 +59,27 @@ git diff --check
 辅助证据：Lighthouse登录页accessibility=1、best-practices=1；npm audit 0 vulnerabilities。
 独立Reviewer修复复查：已启动但因5小时额度中断，未取得结论；恢复步骤见resume.md
 新分支push/PR：待独立Reviewer后按人工审核要求处理
+
+[恢复后的独立复查]
+Reviewer：ses_d8d0e0ef7ffe4kFBu59vGUrq24 / opencode/deepseek-v4.1-flash-free#high
+目标：17cc0efe704f92686ad5b60e2bcabeaeacf1cdce
+全量pytest：98 passed、9 subtests、0 skipped，34.15s
+npm --prefix web run check：22/22、typecheck、build通过
+真实E2E：8/8，20.7s；独立负向脚本28/28、真实HTTP 10/10、active-job 3/3
+OpenAPI、check_phase3、pip check、diff --check均通过
+结论：R02-01～06全部通过，AI复核通过；新增R02-07低风险非ASCII CSRF 500
+原始报告：review-r2.md；原始输出/复现脚本：raw/independent-r2/
+
+[R02-07修复与最终累计回归]
+python -m pytest tests/p3/test_du02_process.py::test_real_uvicorn_rejects_nonascii_csrf_without_500 -q
+# 修复前1 failed（真实请求未得到预期403）；修复后1 passed in 1.82s
+python -m pytest -q --junitxml=<temp>/du02-final-pytest.xml
+# 99 passed、9 subtests、0 skipped in 43.38s
+npm --prefix web run check
+# 22/22、typecheck、build通过
+npm --prefix web run test:e2e
+# 8 passed in 24.8s
+scripts/export_openapi.py --check；scripts/check_phase3.py；pip check；git diff --check
+# paths=8；54历史blob；62需求/用例；14DU；638活动链接；依赖与格式通过
+最终修复提交针对复审：待执行
+HC-02：未执行；DU-03未开始

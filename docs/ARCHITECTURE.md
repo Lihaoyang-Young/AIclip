@@ -33,7 +33,7 @@ React + TypeScript → 同源HTTPS API → FastAPI模块化单体 → 领域服�
 以下为本DU的实际实现目标，状态与证据以 RTM 为准，不代表已完成：
 
 - SQLite 使用短事务和唯一约束管理 `users`、`sessions`、`projects`、`project_documents`、`assets`、`analysis_cache`、`jobs`、`artifacts` 与迁移记录。`Workspace` 对象锁不再承担跨进程持久化；项目索引和版本化 JSON 状态在同一事务更新。
-- 新增 `/api/auth/register|login|logout|me` 与 `/api/projects` 项目生命周期接口。密码采用成熟 Argon2id 哈希；数据库只存会话和 CSRF 令牌的 SHA-256 哈希，浏览器使用 HttpOnly 会话 Cookie 与 CSRF 双提交 Cookie。生产 Secure 与本地开发模式明确区分。退出允许安全重试并重复清 Cookie，但不能用旧会话访问其他 API。
+- 新增 `/api/auth/register|login|logout|me` 与 `/api/projects` 项目生命周期接口。密码采用成熟 Argon2id 哈希；数据库只存会话和 CSRF 令牌的 SHA-256 哈希，浏览器使用 HttpOnly 会话 Cookie 与 CSRF 双提交 Cookie。生产 Secure 与本地开发模式明确区分。缺失、不匹配或非 ASCII 的 CSRF 值统一返回403，不能形成500或业务写入。退出允许安全重试并重复清 Cookie，但不能用旧会话访问其他 API。
 - 注册人数 `<10` 的检查与插入在同一写事务内；用户名规范化唯一。项目 owner 来自会话，修改采用 expected_revision CAS；删除通过状态机和 Job 协调，不能先删目录或让晚回包复活项目。无活跃 Job 的最终删除在同一事务清理 Artifact、缓存、文档、Asset 和已结束 Job，仅保留项目 tombstone；任一步失败全部回滚。
 - 项目、Asset、Job、Artifact 的仓储查询同时校验 project_id 和 owner_id；嵌套路由还须校验 ID 关系。未登录401，登录后他人和未知资源统一404。DU-03 的真实资源 API 出现时按累计补验安排复测，不能用不存在的路由冒充权限通过。
 - 缓存键包含完整有序媒体清单/hash/所选流/区间、模型、完整 prompt hash、Skill 快照、相关参数、分析器与结果 Schema；权威 JSON 存 SQLite。外部大结果若落文件，必须临时写入、完整校验、不可变原子发布后才登记 ready。
