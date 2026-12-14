@@ -508,6 +508,7 @@ function isWorkspace(value: unknown): value is Workspace {
   if (!Array.isArray(value.artifacts) || !value.artifacts.every(isArtifact)) return false;
   if (!["auto", "collaborative", "fine"].includes(value.workflow_mode as string)) return false;
   if (typeof value.workflow_stage !== "string" || typeof value.goal !== "string") return false;
+  if (!(value.prompt === undefined || value.prompt === null || typeof value.prompt === "string")) return false;
   if (!(value.pending_milestone === null || ["creation", "preference", "cut"].includes(value.pending_milestone as string))) return false;
   if (!(value.target_duration_us === null || (typeof value.target_duration_us === "number" && Number.isInteger(value.target_duration_us)))) return false;
   const renderOptions = value.render_options;

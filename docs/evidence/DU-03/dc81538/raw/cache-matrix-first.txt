@@ -1,0 +1,54 @@
+.F                                                                       [100%]
+================================== FAILURES ===================================
+_ test_analysis_cache_does_not_reanalyze_render_only_or_project_metadata_changes _
+
+tmp_path = WindowsPath('C:/Users/lpp/AppData/Local/Temp/pytest-of-lpp/pytest-148/test_analysis_cache_does_not_r0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x000001926EACE190>
+
+    def test_analysis_cache_does_not_reanalyze_render_only_or_project_metadata_changes(
+        tmp_path: Path, monkeypatch: pytest.MonkeyPatch,
+    ) -> None:
+        video = _make_video(tmp_path / "cache-options.mp4")
+        music_path = tmp_path / "cache-music.wav"
+        subprocess.run([
+            "ffmpeg", "-nostdin", "-v", "error", "-xerror", "-y",
+            "-f", "lavfi", "-i", "sine=frequency=330:sample_rate=48000:duration=1",
+            str(music_path),
+        ], check=True, capture_output=True, timeout=60)
+        with Provider() as provider:
+            app = _stack(tmp_path, monkeypatch, provider)
+            worker = _worker(app)
+            with _client(app) as client:
+                _register(client, "CacheRenderOptions")
+                project = _create_project(client, "CacheRenderOptions")
+                asset = _upload(client, project["project_id"], video)
+                music = _upload(
+                    client, project["project_id"], music_path, expected_revision=2,
+                    media_type="audio", key="cache-music-asset",
+                )
+                variants = [
+                    ("cache-options-base", {}),
+                    ("cache-options-subtitles", {"subtitles": True}),
+                    ("cache-options-original", {"keep_original": False}),
+                    ("cache-options-fade", {"fade": True}),
+                    ("cache-options-music", {"music_asset_id": music["asset_id"]}),
+                    ("cache-options-mode", {"mode": "fine"}),
+                ]
+                for index, (key, options) in enumerate(variants):
+                    job = _run_isolated_assessment(
+                        client, worker, project["project_id"], asset["asset_id"], key, **options,
+                    )
+>                   assert job["result"]["cached"] is (index > 0), (key, job["result"])
+E                   AssertionError: ('cache-options-subtitles', {'cached': False, 'creation_plan_ref': {'hash': 'd97e32141974633e861586bad8ae6b118297115df6ce4475f1ceed0ae3c60047', 'kind': 'creation_plan', 'revision': 2}, 'provider_calls': 1})
+E                   assert False is (1 > 0)
+
+tests\p3\test_du03_workflow.py:693: AssertionError
+============================== warnings summary ===============================
+.venv\Lib\site-packages\fastapi\testclient.py:1
+  C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-phase3-du02\.venv\Lib\site-packages\fastapi\testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.
+    from starlette.testclient import TestClient as TestClient  # noqa
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ===========================
+FAILED tests/p3/test_du03_workflow.py::test_analysis_cache_does_not_reanalyze_render_only_or_project_metadata_changes
+1 failed, 1 passed, 14 deselected, 1 warning in 14.75s

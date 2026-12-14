@@ -55,14 +55,16 @@ Asset包含稳定asset_id、project_id、media_type(video/audio/image)、origin(
 
 分析缓存键至少含媒体哈希、所选流、分析模型、提示词/Skill版本和相关参数。重复开项目复用已有结果；素材或相关参数变更才失效。不能用“文件同名”判断相同媒体。旧Source.duration_s实际是可剪终点，迁移时取video_start_s与终点差值，不能当作从零开始的时长。
 
-## DU-03 当前真实Asset入口
+## DU-03 当前真实粗剪入口
 
-- SQLite schema v2在保留v1 checksum前提下增加Asset上传幂等/hash大小、Job输入与fencing、计划批准和Job事件；已有v1升级前自动创建一致性备份。
-- `POST /api/projects/{project_id}/assets` 在认证/CSRF后解析单文件multipart，路由级raw body限额在解析前生效，服务再分块校验实际文件大小、SHA-256、FFprobe和不可变发布；同键同内容200、不同内容409，新上传受项目CAS约束。
-- `GET /api/projects/{project_id}/assets` 返回稳定Asset及整数微秒可剪区间，不返回owner/storage_key/绝对路径。
-- `GET|HEAD /api/projects/{project_id}/assets/{asset_id}/media` 同时校验项目/owner/Asset和文件hash/size，支持完整200、单段206、越界416及inline/attachment。媒体不经SPA静态目录。
-- `core.pipeline.probe_source_metadata` 保留旧Source可剪终点语义并返回所选流和元数据；分析/ASR/渲染后续必须复用同一流索引。
-- 当前实现只覆盖真实Asset/媒体基础，不代表真实分析、Job Worker、渲染Artifact或HC-03已通过。
+- SQLite schema v2在保留v1 checksum前提下增加Asset上传幂等/hash大小、Job输入与fencing、计划批准和Job事件；已有v1升级前自动创建一致性备份。v1遗留Asset若缺探测、大小或MIME仍保留原行，但列表显式返回409 `asset_metadata_incomplete`，要求重新上传，不伪造可读元数据。
+- `POST /api/projects/{project_id}/assets` 在认证/CSRF后解析单文件multipart，路由级raw body限额在解析前生效，服务再分块校验实际文件大小、SHA-256、FFprobe和不可变发布；同键同内容200、不同内容409，新上传受项目CAS约束。`media_type=video|audio`明确区分分析与配乐输入。
+- `GET /api/projects/{project_id}/assets` 返回稳定Asset及整数微秒可剪区间，不返回owner/storage_key/绝对路径。`GET|HEAD .../media` 同时校验项目/owner/Asset和文件hash/size，支持200/206/416及inline/attachment。
+- `POST /assessment-jobs` 冻结目标、custom prompt、Skill、模型与选项并创建持久Job；`POST /plan-approvals` 在creation/cut批准后分别入队selection/render，没有独立的公开selection/render路由。新评估立即失效旧后代输入，retry更新当前Job指针。
+- 独立 `python -m server.worker` 使用SQLite原子租约和信号量限制资源；删除项目先取消，非运行任务可直接完成，最后的running生产者退出后finalize并回收目标文件。晚回包和旧租约不得复活资源。
+- Workspace公开CreationPlan/EditPlan的受控 `source_id→asset_id/content_hash`绑定，不暴露内部路径。缺口不得携带虚构已拍证据；补拍后的素材关联可由UI和API核对。
+- Renderer从原片执行真实FFmpeg，保存warnings、effects和映射后的WebVTT到Job结果；Artifact经规格校验、完整解码、不可变发布后才可下载。ready文件与pending/孤儿对账分离。
+- 分析缓存包含语义媒体/模型/prompt/Skill/target；纯RenderOptions、协作模式和项目元信息仍冻结在Job输入，但不造成无谓的Provider重分析。真实Qwen/ASR调用计数、S1/S2创作质量和HC-03仍未因此通过。
 
 ## C-03 ShootingPlan与CreationPlan
 

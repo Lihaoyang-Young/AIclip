@@ -74,6 +74,7 @@ function optionsOf(workspace: Workspace): OptionsState {
 
 export function WorkflowPanel({ workspace, stage, disabled, onProjectChange, onRefresh, onBusyChange }: Props) {
   const [goal, setGoal] = useState(workspace.goal ?? "");
+  const [prompt, setPrompt] = useState(workspace.prompt ?? "");
   const [targetSeconds, setTargetSeconds] = useState(workspace.target_duration_us ? workspace.target_duration_us / 1_000_000 : 30);
   const [mode, setMode] = useState<WorkflowMode>(workspace.workflow_mode);
   const [options, setOptions] = useState<OptionsState>(optionsOf(workspace));
@@ -83,6 +84,7 @@ export function WorkflowPanel({ workspace, stage, disabled, onProjectChange, onR
 
   useEffect(() => {
     setGoal(workspace.goal ?? "");
+    setPrompt(workspace.prompt ?? "");
     setTargetSeconds(workspace.target_duration_us ? workspace.target_duration_us / 1_000_000 : 30);
     setMode(workspace.workflow_mode);
     setOptions(optionsOf(workspace));
@@ -93,11 +95,12 @@ export function WorkflowPanel({ workspace, stage, disabled, onProjectChange, onR
   useEffect(() => {
     if (!dirty) {
       setGoal(workspace.goal ?? "");
+      setPrompt(workspace.prompt ?? "");
       setTargetSeconds(workspace.target_duration_us ? workspace.target_duration_us / 1_000_000 : 30);
       setMode(workspace.workflow_mode);
       setOptions(optionsOf(workspace));
     }
-  }, [workspace.goal, workspace.target_duration_us, workspace.workflow_mode, workspace.render_options, dirty]);
+  }, [workspace.goal, workspace.prompt, workspace.target_duration_us, workspace.workflow_mode, workspace.render_options, dirty]);
 
   async function run(action: () => Promise<void>) {
     setBusy(true);
@@ -123,7 +126,7 @@ export function WorkflowPanel({ workspace, stage, disabled, onProjectChange, onR
           .map((asset) => asset.asset_id),
         goal,
         target_duration_us: Math.round(targetSeconds) * 1_000_000,
-        prompt: null,
+        prompt: prompt.trim() ? prompt : null,
         skill_id: "campus",
         mode,
         render_options: options,
@@ -175,6 +178,8 @@ export function WorkflowPanel({ workspace, stage, disabled, onProjectChange, onR
           <div className="workflow-section-heading"><div><Sparkles size={17} /><h2>素材评估</h2></div><span>{workspace.assets.length} 个真实素材</span></div>
           <label htmlFor="workflow-goal">剪辑目标</label>
           <textarea id="workflow-goal" rows={3} value={goal} maxLength={2000} disabled={controlsDisabled} onChange={(event) => { setGoal(event.target.value); setDirty(true); }} placeholder="例如：38秒交代场地、比赛过程和最终结果" />
+          <label htmlFor="workflow-prompt">自定义提示词（可选）</label>
+          <textarea id="workflow-prompt" rows={2} value={prompt} maxLength={10000} disabled={controlsDisabled} onChange={(event) => { setPrompt(event.target.value); setDirty(true); }} placeholder="留空使用场景默认规则；自定义内容会进入分析版本与缓存校验" />
           <div className="workflow-form-grid">
             <label>目标时长（秒）<input type="number" min={1} max={600} step={1} value={targetSeconds} disabled={controlsDisabled} onChange={(event) => { setTargetSeconds(Number(event.target.value)); setDirty(true); }} /></label>
             <label>协作模式<select value={mode} disabled={controlsDisabled} onChange={(event) => { setMode(event.target.value as WorkflowMode); setDirty(true); }}>

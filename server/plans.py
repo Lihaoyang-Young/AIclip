@@ -202,6 +202,7 @@ class PlanService:
             "pending_milestone": pending,
             "goal": analysis.get("goal", ""),
             "target_duration_us": analysis.get("target_duration_us"),
+            "prompt": analysis.get("prompt"),
             "render_options": state.get("export_settings", {}),
             "conversation": conversation,
             "creation_plan": creation,

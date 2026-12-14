@@ -41,9 +41,9 @@ type Stage = { id: StageId; label: string; shortLabel: string; title: string; de
 
 const STAGES: Stage[] = [
   { id: "planning", label: "拍摄规划", shortLabel: "规划", title: "先把想法说清楚", description: "从一句创意出发，逐步整理脚本、分镜和必拍清单。也可以随时跳过规划，直接剪辑已有素材。", icon: Lightbulb },
-  { id: "assets", label: "素材准备", shortLabel: "素材", title: "把需要的画面放在一起", description: "上传真实 MP4，核对hash、可剪范围和原片预览。内容评估会由后续持久任务接入。", icon: FolderOpen },
-  { id: "editing", label: "智能剪辑", shortLabel: "剪辑", title: "把片段组织成完整故事", description: "确认 AI 的选段方案，再在中央预览和底部时间轴中调整画面、声音与字幕。", icon: Scissors },
-  { id: "delivery", label: "成片交付", shortLabel: "交付", title: "检查、导出、分享", description: "最终成片会与预览版本清楚区分。下载和失败恢复将在真实剪辑链路接入后开放。", icon: Download },
+  { id: "assets", label: "素材准备", shortLabel: "素材", title: "把需要的画面放在一起", description: "上传真实 MP4，核对hash、可剪范围和原片预览，再创建持久素材评估任务。", icon: FolderOpen },
+  { id: "editing", label: "智能剪辑", shortLabel: "剪辑", title: "把片段组织成完整故事", description: "核对 AI 的创作计划、素材依据与选段理由，确认后交给独立 Worker 渲染。", icon: Scissors },
+  { id: "delivery", label: "成片交付", shortLabel: "交付", title: "检查、导出、分享", description: "仅预览和下载完整校验成功的成片；新任务失败时保留上一成功版本。", icon: Download },
 ];
 
 type LoadState =

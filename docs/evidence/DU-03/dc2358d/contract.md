@@ -97,7 +97,7 @@ DU-03覆盖P3-R007～015及AT007～015，并在HC-03前补齐DU-02 AT004～006�
 - 新增 `job_events`：job_id、递增seq、stage/action/status、严格payload_json、created_at。
 - `project_documents` 继续承载版本化creation_plan、edit_plan和conversation；文档payload_hash必存。
 
-迁移框架接受从空库依次执行1→2，以及已有v1执行2；逐条校验 `[1..current]` 和每个checksum。按版本检查对应表集，不能要求v1在迁移前已有v2表。已有v1在v2 DDL前自动创建WAL-aware一致性备份；注入任一DDL/备份失败须全回滚，原库和已有数据可用。未来版本、断链、checksum篡改继续拒绝。
+迁移框架接受从空库依次执行1→2，以及已有v1执行2；逐条校验 `[1..current]` 和每个checksum。按版本检查对应表集，不能要求v1在迁移前已有v2表。已有v1在v2 DDL前自动创建WAL-aware一致性备份；注入任一DDL/备份失败须全回滚，原库和已有数据可用。未来版本、断链、checksum篡改继续拒绝。v1 Asset缺探测/大小/MIME时保留数据但返回409 `asset_metadata_incomplete`，要求重新上传，不自动编造元数据。
 
 `SCHEMA_VERSION=2`、`APP_BUILD=3.0.0-du03` 与API/web版本在实际代码切片同步更新。迁移不改变项目/计划既有revision含义。
 
@@ -128,9 +128,8 @@ DU-03覆盖P3-R007～015及AT007～015，并在HC-03前补齐DU-02 AT004～006�
 | GET | `/projects/{project}/assets` | 稳定创建顺序列表 |
 | GET | `/projects/{project}/assets/{asset}/media` | 原片inline/attachment、Range、HEAD |
 | GET | `/projects/{project}/workspace` | 项目受控state、Asset、当前计划、Job、Artifact和待批准里程碑 |
-| POST | `/projects/{project}/assessment-jobs` | 冻结评估输入，202持久Job |
-| POST | `/projects/{project}/selection-jobs` | 需当前creation批准，202 |
-| POST | `/projects/{project}/render-jobs` | 需当前cut及fine所需preference批准，202 |
+| POST | `/projects/{project}/assessment-jobs` | 冻结评估输入，持久Job；新建201/幂等或活跃去重200 |
+| — | selection/render入队 | 不另开公开路由；creation/cut批准通过后由下面的plan-approvals自动入队，fine先需preference |
 | GET | `/projects/{project}/jobs`；`/jobs/{job}` | 项目内状态/进度/结果/错误 |
 | POST | `/projects/{project}/jobs/{job}/cancel` | 协作取消；重复取消幂等 |
 | POST | `/projects/{project}/jobs/{job}/retry` | failed/interrupted创建新Job/attempt，原历史不改写 |
@@ -161,7 +160,7 @@ DU-03覆盖P3-R007～015及AT007～015，并在HC-03前补齐DU-02 AT004～006�
 - 评估和选段经Analyzer适配层；默认模型仍为 `qwen3.8-omni-flash`，ASR仍为 `qwen-audio-3.1-asr-flash`。不得因子代理授权替换产品模型。
 - 新Worker只读显式服务端配置；缺少新配置时在调用前失败为 `provider_not_configured`，不得回退读取仓库旧 `.env`。
 - 生产默认仅批准DashScope域名；回环HTTP Provider只用于显式测试配置并标离线替身。
-- 缓存material包含有序Asset ID/hash、所选流、源区间、模型ID/revision、完整prompt hash、Skill ID/version/完整快照hash、参数/target、Analyzer版本和结果Schema。
+- 缓存material包含有序Asset ID/hash、所选流、源区间、模型ID/revision、完整prompt hash、Skill ID/version/完整快照hash、相关参数/target、Analyzer版本和结果Schema。字幕/原声/淡黑/配乐、协作模式和项目改名/导航不改变Analyzer语义，仍冻结在Job输入但不造成额外分析调用；target时长保留在键内。
 - 先查ready缓存；命中不调用Provider，Job记录cached/cache_key。只有Schema/parse/review成功的结果才能store_ready。
 - 同项目同输入并发由活跃Job唯一约束单飞；后创建任务等待/复用结果。缓存键去掉asset_id但完整input_json仍绑定ID，保持当前安全miss语义，不共享串ID结果。
 - 中文material/result连续命中回归保留。SQLite操作错误必须使Job失败并可重试，不能当作cache miss触发额外付费调用；损坏JSON/hash才按安全miss处理。

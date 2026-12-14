@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import os
 import shutil
+import subprocess
 import uuid
 from dataclasses import asdict, replace
 from pathlib import Path
@@ -148,9 +149,10 @@ class AnalysisService:
         skills = load_skills()
         if skill_id not in skills:
             raise ServiceError(422, "validation_failed", "场景Skill不存在")
+        # Subtitles are a RenderOptions concern; changing them must not create a
+        # different paid analysis Skill snapshot when no analysis prompt changes.
         skill = skills[skill_id].customize(
             target_s=target_duration_us // 1_000_000,
-            subtitles=render_options["subtitles"],
         )
         for asset_id in asset_ids:
             asset = self.assets.resources.get_asset(owner_id, project_id, asset_id)
@@ -184,6 +186,25 @@ class AnalysisService:
             },
             "provider_endpoint": endpoint,
         }
+        digest = self.jobs.input_digest("assessment", input_data)
+        # Idempotency outlives later edits and old CAS revisions. Check the
+        # original Job before appending a new conversation document.
+        with self.database.read() as connection:
+            existing = connection.execute(
+                "SELECT job_id, request_hash FROM jobs WHERE project_id = ? AND owner_id = ? "
+                "AND type = 'assessment' AND idempotency_key = ?",
+                (project_id, owner_id, idempotency_key),
+            ).fetchone()
+        if existing is not None:
+            if existing["request_hash"] != digest:
+                raise ServiceError(
+                    409, "idempotency_conflict", "同一幂等键不能用于不同任务输入",
+                )
+            return (
+                self.jobs.get(owner_id, project_id, existing["job_id"]),
+                self.projects.get(owner_id, project_id),
+                False,
+            )
         conversation = self.plans.record_conversation(
             owner_id=owner_id,
             project_id=project_id,
@@ -193,7 +214,6 @@ class AnalysisService:
         )
         expected_revision = conversation.project_revision
         job_id = uuid.uuid4().hex
-        digest = self.jobs.input_digest("assessment", input_data)
         job, created = self.jobs.create(
             owner_id=owner_id,
             project_id=project_id,
@@ -316,8 +336,8 @@ class AnalysisService:
                 "snapshot": asdict(skill),
             },
             parameters={
-                "mode": settings["mode"],
-                "render_options": settings["render_options"],
+                # Mode and RenderOptions still live in the frozen Job input, but
+                # do not alter Analyzer output. Target duration affects selection.
                 "target_duration_us": settings["target_duration_us"],
             },
             analyzer_version=ANALYZER_VERSION,
@@ -356,6 +376,14 @@ class AnalysisService:
                 timeout_s=self.settings.analysis_timeout_s,
                 allow_dotenv=False,
             )
+        except (TimeoutError, subprocess.TimeoutExpired) as exc:
+            self.jobs.record_event(
+                claimed, action="provider_failed", status="failed",
+                payload={"call": call_number, "code": "provider_timeout"},
+            )
+            raise ServiceError(
+                504, "provider_timeout", "分析服务响应超时，可安全重试", retryable=True,
+            ) from exc
         except Exception:
             self.jobs.record_event(
                 claimed, action="provider_failed", status="failed",
@@ -549,10 +577,33 @@ class AnalysisService:
                 provider_calls += 1
                 return self._analyze(claimed, context, source_rows, workflow, folder, kwargs)
 
-            workspace.prepare_edit(selector=selector)
+            try:
+                workspace.prepare_edit(selector=selector)
+            except (ValueError, PermissionError) as exc:
+                validation = workspace.validation
+                issue = validation.issue if validation is not None else None
+                issue_code = issue.code if issue is not None else "WORKFLOW_STAGE_REJECTED"
+                self.jobs.record_event(
+                    claimed,
+                    action="validation_rejected",
+                    status="failed",
+                    payload={
+                        "code": issue_code,
+                        "clip": issue.clip if issue is not None else None,
+                    },
+                )
+                raise ServiceError(
+                    422, "invalid_edit_plan", "选段方案未通过校验，请修改目标后重试",
+                ) from exc
             validation = workspace.validation
             if validation is None or validation.plan is None:
                 raise ServiceError(422, "invalid_edit_plan", "没有生成合法剪辑方案")
+            if validation.repairs:
+                self.jobs.record_event(
+                    claimed,
+                    action="validation_repaired",
+                    payload={"codes": [issue.code for issue in validation.repairs]},
+                )
             payload = edit_plan_payload(validation, bindings, workspace._raw or "")
             self.cache.store_ready(
                 owner_id=claimed.owner_id,
@@ -654,6 +705,7 @@ class AnalysisService:
             result_details={
                 "warnings": list(result.warnings),
                 "effects": list(result.effects),
+                "subtitles_vtt": result.subtitles_vtt,
             },
             cancel_event=context.cancel_event,
         )
@@ -662,6 +714,7 @@ class AnalysisService:
             "download_url": artifact.download_url,
             "warnings": list(result.warnings),
             "effects": list(result.effects),
+            "subtitles_vtt": result.subtitles_vtt,
         })
 
     def handlers(self) -> dict[str, Any]:

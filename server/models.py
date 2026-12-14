@@ -523,6 +523,7 @@ class WorkspaceResponse(BaseModel):
     pending_milestone: Milestone | None = None
     goal: str = ""
     target_duration_us: int | None = None
+    prompt: str | None = None
     render_options: RenderOptionsRequest = Field(default_factory=RenderOptionsRequest)
     conversation: list[ConversationMessageResponse] = Field(default_factory=list)
     creation_plan: CreationPlanResponse | None = None

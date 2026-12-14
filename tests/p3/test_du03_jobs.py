@@ -2,16 +2,20 @@
 
 from __future__ import annotations
 
+import hashlib
+import io
 import os
 import sqlite3
 import subprocess
 import sys
+import threading
 import time
 from dataclasses import replace
 from pathlib import Path
 
 import pytest
 
+from server.artifacts import ArtifactService
 from server.config import Settings
 from server.database import Database
 from server.jobs import ClaimedJob, JobService, LeaseLost
@@ -219,6 +223,145 @@ def _wait_for_job(jobs: JobService, owner: str, project: str, job_id: str, statu
             raise AssertionError(f"unexpected {current.status}: {current.error_message}")
         time.sleep(0.05)
     raise AssertionError(f"job {job_id} did not reach {status}")
+
+
+def test_recovery_preserves_ready_artifact_and_removes_pending_or_orphan_files(
+    tmp_path: Path,
+) -> None:
+    database, projects, jobs, owner, project = _services(tmp_path)
+    settings = Settings.from_env(data_dir=tmp_path / "jobs", secure_cookies=False)
+    artifacts = ArtifactService(database, settings, projects, jobs)
+    now = "2026-12-14T08:00:00Z"
+
+    ready_job, _ = jobs.create(
+        owner_id=owner, project_id=project["project_id"], job_type="render",
+        input_data={"kind": "ready"}, expected_revision=1, idempotency_key="ready-job",
+    )
+    ready_claim = jobs.claim(worker_id="ready-worker", now=1, lease_seconds=30)
+    assert ready_claim and ready_claim.job_id == ready_job.job_id
+    jobs.complete(ready_claim, {"artifact": "ready"})
+
+    pending_job, _ = jobs.create(
+        owner_id=owner, project_id=project["project_id"], job_type="render",
+        input_data={"kind": "pending"}, expected_revision=1, idempotency_key="pending-job",
+    )
+    pending_claim = jobs.claim(worker_id="crashing-worker", now=10, lease_seconds=1)
+    assert pending_claim and pending_claim.job_id == pending_job.job_id
+
+    def add_file(artifact_id: str, job_id: str, payload: bytes, status: str) -> Path:
+        digest = hashlib.sha256(payload).hexdigest()
+        key = f"{project['project_id']}/{artifact_id}.mp4"
+        path, created = artifacts.store.publish(
+            key, io.BytesIO(payload), expected_sha256=digest, expected_size=len(payload),
+        )
+        assert created
+        with database.write() as connection:
+            connection.execute(
+                "INSERT INTO artifacts(artifact_id, project_id, owner_id, job_id, kind, "
+                "revision, storage_key, content_hash, size_bytes, status, created_at, "
+                "updated_at, mime_type, metadata_json) VALUES (?, ?, ?, ?, 'render', 1, ?, ?, "
+                "?, ?, ?, ?, 'video/mp4', '{}')",
+                (
+                    artifact_id, project["project_id"], owner, job_id, key, digest,
+                    len(payload), status, now, now,
+                ),
+            )
+        return path
+
+    ready_path = add_file("a" * 32, ready_job.job_id, b"verified-ready", "ready")
+    pending_path = add_file("b" * 32, pending_job.job_id, b"incomplete-pending", "pending")
+    orphan_path = artifacts.store.resolve(f"{project['project_id']}/orphan.mp4")
+    orphan_path.parent.mkdir(parents=True, exist_ok=True)
+    orphan_path.write_bytes(b"unregistered-orphan")
+
+    worker = Worker(settings, database, projects)
+    recovered = worker.recover()
+    assert recovered["interrupted"] == 1 and recovered["artifacts_failed"] == 1
+    assert recovered["orphan_files_removed"] == 2
+    assert ready_path.read_bytes() == b"verified-ready"
+    assert not pending_path.exists() and not orphan_path.exists()
+    listed = artifacts.list(owner, project["project_id"]).artifacts
+    assert [artifact.artifact_id for artifact in listed] == ["a" * 32]
+    downloaded, _ = artifacts.download_path(owner, project["project_id"], "a" * 32)
+    assert downloaded.read_bytes() == b"verified-ready"
+    with pytest.raises(ServiceError) as unavailable:
+        artifacts.download_path(owner, project["project_id"], "b" * 32)
+    assert unavailable.value.status_code == 409
+    assert unavailable.value.code == "artifact_not_ready"
+
+
+def test_worker_enforces_analysis_render_and_total_concurrency_limits(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    monkeypatch.setenv("AICLIP_WORKER_CONCURRENCY", "4")
+    monkeypatch.setenv("AICLIP_ANALYSIS_CONCURRENCY", "2")
+    monkeypatch.setenv("AICLIP_RENDER_CONCURRENCY", "1")
+    monkeypatch.setenv("AICLIP_WORKER_POLL_SECONDS", "0.02")
+    database, projects, jobs, owner, project = _services(tmp_path)
+    settings = Settings.from_env(data_dir=tmp_path / "jobs", secure_cookies=False)
+    lock = threading.Lock()
+    active = {"assessment": 0, "render": 0, "total": 0}
+    maximum = {"assessment": 0, "render": 0, "total": 0}
+
+    def handler(claimed: ClaimedJob, context: JobContext) -> JobOutcome:
+        with lock:
+            active[claimed.type] += 1
+            active["total"] += 1
+            for key in (claimed.type, "total"):
+                maximum[key] = max(maximum[key], active[key])
+        try:
+            time.sleep(0.2)
+            context.check()
+            return JobOutcome("succeeded", {"index": claimed.input["index"]})
+        finally:
+            with lock:
+                active[claimed.type] -= 1
+                active["total"] -= 1
+
+    worker = Worker(
+        settings, database, projects, {"assessment": handler, "render": handler},
+    )
+    created = []
+    for index in range(8):
+        job_type = "assessment" if index % 2 == 0 else "render"
+        job, was_created = jobs.create(
+            owner_id=owner, project_id=project["project_id"], job_type=job_type,
+            input_data={"index": index}, expected_revision=1,
+            idempotency_key=f"concurrency-{index}",
+        )
+        assert was_created
+        created.append(job)
+    errors = []
+
+    def run() -> None:
+        try:
+            worker.run_forever()
+        except Exception as exc:  # Surface background failure in the assertion.
+            errors.append(exc)
+
+    thread = threading.Thread(target=run)
+    thread.start()
+    try:
+        deadline = time.monotonic() + 15
+        while time.monotonic() < deadline:
+            current = [jobs.get(owner, project["project_id"], job.job_id) for job in created]
+            if all(job.status == "succeeded" for job in current):
+                break
+            if any(job.status in {"failed", "cancelled", "interrupted"} for job in current):
+                raise AssertionError([(job.type, job.status, job.error_message) for job in current])
+            time.sleep(0.03)
+        else:
+            raise AssertionError("concurrency jobs did not finish")
+    finally:
+        worker.stop()
+        thread.join(timeout=10)
+    assert not thread.is_alive() and errors == []
+    assert maximum["assessment"] == 2 and maximum["render"] == 1
+    assert 1 <= maximum["total"] <= 4
+    assert all(
+        jobs.get(owner, project["project_id"], job.job_id).status == "succeeded"
+        for job in created
+    )
 
 
 def test_real_worker_process_interrupted_then_retry_succeeds(tmp_path: Path) -> None:

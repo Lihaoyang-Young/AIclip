@@ -9,6 +9,8 @@ import hashlib
 import json
 import subprocess
 import threading
+from concurrent.futures import ThreadPoolExecutor
+from dataclasses import replace
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from typing import Any
@@ -18,7 +20,7 @@ import pytest
 from fastapi.testclient import TestClient
 
 from core.workspace import Workspace
-from server.app import CSRF_COOKIE, create_app
+from server.app import CSRF_COOKIE, SESSION_COOKIE, create_app
 
 PASSWORD = "Correct-horse-12345"
 ORIGIN = "http://testserver"
@@ -28,11 +30,14 @@ class Provider:
     def __init__(self) -> None:
         self.analysis_calls = 0
         self.asr_calls = 0
+        self.asr_failures = 0
+        self.asr_sentences: list[dict[str, Any]] | None = None
         self.analysis_failures = 0
         self.analysis_started: threading.Event | None = None
         self.analysis_release: threading.Event | None = None
         self.analysis_payloads: list[dict[str, Any]] = []
         self.assessment_steps: list[dict[str, Any]] | None = None
+        self.selection_responses: list[Any] = []
         self.clips: list[dict[str, Any]] | None = None
         self.server: ThreadingHTTPServer
         self.thread: threading.Thread
@@ -46,8 +51,17 @@ class Provider:
                 payload = json.loads(self.rfile.read(length))
                 if self.path == "/asr":
                     provider.asr_calls += 1
+                    if provider.asr_failures > 0:
+                        provider.asr_failures -= 1
+                        body = b'{"error":"injected ASR failure"}'
+                        self.send_response(500)
+                        self.send_header("Content-Type", "application/json")
+                        self.send_header("Content-Length", str(len(body)))
+                        self.end_headers()
+                        self.wfile.write(body)
+                        return
                     reply = {
-                        "output": {"sentences": [{
+                        "output": {"sentences": provider.asr_sentences or [{
                             "begin_time": 0,
                             "end_time": 900,
                             "text": "Test dialogue",
@@ -80,7 +94,7 @@ class Provider:
                             return
                     text = json.dumps(payload, ensure_ascii=False)
                     if "只根据已确认的创作计划" in text:
-                        content = {
+                        content = provider.selection_responses.pop(0) if provider.selection_responses else {
                             "tool": "assemble",
                             "workflow_id": "campus_vlog_v1",
                             "clips": provider.clips or [{
@@ -164,6 +178,15 @@ def _register(client: TestClient, username: str) -> None:
     assert response.status_code == 201, response.text
 
 
+def _login(client: TestClient, username: str) -> None:
+    response = client.post(
+        "/api/auth/login",
+        json={"username": username, "password": PASSWORD},
+        headers={"Origin": ORIGIN},
+    )
+    assert response.status_code == 200, response.text
+
+
 def _make_video(path: Path, duration: float = 1) -> Path:
     path.parent.mkdir(parents=True, exist_ok=True)
     subprocess.run([
@@ -172,6 +195,15 @@ def _make_video(path: Path, duration: float = 1) -> Path:
         "-f", "lavfi", "-i", f"sine=frequency=1000:sample_rate=48000:duration={duration}",
         "-map", "0:v:0", "-map", "1:a:0", "-c:v", "libx264",
         "-pix_fmt", "yuv420p", "-c:a", "aac", str(path),
+    ], check=True, capture_output=True, timeout=60)
+    return path
+
+
+def _make_silent_video(path: Path) -> Path:
+    subprocess.run([
+        "ffmpeg", "-nostdin", "-v", "error", "-xerror", "-y",
+        "-f", "lavfi", "-i", "color=c=blue:s=320x180:r=30:d=1",
+        "-an", "-c:v", "libx264", "-pix_fmt", "yuv420p", str(path),
     ], check=True, capture_output=True, timeout=60)
     return path
 
@@ -256,6 +288,7 @@ def _create_assessment(
     prompt: str | None = None,
     skill_id: str = "campus",
     subtitles: bool = False,
+    keep_original: bool = True,
     music_asset_id: str | None = None,
     fade: bool = False,
 ) -> dict[str, Any]:
@@ -271,7 +304,7 @@ def _create_assessment(
             "mode": mode,
             "render_options": {
                 "subtitles": subtitles,
-                "keep_original": True,
+                "keep_original": keep_original,
                 "fade": fade,
                 "music_asset_id": music_asset_id,
             },
@@ -322,6 +355,50 @@ def _retry(
     )
     assert response.status_code == 201, response.text
     return response.json()
+
+
+def _run_isolated_assessment(
+    client: TestClient,
+    worker: Any,
+    project_id: str,
+    asset_id: str | list[str],
+    key: str,
+    **overrides: Any,
+) -> dict[str, Any]:
+    created = _create_assessment(
+        client, project_id, asset_id, key=key,
+        mode=overrides.pop("mode", "collaborative"), **overrides,
+    )
+    assert created["created"] is True
+    assert worker.run_once() is True
+    workspace = _workspace(client, project_id)
+    job = next(job for job in workspace["jobs"] if job["job_id"] == created["job"]["job_id"])
+    assert job["status"] == "waiting_approval", json.dumps(job, ensure_ascii=False)
+    _approve(client, project_id, "creation")
+    selection = next(
+        job for job in _workspace(client, project_id)["jobs"]
+        if job["type"] == "selection" and job["status"] == "queued"
+    )
+    cancelled = client.post(
+        f"/api/projects/{project_id}/jobs/{selection['job_id']}/cancel",
+        headers=_csrf(client),
+    )
+    assert cancelled.status_code == 200 and cancelled.json()["status"] == "cancelled"
+    return job
+
+
+def _finish_collaborative_render(client: TestClient, worker: Any, project_id: str) -> dict[str, Any]:
+    assert worker.run_once() is True
+    _approve(client, project_id, "creation")
+    assert worker.run_once() is True
+    _approve(client, project_id, "cut")
+    assert worker.run_once() is True
+    workspace = _workspace(client, project_id)
+    render = workspace["jobs"][-1]
+    assert render["type"] == "render" and render["status"] == "succeeded", json.dumps(
+        workspace["jobs"], ensure_ascii=False,
+    )
+    return workspace
 
 
 def _assert_valid_download(client: TestClient, artifact: dict[str, Any]) -> None:
@@ -445,9 +522,103 @@ def test_collaborative_real_api_local_provider_ffmpeg_cache_and_failure_recovery
             _assert_valid_download(client, artifact)
 
             _register(other, "OtherWorkflowUser")
+            other_project = _create_project(other, "OtherWorkflowProject")
             assert other.get(f"/api/projects/{project['project_id']}/workspace").status_code == 404
             assert other.get(f"/api/projects/{project['project_id']}/jobs/{assessment['job_id']}").status_code == 404
             assert other.get(artifact["download_url"]).status_code == 404
+            for path in (
+                f"/api/projects/{project['project_id']}/jobs",
+                f"/api/projects/{project['project_id']}/artifacts",
+                f"/api/projects/{other_project['project_id']}/jobs/{assessment['job_id']}",
+                f"/api/projects/{other_project['project_id']}/assets/{asset['asset_id']}/media",
+                f"/api/projects/{other_project['project_id']}/artifacts/{artifact['artifact_id']}/download",
+            ):
+                denied = other.get(path)
+                assert denied.status_code == 404, (path, denied.text)
+
+            # Unknown and foreign IDs have equivalent public errors; trace IDs may differ.
+            for resource, existing_id in (
+                ("assets", asset["asset_id"]),
+                ("jobs", assessment["job_id"]),
+                ("artifacts", artifact["artifact_id"]),
+            ):
+                suffix = "/media" if resource == "assets" else "/download" if resource == "artifacts" else ""
+                missing = client.get(
+                    f"/api/projects/{project['project_id']}/{resource}/{'0' * 32}{suffix}"
+                )
+                foreign = other.get(
+                    f"/api/projects/{project['project_id']}/{resource}/{existing_id}{suffix}"
+                )
+                assert missing.status_code == foreign.status_code == 404
+                assert {
+                    key: missing.json()[key] for key in ("code", "message")
+                } == {key: foreign.json()[key] for key in ("code", "message")}
+
+            before_denied_writes = _workspace(client, project["project_id"])
+            denied_cancel = other.post(
+                f"/api/projects/{project['project_id']}/jobs/{assessment['job_id']}/cancel",
+                headers=_csrf(other),
+            )
+            denied_retry = other.post(
+                f"/api/projects/{project['project_id']}/jobs/{failed['job_id']}/retry",
+                json={"expected_revision": 1, "idempotency_key": "foreign-retry"},
+                headers=_csrf(other),
+            )
+            denied_approval = other.post(
+                f"/api/projects/{project['project_id']}/plan-approvals",
+                json={
+                    "milestone": "creation",
+                    "plan_revision": final["creation_plan_ref"]["revision"],
+                    "plan_hash": final["creation_plan_ref"]["hash"],
+                    "expected_revision": final["project"]["project_revision"],
+                },
+                headers=_csrf(other),
+            )
+            denied_assessment = other.post(
+                f"/api/projects/{project['project_id']}/assessment-jobs",
+                json={
+                    "asset_ids": [asset["asset_id"]], "goal": "越权评估",
+                    "target_duration_us": 1_000_000, "prompt": None, "skill_id": "campus",
+                    "mode": "collaborative", "render_options": {
+                        "subtitles": False, "keep_original": True, "fade": False,
+                        "music_asset_id": None,
+                    },
+                    "expected_revision": final["project"]["project_revision"],
+                    "idempotency_key": "foreign-assessment",
+                },
+                headers=_csrf(other),
+            )
+            assert denied_cancel.status_code == denied_retry.status_code == 404
+            assert denied_approval.status_code == denied_assessment.status_code == 404
+            after_denied_writes = _workspace(client, project["project_id"])
+            assert after_denied_writes["project"] == before_denied_writes["project"]
+            assert after_denied_writes["jobs"] == before_denied_writes["jobs"]
+
+            for path, body in (
+                (f"/api/projects/{project['project_id']}/jobs/{assessment['job_id']}/cancel", None),
+                (f"/api/projects/{project['project_id']}/jobs/{failed['job_id']}/retry", {
+                    "expected_revision": after_denied_writes["project"]["project_revision"],
+                    "idempotency_key": "missing-csrf-retry",
+                }),
+                (f"/api/projects/{project['project_id']}/plan-approvals", {
+                    "milestone": "creation",
+                    "plan_revision": final["creation_plan_ref"]["revision"],
+                    "plan_hash": final["creation_plan_ref"]["hash"],
+                    "expected_revision": after_denied_writes["project"]["project_revision"],
+                }),
+            ):
+                rejected = client.post(path, json=body, headers={"Origin": ORIGIN})
+                assert rejected.status_code == 403, (path, rejected.text)
+                assert rejected.json()["code"] == "csrf_failed"
+
+            with _client(app) as anonymous:
+                for path in (
+                    f"/api/projects/{project['project_id']}/workspace",
+                    f"/api/projects/{project['project_id']}/jobs",
+                    f"/api/projects/{project['project_id']}/artifacts",
+                    asset["media_url"], artifact["download_url"],
+                ):
+                    assert anonymous.get(path).status_code == 401, path
         assert video.exists()
 
 
@@ -509,6 +680,649 @@ def test_fine_mode_requires_preference_before_cut_and_render(
             _approve(client, project["project_id"], "cut")
             assert worker.run_once() is True
             assert _workspace(client, project["project_id"])["artifacts"][0]["current"] is True
+
+
+def test_server_subtitles_persist_mapped_vtt_and_are_burned_into_real_frames(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    video = _make_video(tmp_path / "subtitle-map.mp4", duration=2)
+    with Provider() as provider:
+        provider.clips = [
+            {"source_id": "video_01", "start": 1, "end": 2, "reason": "使用源片第二秒"},
+        ]
+        provider.asr_sentences = [{
+            "begin_time": 250, "end_time": 750, "text": "Mapped dialogue", "sentence_end": True,
+        }]
+        app = _stack(tmp_path, monkeypatch, provider)
+        worker = _worker(app)
+        with _client(app) as client:
+            _register(client, "SubtitleMapping")
+            project = _create_project(client, "SubtitleMapping")
+            asset = _upload(client, project["project_id"], video)
+            _create_assessment(
+                client, project["project_id"], asset["asset_id"],
+                key="subtitle-map-assessment", mode="collaborative", subtitles=True,
+            )
+            workspace = _finish_collaborative_render(client, worker, project["project_id"])
+            render = workspace["jobs"][-1]
+            assert render["result"]["subtitles_vtt"] is not None
+            assert "00:00:00.250 --> 00:00:00.750\nMapped dialogue" in render["result"]["subtitles_vtt"]
+            assert provider.asr_calls == 1
+            artifact = workspace["artifacts"][0]
+            response = client.get(artifact["download_url"])
+            assert response.status_code == 200
+            rendered = tmp_path / "subtitle-map-output.mp4"
+            rendered.write_bytes(response.content)
+
+            def frame_at(seconds: float) -> np.ndarray:
+                raw = subprocess.run([
+                    "ffmpeg", "-v", "error", "-ss", str(seconds), "-i", str(rendered),
+                    "-frames:v", "1", "-pix_fmt", "rgb24", "-f", "rawvideo", "-",
+                ], check=True, capture_output=True, timeout=60).stdout
+                return np.frombuffer(raw, dtype=np.uint8).reshape(720, 1280, 3)
+
+            early = frame_at(0.1)
+            middle = frame_at(0.5)
+            early_white = np.count_nonzero((early[:, :, 1] > 180) & (early[:, :, 2] > 180))
+            middle_white = np.count_nonzero((middle[:, :, 1] > 180) & (middle[:, :, 2] > 180))
+            assert middle_white > early_white + 50, (early_white, middle_white)
+
+
+def test_server_silent_input_skips_asr_and_exports_legal_silent_audio(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    video = _make_silent_video(tmp_path / "silent.mp4")
+    with Provider() as provider:
+        app = _stack(tmp_path, monkeypatch, provider)
+        worker = _worker(app)
+        with _client(app) as client:
+            _register(client, "SilentInput")
+            project = _create_project(client, "SilentInput")
+            asset = _upload(client, project["project_id"], video)
+            assert asset["probe"]["has_audio"] is False
+            _create_assessment(
+                client, project["project_id"], asset["asset_id"],
+                key="silent-assessment", mode="collaborative", subtitles=True,
+            )
+            workspace = _finish_collaborative_render(client, worker, project["project_id"])
+            render = workspace["jobs"][-1]
+            assert provider.asr_calls == 0
+            assert render["result"]["subtitles_vtt"] is None
+            assert any("未得到可用对白字幕" in warning for warning in render["result"]["warnings"])
+            artifact = workspace["artifacts"][0]
+            response = client.get(artifact["download_url"])
+            assert response.status_code == 200
+            rendered = tmp_path / "silent-output.mp4"
+            rendered.write_bytes(response.content)
+            metadata = json.loads(subprocess.run([
+                "ffprobe", "-v", "error", "-show_entries",
+                "stream=codec_type,codec_name,sample_rate,channels", "-of", "json", str(rendered),
+            ], check=True, capture_output=True, timeout=60).stdout)
+            audio = next(row for row in metadata["streams"] if row["codec_type"] == "audio")
+            assert audio["codec_name"] == "aac"
+            assert int(audio["sample_rate"]) == 48_000 and int(audio["channels"]) == 2
+            pcm = subprocess.run([
+                "ffmpeg", "-v", "error", "-i", str(rendered), "-ac", "1", "-ar", "48000",
+                "-f", "s16le", "-",
+            ], check=True, capture_output=True, timeout=60).stdout
+            samples = np.frombuffer(pcm, dtype=np.int16)
+            assert samples.size > 0 and int(np.max(np.abs(samples))) <= 2
+
+
+def test_server_asr_failure_warns_and_preserves_decodable_original_audio(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    video = _make_video(tmp_path / "asr-failure.mp4")
+    with Provider() as provider:
+        provider.asr_failures = 1
+        app = _stack(tmp_path, monkeypatch, provider)
+        worker = _worker(app)
+        with _client(app) as client:
+            _register(client, "ASRFailure")
+            project = _create_project(client, "ASRFailure")
+            asset = _upload(client, project["project_id"], video)
+            _create_assessment(
+                client, project["project_id"], asset["asset_id"],
+                key="asr-failure-assessment", mode="collaborative", subtitles=True,
+            )
+            workspace = _finish_collaborative_render(client, worker, project["project_id"])
+            render = workspace["jobs"][-1]
+            assert provider.asr_calls == 1
+            assert render["result"]["subtitles_vtt"] is None
+            assert any("部分音频识别失败" in warning for warning in render["result"]["warnings"])
+            artifact = workspace["artifacts"][0]
+            response = client.get(artifact["download_url"])
+            assert response.status_code == 200
+            rendered = tmp_path / "asr-failure-output.mp4"
+            rendered.write_bytes(response.content)
+            subprocess.run([
+                "ffmpeg", "-v", "error", "-xerror", "-i", str(rendered), "-f", "null", "-",
+            ], check=True, capture_output=True, timeout=60)
+            pcm = subprocess.run([
+                "ffmpeg", "-v", "error", "-i", str(rendered), "-ac", "1", "-ar", "48000",
+                "-f", "s16le", "-",
+            ], check=True, capture_output=True, timeout=60).stdout
+            samples = np.frombuffer(pcm, dtype=np.int16)
+            assert samples.size > 0 and int(np.max(np.abs(samples))) > 1000
+
+
+def test_short_music_loops_and_muting_original_removes_its_tone(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    video = _make_video(tmp_path / "loop-music.mp4", duration=2)
+    music_path = tmp_path / "short-music.wav"
+    subprocess.run([
+        "ffmpeg", "-nostdin", "-v", "error", "-xerror", "-y",
+        # 320 Hz completes exactly 80 cycles in 0.25 s, avoiding loop-edge
+        # spectral leakage while still testing repetition in the second second.
+        "-f", "lavfi", "-i", "sine=frequency=320:sample_rate=48000:duration=0.25",
+        str(music_path),
+    ], check=True, capture_output=True, timeout=60)
+    with Provider() as provider:
+        provider.clips = [
+            {"source_id": "video_01", "start": 0, "end": 1, "reason": "第一秒"},
+            {"source_id": "video_01", "start": 1, "end": 2, "reason": "第二秒"},
+        ]
+        app = _stack(tmp_path, monkeypatch, provider)
+        worker = _worker(app)
+        with _client(app) as client:
+            _register(client, "LoopingMusic")
+            project = _create_project(client, "LoopingMusic")
+            asset = _upload(client, project["project_id"], video)
+            music = _upload(
+                client, project["project_id"], music_path, expected_revision=2,
+                media_type="audio", key="short-music",
+            )
+            _create_assessment(
+                client, project["project_id"], asset["asset_id"],
+                key="loop-music-assessment", mode="collaborative", target_us=2_000_000,
+                keep_original=False, music_asset_id=music["asset_id"],
+            )
+            workspace = _finish_collaborative_render(client, worker, project["project_id"])
+            response = client.get(workspace["artifacts"][0]["download_url"])
+            assert response.status_code == 200
+            rendered = tmp_path / "loop-music-output.mp4"
+            rendered.write_bytes(response.content)
+            pcm = subprocess.run([
+                "ffmpeg", "-v", "error", "-i", str(rendered), "-ac", "1", "-ar", "48000",
+                "-f", "s16le", "-",
+            ], check=True, capture_output=True, timeout=60).stdout
+            samples = np.frombuffer(pcm, dtype=np.int16).astype(np.float64)
+            assert samples.size >= 96_000
+
+            def tone_amplitude(chunk: np.ndarray, frequency: float) -> float:
+                spectrum = np.abs(np.fft.rfft(chunk))
+                frequencies = np.fft.rfftfreq(chunk.size, 1 / 48_000)
+                return float(spectrum[np.argmin(np.abs(frequencies - frequency))])
+
+            first = samples[:48_000]
+            second = samples[48_000:96_000]
+            first_music = tone_amplitude(first, 320)
+            second_music = tone_amplitude(second, 320)
+            assert first_music > 1_000_000
+            assert second_music > first_music * 0.5
+            assert tone_amplitude(samples, 1000) < tone_amplitude(samples, 320) * 0.02
+
+
+def test_concurrent_identical_assessment_submission_creates_one_job_and_conversation(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    video = _make_video(tmp_path / "double-submit.mp4")
+    with Provider() as provider:
+        app = _stack(tmp_path, monkeypatch, provider)
+        with _client(app) as owner:
+            _register(owner, "DoubleSubmit")
+            project = _create_project(owner, "DoubleSubmit")
+            asset = _upload(owner, project["project_id"], video)
+            session = owner.cookies.get(SESSION_COOKIE)
+            csrf = owner.cookies.get(CSRF_COOKIE)
+            assert session and csrf
+            with _client(app) as first, _client(app) as second:
+                for client in (first, second):
+                    client.cookies.set(SESSION_COOKIE, session)
+                    client.cookies.set(CSRF_COOKIE, csrf)
+                current = _workspace(first, project["project_id"])["project"]
+                payload = {
+                    "asset_ids": [asset["asset_id"]], "goal": "双击只提交一次",
+                    "target_duration_us": 1_000_000, "prompt": None, "skill_id": "campus",
+                    "mode": "collaborative", "render_options": {
+                        "subtitles": False, "keep_original": True, "fade": False,
+                        "music_asset_id": None,
+                    },
+                    "expected_revision": current["project_revision"],
+                    "idempotency_key": "double-submit-key",
+                }
+                with ThreadPoolExecutor(max_workers=2) as executor:
+                    responses = list(executor.map(
+                        lambda client: client.post(
+                            f"/api/projects/{project['project_id']}/assessment-jobs",
+                            json=payload, headers=_csrf(client),
+                        ),
+                        (first, second),
+                    ))
+                assert sorted(response.status_code for response in responses) == [200, 201]
+                assert len({response.json()["job"]["job_id"] for response in responses}) == 1
+                assert sorted(response.json()["created"] for response in responses) == [False, True]
+                workspace = _workspace(first, project["project_id"])
+                assert len(workspace["jobs"]) == 1
+                assert len(workspace["conversation"]) == 2
+                with app.state.database.read() as connection:
+                    assert connection.execute(
+                        "SELECT COUNT(*) FROM project_documents WHERE project_id = ? "
+                        "AND kind = 'conversation'", (project["project_id"],),
+                    ).fetchone()[0] == 1
+
+                # A later request must not make an older idempotency key stale.
+                later = _workspace(first, project["project_id"])["project"]
+                later_response = first.post(
+                    f"/api/projects/{project['project_id']}/assessment-jobs",
+                    json={
+                        **payload, "goal": "后续不同目标", "idempotency_key": "later-assessment",
+                        "expected_revision": later["project_revision"],
+                    },
+                    headers=_csrf(first),
+                )
+                assert later_response.status_code == 201, later_response.text
+                before_replay = _workspace(first, project["project_id"])
+                replay = second.post(
+                    f"/api/projects/{project['project_id']}/assessment-jobs",
+                    json=payload, headers=_csrf(second),
+                )
+                assert replay.status_code == 200, replay.text
+                assert replay.json()["created"] is False
+                assert replay.json()["job"]["job_id"] == responses[0].json()["job"]["job_id"]
+                after_replay = _workspace(first, project["project_id"])
+                assert after_replay["project"] == before_replay["project"]
+                assert after_replay["conversation"] == before_replay["conversation"]
+                assert len(after_replay["jobs"]) == 2
+            assert provider.analysis_calls == 0
+
+
+def test_analysis_timeout_is_visible_and_retry_succeeds_without_stale_pointer(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    video = _make_video(tmp_path / "provider-timeout.mp4")
+    with Provider() as provider:
+        provider.analysis_started = threading.Event()
+        provider.analysis_release = threading.Event()
+        monkeypatch.setenv("AICLIP_TIMEOUT_S", "0.1")
+        app = _stack(tmp_path, monkeypatch, provider)
+        worker = _worker(app)
+        with _client(app) as client:
+            _register(client, "ProviderTimeout")
+            project = _create_project(client, "ProviderTimeout")
+            asset = _upload(client, project["project_id"], video)
+            assessment = _create_assessment(
+                client, project["project_id"], asset["asset_id"],
+                key="provider-timeout-assessment", mode="collaborative",
+            )["job"]
+            thread = threading.Thread(target=worker.run_once)
+            thread.start()
+            try:
+                assert provider.analysis_started.wait(timeout=5)
+                thread.join(timeout=5)
+            finally:
+                provider.analysis_release.set()
+                thread.join(timeout=5)
+            assert not thread.is_alive()
+            workspace = _workspace(client, project["project_id"])
+            failed = workspace["jobs"][0]
+            assert failed["status"] == "failed" and failed["error_code"] == "provider_timeout"
+            assert "超时" in failed["error_message"]
+            assert workspace["creation_plan"] is None and workspace["artifacts"] == []
+            with app.state.database.read() as connection:
+                assert connection.execute(
+                    "SELECT COUNT(*) FROM analysis_cache WHERE project_id = ? AND status = 'ready'",
+                    (project["project_id"],),
+                ).fetchone()[0] == 0
+            retried = _retry(
+                client, project["project_id"], assessment["job_id"], "provider-timeout-retry",
+            )
+            assert worker.run_once() is True
+            recovered = next(
+                job for job in _workspace(client, project["project_id"])["jobs"]
+                if job["job_id"] == retried["job_id"]
+            )
+            assert recovered["status"] == "waiting_approval"
+            assert recovered["result"]["provider_calls"] == 1
+
+
+def test_complete_workspace_restart_preserves_current_artifact_and_download(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    video = _make_video(tmp_path / "restart-complete.mp4")
+    username = "RestartComplete"
+    with Provider() as provider:
+        app = _stack(tmp_path, monkeypatch, provider)
+        worker = _worker(app)
+        with _client(app) as client:
+            _register(client, username)
+            project = _create_project(client, "RestartComplete")
+            asset = _upload(client, project["project_id"], video)
+            _create_assessment(
+                client, project["project_id"], asset["asset_id"],
+                key="restart-complete-assessment", mode="collaborative",
+                goal="重启前已完成的创作目标", prompt="保留完整测试动作。",
+            )
+            before = _finish_collaborative_render(client, worker, project["project_id"])
+            assert before["artifacts"][0]["current"] is True
+
+        app = _stack(tmp_path, monkeypatch, provider)
+        with _client(app) as client:
+            _login(client, username)
+            restored = _workspace(client, project["project_id"])
+            for key in (
+                "creation_plan", "creation_plan_ref", "edit_plan", "edit_plan_ref",
+                "conversation", "assets", "jobs", "artifacts", "prompt", "render_options",
+                "last_success_artifact_id", "workflow_stage",
+            ):
+                assert restored[key] == before[key], key
+            assert restored["project"]["project_revision"] == before["project"]["project_revision"]
+            _assert_valid_download(client, restored["artifacts"][0])
+            assert provider.analysis_calls == 2
+        assert video.exists()
+
+
+def test_analysis_cache_restart_and_semantic_invalidation_matrix(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    video = _make_video(tmp_path / "cache-base.mp4")
+    replacement_video = _make_video(tmp_path / "cache-replacement.mp4", duration=2)
+    username = "CacheMatrix"
+    with Provider() as provider:
+        app = _stack(tmp_path, monkeypatch, provider)
+        worker = _worker(app)
+        with _client(app) as client:
+            _register(client, username)
+            project = _create_project(client, "CacheMatrix")
+            asset = _upload(client, project["project_id"], video)
+            first = _run_isolated_assessment(
+                client, worker, project["project_id"], asset["asset_id"], "cache-base",
+            )
+            assert first["result"]["cached"] is False
+            assert provider.analysis_calls == 1
+            before = _workspace(client, project["project_id"])
+
+        # Rebuild the real application against the same SQLite/media directory.
+        app = _stack(tmp_path, monkeypatch, provider)
+        worker = _worker(app)
+        with _client(app) as client:
+            _login(client, username)
+            restored = _workspace(client, project["project_id"])
+            for key in (
+                "creation_plan", "creation_plan_ref", "conversation", "assets", "jobs", "artifacts", "prompt",
+            ):
+                assert restored[key] == before[key], key
+            cached = _run_isolated_assessment(
+                client, worker, project["project_id"], asset["asset_id"], "cache-after-restart",
+            )
+            assert cached["result"]["cached"] is True
+            assert cached["result"]["provider_calls"] == 0
+            assert provider.analysis_calls == 1
+
+            replacement = _upload(
+                client, project["project_id"], replacement_video,
+                expected_revision=_workspace(client, project["project_id"])["project"]["project_revision"],
+                key="cache-replacement-asset",
+            )
+            changed = _run_isolated_assessment(
+                client, worker, project["project_id"], replacement["asset_id"], "cache-media-change",
+            )
+            assert changed["result"]["cached"] is False
+            assert provider.analysis_calls == 2
+
+            prompted = _run_isolated_assessment(
+                client, worker, project["project_id"], asset["asset_id"], "cache-prompt-change",
+                prompt="只使用明确可见的动作，并说明每个裁切理由。",
+            )
+            assert prompted["result"]["cached"] is False
+            assert provider.analysis_calls == 3
+
+            blank_default = _run_isolated_assessment(
+                client, worker, project["project_id"], asset["asset_id"], "cache-blank-default",
+                prompt="  \n  ",
+            )
+            assert blank_default["result"]["cached"] is True
+            assert provider.analysis_calls == 3
+
+            target = _run_isolated_assessment(
+                client, worker, project["project_id"], asset["asset_id"], "cache-target-change",
+                target_us=2_000_000,
+            )
+            assert target["result"]["cached"] is False
+            assert provider.analysis_calls == 4
+
+            import server.analysis as analysis_module
+
+            original_loader = analysis_module.load_skills
+            skills = original_loader()
+            customized = replace(skills["campus"], version="offline-skill-v2")
+            monkeypatch.setattr(
+                analysis_module, "load_skills", lambda: {**skills, "campus": customized},
+            )
+            try:
+                skilled = _run_isolated_assessment(
+                    client, worker, project["project_id"], asset["asset_id"], "cache-skill-change",
+                )
+            finally:
+                monkeypatch.setattr(analysis_module, "load_skills", original_loader)
+            assert skilled["result"]["cached"] is False
+            assert provider.analysis_calls == 5
+
+            analysis = app.state.analysis_service
+            base_settings = analysis.settings
+            analysis.settings = replace(base_settings, analysis_model="offline-model-v2")
+            modeled = _run_isolated_assessment(
+                client, worker, project["project_id"], asset["asset_id"], "cache-model-change",
+            )
+            assert modeled["result"]["cached"] is False
+            assert provider.analysis_calls == 6
+            analysis.settings = replace(
+                base_settings, analysis_model="offline-model-v2", analysis_model_revision="rev-b",
+            )
+            revised = _run_isolated_assessment(
+                client, worker, project["project_id"], asset["asset_id"], "cache-revision-change",
+            )
+            assert revised["result"]["cached"] is False
+            assert provider.analysis_calls == 7
+            analysis.settings = base_settings
+
+
+def test_analysis_cache_does_not_reanalyze_render_only_or_project_metadata_changes(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    video = _make_video(tmp_path / "cache-options.mp4")
+    music_path = tmp_path / "cache-music.wav"
+    subprocess.run([
+        "ffmpeg", "-nostdin", "-v", "error", "-xerror", "-y",
+        "-f", "lavfi", "-i", "sine=frequency=330:sample_rate=48000:duration=1",
+        str(music_path),
+    ], check=True, capture_output=True, timeout=60)
+    with Provider() as provider:
+        app = _stack(tmp_path, monkeypatch, provider)
+        worker = _worker(app)
+        with _client(app) as client:
+            _register(client, "CacheRenderOptions")
+            project = _create_project(client, "CacheRenderOptions")
+            asset = _upload(client, project["project_id"], video)
+            music = _upload(
+                client, project["project_id"], music_path, expected_revision=2,
+                media_type="audio", key="cache-music-asset",
+            )
+            variants = [
+                ("cache-options-base", {}),
+                ("cache-options-subtitles", {"subtitles": True}),
+                ("cache-options-original", {"keep_original": False}),
+                ("cache-options-fade", {"fade": True}),
+                ("cache-options-music", {"music_asset_id": music["asset_id"]}),
+                ("cache-options-mode", {"mode": "fine"}),
+            ]
+            for index, (key, options) in enumerate(variants):
+                job = _run_isolated_assessment(
+                    client, worker, project["project_id"], asset["asset_id"], key, **options,
+                )
+                assert job["result"]["cached"] is (index > 0), (key, job["result"])
+                assert job["result"]["provider_calls"] == (0 if index > 0 else 1)
+                assert provider.analysis_calls == 1
+
+            current = _workspace(client, project["project_id"])["project"]
+            patched = client.patch(
+                f"/api/projects/{project['project_id']}",
+                json={
+                    "name": "只改项目元信息", "active_stage": "editing",
+                    "expected_revision": current["project_revision"],
+                },
+                headers=_csrf(client),
+            )
+            assert patched.status_code == 200, patched.text
+            metadata = _run_isolated_assessment(
+                client, worker, project["project_id"], asset["asset_id"], "cache-project-metadata",
+            )
+            assert metadata["result"]["cached"] is True
+            assert metadata["result"]["provider_calls"] == 0
+            assert provider.analysis_calls == 1
+
+
+def test_server_validator_boundary_rounding_is_repaired_reviewed_and_rendered(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    video = _make_video(tmp_path / "validator-rounding.mp4", duration=2)
+    with Provider() as provider:
+        app = _stack(tmp_path, monkeypatch, provider)
+        worker = _worker(app)
+        with _client(app) as client:
+            _register(client, "ValidatorRounding")
+            project = _create_project(client, "ValidatorRounding")
+            asset = _upload(client, project["project_id"], video)
+            _create_assessment(
+                client, project["project_id"], asset["asset_id"],
+                key="validator-rounding-assessment", mode="collaborative", target_us=2_000_000,
+            )
+            assert worker.run_once() is True
+            _approve(client, project["project_id"], "creation")
+            provider.selection_responses = [{
+                "tool": "assemble", "workflow_id": "campus_vlog_v1",
+                "clips": [{
+                    "source_id": "video_01", "start": 0, "end": 2.03,
+                    "reason": "0.05秒内边界取整修复",
+                }],
+            }]
+            assert worker.run_once() is True
+            workspace = _workspace(client, project["project_id"])
+            selection = next(job for job in workspace["jobs"] if job["type"] == "selection")
+            assert selection["status"] == "waiting_approval"
+            assert workspace["edit_plan"]["clips"][0]["end_us"] == 2_000_000
+            assert [row["code"] for row in workspace["edit_plan"]["repairs"]] == [
+                "BOUNDARY_ROUNDING"
+            ]
+            assert provider.analysis_calls == 2
+            with app.state.database.read() as connection:
+                events = connection.execute(
+                    "SELECT action, payload_json FROM job_events WHERE job_id = ?",
+                    (selection["job_id"],),
+                ).fetchall()
+            assert any(
+                row["action"] == "validation_repaired"
+                and "BOUNDARY_ROUNDING" in row["payload_json"] for row in events
+            )
+            _approve(client, project["project_id"], "cut")
+            assert worker.run_once() is True
+            final = _workspace(client, project["project_id"])
+            assert final["artifacts"][0]["current"] is True
+            _assert_valid_download(client, final["artifacts"][0])
+
+
+@pytest.mark.parametrize(
+    ("variant", "invalid_clip", "expected_issue"),
+    [
+        ("unknown", {"source_id": "video_99", "start": 0, "end": 1, "reason": "未知素材"}, "SOURCE_UNKNOWN"),
+        ("nan", {"source_id": "video_01", "start": 0, "end": float("nan"), "reason": "非有限时间"}, "TIME_FINITE"),
+        ("range", {"source_id": "video_01", "start": 0, "end": 3, "reason": "越界"}, "TIME_RANGE"),
+    ],
+)
+def test_server_validator_exhaustion_preserves_previous_artifact_and_events(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch,
+    variant: str, invalid_clip: dict[str, Any], expected_issue: str,
+) -> None:
+    video = _make_video(tmp_path / f"validator-{variant}.mp4", duration=2)
+    with Provider() as provider:
+        app = _stack(tmp_path, monkeypatch, provider)
+        worker = _worker(app)
+        with _client(app) as client:
+            _register(client, f"Validator-{variant}")
+            project = _create_project(client, f"Validator-{variant}")
+            asset = _upload(client, project["project_id"], video)
+            _create_assessment(
+                client, project["project_id"], asset["asset_id"],
+                key=f"validator-{variant}-initial", mode="collaborative",
+            )
+            initial = _finish_collaborative_render(client, worker, project["project_id"])
+            old_artifact = initial["artifacts"][0]
+
+            _create_assessment(
+                client, project["project_id"], asset["asset_id"],
+                key=f"validator-{variant}-new", mode="collaborative",
+                target_us=2_000_000, goal=f"{variant}触发有界校验重试",
+            )
+            assert worker.run_once() is True
+            _approve(client, project["project_id"], "creation")
+            invalid = {
+                "tool": "assemble", "workflow_id": "campus_vlog_v1", "clips": [invalid_clip],
+            }
+            provider.selection_responses = [invalid, invalid]
+            before_calls = provider.analysis_calls
+            assert worker.run_once() is True
+            workspace = _workspace(client, project["project_id"])
+            failed = next(
+                job for job in workspace["jobs"]
+                if job["type"] == "selection" and job["status"] == "failed"
+            )
+            assert failed["error_code"] == "invalid_edit_plan"
+            assert provider.analysis_calls == before_calls + 2
+            assert expected_issue in json.dumps(provider.analysis_payloads[-1], ensure_ascii=False)
+            assert workspace["last_success_artifact_id"] == old_artifact["artifact_id"]
+            assert workspace["artifacts"] == [old_artifact]
+            _assert_valid_download(client, old_artifact)
+            with app.state.database.read() as connection:
+                assert connection.execute(
+                    "SELECT COUNT(*) FROM analysis_cache WHERE project_id = ? "
+                    "AND analysis_type = 'selection'", (project["project_id"],),
+                ).fetchone()[0] == 1
+                assert connection.execute(
+                    "SELECT COUNT(*) FROM project_documents WHERE project_id = ? "
+                    "AND kind = 'edit_plan'", (project["project_id"],),
+                ).fetchone()[0] == 1
+                rejected = connection.execute(
+                    "SELECT payload_json FROM job_events WHERE job_id = ? "
+                    "AND action = 'validation_rejected'", (failed["job_id"],),
+                ).fetchone()
+            assert rejected is not None and expected_issue in rejected["payload_json"]
+
+
+def test_server_selection_cannot_invoke_render_tool_outside_stage(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    video = _make_video(tmp_path / "stage-tool.mp4")
+    with Provider() as provider:
+        app = _stack(tmp_path, monkeypatch, provider)
+        worker = _worker(app)
+        with _client(app) as client:
+            _register(client, "StageTool")
+            project = _create_project(client, "StageTool")
+            asset = _upload(client, project["project_id"], video)
+            _create_assessment(
+                client, project["project_id"], asset["asset_id"],
+                key="stage-tool-assessment", mode="collaborative",
+            )
+            assert worker.run_once() is True
+            _approve(client, project["project_id"], "creation")
+            provider.selection_responses = [{"tool": "render"}]
+            assert worker.run_once() is True
+            workspace = _workspace(client, project["project_id"])
+            selection = next(job for job in workspace["jobs"] if job["type"] == "selection")
+            assert selection["status"] == "failed" and selection["error_code"] == "invalid_edit_plan"
+            assert not any(job["type"] == "render" for job in workspace["jobs"])
+            assert workspace["artifacts"] == []
 
 
 def test_s2_gap_pickup_traceability_and_scoped_cache_invalidation(
@@ -805,6 +1619,68 @@ def test_new_assessment_immediately_fences_old_selection_and_render(
             assert current["pending_milestone"] == "creation"
 
 
+def test_running_old_render_can_only_be_historical_after_goal_change(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    video = _make_video(tmp_path / "running-stale.mp4")
+    with Provider() as provider:
+        app = _stack(tmp_path, monkeypatch, provider)
+        worker = _worker(app)
+        original_render = Workspace.render
+        rendered = threading.Event()
+        release_publish = threading.Event()
+
+        def pause_before_publish(self: Workspace, *args: Any, **kwargs: Any) -> Any:
+            result = original_render(self, *args, **kwargs)
+            rendered.set()
+            if not release_publish.wait(timeout=10):
+                raise RuntimeError("injected publication gate timeout")
+            return result
+
+        monkeypatch.setattr(Workspace, "render", pause_before_publish)
+        with _client(app) as client:
+            _register(client, "RunningStale")
+            project = _create_project(client, "RunningStale")
+            asset = _upload(client, project["project_id"], video)
+            _create_assessment(
+                client, project["project_id"], asset["asset_id"],
+                key="running-stale-old", mode="collaborative", goal="旧目标",
+            )
+            assert worker.run_once() is True
+            _approve(client, project["project_id"], "creation")
+            assert worker.run_once() is True
+            _approve(client, project["project_id"], "cut")
+            old_render = next(
+                job for job in _workspace(client, project["project_id"])["jobs"]
+                if job["type"] == "render"
+            )
+            thread = threading.Thread(target=worker.run_once)
+            thread.start()
+            try:
+                assert rendered.wait(timeout=10)
+                _create_assessment(
+                    client, project["project_id"], asset["asset_id"],
+                    key="running-stale-new", mode="collaborative", goal="新目标",
+                )
+            finally:
+                release_publish.set()
+                thread.join(timeout=15)
+            assert not thread.is_alive()
+            workspace = _workspace(client, project["project_id"])
+            old_job = next(job for job in workspace["jobs"] if job["job_id"] == old_render["job_id"])
+            assert old_job["status"] == "succeeded"
+            assert len(workspace["artifacts"]) == 1
+            assert workspace["artifacts"][0]["current"] is False
+            assert workspace["last_success_artifact_id"] is None
+            assert workspace["workflow_stage"] == "assess" and workspace["goal"] == "新目标"
+            monkeypatch.setattr(Workspace, "render", original_render)
+            assert worker.run_once() is True
+            current = _workspace(client, project["project_id"])
+            assert current["creation_plan"]["goal"] == "新目标"
+            assert current["pending_milestone"] == "creation"
+            assert current["artifacts"][0]["current"] is False
+
+
 @pytest.mark.parametrize("execute_assessment", [False, True])
 def test_delete_cancels_queued_or_waiting_job_and_reclaims_only_target_project(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch, execute_assessment: bool,
@@ -929,6 +1805,40 @@ def test_running_worker_delete_waits_for_cancellation_and_late_reply_cannot_resu
                         f"SELECT COUNT(*) FROM {table} WHERE project_id = ?",
                         (project["project_id"],),
                     ).fetchone()[0] == 0
+
+
+@pytest.mark.parametrize(
+    ("variant", "clips", "expected_warning"),
+    [
+        ("single", [{"source_id": "video_01", "start": 0, "end": 1, "reason": "单片段"}], "只有一个片段"),
+        ("short", [
+            {"source_id": "video_01", "start": 0, "end": 0.04, "reason": "短前段"},
+            {"source_id": "video_01", "start": 0.04, "end": 0.08, "reason": "短后段"},
+        ], "太短"),
+    ],
+)
+def test_fade_single_or_too_short_clips_have_visible_safe_fallback(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch,
+    variant: str, clips: list[dict[str, Any]], expected_warning: str,
+) -> None:
+    video = _make_video(tmp_path / f"fade-{variant}.mp4")
+    with Provider() as provider:
+        provider.clips = clips
+        app = _stack(tmp_path, monkeypatch, provider)
+        worker = _worker(app)
+        with _client(app) as client:
+            _register(client, f"Fade-{variant}")
+            project = _create_project(client, f"Fade-{variant}")
+            asset = _upload(client, project["project_id"], video)
+            _create_assessment(
+                client, project["project_id"], asset["asset_id"],
+                key=f"fade-{variant}-assessment", mode="collaborative", fade=True,
+            )
+            workspace = _finish_collaborative_render(client, worker, project["project_id"])
+            render = workspace["jobs"][-1]
+            assert any(expected_warning in warning for warning in render["result"]["warnings"])
+            assert not any("淡黑转场" in effect for effect in render["result"]["effects"])
+            _assert_valid_download(client, workspace["artifacts"][0])
 
 
 @pytest.mark.parametrize("failure_mode", ["missing", "corrupt"])

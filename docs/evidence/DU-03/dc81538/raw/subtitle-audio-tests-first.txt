@@ -1,0 +1,165 @@
+FFFF                                                                     [100%]
+================================== FAILURES ===================================
+__ test_server_subtitles_persist_mapped_vtt_and_are_burned_into_real_frames ___
+
+tmp_path = WindowsPath('C:/Users/lpp/AppData/Local/Temp/pytest-of-lpp/pytest-151/test_server_subtitles_persist_0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x000002B65EA963F0>
+
+    def test_server_subtitles_persist_mapped_vtt_and_are_burned_into_real_frames(
+        tmp_path: Path, monkeypatch: pytest.MonkeyPatch,
+    ) -> None:
+        video = _make_video(tmp_path / "subtitle-map.mp4", duration=2)
+        with Provider() as provider:
+            provider.clips = [
+                {"source_id": "video_01", "start": 1, "end": 2, "reason": "浣跨敤婧愮墖绗簩绉?},
+            ]
+            provider.asr_sentences = [{
+                "begin_time": 250, "end_time": 750, "text": "Mapped dialogue", "sentence_end": True,
+            }]
+            app = _stack(tmp_path, monkeypatch, provider)
+            worker = _worker(app)
+            with _client(app) as client:
+                _register(client, "SubtitleMapping")
+                project = _create_project(client, "SubtitleMapping")
+                asset = _upload(client, project["project_id"], video)
+                _create_assessment(
+                    client, project["project_id"], asset["asset_id"],
+                    key="subtitle-map-assessment", mode="collaborative", subtitles=True,
+                )
+                workspace = _finish_collaborative_render(client, worker, project["project_id"])
+                render = workspace["jobs"][-1]
+>               assert render["result"]["subtitles_vtt"] is not None
+                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E               KeyError: 'subtitles_vtt'
+
+tests\p3\test_du03_workflow.py:706: KeyError
+______ test_server_silent_input_skips_asr_and_exports_legal_silent_audio ______
+
+tmp_path = WindowsPath('C:/Users/lpp/AppData/Local/Temp/pytest-of-lpp/pytest-151/test_server_silent_input_skips0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x000002B677CFB5C0>
+
+    def test_server_silent_input_skips_asr_and_exports_legal_silent_audio(
+        tmp_path: Path, monkeypatch: pytest.MonkeyPatch,
+    ) -> None:
+        video = _make_silent_video(tmp_path / "silent.mp4")
+        with Provider() as provider:
+            app = _stack(tmp_path, monkeypatch, provider)
+            worker = _worker(app)
+            with _client(app) as client:
+                _register(client, "SilentInput")
+                project = _create_project(client, "SilentInput")
+                asset = _upload(client, project["project_id"], video)
+                assert asset["probe"]["has_audio"] is False
+                _create_assessment(
+                    client, project["project_id"], asset["asset_id"],
+                    key="silent-assessment", mode="collaborative", subtitles=True,
+                )
+                workspace = _finish_collaborative_render(client, worker, project["project_id"])
+                render = workspace["jobs"][-1]
+                assert provider.asr_calls == 0
+>               assert render["result"]["subtitles_vtt"] is None
+                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E               KeyError: 'subtitles_vtt'
+
+tests\p3\test_du03_workflow.py:748: KeyError
+____ test_server_asr_failure_warns_and_preserves_decodable_original_audio _____
+
+tmp_path = WindowsPath('C:/Users/lpp/AppData/Local/Temp/pytest-of-lpp/pytest-151/test_server_asr_failure_warns_0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x000002B679072F90>
+
+    def test_server_asr_failure_warns_and_preserves_decodable_original_audio(
+        tmp_path: Path, monkeypatch: pytest.MonkeyPatch,
+    ) -> None:
+        video = _make_video(tmp_path / "asr-failure.mp4")
+        with Provider() as provider:
+            provider.asr_failures = 1
+            app = _stack(tmp_path, monkeypatch, provider)
+            worker = _worker(app)
+            with _client(app) as client:
+                _register(client, "ASRFailure")
+                project = _create_project(client, "ASRFailure")
+                asset = _upload(client, project["project_id"], video)
+                _create_assessment(
+                    client, project["project_id"], asset["asset_id"],
+                    key="asr-failure-assessment", mode="collaborative", subtitles=True,
+                )
+                workspace = _finish_collaborative_render(client, worker, project["project_id"])
+                render = workspace["jobs"][-1]
+                assert provider.asr_calls == 1
+>               assert render["result"]["subtitles_vtt"] is None
+                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E               KeyError: 'subtitles_vtt'
+
+tests\p3\test_du03_workflow.py:789: KeyError
+_________ test_short_music_loops_and_muting_original_removes_its_tone _________
+
+tmp_path = WindowsPath('C:/Users/lpp/AppData/Local/Temp/pytest-of-lpp/pytest-151/test_short_music_loops_and_mut0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x000002B67938B8A0>
+
+    def test_short_music_loops_and_muting_original_removes_its_tone(
+        tmp_path: Path, monkeypatch: pytest.MonkeyPatch,
+    ) -> None:
+        video = _make_video(tmp_path / "loop-music.mp4", duration=2)
+        music_path = tmp_path / "short-music.wav"
+        subprocess.run([
+            "ffmpeg", "-nostdin", "-v", "error", "-xerror", "-y",
+            "-f", "lavfi", "-i", "sine=frequency=330:sample_rate=48000:duration=0.25",
+            str(music_path),
+        ], check=True, capture_output=True, timeout=60)
+        with Provider() as provider:
+            provider.clips = [
+                {"source_id": "video_01", "start": 0, "end": 1, "reason": "绗竴绉?},
+                {"source_id": "video_01", "start": 1, "end": 2, "reason": "绗簩绉?},
+            ]
+            app = _stack(tmp_path, monkeypatch, provider)
+            worker = _worker(app)
+            with _client(app) as client:
+                _register(client, "LoopingMusic")
+                project = _create_project(client, "LoopingMusic")
+                asset = _upload(client, project["project_id"], video)
+                music = _upload(
+                    client, project["project_id"], music_path, expected_revision=2,
+                    media_type="audio", key="short-music",
+                )
+                _create_assessment(
+                    client, project["project_id"], asset["asset_id"],
+                    key="loop-music-assessment", mode="collaborative", target_us=2_000_000,
+                    keep_original=False, music_asset_id=music["asset_id"],
+                )
+                workspace = _finish_collaborative_render(client, worker, project["project_id"])
+                response = client.get(workspace["artifacts"][0]["download_url"])
+                assert response.status_code == 200
+                rendered = tmp_path / "loop-music-output.mp4"
+                rendered.write_bytes(response.content)
+                pcm = subprocess.run([
+                    "ffmpeg", "-v", "error", "-i", str(rendered), "-ac", "1", "-ar", "48000",
+                    "-f", "s16le", "-",
+                ], check=True, capture_output=True, timeout=60).stdout
+                samples = np.frombuffer(pcm, dtype=np.int16).astype(np.float64)
+                assert samples.size >= 96_000
+    
+                def tone_amplitude(chunk: np.ndarray, frequency: float) -> float:
+                    spectrum = np.abs(np.fft.rfft(chunk))
+                    frequencies = np.fft.rfftfreq(chunk.size, 1 / 48_000)
+                    return float(spectrum[np.argmin(np.abs(frequencies - frequency))])
+    
+                first = samples[:48_000]
+                second = samples[48_000:96_000]
+                first_music = tone_amplitude(first, 330)
+                second_music = tone_amplitude(second, 330)
+>               assert first_music > 1_000_000
+E               assert 19978.96125232879 > 1000000
+
+tests\p3\test_du03_workflow.py:858: AssertionError
+============================== warnings summary ===============================
+.venv\Lib\site-packages\fastapi\testclient.py:1
+  C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-phase3-du02\.venv\Lib\site-packages\fastapi\testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.
+    from starlette.testclient import TestClient as TestClient  # noqa
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ===========================
+FAILED tests/p3/test_du03_workflow.py::test_server_subtitles_persist_mapped_vtt_and_are_burned_into_real_frames
+FAILED tests/p3/test_du03_workflow.py::test_server_silent_input_skips_asr_and_exports_legal_silent_audio
+FAILED tests/p3/test_du03_workflow.py::test_server_asr_failure_warns_and_preserves_decodable_original_audio
+FAILED tests/p3/test_du03_workflow.py::test_short_music_loops_and_muting_original_removes_its_tone
+4 failed, 16 deselected, 1 warning in 17.53s

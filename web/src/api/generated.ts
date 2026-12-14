@@ -893,6 +893,8 @@ export interface components {
             goal: string;
             /** Target Duration Us */
             target_duration_us?: number | null;
+            /** Prompt */
+            prompt?: string | null;
             render_options?: components["schemas"]["RenderOptionsRequest"];
             /** Conversation */
             conversation?: components["schemas"]["ConversationMessageResponse"][];

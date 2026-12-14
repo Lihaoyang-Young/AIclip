@@ -123,6 +123,7 @@ function baseWorkspace(): Workspace {
     pending_milestone: null,
     goal: "",
     target_duration_us: null,
+    prompt: null,
     render_options: { subtitles: false, keep_original: true, fade: false },
     conversation: [],
     creation_plan: null,
@@ -161,6 +162,7 @@ describe("WorkflowPanel real API actions", () => {
       goal: "5秒测试目标",
       target_duration_us: 5_000_000,
       mode: "fine",
+      prompt: null,
       render_options: { subtitles: true, keep_original: true, fade: false, music_asset_id: "music1" },
       expected_revision: 1,
     }));
@@ -168,6 +170,21 @@ describe("WorkflowPanel real API actions", () => {
     expect(input.idempotency_key).toMatch(/^assessment-/);
     expect(onProjectChange).toHaveBeenCalledWith(createdProject);
     expect(onRefresh).toHaveBeenCalledTimes(2);
+  });
+
+  it("submits a custom prompt while the existing blank path stays on the default", async () => {
+    const user = userEvent.setup();
+    const workspace = baseWorkspace();
+    vi.mocked(createAssessmentJob).mockResolvedValue({
+      job: jobFixture(), project, created: true,
+    });
+    render(<WorkflowPanel workspace={workspace} stage="assets" disabled={false} onProjectChange={vi.fn()} onRefresh={vi.fn().mockResolvedValue(workspace)} />);
+    await user.type(screen.getByLabelText("剪辑目标"), "自定义提示词目标");
+    await user.type(screen.getByLabelText("自定义提示词（可选）"), "保留完整动作，不虚构缺失素材。");
+    await user.click(screen.getByRole("button", { name: "开始素材评估" }));
+    expect(createAssessmentJob).toHaveBeenCalledWith("p1", expect.objectContaining({
+      prompt: "保留完整动作，不虚构缺失素材。",
+    }));
   });
 
   it("binds creation approval to the current revision and full plan hash", async () => {

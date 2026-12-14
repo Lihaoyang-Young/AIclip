@@ -1,0 +1,35 @@
+# 2026-12-14～15，仓库根目录，Python=.venv；E2E前显式将.venv/Scripts加入PATH。
+
+python -m pytest tests/p3/test_du03_workflow.py -k analysis_cache_ -q
+# 首次1 failed/1 passed：raw/cache-matrix-first.txt；修复后2 passed。
+python -m pytest tests/p3/test_du03_workflow.py -k 'server_subtitles or server_silent or server_asr or short_music' -q
+# 首次4 failed：raw/subtitle-audio-tests-first.txt；修复VTT和循环测试信号后4 passed。
+python -m pytest tests/p3/test_du03_workflow.py -k 'server_validator or server_selection_cannot' -q
+# 首次5 failed：raw/validator-tests-first.txt；修复后5 passed。
+python -m pytest tests/p3/test_du03_workflow.py -k analysis_timeout -q
+# 首次internal_error：raw/timeout-test-first.txt；修复后1 passed（含重试）。
+python -m pytest tests/p3/test_du03_workflow.py -k concurrent_identical -q
+# 初次同键并发通过；新增延迟重放后409：raw/late-idempotency-first.txt；修复后1 passed。
+python -m pytest tests/p3/test_du03_workflow.py -k 'running_old_render or fade_single_or' -q
+# 3 passed。
+python -m pytest tests/p3/test_du03_jobs.py -k concurrency_limits -q
+# 1 passed；实测analysis<=2/render<=1/total<=4。
+python -m pytest tests/p3/test_du03_jobs.py -k ready_artifact -q
+# 1 passed；ready保留，pending/orphan清理。
+python -m pytest tests/p3/test_du03_workflow.py -k complete_workspace_restart -q
+# 1 passed。
+python -m pytest tests/p3/test_du03.py -k v1_to_v2 -q
+# 1 passed；旧Asset显式409边界。
+
+python scripts/export_openapi.py
+npm --prefix web run generate:api
+npm --prefix web run check
+# 28 passed，typecheck/build passed。
+
+python -m pytest -q
+# 中间全量143 passed+9 subtests：raw/pytest-all-boundary-matrix.txt。
+# 最新恢复/幂等/迁移补验后145 passed+9 subtests、0 skip：raw/pytest-all-recovery.txt。
+npm --prefix web run test:e2e
+# 12 passed：raw/e2e-boundary-matrix.txt。
+
+# 未调用真实Qwen/ASR，未push/合并，未进入HC-03。

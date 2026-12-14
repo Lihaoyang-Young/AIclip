@@ -1,0 +1,281 @@
+FFFFF                                                                    [100%]
+================================== FAILURES ===================================
+__ test_server_validator_boundary_rounding_is_repaired_reviewed_and_rendered __
+
+tmp_path = WindowsPath('C:/Users/lpp/AppData/Local/Temp/pytest-of-lpp/pytest-153/test_server_validator_boundary0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x000001D5400AA3F0>
+
+    def test_server_validator_boundary_rounding_is_repaired_reviewed_and_rendered(
+        tmp_path: Path, monkeypatch: pytest.MonkeyPatch,
+    ) -> None:
+        video = _make_video(tmp_path / "validator-rounding.mp4", duration=2)
+        with Provider() as provider:
+            app = _stack(tmp_path, monkeypatch, provider)
+            worker = _worker(app)
+            with _client(app) as client:
+                _register(client, "ValidatorRounding")
+                project = _create_project(client, "ValidatorRounding")
+                asset = _upload(client, project["project_id"], video)
+                _create_assessment(
+                    client, project["project_id"], asset["asset_id"],
+                    key="validator-rounding-assessment", mode="collaborative", target_us=2_000_000,
+                )
+                assert worker.run_once() is True
+                _approve(client, project["project_id"], "creation")
+                provider.selection_responses = [{
+                    "tool": "assemble", "workflow_id": "campus_vlog_v1",
+                    "clips": [{
+                        "source_id": "video_01", "start": 0, "end": 2.03,
+                        "reason": "0.05绉掑唴杈圭晫鍙栨暣淇",
+                    }],
+                }]
+                assert worker.run_once() is True
+                workspace = _workspace(client, project["project_id"])
+                selection = next(job for job in workspace["jobs"] if job["type"] == "selection")
+                assert selection["status"] == "waiting_approval"
+                assert workspace["edit_plan"]["clips"][0]["end_us"] == 2_000_000
+                assert [row["code"] for row in workspace["edit_plan"]["repairs"]] == [
+                    "BOUNDARY_ROUNDING"
+                ]
+                assert provider.analysis_calls == 2
+                with app.state.database.read() as connection:
+                    events = connection.execute(
+                        "SELECT action, payload_json FROM job_events WHERE job_id = ?",
+                        (selection["job_id"],),
+                    ).fetchall()
+>               assert any(
+                    row["action"] == "validation_repaired"
+                    and "BOUNDARY_ROUNDING" in row["payload_json"] for row in events
+                )
+E               assert False
+E                +  where False = any(<generator object test_server_validator_boundary_rounding_is_repaired_reviewed_and_rendered.<locals>.<genexpr> at 0x000001D55747DD80>)
+
+tests\p3\test_du03_workflow.py:1064: AssertionError
+_ test_server_validator_exhaustion_preserves_previous_artifact_and_events[unknown-invalid_clip0-SOURCE_UNKNOWN] _
+
+tmp_path = WindowsPath('C:/Users/lpp/AppData/Local/Temp/pytest-of-lpp/pytest-153/test_server_validator_exhausti0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x000001D5572C3950>
+variant = 'unknown'
+invalid_clip = {'source_id': 'video_99', 'start': 0, 'end': 1, 'reason': '鏈煡绱犳潗'}
+expected_issue = 'SOURCE_UNKNOWN'
+
+    @pytest.mark.parametrize(
+        ("variant", "invalid_clip", "expected_issue"),
+        [
+            ("unknown", {"source_id": "video_99", "start": 0, "end": 1, "reason": "鏈煡绱犳潗"}, "SOURCE_UNKNOWN"),
+            ("nan", {"source_id": "video_01", "start": 0, "end": float("nan"), "reason": "闈炴湁闄愭椂闂?}, "TIME_FINITE"),
+            ("range", {"source_id": "video_01", "start": 0, "end": 3, "reason": "瓒婄晫"}, "TIME_RANGE"),
+        ],
+    )
+    def test_server_validator_exhaustion_preserves_previous_artifact_and_events(
+        tmp_path: Path, monkeypatch: pytest.MonkeyPatch,
+        variant: str, invalid_clip: dict[str, Any], expected_issue: str,
+    ) -> None:
+        video = _make_video(tmp_path / f"validator-{variant}.mp4", duration=2)
+        with Provider() as provider:
+            app = _stack(tmp_path, monkeypatch, provider)
+            worker = _worker(app)
+            with _client(app) as client:
+                _register(client, f"Validator-{variant}")
+                project = _create_project(client, f"Validator-{variant}")
+                asset = _upload(client, project["project_id"], video)
+                _create_assessment(
+                    client, project["project_id"], asset["asset_id"],
+                    key=f"validator-{variant}-initial", mode="collaborative",
+                )
+                initial = _finish_collaborative_render(client, worker, project["project_id"])
+                old_artifact = initial["artifacts"][0]
+    
+                _create_assessment(
+                    client, project["project_id"], asset["asset_id"],
+                    key=f"validator-{variant}-new", mode="collaborative",
+                    target_us=2_000_000, goal=f"{variant}瑙﹀彂鏈夌晫鏍￠獙閲嶈瘯",
+                )
+                assert worker.run_once() is True
+                _approve(client, project["project_id"], "creation")
+                invalid = {
+                    "tool": "assemble", "workflow_id": "campus_vlog_v1", "clips": [invalid_clip],
+                }
+                provider.selection_responses = [invalid, invalid]
+                before_calls = provider.analysis_calls
+                assert worker.run_once() is True
+                workspace = _workspace(client, project["project_id"])
+                failed = next(
+                    job for job in workspace["jobs"]
+                    if job["type"] == "selection" and job["status"] == "failed"
+                )
+>               assert failed["error_code"] == "invalid_edit_plan"
+E               AssertionError: assert 'internal_error' == 'invalid_edit_plan'
+E                 
+E                 - invalid_edit_plan
+E                 + internal_error
+
+tests\p3\test_du03_workflow.py:1120: AssertionError
+_ test_server_validator_exhaustion_preserves_previous_artifact_and_events[nan-invalid_clip1-TIME_FINITE] _
+
+tmp_path = WindowsPath('C:/Users/lpp/AppData/Local/Temp/pytest-of-lpp/pytest-153/test_server_validator_exhausti1')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x000001D55761FBF0>
+variant = 'nan'
+invalid_clip = {'source_id': 'video_01', 'start': 0, 'end': nan, 'reason': '闈炴湁闄愭椂闂?}
+expected_issue = 'TIME_FINITE'
+
+    @pytest.mark.parametrize(
+        ("variant", "invalid_clip", "expected_issue"),
+        [
+            ("unknown", {"source_id": "video_99", "start": 0, "end": 1, "reason": "鏈煡绱犳潗"}, "SOURCE_UNKNOWN"),
+            ("nan", {"source_id": "video_01", "start": 0, "end": float("nan"), "reason": "闈炴湁闄愭椂闂?}, "TIME_FINITE"),
+            ("range", {"source_id": "video_01", "start": 0, "end": 3, "reason": "瓒婄晫"}, "TIME_RANGE"),
+        ],
+    )
+    def test_server_validator_exhaustion_preserves_previous_artifact_and_events(
+        tmp_path: Path, monkeypatch: pytest.MonkeyPatch,
+        variant: str, invalid_clip: dict[str, Any], expected_issue: str,
+    ) -> None:
+        video = _make_video(tmp_path / f"validator-{variant}.mp4", duration=2)
+        with Provider() as provider:
+            app = _stack(tmp_path, monkeypatch, provider)
+            worker = _worker(app)
+            with _client(app) as client:
+                _register(client, f"Validator-{variant}")
+                project = _create_project(client, f"Validator-{variant}")
+                asset = _upload(client, project["project_id"], video)
+                _create_assessment(
+                    client, project["project_id"], asset["asset_id"],
+                    key=f"validator-{variant}-initial", mode="collaborative",
+                )
+                initial = _finish_collaborative_render(client, worker, project["project_id"])
+                old_artifact = initial["artifacts"][0]
+    
+                _create_assessment(
+                    client, project["project_id"], asset["asset_id"],
+                    key=f"validator-{variant}-new", mode="collaborative",
+                    target_us=2_000_000, goal=f"{variant}瑙﹀彂鏈夌晫鏍￠獙閲嶈瘯",
+                )
+                assert worker.run_once() is True
+                _approve(client, project["project_id"], "creation")
+                invalid = {
+                    "tool": "assemble", "workflow_id": "campus_vlog_v1", "clips": [invalid_clip],
+                }
+                provider.selection_responses = [invalid, invalid]
+                before_calls = provider.analysis_calls
+                assert worker.run_once() is True
+                workspace = _workspace(client, project["project_id"])
+                failed = next(
+                    job for job in workspace["jobs"]
+                    if job["type"] == "selection" and job["status"] == "failed"
+                )
+>               assert failed["error_code"] == "invalid_edit_plan"
+E               AssertionError: assert 'internal_error' == 'invalid_edit_plan'
+E                 
+E                 - invalid_edit_plan
+E                 + internal_error
+
+tests\p3\test_du03_workflow.py:1120: AssertionError
+_ test_server_validator_exhaustion_preserves_previous_artifact_and_events[range-invalid_clip2-TIME_RANGE] _
+
+tmp_path = WindowsPath('C:/Users/lpp/AppData/Local/Temp/pytest-of-lpp/pytest-153/test_server_validator_exhausti2')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x000001D5575F0050>
+variant = 'range'
+invalid_clip = {'source_id': 'video_01', 'start': 0, 'end': 3, 'reason': '瓒婄晫'}
+expected_issue = 'TIME_RANGE'
+
+    @pytest.mark.parametrize(
+        ("variant", "invalid_clip", "expected_issue"),
+        [
+            ("unknown", {"source_id": "video_99", "start": 0, "end": 1, "reason": "鏈煡绱犳潗"}, "SOURCE_UNKNOWN"),
+            ("nan", {"source_id": "video_01", "start": 0, "end": float("nan"), "reason": "闈炴湁闄愭椂闂?}, "TIME_FINITE"),
+            ("range", {"source_id": "video_01", "start": 0, "end": 3, "reason": "瓒婄晫"}, "TIME_RANGE"),
+        ],
+    )
+    def test_server_validator_exhaustion_preserves_previous_artifact_and_events(
+        tmp_path: Path, monkeypatch: pytest.MonkeyPatch,
+        variant: str, invalid_clip: dict[str, Any], expected_issue: str,
+    ) -> None:
+        video = _make_video(tmp_path / f"validator-{variant}.mp4", duration=2)
+        with Provider() as provider:
+            app = _stack(tmp_path, monkeypatch, provider)
+            worker = _worker(app)
+            with _client(app) as client:
+                _register(client, f"Validator-{variant}")
+                project = _create_project(client, f"Validator-{variant}")
+                asset = _upload(client, project["project_id"], video)
+                _create_assessment(
+                    client, project["project_id"], asset["asset_id"],
+                    key=f"validator-{variant}-initial", mode="collaborative",
+                )
+                initial = _finish_collaborative_render(client, worker, project["project_id"])
+                old_artifact = initial["artifacts"][0]
+    
+                _create_assessment(
+                    client, project["project_id"], asset["asset_id"],
+                    key=f"validator-{variant}-new", mode="collaborative",
+                    target_us=2_000_000, goal=f"{variant}瑙﹀彂鏈夌晫鏍￠獙閲嶈瘯",
+                )
+                assert worker.run_once() is True
+                _approve(client, project["project_id"], "creation")
+                invalid = {
+                    "tool": "assemble", "workflow_id": "campus_vlog_v1", "clips": [invalid_clip],
+                }
+                provider.selection_responses = [invalid, invalid]
+                before_calls = provider.analysis_calls
+                assert worker.run_once() is True
+                workspace = _workspace(client, project["project_id"])
+                failed = next(
+                    job for job in workspace["jobs"]
+                    if job["type"] == "selection" and job["status"] == "failed"
+                )
+>               assert failed["error_code"] == "invalid_edit_plan"
+E               AssertionError: assert 'internal_error' == 'invalid_edit_plan'
+E                 
+E                 - invalid_edit_plan
+E                 + internal_error
+
+tests\p3\test_du03_workflow.py:1120: AssertionError
+________ test_server_selection_cannot_invoke_render_tool_outside_stage ________
+
+tmp_path = WindowsPath('C:/Users/lpp/AppData/Local/Temp/pytest-of-lpp/pytest-153/test_server_selection_cannot_i0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x000001D5575C3F00>
+
+    def test_server_selection_cannot_invoke_render_tool_outside_stage(
+        tmp_path: Path, monkeypatch: pytest.MonkeyPatch,
+    ) -> None:
+        video = _make_video(tmp_path / "stage-tool.mp4")
+        with Provider() as provider:
+            app = _stack(tmp_path, monkeypatch, provider)
+            worker = _worker(app)
+            with _client(app) as client:
+                _register(client, "StageTool")
+                project = _create_project(client, "StageTool")
+                asset = _upload(client, project["project_id"], video)
+                _create_assessment(
+                    client, project["project_id"], asset["asset_id"],
+                    key="stage-tool-assessment", mode="collaborative",
+                )
+                assert worker.run_once() is True
+                _approve(client, project["project_id"], "creation")
+                provider.selection_responses = [{"tool": "render"}]
+                assert worker.run_once() is True
+                workspace = _workspace(client, project["project_id"])
+                selection = next(job for job in workspace["jobs"] if job["type"] == "selection")
+>               assert selection["status"] == "failed" and selection["error_code"] == "invalid_edit_plan"
+E               AssertionError: assert ('failed' == 'failed'
+E                 
+E                   failed and 'internal_error' == 'invalid_edit_plan'
+E                 
+E                 - invalid_edit_plan
+E                 + internal_error)
+
+tests\p3\test_du03_workflow.py:1163: AssertionError
+============================== warnings summary ===============================
+.venv\Lib\site-packages\fastapi\testclient.py:1
+  C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-phase3-du02\.venv\Lib\site-packages\fastapi\testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.
+    from starlette.testclient import TestClient as TestClient  # noqa
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ===========================
+FAILED tests/p3/test_du03_workflow.py::test_server_validator_boundary_rounding_is_repaired_reviewed_and_rendered
+FAILED tests/p3/test_du03_workflow.py::test_server_validator_exhaustion_preserves_previous_artifact_and_events[unknown-invalid_clip0-SOURCE_UNKNOWN]
+FAILED tests/p3/test_du03_workflow.py::test_server_validator_exhaustion_preserves_previous_artifact_and_events[nan-invalid_clip1-TIME_FINITE]
+FAILED tests/p3/test_du03_workflow.py::test_server_validator_exhaustion_preserves_previous_artifact_and_events[range-invalid_clip2-TIME_RANGE]
+FAILED tests/p3/test_du03_workflow.py::test_server_selection_cannot_invoke_render_tool_outside_stage
+5 failed, 20 deselected, 1 warning in 23.20s

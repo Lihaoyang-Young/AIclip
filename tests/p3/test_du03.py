@@ -18,6 +18,7 @@ import pytest
 from fastapi.testclient import TestClient
 
 from server.app import CSRF_COOKIE, SESSION_COOKIE, create_app
+from server.assets import AssetService
 from server.config import Settings
 from server.database import (
     EXPECTED_TABLES,
@@ -27,6 +28,7 @@ from server.database import (
     Migration,
     MigrationError,
 )
+from server.services import ProjectService, ServiceError
 
 V1_CHECKSUM = "feded6ffd5d5b5a3060d4757a0cdde1b2f323ce5589fb2b22cfafc12c70723cf"
 NOW = "2026-12-14T08:00:00Z"
@@ -133,6 +135,13 @@ def test_v1_to_v2_preserves_related_data_backup_and_failed_upgrade_rolls_back(
     database = Database(settings)
     database.initialize()
     _assert_v1_data_survives(database)
+    # Legacy rows survive the migration, but missing probe/size/MIME are an
+    # explicit re-upload boundary rather than fabricated successful metadata.
+    assets = AssetService(database, settings, ProjectService(database))
+    with pytest.raises(ServiceError) as incomplete:
+        assets.list("u1", "p1")
+    assert incomplete.value.status_code == 409
+    assert incomplete.value.code == "asset_metadata_incomplete"
     backups = list(settings.backups_dir.glob("pre-v2-*.sqlite3"))
     assert len(backups) == 1
     with sqlite3.connect(backups[0]) as backup:

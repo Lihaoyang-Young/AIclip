@@ -3628,6 +3628,17 @@
             ],
             "title": "Target Duration Us"
           },
+          "prompt": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Prompt"
+          },
           "render_options": {
             "$ref": "#/components/schemas/RenderOptionsRequest"
           },
