@@ -1,0 +1,46 @@
+DU-03 D-03-1 基线命令（2026-12-14）
+
+git status --short --branch
+git rev-parse HEAD
+# dc2358d79506c831b2f81ef4aa9c48450ee8fb6f；建分支前干净
+gh pr view 19 --json state,mergedAt,headRefOid,url
+# OPEN，mergedAt=null，HEAD=dc2358d
+git fetch origin
+git rev-parse origin/main
+# b0b855147d97ed91a43ec04d5f7f244f0d148335
+git switch -c feat/phase3-du03
+# 从du-02-human-approved / dc2358d创建
+
+python --version；node --version；npm --version；ffmpeg/ffprobe -version
+# Python 3.13.14；Node 24.22.1；npm 11.19.1；FFmpeg 2026-10-22 git bf0e831606
+python -m pip check
+# No broken requirements found.
+python -m pytest -q --junitxml=<temp>/du03-baseline-pytest.xml
+# 100 passed、9 subtests、0 skipped in 37.18s；1个既有弃用警告
+npm --prefix web run check
+# TypeScript通过；2文件22/22；production build通过
+python scripts/check_phase3.py
+python scripts/export_openapi.py --check
+# D-03-1文档完成后的实际结果见下方收尾记录
+
+六个公开S1/S2输入：Get-FileHash SHA256 + FFprobe流/容器参数
+# 实际结果见raw/sample-inventory.json；参数冻结见samples.md
+# 只读既有本机公开素材，未修改源文件，未重新下载
+
+[D-03-1收尾]
+python scripts/check_phase3.py
+# 54历史blob、62需求/用例、14DU、648活动链接，全部通过
+python scripts/export_openapi.py --check
+# paths=8，与DU-02基线一致；未虚构DU-03路由
+python -m pip check；git diff --check
+# 通过
+原始输出：raw/d03-1-checks.log
+结论：D-03-1完成，进入D-03-2；真实Qwen/ASR仍阻塞，HC-03未执行。
+
+子代理：
+ses_d8cb66354ffeGTsygq9aaxVTYW / ses_d8cb6634fffexhMbfMy1Ap3ifb
+# OpenCode free均返回Free usage limit reached，无结果
+# 用户授权DU-03改用官方 deepseek/deepseek-flash#max，重跑只读盘点
+
+真实Qwen/ASR：未调用；新授权配置仍缺失。
+HC-03：未执行。DU-03用例：尚未执行。
