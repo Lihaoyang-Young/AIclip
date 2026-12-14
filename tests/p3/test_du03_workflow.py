@@ -1086,6 +1086,55 @@ def test_selection_cache_uses_semantic_plan_and_supersedes_old_waiting_job(
             assert provider.analysis_calls == 2
 
 
+def test_new_assessment_supersedes_old_waiting_and_goal_aba_stays_consistent(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    video = _make_video(tmp_path / "assessment-aba.mp4")
+    with Provider() as provider:
+        app = _stack(tmp_path, monkeypatch, provider)
+        worker = _worker(app)
+        with _client(app) as client:
+            _register(client, "AssessmentABA")
+            project = _create_project(client, "AssessmentABA")
+            asset = _upload(client, project["project_id"], video)
+            first_a = _create_assessment(
+                client, project["project_id"], asset["asset_id"],
+                key="assessment-aba-a1", mode="collaborative", goal="目标A",
+            )["job"]
+            assert worker.run_once() is True
+            first_b = _create_assessment(
+                client, project["project_id"], asset["asset_id"],
+                key="assessment-aba-b", mode="collaborative", goal="目标B",
+            )["job"]
+            assert worker.run_once() is True
+
+            second_a = _create_assessment(
+                client, project["project_id"], asset["asset_id"],
+                key="assessment-aba-a2", mode="collaborative", goal="目标A",
+            )["job"]
+            assert second_a["job_id"] not in {first_a["job_id"], first_b["job_id"]}
+            assert worker.run_once() is True
+            workspace = _workspace(client, project["project_id"])
+            jobs = {job["job_id"]: job for job in workspace["jobs"]}
+            assert jobs[first_a["job_id"]]["status"] == "cancelled"
+            assert jobs[first_b["job_id"]]["status"] == "cancelled"
+            assert jobs[first_a["job_id"]]["error_code"] == "superseded"
+            assert jobs[first_b["job_id"]]["error_code"] == "superseded"
+            assert jobs[second_a["job_id"]]["status"] == "waiting_approval"
+            assert jobs[second_a["job_id"]]["result"]["cached"] is True
+            assert jobs[second_a["job_id"]]["result"]["provider_calls"] == 0
+            assert sum(
+                job["type"] == "assessment" and job["status"] == "waiting_approval"
+                for job in jobs.values()
+            ) == 1
+            assert workspace["goal"] == "目标A" and workspace["creation_plan"]["goal"] == "目标A"
+            assert workspace["creation_plan_ref"]["revision"] == 3
+            assert [
+                message["text"] for message in workspace["conversation"] if message["role"] == "user"
+            ] == ["目标A", "目标B", "目标A"]
+            assert provider.analysis_calls == 2
+
+
 def test_analysis_cache_restart_and_semantic_invalidation_matrix(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch,
 ) -> None:
@@ -1394,8 +1443,9 @@ def test_server_selection_cannot_invoke_render_tool_outside_stage(
             assert workspace["artifacts"] == []
 
 
+@pytest.mark.parametrize("publish_replacement", [False, True])
 def test_existing_but_stale_approval_is_rejected_before_job_queue(
-    tmp_path: Path, monkeypatch: pytest.MonkeyPatch,
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, publish_replacement: bool,
 ) -> None:
     video = _make_video(tmp_path / "stale-existing-approval.mp4")
     with Provider() as provider:
@@ -1426,7 +1476,8 @@ def test_existing_but_stale_approval_is_rejected_before_job_queue(
                 client, project["project_id"], asset["asset_id"],
                 key="stale-existing-second", mode="collaborative", goal="当前新目标",
             )
-            assert worker.run_once() is True
+            if publish_replacement:
+                assert worker.run_once() is True
             before = _workspace(client, project["project_id"])
             replay = client.post(
                 f"/api/projects/{project['project_id']}/plan-approvals",

@@ -247,7 +247,7 @@ class AnalysisService:
                 "edit_plan_ref": None,
             },
             job_id=job_id,
-            supersede_waiting_types=("selection", "render"),
+            supersede_waiting_types=("assessment", "selection", "render"),
         )
         return job, self.projects.get(owner_id, project_id), created
 

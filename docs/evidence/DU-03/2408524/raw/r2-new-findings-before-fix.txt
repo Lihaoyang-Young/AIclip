@@ -1,0 +1,156 @@
+FF.                                                                      [100%]
+================================== FAILURES ===================================
+__ test_new_assessment_supersedes_old_waiting_and_goal_aba_stays_consistent ___
+
+tmp_path = WindowsPath('C:/Users/lpp/AppData/Local/Temp/pytest-of-lpp/pytest-179/test_new_assessment_supersedes0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x00000142538F63F0>
+
+    def test_new_assessment_supersedes_old_waiting_and_goal_aba_stays_consistent(
+        tmp_path: Path, monkeypatch: pytest.MonkeyPatch,
+    ) -> None:
+        video = _make_video(tmp_path / "assessment-aba.mp4")
+        with Provider() as provider:
+            app = _stack(tmp_path, monkeypatch, provider)
+            worker = _worker(app)
+            with _client(app) as client:
+                _register(client, "AssessmentABA")
+                project = _create_project(client, "AssessmentABA")
+                asset = _upload(client, project["project_id"], video)
+                first_a = _create_assessment(
+                    client, project["project_id"], asset["asset_id"],
+                    key="assessment-aba-a1", mode="collaborative", goal="鐩爣A",
+                )["job"]
+                assert worker.run_once() is True
+                first_b = _create_assessment(
+                    client, project["project_id"], asset["asset_id"],
+                    key="assessment-aba-b", mode="collaborative", goal="鐩爣B",
+                )["job"]
+                assert worker.run_once() is True
+    
+>               second_a = _create_assessment(
+                    client, project["project_id"], asset["asset_id"],
+                    key="assessment-aba-a2", mode="collaborative", goal="鐩爣A",
+                )["job"]
+
+tests\p3\test_du03_workflow.py:1111: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+client = <starlette.testclient.TestClient object at 0x000001426CB2E510>
+project_id = 'f5871155-2bea-4547-88d2-ffb60cd454d7'
+asset_id = '25b0ab35b5994cc9b702a07c341e4097', key = 'assessment-aba-a2'
+mode = 'collaborative', target_us = 1000000, goal = '鐩爣A', prompt = None
+skill_id = 'campus', subtitles = False, keep_original = True
+music_asset_id = None, fade = False
+
+    def _create_assessment(
+        client: TestClient,
+        project_id: str,
+        asset_id: str | list[str],
+        *,
+        key: str,
+        mode: str,
+        target_us: int = 1_000_000,
+        goal: str = "瀹屾暣灞曠ず娴嬭瘯浜嬩欢",
+        prompt: str | None = None,
+        skill_id: str = "campus",
+        subtitles: bool = False,
+        keep_original: bool = True,
+        music_asset_id: str | None = None,
+        fade: bool = False,
+    ) -> dict[str, Any]:
+        current = _workspace(client, project_id)["project"]
+        response = client.post(
+            f"/api/projects/{project_id}/assessment-jobs",
+            json={
+                "asset_ids": [asset_id] if isinstance(asset_id, str) else asset_id,
+                "goal": goal,
+                "target_duration_us": target_us,
+                "prompt": prompt,
+                "skill_id": skill_id,
+                "mode": mode,
+                "render_options": {
+                    "subtitles": subtitles,
+                    "keep_original": keep_original,
+                    "fade": fade,
+                    "music_asset_id": music_asset_id,
+                },
+                "expected_revision": current["project_revision"],
+                "idempotency_key": key,
+            },
+            headers=_csrf(client),
+        )
+>       assert response.status_code == 201, response.text
+E       AssertionError: {"job":{"job_id":"8fceb25f9bfe4ead96a25b00b743e712","project_id":"f5871155-2bea-4547-88d2-ffb60cd454d7","type":"assessment","status":"waiting_approval","input_revision":4,"input_hash":"ac5410bb37f67fd19cdd68c54b2b943e8e842776ab09f50e3e3e31a8229aad73","attempt":1,"progress":0.8,"cancel_requested":false,"result":{"cached":false,"creation_plan_ref":{"hash":"df67d53bbc61d9363e9a7601774ac4014bccf3e80452135ccda2cd1ac71aa4d5","kind":"creation_plan","revision":1},"provider_calls":1},"error_code":null,"error_message":null,"retry_of_job_id":null,"created_at":"2026-12-14T16:47:28.516823Z","updated_at":"2026-12-14T16:47:28.867967Z","finished_at":null},"project":{"project_id":"f5871155-2bea-4547-88d2-ffb60cd454d7","name":"AssessmentABA","start_mode":"assets","status":"active","active_stage":"assets","project_revision":9,"schema_version":1,"created_at":"2026-12-14T16:47:28.367189Z","updated_at":"2026-12-14T16:47:29.353253Z"},"created":false}
+E       assert 200 == 201
+E        +  where 200 = <Response [200 OK]>.status_code
+
+tests\p3\test_du03_workflow.py:316: AssertionError
+____ test_existing_but_stale_approval_is_rejected_before_job_queue[False] _____
+
+tmp_path = WindowsPath('C:/Users/lpp/AppData/Local/Temp/pytest-of-lpp/pytest-179/test_existing_but_stale_approv0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x000001426CB73230>
+publish_replacement = False
+
+    @pytest.mark.parametrize("publish_replacement", [False, True])
+    def test_existing_but_stale_approval_is_rejected_before_job_queue(
+        tmp_path: Path, monkeypatch: pytest.MonkeyPatch, publish_replacement: bool,
+    ) -> None:
+        video = _make_video(tmp_path / "stale-existing-approval.mp4")
+        with Provider() as provider:
+            app = _stack(tmp_path, monkeypatch, provider)
+            worker = _worker(app)
+            with _client(app) as client:
+                _register(client, "StaleExistingApproval")
+                project = _create_project(client, "StaleExistingApproval")
+                asset = _upload(client, project["project_id"], video)
+                _create_assessment(
+                    client, project["project_id"], asset["asset_id"],
+                    key="stale-existing-first", mode="collaborative", goal="宸叉壒鍑嗙殑鏃х洰鏍?,
+                )
+                assert worker.run_once() is True
+                _approve(client, project["project_id"], "creation")
+                old_workspace = _workspace(client, project["project_id"])
+                old_ref = old_workspace["creation_plan_ref"]
+                selection = next(
+                    job for job in old_workspace["jobs"] if job["type"] == "selection"
+                )
+                cancelled = client.post(
+                    f"/api/projects/{project['project_id']}/jobs/{selection['job_id']}/cancel",
+                    headers=_csrf(client),
+                )
+                assert cancelled.status_code == 200
+    
+                _create_assessment(
+                    client, project["project_id"], asset["asset_id"],
+                    key="stale-existing-second", mode="collaborative", goal="褰撳墠鏂扮洰鏍?,
+                )
+                if publish_replacement:
+                    assert worker.run_once() is True
+                before = _workspace(client, project["project_id"])
+                replay = client.post(
+                    f"/api/projects/{project['project_id']}/plan-approvals",
+                    json={
+                        "milestone": "creation", "plan_revision": old_ref["revision"],
+                        "plan_hash": old_ref["hash"],
+                        "expected_revision": before["project"]["project_revision"],
+                    },
+                    headers=_csrf(client),
+                )
+>               assert replay.status_code == 409 and replay.json()["code"] == "stale_plan"
+E               AssertionError: assert (409 == 409 and 'idempotency_conflict' == 'stale_plan'
+E                +  where 409 = <Response [409 Conflict]>.status_code
+E                 
+E                 - stale_plan
+E                 + idempotency_conflict)
+
+tests\p3\test_du03_workflow.py:1491: AssertionError
+============================== warnings summary ===============================
+.venv\Lib\site-packages\fastapi\testclient.py:1
+  C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-phase3-du02\.venv\Lib\site-packages\fastapi\testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.
+    from starlette.testclient import TestClient as TestClient  # noqa
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ===========================
+FAILED tests/p3/test_du03_workflow.py::test_new_assessment_supersedes_old_waiting_and_goal_aba_stays_consistent
+FAILED tests/p3/test_du03_workflow.py::test_existing_but_stale_approval_is_rejected_before_job_queue[False]
+2 failed, 1 passed, 35 deselected, 1 warning in 5.68s
