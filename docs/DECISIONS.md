@@ -74,3 +74,4 @@
 | 2026-12-15 | DU-03实施调整：Asset增加受控audio输入；workspace计划公开source_id到asset_id/hash绑定；新评估立即失效旧selection/render，retry更新当前Job指针；删除由最后Worker退出后finalize并清理目标文件；分析缓存排除纯RenderOptions/模式/项目元数据，字幕不修改分析Skill快照。OpenAPI、前端、调用方和回归已同步；公开路由不新增selection/render，而由plan-approvals入队。 | 仅调整本DU实现契约，不改变Must或验收门槛；离线边界证据见 evidence/DU-03/dc81538；真实Qwen/ASR、Reviewer和HC-03未完成 |
 | 2026-12-15 | DU-03独立R1未通过：Reviewer实测145项+9子测试、前端28、E2E12通过并实际抽帧/频谱，但复现custom prompt未发送、selection缓存过度失效、批准删除残留等7项缺陷。Developer逐项修复后全量151项+9子测试、E2E12通过。 | R1退回修复完成，待同一Reviewer针对修复提交R2；不得进入HC-03，真实Qwen/ASR仍阻塞。证据见 evidence/DU-03/bc7ca84 |
 | 2026-12-15 | DU-03 R2确认F1～F6及F7原场景关闭，但新增旧waiting assessment/A→B→A和替代评估pending旧批准2项时序缺陷。Developer补精确回归并修复，当前全量153项+9子测试、E2E12通过。 | R2仍未签，待同一Reviewer对修复提交复核；不得进入HC-03。证据见 evidence/DU-03/2408524 |
+| 2026-12-15 | 同一Reviewer对 `dd18ea7` 独立复测后明确签署：离线工程R2通过，R1/R2全部发现关闭，无新增；全量153项+9子测试、前端28、E2E12通过。 | 仅离线R2通过；真实Qwen/ASR、S1/S2、真实计数与HC-03仍阻塞，DU-03未完成，不启动DU-04。证据见 evidence/DU-03/dd18ea7 |

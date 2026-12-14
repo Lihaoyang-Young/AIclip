@@ -1,0 +1,22 @@
+# 当前提交 dd18ea7a668462f33554dc6246013ac06511d049；Reviewer独立执行。
+
+.\.venv\Scripts\python.exe -m pytest -q --durations=15
+# 153 passed, 9 subtests passed, 0 skipped；raw/review-du03-r2closure-pytest.txt
+
+.\.venv\Scripts\python.exe -m pytest tests/p3/test_du03_workflow.py -k "new_assessment_supersedes_old_waiting_and_goal_aba or existing_but_stale_approval or selection_cache_uses_semantic_plan" -q
+# 6 passed, 32 deselected；raw/review-du03-r2closure-targeted.txt
+
+npm --prefix web run check
+# 28 passed + typecheck/build；raw/review-du03-r2closure-webcheck.txt
+
+# Windows先将 .venv/Scripts 加入PATH：
+npm --prefix web run test:e2e
+# 12 passed；raw/review-du03-r2closure-e2e.txt
+
+ffmpeg -version
+python --version
+node --version
+python -m pip check
+# FFmpeg 2026-10-22；Python 3.13.14；Node 24.22.1；无依赖冲突。
+
+# 未运行真实Qwen/ASR、S1/S2、Firefox/WebKit或HC-03；未push/合并。
