@@ -942,11 +942,16 @@ def test_migration_checksum_future_version_partial_rollback_and_backup_failure(t
         tables = {row[0] for row in connection.execute(
             "SELECT name FROM sqlite_master WHERE type='table'"
         )}
-        migration = connection.execute("SELECT * FROM schema_migrations").fetchone()
+        migrations = connection.execute(
+            "SELECT * FROM schema_migrations ORDER BY version"
+        ).fetchall()
         assert int(connection.execute("PRAGMA user_version").fetchone()[0]) == SCHEMA_VERSION
         assert connection.execute("PRAGMA integrity_check").fetchone()[0] == "ok"
     assert EXPECTED_TABLES <= tables
-    assert migration["checksum"] == MIGRATIONS[1].checksum
+    assert [row["version"] for row in migrations] == [1, 2]
+    assert [row["checksum"] for row in migrations] == [
+        MIGRATIONS[1].checksum, MIGRATIONS[2].checksum,
+    ]
     database.initialize()  # restart/idempotent validation
 
     # Inject invalid DDL after users would have been created.  Transactional DDL
@@ -971,7 +976,9 @@ def test_migration_checksum_future_version_partial_rollback_and_backup_failure(t
     assert not names, f"partial migration leaked tables: {names}"
     failing.initialize()
     with failing.read() as connection:
-        assert connection.execute("SELECT COUNT(*) FROM schema_migrations").fetchone()[0] == 1
+        assert [row[0] for row in connection.execute(
+            "SELECT version FROM schema_migrations ORDER BY version"
+        )] == [1, 2]
 
     # Existing registry-only v0 gives us a real pre-migration object to back up.
     backup_settings = Settings.from_env(data_dir=tmp_path / "backup", secure_cookies=False)

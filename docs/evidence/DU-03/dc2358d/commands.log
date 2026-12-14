@@ -44,3 +44,10 @@ ses_d8cb66354ffeGTsygq9aaxVTYW / ses_d8cb6634fffexhMbfMy1Ap3ifb
 
 真实Qwen/ASR：未调用；新授权配置仍缺失。
 HC-03：未执行。DU-03用例：尚未执行。
+
+[D-03-2迁移切片]
+python -m pytest tests/p3/test_du03.py tests/p3/test_du02.py::test_migration_checksum_future_version_partial_rollback_and_backup_failure -q
+# 2 passed；两次夹具失败与修复见migration-fixes.md
+python -m pytest -q
+# 101 passed、9 subtests、0 skipped in 38.13s
+原始输出：raw/migration-pytest.log / migration-pytest.xml
