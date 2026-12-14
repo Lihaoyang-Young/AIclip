@@ -1023,6 +1023,69 @@ def test_complete_workspace_restart_preserves_current_artifact_and_download(
         assert video.exists()
 
 
+@pytest.mark.parametrize(
+    ("variant", "second_options"),
+    [
+        ("same", {}),
+        ("fade", {"fade": True}),
+        ("mode", {"mode": "fine"}),
+    ],
+)
+def test_selection_cache_uses_semantic_plan_and_supersedes_old_waiting_job(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch,
+    variant: str, second_options: dict[str, Any],
+) -> None:
+    video = _make_video(tmp_path / f"semantic-selection-{variant}.mp4")
+    with Provider() as provider:
+        app = _stack(tmp_path, monkeypatch, provider)
+        worker = _worker(app)
+        with _client(app) as client:
+            _register(client, f"SemanticSelection-{variant}")
+            project = _create_project(client, f"SemanticSelection-{variant}")
+            asset = _upload(client, project["project_id"], video)
+            _create_assessment(
+                client, project["project_id"], asset["asset_id"],
+                key=f"semantic-{variant}-first-assessment", mode="collaborative",
+            )
+            assert worker.run_once() is True
+            _approve(client, project["project_id"], "creation")
+            assert worker.run_once() is True
+            first = _workspace(client, project["project_id"])
+            old_selection = next(job for job in first["jobs"] if job["type"] == "selection")
+            assert old_selection["status"] == "waiting_approval"
+            assert provider.analysis_calls == 2
+
+            second_created = _create_assessment(
+                client, project["project_id"], asset["asset_id"],
+                key=f"semantic-{variant}-second-assessment",
+                **{"mode": "collaborative", **second_options},
+            )
+            assert worker.run_once() is True
+            second_assessment = _workspace(client, project["project_id"])
+            latest_assessment = next(
+                job for job in second_assessment["jobs"]
+                if job["job_id"] == second_created["job"]["job_id"]
+            )
+            assert latest_assessment["result"]["cached"] is True
+            assert second_assessment["creation_plan_ref"]["revision"] > first["creation_plan_ref"]["revision"]
+            assert provider.analysis_calls == 2
+            _approve(client, project["project_id"], "creation")
+            assert worker.run_once() is True
+
+            final = _workspace(client, project["project_id"])
+            jobs = [job for job in final["jobs"] if job["type"] == "selection"]
+            new_selection = next(job for job in jobs if job["job_id"] != old_selection["job_id"])
+            superseded = next(job for job in jobs if job["job_id"] == old_selection["job_id"])
+            assert new_selection["status"] == "waiting_approval"
+            assert new_selection["result"]["cached"] is True
+            assert new_selection["result"]["provider_calls"] == 0
+            assert superseded["status"] == "cancelled"
+            assert superseded["error_code"] == "superseded"
+            assert sum(job["status"] == "waiting_approval" for job in jobs) == 1
+            assert final["edit_plan_ref"]["revision"] > first["edit_plan_ref"]["revision"]
+            assert provider.analysis_calls == 2
+
+
 def test_analysis_cache_restart_and_semantic_invalidation_matrix(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch,
 ) -> None:
@@ -1041,6 +1104,9 @@ def test_analysis_cache_restart_and_semantic_invalidation_matrix(
             )
             assert first["result"]["cached"] is False
             assert provider.analysis_calls == 1
+            assert "必须逐项评估" in json.dumps(
+                provider.analysis_payloads[-1], ensure_ascii=False,
+            )
             before = _workspace(client, project["project_id"])
 
         # Rebuild the real application against the same SQLite/media directory.
@@ -1077,6 +1143,9 @@ def test_analysis_cache_restart_and_semantic_invalidation_matrix(
             )
             assert prompted["result"]["cached"] is False
             assert provider.analysis_calls == 3
+            assert "只使用明确可见的动作，并说明每个裁切理由。" in json.dumps(
+                provider.analysis_payloads[-1], ensure_ascii=False,
+            )
 
             blank_default = _run_isolated_assessment(
                 client, worker, project["project_id"], asset["asset_id"], "cache-blank-default",
@@ -1323,6 +1392,54 @@ def test_server_selection_cannot_invoke_render_tool_outside_stage(
             assert selection["status"] == "failed" and selection["error_code"] == "invalid_edit_plan"
             assert not any(job["type"] == "render" for job in workspace["jobs"])
             assert workspace["artifacts"] == []
+
+
+def test_existing_but_stale_approval_is_rejected_before_job_queue(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    video = _make_video(tmp_path / "stale-existing-approval.mp4")
+    with Provider() as provider:
+        app = _stack(tmp_path, monkeypatch, provider)
+        worker = _worker(app)
+        with _client(app) as client:
+            _register(client, "StaleExistingApproval")
+            project = _create_project(client, "StaleExistingApproval")
+            asset = _upload(client, project["project_id"], video)
+            _create_assessment(
+                client, project["project_id"], asset["asset_id"],
+                key="stale-existing-first", mode="collaborative", goal="已批准的旧目标",
+            )
+            assert worker.run_once() is True
+            _approve(client, project["project_id"], "creation")
+            old_workspace = _workspace(client, project["project_id"])
+            old_ref = old_workspace["creation_plan_ref"]
+            selection = next(
+                job for job in old_workspace["jobs"] if job["type"] == "selection"
+            )
+            cancelled = client.post(
+                f"/api/projects/{project['project_id']}/jobs/{selection['job_id']}/cancel",
+                headers=_csrf(client),
+            )
+            assert cancelled.status_code == 200
+
+            _create_assessment(
+                client, project["project_id"], asset["asset_id"],
+                key="stale-existing-second", mode="collaborative", goal="当前新目标",
+            )
+            assert worker.run_once() is True
+            before = _workspace(client, project["project_id"])
+            replay = client.post(
+                f"/api/projects/{project['project_id']}/plan-approvals",
+                json={
+                    "milestone": "creation", "plan_revision": old_ref["revision"],
+                    "plan_hash": old_ref["hash"],
+                    "expected_revision": before["project"]["project_revision"],
+                },
+                headers=_csrf(client),
+            )
+            assert replay.status_code == 409 and replay.json()["code"] == "stale_plan"
+            after = _workspace(client, project["project_id"])
+            assert after == before
 
 
 def test_s2_gap_pickup_traceability_and_scoped_cache_invalidation(
@@ -1805,6 +1922,54 @@ def test_running_worker_delete_waits_for_cancellation_and_late_reply_cannot_resu
                         f"SELECT COUNT(*) FROM {table} WHERE project_id = ?",
                         (project["project_id"],),
                     ).fetchone()[0] == 0
+
+
+def test_delete_completed_project_removes_approvals_artifact_and_media(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    video = _make_video(tmp_path / "delete-complete.mp4")
+    with Provider() as provider:
+        app = _stack(tmp_path, monkeypatch, provider)
+        worker = _worker(app)
+        with _client(app) as client:
+            _register(client, "DeleteComplete")
+            project = _create_project(client, "DeleteComplete")
+            asset = _upload(client, project["project_id"], video)
+            _create_assessment(
+                client, project["project_id"], asset["asset_id"],
+                key="delete-complete-assessment", mode="collaborative",
+            )
+            workspace = _finish_collaborative_render(client, worker, project["project_id"])
+            with app.state.database.read() as connection:
+                assert connection.execute(
+                    "SELECT COUNT(*) FROM plan_approvals WHERE project_id = ?",
+                    (project["project_id"],),
+                ).fetchone()[0] == 2
+                media_key = connection.execute(
+                    "SELECT storage_key FROM assets WHERE project_id = ?", (project["project_id"],),
+                ).fetchone()[0]
+                artifact_key = connection.execute(
+                    "SELECT storage_key FROM artifacts WHERE project_id = ?", (project["project_id"],),
+                ).fetchone()[0]
+            media_path = app.state.asset_service.store.resolve(media_key)
+            artifact_path = app.state.artifact_service.store.resolve(artifact_key)
+            assert media_path.is_file() and artifact_path.is_file()
+            deleted = client.delete(
+                f"/api/projects/{project['project_id']}?expected_revision={workspace['project']['project_revision']}",
+                headers=_csrf(client),
+            )
+            assert deleted.status_code == 204, deleted.text
+            with app.state.database.read() as connection:
+                for table in (
+                    "assets", "jobs", "job_events", "artifacts", "analysis_cache",
+                    "project_documents", "plan_approvals",
+                ):
+                    assert connection.execute(
+                        f"SELECT COUNT(*) FROM {table} WHERE project_id = ?",
+                        (project["project_id"],),
+                    ).fetchone()[0] == 0, table
+            assert not media_path.exists() and not artifact_path.exists()
+            assert video.exists()
 
 
 @pytest.mark.parametrize(

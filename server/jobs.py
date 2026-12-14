@@ -138,6 +138,7 @@ class JobService:
         retry_of: str | None = None,
         state_changes: Mapping[str, Any] | None = None,
         job_id: str | None = None,
+        supersede_waiting_types: tuple[str, ...] = (),
     ) -> tuple[JobResponse, bool]:
         """Create or deduplicate a queued job without advancing project revision."""
         if not job_type or not isinstance(input_data, dict) or attempt < 1:
@@ -197,6 +198,29 @@ class JobService:
                     state_changes=state_changes,
                 )
                 input_revision = updated_project.project_revision
+            if supersede_waiting_types:
+                placeholders = ",".join("?" for _ in supersede_waiting_types)
+                superseded = connection.execute(
+                    f"SELECT * FROM jobs WHERE project_id = ? AND owner_id = ? "
+                    f"AND type IN ({placeholders}) AND status = 'waiting_approval'",
+                    (project_id, owner_id, *supersede_waiting_types),
+                ).fetchall()
+                for old in superseded:
+                    connection.execute(
+                        "UPDATE jobs SET status = 'cancelled', cancel_requested = 1, "
+                        "result_json = NULL, error_code = 'superseded', "
+                        "error_message = '已被新的素材评估取代', finished_at = ?, "
+                        "lease_owner = NULL, lease_expires_at = NULL, heartbeat_at = NULL, "
+                        "updated_at = ? WHERE job_id = ? AND status = 'waiting_approval'",
+                        (_now_text(), _now_text(), old["job_id"]),
+                    )
+                    updated = connection.execute(
+                        "SELECT * FROM jobs WHERE job_id = ?", (old["job_id"],),
+                    ).fetchone()
+                    self._event(
+                        connection, updated, stage=old["type"], action="superseded",
+                        status="cancelled", payload={"replacement_type": job_type},
+                    )
             job_id = job_id or uuid.uuid4().hex
             now = _now_text()
             row_values = {
@@ -500,8 +524,8 @@ class JobService:
                 (
                     status, 1.0 if status == "succeeded" else progress,
                     _json_dumps(result) if result is not None and not cancelled else None,
-                    None if status == "succeeded" else error_code,
-                    None if status == "succeeded" else error_message,
+                    "cancelled" if status == "cancelled" else None if status == "succeeded" else error_code,
+                    "任务已取消" if status == "cancelled" else None if status == "succeeded" else error_message,
                     now if terminal else None, now, claimed.job_id,
                 ),
             )

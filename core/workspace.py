@@ -113,7 +113,7 @@ class Workspace:
 
     def assess(
         self, uploads: tuple[Upload, ...], goal: str, skill: SceneSkill, options: RenderOptions, *,
-        assessor=None,
+        assessor=None, prompt_override: str | None = None,
     ) -> None:
         with self._lock:
             self._assert_sources(uploads)
@@ -129,7 +129,9 @@ class Workspace:
             self.sources = []
             self.sources = self._tool("probe", lambda: probe_uploads(uploads))
             self._source_paths = uploads
-            prompt = f"{skill.prompt}\n目标：{goal}\n必须逐项评估：{'、'.join(skill.nodes)}。"
+            prompt = prompt_override if prompt_override is not None else (
+                f"{skill.prompt}\n目标：{goal}\n必须逐项评估：{'、'.join(skill.nodes)}。"
+            )
             workflow = load_workflow(PRESET_ID)
             raw = self._tool("evaluate", lambda: (assessor or analyze)(
                 self.sources, workflow, folder, prompt_override=prompt,
@@ -224,7 +226,7 @@ class Workspace:
             prompt += "\n素材查询结果：\n" + json.dumps(result, ensure_ascii=False) + "\n现在请调用 assemble。"
         raise RuntimeError("模型没有完成剪辑方案")
 
-    def prepare_edit(self, *, selector=None) -> None:
+    def prepare_edit(self, *, selector=None, prompt_override: str | None = None) -> None:
         with self._lock:
             creation, skill = self.creation, self.skill
             self._require(
@@ -235,7 +237,7 @@ class Workspace:
             self._revision += 1
             self.validation = None
             self._edit_dir = Path(mkdtemp(prefix=f"edit-{self._revision}-", dir=self.directory))
-            prompt = (
+            prompt = prompt_override if prompt_override is not None else (
                 f"{skill.prompt}\n只根据已确认的创作计划安排片段，优先覆盖已有素材的节点。"
                 "按播放顺序列出 clips，理由说明对应内容。不得把缺失内容写成已拍摄事实。\n"
                 + json.dumps(asdict(creation), ensure_ascii=False)

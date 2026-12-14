@@ -1,0 +1,67 @@
+F                                                                        [100%]
+================================== FAILURES ===================================
+________ test_existing_but_stale_approval_is_rejected_before_job_queue ________
+
+tmp_path = WindowsPath('C:/Users/lpp/AppData/Local/Temp/pytest-of-lpp/pytest-175/test_existing_but_stale_approv0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x000001CB8F8863F0>
+
+    def test_existing_but_stale_approval_is_rejected_before_job_queue(
+        tmp_path: Path, monkeypatch: pytest.MonkeyPatch,
+    ) -> None:
+        video = _make_video(tmp_path / "stale-existing-approval.mp4")
+        with Provider() as provider:
+            app = _stack(tmp_path, monkeypatch, provider)
+            worker = _worker(app)
+            with _client(app) as client:
+                _register(client, "StaleExistingApproval")
+                project = _create_project(client, "StaleExistingApproval")
+                asset = _upload(client, project["project_id"], video)
+                _create_assessment(
+                    client, project["project_id"], asset["asset_id"],
+                    key="stale-existing-first", mode="collaborative", goal="宸叉壒鍑嗙殑鏃х洰鏍?,
+                )
+                assert worker.run_once() is True
+                _approve(client, project["project_id"], "creation")
+                old_workspace = _workspace(client, project["project_id"])
+                old_ref = old_workspace["creation_plan_ref"]
+                selection = next(
+                    job for job in old_workspace["jobs"] if job["type"] == "selection"
+                )
+                cancelled = client.post(
+                    f"/api/projects/{project['project_id']}/jobs/{selection['job_id']}/cancel",
+                    headers=_csrf(client),
+                )
+                assert cancelled.status_code == 200
+    
+                _create_assessment(
+                    client, project["project_id"], asset["asset_id"],
+                    key="stale-existing-second", mode="collaborative", goal="褰撳墠鏂扮洰鏍?,
+                )
+                assert worker.run_once() is True
+                before = _workspace(client, project["project_id"])
+                replay = client.post(
+                    f"/api/projects/{project['project_id']}/plan-approvals",
+                    json={
+                        "milestone": "creation", "plan_revision": old_ref["revision"],
+                        "plan_hash": old_ref["hash"],
+                        "expected_revision": before["project"]["project_revision"],
+                    },
+                    headers=_csrf(client),
+                )
+>               assert replay.status_code == 409 and replay.json()["code"] == "stale_plan"
+E               AssertionError: assert (409 == 409 and 'idempotency_conflict' == 'stale_plan'
+E                +  where 409 = <Response [409 Conflict]>.status_code
+E                 
+E                 - stale_plan
+E                 + idempotency_conflict)
+
+tests\p3\test_du03_workflow.py:1440: AssertionError
+============================== warnings summary ===============================
+.venv\Lib\site-packages\fastapi\testclient.py:1
+  C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-phase3-du02\.venv\Lib\site-packages\fastapi\testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.
+    from starlette.testclient import TestClient as TestClient  # noqa
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ===========================
+FAILED tests/p3/test_du03_workflow.py::test_existing_but_stale_approval_is_rejected_before_job_queue
+1 failed, 35 deselected, 1 warning in 2.69s

@@ -7,6 +7,7 @@ import json
 import os
 import sqlite3
 import subprocess
+import time
 import unicodedata
 import uuid
 from math import isfinite
@@ -451,6 +452,47 @@ class AssetService:
             staging.unlink(missing_ok=True)
             if published is not None and published_created and not keep_published:
                 published.unlink(missing_ok=True)
+
+    def reconcile_files(self, *, now: float | None = None) -> dict[str, int]:
+        """Reclaim only stale crash leftovers, never a just-published live upload."""
+        current_time = time.time() if now is None else now
+        stale_after = max(300.0, float(self.settings.job_lease_seconds) * 2)
+        with self.database.read() as connection:
+            keep = {
+                row["storage_key"] for row in connection.execute(
+                    "SELECT storage_key FROM assets"
+                ).fetchall()
+            }
+        removed = {"media_orphans_removed": 0, "upload_staging_removed": 0}
+
+        def is_stale(path: Path) -> bool:
+            try:
+                return current_time - path.stat().st_mtime >= stale_after
+            except OSError:
+                return False
+
+        root = self.store.root
+        if root.exists():
+            for path in root.rglob("*"):
+                if not path.is_file():
+                    continue
+                key = path.relative_to(root).as_posix()
+                if key not in keep and is_stale(path):
+                    try:
+                        path.unlink()
+                        removed["media_orphans_removed"] += 1
+                    except OSError:
+                        pass
+        uploads = self.settings.work_root / "uploads"
+        if uploads.exists():
+            for path in uploads.glob("*.upload"):
+                if path.is_file() and is_stale(path):
+                    try:
+                        path.unlink()
+                        removed["upload_staging_removed"] += 1
+                    except OSError:
+                        pass
+        return removed
 
     def media_path(self, owner_id: str, project_id: str, asset_id: str) -> tuple[Path, sqlite3.Row]:
         row = self.resources.get_asset(owner_id, project_id, asset_id)

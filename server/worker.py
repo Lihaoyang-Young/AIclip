@@ -9,6 +9,7 @@ from dataclasses import dataclass
 from typing import Callable, Literal
 
 from server.artifacts import ArtifactService
+from server.assets import AssetService
 from server.config import Settings
 from server.database import Database
 from server.jobs import ClaimedJob, JobService, LeaseLost
@@ -62,6 +63,7 @@ class Worker:
         self.database = database
         self.projects = projects
         self.jobs = JobService(database, projects)
+        self.assets = AssetService(database, settings, projects)
         self.artifacts = ArtifactService(database, settings, projects, self.jobs)
         self.handlers = handlers or {}
         self.worker_id = f"worker-{threading.get_ident()}-{id(self):x}"
@@ -71,6 +73,7 @@ class Worker:
 
     def recover(self) -> dict[str, int]:
         recovered = self.jobs.recover()
+        recovered.update(self.assets.reconcile_files())
         recovered["deleting_finalized"] = self.projects.reconcile_deleting()
         recovered["orphan_files_removed"] = self.artifacts.reconcile_files()
         return recovered

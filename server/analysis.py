@@ -22,7 +22,7 @@ from core.workflow import PRESET_ID
 from core.workspace import Workspace
 from server.artifacts import ArtifactService
 from server.assets import AssetService
-from server.cache import AnalysisCacheService, build_cache_material
+from server.cache import AnalysisCacheService, build_cache_material, full_text_sha256
 from server.config import Settings
 from server.database import Database
 from server.jobs import ClaimedJob, JobService
@@ -39,6 +39,15 @@ def _skill(snapshot: dict[str, Any]) -> SceneSkill:
     values = dict(snapshot)
     values["nodes"] = tuple(values["nodes"])
     return SceneSkill(**values)
+
+
+def _creation_semantics(creation: CreationPlan) -> dict[str, Any]:
+    """Exclude revision bookkeeping from the content understood by the model/cache."""
+    return {
+        "goal": creation.goal,
+        "summary": creation.summary,
+        "steps": [asdict(step) for step in creation.steps],
+    }
 
 
 def _validation(payload: dict[str, Any], sources: list, workflow_id: str) -> ValidationResult:
@@ -238,6 +247,7 @@ class AnalysisService:
                 "edit_plan_ref": None,
             },
             job_id=job_id,
+            supersede_waiting_types=("selection", "render"),
         )
         return job, self.projects.get(owner_id, project_id), created
 
@@ -454,6 +464,7 @@ class AnalysisService:
                     skill,
                     workspace.options,
                     assessor=assessor,
+                    prompt_override=prompt,
                 )
             except ValueError as exc:
                 raise ServiceError(
@@ -544,10 +555,11 @@ class AnalysisService:
             claimed.owner_id, claimed.project_id, "edit_plan",
         )
         workspace._revision = next_revision - 1
+        creation_semantics = _creation_semantics(creation)
         prompt = (
             f"{skill.prompt}\n只根据已确认的创作计划安排片段，优先覆盖已有素材的节点。"
             "按播放顺序列出 clips，理由说明对应内容。不得把缺失内容写成已拍摄事实。\n"
-            + _json_dumps(asdict(creation))
+            + _json_dumps(creation_semantics)
         )
         material_settings = {**settings, "bindings": bindings}
         material = self._material(
@@ -556,7 +568,9 @@ class AnalysisService:
             settings=material_settings,
             skill=skill,
             prompt=prompt,
-            target={"creation_plan_ref": creation_ref},
+            target={
+                "creation_plan_sha256": full_text_sha256(_json_dumps(creation_semantics)),
+            },
             result_schema_version="edit-plan-v1",
         )
         cached = self.cache.lookup_ready(
@@ -578,7 +592,7 @@ class AnalysisService:
                 return self._analyze(claimed, context, source_rows, workflow, folder, kwargs)
 
             try:
-                workspace.prepare_edit(selector=selector)
+                workspace.prepare_edit(selector=selector, prompt_override=prompt)
             except (ValueError, PermissionError) as exc:
                 validation = workspace.validation
                 issue = validation.issue if validation is not None else None

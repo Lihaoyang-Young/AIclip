@@ -8,8 +8,10 @@ from __future__ import annotations
 
 import hashlib
 import json
+import os
 import sqlite3
 import subprocess
+import time
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 from typing import Any
@@ -636,3 +638,46 @@ def test_audio_asset_upload_probe_and_media_download(media_app: Any, tmp_path: P
         )
         assert bad.status_code == 422
         assert len(client.get(f"/api/projects/{project['project_id']}/assets").json()["assets"]) == 1
+
+
+def test_worker_recovers_stale_upload_and_media_orphans_with_live_grace(
+    media_app: Any, tmp_path: Path,
+) -> None:
+    from server.worker import Worker
+
+    valid = _make_video(tmp_path / "valid-recovery.mp4")
+    with _client(media_app) as client:
+        _register(client, "RecoveryOwner")
+        project = _create_project(client, "RecoveryProject")
+        response = _upload(client, project["project_id"], valid, expected_revision=1, key="recovery")
+        assert response.status_code == 201
+        asset = response.json()
+        with media_app.state.database.read() as connection:
+            key = connection.execute(
+                "SELECT storage_key FROM assets WHERE asset_id = ?", (asset["asset_id"],),
+            ).fetchone()[0]
+        committed = media_app.state.asset_service.store.resolve(key)
+        old_media = media_app.state.settings.media_root / project["project_id"] / "old-orphan.mp4"
+        recent_media = media_app.state.settings.media_root / project["project_id"] / "recent-orphan.mp4"
+        old_media.write_bytes(b"old orphan")
+        recent_media.write_bytes(b"recent orphan")
+        uploads = media_app.state.settings.work_root / "uploads"
+        uploads.mkdir(parents=True, exist_ok=True)
+        old_staging = uploads / "old.upload"
+        recent_staging = uploads / "recent.upload"
+        old_staging.write_bytes(b"old staging")
+        recent_staging.write_bytes(b"recent staging")
+        old = time.time() - 3600
+        for path in (old_media, old_staging):
+            os.utime(path, (old, old))
+
+        worker = Worker(
+            media_app.state.settings, media_app.state.database, media_app.state.project_service,
+        )
+        recovered = worker.recover()
+        assert recovered["media_orphans_removed"] == 1
+        assert recovered["upload_staging_removed"] == 1
+        assert committed.is_file() and client.get(asset["media_url"]).status_code == 200
+        assert not old_media.exists() and not old_staging.exists()
+        assert recent_media.is_file() and recent_staging.is_file()
+        assert valid.exists()

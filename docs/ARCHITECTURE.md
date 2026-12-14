@@ -64,7 +64,7 @@ Asset包含稳定asset_id、project_id、media_type(video/audio/image)、origin(
 - 独立 `python -m server.worker` 使用SQLite原子租约和信号量限制资源；删除项目先取消，非运行任务可直接完成，最后的running生产者退出后finalize并回收目标文件。晚回包和旧租约不得复活资源。
 - Workspace公开CreationPlan/EditPlan的受控 `source_id→asset_id/content_hash`绑定，不暴露内部路径。缺口不得携带虚构已拍证据；补拍后的素材关联可由UI和API核对。
 - Renderer从原片执行真实FFmpeg，保存warnings、effects和映射后的WebVTT到Job结果；Artifact经规格校验、完整解码、不可变发布后才可下载。ready文件与pending/孤儿对账分离。
-- 分析缓存包含语义媒体/模型/prompt/Skill/target；纯RenderOptions、协作模式和项目元信息仍冻结在Job输入，但不造成无谓的Provider重分析。真实Qwen/ASR调用计数、S1/S2创作质量和HC-03仍未因此通过。
+- 分析缓存包含语义媒体/模型/prompt/Skill/target；selection使用去除revision/ref簿记的CreationPlan语义摘要，且cache material与实际Analyzer prompt一致。纯RenderOptions、协作模式和项目元信息仍冻结在Job输入，但不造成无谓的Provider重分析。上传孤儿只对超过宽限期的未引用文件对账，避免误删活跃上传。真实Qwen/ASR调用计数、S1/S2创作质量和HC-03仍未因此通过。
 
 ## C-03 ShootingPlan与CreationPlan
 

@@ -652,7 +652,7 @@ class ProjectService:
             # Keep the project tombstone, but delete associated data in the same
             # transaction. Artifacts precede jobs because of their job FK.
             for table in (
-                "artifacts", "analysis_cache", "project_documents", "assets", "jobs",
+                "artifacts", "analysis_cache", "project_documents", "plan_approvals", "assets", "jobs",
             ):
                 connection.execute(
                     f"DELETE FROM {table} WHERE project_id = ? AND owner_id = ?",

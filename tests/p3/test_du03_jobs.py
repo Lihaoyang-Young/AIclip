@@ -87,6 +87,22 @@ def test_job_idempotency_permissions_cancel_and_retry(tmp_path: Path) -> None:
     assert jobs.heartbeat(claimed) is False
     completed_late = jobs.complete(claimed, {"must_not_publish": True})
     assert completed_late.status == "cancelled" and completed_late.result is None
+    assert completed_late.error_code == "cancelled"
+    assert completed_late.error_message == "任务已取消"
+
+    cancel_failure, _ = jobs.create(
+        owner_id=owner, project_id=project["project_id"], job_type="render",
+        input_data={"plan": "cancel-from-ffmpeg"}, expected_revision=1,
+        idempotency_key="cancel-from-ffmpeg",
+    )
+    cancel_claim = jobs.claim(worker_id="worker-a")
+    assert cancel_claim and cancel_claim.job_id == cancel_failure.job_id
+    jobs.cancel(owner, project["project_id"], cancel_failure.job_id)
+    cancelled = jobs.fail(
+        cancel_claim, code="internal_error", message="任务执行失败，可安全重试",
+    )
+    assert cancelled.status == "cancelled"
+    assert cancelled.error_code == "cancelled" and cancelled.error_message == "任务已取消"
 
     failed_job, _ = jobs.create(
         owner_id=owner, project_id=project["project_id"], job_type="selection",

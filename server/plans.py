@@ -478,6 +478,12 @@ class PlanService:
                 }[milestone]
                 self._commit(connection, current, {"workflow_stage": next_stage})
             else:
+                # A replay is idempotent only while it still names the current
+                # semantic plan. Never rely on a downstream Job-key collision.
+                ref_key = "creation_plan_ref" if milestone == "creation" else "edit_plan_ref"
+                current_ref = state.get(ref_key)
+                if not current_ref or current_ref["revision"] != plan_revision or current_ref["hash"] != plan_hash:
+                    raise ServiceError(409, "stale_plan", "计划已更新，请确认最新版本")
                 approval_id = existing["approval_id"]
             state["project_revision"] = int(current["project_revision"]) + (1 if existing is None else 0)
         # The waiting Job has no active lease and must not rerun its provider call.
