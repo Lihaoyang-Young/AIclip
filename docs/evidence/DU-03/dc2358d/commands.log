@@ -51,3 +51,23 @@ python -m pytest tests/p3/test_du03.py tests/p3/test_du02.py::test_migration_che
 python -m pytest -q
 # 101 passed、9 subtests、0 skipped in 38.13s
 原始输出：raw/migration-pytest.log / migration-pytest.xml
+
+[D-03-2真实Asset/Range切片]
+python -m pytest tests/p3/test_du03.py -q
+# 5 passed in 8.43s；含真实FFmpeg媒体、迁移、并发、Range和故障回滚
+python -m pytest tests/p3/test_du03.py::test_asset_upload_concurrent_idempotency_and_cas_retry -q（修复前重复）
+# 第5次复现201+500；Windows扩展路径根因与修复见asset-fixes.md
+python -m pytest tests/p3/test_du03.py::test_asset_upload_concurrent_idempotency_and_cas_retry -q（修复后重复）
+# 连续10/10通过
+python -m pytest -q
+# 105 passed、9 subtests、0 skipped in 70.93s
+npm --prefix web run check
+# 22/22、typecheck、build通过
+npm --prefix web run test:e2e
+# 8/8 passed in 37.9s（DU-01/02累计回归；DU-03上传浏览器用例另接）
+scripts/export_openapi.py / --check；npm --prefix web run generate:api
+# 10条真实路径，类型已同步；check一致
+check_phase3.py；pip check；git diff --check
+# 54历史blob、62映射、14DU、648链接；依赖和格式通过
+原始输出：raw/assets-pytest.* / assets-web-check.log / assets-e2e.log
+边界：真实Qwen/ASR、Worker和渲染尚未验收；当前仅真实Asset/FFmpeg基础。

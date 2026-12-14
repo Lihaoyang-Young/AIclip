@@ -1,4 +1,4 @@
-"""AIclip Phase-3 FastAPI application (DU-01 skeleton + DU-02 real APIs).
+"""AIclip Phase-3 FastAPI application (DU-01/02 + DU-03 real assets).
 
 Importing this module and generating OpenAPI never opens or creates a database.
 The configured ``AICLIP_DATA_DIR`` is initialized by FastAPI lifespan (or on the
@@ -20,9 +20,11 @@ from urllib.parse import urlsplit
 from fastapi import Depends, FastAPI, Query, Request, Response
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import FileResponse, JSONResponse
+from starlette.datastructures import UploadFile
 from starlette.exceptions import HTTPException as StarletteHTTPException
 from starlette.staticfiles import StaticFiles
 
+from server.assets import AssetService
 from server.config import Settings
 from server.database import Database
 from server.models import (
@@ -32,6 +34,8 @@ from server.models import (
     CURRENT_DU,
     PHASE,
     RELEASE_STAGE,
+    AssetListResponse,
+    AssetResponse,
     AuthResponse,
     ConflictResponse,
     ErrorResponse,
@@ -195,6 +199,7 @@ def create_app(
     database = Database(settings)
     auth = AuthService(database)
     projects = ProjectService(database)
+    assets = AssetService(database, settings, projects)
     throttler = FailureThrottler(limit=5, window_seconds=60)
 
     @asynccontextmanager
@@ -203,11 +208,11 @@ def create_app(
         yield
 
     app = FastAPI(
-        title="AIclip Phase-3 API (DU-02 accounts and projects)",
+        title="AIclip Phase-3 API (DU-03 real assets and projects)",
         version=API_VERSION,
         description=(
-            "AIclip 第三阶段 DU-02：健康/元信息、Argon2id 账号、安全 Cookie/CSRF、"
-            "SQLite 持久项目与统一资源归属服务。素材/模型/Worker API 留待后续 DU。"
+            "AIclip 第三阶段 DU-03 开发入口：保留账号/项目，新增真实流式素材上传、"
+            "FFprobe与鉴权Range媒体。分析、Worker、渲染和下载按实际实现逐步开放。"
         ),
         docs_url="/docs",
         redoc_url=None,
@@ -219,6 +224,7 @@ def create_app(
     app.state.auth_service = auth
     app.state.project_service = projects
     app.state.resource_service = projects.resources
+    app.state.asset_service = assets
     app.state.auth_throttler = throttler
 
     def require_session(request: Request) -> SessionPrincipal:
@@ -450,6 +456,116 @@ def create_app(
         assert project is not None
         return JSONResponse(
             status_code=202, content=project.model_dump(mode="json")
+        )
+
+    @app.post(
+        "/api/projects/{project_id}/assets",
+        response_model=AssetResponse,
+        status_code=201,
+        responses={200: {"model": AssetResponse}, **_ERROR_RESPONSES},
+        tags=["assets"],
+        # Bound the raw multipart body before parsing, including up to 1 MiB of
+        # form overhead; AssetService separately enforces the exact file bytes.
+        max_body_size=settings.max_upload_bytes + 1024 * 1024,
+        openapi_extra={
+            "requestBody": {
+                "required": True,
+                "content": {
+                    "multipart/form-data": {
+                        "schema": {
+                            "type": "object",
+                            "required": ["file", "expected_revision"],
+                            "properties": {
+                                "file": {"type": "string", "format": "binary"},
+                                "expected_revision": {"type": "integer", "minimum": 1},
+                                "idempotency_key": {"type": "string", "minLength": 1, "maxLength": 128},
+                            },
+                        }
+                    }
+                },
+            }
+        },
+    )
+    async def api_upload_asset(
+        project_id: str,
+        request: Request,
+        principal: SessionPrincipal = Depends(require_csrf),
+    ) -> JSONResponse:
+        upload: UploadFile | None = None
+        try:
+            try:
+                form = await request.form()
+            except Exception as exc:
+                raise ServiceError(
+                    422, "invalid_multipart", "上传表单格式不正确，请重新选择文件",
+                ) from exc
+            candidates = form.getlist("file")
+            if len(candidates) != 1 or not isinstance(candidates[0], UploadFile):
+                raise ServiceError(
+                    422, "validation_failed", "每次上传必须且只能选择一个文件",
+                )
+            upload = candidates[0]
+            raw_revision = form.get("expected_revision")
+            try:
+                expected_revision = int(raw_revision) if isinstance(raw_revision, str) else 0
+            except ValueError:
+                expected_revision = 0
+            if expected_revision < 1:
+                raise ServiceError(
+                    422, "validation_failed", "expected_revision必须为正整数",
+                )
+            raw_key = form.get("idempotency_key")
+            if raw_key is not None and not isinstance(raw_key, str):
+                raise ServiceError(422, "validation_failed", "幂等键必须是字符串")
+            asset, created = await assets.upload(
+                owner_id=principal.user_id,
+                project_id=project_id,
+                upload=upload,
+                expected_revision=expected_revision,
+                idempotency_key=raw_key,
+            )
+        finally:
+            if upload is not None:
+                await upload.close()
+        return JSONResponse(
+            status_code=201 if created else 200,
+            content=asset.model_dump(mode="json"),
+            headers={"Cache-Control": "no-store"},
+        )
+
+    @app.get(
+        "/api/projects/{project_id}/assets",
+        response_model=AssetListResponse,
+        responses=_ERROR_RESPONSES,
+        tags=["assets"],
+    )
+    def api_list_assets(
+        project_id: str, principal: SessionPrincipal = Depends(require_session),
+    ) -> AssetListResponse:
+        return assets.list(principal.user_id, project_id)
+
+    @app.head(
+        "/api/projects/{project_id}/assets/{asset_id}/media",
+        include_in_schema=False,
+    )
+    @app.get(
+        "/api/projects/{project_id}/assets/{asset_id}/media",
+        responses=_ERROR_RESPONSES,
+        tags=["assets"],
+    )
+    def api_asset_media(
+        project_id: str,
+        asset_id: str,
+        download: bool = False,
+        principal: SessionPrincipal = Depends(require_session),
+    ) -> FileResponse:
+        path, asset = assets.media_path(principal.user_id, project_id, asset_id)
+        return FileResponse(
+            path,
+            media_type=asset["mime_type"],
+            filename=asset["display_name"],
+            content_disposition_type="attachment" if download else "inline",
+            headers={"Cache-Control": "private, no-store"},
         )
 
     # This catch-all must stay after every real API registration.

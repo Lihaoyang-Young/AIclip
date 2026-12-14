@@ -24,14 +24,14 @@ APP_NAME: str = "AIclip"
 PHASE: str = "phase3"
 """当前开发阶段：第三阶段。"""
 
-CURRENT_DU: str = "DU-02"
-"""当前交付单元：账号、权限与持久项目。"""
+CURRENT_DU: str = "DU-03"
+"""当前交付单元：真实粗剪、持久任务与媒体。"""
 
 RELEASE_STAGE: Literal["skeleton"] = "skeleton"
 """发布形态：真实但最小的应用骨架（非完整业务、非 Mock 产品）。"""
 
-API_VERSION: str = "3.0.0-du02"
-"""第三阶段 DU-02 版本标识。"""
+API_VERSION: str = "3.0.0-du03"
+"""第三阶段 DU-03 版本标识。"""
 
 BASELINE_COMMIT: str = "7bdbd350568eac7f90bbe74253e5bc8818bc9aea"
 """AGENTS.md 与 tasks/DU-01.md 固定的计划基线 SHA，不随当前 HEAD 变化。"""
@@ -245,3 +245,57 @@ class ErrorResponse(BaseModel):
 
 class ConflictResponse(ErrorResponse):
     current_revision: int = Field(ge=1)
+
+
+# ---------------------------------------------------------------------------
+# DU-03 assets and media contracts
+# ---------------------------------------------------------------------------
+
+
+class SourceRangeResponse(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    start_us: int = Field(ge=0)
+    end_us: int = Field(ge=1)
+
+
+class AssetProbeResponse(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    video_start_us: int = Field(ge=0)
+    video_end_us: int = Field(ge=1)
+    container_duration_us: int | None = Field(default=None, ge=1)
+    has_audio: bool
+    video_stream_index: int = Field(ge=0)
+    audio_stream_index: int | None = Field(default=None, ge=0)
+    video_codec: str
+    audio_codec: str | None = None
+    width: int = Field(gt=0)
+    height: int = Field(gt=0)
+    pix_fmt: str | None = None
+    frame_rate: str | None = None
+    audio_sample_rate: int | None = Field(default=None, gt=0)
+    audio_channels: int | None = Field(default=None, gt=0)
+
+
+class AssetResponse(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    asset_id: str
+    project_id: str
+    media_type: Literal["video", "audio", "image"]
+    origin: Literal["upload", "generated"]
+    display_name: str
+    content_hash: str = Field(pattern=r"^[0-9a-f]{64}$")
+    size_bytes: int = Field(ge=0)
+    mime_type: str
+    probe: AssetProbeResponse
+    source_range: SourceRangeResponse
+    media_url: str
+    created_at: datetime
+
+
+class AssetListResponse(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    assets: list[AssetResponse]

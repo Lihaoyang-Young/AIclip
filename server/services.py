@@ -449,6 +449,10 @@ class ProjectService:
             "conversation_ref": None,
             "export_settings": {},
             "generation_policy": {"enabled": False, "allowed_purposes": []},
+            "workflow_mode": "collaborative",
+            "workflow_stage": "assess",
+            "edit_plan_ref": None,
+            "render_input_hash": None,
             "last_success_artifact_id": None,
             "created_at": now,
             "updated_at": now,
@@ -463,6 +467,7 @@ class ProjectService:
         active_stage: str,
         status: str,
         now: str,
+        state_changes: Mapping[str, Any] | None = None,
     ) -> ProjectResponse:
         expected = int(current["project_revision"])
         new_revision = expected + 1
@@ -472,6 +477,8 @@ class ProjectService:
             raise ServiceError(500, "state_invalid", "项目状态损坏，未执行修改") from exc
         if not isinstance(state, dict):
             raise ServiceError(500, "state_invalid", "项目状态损坏，未执行修改")
+        if state_changes is not None:
+            state.update(state_changes)
         state.update(
             {
                 "schema_version": int(current["schema_version"]),
@@ -504,7 +511,16 @@ class ProjectService:
             ),
         )
         if updated.rowcount != 1:
-            raise ServiceError(409, "revision_conflict", "项目已被其他请求修改")
+            latest = connection.execute(
+                "SELECT project_revision FROM projects WHERE project_id = ? AND owner_id = ?",
+                (current["project_id"], current["owner_id"]),
+            ).fetchone()
+            raise ServiceError(
+                409,
+                "revision_conflict",
+                "项目已被其他请求修改",
+                current_revision=(int(latest["project_revision"]) if latest else None),
+            )
         row = connection.execute(
             "SELECT * FROM projects WHERE project_id = ?", (current["project_id"],)
         ).fetchone()

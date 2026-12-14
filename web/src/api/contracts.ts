@@ -1,6 +1,6 @@
 import type { paths } from "./generated";
 
-/** DU-02 API types are generated from the live FastAPI OpenAPI contract. */
+/** DU-03 API types are generated from the live FastAPI OpenAPI contract. */
 export type StageId = "planning" | "assets" | "editing" | "delivery";
 export type StartMode = "idea" | "assets";
 

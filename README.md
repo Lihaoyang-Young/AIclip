@@ -2,7 +2,7 @@
 
 第三阶段使用 **React + TypeScript + FastAPI + SQLite**。当前开发到 **DU-02：注册登录、10 人上限、两用户隔离和可持久恢复的真实项目**。DU-01 的首页、四阶段导航、真实服务元信息和工作区布局继续保留。
 
-上传、真实模型分析、AI 对话、Timeline 编辑和实际导出仍属于后续 DU，页面会明确显示空态，不返回假成功。完整范围见[产品需求](docs/PRD.md)，实际进度见[路线图](docs/ROADMAP.md)，第二阶段原文保存在[历史快照](history/phase2/README.md)。
+DU-03 正在交付真实粗剪。当前已新增流式MP4上传、内容hash、真实FFprobe、稳定Asset、项目CAS及带权限的Range/HEAD媒体读取；真实模型分析、持久Worker和实际导出仍在本DU后续切片，未开放的能力不会返回假成功。完整范围见[产品需求](docs/PRD.md)，实际进度见[路线图](docs/ROADMAP.md)，第二阶段原文保存在[历史快照](history/phase2/README.md)。
 
 ## 环境准备
 
@@ -48,7 +48,7 @@ npm --prefix web run dev
 /projects/{project_id}/workspace/planning|assets|editing|delivery
 ```
 
-`AICLIP_DATA_DIR` 指向需要持久保存的 SQLite 和项目数据根，重启同一命令即可恢复。`AICLIP_SECURE_COOKIES=0` **仅用于本机 HTTP 开发**；生产部署必须使用安全 HTTPS 和 Secure Cookie，详见[部署契约](docs/DEPLOYMENT.md)。
+`AICLIP_DATA_DIR` 指向需要持久保存的 SQLite 和项目数据根，重启同一命令即可恢复。DU-03 上传默认单文件上限512MiB，可用 `AICLIP_MAX_UPLOAD_BYTES` 设置正整数字节数；raw multipart请求和实际文件内容分别受限。`AICLIP_SECURE_COOKIES=0` **仅用于本机 HTTP 开发**；生产部署必须使用安全 HTTPS 和 Secure Cookie，详见[部署契约](docs/DEPLOYMENT.md)。
 
 Vite 将 `/api` 同源代理到 FastAPI，不需要也不应配置宽松 CORS。健康与版本接口为：
 

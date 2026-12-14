@@ -11,6 +11,21 @@ from typing import BinaryIO
 from server.cache import hash_file
 
 
+def _comparison_path(path: Path) -> Path:
+    """Normalize only Windows' extended prefix for root containment comparison.
+
+    Keep the original resolved target for I/O.  Depending on whether another
+    thread has just created the parent, Windows may return ``\\\\?\\C:\\...`` for
+    one path and ``C:\\...`` for its equally resolved root.
+    """
+    value = str(path)
+    if value.startswith("\\\\?\\UNC\\"):
+        return Path("\\\\" + value[8:])
+    if value.startswith("\\\\?\\"):
+        return Path(value[4:])
+    return path
+
+
 def _fsync_directory(path: Path) -> None:
     if os.name != "posix":
         return
@@ -63,7 +78,7 @@ class AtomicFileStore:
             raise ValueError("drive/ADS syntax is not allowed in storage keys")
         target = (self.root / Path(*pure.parts)).resolve()
         try:
-            target.relative_to(self.root)
+            _comparison_path(target).relative_to(_comparison_path(self.root))
         except ValueError as exc:
             raise ValueError("storage key escapes the storage root") from exc
         return target

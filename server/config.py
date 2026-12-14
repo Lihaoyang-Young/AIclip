@@ -1,4 +1,4 @@
-"""DU-02 runtime configuration.
+"""DU-03 runtime configuration.
 
 Configuration is read when :func:`server.app.create_app` is called.  This module
 never creates directories or opens a database; importing the application and
@@ -14,6 +14,19 @@ from typing import Mapping
 
 DATA_DIR_ENV = "AICLIP_DATA_DIR"
 SECURE_COOKIES_ENV = "AICLIP_SECURE_COOKIES"
+MAX_UPLOAD_BYTES_ENV = "AICLIP_MAX_UPLOAD_BYTES"
+
+
+def _positive_int(value: str | None, *, name: str, default: int) -> int:
+    if value is None:
+        return default
+    try:
+        parsed = int(value)
+    except ValueError as exc:
+        raise ValueError(f"{name} must be a positive integer") from exc
+    if parsed <= 0:
+        raise ValueError(f"{name} must be a positive integer")
+    return parsed
 
 
 def _as_bool(value: str | None, *, default: bool) -> bool:
@@ -43,6 +56,7 @@ class Settings:
     secure_cookies: bool = True
     session_ttl_seconds: int = 7 * 24 * 60 * 60
     registration_limit: int = 10
+    max_upload_bytes: int = 512 * 1024 * 1024
 
     @classmethod
     def from_env(
@@ -66,7 +80,15 @@ class Settings:
             if secure_cookies is not None
             else _as_bool(env.get(SECURE_COOKIES_ENV), default=True)
         )
-        return cls(data_dir=resolved_dir.resolve(), secure_cookies=secure)
+        return cls(
+            data_dir=resolved_dir.resolve(),
+            secure_cookies=secure,
+            max_upload_bytes=_positive_int(
+                env.get(MAX_UPLOAD_BYTES_ENV),
+                name=MAX_UPLOAD_BYTES_ENV,
+                default=512 * 1024 * 1024,
+            ),
+        )
 
     @property
     def database_path(self) -> Path:
@@ -75,3 +97,15 @@ class Settings:
     @property
     def backups_dir(self) -> Path:
         return self.data_dir / "backups"
+
+    @property
+    def media_root(self) -> Path:
+        return self.data_dir / "media"
+
+    @property
+    def artifact_root(self) -> Path:
+        return self.data_dir / "artifacts"
+
+    @property
+    def work_root(self) -> Path:
+        return self.data_dir / "work"

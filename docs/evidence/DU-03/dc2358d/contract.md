@@ -89,7 +89,7 @@ DU-03覆盖P3-R007～015及AT007～015，并在HC-03前补齐DU-02 AT004～006�
 
 保留 `_V1_STATEMENTS` 和其checksum原样。新增顺序v2，不改写历史迁移：
 
-- `assets` 增加 `size_bytes`、`mime_type`；真实新上传在服务端要求非空，旧种子/迁移行可空并明确边界。
+- `assets` 增加 `size_bytes`、`mime_type`、`idempotency_key`、`request_hash`，并以项目/owner/幂等键唯一约束保证并发上传幂等；真实新上传在服务端要求大小/MIME非空，旧种子/迁移行可空并明确边界。v2仍属未发布DU内迭代，不修改已发布v1。
 - `jobs` 增加 `idempotency_key`、`request_hash`、`input_json`、`result_json`、`error_message`、`retry_of_job_id`、`finished_at`、`lease_generation`。
 - 新唯一约束：同项目/owner/type/idempotency_key唯一；同项目/type/input_hash仅允许一个queued/running/waiting_approval活跃Job。已有重复数据使迁移可读失败并保留备份，不静默去重。
 - `artifacts` 增加 `mime_type`、`metadata_json`；同Job同kind唯一，允许一个渲染Job分别登记MP4和必要字幕文档。

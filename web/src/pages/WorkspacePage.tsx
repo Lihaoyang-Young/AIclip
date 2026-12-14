@@ -336,7 +336,7 @@ export function WorkspacePage({ meta }: Props) {
           </div>
         </section>
       </main>
-      <footer className="workspace-footer"><span>DU-02 · 账号与持久项目</span><span>{meta.status === "ready" ? `版本 ${meta.data.version} · 构建 ${meta.data.build_commit}` : "等待服务元信息"}</span></footer>
+      <footer className="workspace-footer"><span>DU-03 · 真实粗剪与持久任务</span><span>{meta.status === "ready" ? `版本 ${meta.data.version} · 构建 ${meta.data.build_commit}` : "等待服务元信息"}</span></footer>
     </div>
   );
 }

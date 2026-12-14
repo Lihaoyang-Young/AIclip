@@ -6,7 +6,7 @@ import { fileURLToPath } from "node:url";
 import { API_ORIGIN, WEB_ORIGIN } from "./e2e/server";
 
 const repository = fileURLToPath(new URL("..", import.meta.url));
-const isolatedDataDir = mkdtempSync(join(tmpdir(), "aiclip-du02-e2e-"));
+const isolatedDataDir = mkdtempSync(join(tmpdir(), "aiclip-du03-e2e-"));
 
 export default defineConfig({
   testDir: "./e2e",
@@ -28,7 +28,7 @@ export default defineConfig({
       env: {
         AICLIP_DATA_DIR: isolatedDataDir,
         AICLIP_SECURE_COOKIES: "0",
-        AICLIP_BUILD_COMMIT: "du02-e2e",
+        AICLIP_BUILD_COMMIT: "du03-e2e",
       },
       url: `${API_ORIGIN}/api/health`,
       timeout: 120_000,

@@ -55,6 +55,15 @@ Asset包含稳定asset_id、project_id、media_type(video/audio/image)、origin(
 
 分析缓存键至少含媒体哈希、所选流、分析模型、提示词/Skill版本和相关参数。重复开项目复用已有结果；素材或相关参数变更才失效。不能用“文件同名”判断相同媒体。旧Source.duration_s实际是可剪终点，迁移时取video_start_s与终点差值，不能当作从零开始的时长。
 
+## DU-03 当前真实Asset入口
+
+- SQLite schema v2在保留v1 checksum前提下增加Asset上传幂等/hash大小、Job输入与fencing、计划批准和Job事件；已有v1升级前自动创建一致性备份。
+- `POST /api/projects/{project_id}/assets` 在认证/CSRF后解析单文件multipart，路由级raw body限额在解析前生效，服务再分块校验实际文件大小、SHA-256、FFprobe和不可变发布；同键同内容200、不同内容409，新上传受项目CAS约束。
+- `GET /api/projects/{project_id}/assets` 返回稳定Asset及整数微秒可剪区间，不返回owner/storage_key/绝对路径。
+- `GET|HEAD /api/projects/{project_id}/assets/{asset_id}/media` 同时校验项目/owner/Asset和文件hash/size，支持完整200、单段206、越界416及inline/attachment。媒体不经SPA静态目录。
+- `core.pipeline.probe_source_metadata` 保留旧Source可剪终点语义并返回所选流和元数据；分析/ASR/渲染后续必须复用同一流索引。
+- 当前实现只覆盖真实Asset/媒体基础，不代表真实分析、Job Worker、渲染Artifact或HC-03已通过。
+
 ## C-03 ShootingPlan与CreationPlan
 
 ShootingPlan具有version、goal、script、storyboard_shots、checklist和progress。Shot有稳定ID、叙事用途、台词/动作、景别/机位/运镜、必拍标记、状态、参考图及其版本。引用一致性由服务端检查。

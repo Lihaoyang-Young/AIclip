@@ -47,7 +47,7 @@ test("a disconnected metadata request produces a visible error and retry recover
   await page.unroute("**/api/meta");
   await page.getByRole("button", { name: "重新连接" }).click();
   await expect(page.locator(".connection-error")).toHaveCount(0);
-  await expect(page.locator(".service-badge")).toContainText("du02");
+  await expect(page.locator(".service-badge")).toContainText("du03");
 });
 
 test("1024px layout keeps project navigation and workspace controls in view", async ({ page }) => {
@@ -72,12 +72,12 @@ test("FastAPI serves the built project SPA deep link without a blank refresh", a
   await expect(page.locator(".save-state")).toContainText("已保存");
   await page.reload();
   await expect(page.getByRole("heading", { level: 1, name: "智能剪辑" })).toBeVisible();
-  await expect(page.locator(".service-badge")).toContainText("du02");
+  await expect(page.locator(".service-badge")).toContainText("du03");
 });
 
 test("capture authenticated project home and workspace review screenshots", async ({ page }, testInfo) => {
   await registerUser(page);
-  await expect(page.locator(".service-badge")).toContainText("du02");
+  await expect(page.locator(".service-badge")).toContainText("du03");
   await expect(page.getByText("还没有项目")).toBeVisible();
   const home = await page.screenshot({ fullPage: true });
   await testInfo.attach("home", { body: home, contentType: "image/png" });

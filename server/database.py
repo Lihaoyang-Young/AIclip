@@ -1,4 +1,4 @@
-"""SQLite persistence and transactional schema migrations for DU-02.
+"""SQLite persistence and transactional schema migrations for DU-02/03.
 
 Only Python's :mod:`sqlite3` is used.  Every request gets a short-lived
 connection; no Python object lock is treated as a cross-process consistency
@@ -211,6 +211,13 @@ _V1_STATEMENTS: tuple[str, ...] = (
 _V2_STATEMENTS: tuple[str, ...] = (
     "ALTER TABLE assets ADD COLUMN size_bytes INTEGER",
     "ALTER TABLE assets ADD COLUMN mime_type TEXT",
+    "ALTER TABLE assets ADD COLUMN idempotency_key TEXT",
+    "ALTER TABLE assets ADD COLUMN request_hash TEXT",
+    """
+    CREATE UNIQUE INDEX assets_idempotency_idx
+    ON assets(project_id, owner_id, idempotency_key)
+    WHERE idempotency_key IS NOT NULL
+    """,
     "ALTER TABLE jobs ADD COLUMN idempotency_key TEXT",
     "ALTER TABLE jobs ADD COLUMN request_hash TEXT",
     "ALTER TABLE jobs ADD COLUMN input_json TEXT CHECK (input_json IS NULL OR json_valid(input_json))",

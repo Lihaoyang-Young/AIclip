@@ -927,7 +927,7 @@ def test_import_openapi_has_no_database_side_effect(tmp_path: Path) -> None:
     environment["AICLIP_DATA_DIR"] = str(data_dir)
     environment["AICLIP_SECURE_COOKIES"] = "0"
     root = Path(__file__).resolve().parents[2]
-    code = "import server.app; assert server.app.app.openapi()['info']['version'] == '3.0.0-du02'"
+    code = "import server.app; assert server.app.app.openapi()['info']['version'] == '3.0.0-du03'"
     subprocess.run(
         [sys.executable, "-c", code], cwd=root, env=environment, check=True, timeout=30
     )
@@ -1107,9 +1107,9 @@ def test_consistent_backup_atomic_write_and_immutable_publication(tmp_path: Path
     assert not list((tmp_path / "store").rglob("*.pending-*"))
 
 
-def test_openapi_exposes_only_du02_real_routes_and_unknown_api_error_shape(app: Any) -> None:
+def test_openapi_exposes_du03_asset_routes_and_unknown_api_error_shape(app: Any) -> None:
     schema = app.openapi()
-    assert schema["info"]["version"] == "3.0.0-du02"
+    assert schema["info"]["version"] == "3.0.0-du03"
     expected = {
         "/api/health",
         "/api/meta",
@@ -1119,6 +1119,8 @@ def test_openapi_exposes_only_du02_real_routes_and_unknown_api_error_shape(app: 
         "/api/auth/me",
         "/api/projects",
         "/api/projects/{project_id}",
+        "/api/projects/{project_id}/assets",
+        "/api/projects/{project_id}/assets/{asset_id}/media",
     }
     assert set(schema["paths"]) == expected
     with _client(app) as client:
