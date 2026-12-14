@@ -1,6 +1,6 @@
 # DU-02 Developer 验收证据
 
-状态：`17cc0ef` 与非ASCII CSRF修复 `a5b01f0` 均已由独立 DeepSeek V4.1 Flash Reviewer 明确通过；针对复审新增的证据路径与中文缓存问题已修复，最终累计回归通过，待同一Reviewer使用Flash max针对复审。HC-02未执行。
+状态：Developer与独立Reviewer全部通过，最终代码目标 `e5a4940`，R02-01～09全部关闭；当前待HC-02人类验收，DU-03未开始。
 
 ## 提交、环境与范围
 
@@ -35,7 +35,11 @@
 - R02-08：证据清单中的Windows路径统一为仓库相对 `/`，文件内容字节不变，重新计算并逐项验证清单。
 - R02-09：中文target/result在修复前稳定miss；缓存文本比较改为UTF-8字节后连续两次命中，既有缓存键、隔离、Schema与失效回归不变。没有调用真实模型或伪造分析调用计数。
 
-原始失败日志：`raw/du02-first-failure.log`、`raw/du02-second-run.log`、`raw/du02-full-first.log`、`raw/process-restart-first-failure.log`、`raw/nonascii-regression-before.log`、`raw/cache-nonascii-before.log`。独立复查报告、复现脚本和原始输出另见 `review-r2.md`、`review-r2-final.md` 与对应 `raw/independent-r2*/`。
+原始失败日志：`raw/du02-first-failure.log`、`raw/du02-second-run.log`、`raw/du02-full-first.log`、`raw/process-restart-first-failure.log`、`raw/nonascii-regression-before.log`、`raw/cache-nonascii-before.log`。独立复查报告、复现脚本和原始输出另见 `review-r2.md`、`review-r2-final.md`、`review-max.md` 与对应 `raw/independent-*/`。
+
+## 独立Reviewer最终结论
+
+同一独立Reviewer先用Flash high复查R02-01～07，再以Flash max复核最终 `e5a4940`：R02-01～09全部关闭。Reviewer实测全量100项+9子测试（37.22秒）、真实E2E 8项、缓存矩阵13/13、CSRF矩阵18/18、最终清单79/79及基线清单8/8；OpenAPI、历史、文档、依赖和格式检查通过。明确结论为“最终提交AI复核通过，可进入HC-02”，详见 `review.md` 和 `review-max.md`。
 
 ## DU-03累计补验边界
 
@@ -51,4 +55,4 @@
 
 - `screenshots/project-home.png`：真实认证后的项目首页。
 - `screenshots/workspace.png`：真实项目、revision与四阶段工作区。
-- `human.md` 保持未执行；只有独立Reviewer通过后才进入唯一HC-02。
+- `human.md` 当前为待组员验收；Developer和独立Reviewer已全部通过，只有人类明确通过HC-02后才可进入DU-03。

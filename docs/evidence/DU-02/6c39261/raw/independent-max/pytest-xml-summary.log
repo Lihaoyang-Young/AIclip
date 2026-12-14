@@ -1,0 +1,4 @@
+tests= 109 failures= 0 errors= 0 skipped= 0 time= 37.121
+nonascii cache test present: True
+cache tests: ['test_analysis_cache_complete_key_hit_isolation_invalidation_and_schema', 'test_analysis_cache_nonascii_material_and_result_repeatedly_hit']
+process tests: ['test_real_uvicorn_rejects_nonascii_csrf_without_500', 'test_real_uvicorn_process_restart_preserves_project']

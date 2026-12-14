@@ -93,6 +93,6 @@ FastAPI 会为非 API 的 React 路径返回入口。登录并创建项目后，
 
 ## 开发治理
 
-按 `tasks/DU-01.md` 至 `tasks/DU-14.md` 顺序推进。每个 DU 必须经过真实运行、累计回归和独立 Reviewer，最后停在唯一 Human Checkpoint。DU-02 的 HC-02 尚未执行。
+按 `tasks/DU-01.md` 至 `tasks/DU-14.md` 顺序推进。每个 DU 必须经过真实运行、累计回归和独立 Reviewer，最后停在唯一 Human Checkpoint。DU-02 已通过 Developer 和独立 Reviewer，当前等待 HC-02 人类验收；未取得通过结论前不进入 DU-03。
 
 第二阶段计划基线为 `7bdbd350568eac7f90bbe74253e5bc8818bc9aea`，本地注释 Tag 为 `phase2-final-20261208`。恢复代码时使用隔离检出，不覆盖当前工作；Tag 不等于数据库或媒体备份。
