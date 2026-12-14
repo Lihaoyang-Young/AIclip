@@ -1,0 +1,116 @@
+import { execFileSync } from "node:child_process";
+import { createHash } from "node:crypto";
+import { mkdtempSync, readFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { expect, test } from "@playwright/test";
+import { createProject, registerUser } from "./helpers";
+
+function makeBrowserVideo(name = "browser-sample.mp4") {
+  const directory = mkdtempSync(join(tmpdir(), "aiclip-du03-media-"));
+  const file = join(directory, name);
+  execFileSync("ffmpeg", [
+    "-nostdin", "-v", "error", "-xerror", "-y",
+    "-f", "lavfi", "-i", "color=c=red:s=320x180:r=30:d=1",
+    "-f", "lavfi", "-i", "sine=frequency=1000:sample_rate=48000:duration=1",
+    "-map", "0:v:0", "-map", "1:a:0", "-c:v", "libx264",
+    "-pix_fmt", "yuv420p", "-c:a", "aac", file,
+  ], { stdio: "pipe" });
+  const bytes = readFileSync(file);
+  return { file, bytes, sha256: createHash("sha256").update(bytes).digest("hex") };
+}
+
+test("upload a real MP4, preview it and recover the Asset after refresh", async ({ page }, testInfo) => {
+  const { file, bytes, sha256 } = makeBrowserVideo();
+
+  await registerUser(page);
+  const projectId = await createProject(page, "DU03 真实上传", "assets");
+  await page.getByLabel("上传真实 MP4", { exact: true }).setInputFiles(file);
+  const card = page.getByRole("button", { name: /browser-sample\.mp4/ });
+  await expect(card).toBeVisible({ timeout: 30_000 });
+  await expect(card).toContainText(`SHA-256 ${sha256.slice(0, 12)}`);
+  await expect(page.locator(".upload-progress-item.is-done")).toContainText("完成");
+  const video = page.getByLabel("原片预览 browser-sample.mp4");
+  await expect(video).toBeVisible();
+  const mediaUrl = await video.getAttribute("src");
+  expect(mediaUrl).toContain(`/api/projects/${projectId}/assets/`);
+
+  const full = await page.request.get(mediaUrl!);
+  expect(full.status()).toBe(200);
+  expect(full.headers()["accept-ranges"]).toBe("bytes");
+  expect(await full.body()).toEqual(bytes);
+  const range = await page.request.get(mediaUrl!, { headers: { Range: "bytes=0-99" } });
+  expect(range.status()).toBe(206);
+  expect(await range.body()).toEqual(bytes.subarray(0, 100));
+  const head = await page.request.head(mediaUrl!);
+  expect(head.status()).toBe(200);
+  expect(head.headers()["content-length"]).toBe(String(bytes.length));
+
+  await page.reload();
+  await expect(card).toBeVisible();
+  await card.click();
+  await expect(video).toBeVisible();
+  await testInfo.attach("du03-asset-workspace", {
+    body: await page.screenshot({ fullPage: true }),
+    contentType: "image/png",
+  });
+});
+
+test("a lost successful upload response retries with the same key without duplication", async ({ page }) => {
+  const { file } = makeBrowserVideo("lost-response.mp4");
+  await registerUser(page);
+  await createProject(page, "DU03 断线重试", "assets");
+  let first = true;
+  let firstKey: string | null = null;
+  const statuses: number[] = [];
+  await page.route(/\/api\/projects\/[^/]+\/assets$/, async (route) => {
+    const original = route.request().postDataBuffer() ?? Buffer.alloc(0);
+    const body = original.toString("latin1");
+    const key = /name="idempotency_key"\r\n\r\n([^\r\n]+)/.exec(body)?.[1];
+    const revision = /name="expected_revision"\r\n\r\n([^\r\n]+)/.exec(body)?.[1];
+    const contentType = route.request().headers()["content-type"];
+    const boundary = /boundary=(.+)$/.exec(contentType)?.[1];
+    expect(key).toBeTruthy();
+    expect(revision).toBeTruthy();
+    expect(boundary).toBeTruthy();
+    if (firstKey === null) firstKey = key!;
+    else expect(key).toBe(firstKey);
+    // Playwright's multipart postData may omit file bytes. Rebuild the equivalent
+    // form with the original boundary and the real local file for route.fetch.
+    const fileBytes = readFileSync(file);
+    const multipart = Buffer.concat([
+      Buffer.from(`--${boundary}\r\nContent-Disposition: form-data; name="expected_revision"\r\n\r\n${revision}\r\n`, "latin1"),
+      Buffer.from(`--${boundary}\r\nContent-Disposition: form-data; name="idempotency_key"\r\n\r\n${key}\r\n`, "latin1"),
+      Buffer.from(`--${boundary}\r\nContent-Disposition: form-data; name="file"; filename="lost-response.mp4"\r\nContent-Type: video/mp4\r\n\r\n`, "latin1"),
+      fileBytes,
+      Buffer.from(`\r\n--${boundary}--\r\n`, "latin1"),
+    ]);
+    const response = await route.fetch({
+      postData: multipart,
+      headers: {
+        ...route.request().headers(),
+        "content-length": String(multipart.length),
+      },
+    });
+    statuses.push(response.status());
+    if (first) {
+      first = false;
+      // The server committed 201, but the browser receives a network failure.
+      await route.abort("failed");
+      return;
+    }
+    await route.fulfill({ response });
+  });
+
+  await page.getByLabel("上传真实 MP4", { exact: true }).setInputFiles(file);
+  const retry = page.getByRole("button", { name: "重试上传" });
+  await expect(retry).toBeVisible({ timeout: 30_000 });
+  await expect(page.locator(".asset-card")).toHaveCount(0);
+  expect(statuses).toEqual([201]);
+  await retry.click();
+  const card = page.getByRole("button", { name: /lost-response\.mp4/ });
+  await expect(card).toBeVisible({ timeout: 30_000 });
+  await expect(page.locator(".asset-card")).toHaveCount(1);
+  expect(statuses).toEqual([201, 200]);
+  await expect(page.locator(".save-state")).toContainText("已保存 · revision 2");
+});

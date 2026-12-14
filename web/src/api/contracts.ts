@@ -11,3 +11,5 @@ export type Project = paths["/api/projects"]["post"]["responses"][201]["content"
 export type ProjectListResponse = paths["/api/projects"]["get"]["responses"][200]["content"]["application/json"];
 export type ProjectCreateRequest = paths["/api/projects"]["post"]["requestBody"]["content"]["application/json"];
 export type ProjectPatchRequest = paths["/api/projects/{project_id}"]["patch"]["requestBody"]["content"]["application/json"];
+export type Asset = paths["/api/projects/{project_id}/assets"]["post"]["responses"][201]["content"]["application/json"];
+export type AssetListResponse = paths["/api/projects/{project_id}/assets"]["get"]["responses"][200]["content"]["application/json"];

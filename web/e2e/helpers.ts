@@ -6,13 +6,40 @@ export function uniqueUsername(prefix = "user"): string {
   return `${prefix}-${crypto.randomUUID().replaceAll("-", "").slice(0, 12)}`;
 }
 
-export async function registerUser(page: Page, username = uniqueUsername()): Promise<string> {
+let sharedUsername: string | undefined;
+
+async function clearSharedProjects(page: Page): Promise<void> {
+  const csrf = (await page.context().cookies()).find((cookie) => cookie.name === "aiclip_csrf")?.value;
+  expect(csrf).toBeTruthy();
+  const list = await page.request.get("/api/projects");
+  expect(list.status()).toBe(200);
+  const { projects } = await list.json() as { projects: { project_id: string; project_revision: number }[] };
+  for (const project of projects) {
+    const deleted = await page.request.delete(
+      `/api/projects/${project.project_id}?expected_revision=${project.project_revision}`,
+      { headers: { "X-CSRF-Token": csrf! } },
+    );
+    expect(deleted.status()).toBe(204);
+  }
+}
+
+export async function registerUser(page: Page, username?: string): Promise<string> {
+  if (username === undefined && sharedUsername !== undefined) {
+    await page.goto("/login");
+    await loginUser(page, sharedUsername);
+    await clearSharedProjects(page);
+    await page.reload();
+    await expect(page.getByRole("heading", { name: /把零散的素材/ })).toBeVisible();
+    return sharedUsername;
+  }
+  const selected = username ?? uniqueUsername();
   await page.goto("/register");
-  await page.getByLabel("用户名", { exact: true }).fill(username);
+  await page.getByLabel("用户名", { exact: true }).fill(selected);
   await page.getByLabel("密码", { exact: true }).fill(TEST_PASSWORD);
   await page.getByRole("button", { name: "注册并登录" }).click();
   await expect(page.getByRole("heading", { name: /把零散的素材/ })).toBeVisible();
-  return username;
+  if (username === undefined) sharedUsername = selected;
+  return selected;
 }
 
 export async function loginUser(page: Page, username: string): Promise<void> {

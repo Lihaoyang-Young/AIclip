@@ -2,7 +2,6 @@ import { useEffect, useRef, useState, type ComponentType } from "react";
 import {
   AlertCircle,
   Captions,
-  CheckCircle2,
   ChevronLeft,
   Clapperboard,
   Download,
@@ -18,11 +17,11 @@ import {
   RefreshCw,
   Scissors,
   Sparkles,
-  Upload,
   Video,
 } from "lucide-react";
 import { Link, useLocation, useNavigate, useParams } from "react-router-dom";
-import { ApiError, getProject, updateProject, type Project, type StageId } from "../api/client";
+import { ApiError, getProject, updateProject, type Asset, type Project, type StageId } from "../api/client";
+import { AssetPanel } from "../components/AssetPanel";
 import { ConnectionError, ServiceBadge } from "../components/ServiceStatus";
 import { UserMenu } from "../components/UserMenu";
 import type { MetaState } from "../useAppMeta";
@@ -32,7 +31,7 @@ type Stage = { id: StageId; label: string; shortLabel: string; title: string; de
 
 const STAGES: Stage[] = [
   { id: "planning", label: "拍摄规划", shortLabel: "规划", title: "先把想法说清楚", description: "从一句创意出发，逐步整理脚本、分镜和必拍清单。也可以随时跳过规划，直接剪辑已有素材。", icon: Lightbulb },
-  { id: "assets", label: "素材准备", shortLabel: "素材", title: "把需要的画面放在一起", description: "在这里查看素材、了解内容覆盖和缺口。上传与分析功能将在后续开发单元接入。", icon: FolderOpen },
+  { id: "assets", label: "素材准备", shortLabel: "素材", title: "把需要的画面放在一起", description: "上传真实 MP4，核对hash、可剪范围和原片预览。内容评估会由后续持久任务接入。", icon: FolderOpen },
   { id: "editing", label: "智能剪辑", shortLabel: "剪辑", title: "把片段组织成完整故事", description: "确认 AI 的选段方案，再在中央预览和底部时间轴中调整画面、声音与字幕。", icon: Scissors },
   { id: "delivery", label: "成片交付", shortLabel: "交付", title: "检查、导出、分享", description: "最终成片会与预览版本清楚区分。下载和失败恢复将在真实剪辑链路接入后开放。", icon: Download },
 ];
@@ -75,7 +74,11 @@ export function WorkspacePage({ meta }: Props) {
   const [attempt, setAttempt] = useState(0);
   const [assetsOpen, setAssetsOpen] = useState(true);
   const [assistantOpen, setAssistantOpen] = useState(true);
+  const [selectedAsset, setSelectedAsset] = useState<Asset | null>(null);
+  const [uploading, setUploading] = useState(false);
   const saveLock = useRef(false);
+
+  useEffect(() => setSelectedAsset(null), [projectId]);
 
   useEffect(() => {
     if (!projectId || !requestedStage) return;
@@ -201,7 +204,7 @@ export function WorkspacePage({ meta }: Props) {
   const stage = STAGES.find((item) => item.id === requestedStage)!;
   const StageIcon = stage.icon;
   const saving = saveState.status === "saving";
-  const controlsDisabled = saving || loadState.status === "loading";
+  const controlsDisabled = saving || uploading || loadState.status === "loading";
   const saveLabel = saving
     ? `保存中… · revision ${project.project_revision}`
     : saveState.status === "conflict"
@@ -271,31 +274,45 @@ export function WorkspacePage({ meta }: Props) {
 
       <main id="workspace-main" className={`workspace-grid ${assetsOpen ? "" : "assets-collapsed"} ${assistantOpen ? "" : "assistant-collapsed"}`} aria-busy={loadState.status === "loading"}>
         {assetsOpen && (
-          <aside id="asset-panel" className="asset-panel" aria-label="素材库">
-            <div className="panel-heading"><div><Film size={18} /><h2>素材库</h2></div><span className="count-badge">0</span></div>
-            <div className="asset-empty">
-              <div className="empty-illustration"><Video size={29} /></div>
-              <h3>还没有素材</h3>
-              <p>上传 MP4 后，原片会显示在这里，并保留清楚的来源标记。</p>
-              <span className="availability"><Upload size={14} />上传功能将在后续开放</span>
-            </div>
-            <div className="panel-note"><CheckCircle2 size={16} /><span>真实素材始终是作品的主体，AI 补充素材会单独标记。</span></div>
-          </aside>
+          <AssetPanel
+            project={project}
+            selected={selectedAsset}
+            disabled={saving}
+            onSelect={setSelectedAsset}
+            onProjectChange={setProject}
+            onUploadingChange={setUploading}
+          />
         )}
 
         <section className="preview-column" aria-labelledby="stage-title">
           <div className="preview-heading">
             <div><span className="section-kicker">当前阶段</span><h1 id="stage-title">{stage.label}</h1></div>
-            <span className="preview-mode">预览区域 · 暂无内容</span>
+            <span className="preview-mode">{selectedAsset ? "原片预览 · hash已校验" : "预览区域 · 暂无内容"}</span>
           </div>
-          <div className="video-canvas">
-            <div className="canvas-grid" aria-hidden="true" />
-            <div className="canvas-empty">
-              <span className="canvas-icon"><StageIcon size={30} /></span>
-              <h2>{stage.title}</h2>
-              <p>{stage.description}</p>
-            </div>
-            <span className="canvas-time">00:00 / 00:00</span>
+          <div className={`video-canvas ${selectedAsset ? "has-media" : ""}`}>
+            {selectedAsset ? (
+              <>
+                <video
+                  key={selectedAsset.asset_id}
+                  className="asset-preview"
+                  controls
+                  preload="metadata"
+                  src={selectedAsset.media_url}
+                  aria-label={`原片预览 ${selectedAsset.display_name}`}
+                />
+                <span className="canvas-time">{((selectedAsset.source_range.end_us - selectedAsset.source_range.start_us) / 1_000_000).toFixed(2)} 秒原片</span>
+              </>
+            ) : (
+              <>
+                <div className="canvas-grid" aria-hidden="true" />
+                <div className="canvas-empty">
+                  <span className="canvas-icon"><StageIcon size={30} /></span>
+                  <h2>{stage.title}</h2>
+                  <p>{stage.description}</p>
+                </div>
+                <span className="canvas-time">00:00 / 00:00</span>
+              </>
+            )}
           </div>
           <div className="stage-guidance">
             <StageIcon size={19} />

@@ -71,3 +71,11 @@ check_phase3.py；pip check；git diff --check
 # 54历史blob、62映射、14DU、648链接；依赖和格式通过
 原始输出：raw/assets-pytest.* / assets-web-check.log / assets-e2e.log
 边界：真实Qwen/ASR、Worker和渲染尚未验收；当前仅真实Asset/FFmpeg基础。
+[D-03-2 React真实上传]
+npm --prefix web run check
+# 23/23、TypeScript、production build通过
+npm --prefix web run test:e2e
+# 10/10 passed in 32.0s；含真实MP4上传、预览、刷新、Range和201丢响应→200重试
+# 完整运行早期曾暴露二进制代理、ARIA和10人测试隔离问题，均修复；见asset-ui.md
+截图：screenshots/asset-upload.png（实际Chromium，已人工查看）
+原始输出：raw/asset-ui-web-check.log / raw/asset-ui-e2e.log

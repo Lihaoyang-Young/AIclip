@@ -1,5 +1,7 @@
 import type { paths } from "./generated";
 import type {
+  Asset,
+  AssetListResponse,
   AuthResponse,
   LoginRequest,
   Project,
@@ -10,7 +12,7 @@ import type {
   StageId,
 } from "./contracts";
 
-export type { AuthResponse, Project, ProjectCreateRequest, StageId, StartMode } from "./contracts";
+export type { Asset, AuthResponse, Project, ProjectCreateRequest, StageId, StartMode } from "./contracts";
 export type AppMeta = paths["/api/meta"]["get"]["responses"][200]["content"]["application/json"];
 export type Health = paths["/api/health"]["get"]["responses"][200]["content"]["application/json"];
 
@@ -79,6 +81,28 @@ function notifySessionExpired(message: string): void {
   }
 }
 
+function apiErrorFromResponse(
+  status: number,
+  data: unknown,
+  notifyUnauthorized = true,
+): ApiError {
+  const envelope = isRecord(data) ? data : {};
+  const message = typeof envelope.message === "string" && envelope.message.trim()
+    ? envelope.message
+    : defaultErrorMessage(status);
+  const error = new ApiError(message, {
+    status,
+    code: typeof envelope.code === "string" ? envelope.code : `http_${status}`,
+    retryable: typeof envelope.retryable === "boolean" ? envelope.retryable : status === 429 || status >= 500,
+    traceId: typeof envelope.trace_id === "string" ? envelope.trace_id : null,
+    currentRevision: typeof envelope.current_revision === "number" && Number.isInteger(envelope.current_revision)
+      ? envelope.current_revision
+      : null,
+  });
+  if (status === 401 && notifyUnauthorized) notifySessionExpired(message);
+  return error;
+}
+
 /** Return the exact cookie value; do not decode or store the token elsewhere. */
 export function readCsrfCookie(cookieHeader = document.cookie): string | null {
   for (const item of cookieHeader.split(";")) {
@@ -143,21 +167,11 @@ async function request(
 
   const expected = options.expectedStatuses ?? [200];
   if (!response.ok || !expected.includes(response.status)) {
-    const envelope = isRecord(data) ? data : {};
-    const message = typeof envelope.message === "string" && envelope.message.trim()
-      ? envelope.message
-      : defaultErrorMessage(response.status);
-    const error = new ApiError(message, {
-      status: response.status,
-      code: typeof envelope.code === "string" ? envelope.code : `http_${response.status}`,
-      retryable: typeof envelope.retryable === "boolean" ? envelope.retryable : response.status === 429 || response.status >= 500,
-      traceId: typeof envelope.trace_id === "string" ? envelope.trace_id : null,
-      currentRevision: typeof envelope.current_revision === "number" && Number.isInteger(envelope.current_revision)
-        ? envelope.current_revision
-        : null,
-    });
-    if (response.status === 401 && options.notifyUnauthorized !== false) notifySessionExpired(message);
-    throw error;
+    throw apiErrorFromResponse(
+      response.status,
+      data,
+      options.notifyUnauthorized !== false,
+    );
   }
 
   if (!validate(data)) {
@@ -294,4 +308,111 @@ export async function deleteProject(projectId: string, expectedRevision: number)
   if (result === undefined) return { status: "deleted" };
   if (isProject(result)) return { status: "deleting", project: result };
   return { status: "deleting", project: null };
+}
+
+function isAsset(value: unknown): value is Asset {
+  if (!isRecord(value)) return false;
+  const strings = ["asset_id", "project_id", "display_name", "content_hash", "mime_type", "media_url", "created_at"];
+  if (!strings.every((key) => typeof value[key] === "string" && value[key])) return false;
+  if (!/^[0-9a-f]{64}$/.test(value.content_hash as string)) return false;
+  if (value.media_type !== "video" && value.media_type !== "audio" && value.media_type !== "image") return false;
+  if (value.origin !== "upload" && value.origin !== "generated") return false;
+  if (typeof value.size_bytes !== "number" || !Number.isInteger(value.size_bytes) || value.size_bytes < 0) return false;
+  if (!isRecord(value.probe) || !isRecord(value.source_range)) return false;
+  const probe = value.probe;
+  const range = value.source_range;
+  if (typeof probe.has_audio !== "boolean" || typeof probe.video_codec !== "string") return false;
+  const probeNumbers = ["video_start_us", "video_end_us", "video_stream_index", "width", "height"];
+  if (!probeNumbers.every((key) => typeof probe[key] === "number" && Number.isInteger(probe[key]))) return false;
+  if (typeof range.start_us !== "number" || !Number.isInteger(range.start_us) || range.start_us < 0) return false;
+  return typeof range.end_us === "number" && Number.isInteger(range.end_us)
+    && range.end_us > range.start_us;
+}
+
+export async function listAssets(projectId: string, signal?: AbortSignal): Promise<Asset[]> {
+  const result = await request(
+    `/api/projects/${encodeURIComponent(projectId)}/assets`,
+    { signal },
+    (value): value is AssetListResponse => (
+      isRecord(value) && Array.isArray(value.assets) && value.assets.every(isAsset)
+    ),
+  ) as AssetListResponse;
+  return result.assets;
+}
+
+export type UploadProgress = { loaded: number; total: number };
+
+export async function uploadAsset(
+  projectId: string,
+  input: {
+    file: File;
+    expectedRevision: number;
+    idempotencyKey: string;
+    onProgress?: (progress: UploadProgress) => void;
+    signal?: AbortSignal;
+  },
+): Promise<{ asset: Asset; created: boolean }> {
+  return await new Promise((resolve, reject) => {
+    let settled = false;
+    const xhr = new XMLHttpRequest();
+    const signal = input.signal;
+    const cleanup = () => signal?.removeEventListener("abort", abort);
+    const fail = (error: unknown) => {
+      if (settled) return;
+      settled = true;
+      cleanup();
+      reject(error);
+    };
+    const abort = () => xhr.abort();
+    if (signal?.aborted) {
+      fail(new DOMException("Upload aborted", "AbortError"));
+      return;
+    }
+    signal?.addEventListener("abort", abort, { once: true });
+    xhr.upload.addEventListener("progress", (event) => {
+      input.onProgress?.({ loaded: event.loaded, total: event.total });
+    });
+    xhr.addEventListener("error", () => fail(new ApiError(
+      "无法连接创作服务，上传未完成；可使用同一文件安全重试。",
+      { status: null, code: "network_error", retryable: true, traceId: null, currentRevision: null },
+    )));
+    xhr.addEventListener("abort", () => fail(new DOMException("Upload aborted", "AbortError")));
+    xhr.addEventListener("load", () => {
+      let data: unknown;
+      try {
+        data = xhr.responseText ? JSON.parse(xhr.responseText) as unknown : undefined;
+      } catch (cause) {
+        fail(new ApiError(
+          "创作服务返回了无法读取的上传结果，请重试。",
+          { status: xhr.status, code: "invalid_response", retryable: true, traceId: null, currentRevision: null },
+          { cause },
+        ));
+        return;
+      }
+      if (![200, 201].includes(xhr.status)) {
+        fail(apiErrorFromResponse(xhr.status, data));
+        return;
+      }
+      if (!isAsset(data)) {
+        fail(new ApiError(
+          "创作服务返回的素材数据不完整，请重试。",
+          { status: xhr.status, code: "invalid_response", retryable: true, traceId: null, currentRevision: null },
+        ));
+        return;
+      }
+      if (settled) return;
+      settled = true;
+      cleanup();
+      resolve({ asset: data, created: xhr.status === 201 });
+    });
+    xhr.open("POST", `/api/projects/${encodeURIComponent(projectId)}/assets`);
+    xhr.setRequestHeader("Accept", "application/json");
+    const csrf = readCsrfCookie();
+    if (csrf) xhr.setRequestHeader("X-CSRF-Token", csrf);
+    const form = new FormData();
+    form.append("expected_revision", String(input.expectedRevision));
+    form.append("idempotency_key", input.idempotencyKey);
+    form.append("file", input.file, input.file.name);
+    xhr.send(form);
+  });
 }
