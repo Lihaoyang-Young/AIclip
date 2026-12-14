@@ -1,0 +1,202 @@
+"""DU-03 independent persistent-job worker process."""
+
+from __future__ import annotations
+
+import threading
+from concurrent.futures import Future, ThreadPoolExecutor, wait, FIRST_COMPLETED
+from contextlib import nullcontext
+from dataclasses import dataclass
+from typing import Callable, Literal
+
+from server.config import Settings
+from server.database import Database
+from server.jobs import ClaimedJob, JobService, LeaseLost
+from server.services import ProjectService, ServiceError
+
+
+class JobCancelled(RuntimeError):
+    """Cooperative cancellation requested by the user, deletion or lease loss."""
+
+
+@dataclass(frozen=True, slots=True)
+class JobOutcome:
+    status: Literal["succeeded", "waiting_approval"]
+    result: dict
+    progress: float = 1.0
+
+
+class JobContext:
+    """Worker-only heartbeat/cancellation context passed to real handlers."""
+
+    def __init__(self, service: JobService, claimed: ClaimedJob, settings: Settings) -> None:
+        self.service = service
+        self.claimed = claimed
+        self.settings = settings
+        self.cancel_event = threading.Event()
+
+    def check(self, *, progress: float | None = None) -> None:
+        if self.cancel_event.is_set() or self.service.should_cancel(self.claimed):
+            raise JobCancelled("job cancelled")
+        if not self.service.heartbeat(
+            self.claimed,
+            lease_seconds=self.settings.job_lease_seconds,
+            progress=progress,
+        ):
+            self.cancel_event.set()
+            raise JobCancelled("job cancelled")
+
+
+Handler = Callable[[ClaimedJob, JobContext], JobOutcome]
+
+
+class Worker:
+    def __init__(
+        self,
+        settings: Settings,
+        database: Database,
+        projects: ProjectService,
+        handlers: dict[str, Handler] | None = None,
+    ) -> None:
+        self.settings = settings
+        self.database = database
+        self.projects = projects
+        self.jobs = JobService(database, projects)
+        self.handlers = handlers or {}
+        self.worker_id = f"worker-{threading.get_ident()}-{id(self):x}"
+        self._stop = threading.Event()
+        self._analysis_semaphore = threading.BoundedSemaphore(settings.analysis_concurrency)
+        self._render_semaphore = threading.BoundedSemaphore(settings.render_concurrency)
+
+    def recover(self) -> dict[str, int]:
+        return self.jobs.recover()
+
+    def _heartbeat_loop(self, context: JobContext, stop: threading.Event) -> None:
+        while not stop.wait(self.settings.job_heartbeat_seconds):
+            try:
+                if not self.jobs.heartbeat(
+                    context.claimed,
+                    lease_seconds=self.settings.job_lease_seconds,
+                ):
+                    context.cancel_event.set()
+                    return
+            except (LeaseLost, OSError, RuntimeError):
+                context.cancel_event.set()
+                return
+
+    def _execute(self, claimed: ClaimedJob) -> None:
+        context = JobContext(self.jobs, claimed, self.settings)
+        heartbeat_stop = threading.Event()
+        heartbeat = threading.Thread(
+            target=self._heartbeat_loop,
+            args=(context, heartbeat_stop),
+            daemon=True,
+        )
+        heartbeat.start()
+        try:
+            handler = self.handlers.get(claimed.type)
+            if handler is None:
+                raise ServiceError(
+                    422, "unsupported_job_type", "当前任务类型尚未开放",
+                )
+            if claimed.type == "render":
+                semaphore = self._render_semaphore
+            elif claimed.type in {"assessment", "selection"}:
+                semaphore = self._analysis_semaphore
+            else:
+                semaphore = nullcontext()
+            with semaphore:
+                context.check(progress=0.05)
+                outcome = handler(claimed, context)
+                context.check(progress=outcome.progress)
+            if outcome.status == "waiting_approval":
+                self.jobs.wait_approval(
+                    claimed, outcome.result, progress=outcome.progress,
+                )
+            else:
+                self.jobs.complete(claimed, outcome.result)
+        except JobCancelled:
+            try:
+                self.jobs.fail(
+                    claimed, code="cancelled", message="任务已取消", progress=0,
+                )
+            except LeaseLost:
+                pass
+        except LeaseLost:
+            # A fenced old worker must not overwrite a newer owner or recovery.
+            pass
+        except ServiceError as exc:
+            try:
+                self.jobs.fail(claimed, code=exc.code, message=exc.message)
+            except LeaseLost:
+                pass
+        except Exception:
+            # Do not expose raw provider/FFmpeg exceptions or filesystem paths.
+            try:
+                self.jobs.fail(
+                    claimed,
+                    code="internal_error",
+                    message="任务执行失败，可安全重试",
+                )
+            except LeaseLost:
+                pass
+        finally:
+            heartbeat_stop.set()
+            heartbeat.join(timeout=2)
+
+    def run_once(self) -> bool:
+        claimed = self.jobs.claim(
+            worker_id=self.worker_id,
+            lease_seconds=self.settings.job_lease_seconds,
+        )
+        if claimed is None:
+            return False
+        self._execute(claimed)
+        return True
+
+    def stop(self) -> None:
+        self._stop.set()
+
+    def run_forever(self) -> None:
+        self.recover()
+        futures: set[Future[None]] = set()
+        with ThreadPoolExecutor(max_workers=self.settings.worker_concurrency) as pool:
+            while not self._stop.is_set():
+                while len(futures) < self.settings.worker_concurrency and not self._stop.is_set():
+                    claimed = self.jobs.claim(
+                        worker_id=self.worker_id,
+                        lease_seconds=self.settings.job_lease_seconds,
+                    )
+                    if claimed is None:
+                        break
+                    futures.add(pool.submit(self._execute, claimed))
+                if not futures:
+                    self._stop.wait(self.settings.worker_poll_seconds)
+                    continue
+                done, futures = wait(
+                    futures,
+                    timeout=self.settings.worker_poll_seconds,
+                    return_when=FIRST_COMPLETED,
+                )
+                for future in done:
+                    future.result()
+
+
+def main() -> None:
+    """Run the real independent process; production handlers are wired by DU-03."""
+    settings = Settings.from_env()
+    database = Database(settings)
+    projects = ProjectService(database)
+    worker = Worker(settings, database, projects)
+    print(
+        f"AIclip worker ready: concurrency={settings.worker_concurrency}, "
+        f"analysis={settings.analysis_concurrency}, render={settings.render_concurrency}",
+        flush=True,
+    )
+    try:
+        worker.run_forever()
+    except KeyboardInterrupt:
+        worker.stop()
+
+
+if __name__ == "__main__":
+    main()

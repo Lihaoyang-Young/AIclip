@@ -10,7 +10,7 @@ from __future__ import annotations
 
 import os
 from datetime import datetime
-from typing import Literal
+from typing import Any, Literal
 
 from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
 
@@ -299,3 +299,36 @@ class AssetListResponse(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
     assets: list[AssetResponse]
+
+
+JobStatus = Literal[
+    "queued", "running", "waiting_approval", "succeeded", "failed",
+    "cancelled", "interrupted",
+]
+
+
+class JobResponse(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    job_id: str
+    project_id: str
+    type: str
+    status: JobStatus
+    input_revision: int = Field(ge=1)
+    input_hash: str = Field(pattern=r"^[0-9a-f]{64}$")
+    attempt: int = Field(ge=1)
+    progress: float = Field(ge=0, le=1)
+    cancel_requested: bool
+    result: Any = None
+    error_code: str | None = None
+    error_message: str | None = None
+    retry_of_job_id: str | None = None
+    created_at: datetime
+    updated_at: datetime
+    finished_at: datetime | None = None
+
+
+class JobListResponse(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    jobs: list[JobResponse]

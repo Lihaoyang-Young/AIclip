@@ -29,6 +29,18 @@ def _positive_int(value: str | None, *, name: str, default: int) -> int:
     return parsed
 
 
+def _positive_float(value: str | None, *, name: str, default: float) -> float:
+    if value is None:
+        return default
+    try:
+        parsed = float(value)
+    except ValueError as exc:
+        raise ValueError(f"{name} must be a positive number") from exc
+    if not parsed > 0 or parsed == float("inf"):
+        raise ValueError(f"{name} must be a positive finite number")
+    return parsed
+
+
 def _as_bool(value: str | None, *, default: bool) -> bool:
     if value is None:
         return default
@@ -57,6 +69,12 @@ class Settings:
     session_ttl_seconds: int = 7 * 24 * 60 * 60
     registration_limit: int = 10
     max_upload_bytes: int = 512 * 1024 * 1024
+    worker_concurrency: int = 1
+    analysis_concurrency: int = 1
+    render_concurrency: int = 1
+    job_lease_seconds: int = 30
+    job_heartbeat_seconds: float = 5
+    worker_poll_seconds: float = 0.5
 
     @classmethod
     def from_env(
@@ -87,6 +105,30 @@ class Settings:
                 env.get(MAX_UPLOAD_BYTES_ENV),
                 name=MAX_UPLOAD_BYTES_ENV,
                 default=512 * 1024 * 1024,
+            ),
+            worker_concurrency=_positive_int(
+                env.get("AICLIP_WORKER_CONCURRENCY"),
+                name="AICLIP_WORKER_CONCURRENCY", default=1,
+            ),
+            analysis_concurrency=_positive_int(
+                env.get("AICLIP_ANALYSIS_CONCURRENCY"),
+                name="AICLIP_ANALYSIS_CONCURRENCY", default=1,
+            ),
+            render_concurrency=_positive_int(
+                env.get("AICLIP_RENDER_CONCURRENCY"),
+                name="AICLIP_RENDER_CONCURRENCY", default=1,
+            ),
+            job_lease_seconds=_positive_int(
+                env.get("AICLIP_JOB_LEASE_SECONDS"),
+                name="AICLIP_JOB_LEASE_SECONDS", default=30,
+            ),
+            job_heartbeat_seconds=_positive_float(
+                env.get("AICLIP_JOB_HEARTBEAT_SECONDS"),
+                name="AICLIP_JOB_HEARTBEAT_SECONDS", default=5,
+            ),
+            worker_poll_seconds=_positive_float(
+                env.get("AICLIP_WORKER_POLL_SECONDS"),
+                name="AICLIP_WORKER_POLL_SECONDS", default=0.5,
             ),
         )
 
