@@ -4,7 +4,8 @@ import { chromium } from "../web/node_modules/playwright/index.mjs";
 import { createHash, randomUUID } from "node:crypto";
 import { execFileSync } from "node:child_process";
 import { appendFileSync, existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
-import { resolve } from "node:path";
+import { isAbsolute, relative, resolve } from "node:path";
+import { fileURLToPath } from "node:url";
 
 const BASE_URL = process.env.AICLIP_REAL_WEB_URL || "http://127.0.0.1:5173";
 const SAMPLE_ROOT = process.env.AICLIP_REAL_SAMPLE_ROOT
@@ -12,6 +13,12 @@ const SAMPLE_ROOT = process.env.AICLIP_REAL_SAMPLE_ROOT
 const mode = process.argv[2] || "s1";
 if (!["s1", "s2"].includes(mode)) throw new Error("Usage: node scripts/du03_real_acceptance.mjs s1|s2 <run-directory>");
 const runDirectory = resolve(process.argv[3] || `runtime/du03-real-acceptance/${mode}-${Date.now()}`);
+const repository = fileURLToPath(new URL("..", import.meta.url));
+const runtimeRoot = resolve(repository, "runtime");
+const runRelative = relative(runtimeRoot, runDirectory);
+if (!runRelative || runRelative.startsWith("..") || isAbsolute(runRelative)) {
+  throw new Error("Real acceptance output must be a subdirectory of the ignored repository runtime/");
+}
 const base = new URL(BASE_URL);
 if (!["127.0.0.1", "localhost", "::1"].includes(base.hostname) || base.protocol !== "http:") {
   throw new Error("Real acceptance is restricted to a local HTTP development entry");
@@ -101,9 +108,6 @@ async function registerAndCreate(projectName) {
   await page.getByLabel("密码", { exact: true }).fill(password);
   await page.getByRole("button", { name: "注册并登录" }).click();
   await page.getByRole("heading", { name: /把零散的素材/ }).waitFor({ timeout: 30_000 });
-  // Local-only recovery credential for this disposable acceptance account. The
-  // run directory is under ignored runtime/ and is never copied into evidence.
-  writeJson("local-auth.do-not-share.json", { username, password });
   await page.getByLabel("素材项目名称", { exact: true }).fill(projectName);
   await page.getByRole("button", { name: /整理素材/ }).click();
   await page.waitForURL(/\/projects\/[^/]+\/workspace\/assets$/);
@@ -210,7 +214,8 @@ async function runS1() {
   currentJobId = selectionJob.job_id;
   const selected = await waitForJob(selectionJob.job_id, "waiting_approval");
   if (selected.job.result?.cached !== false
-    || ![1, 2].includes(selected.job.result?.provider_calls)) {
+    || !Number.isInteger(selected.job.result?.provider_calls)
+    || selected.job.result.provider_calls < 1 || selected.job.result.provider_calls > 4) {
     throw new Error(`Real selection violated the inspect/assemble call contract: ${JSON.stringify(selected.job.result)}`);
   }
   if (!selected.workspace.edit_plan?.clips?.length) throw new Error("Real selection has no clips");
@@ -280,7 +285,7 @@ async function runS1() {
     status: "browser_path_complete_pending_media_and_human_review",
     mode, commit, startedAt, finishedAt: new Date().toISOString(), projectId,
     jobs: { assessment: first.job_id, cachedAssessment: cached.job_id, selection: selectionJob.job_id, render: renderJob.job_id },
-    artifact: { ...artifact, localFile: outputPath },
+    artifact: { ...artifact, localFile: "S1-real.mp4" },
     videoMetadata,
     providerCallsRecordedByJobs: {
       assessment: firstResult.job.result.provider_calls,

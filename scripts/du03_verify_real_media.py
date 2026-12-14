@@ -51,12 +51,25 @@ def main() -> None:
     output = args.output_dir.resolve()
     output.mkdir(parents=True, exist_ok=True)
     workspace = json.loads(args.workspace.read_text(encoding="utf-8"))
-    plan = workspace["edit_plan"]
+    plan = workspace.get("edit_plan")
+    if not plan:
+        raise SystemExit("Workspace must contain the approved edit plan from before any later assessment")
     clips = plan["clips"]
     artifact = next(
         item for item in workspace["artifacts"]
         if item["artifact_id"] == workspace["last_success_artifact_id"]
     )
+    render_job = next(
+        (job for job in workspace["jobs"] if job["job_id"] == artifact["job_id"]),
+        None,
+    )
+    if (
+        render_job is None or render_job["type"] != "render"
+        or render_job["status"] != "succeeded" or artifact["revision"] != plan["revision"]
+    ):
+        raise SystemExit("Artifact, succeeded render Job and approved edit plan revisions do not match")
+    render_result = render_job.get("result") or {}
+    render_warnings = list(render_result.get("warnings") or [])
     frames = quantized_frames(clips)
     expected_us = round(sum(frames) / 30 * 1_000_000)
     digest = hashlib.sha256(media.read_bytes()).hexdigest()
@@ -88,7 +101,10 @@ def main() -> None:
     assert audio["codec_name"] == "aac" and audio["sample_rate"] == "48000" and audio["channels"] == 2
     assert int(video.get("nb_read_frames", 0)) == sum(frames), "Decoded video frame count differs from plan"
 
-    vtt = workspace["jobs"][-1].get("result", {}).get("subtitles_vtt")
+    vtt = render_result.get("subtitles_vtt")
+    require_subtitles = workspace["render_options"]["subtitles"] is True
+    if require_subtitles and not vtt:
+        raise SystemExit(f"Frozen options require subtitles, but none were produced; warnings={render_warnings}")
     cues = []
     if vtt:
         pattern = re.compile(
@@ -128,15 +144,16 @@ def main() -> None:
         frame_rows.append({"time_s": seconds_value, "file": target.name})
     report = {
         "verdict": "technical_media_passed_creative_and_audio_review_pending",
-        "media": str(media), "sha256": digest, "bytes": media.stat().st_size,
+        "media": media.name, "sha256": digest, "bytes": media.stat().st_size,
         "artifact_id": artifact["artifact_id"], "edit_plan_revision": plan["revision"],
         "target_seconds": args.target_seconds, "actual_duration_us": actual_us,
         "expected_plan_duration_us": expected_us, "tolerance_us": tolerance_us,
         "decoded_video_frames": int(video["nb_read_frames"]), "expected_frames": sum(frames),
         "video": {key: video.get(key) for key in ("codec_name", "pix_fmt", "width", "height", "r_frame_rate")},
         "audio": {key: audio.get(key) for key in ("codec_name", "sample_rate", "channels")},
-        "full_decode": "passed", "subtitle_cue_count": len(cues), "subtitle_cues": cues,
-        "frames": frame_rows,
+        "full_decode": "passed", "render_job_id": render_job["job_id"],
+        "render_warnings": render_warnings, "subtitles_required": require_subtitles,
+        "subtitle_cue_count": len(cues), "subtitle_cues": cues, "frames": frame_rows,
     }
     (output / "media-validation.json").write_text(
         json.dumps(report, ensure_ascii=False, indent=2) + "\n", encoding="utf-8",
