@@ -1,0 +1,45 @@
+DU-02 / 6c39261 / Windows / 2026-12-14
+
+[依赖与后端]
+.\.venv\Scripts\python.exe -m pip install -r requirements-dev.txt
+.\.venv\Scripts\python.exe -m pip check
+# No broken requirements found；锁文件56包与当前环境一致
+.\.venv\Scripts\python.exe -m pytest tests/p3/test_du02.py -q
+# 10 passed, 0 skipped
+.\.venv\Scripts\python.exe -m pytest tests/p3/test_du02_process.py -q
+# 首次1 failed：测试客户端漏CSRF头；修复后1 passed in 3.19s
+
+[最终全量]
+.\.venv\Scripts\python.exe -m pytest -q --junitxml=<temp>/du02-final-pytest.xml
+# 96 passed, 1 warning, 9 subtests passed in 44.92s
+# 警告：Starlette对当前httpx TestClient的弃用提示；无失败或skip
+
+[前端与真实浏览器]
+npm --prefix web run check
+# 2 files / 21 tests passed；TypeScript和Vite build通过
+$env:PATH = "$PWD\.venv\Scripts;$env:PATH"
+npm --prefix web run test:e2e
+# 8 passed in 40.5s；真实FastAPI/SQLite/Chromium，独立15173/18002端口和唯一数据目录
+
+[契约、历史与格式]
+.\.venv\Scripts\python.exe scripts\export_openapi.py
+npm --prefix web run generate:api
+# paths=8；前端类型完全由真实OpenAPI生成
+.\.venv\Scripts\python.exe scripts\export_openapi.py --check
+.\.venv\Scripts\python.exe scripts\check_phase3.py
+# 54历史blob、62需求/用例、14DU、634链接通过
+git diff --check
+# 通过
+
+[原始失败]
+raw/du02-first-failure.log：迁移backup写锁问题
+raw/du02-second-run.log：8 passed / 2 failed
+raw/du02-full-first.log：93 passed / 2 failed（DU01版本预期）
+raw/process-restart-first-failure.log：测试客户端CSRF 403
+最终日志：raw/pytest-final.log、web-check.log、e2e.log、process-restart-final.log
+
+[未执行]
+真实模型/真实新媒体/Worker执行：DU-03范围
+独立Reviewer：见review.md，尚未执行
+HC-02：见human.md，尚未执行
+新分支push/PR：待独立Reviewer后按人工审核要求处理
