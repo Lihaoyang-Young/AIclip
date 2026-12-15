@@ -1,6 +1,6 @@
 # DU-05 Developer 实现与本地验证证据（2026-12-16）
 
-状态：Developer D1契约、D2真实纵向切片与D3边界/累计回归的本地实现证据；**R-05独立复核未执行（不得由Developer自签），HC-05未执行，HC-04仍延期/未执行/未通过，DU-05未完成、未验收、未push/建PR/合并/部署**。最终工作区提交SHA以本目录提交后 `git rev-parse HEAD` 为准，并在命令日志/提交消息中记录。
+状态：Developer D1契约、D2真实纵向切片与D3边界/累计回归的本地实现证据；**R-05独立复核未执行（不得由Developer自签），HC-05未执行，HC-04仍延期/未执行/未通过，DU-05未完成、未验收、未push/建PR/合并/部署**。产品/测试/文档实现提交：`6e3ce798428e98f940290dae17788734533440c4`（`feat: implement DU-05 human-AI edit transactions and protection`）；随后仅追加本证据SHA记录提交，不改变代码/测试；最终HEAD以`git log -2`为准。
 
 ## 1. 基线与范围
 

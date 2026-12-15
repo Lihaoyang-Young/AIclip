@@ -73,3 +73,9 @@ npm --prefix web run check *> raw/du05-web-check.txt
 $env:Path = "$PWD\.venv\Scripts;$env:Path"; npm --prefix web run test:e2e *> raw/du05-e2e-full.txt
 # 19 passed (2.5m), EXIT=0（du01 6, du02 2, du03 4, du04 6, du05 1；du05测试体13.5s）
 # 媒体实测值见 media-evidence.md（从pytest临时目录提取，不提交合成媒体二进制）。
+
+# 本地提交（显式范围 git add，未push/PR/合并/部署）
+git commit -m "feat: implement DU-05 human-AI edit transactions and protection"
+# 6e3ce798428e98f940290dae17788734533440c4
+git rev-parse HEAD
+git status --short --branch
