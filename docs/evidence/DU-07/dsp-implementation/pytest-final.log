@@ -1,0 +1,63 @@
+============================= test session starts =============================
+platform win32 -- Python 3.13.14, pytest-9.2.0, pluggy-1.7.0 -- C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-phase3-du05\.venv\Scripts\python.exe
+cachedir: .pytest_cache
+rootdir: C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-phase3-du07
+configfile: pytest.ini
+plugins: anyio-4.16.0
+collecting ... collected 42 items
+
+tests/p3/test_du07_dsp_helpers.py::test_normalization_config_is_explicit_frozen_and_strict PASSED [  2%]
+tests/p3/test_du07_dsp_helpers.py::test_gain_curve_linear_hold_smoothstep_are_sample_level PASSED [  4%]
+tests/p3/test_du07_dsp_helpers.py::test_gain_curve_rejects_bad_types_bounds_order_and_duplicates PASSED [  7%]
+tests/p3/test_du07_dsp_helpers.py::test_fade_gain_is_sample_level_monotonic_and_bounded PASSED [  9%]
+tests/p3/test_du07_dsp_helpers.py::test_crossfade_weights_linear_and_equal_power PASSED [ 11%]
+tests/p3/test_du07_dsp_helpers.py::test_module_constants_and_preset_are_finite_and_frozen PASSED [ 14%]
+tests/p3/test_du07_dsp_normalize.py::test_n01_normal_low_crest_is_verified_linear PASSED [ 16%]
+tests/p3/test_du07_dsp_normalize.py::test_n02_original_v12_high_crest_dynamic_target_met PASSED [ 19%]
+tests/p3/test_du07_dsp_normalize.py::test_n03_stronger_stress_dynamic_target_met PASSED [ 21%]
+tests/p3/test_du07_dsp_normalize.py::test_n04_silence_and_below_gate_bypass_are_explicit_and_unchanged[silence] PASSED [ 23%]
+tests/p3/test_du07_dsp_normalize.py::test_n04_silence_and_below_gate_bypass_are_explicit_and_unchanged[below_gate] PASSED [ 26%]
+tests/p3/test_du07_dsp_normalize.py::test_n05_linear_fade_and_deliberate_digital_silence_preserved PASSED [ 28%]
+tests/p3/test_du07_dsp_normalize.py::test_n06_different_lr_channels_dynamic_preserves_stereo_and_reports_limiting PASSED [ 30%]
+tests/p3/test_du07_dsp_normalize.py::test_n07_multirate_normal_is_linear_and_resampled[32000] PASSED [ 33%]
+tests/p3/test_du07_dsp_normalize.py::test_n07_multirate_normal_is_linear_and_resampled[44100] PASSED [ 35%]
+tests/p3/test_du07_dsp_normalize.py::test_n07_multirate_normal_is_linear_and_resampled[48000] PASSED [ 38%]
+tests/p3/test_du07_dsp_normalize.py::test_n07_multirate_normal_is_linear_and_resampled[96000] PASSED [ 40%]
+tests/p3/test_du07_dsp_normalize.py::test_n07_44k1_high_crest_dynamic_target_met PASSED [ 42%]
+tests/p3/test_du07_dsp_normalize.py::test_mono_input_is_duplicated_to_stereo_without_three_db_drop PASSED [ 45%]
+tests/p3/test_du07_dsp_normalize.py::test_r01b_ceiling_plateau_stops_timely_with_no_progress_at_ceiling PASSED [ 47%]
+tests/p3/test_du07_dsp_normalize.py::test_r02b_ceiling_floor_fails_safely_high_frequency_true_peak PASSED [ 50%]
+tests/p3/test_du07_dsp_normalize.py::test_r03b_gain_upper_bound_fails_safely_and_forces_wav_demuxer PASSED [ 52%]
+tests/p3/test_du07_dsp_normalize.py::test_r04_gain_lower_bound_fails_safely PASSED [ 54%]
+tests/p3/test_du07_dsp_normalize.py::test_r05_no_dynamic_permission_rejects_with_zero_dynamic_renders PASSED [ 57%]
+tests/p3/test_du07_dsp_normalize.py::test_r06a_short_audible_is_unmeasurable_not_silence[0.1-4800] PASSED [ 59%]
+tests/p3/test_du07_dsp_normalize.py::test_r06a_short_audible_is_unmeasurable_not_silence[0.25-12000] PASSED [ 61%]
+tests/p3/test_du07_dsp_normalize.py::test_r06b_half_second_audible_is_measurable_and_linear_target_met PASSED [ 64%]
+tests/p3/test_du07_dsp_normalize.py::test_r07_fade_and_deliberate_silence_dynamic_fails_bounded_without_filling_silence PASSED [ 66%]
+tests/p3/test_du07_dsp_normalize.py::test_r08_one_sided_source_preserves_zero_right_channel PASSED [ 69%]
+tests/p3/test_du07_dsp_normalize.py::test_r09_antiphase_stereo_dynamic_target_met_and_aac_remeasured PASSED [ 71%]
+tests/p3/test_du07_dsp_normalize.py::test_r10_sixth_attempt_can_succeed_without_false_no_progress PASSED [ 73%]
+tests/p3/test_du07_dsp_normalize.py::test_off_config_does_zero_commands_and_leaves_targets_untouched PASSED [ 76%]
+tests/p3/test_du07_dsp_normalize.py::test_existing_success_targets_are_not_overwritten_on_attempt_failure PASSED [ 78%]
+tests/p3/test_du07_dsp_normalize.py::test_cancel_during_processing_cleans_up_and_preserves_targets PASSED [ 80%]
+tests/p3/test_du07_dsp_normalize.py::test_timeout_during_processing_cleans_up_and_preserves_targets PASSED [ 83%]
+tests/p3/test_du07_dsp_normalize.py::test_quota_and_low_disk_reject_before_writing_outputs PASSED [ 85%]
+tests/p3/test_du07_dsp_normalize.py::test_injected_encode_failure_becomes_explicit_unmet_and_keeps_targets PASSED [ 88%]
+tests/p3/test_du07_dsp_normalize.py::test_resource_estimate_and_observed_staging_peak_are_bounded PASSED [ 90%]
+tests/p3/test_du07_dsp_normalize.py::test_validation_rejects_bad_arguments_without_side_effects PASSED [ 92%]
+tests/p3/test_du07_dsp_normalize.py::test_unsupported_channels_and_corrupt_input_fail_public_safely PASSED [ 95%]
+tests/p3/test_du07_dsp_normalize.py::test_expected_samples_mismatch_is_rejected_before_workdir_writes PASSED [ 97%]
+tests/p3/test_du07_dsp_normalize.py::test_duplicate_stereo_preserves_lr_and_rejects_invalid_config_at_entry PASSED [100%]
+
+============================ slowest 10 durations =============================
+18.08s call     tests/p3/test_du07_dsp_normalize.py::test_n02_original_v12_high_crest_dynamic_target_met
+17.56s call     tests/p3/test_du07_dsp_normalize.py::test_r10_sixth_attempt_can_succeed_without_false_no_progress
+15.03s call     tests/p3/test_du07_dsp_normalize.py::test_n03_stronger_stress_dynamic_target_met
+10.71s call     tests/p3/test_du07_dsp_normalize.py::test_n01_normal_low_crest_is_verified_linear
+10.04s call     tests/p3/test_du07_dsp_normalize.py::test_n07_44k1_high_crest_dynamic_target_met
+9.81s call     tests/p3/test_du07_dsp_normalize.py::test_n06_different_lr_channels_dynamic_preserves_stereo_and_reports_limiting
+6.65s call     tests/p3/test_du07_dsp_normalize.py::test_r09_antiphase_stereo_dynamic_target_met_and_aac_remeasured
+6.44s call     tests/p3/test_du07_dsp_normalize.py::test_r07_fade_and_deliberate_silence_dynamic_fails_bounded_without_filling_silence
+5.41s call     tests/p3/test_du07_dsp_normalize.py::test_r01b_ceiling_plateau_stops_timely_with_no_progress_at_ceiling
+5.33s call     tests/p3/test_du07_dsp_normalize.py::test_r08_one_sided_source_preserves_zero_right_channel
+======================= 42 passed in 158.80s (0:02:38) ========================
