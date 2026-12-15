@@ -1,0 +1,717 @@
+{
+  "started": "2026-12-15T17:23:35.928510+00:00",
+  "finished": "2026-12-15T17:24:01.842981+00:00",
+  "base": "C:\\Users\\lpp\\AppData\\Local\\Temp\\opencode\\AIclip-phase3-du05\\runtime\\du05-review-r1\\m\\012335",
+  "checks_total": 39,
+  "checks_passed": 39,
+  "checks_failed": 0,
+  "checks": [
+    {
+      "name": "A1 project/timeline initialized at revision 1",
+      "ok": true,
+      "detail": null
+    },
+    {
+      "name": "A2 GUI add clip creates unprotected video+audio at revision 2",
+      "ok": true,
+      "detail": null
+    },
+    {
+      "name": "A3 manual volume edit protects exactly volume at revision 3",
+      "ok": true,
+      "detail": null
+    },
+    {
+      "name": "B1 Agent batch applied as revision 4 with protected volume 0.4 retained",
+      "ok": true,
+      "detail": {
+        "job": "succeeded",
+        "result": {
+          "changes": [
+            {
+              "clip_ids": [
+                "clip-d0399a9dd1204bc89cb2cbf0",
+                "clip-32b49341a3fc468ba0a38b3e"
+              ],
+              "command": "trim_clip",
+              "summary": "已裁切片段及其联动轨"
+            }
+          ],
+          "model": "qwen3.8-omni-flash",
+          "new_revision": 4,
+          "provider_calls": 1,
+          "status": "applied",
+          "summary": "已裁切片段及其联动轨",
+          "timeline_id": "timeline-61dfd52d4fd940d99b66d499",
+          "timeline_ref": {
+            "hash": "b22791cb750372f3cba7c80278efffe68a11a8837e149a10aa6d23360d3a3e2d",
+            "kind": "timeline",
+            "revision": 4
+          },
+          "transaction_id": "fdc918c3270f49a988fb1fcaa9450619"
+        },
+        "provider_calls_delta": 1
+      }
+    },
+    {
+      "name": "B2 Provider prompt contains selected clip/revision/playhead/stage/project but not linked audio clip",
+      "ok": true,
+      "detail": {
+        "context": {
+          "active_stage": "editing",
+          "playhead_us": 1000000,
+          "project_id": "f28b3ed8-b78c-4102-a4e3-d422a325f46d",
+          "project_name": "Review HTTP",
+          "selected_clips": [
+            {
+              "asset_id": "ccf4df94b2b943fa8d44d9b5ce80e6e8",
+              "asset_name": "red_2s.mp4",
+              "duration_us": 2000000,
+              "id": "clip-d0399a9dd1204bc89cb2cbf0",
+              "linked_group_id": "link-4f60f3f615b74fa3a1b316d2",
+              "locked": false,
+              "loop": false,
+              "media_type": "video",
+              "muted": false,
+              "playback_rate": {
+                "den": 1,
+                "num": 1
+              },
+              "protected_properties": [],
+              "provenance": "user",
+              "source_in": 0,
+              "source_out": 2000000,
+              "text": null,
+              "timeline_start": 0,
+              "track_id": "video-v1",
+              "volume": 1.0
+            }
+          ],
+          "selected_track": {
+            "id": "video-v1",
+            "kind": "video",
+            "name": "视频 V1",
+            "role": "video",
+            "z_order": 0
+          },
+          "timeline_id": "timeline-61dfd52d4fd940d99b66d499",
+          "timeline_revision": 3
+        }
+      }
+    },
+    {
+      "name": "B3 Agent task idempotent replay returns original job (200 created=false) without provider call",
+      "ok": true,
+      "detail": {
+        "status": 200,
+        "created": false
+      }
+    },
+    {
+      "name": "B4 Removed context not sent to provider (no clip id/track/playhead/selected fields)",
+      "ok": true,
+      "detail": {
+        "context": {
+          "active_stage": "editing",
+          "project_id": "f28b3ed8-b78c-4102-a4e3-d422a325f46d",
+          "project_name": "Review HTTP",
+          "timeline_id": "timeline-61dfd52d4fd940d99b66d499",
+          "timeline_revision": 4
+        },
+        "job_status": "succeeded",
+        "revision": 5
+      }
+    },
+    {
+      "name": "B5 Server rejects provider command targeting unselected clip (outside_selected_scope, no write)",
+      "ok": true,
+      "detail": {
+        "error_code": "outside_selected_scope",
+        "revision": 6
+      }
+    },
+    {
+      "name": "B6 Stale/invalid contexts and forged actor/owner rejected without provider call",
+      "ok": true,
+      "detail": {
+        "stale": [
+          409,
+          "context_stale"
+        ],
+        "wrong_proj": [
+          422,
+          "context_invalid"
+        ],
+        "stage": [
+          409,
+          "context_stale"
+        ],
+        "forged": 422,
+        "bool": 422
+      }
+    },
+    {
+      "name": "C1 Protected volume yields waiting_approval with exact conflict old 0.4 -> new 0.2 and no timeline write",
+      "ok": true,
+      "detail": {
+        "job_status": "waiting_approval",
+        "conflicts": [
+          {
+            "clip_id": "clip-32b49341a3fc468ba0a38b3e",
+            "new_digest": "9794f9fe0cbb65b48c25690a04d3bc0864ff3fc05de1177a1c3ed06d0e220ed6",
+            "new_value": 0.2,
+            "old_digest": "fe6965d5ed418afbd7534b5a569663e3e38446a3eb5ac61cb28594a496477e1f",
+            "old_value": 0.4,
+            "property": "volume"
+          }
+        ]
+      }
+    },
+    {
+      "name": "C2 Approval scope mismatch / extra field / stale revision / forged actor rejected with zero authorization docs",
+      "ok": true,
+      "detail": {
+        "wrong_clip": [
+          409,
+          "authorization_scope_mismatch"
+        ],
+        "extra": [
+          409,
+          "authorization_scope_mismatch"
+        ],
+        "old_rev": [
+          409,
+          "revision_conflict"
+        ],
+        "forged": 422,
+        "docs": {
+          "authorization": 0,
+          "authorization_consumption": 0,
+          "authorization_command": 0
+        }
+      }
+    },
+    {
+      "name": "C3 Correct per-field approval returns 201, revision 7, consumed single grant bound to owner/project/revision/digests/fingerprint/job",
+      "ok": true,
+      "detail": {
+        "new_revision": 7,
+        "authorization": {
+          "authorization_id": "auth-6b5aea9142414cc4aadf33b6",
+          "project_id": "f28b3ed8-b78c-4102-a4e3-d422a325f46d",
+          "timeline_id": "timeline-61dfd52d4fd940d99b66d499",
+          "job_id": "1a7c319c23a94dadbefa480e5435eb42",
+          "base_revision": 6,
+          "clip_id": "clip-32b49341a3fc468ba0a38b3e",
+          "property": "volume",
+          "old_value": 0.4,
+          "new_value": 0.2,
+          "old_digest": "fe6965d5ed418afbd7534b5a569663e3e38446a3eb5ac61cb28594a496477e1f",
+          "new_digest": "9794f9fe0cbb65b48c25690a04d3bc0864ff3fc05de1177a1c3ed06d0e220ed6",
+          "candidate_fingerprint": "8aa3ccf796e3d55bc00c5eaaecbcbbb410f8b5d852c157b2e43662adf91d111a",
+          "status": "consumed",
+          "created_at": "2026-12-15T17:23:41.453186Z",
+          "consumed_at": "2026-12-15T17:23:41.453186Z",
+          "consumed_revision": 7,
+          "transaction_id": "7a33a23f92584f4bb1696bc1086cb9c8"
+        },
+        "doc_counts": {
+          "authorization": 1,
+          "authorization_consumption": 1,
+          "authorization_command": 1
+        }
+      }
+    },
+    {
+      "name": "C4 Authorization audit lists consumed record",
+      "ok": true,
+      "detail": [
+        {
+          "authorization_id": "auth-6b5aea9142414cc4aadf33b6",
+          "project_id": "f28b3ed8-b78c-4102-a4e3-d422a325f46d",
+          "timeline_id": "timeline-61dfd52d4fd940d99b66d499",
+          "job_id": "1a7c319c23a94dadbefa480e5435eb42",
+          "base_revision": 6,
+          "clip_id": "clip-32b49341a3fc468ba0a38b3e",
+          "property": "volume",
+          "old_value": 0.4,
+          "new_value": 0.2,
+          "old_digest": "fe6965d5ed418afbd7534b5a569663e3e38446a3eb5ac61cb28594a496477e1f",
+          "new_digest": "9794f9fe0cbb65b48c25690a04d3bc0864ff3fc05de1177a1c3ed06d0e220ed6",
+          "candidate_fingerprint": "8aa3ccf796e3d55bc00c5eaaecbcbbb410f8b5d852c157b2e43662adf91d111a",
+          "status": "consumed",
+          "created_at": "2026-12-15T17:23:41.453186Z",
+          "consumed_at": "2026-12-15T17:23:41.455352Z",
+          "consumed_revision": 7,
+          "transaction_id": "7a33a23f92584f4bb1696bc1086cb9c8"
+        }
+      ]
+    },
+    {
+      "name": "C5 Approval idempotent replay returns 200 created=false same transaction with single consumption",
+      "ok": true,
+      "detail": {
+        "status": 200,
+        "created": false
+      }
+    },
+    {
+      "name": "C5b Same key different body 409 idempotency_conflict; new key cannot re-apply consumed proposal",
+      "ok": true,
+      "detail": {
+        "same_key_diff_body": [
+          409,
+          "idempotency_conflict"
+        ],
+        "new_key": [
+          409,
+          "proposal_not_pending"
+        ]
+      }
+    },
+    {
+      "name": "C6 Manual edit invalidates waiting proposal (cancelled/proposal_stale) and old approval keys cannot consume",
+      "ok": true,
+      "detail": {
+        "job": [
+          "cancelled",
+          "proposal_stale"
+        ],
+        "old": [
+          409,
+          "revision_conflict"
+        ],
+        "new": [
+          409,
+          "proposal_stale"
+        ]
+      }
+    },
+    {
+      "name": "D1 One Undo reverses approved Agent batch (rev 10 back to rev 6 content/volume 0.4); undo/redo create new revisions",
+      "ok": true,
+      "detail": {
+        "revisions": [
+          9,
+          10
+        ],
+        "volumes": [
+          0.2,
+          0.4
+        ]
+      }
+    },
+    {
+      "name": "D2 Redo restores rev 7 (.2) then rev 8 (.3) content with new revisions 11/12",
+      "ok": true,
+      "detail": {
+        "volumes": [
+          0.2,
+          0.3
+        ]
+      }
+    },
+    {
+      "name": "D3 New edit after undo creates revision 14 and clears redo stack while keeping history",
+      "ok": true,
+      "detail": {
+        "revision": 14,
+        "can_redo": false,
+        "undo_kinds": [
+          "manual",
+          "manual",
+          "agent",
+          "agent",
+          "manual",
+          "agent",
+          "manual"
+        ]
+      }
+    },
+    {
+      "name": "H1 History actor ids are server-derived user:/agent:job: (no client actor accepted)",
+      "ok": true,
+      "detail": {
+        "actors": [
+          "agent:job:1a7c319c23a94dadbefa480e5435eb42",
+          "agent:job:320693292c624f359cf4d92f8e886c5e",
+          "agent:job:bebd5cd5760141139daa6d54ee07c805",
+          "user:175e83bb-6c71-48df-9feb-3d0ba25852ab"
+        ]
+      }
+    },
+    {
+      "name": "E1 Server process restart preserves revision 14, timeline content, undo stack and cleared redo stack",
+      "ok": true,
+      "detail": {
+        "revision": 14,
+        "can_undo": true,
+        "can_redo": false
+      }
+    },
+    {
+      "name": "E2 Undo/redo after restart create revisions 15/16 restoring persisted rev 13/14 track content",
+      "ok": true,
+      "detail": {
+        "revisions": [
+          15,
+          16
+        ],
+        "vol15": 0.2,
+        "tracks_match_rev13": true,
+        "tracks_match_rev14": true,
+        "metadata_action": "redo"
+      }
+    },
+    {
+      "name": "F1 Provider HTTP call does not hold SQLite write lock: manual edit succeeds quickly while provider blocked",
+      "ok": true,
+      "detail": {
+        "manual_http_status": 200,
+        "elapsed_seconds": 0.0387,
+        "revision": 17
+      }
+    },
+    {
+      "name": "F2 Late stale Agent result fails 409 revision_conflict with no overwrite; manual state stays at revision 17",
+      "ok": true,
+      "detail": {
+        "job": [
+          "failed",
+          "revision_conflict"
+        ],
+        "events": [
+          {
+            "action": "created",
+            "status": "queued"
+          },
+          {
+            "action": "claimed",
+            "status": "running"
+          },
+          {
+            "action": "provider_started",
+            "status": "running"
+          },
+          {
+            "action": "provider_completed",
+            "status": "running"
+          },
+          {
+            "action": "commit_failed",
+            "status": "failed"
+          },
+          {
+            "action": "failed",
+            "status": "failed"
+          }
+        ],
+        "revision": 17
+      }
+    },
+    {
+      "name": "F3 Cancel during in-flight provider call ends cancelled, result dropped, timeline unchanged",
+      "ok": true,
+      "detail": {
+        "cancel_response": [
+          200,
+          "running"
+        ],
+        "job": [
+          "cancelled",
+          "cancelled"
+        ]
+      }
+    },
+    {
+      "name": "F4a Provider HTTP 500 marks failed provider_error with exactly one call and no timeline write",
+      "ok": true,
+      "detail": {
+        "job": [
+          "failed",
+          "provider_error"
+        ],
+        "calls_delta": 1
+      }
+    },
+    {
+      "name": "F4b Explicit retry creates attempt 2, calls provider once, and applies as revision 18",
+      "ok": true,
+      "detail": {
+        "job": [
+          "succeeded",
+          2
+        ],
+        "revision": 18,
+        "workspace_stale_race_observed": false
+      }
+    },
+    {
+      "name": "F5a Killing worker mid-provider leaves job interrupted after lease expiry on restarted worker, no timeline write",
+      "ok": true,
+      "detail": {
+        "job": [
+          "interrupted",
+          "worker_interrupted"
+        ],
+        "revision": 18
+      }
+    },
+    {
+      "name": "F5b Retry of interrupted job after worker restart succeeds as revision 19",
+      "ok": true,
+      "detail": {
+        "job": [
+          "succeeded",
+          2
+        ],
+        "revision": 19
+      }
+    },
+    {
+      "name": "F6 Explicit retry after manual edit keeps frozen base revision -> revision_conflict, no overwrite",
+      "ok": true,
+      "detail": {
+        "job": [
+          "failed",
+          "revision_conflict"
+        ],
+        "revision": 20
+      }
+    },
+    {
+      "name": "F7 Provider arbitrary tool/code/extra ffmpeg_args rejected as invalid_agent_response with no write or file execution",
+      "ok": true,
+      "detail": {
+        "tool_job": [
+          "failed",
+          "invalid_agent_response"
+        ],
+        "extra_job": [
+          "failed",
+          "invalid_agent_response"
+        ],
+        "pwned_file": false
+      }
+    },
+    {
+      "name": "F8 Provider timeout fails explicitly provider_timeout once with no timeline write",
+      "ok": true,
+      "detail": {
+        "job": [
+          "failed",
+          "provider_timeout"
+        ],
+        "calls_delta": 1
+      }
+    },
+    {
+      "name": "G1 User B gets uniform 404 for User A timeline/history/authorizations/commands/agent-tasks/approval and cross-project job id",
+      "ok": true,
+      "detail": {
+        "reads": [
+          404,
+          404,
+          404
+        ],
+        "cmd": 404,
+        "task": 404,
+        "approve": 404,
+        "cross_job": [
+          404,
+          "job_not_found"
+        ]
+      }
+    },
+    {
+      "name": "G2 Unauthenticated GET/POST on new routes returns 401",
+      "ok": true,
+      "detail": [
+        401,
+        401,
+        401,
+        401
+      ]
+    },
+    {
+      "name": "G3 Missing/mismatched CSRF and cross-origin/cross-site denied 403 on all new write routes; no state change",
+      "ok": true,
+      "detail": {
+        "commands": [
+          [
+            403,
+            "csrf_failed"
+          ],
+          [
+            403,
+            "csrf_failed"
+          ],
+          [
+            403,
+            "cross_origin_denied"
+          ],
+          [
+            403,
+            "cross_origin_denied"
+          ]
+        ],
+        "agent_tasks": [
+          [
+            403,
+            "csrf_failed"
+          ],
+          [
+            403,
+            "csrf_failed"
+          ],
+          [
+            403,
+            "cross_origin_denied"
+          ],
+          [
+            403,
+            "cross_origin_denied"
+          ]
+        ],
+        "authorizations": [
+          [
+            403,
+            "csrf_failed"
+          ],
+          [
+            403,
+            "csrf_failed"
+          ],
+          [
+            403,
+            "cross_origin_denied"
+          ],
+          [
+            403,
+            "cross_origin_denied"
+          ]
+        ]
+      }
+    },
+    {
+      "name": "G4 Client actor/owner_id fields forbidden (422) on commands/agent-tasks/authorizations",
+      "ok": true,
+      "detail": [
+        422,
+        422,
+        422
+      ]
+    },
+    {
+      "name": "H2 Persisted timeline_command receipts derive actor_id from session/Job (no forged actor)",
+      "ok": true,
+      "detail": {
+        "kinds": [
+          "agent",
+          "manual",
+          "redo",
+          "undo"
+        ],
+        "count": 19
+      }
+    },
+    {
+      "name": "I1 Real FFmpeg exports decode/probe as 720p30 H.264 yuv420p + AAC 48k stereo, red frame, 60 frames, and 0.4/1.0 gain ratio ~0.4",
+      "ok": true,
+      "detail": {
+        "vol04": {
+          "path": "C:\\Users\\lpp\\AppData\\Local\\Temp\\opencode\\AIclip-phase3-du05\\runtime\\du05-review-r1\\m\\012335\\out\\vol04.mp4",
+          "size_bytes": 50223,
+          "sha256": "b6889070b3b03a58d2b77466250320f1efeb06fed2c586d105c6cefb083cb84b",
+          "artifact_content_hash": "b6889070b3b03a58d2b77466250320f1efeb06fed2c586d105c6cefb083cb84b",
+          "hash_matches": true,
+          "format_duration": 2.0,
+          "video": {
+            "codec": "h264",
+            "pix_fmt": "yuv420p",
+            "width": 1280,
+            "height": 720,
+            "avg_frame_rate": "30/1",
+            "nb_read_frames": 60
+          },
+          "audio": {
+            "codec": "aac",
+            "sample_rate": 48000,
+            "channels": 2
+          },
+          "frame_0_1s_rgb_mean": [
+            253.0,
+            0.0,
+            0.0
+          ],
+          "tone_1khz_amplitude": 1160.5281635724236,
+          "job_id": "0289e0117941417d8dd07a80aa5319e9",
+          "timeline_revision": 3
+        },
+        "vol10": {
+          "path": "C:\\Users\\lpp\\AppData\\Local\\Temp\\opencode\\AIclip-phase3-du05\\runtime\\du05-review-r1\\m\\012335\\out\\vol10.mp4",
+          "size_bytes": 49717,
+          "sha256": "3763877b3d55544dff34e3ce4d8f8dda2f1a834549388927bb933f16e0084a75",
+          "artifact_content_hash": "3763877b3d55544dff34e3ce4d8f8dda2f1a834549388927bb933f16e0084a75",
+          "hash_matches": true,
+          "format_duration": 2.0,
+          "video": {
+            "codec": "h264",
+            "pix_fmt": "yuv420p",
+            "width": 1280,
+            "height": 720,
+            "avg_frame_rate": "30/1",
+            "nb_read_frames": 60
+          },
+          "audio": {
+            "codec": "aac",
+            "sample_rate": 48000,
+            "channels": 2
+          },
+          "frame_0_1s_rgb_mean": [
+            253.0,
+            0.0,
+            0.0
+          ],
+          "tone_1khz_amplitude": 2901.792739114748,
+          "job_id": "2f41c66f66d142e4a299ebc850be6261",
+          "timeline_revision": 4
+        },
+        "amplitude_ratio": 0.3999
+      }
+    },
+    {
+      "name": "I2 Real FFmpeg export of linked 0.5s trim has 15 frames/0.5s, red frame and non-silent 1kHz audio; artifact hash matches download",
+      "ok": true,
+      "detail": {
+        "path": "C:\\Users\\lpp\\AppData\\Local\\Temp\\opencode\\AIclip-phase3-du05\\runtime\\du05-review-r1\\m\\012335\\out\\trim05.mp4",
+        "size_bytes": 11614,
+        "sha256": "616300caf17c664c62a26d1a472e64bf429e320b4e70a40955fc33d28192962d",
+        "artifact_content_hash": "616300caf17c664c62a26d1a472e64bf429e320b4e70a40955fc33d28192962d",
+        "hash_matches": true,
+        "format_duration": 0.5,
+        "video": {
+          "codec": "h264",
+          "pix_fmt": "yuv420p",
+          "width": 1280,
+          "height": 720,
+          "avg_frame_rate": "30/1",
+          "nb_read_frames": 15
+        },
+        "audio": {
+          "codec": "aac",
+          "sample_rate": 48000,
+          "channels": 2
+        },
+        "frame_0_1s_rgb_mean": [
+          253.0,
+          0.0,
+          0.0
+        ],
+        "tone_1khz_amplitude": 2901.792739114748,
+        "job_id": "01f0e1fe2787405b93cbe9b42c23f29d",
+        "timeline_revision": 5
+      }
+    }
+  ]
+}

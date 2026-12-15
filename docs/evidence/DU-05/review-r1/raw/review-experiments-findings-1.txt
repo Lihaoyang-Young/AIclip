@@ -1,0 +1,101 @@
+C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-phase3-du05\.venv\Lib\site-packages\fastapi\testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.
+  from starlette.testclient import TestClient as TestClient  # noqa
+Traceback (most recent call last):
+  File "C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-phase3-du05\runtime\du05-review-r1\repro_findings.py", line 668, in main
+    fn()
+    ~~^^
+  File "C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-phase3-du05\runtime\du05-review-r1\repro_findings.py", line 314, in exp_e1
+    app, client, worker, pid, root, _ = stack(provider, "E1_expected_revision")
+                                        ~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-phase3-du05\runtime\du05-review-r1\repro_findings.py", line 287, in stack
+    va = upload(client, pid, make_video(root / "red.mp4")) if video else None
+         ~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-phase3-du05\runtime\du05-review-r1\repro_findings.py", line 164, in upload
+    assert r.status_code == 201, r.text
+           ^^^^^^^^^^^^^^^^^^^^
+AssertionError: {"code":"internal_error","message":"鏈嶅姟鍣ㄥ鐞嗗け璐?,"retryable":true,"trace_id":"795b827ca1df44529a43c63f783ca979"}
+Traceback (most recent call last):
+  File "C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-phase3-du05\runtime\du05-review-r1\repro_findings.py", line 668, in main
+    fn()
+    ~~^^
+  File "C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-phase3-du05\runtime\du05-review-r1\repro_findings.py", line 342, in exp_e2
+    app, client, worker, pid, root, _ = stack(provider, "E2_loop_duration_protection", video=False, audio=True)
+                                        ~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-phase3-du05\runtime\du05-review-r1\repro_findings.py", line 288, in stack
+    aa = upload(client, pid, make_audio(root / "music.wav"), "audio") if audio else None
+         ~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-phase3-du05\runtime\du05-review-r1\repro_findings.py", line 164, in upload
+    assert r.status_code == 201, r.text
+           ^^^^^^^^^^^^^^^^^^^^
+AssertionError: {"code":"internal_error","message":"鏈嶅姟鍣ㄥ鐞嗗け璐?,"retryable":true,"trace_id":"eee39cdee1fa4d83a5124b7e7f1c7bcc"}
+Traceback (most recent call last):
+  File "C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-phase3-du05\runtime\du05-review-r1\repro_findings.py", line 668, in main
+    fn()
+    ~~^^
+  File "C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-phase3-du05\runtime\du05-review-r1\repro_findings.py", line 398, in exp_e3
+    app, client, worker, pid, root, _ = stack(provider, "E3_third_command_rollback")
+                                        ~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-phase3-du05\runtime\du05-review-r1\repro_findings.py", line 287, in stack
+    va = upload(client, pid, make_video(root / "red.mp4")) if video else None
+         ~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-phase3-du05\runtime\du05-review-r1\repro_findings.py", line 164, in upload
+    assert r.status_code == 201, r.text
+           ^^^^^^^^^^^^^^^^^^^^
+AssertionError: {"code":"internal_error","message":"鏈嶅姟鍣ㄥ鐞嗗け璐?,"retryable":true,"trace_id":"8878dbfa3fc2477ab8c2fa6f683e4bfd"}
+Traceback (most recent call last):
+  File "C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-phase3-du05\runtime\du05-review-r1\repro_findings.py", line 668, in main
+    fn()
+    ~~^^
+  File "C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-phase3-du05\runtime\du05-review-r1\repro_findings.py", line 467, in exp_e4
+    app, client, worker, pid, root, _ = stack(provider, "E4_approval_fault_rollback")
+                                        ~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-phase3-du05\runtime\du05-review-r1\repro_findings.py", line 287, in stack
+    va = upload(client, pid, make_video(root / "red.mp4")) if video else None
+         ~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-phase3-du05\runtime\du05-review-r1\repro_findings.py", line 164, in upload
+    assert r.status_code == 201, r.text
+           ^^^^^^^^^^^^^^^^^^^^
+AssertionError: {"code":"internal_error","message":"鏈嶅姟鍣ㄥ鐞嗗け璐?,"retryable":true,"trace_id":"38573dcee554457c9c32cbd665acbb9d"}
+Traceback (most recent call last):
+  File "C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-phase3-du05\runtime\du05-review-r1\repro_findings.py", line 668, in main
+    fn()
+    ~~^^
+  File "C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-phase3-du05\runtime\du05-review-r1\repro_findings.py", line 542, in exp_e5
+    app, client, worker, pid, root, _ = stack(provider, "E5_stale_waiting_proposal_race")
+                                        ~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-phase3-du05\runtime\du05-review-r1\repro_findings.py", line 287, in stack
+    va = upload(client, pid, make_video(root / "red.mp4")) if video else None
+         ~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-phase3-du05\runtime\du05-review-r1\repro_findings.py", line 164, in upload
+    assert r.status_code == 201, r.text
+           ^^^^^^^^^^^^^^^^^^^^
+AssertionError: {"code":"internal_error","message":"鏈嶅姟鍣ㄥ鐞嗗け璐?,"retryable":true,"trace_id":"5d2ef2409f0545b0a68ed895dbc23f82"}
+Traceback (most recent call last):
+  File "C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-phase3-du05\runtime\du05-review-r1\repro_findings.py", line 668, in main
+    fn()
+    ~~^^
+  File "C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-phase3-du05\runtime\du05-review-r1\repro_findings.py", line 616, in exp_e6
+    pid = _legacy_project(app, client, root)
+  File "C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-phase3-du05\tests\p3\test_du04_legacy_subtitles.py", line 26, in _legacy_project
+    asset = _upload(client, pid, _video(tmp_path / "legacy-source.mp4", duration=1))
+  File "C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-phase3-du05\tests\p3\test_du04_boundaries.py", line 132, in _upload
+    assert response.status_code == 201, response.text
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: {"code":"internal_error","message":"鏈嶅姟鍣ㄥ鐞嗗け璐?,"retryable":true,"trace_id":"9ccf3e7084914249a9b304864c11154c"}
+Reviewer independent findings experiments start: 2026-12-15T17:13:03.458251+00:00
+Workspace: C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-phase3-du05\runtime\du05-review-r1\work\findings-20261216-011303
+
+!!! exp_e1 raised:
+
+!!! exp_e2 raised:
+
+!!! exp_e3 raised:
+
+!!! exp_e4 raised:
+
+!!! exp_e5 raised:
+
+!!! exp_e6 raised:
+
+Findings experiments finished: 2026-12-15T17:13:10.526798+00:00
+JSON: C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-phase3-du05\docs\evidence\DU-05\review-r1\raw\review-experiments-findings.json

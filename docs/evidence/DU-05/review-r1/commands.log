@@ -1,0 +1,84 @@
+# DU-05 R-05-1 独立 Reviewer 命令与原始结果日志（2026-12-16，Asia/Shanghai）
+# 产品固定审查 SHA：6e3ce798428e98f940290dae17788734533440c4
+# 进入 HEAD：0985e0af016ab3b5099b1cbad60dc981529c326e；审查期间文档提交 HEAD：9f4c1f95c8996d3285d3fb8b065046d1c3c476fd（server/tests/contracts/web 与 6e3ce79 diff 为空）
+# 基线：b136614e26bdeb34cef17e5ba4b14fe5a8ea45a4
+# 开始墙钟：2026-12-16T01:08:41.0013789+08:00；结束墙钟见 runtime/du05-review-r1/end.txt 与本目录 review.md
+# 所有 Python 使用本工作区 .venv；未安装依赖；未读取 .env/旧 Key/私有媒体；Provider 均为脚本内显式 loopback + dummy key。
+
+# 0. 基线与范围核对
+git status --short --branch
+git rev-parse HEAD
+git log --oneline -8
+git diff --stat b136614e26bdeb34cef17e5ba4b14fe5a8ea45a4 6e3ce798428e98f940290dae17788734533440c4
+# 结果：分支 feat/phase3-du05；进入 HEAD 0985e0a；产品 6e3ce79；基线 b136614；审查末尾文档提交 9f4c1f9 后产品树仍未变。
+
+# 1. 根目录完整 pytest（不是只跑 tests/p3）
+$env:PYTHONUTF8='1'; $env:PYTHONIOENCODING='utf-8'
+.\.venv\Scripts\python.exe -m pytest -q --tb=short *> docs\evidence\DU-05\review-r1\raw\review-root-pytest-1.txt
+# 实际结果：228 passed, 1 warning, 9 subtests passed in 475.49s (0:07:55)；EXIT=0；wrapper 墙钟 480.31s
+# 原始日志：raw/review-root-pytest-1.txt、raw/review-root-pytest-1.meta.txt
+# 说明：本机本次通过不改变基线 b136614 首轮 213 passed/1 failed(provider_timeout) + 定向 3/3 通过且根因未定的记录。
+
+# 2. 前端类型检查/单元/构建
+$sw=[System.Diagnostics.Stopwatch]::StartNew(); npm --prefix web run check *> docs\evidence\DU-05\review-r1\raw\review-web-check-1.txt
+# 实际结果：typecheck 通过；vitest 10 test files / 76 tests passed（10.69s）；vite build 通过（1.19s）；EXIT=0；总耗时 37.73s
+# 原始日志：raw/review-web-check-1.txt、raw/review-web-check-1.meta.txt
+
+# 3. OpenAPI 与文档链接/ID 检查
+.\.venv\Scripts\python.exe scripts\export_openapi.py --check *> docs\evidence\DU-05\review-r1\raw\review-openapi-check-1.txt
+# EXIT=0；CHECK OK paths=26
+.\.venv\Scripts\python.exe scripts\check_phase3.py *> docs\evidence\DU-05\review-r1\raw\review-docs-check-1.txt
+# EXIT=0；54历史blob、62映射、14 DU、870活动相对链接通过（比Developer记录多1，因主会话进度文档；不影响产品树）
+
+# 4. 官方全量 Playwright E2E
+$env:Path="$PWD\.venv\Scripts;$env:Path"; $env:PYTHONUTF8='1'
+npm --prefix web run test:e2e *> docs\evidence\DU-05\review-r1\raw\review-e2e-full-1.txt
+# 实际结果：19 passed (2.5m)；du05.spec.ts 测试体 13.0s；EXIT=0；总耗时 154.71s
+# 覆盖 du01 6、du02 2、du03 4、du04-playback 4、du04 2、du05 1；无 skip。
+# 原始日志：raw/review-e2e-full-1.txt、raw/review-e2e-full-1.meta.txt
+# 外部背景（主会话只读回查，非Reviewer独立访问GitHub）：PR #23 OPEN HEAD b136614 无reviews/HC；旧远端 run49571833067 DU03 E2E disabled 超时；最新 tests check SUCCESS run49584784649、CodeRabbit SKIPPED；未据此认定根因。
+
+# 5. 独立新增负向实验 A（真实FastAPI/SQLite/Worker + loopback HTTP；Reviewer脚本）
+.\.venv\Scripts\python.exe runtime\du05-review-r1\repro_findings.py *> docs\evidence\DU-05\review-r1\raw\review-experiments-findings-1.txt
+# 首两次为 Reviewer 脚本自身问题：长路径触发 Windows MAX_PATH 文件创建失败（findings-1）；随后脚本属性/路径问题（findings-2）；均保留原始日志，不计产品失败。
+.\.venv\Scripts\python.exe runtime\du05-review-r1\repro_findings.py *> docs\evidence\DU-05\review-r1\raw\review-experiments-findings-3.txt
+# 实际结果：13.59s；E1/E2/E5/E6 复现发现；E3 整批回滚与 E4 审批故障注入回滚通过；JSON：raw/review-experiments-findings.json
+
+# 6. 独立新增负向实验 B（workspace 快照竞态与 >20 冲突授权上限）
+.\.venv\Scripts\python.exe runtime\du05-review-r1\repro_findings2.py *> docs\evidence\DU-05\review-r1\raw\review-experiments-findings2-1.txt
+# 首轮脚本方法/属性名错误，原始日志保留；非产品失败。
+.\.venv\Scripts\python.exe runtime\du05-review-r1\repro_findings2.py *> docs\evidence\DU-05\review-r1\raw\review-experiments-findings2-2.txt
+# 实际结果：8.62s；E7 workspace 多读非快照不一致、E8 21 冲突无法授权均复现；JSON：raw/review-experiments-findings2.json
+
+# 7. 独立真实进程 HTTP / Worker / 重启 / 权限 / 审批 / FFmpeg 导出实验
+.\.venv\Scripts\python.exe runtime\du05-review-r1\repro_http_e2e.py *> docs\evidence\DU-05\review-r1\raw\review-http-e2e-1.txt
+# 首次：26.19s，38/39；E2 断言脚本误比较整对象（含 revision 字段），非产品失败；保留日志。
+.\.venv\Scripts\python.exe runtime\du05-review-r1\repro_http_e2e.py *> docs\evidence\DU-05\review-r1\raw\review-http-e2e-2.txt
+# 第二次：26.47s，38/39；F4b 自然撞见 真实 workspace 不一致响应（Job succeeded new_revision=18 但 timeline revision=17，DB 已 rev18）；详见 raw/review-natural-workspace-race.txt；保留日志。
+.\.venv\Scripts\python.exe runtime\du05-review-r1\repro_http_e2e.py *> docs\evidence\DU-05\review-r1\raw\review-http-e2e-3.txt
+# 最终：39/39 passed，0 failed，EXIT=0，27.75s（另含 F4b 在竞态时重取一次并记录标志）；JSON：raw/review-http-e2e-summary.json（现为本次 39/39）
+# 覆盖：真实 uvicorn + 真实 python -m server.worker 进程；服务重启持久化；worker kill/lease 到期 interrupted/retry；Provider 延迟期间手改 0.0387s 成功且迟到 Agent 409；取消/retry/超时/500；context 移除/越权/actor/CSRF/两用户；审批单次消费/幂等/范围/失效；真实 FFmpeg 三版本导出与解码/抽帧/音频幅度。
+
+# 8. 独立实际浏览器 UI 负向实验（Chromium + FastAPI 托管已构建 dist）
+node runtime\du05-review-r1\repro_ui_409.mjs *> docs\evidence\DU-05\review-r1\raw\review-ui-409-1.txt
+# 首次 6.10s 7/9：U3 断言文案过严（网络失败 alert 文案不含“草稿仍保留”但工具栏显示“保存失败，草稿保留”且输入保留），U6 未等待保存完成即读 Undo enabled；非产品缺陷；保留日志与截图。
+node runtime\du05-review-r1\repro_ui_409.mjs *> docs\evidence\DU-05\review-r1\raw\review-ui-409-2.txt
+# 第二次 6.24s 8/9：U7 reload 后未等待历史异步加载即读 Undo enabled；脚本时序，非产品；保留日志。
+node runtime\du05-review-r1\repro_ui_409.mjs *> docs\evidence\DU-05\review-r1\raw\review-ui-409-3.txt
+# 最终：9/9 passed，EXIT=0，6.64s；覆盖真实上传、网络失败草稿保留、真实409草稿保留、载入最新+重选恢复草稿+重提rev4、刷新恢复revision+Undo、上下文芯片移除/恢复；截图 raw/review-ui-409.png；JSON：raw/review-ui-409-summary.json
+
+# 9. 独立真实 HTTP 双会话 CAS 并发 + 命令幂等实验
+.\.venv\Scripts\python.exe runtime\du05-review-r1\repro_http_cas.py *> docs\evidence\DU-05\review-r1\raw\review-cas-http-1.txt
+# 实际结果：EXIT=0，4.45s；并发结果 [200,409 revision_conflict current=3]；快照仅新增一次 [1,2,3]；收据数不变；winner 重放同事务/新revision3；同键不同体 409 idempotency_conflict；陈旧页 409 current_revision=3；JSON：raw/review-cas-http-summary.json
+
+# 10. 真实合成媒体输出（Reviewer独立导出，非私有媒体）
+# runtime\du05-review-r1\m\012335\out\vol04.mp4  sha256 b6889070b3b03a58d2b77466250320f1efeb06fed2c586d105c6cefb083cb84b
+# runtime\du05-review-r1\m\012335\out\vol10.mp4  sha256 3763877b3d55544dff34e3ce4d8f8dda2f1a834549388927bb933f16e0084a75
+# runtime\du05-review-r1\m\012335\out\trim05.mp4 sha256 616300caf17c664c62a26d1a472e64bf429e320b4e70a40955fc33d28192962d
+# 详见 raw/review-media-evidence.md 与 raw/review-http-e2e-3.txt；媒体均用 ffprobe、ffmpeg 完整解码、RGB 抽帧、1kHz PCM 投影独立检查。
+
+# 11. 最终固定 SHA / 工作区状态
+git rev-parse HEAD
+git diff --name-only 6e3ce798428e98f940290dae17788734533440c4 -- server tests contracts web
+git status --short --branch
+# HEAD 9f4c1f95c8996d3285d3fb8b065046d1c3c476fd（仅文档提交）；产品树相对6e3ce79无diff；仅新增未跟踪 docs/evidence/DU-05/review-r1/；未提交、未push、未改产品/测试/任务/ROADMAP。

@@ -1,0 +1,42 @@
+[
+  {
+    "id": "E7",
+    "title": "Workspace response can combine stale Timeline revision with newly succeeded Job/project revision (multi-read non-snapshot); UI stops polling and stays on stale timeline",
+    "observed": "inconsistent workspace snapshot reproduced (also observed naturally once in run 012110)",
+    "reproduces": true,
+    "details": {
+      "workspace_http_status": 200,
+      "workspace_timeline_revision": 2,
+      "workspace_timeline_ref_revision": 2,
+      "workspace_project_revision": 6,
+      "workspace_job_status": "succeeded",
+      "workspace_job_result_new_revision": 3,
+      "database_max_timeline_revision": 3,
+      "workspace_trimmed_source_out": 2000000,
+      "ui_poll_shouldStop": true
+    }
+  },
+  {
+    "id": "E8",
+    "title": "Agent proposal with >20 protected conflicts (21) is unapprovable: grants schema caps at 20 while 20 grants fail exact-scope check",
+    "observed": "conflict-count schema cap reproduced",
+    "reproduces": true,
+    "details": {
+      "clips": 21,
+      "protected_each": [
+        [
+          "source_out"
+        ]
+      ],
+      "job_status": "waiting_approval",
+      "conflict_count": 21,
+      "approve_all_21_status": 422,
+      "approve_all_21_code": "validation_failed",
+      "approve_all_21_detail": "{'code': 'validation_failed', 'message': '请求格式或字段不合法', 'retryable': False, 'trace_id': '1420564a36504a1dbf6db4aa9ce682e9'}",
+      "approve_20_status": 409,
+      "approve_20_code": "authorization_scope_mismatch",
+      "timeline_revision_after": 43,
+      "authorization_docs": 0
+    }
+  }
+]
