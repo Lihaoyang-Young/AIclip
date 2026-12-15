@@ -114,6 +114,42 @@ def test_conflicting_progress_rolls_back(context):
     assert service.get(owner, pid).plan.model_dump() == p
 
 
+def test_multi_checklist_partial_undo_and_skip_contract(context, monkeypatch):
+    service = context[0].state.shooting_service
+    multi = sample()
+    multi['checklist'].append({'id': 'c1_extra', 'shot_id': 's1', 'text': '补拍特写', 'notes': '', 'completed': False})
+    monkeypatch.setattr(service, '_model', lambda task: (multi, {'model': 'fixture-only'}))
+    service, owner, pid, plan = seed(context)
+    shot_id = plan['storyboard_shots'][0]['id']
+    checks = [item['id'] for item in plan['checklist'] if item['shot_id'] == shot_id]
+    assert len(checks) == 2
+
+    def save(patches, status, completed):
+        revision = service.get(owner, pid).current_revision
+        result = service.execute(owner, pid, command('edit', revision, patches=patches))
+        assert result.plan.storyboard_shots[0].status == status
+        assert [item.completed for item in result.plan.checklist if item.shot_id == shot_id] == completed
+        assert result.progress['filmed'] == (1 if status == 'filmed' else 0)
+        reopened = ShootingService(Database(service.settings), ProjectService(service.database), service.settings)
+        assert reopened.get(owner, pid).model_dump() == result.model_dump(exclude={'replayed'})
+        return result
+
+    shot = lambda status: {'kind': 'shot', 'id': shot_id, 'changes': {'status': status}}
+    check = lambda i, done: {'kind': 'checklist', 'id': checks[i], 'changes': {'completed': done}}
+    save([check(0, True)], 'planned', [True, False])
+    save([check(1, True)], 'filmed', [True, True])
+    save([check(0, False)], 'planned', [False, True])
+    save([shot('filmed')], 'filmed', [True, True])
+    save([shot('planned')], 'planned', [False, False])
+    save([shot('skipped')], 'skipped', [False, False])
+    save([{'kind': 'shot', 'id': shot_id, 'changes': {'framing': '近景'}}], 'skipped', [False, False])
+    before = save([check(0, True)], 'planned', [True, False])
+    with pytest.raises(ServiceError) as error:
+        service.execute(owner, pid, command('edit', before.current_revision, patches=[shot('planned'), check(0, True)]))
+    assert error.value.code == 'planning_progress_conflict'
+    assert service.get(owner, pid).model_dump() == before.model_dump(exclude={'replayed'})
+
+
 def test_only_shot_two_regenerates_other_hashes_unchanged(context, monkeypatch):
     service, owner, pid, p = seed(context)
     sid = p['storyboard_shots'][1]['id']

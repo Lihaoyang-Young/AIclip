@@ -22,6 +22,88 @@ function setup() {
 beforeEach(() => { vi.clearAllMocks(); sessionStorage.clear(); api.get.mockResolvedValue(empty); });
 
 describe('DU09 planning workspace', () => {
+  function multiChecklist() {
+    const result = structuredClone(loaded);
+    result.plan!.checklist.push({ id: 'check_2', shot_id: 'shot_1', text: '补拍特写', notes: '', completed: false });
+    api.get.mockResolvedValue(result);
+    return result;
+  }
+  async function tab(name: string) { fireEvent.click(await screen.findByRole('tab', { name })); }
+  function save() { fireEvent.click(screen.getByRole('button', { name: '保存手工修改' })); }
+  it('links shot-only drafts immediately and submits only shot progress', async () => {
+    multiChecklist(); api.send.mockResolvedValue(loaded); setup();
+    await tab('结构化分镜');
+    fireEvent.change(screen.getByLabelText('拍摄状态'), { target: { value: 'filmed' } });
+    await tab('拍摄清单');
+    expect(screen.getAllByLabelText('此项已完成').every((input) => (input as HTMLInputElement).checked)).toBe(true);
+    save();
+    await waitFor(() => expect(api.send).toHaveBeenCalledWith('project-09', expect.objectContaining({ patches: [{ kind: 'shot', id: 'shot_1', changes: { status: 'filmed' } }] })));
+  });
+  it('aggregates checklist-only edits, keeping partial progress planned', async () => {
+    multiChecklist(); api.send.mockResolvedValue(loaded); setup();
+    await tab('拍摄清单');
+    fireEvent.click(screen.getAllByLabelText('此项已完成')[0]);
+    await tab('结构化分镜'); expect(screen.getByLabelText('拍摄状态')).toHaveValue('planned');
+    await tab('拍摄清单'); fireEvent.click(screen.getAllByLabelText('此项已完成')[1]);
+    await tab('结构化分镜'); expect(screen.getByLabelText('拍摄状态')).toHaveValue('filmed');
+    save();
+    await waitFor(() => expect(api.send).toHaveBeenCalledWith('project-09', expect.objectContaining({ patches: [
+      { kind: 'checklist', id: 'check_1', changes: { completed: true } }, { kind: 'checklist', id: 'check_2', changes: { completed: true } },
+    ] })));
+  });
+  it('cross-tab undo preserves sibling completions and text through failed save and remount', async () => {
+    multiChecklist(); api.send.mockRejectedValue(new Error('保存失败'));
+    let view = setup(); await tab('结构化分镜');
+    fireEvent.change(screen.getByLabelText('景别'), { target: { value: '我的特写' } });
+    fireEvent.change(screen.getByLabelText('拍摄状态'), { target: { value: 'filmed' } });
+    await tab('拍摄清单'); fireEvent.click(screen.getAllByLabelText('此项已完成')[0]);
+    expect(screen.getAllByLabelText('此项已完成')[1]).toBeChecked();
+    await tab('结构化分镜'); expect(screen.getByLabelText('拍摄状态')).toHaveValue('planned');
+    save(); await screen.findByRole('alert');
+    expect(api.send.mock.calls[0][1].patches).toEqual([
+      { kind: 'shot', id: 'shot_1', changes: { framing: '我的特写' } },
+      { kind: 'checklist', id: 'check_1', changes: { completed: false } },
+      { kind: 'checklist', id: 'check_2', changes: { completed: true } },
+    ]);
+    view.unmount(); view = setup(); await tab('结构化分镜');
+    expect(screen.getByLabelText('拍摄状态')).toHaveValue('planned'); expect(screen.getByLabelText('景别')).toHaveValue('我的特写');
+    await tab('拍摄清单'); expect(screen.getAllByLabelText('此项已完成')[0]).not.toBeChecked(); expect(screen.getAllByLabelText('此项已完成')[1]).toBeChecked();
+    await tab('结构化分镜'); fireEvent.change(screen.getByLabelText('拍摄状态'), { target: { value: 'filmed' } });
+    api.send.mockResolvedValue(loaded); save();
+    await waitFor(() => expect(api.send.mock.calls[1][1].patches).toEqual([{ kind: 'shot', id: 'shot_1', changes: { framing: '我的特写', status: 'filmed' } }]));
+  });
+  it('matches skipped and uncomplete semantics without losing unrelated edits', async () => {
+    const result = multiChecklist(); result.plan!.storyboard_shots[0].status = 'skipped'; api.get.mockResolvedValue(result);
+    setup(); await tab('结构化分镜'); expect(screen.getByLabelText('拍摄状态')).toHaveValue('skipped');
+    fireEvent.change(screen.getByLabelText('景别'), { target: { value: '近景' } });
+    expect(screen.getByLabelText('拍摄状态')).toHaveValue('skipped');
+    await tab('拍摄清单'); fireEvent.click(screen.getAllByLabelText('此项已完成')[0]);
+    await tab('结构化分镜'); expect(screen.getByLabelText('拍摄状态')).toHaveValue('planned');
+    fireEvent.change(screen.getByLabelText('拍摄状态'), { target: { value: 'filmed' } });
+    fireEvent.change(screen.getByLabelText('拍摄状态'), { target: { value: 'planned' } });
+    await tab('拍摄清单'); expect(screen.getAllByLabelText('此项已完成').every((input) => !(input as HTMLInputElement).checked)).toBe(true);
+    await tab('结构化分镜'); fireEvent.change(screen.getByLabelText('拍摄状态'), { target: { value: 'skipped' } });
+    await tab('拍摄清单'); expect(screen.getAllByLabelText('此项已完成').every((input) => !(input as HTMLInputElement).checked)).toBe(true);
+  });
+  it.each(['分镜状态', '清单勾选'])('recovers old conflicting drafts by %s while retaining all text', async (source) => {
+    multiChecklist(); api.send.mockResolvedValue(loaded);
+    sessionStorage.setItem('aiclip:planning-draft:project-09', JSON.stringify({ goal: '保留创意', clarification: '', instruction: '保留指令', selected: [], edits: {
+      'shot:shot_1': { status: 'filmed', framing: '旧景别' }, 'checklist:check_1': { completed: false, notes: '旧备注' }, 'script:script_1': { text: '旧脚本' },
+    } }));
+    setup(); await screen.findByText(/发现旧草稿/);
+    expect(screen.getByRole('button', { name: '保存手工修改' })).toBeDisabled();
+    fireEvent.click(screen.getByRole('button', { name: `按${source}恢复进度` }));
+    expect(screen.queryByText(/发现旧草稿/)).not.toBeInTheDocument();
+    expect(screen.getByLabelText('脚本 1 内容')).toHaveValue('旧脚本');
+    await tab('结构化分镜'); expect(screen.getByLabelText('景别')).toHaveValue('旧景别');
+    expect(screen.getByLabelText('拍摄状态')).toHaveValue(source === '分镜状态' ? 'filmed' : 'planned');
+    await tab('拍摄清单'); expect(screen.getAllByLabelText('现场备注')[0]).toHaveValue('旧备注');
+    if (source === '分镜状态') expect(screen.getAllByLabelText('此项已完成')[0]).toBeChecked();
+    else expect(screen.getAllByLabelText('此项已完成')[0]).not.toBeChecked();
+    save(); await waitFor(() => expect(api.send).toHaveBeenCalledOnce());
+    const patches = api.send.mock.calls[0][1].patches;
+    expect(patches.find((p: { kind: string }) => p.kind === 'shot').changes).toEqual(source === '分镜状态' ? { status: 'filmed', framing: '旧景别' } : { framing: '旧景别' });
+  });
   it('can skip unanswered clarification and generate from a sentence', async () => {
     api.send.mockResolvedValue(loaded);
     setup();

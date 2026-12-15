@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { ApiError } from '../api/client';
+import { changePlanField, progressView, recoverProgress } from './planningProgress';
 import { getPlanning, sendPlanning, type Planning, type PlanCommandInput, type PlanPatch, type PlanTarget, type ShootingPlan } from '../api/shooting';
 
 type Props = { projectId: string; disabled: boolean; onContinue: () => void; onBusyChange: (busy: boolean) => void };
@@ -73,7 +74,7 @@ export function PlanningPanel({ projectId, disabled, onContinue, onBusyChange }:
   }
 
   function change(target: PlanTarget, field: string, value: unknown) {
-    setDraft((d) => ({ ...d, edits: { ...d.edits, [keyOf(target)]: { ...d.edits[keyOf(target)], [field]: value } } }));
+    if (data?.plan) setDraft((d) => ({ ...d, edits: changePlanField(data.plan!, d.edits, target, field, value) }));
   }
   function choose(target: PlanTarget) {
     setDraft((d) => ({ ...d, selected: d.selected.some((t) => keyOf(t) === keyOf(target))
@@ -97,6 +98,7 @@ export function PlanningPanel({ projectId, disabled, onContinue, onBusyChange }:
   }
 
   const plan = data?.plan;
+  const progress = plan ? progressView(plan, draft.edits) : null;
   const blocked = disabled || busy || loading || conflict;
   const pendingCount = Object.keys(draft.edits).length;
   const planTarget: PlanTarget = { kind: 'plan', id: 'plan' };
@@ -118,6 +120,11 @@ export function PlanningPanel({ projectId, disabled, onContinue, onBusyChange }:
     {data && plan && <>
       <div className="planning-progress" role="status"><strong>拍摄完成 {data.progress.filmed}/{data.progress.total}</strong><span>必拍完成 {data.progress.required_filmed}/{data.progress.required} · 计划 v{plan.version}</span></div>
       {data.warnings.map((warning) => <p className="planning-hint" key={warning}>{warning}</p>)}
+      <p className="planning-hint">分镜与清单即时联动：分镜完成会勾选全部关联项；清单全部完成后分镜完成。部分完成或取消勾选会回到待拍摄。选择跳过会取消关联项。上方进度在保存后更新。</p>
+      {!!progress?.conflicts.length && <div role="alert" className="planning-error"><p>发现旧草稿中互相矛盾的拍摄进度。请选择以哪一侧为准统一进度；脚本、分镜文字和备注都会保留，然后点击保存。</p>
+        <button type="button" disabled={blocked} onClick={() => setDraft((d) => ({ ...d, edits: recoverProgress(plan, d.edits, 'shot') }))}>按分镜状态恢复进度</button>
+        <button type="button" disabled={blocked} onClick={() => setDraft((d) => ({ ...d, edits: recoverProgress(plan, d.edits, 'checklist') }))}>按清单勾选恢复进度</button>
+      </div>}
       <fieldset disabled={blocked}><legend>创意与叙事</legend>{selection(planTarget, '创意与叙事')}
         {field(planTarget, plan, 'goal', '创作目标', true)}{field(planTarget, plan, 'narrative', '叙事结构', true)}{protections(planTarget, plan)}</fieldset>
       <div className="planning-tabs" role="tablist" aria-label="规划产物">{([['script', '文字脚本'], ['shot', '结构化分镜'], ['checklist', '拍摄清单']] as const).map(([value, label]) =>
@@ -129,14 +136,14 @@ export function PlanningPanel({ projectId, disabled, onContinue, onBusyChange }:
           {field(t, shot, 'purpose', '叙事用途')}{field(t, shot, 'action', '画面与动作', true)}{field(t, shot, 'dialogue', '台词或旁白', true)}
           <div className="planning-fields">{field(t, shot, 'framing', '景别')}{field(t, shot, 'camera_position', '机位')}{field(t, shot, 'movement', '运镜')}</div>
           <label><input type="checkbox" checked={Boolean(draft.edits[keyOf(t)]?.required ?? shot.required)} onChange={(e) => change(t, 'required', e.target.checked)} />必拍镜头</label>
-          <label>拍摄状态<select value={String(draft.edits[keyOf(t)]?.status ?? shot.status)} onChange={(e) => change(t, 'status', e.target.value)}><option value="planned">待拍摄</option><option value="filmed">已完成</option><option value="skipped">跳过</option></select></label>{protections(t, plan)}</fieldset>; })}
+          <label>拍摄状态<select value={progress!.status[shot.id]} onChange={(e) => change(t, 'status', e.target.value)}><option value="planned">待拍摄</option><option value="filmed">已完成</option><option value="skipped">跳过</option></select></label>{protections(t, plan)}</fieldset>; })}
         {tab === 'checklist' && <><label><input type="checkbox" checked={requiredOnly} onChange={(e) => setRequiredOnly(e.target.checked)} />只看必拍</label>
           {plan.checklist.filter((item) => !requiredOnly || plan.storyboard_shots.find((s) => s.id === item.shot_id)?.required).map((item) => { const t: PlanTarget = { kind: 'checklist', id: item.id }; const i = plan.storyboard_shots.findIndex((s) => s.id === item.shot_id); return <fieldset key={item.id} disabled={blocked}><legend>镜头 {i + 1} 清单</legend>{selection(t, `镜头 ${i + 1} 清单`)}
             {field(t, item, 'text', '拍摄任务', true)}{field(t, item, 'notes', '现场备注', true)}
-            <label><input type="checkbox" checked={Boolean(draft.edits[keyOf(t)]?.completed ?? item.completed)} onChange={(e) => change(t, 'completed', e.target.checked)} />此项已完成</label>{protections(t, plan)}</fieldset>; })}</>}
+            <label><input type="checkbox" checked={progress!.completed[item.id]} onChange={(e) => change(t, 'completed', e.target.checked)} />此项已完成</label>{protections(t, plan)}</fieldset>; })}</>}
       </div>
       <div className="planning-save"><span>{pendingCount ? `${pendingCount} 个对象有未提交草稿` : '当前计划已保存'}</span>
-        <button className="button button-primary" type="button" disabled={blocked || !pendingCount} onClick={() => {
+        <button className="button button-primary" type="button" disabled={blocked || !pendingCount || !!progress?.conflicts.length} onClick={() => {
           const patches: PlanPatch[] = Object.entries(draft.edits).map(([key, changes]) => { const [kind, id] = key.split(':'); return { kind: kind as PlanTarget['kind'], id, changes }; });
           void execute({ action: 'edit', patches }, true);
         }}>保存手工修改</button><button type="button" disabled={blocked || !pendingCount} onClick={() => setDraft((d) => ({ ...d, edits: {} }))}>放弃草稿</button></div>

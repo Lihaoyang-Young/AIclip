@@ -62,6 +62,9 @@ const server = http.createServer((request, response) => {
           fallback: "",
         })),
       };
+      if (planning && !localPlanning && planningTask?.goal?.includes('多清单回归')) {
+        content.checklist.push({ id: 'c1_extra', shot_id: 's1', text: '镜头1补拍特写', notes: '', completed: false });
+      }
       reply = {
         id: "playwright-offline",
         choices: [{ message: { content: JSON.stringify(content) } }],
