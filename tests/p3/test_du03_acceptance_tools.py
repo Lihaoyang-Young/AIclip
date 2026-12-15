@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import shutil
 import subprocess
 import sys
 from pathlib import Path
@@ -13,14 +14,20 @@ MEDIA_TOOL = ROOT / "scripts" / "du03_verify_real_media.py"
 
 
 def test_real_browser_tool_rejects_output_outside_ignored_runtime(tmp_path: Path) -> None:
+    tool_root = tmp_path / "without-web-dependencies"
+    isolated_tool = tool_root / "scripts" / BROWSER_TOOL.name
+    isolated_tool.parent.mkdir(parents=True)
+    shutil.copyfile(BROWSER_TOOL, isolated_tool)
     destination = tmp_path / "not-ignored-evidence"
     result = subprocess.run(
-        ["node", str(BROWSER_TOOL), "s1", str(destination)],
-        cwd=ROOT, capture_output=True, encoding="utf-8", errors="replace", timeout=30,
+        ["node", str(isolated_tool), "s1", str(destination)],
+        cwd=tool_root, capture_output=True, encoding="utf-8", errors="replace", timeout=30,
     )
     assert result.returncode != 0
     assert "subdirectory of the ignored repository runtime/" in result.stderr
+    assert "ERR_MODULE_NOT_FOUND" not in result.stderr
     assert not destination.exists()
+    assert not (tool_root / "web").exists()
     assert "local-auth.do-not-share.json" not in BROWSER_TOOL.read_text(encoding="utf-8")
 
 

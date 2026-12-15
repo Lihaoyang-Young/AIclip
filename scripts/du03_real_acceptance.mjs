@@ -1,6 +1,5 @@
 #!/usr/bin/env node
 /* DU-03 explicit real-provider browser acceptance. Never reads Provider credentials. */
-import { chromium } from "../web/node_modules/playwright/index.mjs";
 import { createHash, randomUUID } from "node:crypto";
 import { execFileSync } from "node:child_process";
 import { appendFileSync, existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
@@ -23,6 +22,8 @@ const base = new URL(BASE_URL);
 if (!["127.0.0.1", "localhost", "::1"].includes(base.hostname) || base.protocol !== "http:") {
   throw new Error("Real acceptance is restricted to a local HTTP development entry");
 }
+// Keep argument and safety validation independent of browser dependency loading.
+const { chromium } = await import("../web/node_modules/playwright/index.mjs");
 mkdirSync(runDirectory, { recursive: true });
 const eventsPath = resolve(runDirectory, "browser-events.jsonl");
 const startedAt = new Date().toISOString();
