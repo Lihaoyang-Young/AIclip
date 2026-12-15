@@ -1,0 +1,256 @@
+C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-phase3-du04\.venv\Lib\site-packages\fastapi\testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.
+  from starlette.testclient import TestClient as TestClient  # noqa
+{
+  "after_failed_migration": {
+    "active_timeline_ref": {
+      "hash": "1db30664db1c5ac513b8d63ef86b1da6dd5b63e0a1d1e57fdc1772f34661b2ee",
+      "kind": "timeline",
+      "revision": 1
+    },
+    "project_revision": 4,
+    "timeline_documents": 1
+  },
+  "get_timeline_migration": {
+    "body": {
+      "migrated": true,
+      "project_revision": 4,
+      "timeline": {
+        "audio_sample_rate": 48000,
+        "canvas": {
+          "height": 720,
+          "width": 1280
+        },
+        "duration_us": 506667,
+        "fps": {
+          "den": 1,
+          "num": 30
+        },
+        "id": "timeline-111cf7e049b84f8f92944619",
+        "metadata": {
+          "asr_subtitles_imported": false,
+          "fade": false,
+          "legacy_edit_plan_ref": {
+            "hash": "5754485c1c956ed7a9ed0fd23c060351328552b3dfe4f7eab3704f2a2ce53a0a",
+            "kind": "edit_plan",
+            "revision": 1
+          },
+          "legacy_frame_allocation": {
+            "fps": {
+              "den": 1,
+              "num": 30
+            },
+            "legacy_total_frames": 15,
+            "migrated_total_frames": 15,
+            "source_total_us": 500000,
+            "timeline_end_us": 506667
+          },
+          "legacy_time_changes": [
+            {
+              "clip_id": "clip-8f4904813388336e05e48df1",
+              "delta_us": 6667,
+              "legacy_frames": 14,
+              "legacy_timeline_start_us": 10000,
+              "migrated_frames": 14,
+              "source_id": "video_01",
+              "source_in": 10000,
+              "source_out": 500000,
+              "timeline_start_us": 16667,
+              "track_id": "video-v1"
+            },
+            {
+              "clip_id": "clip-edbdd5f91dd31e847ad7efd4",
+              "delta_us": 6667,
+              "legacy_frames": 14,
+              "legacy_timeline_start_us": 10000,
+              "migrated_frames": 14,
+              "source_id": "video_01",
+              "source_in": 10000,
+              "source_out": 500000,
+              "timeline_start_us": 16667,
+              "track_id": "audio-original"
+            }
+          ],
+          "origin": "legacy_edit_plan",
+          "subtitles_requested": false,
+          "warnings": []
+        },
+        "project_id": "07155030-9329-46d1-84bb-b9990dd45d31",
+        "revision": 1,
+        "schema_version": 1,
+        "timebase": 1000000,
+        "tracks": [
+          {
+            "clips": [
+              {
+                "asset_id": "dbb194d9935447fca8548f2724481062",
+                "duration_us": 10000,
+                "effects": [],
+                "id": "clip-df932a21be73ebf6bb0e664c",
+                "linked_group_id": "link-475b89dd41b55f4d874e2bf1",
+                "locked": false,
+                "loop": false,
+                "muted": false,
+                "playback_rate": {
+                  "den": 1,
+                  "num": 1
+                },
+                "protected_properties": [],
+                "provenance": "legacy_edit_plan",
+                "reason": "short head",
+                "source": {
+                  "asset_id": "dbb194d9935447fca8548f2724481062",
+                  "content_hash": "ef0f04907982c50ca90d8888c12f7d505bf34c9b1cc475a27299fe44c9979b34",
+                  "media_type": "video"
+                },
+                "source_in": 0,
+                "source_out": 10000,
+                "text": null,
+                "timeline_start": 0,
+                "track_id": "video-v1",
+                "volume": 1.0
+              },
+              {
+                "asset_id": "dbb194d9935447fca8548f2724481062",
+                "duration_us": 490000,
+                "effects": [],
+                "id": "clip-8f4904813388336e05e48df1",
+                "linked_group_id": "link-51cf17a561465475dd67045c",
+                "locked": false,
+                "loop": false,
+                "muted": false,
+                "playback_rate": {
+                  "den": 1,
+                  "num": 1
+                },
+                "protected_properties": [],
+                "provenance": "legacy_edit_plan",
+                "reason": "tail",
+                "source": {
+                  "asset_id": "dbb194d9935447fca8548f2724481062",
+                  "content_hash": "ef0f04907982c50ca90d8888c12f7d505bf34c9b1cc475a27299fe44c9979b34",
+                  "media_type": "video"
+                },
+                "source_in": 10000,
+                "source_out": 500000,
+                "text": null,
+                "timeline_start": 16667,
+                "track_id": "video-v1",
+                "volume": 1.0
+              }
+            ],
+            "id": "video-v1",
+            "kind": "video",
+            "name": "\u89c6\u9891 V1",
+            "role": "video",
+            "z_order": 0
+          },
+          {
+            "clips": [
+              {
+                "asset_id": "dbb194d9935447fca8548f2724481062",
+                "duration_us": 10000,
+                "effects": [],
+                "id": "clip-634f607b833eb69f0db4353e",
+                "linked_group_id": "link-475b89dd41b55f4d874e2bf1",
+                "locked": false,
+                "loop": false,
+                "muted": false,
+                "playback_rate": {
+                  "den": 1,
+                  "num": 1
+                },
+                "protected_properties": [],
+                "provenance": "legacy_edit_plan",
+                "reason": "",
+                "source": {
+                  "asset_id": "dbb194d9935447fca8548f2724481062",
+                  "content_hash": "ef0f04907982c50ca90d8888c12f7d505bf34c9b1cc475a27299fe44c9979b34",
+                  "media_type": "video"
+                },
+                "source_in": 0,
+                "source_out": 10000,
+                "text": null,
+                "timeline_start": 0,
+                "track_id": "audio-original",
+                "volume": 1.0
+              },
+              {
+                "asset_id": "dbb194d9935447fca8548f2724481062",
+                "duration_us": 490000,
+                "effects": [],
+                "id": "clip-edbdd5f91dd31e847ad7efd4",
+                "linked_group_id": "link-51cf17a561465475dd67045c",
+                "locked": false,
+                "loop": false,
+                "muted": false,
+                "playback_rate": {
+                  "den": 1,
+                  "num": 1
+                },
+                "protected_properties": [],
+                "provenance": "legacy_edit_plan",
+                "reason": "",
+                "source": {
+                  "asset_id": "dbb194d9935447fca8548f2724481062",
+                  "content_hash": "ef0f04907982c50ca90d8888c12f7d505bf34c9b1cc475a27299fe44c9979b34",
+                  "media_type": "video"
+                },
+                "source_in": 10000,
+                "source_out": 500000,
+                "text": null,
+                "timeline_start": 16667,
+                "track_id": "audio-original",
+                "volume": 1.0
+              }
+            ],
+            "id": "audio-original",
+            "kind": "audio",
+            "name": "\u539f\u58f0 A1",
+            "role": "original",
+            "z_order": 0
+          },
+          {
+            "clips": [],
+            "id": "audio-music",
+            "kind": "audio",
+            "name": "\u97f3\u4e50 M1",
+            "role": "music",
+            "z_order": 1
+          },
+          {
+            "clips": [],
+            "id": "subtitle-s1",
+            "kind": "subtitle",
+            "name": "\u5b57\u5e55 S1",
+            "role": "subtitle",
+            "z_order": 0
+          }
+        ],
+        "transitions": []
+      }
+    },
+    "status": 200
+  },
+  "git": {
+    "dirty_files": " M docs/ROADMAP.md, M docs/evidence/DU-04/269241e/resume.md, M server/analysis.py, M server/jobs.py, M server/plans.py, M server/timeline.py, M server/timeline_models.py, M server/timeline_render.py, M server/worker.py, M tasks/DU-04.md, M tests/p3/test_du02.py, M tests/p3/test_du04.py, M web/e2e/du04.spec.ts, M web/src/components/TimelineEditor.test.tsx, M web/src/components/TimelineEditor.tsx, M web/src/components/TimelinePreview.test.tsx, M web/src/components/TimelinePreview.tsx, M web/src/components/WorkflowPanel.tsx, M web/src/pages/WorkspacePage.tsx,?? docs/evidence/DU-04/flash-experiment/,?? server/timeline_subtitles.py,?? tests/p3/test_du04_boundaries.py,?? tests/p3/test_du04_contract_fixes.py,?? tests/p3/test_du04_legacy_subtitles.py,?? tests/p3/test_du04_selection.py,?? web/e2e/du04-playback.spec.ts,?? web/playwright.b2-local.config.ts",
+    "head": "44cdbbb7f37b6986851651b91fa081d00fb9bfa6",
+    "target_files_dirty": "server/analysis.py,server/jobs.py,server/plans.py,server/timeline.py,server/timeline_models.py,server/worker.py"
+  },
+  "legacy_plan_source_windows_us": [
+    [
+      0,
+      10000
+    ],
+    [
+      10000,
+      500000
+    ]
+  ],
+  "old_du03_renderer_segment_lengths_frames": [
+    1,
+    14
+  ],
+  "old_du03_renderer_total_frames": 15,
+  "probe": "legacy-short-clip-migration",
+  "time_utc": "2026-12-15T13:22:42+00:00"
+}

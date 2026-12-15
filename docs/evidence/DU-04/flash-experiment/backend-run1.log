@@ -1,0 +1,121 @@
+.F........                                                               [100%]
+================================== FAILURES ===================================
+________ test_two_user_permissions_media_ranges_and_idempotency_scope _________
+
+tmp_path = WindowsPath('C:/Users/lpp/AppData/Local/Temp/pytest-of-lpp/pytest-256/test_two_user_permissions_medi0')
+media = {'red': WindowsPath('C:/Users/lpp/AppData/Local/Temp/pytest-of-lpp/pytest-256/du04-boundaries-media0/red.mp4'), 'blue'...4'), 'music': WindowsPath('C:/Users/lpp/AppData/Local/Temp/pytest-of-lpp/pytest-256/du04-boundaries-media0/music.wav')}
+
+    def test_two_user_permissions_media_ranges_and_idempotency_scope(
+        tmp_path: Path, media: dict[str, Path],
+    ) -> None:
+        app = create_app(web_dist=tmp_path / "no-dist", data_dir=tmp_path / "data", secure_cookies=False)
+        worker = _worker(app)
+        with _client(app) as owner, _client(app) as other, _client(app) as anonymous:
+            _register(owner, "DU04Owner")
+            _register(other, "DU04Intruder")
+            project = _project(owner, "OwnerProject")
+            project_id = project["project_id"]
+            asset = _upload(owner, project_id, media["blue"])
+            timeline = _timeline(owner, project_id)
+            owner_add = _add(owner, project_id, timeline, asset, key="shared-idempotency-key")
+            timeline = _timeline(owner, project_id)
+            export = _export(owner, project_id, timeline, "owner-export")
+            assert worker.run_once() is True
+            workspace = _workspace(owner, project_id)
+            job = _job(workspace, export["job"]["job_id"])
+            assert job["status"] == "succeeded", job
+            artifact = _artifact(workspace, job["job_id"])
+    
+            # Owner media: original, byte Range, attachment disposition and proxy.
+            original = owner.get(asset["media_url"])
+            assert original.status_code == 200
+            full_bytes = original.content
+            assert full_bytes == media["blue"].read_bytes()
+            ranged = owner.get(asset["media_url"], headers={"Range": "bytes=0-99"})
+            assert ranged.status_code == 206 and ranged.content == full_bytes[:100]
+            attachment = owner.get(asset["media_url"] + "?download=1")
+            assert attachment.status_code == 200
+            assert "attachment" in attachment.headers.get("content-disposition", "").lower()
+            proxy = owner.get(asset["media_url"] + "?proxy=1")
+            assert proxy.status_code == 200, proxy.text
+            proxy_file = tmp_path / "owner-proxy.mp4"
+            proxy_file.write_bytes(proxy.content)
+            _decode(proxy_file)
+            proxy_probe = _probe(proxy_file)
+            proxy_video = next(stream for stream in proxy_probe["streams"] if stream["codec_type"] == "video")
+            assert (proxy_video["width"], proxy_video["height"]) == (640, 360)
+            assert owner.head(asset["media_url"]).status_code == 200
+    
+            # Cross-user reads and mutations are uniformly denied without revealing state.
+            denied_commands = other.post(
+                f"/api/projects/{project_id}/commands",
+                json={
+                    "timeline_id": timeline["timeline"]["id"],
+                    "expected_revision": timeline["timeline"]["revision"],
+                    "idempotency_key": "intrude-command",
+                    "commands": [{"type": "delete_clip", "clip_id": _clips(timeline, "video")[0]["id"]}],
+                },
+                headers=_csrf(other),
+            )
+            assert denied_commands.status_code == 404
+            denied_export = other.post(
+                f"/api/projects/{project_id}/export-jobs",
+                json={
+                    "timeline_id": timeline["timeline"]["id"],
+                    "expected_revision": timeline["timeline"]["revision"],
+                    "idempotency_key": "intrude-export",
+                },
+                headers=_csrf(other),
+            )
+            assert denied_export.status_code == 404
+            denied_retry = other.post(
+                f"/api/projects/{project_id}/jobs/{job['job_id']}/retry",
+                json={
+                    "expected_revision": workspace["project"]["project_revision"],
+                    "idempotency_key": "intrude-retry",
+                },
+                headers=_csrf(other),
+            )
+            assert denied_retry.status_code == 404
+            denied_cancel = other.post(
+                f"/api/projects/{project_id}/jobs/{job['job_id']}/cancel",
+                headers=_csrf(other),
+            )
+            assert denied_cancel.status_code == 404
+            denied_get_urls = [
+                f"/api/projects/{project_id}",
+                f"/api/projects/{project_id}/timeline",
+                f"/api/projects/{project_id}/workspace",
+                f"/api/projects/{project_id}/assets",
+                f"/api/projects/{project_id}/jobs",
+                f"/api/projects/{project_id}/jobs/{job['job_id']}",
+                f"/api/projects/{project_id}/artifacts",
+                artifact["download_url"],
+                asset["media_url"],
+                asset["media_url"] + "?download=1",
+                asset["media_url"] + "?proxy=1",
+            ]
+            for url in denied_get_urls:
+                response = other.get(url)
+                assert response.status_code == 404, (url, response.status_code, response.text)
+            assert other.get(asset["media_url"], headers={"Range": "bytes=0-99"}).status_code == 404
+            assert other.head(asset["media_url"]).status_code == 404
+            assert other.head(asset["media_url"] + "?proxy=1").status_code == 404
+>           assert _timeline(owner, project_id) == timeline
+E           AssertionError: assert {'timeline': ...rated': False} == {'timeline': ...rated': False}
+E             
+E             Omitting 2 identical items, use -vv to show
+E             Differing items:
+E             {'project_revision': 6} != {'project_revision': 4}
+E             Use -v to get more diff
+
+tests\p3\test_du04_boundaries.py:590: AssertionError
+============================== warnings summary ===============================
+.venv\Lib\site-packages\fastapi\testclient.py:1
+  C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-phase3-du04\.venv\Lib\site-packages\fastapi\testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.
+    from starlette.testclient import TestClient as TestClient  # noqa
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ===========================
+FAILED tests/p3/test_du04_boundaries.py::test_two_user_permissions_media_ranges_and_idempotency_scope
+1 failed, 9 passed, 1 warning in 23.35s

@@ -1,0 +1,78 @@
+C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-phase3-du04\.venv\Lib\site-packages\fastapi\testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.
+  from starlette.testclient import TestClient as TestClient  # noqa
+{
+  "empty_text": {
+    "asr_sentence_text_sent": "",
+    "provider_calls_after_selection_worker": {
+      "analysis": 2,
+      "asr": 1
+    },
+    "provider_calls_before_selection_worker": [
+      1,
+      0
+    ],
+    "scenario": "asr_text_Empty",
+    "selection_job": {
+      "error_code": "internal_error",
+      "error_message": "\u4efb\u52a1\u6267\u884c\u5931\u8d25\uff0c\u53ef\u5b89\u5168\u91cd\u8bd5",
+      "status": "failed"
+    },
+    "workspace_after_selection": {
+      "documents": {
+        "conversation": 1,
+        "creation_plan": 1
+      },
+      "edit_plan_ref": null,
+      "subtitle_clips": [],
+      "timeline_revision": null,
+      "workflow_stage": "prepare_edit"
+    }
+  },
+  "git": {
+    "dirty_files": " M docs/ROADMAP.md, M docs/evidence/DU-04/269241e/resume.md, M server/timeline_render.py, M tasks/DU-04.md, M tests/p3/test_du02.py, M tests/p3/test_du04.py, M web/e2e/du04.spec.ts, M web/src/components/TimelineEditor.test.tsx, M web/src/components/TimelineEditor.tsx, M web/src/components/TimelinePreview.test.tsx, M web/src/components/TimelinePreview.tsx,?? docs/evidence/DU-04/flash-experiment/,?? tests/p3/test_du04_boundaries.py",
+    "head": "44cdbbb7f37b6986851651b91fa081d00fb9bfa6",
+    "target_files_dirty": "(none)"
+  },
+  "null_text": {
+    "asr_sentence_text_sent": null,
+    "provider_calls_after_selection_worker": {
+      "analysis": 2,
+      "asr": 1
+    },
+    "provider_calls_before_selection_worker": [
+      1,
+      0
+    ],
+    "scenario": "asr_text_Null",
+    "selection_job": {
+      "error_code": null,
+      "error_message": null,
+      "status": "waiting_approval"
+    },
+    "workspace_after_selection": {
+      "documents": {
+        "conversation": 1,
+        "creation_plan": 1,
+        "edit_plan": 1,
+        "timeline": 1
+      },
+      "edit_plan_ref": {
+        "hash": "bb5af301012616faa3bda6901482d9058f0c58fac1ef568375a8fa0d844a4002",
+        "kind": "edit_plan",
+        "revision": 1
+      },
+      "subtitle_clips": [
+        {
+          "source_in": 0,
+          "source_out": 500000,
+          "text": "None",
+          "timeline_start": 0
+        }
+      ],
+      "timeline_revision": 1,
+      "workflow_stage": "cut_review"
+    }
+  },
+  "probe": "asr-caption-validation-bypass",
+  "time_utc": "2026-12-15T13:08:25+00:00"
+}

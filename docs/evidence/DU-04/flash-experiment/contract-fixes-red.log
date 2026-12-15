@@ -1,0 +1,247 @@
+FFFFFF                                                                   [100%]
+================================== FAILURES ===================================
+____ test_f05_short_legacy_clip_migration_records_changes_and_real_exports ____
+
+tmp_path = WindowsPath('C:/Users/lpp/AppData/Local/Temp/pytest-of-lpp/pytest-265/test_f05_short_legacy_clip_mig0')
+
+    def test_f05_short_legacy_clip_migration_records_changes_and_real_exports(tmp_path: Path) -> None:
+        source = _make_video(tmp_path / "legacy-short.mp4", duration=1, color="red", frequency=1000)
+        source_hash = hashlib.sha256(source.read_bytes()).hexdigest()
+        app = create_app(web_dist=tmp_path / "no-dist", data_dir=tmp_path / "data", secure_cookies=False)
+        with _client(app) as client:
+            _register(client, "ContractFixF05")
+            project = _project(client, "ContractFixF05")
+            pid = project["project_id"]
+            asset = _upload(client, pid, source, 1, key="video-1")
+            clips = [
+                {"source_id": "video_01", "start_us": 0, "end_us": 10_000, "reason": "short head"},
+                {"source_id": "video_01", "start_us": 10_000, "end_us": 500_000, "reason": "tail"},
+            ]
+            captions = [
+                {"source_id": "video_01", "start": 0.001, "end": 0.009, "text": "Tiny cue"},
+                {"source_id": "video_01", "start": 0.02, "end": 0.25, "text": "After short"},
+            ]
+            _install_legacy_plan(
+                app, pid, _legacy_payload(asset, clips=clips, captions=captions),
+                export_settings={
+                    "subtitles": True, "keep_original": True, "fade": False,
+                    "music_asset_id": None,
+                },
+            )
+>           converted = _timeline(client, pid)
+                        ^^^^^^^^^^^^^^^^^^^^^^
+
+tests\p3\test_du04_contract_fixes.py:341: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+client = <starlette.testclient.TestClient object at 0x000002CC9170AF90>
+project_id = 'f0b31b27-c34a-4cd4-8a62-9fb8d74c44b2'
+
+    def _timeline(client: TestClient, project_id: str) -> dict[str, Any]:
+        response = client.get(f"/api/projects/{project_id}/timeline")
+>       assert response.status_code == 200, response.text
+E       AssertionError: {"code":"frame_overlap","message":"片段按目标帧率量化后会重叠，请调整边界","retryable":false,"trace_id":"527b6cd5f2be47cda2498bd6dcc41630"}
+E       assert 422 == 200
+E        +  where 422 = <Response [422 Unprocessable Entity]>.status_code
+
+tests\p3\test_du04_contract_fixes.py:120: AssertionError
+_ test_f05_legacy_frame_allocation_is_deterministic_and_avoids_accumulated_drift _
+
+tmp_path = WindowsPath('C:/Users/lpp/AppData/Local/Temp/pytest-of-lpp/pytest-265/test_f05_legacy_frame_allocati0')
+
+    def test_f05_legacy_frame_allocation_is_deterministic_and_avoids_accumulated_drift(tmp_path: Path) -> None:
+        source = _make_video(tmp_path / "legacy-drift.mp4", duration=2, audio=False)
+        app = create_app(web_dist=tmp_path / "no-dist", data_dir=tmp_path / "data", secure_cookies=False)
+        with _client(app) as client:
+            _register(client, "ContractFixF05Drift")
+            project = _project(client, "ContractFixF05Drift")
+            pid = project["project_id"]
+            asset = _upload(client, pid, source, 1, key="video-1")
+            count = 30
+            clips = [
+                {"source_id": "video_01", "start_us": 0, "end_us": 1_010_000, "reason": f"clip {i}"}
+                for i in range(count)
+            ]
+            _install_legacy_plan(app, pid, _legacy_payload(asset, clips=clips))
+            converted = _timeline(client, pid)
+            timeline = converted["timeline"]
+            assert converted["migrated"] is True
+>           allocation = timeline["metadata"]["legacy_frame_allocation"]
+                         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           KeyError: 'legacy_frame_allocation'
+
+tests\p3\test_du04_contract_fixes.py:455: KeyError
+________ test_f06_only_music_loop_is_allowed_by_commands_and_validate _________
+
+tmp_path = WindowsPath('C:/Users/lpp/AppData/Local/Temp/pytest-of-lpp/pytest-265/test_f06_only_music_loop_is_al0')
+
+    def test_f06_only_music_loop_is_allowed_by_commands_and_validate(tmp_path: Path) -> None:
+        source = _make_video(tmp_path / "loop-video.mp4", duration=1)
+        music_path = _make_audio(tmp_path / "loop-music.wav", duration=1)
+        app = create_app(web_dist=tmp_path / "no-dist", data_dir=tmp_path / "data", secure_cookies=False)
+        with _client(app) as client:
+            _register(client, "ContractFixF06")
+            project = _project(client, "ContractFixF06")
+            pid = project["project_id"]
+            video = _upload(client, pid, source, 1, key="video-1")
+            rev = _workspace(client, pid)["project"]["project_revision"]
+            music = _upload(client, pid, music_path, rev, media_type="audio", key="audio-1")
+            current = _timeline(client, pid)
+            rejected = _command_raw(client, pid, current, [
+                {"type": "add_clip", "track_id": "video-v1", "asset_id": video["asset_id"], "loop": True},
+            ], "add-video-loop")
+>           assert rejected.status_code == 422, rejected.text
+E           AssertionError: {"transaction_id":"23d5d4fedb164ac3ab4fb5ab0579c126","timeline_id":"timeline-e23d33be574640dabd247060","new_revision":2,"project_revision":5,"changes":[{"command":"add_clip","clip_ids":["clip-80212f3c7e504b3db7f051ce","clip-82a7b250e01a46aa821dadb0"],"summary":"已加入视频 V1"}],"notices":[],"timeline":{"schema_version":1,"id":"timeline-e23d33be574640dabd247060","project_id":"b4d17d51-36de-4977-bd43-da1310a0f021","revision":2,"timebase":1000000,"fps":{"num":30,"den":1},"canvas":{"width":1280,"height":720},"audio_sample_rate":48000,"tracks":[{"id":"video-v1","kind":"video","role":"video","name":"视频 V1","z_order":0,"clips":[{"id":"clip-80212f3c7e504b3db7f051ce","asset_id":"15bc24f0053e458887fde6151c8792eb","track_id":"video-v1","source_in":0,"source_out":1000000,"timeline_start":0,"duration_us":1000000,"playback_rate":{"num":1,"den":1},"effects":[],"linked_group_id":"link-5abb3b952ca0489aac3fa39e","protected_properties":["asset_id","source_in","source_out","timeline_start"],"locked":false,"reason":"","source":{"asset_id":"15bc24f0053e458887fde6151c8792eb","content_hash":"ef0f04907982c50ca90d8888c12f7d505bf34c9b1cc475a27299fe44c9979b34","media_type":"video"},"provenance":"user","text":null,"volume":1.0,"muted":false,"loop":true}]},{"id":"audio-original","kind":"audio","role":"original","name":"原声 A1","z_order":0,"clips":[{"id":"clip-82a7b250e01a46aa821dadb0","asset_id":"15bc24f0053e458887fde6151c8792eb","track_id":"audio-original","source_in":0,"source_out":1000000,"timeline_start":0,"duration_us":1000000,"playback_rate":{"num":1,"den":1},"effects":[],"linked_group_id":"link-5abb3b952ca0489aac3fa39e","protected_properties":["asset_id","source_in","source_out","timeline_start"],"locked":false,"reason":"","source":{"asset_id":"15bc24f0053e458887fde6151c8792eb","content_hash":"ef0f04907982c50ca90d8888c12f7d505bf34c9b1cc475a27299fe44c9979b34","media_type":"video"},"provenance":"user","text":null,"volume":1.0,"muted":false,"loop":false}]},{"id":"audio-music","kind":"audio","role":"music","name":"音乐 M1","z_order":1,"clips":[]},{"id":"subtitle-s1","kind":"subtitle","role":"subtitle","name":"字幕 S1","z_order":0,"clips":[]}],"transitions":[],"duration_us":1000000,"metadata":{"origin":"user","last_actor_id":"995da946-0903-47b3-8d47-05ab39cfd442","last_command_count":1}}}
+E           assert 200 == 422
+E            +  where 200 = <Response [200 OK]>.status_code
+
+tests\p3\test_du04_contract_fixes.py:500: AssertionError
+__ test_f07_reorder_lock_checks_all_moved_linked_clips_and_rolls_back_batch ___
+
+tmp_path = WindowsPath('C:/Users/lpp/AppData/Local/Temp/pytest-of-lpp/pytest-265/test_f07_reorder_lock_checks_a0')
+
+    def test_f07_reorder_lock_checks_all_moved_linked_clips_and_rolls_back_batch(tmp_path: Path) -> None:
+        source = _make_video(tmp_path / "reorder-lock.mp4", duration=1)
+        app = create_app(web_dist=tmp_path / "no-dist", data_dir=tmp_path / "data", secure_cookies=False)
+        with _client(app) as client:
+            _register(client, "ContractFixF07")
+            project = _project(client, "ContractFixF07")
+            pid = project["project_id"]
+            asset = _upload(client, pid, source, 1, key="video-1")
+            current = _timeline(client, pid)
+            added = _command(client, pid, current, [
+                {"type": "add_clip", "track_id": "video-v1", "asset_id": asset["asset_id"],
+                 "timeline_start": 0},
+                {"type": "add_clip", "track_id": "video-v1", "asset_id": asset["asset_id"],
+                 "timeline_start": 1_000_000},
+            ], key="add-two")
+            videos = _clips(added["timeline"], "video")
+            originals = _clips(added["timeline"], "original")
+            first_group = videos[0]["linked_group_id"]
+            first_audio = next(clip for clip in originals if clip["linked_group_id"] == first_group)
+            second_audio = next(clip for clip in originals if clip["linked_group_id"] != first_group)
+    
+            # Lock only the linked original audio of the first group; the moved video
+            # itself is unlocked.  Reordering must still reject because linked audio moves.
+            locked_audio_timeline = Timeline.model_validate(added["timeline"])
+            locked_audio_timeline.revision += 1
+            for track in locked_audio_timeline.tracks:
+                for clip in track.clips:
+                    if clip.id == first_audio["id"]:
+                        clip.locked = True
+            _persist_timeline(app, pid, locked_audio_timeline)
+            snapshot = _timeline(client, pid)
+            assert next(clip for clip in _clips(snapshot["timeline"], "original")
+                        if clip["id"] == first_audio["id"])["locked"] is True
+            before_workspace = _workspace(client, pid)
+            before_timeline_docs = _doc_count(app, pid, "timeline")
+            before_command_docs = _doc_count(app, pid, "timeline_command")
+            rejected = _command_raw(client, pid, snapshot, [
+                {"type": "set_audio", "clip_id": second_audio["id"], "volume": 0.5},
+                {"type": "reorder_clip", "clip_id": videos[1]["id"], "target_index": 0},
+            ], "reorder-linked-audio-locked")
+>           assert rejected.status_code == 409, rejected.text
+E           AssertionError: {"transaction_id":"b8d94950dce842038ac00c17a7c8068f","timeline_id":"timeline-501b89e60cac4a6294ff7dc8","new_revision":4,"project_revision":6,"changes":[{"command":"set_audio","clip_ids":["clip-bed1d0cfa6e949f1b1d178f3"],"summary":"已更新音量/静音设置"},{"command":"reorder_clip","clip_ids":["clip-a72ff94d899a4f10884ad753","clip-bed1d0cfa6e949f1b1d178f3","clip-72d6dcd812c645879bddbbc6","clip-1b83a832f2ab4f67b8185cd7"],"summary":"已按新顺序紧密排列；独立音乐和字幕未移动"}],"notices":[],"timeline":{"schema_version":1,"id":"timeline-501b89e60cac4a6294ff7dc8","project_id":"1a53e104-476a-453d-873a-6228f6e75cf6","revision":4,"timebase":1000000,"fps":{"num":30,"den":1},"canvas":{"width":1280,"height":720},"audio_sample_rate":48000,"tracks":[{"id":"video-v1","kind":"video","role":"video","name":"视频 V1","z_order":0,"clips":[{"id":"clip-72d6dcd812c645879bddbbc6","asset_id":"a2d58023c463443aa609652cc81c8790","track_id":"video-v1","source_in":0,"source_out":1000000,"timeline_start":1000000,"duration_us":1000000,"playback_rate":{"num":1,"den":1},"effects":[],"linked_group_id":"link-6a3d9781607d4de48384f3e2","protected_properties":["asset_id","source_in","source_out","timeline_start"],"locked":false,"reason":"","source":{"asset_id":"a2d58023c463443aa609652cc81c8790","content_hash":"ef0f04907982c50ca90d8888c12f7d505bf34c9b1cc475a27299fe44c9979b34","media_type":"video"},"provenance":"user","text":null,"volume":1.0,"muted":false,"loop":false},{"id":"clip-a72ff94d899a4f10884ad753","asset_id":"a2d58023c463443aa609652cc81c8790","track_id":"video-v1","source_in":0,"source_out":1000000,"timeline_start":0,"duration_us":1000000,"playback_rate":{"num":1,"den":1},"effects":[],"linked_group_id":"link-91fb7de0ecd1416b9741f6f9","protected_properties":["asset_id","source_in","source_out","timeline_start"],"locked":false,"reason":"","source":{"asset_id":"a2d58023c463443aa609652cc81c8790","content_hash":"ef0f04907982c50ca90d8888c12f7d505bf34c9b1cc475a27299fe44c9979b34","media_type":"video"},"provenance":"user","text":null,"volume":1.0,"muted":false,"loop":false}]},{"id":"audio-original","kind":"audio","role":"original","name":"原声 A1","z_order":0,"clips":[{"id":"clip-1b83a832f2ab4f67b8185cd7","asset_id":"a2d58023c463443aa609652cc81c8790","track_id":"audio-original","source_in":0,"source_out":1000000,"timeline_start":1000000,"duration_us":1000000,"playback_rate":{"num":1,"den":1},"effects":[],"linked_group_id":"link-6a3d9781607d4de48384f3e2","protected_properties":["asset_id","source_in","source_out","timeline_start"],"locked":true,"reason":"","source":{"asset_id":"a2d58023c463443aa609652cc81c8790","content_hash":"ef0f04907982c50ca90d8888c12f7d505bf34c9b1cc475a27299fe44c9979b34","media_type":"video"},"provenance":"user","text":null,"volume":1.0,"muted":false,"loop":false},{"id":"clip-bed1d0cfa6e949f1b1d178f3","asset_id":"a2d58023c463443aa609652cc81c8790","track_id":"audio-original","source_in":0,"source_out":1000000,"timeline_start":0,"duration_us":1000000,"playback_rate":{"num":1,"den":1},"effects":[],"linked_group_id":"link-91fb7de0ecd1416b9741f6f9","protected_properties":["asset_id","source_in","source_out","timeline_start","volume"],"locked":false,"reason":"","source":{"asset_id":"a2d58023c463443aa609652cc81c8790","content_hash":"ef0f04907982c50ca90d8888c12f7d505bf34c9b1cc475a27299fe44c9979b34","media_type":"video"},"provenance":"user","text":null,"volume":0.5,"muted":false,"loop":false}]},{"id":"audio-music","kind":"audio","role":"music","name":"音乐 M1","z_order":1,"clips":[]},{"id":"subtitle-s1","kind":"subtitle","role":"subtitle","name":"字幕 S1","z_order":0,"clips":[]}],"transitions":[],"duration_us":2000000,"metadata":{"last_actor_id":"bd599d92-c664-422d-8eae-b8ee1d137ae4","last_command_count":2,"origin":"user"}}}
+E           assert 200 == 409
+E            +  where 200 = <Response [200 OK]>.status_code
+
+tests\p3\test_du04_contract_fixes.py:591: AssertionError
+_ test_f08_replace_current_detaches_old_source_link_without_touching_old_clips _
+
+tmp_path = WindowsPath('C:/Users/lpp/AppData/Local/Temp/pytest-of-lpp/pytest-265/test_f08_replace_current_detac0')
+
+    def test_f08_replace_current_detaches_old_source_link_without_touching_old_clips(tmp_path: Path) -> None:
+        source_a = _make_video(tmp_path / "asset-a.mp4", duration=2, color="red", frequency=1000)
+        source_b = _make_video(tmp_path / "asset-b.mp4", duration=2, color="blue", frequency=700)
+        app = create_app(web_dist=tmp_path / "no-dist", data_dir=tmp_path / "data", secure_cookies=False)
+        with _client(app) as client:
+            _register(client, "ContractFixF08")
+            project = _project(client, "ContractFixF08")
+            pid = project["project_id"]
+            asset_a = _upload(client, pid, source_a, 1, key="video-a")
+            rev = _workspace(client, pid)["project"]["project_revision"]
+            asset_b = _upload(client, pid, source_b, rev, key="video-b")
+            payload = _legacy_payload(
+                asset_a,
+                clips=[{"source_id": "video_01", "start_us": 0, "end_us": 2_000_000, "reason": "legacy"}],
+                captions=[{"source_id": "video_01", "start": 0.25, "end": 0.75, "text": "Old cue"}],
+            )
+            _install_legacy_plan(app, pid, payload, export_settings={
+                "subtitles": True, "keep_original": True, "fade": False, "music_asset_id": None,
+            })
+            converted = _timeline(client, pid)
+            timeline = converted["timeline"]
+            video = _clips(timeline, "video")[0]
+            old_audio = _clips(timeline, "original")[0]
+            old_cue = _cue(timeline, "Old cue")
+            old_group = video["linked_group_id"]
+            assert old_audio["linked_group_id"] == old_group
+            assert old_cue["linked_group_id"] == old_group
+            old_audio_snapshot = old_audio
+            old_cue_snapshot = old_cue
+    
+            replaced = _command(client, pid, converted, [
+                {"type": "replace_clip", "clip_id": video["id"], "asset_id": asset_b["asset_id"],
+                 "link_mode": "current"},
+            ], key="replace-current-b")
+            new_timeline = replaced["timeline"]
+            new_video = _clips(new_timeline, "video")[0]
+            assert new_video["id"] == video["id"]
+            assert new_video["asset_id"] == asset_b["asset_id"]
+            assert new_video["linked_group_id"] is not None
+>           assert new_video["linked_group_id"] != old_group
+E           AssertionError: assert 'link-41e2e2f0ab725a4b318e8a3a' != 'link-41e2e2f0ab725a4b318e8a3a'
+
+tests\p3\test_du04_contract_fixes.py:666: AssertionError
+____ test_f09_time_and_clip_count_limits_return_413_and_keep_strict_schema ____
+
+tmp_path = WindowsPath('C:/Users/lpp/AppData/Local/Temp/pytest-of-lpp/pytest-265/test_f09_time_and_clip_count_l0')
+
+    def test_f09_time_and_clip_count_limits_return_413_and_keep_strict_schema(tmp_path: Path) -> None:
+        source = _make_video(tmp_path / "limits.mp4", duration=1)
+        silent = _make_video(tmp_path / "limits-silent.mp4", duration=1, audio=False)
+        app = create_app(web_dist=tmp_path / "no-dist", data_dir=tmp_path / "data", secure_cookies=False)
+        with _client(app) as client:
+            _register(client, "ContractFixF09")
+            project = _project(client, "ContractFixF09")
+            pid = project["project_id"]
+            asset = _upload(client, pid, source, 1, key="video-1")
+            current = _timeline(client, pid)
+            added = _command(client, pid, current, [
+                {"type": "add_clip", "track_id": "video-v1", "asset_id": asset["asset_id"],
+                 "timeline_start": 0},
+            ], key="add-clip")
+            clip = _clips(added["timeline"], "video")[0]
+            snapshot = _timeline(client, pid)
+            workspace_before = _workspace(client, pid)
+    
+            # Cross-field time overflow: start itself passes strict Micros schema,
+            # but start + duration exceeds the 2h resource budget -> 413.
+            for key, commands in (
+                ("move-past-2h", [{"type": "move_clip", "clip_id": clip["id"],
+                                   "timeline_start": MAX_TIMELINE_US, "link_mode": "current"}]),
+                ("add-past-2h", [{"type": "add_clip", "track_id": "video-v1",
+                                  "asset_id": asset["asset_id"],
+                                  "timeline_start": MAX_TIMELINE_US - 500_000}]),
+            ):
+                response = _command_raw(client, pid, added, commands, key)
+>               assert response.status_code == 413, (key, response.status_code, response.text)
+E               AssertionError: ('move-past-2h', 422, '{"code":"invalid_edit","message":"编辑参数或结果不合法","retryable":false,"trace_id":"9394850a45754993852348236583b61f"}')
+E               assert 422 == 413
+E                +  where 422 = <Response [422 Unprocessable Entity]>.status_code
+
+tests\p3\test_du04_contract_fixes.py:719: AssertionError
+============================== warnings summary ===============================
+.venv\Lib\site-packages\fastapi\testclient.py:1
+  C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-phase3-du04\.venv\Lib\site-packages\fastapi\testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.
+    from starlette.testclient import TestClient as TestClient  # noqa
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ===========================
+FAILED tests/p3/test_du04_contract_fixes.py::test_f05_short_legacy_clip_migration_records_changes_and_real_exports
+FAILED tests/p3/test_du04_contract_fixes.py::test_f05_legacy_frame_allocation_is_deterministic_and_avoids_accumulated_drift
+FAILED tests/p3/test_du04_contract_fixes.py::test_f06_only_music_loop_is_allowed_by_commands_and_validate
+FAILED tests/p3/test_du04_contract_fixes.py::test_f07_reorder_lock_checks_all_moved_linked_clips_and_rolls_back_batch
+FAILED tests/p3/test_du04_contract_fixes.py::test_f08_replace_current_detaches_old_source_link_without_touching_old_clips
+FAILED tests/p3/test_du04_contract_fixes.py::test_f09_time_and_clip_count_limits_return_413_and_keep_strict_schema
+6 failed, 1 warning in 9.21s

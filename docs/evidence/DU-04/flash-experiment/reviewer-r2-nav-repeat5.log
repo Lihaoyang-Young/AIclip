@@ -1,0 +1,121 @@
+
+Running 5 tests using 5 workers
+
+  x  2 web\e2e\du01.spec.ts:21:1 鈥?four-stage navigation and project deep-link refresh stay usable (216ms)
+  x  3 web\e2e\du01.spec.ts:21:1 鈥?four-stage navigation and project deep-link refresh stay usable (175ms)
+  x  1 web\e2e\du01.spec.ts:21:1 鈥?four-stage navigation and project deep-link refresh stay usable (318ms)
+  x  4 web\e2e\du01.spec.ts:21:1 鈥?four-stage navigation and project deep-link refresh stay usable (203ms)
+  x  5 web\e2e\du01.spec.ts:21:1 鈥?four-stage navigation and project deep-link refresh stay usable (192ms)
+
+
+  1) web\e2e\du01.spec.ts:21:1 鈥?four-stage navigation and project deep-link refresh stay usable 鈹€鈹€鈹€
+
+    Error: page.goto: Protocol error (Page.navigate): Cannot navigate to invalid URL
+    Call log:
+      - navigating to "/register", waiting until "load"
+
+
+       at web\e2e\helpers.ts:36
+
+      34 |   }
+      35 |   const selected = username ?? uniqueUsername();
+    > 36 |   await page.goto("/register");
+         |              ^
+      37 |   await page.getByLabel("鐢ㄦ埛鍚?, { exact: true }).fill(selected);
+      38 |   await page.getByLabel("瀵嗙爜", { exact: true }).fill(TEST_PASSWORD);
+      39 |   await page.getByRole("button", { name: "娉ㄥ唽骞剁櫥褰? }).click();
+        at registerUser (C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-phase3-du04\web\e2e\helpers.ts:36:14)
+        at C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-phase3-du04\web\e2e\du01.spec.ts:22:9
+
+    Error Context: test-results\web-e2e-du01-four-stage-na-d85ff-ep-link-refresh-stay-usable\error-context.md
+
+  2) web\e2e\du01.spec.ts:21:1 鈥?four-stage navigation and project deep-link refresh stay usable 鈹€鈹€鈹€
+
+    Error: page.goto: Protocol error (Page.navigate): Cannot navigate to invalid URL
+    Call log:
+      - navigating to "/register", waiting until "load"
+
+
+       at web\e2e\helpers.ts:36
+
+      34 |   }
+      35 |   const selected = username ?? uniqueUsername();
+    > 36 |   await page.goto("/register");
+         |              ^
+      37 |   await page.getByLabel("鐢ㄦ埛鍚?, { exact: true }).fill(selected);
+      38 |   await page.getByLabel("瀵嗙爜", { exact: true }).fill(TEST_PASSWORD);
+      39 |   await page.getByRole("button", { name: "娉ㄥ唽骞剁櫥褰? }).click();
+        at registerUser (C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-phase3-du04\web\e2e\helpers.ts:36:14)
+        at C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-phase3-du04\web\e2e\du01.spec.ts:22:9
+
+    Error Context: test-results\web-e2e-du01-four-stage-na-d85ff-ep-link-refresh-stay-usable-repeat1\error-context.md
+
+  3) web\e2e\du01.spec.ts:21:1 鈥?four-stage navigation and project deep-link refresh stay usable 鈹€鈹€鈹€
+
+    Error: page.goto: Protocol error (Page.navigate): Cannot navigate to invalid URL
+    Call log:
+      - navigating to "/register", waiting until "load"
+
+
+       at web\e2e\helpers.ts:36
+
+      34 |   }
+      35 |   const selected = username ?? uniqueUsername();
+    > 36 |   await page.goto("/register");
+         |              ^
+      37 |   await page.getByLabel("鐢ㄦ埛鍚?, { exact: true }).fill(selected);
+      38 |   await page.getByLabel("瀵嗙爜", { exact: true }).fill(TEST_PASSWORD);
+      39 |   await page.getByRole("button", { name: "娉ㄥ唽骞剁櫥褰? }).click();
+        at registerUser (C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-phase3-du04\web\e2e\helpers.ts:36:14)
+        at C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-phase3-du04\web\e2e\du01.spec.ts:22:9
+
+    Error Context: test-results\web-e2e-du01-four-stage-na-d85ff-ep-link-refresh-stay-usable-repeat2\error-context.md
+
+  4) web\e2e\du01.spec.ts:21:1 鈥?four-stage navigation and project deep-link refresh stay usable 鈹€鈹€鈹€
+
+    Error: page.goto: Protocol error (Page.navigate): Cannot navigate to invalid URL
+    Call log:
+      - navigating to "/register", waiting until "load"
+
+
+       at web\e2e\helpers.ts:36
+
+      34 |   }
+      35 |   const selected = username ?? uniqueUsername();
+    > 36 |   await page.goto("/register");
+         |              ^
+      37 |   await page.getByLabel("鐢ㄦ埛鍚?, { exact: true }).fill(selected);
+      38 |   await page.getByLabel("瀵嗙爜", { exact: true }).fill(TEST_PASSWORD);
+      39 |   await page.getByRole("button", { name: "娉ㄥ唽骞剁櫥褰? }).click();
+        at registerUser (C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-phase3-du04\web\e2e\helpers.ts:36:14)
+        at C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-phase3-du04\web\e2e\du01.spec.ts:22:9
+
+    Error Context: test-results\web-e2e-du01-four-stage-na-d85ff-ep-link-refresh-stay-usable-repeat3\error-context.md
+
+  5) web\e2e\du01.spec.ts:21:1 鈥?four-stage navigation and project deep-link refresh stay usable 鈹€鈹€鈹€
+
+    Error: page.goto: Protocol error (Page.navigate): Cannot navigate to invalid URL
+    Call log:
+      - navigating to "/register", waiting until "load"
+
+
+       at web\e2e\helpers.ts:36
+
+      34 |   }
+      35 |   const selected = username ?? uniqueUsername();
+    > 36 |   await page.goto("/register");
+         |              ^
+      37 |   await page.getByLabel("鐢ㄦ埛鍚?, { exact: true }).fill(selected);
+      38 |   await page.getByLabel("瀵嗙爜", { exact: true }).fill(TEST_PASSWORD);
+      39 |   await page.getByRole("button", { name: "娉ㄥ唽骞剁櫥褰? }).click();
+        at registerUser (C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-phase3-du04\web\e2e\helpers.ts:36:14)
+        at C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-phase3-du04\web\e2e\du01.spec.ts:22:9
+
+    Error Context: test-results\web-e2e-du01-four-stage-na-d85ff-ep-link-refresh-stay-usable-repeat4\error-context.md
+
+  5 failed
+    web\e2e\du01.spec.ts:21:1 鈥?four-stage navigation and project deep-link refresh stay usable 鈹€鈹€鈹€鈹€
+    web\e2e\du01.spec.ts:21:1 鈥?four-stage navigation and project deep-link refresh stay usable 鈹€鈹€鈹€鈹€
+    web\e2e\du01.spec.ts:21:1 鈥?four-stage navigation and project deep-link refresh stay usable 鈹€鈹€鈹€鈹€
+    web\e2e\du01.spec.ts:21:1 鈥?four-stage navigation and project deep-link refresh stay usable 鈹€鈹€鈹€鈹€
+    web\e2e\du01.spec.ts:21:1 鈥?four-stage navigation and project deep-link refresh stay usable 鈹€鈹€鈹€鈹€

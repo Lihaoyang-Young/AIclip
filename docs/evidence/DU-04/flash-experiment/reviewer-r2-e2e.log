@@ -1,0 +1,35 @@
+
+> aiclip-web@3.0.0-du04 test:e2e
+> playwright test
+
+[WebServer] INFO:     Started server process [30764]
+[WebServer] INFO:     Waiting for application startup.
+[WebServer] INFO:     Application startup complete.
+[WebServer] INFO:     Uvicorn running on http://127.0.0.1:18002 (Press CTRL+C to quit)
+
+Running 18 tests using 1 worker
+
+  ok  1 e2e\du01.spec.ts:5:1 鈥?project home reads real API metadata and both entries create real projects (1.7s)
+  ok  2 e2e\du01.spec.ts:21:1 鈥?four-stage navigation and project deep-link refresh stay usable (3.4s)
+  ok  3 e2e\du01.spec.ts:40:1 鈥?a disconnected metadata request produces a visible error and retry recovers (2.1s)
+  ok  4 e2e\du01.spec.ts:53:1 鈥?1024px layout keeps project navigation and workspace controls in view (1.8s)
+  ok  5 e2e\du01.spec.ts:66:1 鈥?FastAPI serves the built project SPA deep link without a blank refresh (2.1s)
+  ok  6 e2e\du01.spec.ts:78:1 鈥?capture authenticated project home and workspace review screenshots (1.8s)
+  ok  7 e2e\du02.spec.ts:4:1 鈥?register, logout/login, two-project lifecycle, refresh and second-user isolation (4.0s)
+  ok  8 e2e\du02.spec.ts:59:1 鈥?small screens keep registration, logout and real project creation reachable (1.5s)
+  ok  9 e2e\du03.spec.ts:34:1 鈥?upload a real MP4, preview it and recover the Asset after refresh (2.9s)
+  ok 10 e2e\du03.spec.ts:90:1 鈥?local audio uploads, previews and reaches assessment only as selected music (4.1s)
+  ok 11 e2e\du03.spec.ts:110:1 鈥?a lost successful upload response retries with the same key without duplication (2.2s)
+  ok 12 e2e\du03.spec.ts:169:1 鈥?Chromium completes assessment, approvals, real Worker FFmpeg render and download (8.8s)
+[b2-playback] {"finalPlayhead":4500000,"sampleCount":204,"playingSamples":184,"redSamples":20,"gapSamples":40,"blueSamples":30,"tailSamples":52,"musicTimeMin":0.212,"musicTimeMax":0.741333,"wraps":8,"tailWraps":2}
+  ok 13 e2e\du04-playback.spec.ts:95:1 鈥?real Chromium playback crosses trimmed clip, gap, next clip and looped selected-range tail without rewinding (9.6s)
+  ok 14 e2e\du04-playback.spec.ts:227:1 鈥?real 409 conflict keeps the draft across reload and resubmits against the latest revision (4.3s)
+[b2-webaudio] {"lowRms":0.008836628959766201,"highRms":0.13253078867858398,"ratio":14.997889951247933,"lowState":{"taps":1,"gainValues":[0.10000000149011612],"contextStates":["running"],"resumes":0,"closes":0,"disconnects":0},"highState":{"taps":1,"gainValues":[1.5],"contextStates":["running"],"resumes":0,"closes":0,"disconnects":0},"lowAudio":{"count":1,"first":{"currentTime":1.570667,"paused":false,"readyState":4,"ended":false,"volume":1,"muted":false,"playbackRate":1,"src":"/api/projects/b322705d-73cf-47aa-b504-c35983d26b94/assets/6e9045ca6fb4413d8b7acbb83c6f82dd/media","clipId":"clip-541360e65fd745b285e53a98"}},"highAudio":{"count":1,"first":{"currentTime":1.578667,"paused":false,"readyState":4,"ended":false,"volume":1,"muted":false,"playbackRate":1,"src":"/api/projects/b322705d-73cf-47aa-b504-c35983d26b94/assets/6e9045ca6fb4413d8b7acbb83c6f82dd/media","clipId":"clip-541360e65fd745b285e53a98"}}}
+[b2-cleanup] {"taps":1,"gainValues":[1.5],"contextStates":["closed"],"closes":1,"disconnects":2}
+  ok 15 e2e\du04-playback.spec.ts:296:1 鈥?real WebAudio gain produces proportionally louder PCM RMS above 1 and cleans up on navigation (6.8s)
+  ok 16 e2e\du04-playback.spec.ts:520:1 鈥?real Chromium without AudioContext clearly marks >1 volume as approximate preview (3.0s)
+
+  ok 17 e2e\du04.spec.ts:142:1 鈥?Chromium edits each Timeline operation with immediate preview and real FFmpeg export (1.0m)
+  ok 18 e2e\du04.spec.ts:262:1 鈥?Timeline playback error switches to a real proxy without an export job (2.7s)
+
+  18 passed (2.4m)

@@ -1,0 +1,157 @@
+
+> aiclip-web@3.0.0-du04 test:e2e
+> playwright test
+
+[WebServer] INFO:     Started server process [4000]
+[WebServer] INFO:     Waiting for application startup.
+[WebServer] INFO:     Application startup complete.
+[WebServer] INFO:     Uvicorn running on http://127.0.0.1:18002 (Press CTRL+C to quit)
+
+Running 18 tests using 1 worker
+
+  ok  1 e2e\du01.spec.ts:5:1 › project home reads real API metadata and both entries create real projects (2.1s)
+  ok  2 e2e\du01.spec.ts:21:1 › four-stage navigation and project deep-link refresh stay usable (3.3s)
+  x   3 e2e\du01.spec.ts:40:1 › a disconnected metadata request produces a visible error and retry recovers (7.6s)
+  ok  4 e2e\du01.spec.ts:53:1 › 1024px layout keeps project navigation and workspace controls in view (1.9s)
+  x   5 e2e\du01.spec.ts:66:1 › FastAPI serves the built project SPA deep link without a blank refresh (7.7s)
+  x   6 e2e\du01.spec.ts:78:1 › capture authenticated project home and workspace review screenshots (6.4s)
+  ok  7 e2e\du02.spec.ts:4:1 › register, logout/login, two-project lifecycle, refresh and second-user isolation (6.3s)
+  ok  8 e2e\du02.spec.ts:59:1 › small screens keep registration, logout and real project creation reachable (1.9s)
+  ok  9 e2e\du03.spec.ts:34:1 › upload a real MP4, preview it and recover the Asset after refresh (3.9s)
+  ok 10 e2e\du03.spec.ts:90:1 › local audio uploads, previews and reaches assessment only as selected music (5.0s)
+  ok 11 e2e\du03.spec.ts:110:1 › a lost successful upload response retries with the same key without duplication (3.1s)
+  ok 12 e2e\du03.spec.ts:169:1 › Chromium completes assessment, approvals, real Worker FFmpeg render and download (9.8s)
+[b2-playback] {"finalPlayhead":4500000,"sampleCount":205,"playingSamples":184,"redSamples":20,"gapSamples":40,"blueSamples":30,"tailSamples":52,"musicTimeMin":0.210667,"musicTimeMax":0.739116,"wraps":8,"tailWraps":2}
+  ok 13 e2e\du04-playback.spec.ts:95:1 › real Chromium playback crosses trimmed clip, gap, next clip and looped selected-range tail without rewinding (10.0s)
+  ok 14 e2e\du04-playback.spec.ts:227:1 › real 409 conflict keeps the draft across reload and resubmits against the latest revision (4.2s)
+[b2-webaudio] {"lowRms":0.008841458445986543,"highRms":0.13266769964764039,"ratio":15.005182737454707,"lowState":{"taps":1,"gainValues":[0.10000000149011612],"contextStates":["running"],"resumes":0,"closes":0,"disconnects":0},"highState":{"taps":1,"gainValues":[1.5],"contextStates":["running"],"resumes":0,"closes":0,"disconnects":0},"lowAudio":{"count":1,"first":{"currentTime":1.621333,"paused":false,"readyState":4,"ended":false,"volume":1,"muted":false,"playbackRate":1,"src":"/api/projects/2cfb9b2d-368e-4866-b78f-580b01d61252/assets/2619c94e6e5a4183b5979fcd145a2a85/media","clipId":"clip-36440a5c56614955bf0bbd7c"}},"highAudio":{"count":1,"first":{"currentTime":1.608,"paused":false,"readyState":4,"ended":false,"volume":1,"muted":false,"playbackRate":1,"src":"/api/projects/2cfb9b2d-368e-4866-b78f-580b01d61252/assets/2619c94e6e5a4183b5979fcd145a2a85/media","clipId":"clip-36440a5c56614955bf0bbd7c"}}}
+[b2-cleanup] {"taps":1,"gainValues":[1.5],"contextStates":["closed"],"closes":1,"disconnects":2}
+  ok 15 e2e\du04-playback.spec.ts:296:1 › real WebAudio gain produces proportionally louder PCM RMS above 1 and cleans up on navigation (6.9s)
+  ok 16 e2e\du04-playback.spec.ts:520:1 › real Chromium without AudioContext clearly marks >1 volume as approximate preview (3.0s)
+
+  ok 17 e2e\du04.spec.ts:142:1 › Chromium edits each Timeline operation with immediate preview and real FFmpeg export (1.1m)
+  ok 18 e2e\du04.spec.ts:262:1 › Timeline playback error switches to a real proxy without an export job (3.0s)
+
+
+  1) e2e\du01.spec.ts:40:1 › a disconnected metadata request produces a visible error and retry recovers 
+
+    Error: expect(locator).toContainText(expected) failed
+
+    Locator: locator('.service-badge')
+    Expected substring: "du03"
+    Received string:    "3.0.0-du04"
+    Timeout: 5000ms
+
+    Call log:
+      - Expect "toContainText" locator('.service-badge') with timeout 5000ms
+      - waiting for locator('.service-badge')
+        14 × locator resolved to <span class="service-badge is-ready">…</span>
+           - unexpected value "3.0.0-du04"
+
+
+      48 |   await page.getByRole("button", { name: "重新连接" }).click();
+      49 |   await expect(page.locator(".connection-error")).toHaveCount(0);
+    > 50 |   await expect(page.locator(".service-badge")).toContainText("du03");
+         |                                                ^
+      51 | });
+      52 |
+      53 | test("1024px layout keeps project navigation and workspace controls in view", async ({ page }) => {
+        at C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-phase3-du04\web\e2e\du01.spec.ts:50:48
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results\du01-a-disconnected-metada-dc196-le-error-and-retry-recovers\test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: test-results\du01-a-disconnected-metada-dc196-le-error-and-retry-recovers\error-context.md
+
+    attachment #3: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results\du01-a-disconnected-metada-dc196-le-error-and-retry-recovers\trace.zip
+    Usage:
+
+        npx playwright show-trace test-results\du01-a-disconnected-metada-dc196-le-error-and-retry-recovers\trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  2) e2e\du01.spec.ts:66:1 › FastAPI serves the built project SPA deep link without a blank refresh 
+
+    Error: expect(locator).toContainText(expected) failed
+
+    Locator: locator('.service-badge')
+    Expected substring: "du03"
+    Received string:    "3.0.0-du04"
+    Timeout: 5000ms
+
+    Call log:
+      - Expect "toContainText" locator('.service-badge') with timeout 5000ms
+      - waiting for locator('.service-badge')
+        14 × locator resolved to <span class="service-badge is-ready">…</span>
+           - unexpected value "3.0.0-du04"
+
+
+      73 |   await page.reload();
+      74 |   await expect(page.getByRole("heading", { level: 1, name: "智能剪辑" })).toBeVisible();
+    > 75 |   await expect(page.locator(".service-badge")).toContainText("du03");
+         |                                                ^
+      76 | });
+      77 |
+      78 | test("capture authenticated project home and workspace review screenshots", async ({ page }, testInfo) => {
+        at C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-phase3-du04\web\e2e\du01.spec.ts:75:48
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results\du01-FastAPI-serves-the-bu-ba2d8-ink-without-a-blank-refresh\test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: test-results\du01-FastAPI-serves-the-bu-ba2d8-ink-without-a-blank-refresh\error-context.md
+
+    attachment #3: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results\du01-FastAPI-serves-the-bu-ba2d8-ink-without-a-blank-refresh\trace.zip
+    Usage:
+
+        npx playwright show-trace test-results\du01-FastAPI-serves-the-bu-ba2d8-ink-without-a-blank-refresh\trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  3) e2e\du01.spec.ts:78:1 › capture authenticated project home and workspace review screenshots ───
+
+    Error: expect(locator).toContainText(expected) failed
+
+    Locator: locator('.service-badge')
+    Expected substring: "du03"
+    Received string:    "3.0.0-du04"
+    Timeout: 5000ms
+
+    Call log:
+      - Expect "toContainText" locator('.service-badge') with timeout 5000ms
+      - waiting for locator('.service-badge')
+        14 × locator resolved to <span class="service-badge is-ready">…</span>
+           - unexpected value "3.0.0-du04"
+
+
+      78 | test("capture authenticated project home and workspace review screenshots", async ({ page }, testInfo) => {
+      79 |   await registerUser(page);
+    > 80 |   await expect(page.locator(".service-badge")).toContainText("du03");
+         |                                                ^
+      81 |   await expect(page.getByText("还没有项目")).toBeVisible();
+      82 |   const home = await page.screenshot({ fullPage: true });
+      83 |   await testInfo.attach("home", { body: home, contentType: "image/png" });
+        at C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-phase3-du04\web\e2e\du01.spec.ts:80:48
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results\du01-capture-authenticated-13a10-orkspace-review-screenshots\test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: test-results\du01-capture-authenticated-13a10-orkspace-review-screenshots\error-context.md
+
+    attachment #3: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results\du01-capture-authenticated-13a10-orkspace-review-screenshots\trace.zip
+    Usage:
+
+        npx playwright show-trace test-results\du01-capture-authenticated-13a10-orkspace-review-screenshots\trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  3 failed
+    e2e\du01.spec.ts:40:1 › a disconnected metadata request produces a visible error and retry recovers 
+    e2e\du01.spec.ts:66:1 › FastAPI serves the built project SPA deep link without a blank refresh ─
+    e2e\du01.spec.ts:78:1 › capture authenticated project home and workspace review screenshots ────
+  15 passed (2.9m)

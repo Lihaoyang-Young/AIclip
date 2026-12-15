@@ -1,0 +1,90 @@
+# DU-04 Independent Reviewer R-04 R1 backend/contract/media commands log
+
+Target HEAD: 4f767a3de8f16b2f1aa1a0495c24e94dfa1980ea (feat/phase3-du04)
+Product baseline: 269241e45f9a72c0ae2b0efde15709988bc158b8
+Docs main synced: 1e1d601d34239d46c474841e0ca5d256bbdfec10
+Backend latest fix commit: b7be9bd571f236d37f4913fbeda707fba42c5570
+Environment: Windows, Python 3.13.14, pytest 9.2.0,
+FFmpeg/FFprobe 2026-10-22-git-bf0e831606-full_build-www.gyan.dev
+
+Worktree note at review time: Developer concurrently modified web/ + docs/ + tasks/DU-04.md;
+`git diff --name-only 4f767a3de8f16b2f1aa1a0495c24e94dfa1980ea -- server tests contracts` was empty.
+Reviewer did not modify existing files; only added reviewer-r1-* files/dir under flash-experiment/.
+
+## Commands actually run (all offline, local temp dirs; no paid provider/private media/ports)
+
+1. Read-only inspection:
+   - `git status --short --branch; git rev-parse HEAD; git log --oneline -12 --decorate`
+   - `git diff --stat 1e1d601..4f767a3; git diff --name-status 1e1d601..4f767a3`
+   - `git show --stat --oneline b7be9bd; git show --stat --oneline 4f767a3`
+   - Read AGENTS, tasks/DU-04, PRD, ACCEPTANCE, ARCHITECTURE, RTM, PROJECT_PLAN, ROADMAP,
+     server/timeline*.py, server/plans.py, server/analysis.py, server/worker.py, server/jobs.py,
+     server/artifacts.py, server/assets.py, server/storage.py, server/app.py, server/models.py,
+     server/config.py, server/database.py, server/services.py, core/transcription.py, core/editor.py,
+     tests/p3/test_du04*.py, raw evidence and flash-experiment reports/logs.
+
+2. Independent backend/contract probes (reviewer-owned script; iterations 1-5 preserved):
+   - `2026-12-15T13:54:28Z` `.venv\Scripts\python.exe docs/evidence/DU-04/flash-experiment/reviewer-r1-probes.py`
+     -> `reviewer-r1-probes.log` (final schema later extended in -2..-5 logs)
+   - `2026-12-15T13:55:13Z` same script -> `reviewer-r1-probes-2.log` (added legacy caption validation)
+   - `2026-12-15T13:57:xxZ` same script -> `reviewer-r1-probes-3.log` (added loop source trim + proxy staging lifecycle)
+   - `~13:59:xxZ` same script -> `reviewer-r1-probes-4.log` (added OpenAPI error contract probe)
+   - `2026-12-15T14:01:xxZ` same script -> `reviewer-r1-probes-5.log` (final; added zero-byte proxy cache retry)
+     Final probe results:
+       - pending_edit_dead_end: pending=true; manual edit rev2 200; subtitle job failed timeline_conflict;
+         export 409 legacy_subtitles_pending; retry 201 -> failed timeline_conflict; approval replay 200
+         approved=false no new job; export after replay 409 legacy_subtitles_pending; manual cue retained.
+       - pending_cancel_dead_end: queued subtitle cancel 200 cancelled; export 409 legacy_subtitles_pending;
+         approval replay 200 no new job; retry 409 job_not_retryable.
+       - legacy_captions_disabled: subtitles_requested=false; imported_subtitle_count=1; export succeeded with VTT.
+       - legacy_caption_validation: null_text -> status 200 pending=false text "None"; empty_text -> 500
+         internal_error; oversize_text_300 -> 200 300-char cue.
+       - loop_source_trim_behavior: loop music duration 3,000,000 -> source trim 250k..500k -> duration 250,000.
+       - proxy_concurrency: 4 concurrent x 3 cold rounds all 200 identical hash 29758e...bbb1, source unchanged;
+         corrupt nonzero cache -> 200 corrupt 32 bytes; zero-byte cache retry -> 500 internal_error;
+         zero-byte target remains.
+       - proxy_staging_lifecycle: orphan work/proxies file exists after Worker.recover() and after DELETE 204.
+       - openapi_error_contract: commands 409 idempotency_conflict lacks required current_revision;
+         export 409 stale has extra current_revision vs ErrorResponse extra=forbid; commands 413 not declared.
+       - timing_fuzz: stopped after 5 total-frame mismatches of 300 requested; no overlap/legacy_timing_invalid.
+
+3. Real-media independent render/probe:
+   - `2026-12-15T13:56:25Z` `.venv\Scripts\python.exe docs/evidence/DU-04/flash-experiment/reviewer-r1-media.py`
+     -> `reviewer-r1-media.log`, `reviewer-r1-media-report.json`, `reviewer-r1-media/frame-*.png`
+     Result: manual IR rev4 (2 same-asset clips, gaps, loop music 1.5s, 2 subtitles) -> real FFmpeg job
+     succeeded; H.264/yuv420p 1280x720 30/1, 90 frames, AAC 48k stereo, 3.000000s; full decode OK;
+     artifact current/hash matched; frames inspected (black/blue+Chinese subtitle/green/black/red+SECOND <&>/black);
+     PCM tones 1000/1500/300/500 Hz in expected windows; original/music onsets at 0.300s/2.100s;
+     continuous original RMS min 0.03104; source and music SHA-256 unchanged.
+
+4. Legacy subtitle restoration positive/continuation (local loopback ASR stub, no paid calls):
+   - `2026-12-15T13:57:40Z` `.venv\Scripts\python.exe docs/evidence/DU-04/flash-experiment/reviewer-r1-legacy-restore.py`
+     -> `reviewer-r1-legacy-restore.log`
+     Result: pending legacy project with two adjacent clips same asset; approval replay while queued stayed 200
+     and job list unchanged; subtitle job restored rev2 pending=false with 2 linked cues, ASR calls=1; automatic
+     render job succeeded revision 2, VTT contains 2 cues, download hash matched, full decode OK, source unchanged,
+     ASR total=1.
+
+5. OpenAPI snapshot check:
+   - `2026-12-15T~14:00Z` `.venv\Scripts\python.exe scripts/export_openapi.py --check`
+     -> `reviewer-r1-openapi-check.log`: CHECK OK ... paths=22.
+     (Runtime error shape mismatch still reported as R04-R1-F06.)
+
+6. Full backend regression (independent run, complete):
+   - `2026-12-15T13:55:58Z` start `.venv\Scripts\python.exe -m pytest -q`
+     redirected to `reviewer-r1-full-pytest.log`
+     -> **199 passed, 1 warning, 9 subtests passed in 394.35s (0:06:34)**
+     warning only StarletteDeprecationWarning (httpx with starlette.testclient); no skips.
+
+7. Explicitly NOT run (per instruction/scope; not counted as pass):
+   - Frontend typecheck / Vitest / Vite build, Playwright E2E, Chromium/WebAudio, server startup on 18002/15173,
+     main-session browser, any paid Qwen/ASR Provider of production keys, private media, DU-09.
+   - Developer's known final E2E result 17 passed / 1 failed (DU-01 nav race) remains unverified by this Reviewer.
+
+## Evidence status
+
+- Full backend suite: 199 passed / 9 subtests passed (current SHA 4f767a3; server/tests/contracts clean).
+- Independent R1 verdict: NOT PASS / NOT FULL R-04 SIGN-OFF.
+  Blocking/required: R04-R1-F01 (High), R04-R1-F02 (Medium), R04-R1-F03 (Medium).
+  Low: R04-R1-F04, R04-R1-F05, R04-R1-F06.
+- Final immutable candidate SHA (after frontend fixes) must be re-reviewed by the same R-04.

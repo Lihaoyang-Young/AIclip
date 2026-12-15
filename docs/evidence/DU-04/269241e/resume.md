@@ -59,3 +59,7 @@ npm --prefix web run test:e2e
 ```
 
 未读取、恢复或记录任何旧阿里Key；本恢复点未进行新的真实Provider调用或费用授权。
+
+## 2026-12-15 恢复追加
+
+用户已明确恢复DU-04，并要求试用更多DeepSeek V4.1 Flash子智能体。WIP实际保存为 `a5a110bb0de04c07b18f2d3fdd38448668eaa5b0`；随后同步已合入PR #21的main，合并点为 `44cdbbb7f37b6986851651b91fa081d00fb9bfa6`。本页上方保留暂停时判断；后续实际状态以[恢复开发与分工记录](../flash-experiment/experiment.md)和新原始日志为准。

@@ -1,0 +1,17 @@
+{
+  "scope": "DTO validation only; API behavior separately exercised in regression tests",
+  "valid_command": "accepted",
+  "roundtrip": "equal",
+  "invalid_command": "rejected",
+  "errors": [
+    {
+      "location": [
+        "commands",
+        0,
+        "trim_clip",
+        "source_in"
+      ],
+      "type": "int_type"
+    }
+  ]
+}

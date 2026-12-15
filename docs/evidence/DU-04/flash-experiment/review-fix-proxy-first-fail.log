@@ -1,0 +1,285 @@
+FFFF                                                                     [100%]
+================================== FAILURES ===================================
+____ test_corrupt_and_zero_byte_proxy_caches_are_repaired_with_real_media _____
+
+tmp_path = WindowsPath('C:/Users/lpp/AppData/Local/Temp/pytest-of-lpp/pytest-282/test_corrupt_and_zero_byte_pro0')
+
+    def test_corrupt_and_zero_byte_proxy_caches_are_repaired_with_real_media(
+        tmp_path: Path,
+    ) -> None:
+        source = _make_video(tmp_path / "proxy-recovery-source.mp4")
+        source_hash = _sha256(source.read_bytes())
+        app = create_app(web_dist=tmp_path / "no-dist", data_dir=tmp_path / "data", secure_cookies=False)
+        with _client(app) as owner, _client(app) as other:
+            _register(owner, "ProxyRecoveryOwner")
+            _register(other, "ProxyRecoveryOther")
+            project = _project(owner, "ProxyRecovery")
+            project_id = project["project_id"]
+            asset = _upload(owner, project_id, source)
+    
+            first = owner.get(asset["media_url"] + "?proxy=1")
+            assert first.status_code == 200, first.text
+            good_bytes = first.content
+            _assert_valid_proxy(good_bytes, tmp_path, "initial")
+            cache_files = _proxy_cache_files(app, project_id)
+            assert len(cache_files) == 1
+            cache = cache_files[0]
+            assert cache.read_bytes() == good_bytes
+            assert other.get(asset["media_url"] + "?proxy=1").status_code == 404
+            assert owner.get(asset["media_url"]).content == source.read_bytes()
+    
+            # Non-zero corruption with a different size must not be served as 200 bad bytes.
+            corruption = b"not-a-valid-mp4-cache-corruption"
+            cache.write_bytes(corruption)
+            corrupted = owner.get(asset["media_url"] + "?proxy=1")
+            assert corrupted.status_code == 200, corrupted.text
+>           assert corrupted.content != corruption
+E           AssertionError: assert b'not-a-valid-mp4-cache-corruption' != b'not-a-valid-mp4-cache-corruption'
+E            +  where b'not-a-valid-mp4-cache-corruption' = <Response [200 OK]>.content
+
+tests\p3\test_du04_proxy_recovery.py:243: AssertionError
+____ test_proxy_concurrent_cold_and_corrupt_cache_requests_are_consistent _____
+
+tmp_path = WindowsPath('C:/Users/lpp/AppData/Local/Temp/pytest-of-lpp/pytest-282/test_proxy_concurrent_cold_and0')
+
+    def test_proxy_concurrent_cold_and_corrupt_cache_requests_are_consistent(
+        tmp_path: Path,
+    ) -> None:
+        source = _make_video(tmp_path / "proxy-concurrency-source.mp4")
+        source_hash = _sha256(source.read_bytes())
+        app = create_app(web_dist=tmp_path / "no-dist", data_dir=tmp_path / "data", secure_cookies=False)
+        with _client(app) as owner:
+            _register(owner, "ProxyConcurrencyOwner")
+            session = owner.cookies.get(SESSION_COOKIE)
+            csrf = owner.cookies.get(CSRF_COOKIE)
+            assert session and csrf
+    
+            last_project_id = ""
+            last_asset: dict[str, Any] | None = None
+            for round_index in range(3):
+                project = _project(owner, f"ProxyConcurrentRound{round_index}")
+                project_id = project["project_id"]
+                asset = _upload(owner, project_id, source, key=f"video-round-{round_index}")
+                barrier = threading.Barrier(4)
+    
+                def call() -> tuple[int, int, str, str]:
+                    return _proxy_request_with_cookies(
+                        app, session, csrf, asset["media_url"], barrier,
+                    )
+    
+                with ThreadPoolExecutor(max_workers=4) as executor:
+                    results = list(executor.map(lambda _index: call(), range(4)))
+                assert all(item[0] == 200 for item in results), results
+                assert len({item[2] for item in results}) == 1, results
+                cache_files = _proxy_cache_files(app, project_id)
+                assert len(cache_files) == 1
+                proxy_bytes = cache_files[0].read_bytes()
+                assert _sha256(proxy_bytes) == results[0][2]
+                _assert_valid_proxy(proxy_bytes, tmp_path, f"round-{round_index}")
+                assert _sha256(source.read_bytes()) == source_hash
+                last_project_id, last_asset = project_id, asset
+    
+            assert last_asset is not None
+            cache = _proxy_cache_files(app, last_project_id)[0]
+    
+            def concurrent_get(label: str) -> list[tuple[int, int, str, str]]:
+                barrier = threading.Barrier(4)
+    
+                def call() -> tuple[int, int, str, str]:
+                    return _proxy_request_with_cookies(
+                        app, session, csrf, last_asset["media_url"], barrier,
+                    )
+    
+                with ThreadPoolExecutor(max_workers=4) as executor:
+                    return list(executor.map(lambda _index: call(), range(4)))
+    
+            # Concurrent requests against a non-zero corrupted cache must all recover together.
+            cache.write_bytes(b"concurrent-corrupted-proxy-cache")
+            corrupt_results = concurrent_get("corrupt")
+            assert all(item[0] == 200 for item in corrupt_results), corrupt_results
+            assert len({item[2] for item in corrupt_results}) == 1, corrupt_results
+            repaired = cache.read_bytes()
+            assert _sha256(repaired) == corrupt_results[0][2]
+>           _assert_valid_proxy(repaired, tmp_path, "concurrent-corrupt-repair")
+
+tests\p3\test_du04_proxy_recovery.py:341: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+tests\p3\test_du04_proxy_recovery.py:165: in _assert_valid_proxy
+    _decode(path)
+tests\p3\test_du04_proxy_recovery.py:156: in _decode
+    subprocess.run([
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+input = None, capture_output = True, timeout = 60, check = True
+popenargs = (['ffmpeg', '-v', 'error', '-xerror', '-i', 'C:\\Users\\lpp\\AppData\\Local\\Temp\\pytest-of-lpp\\pytest-282\\test_proxy_concurrent_cold_and0\\proxy-concurrent-corrupt-repair.mp4', ...],)
+kwargs = {'stdout': -1, 'stderr': -1}
+
+    def run(*popenargs,
+            input=None, capture_output=False, timeout=None, check=False, **kwargs):
+        """Run command with arguments and return a CompletedProcess instance.
+    
+        The returned instance will have attributes args, returncode, stdout and
+        stderr. By default, stdout and stderr are not captured, and those attributes
+        will be None. Pass stdout=PIPE and/or stderr=PIPE in order to capture them,
+        or pass capture_output=True to capture both.
+    
+        If check is True and the exit code was non-zero, it raises a
+        CalledProcessError. The CalledProcessError object will have the return code
+        in the returncode attribute, and output & stderr attributes if those streams
+        were captured.
+    
+        If timeout (seconds) is given and the process takes too long,
+         a TimeoutExpired exception will be raised.
+    
+        There is an optional argument "input", allowing you to
+        pass bytes or a string to the subprocess's stdin.  If you use this argument
+        you may not also use the Popen constructor's "stdin" argument, as
+        it will be used internally.
+    
+        By default, all communication is in bytes, and therefore any "input" should
+        be bytes, and the stdout and stderr will be bytes. If in text mode, any
+        "input" should be a string, and stdout and stderr will be strings decoded
+        according to locale encoding, or by "encoding" if set. Text mode is
+        triggered by setting any of text, encoding, errors or universal_newlines.
+    
+        The other arguments are the same as for the Popen constructor.
+        """
+        if input is not None:
+            if kwargs.get('stdin') is not None:
+                raise ValueError('stdin and input arguments may not both be used.')
+            kwargs['stdin'] = PIPE
+    
+        if capture_output:
+            if kwargs.get('stdout') is not None or kwargs.get('stderr') is not None:
+                raise ValueError('stdout and stderr arguments may not be used '
+                                 'with capture_output.')
+            kwargs['stdout'] = PIPE
+            kwargs['stderr'] = PIPE
+    
+        with Popen(*popenargs, **kwargs) as process:
+            try:
+                stdout, stderr = process.communicate(input, timeout=timeout)
+            except TimeoutExpired as exc:
+                process.kill()
+                if _mswindows:
+                    # Windows accumulates the output in a single blocking
+                    # read() call run on child threads, with the timeout
+                    # being done in a join() on those threads.  communicate()
+                    # _after_ kill() is required to collect that and add it
+                    # to the exception.
+                    exc.stdout, exc.stderr = process.communicate()
+                else:
+                    # POSIX _communicate already populated the output so
+                    # far into the TimeoutExpired exception.
+                    process.wait()
+                raise
+            except:  # Including KeyboardInterrupt, communicate handled that.
+                process.kill()
+                # We don't call process.wait() as .__exit__ does that for us.
+                raise
+            retcode = process.poll()
+            if check and retcode:
+>               raise CalledProcessError(retcode, process.args,
+                                         output=stdout, stderr=stderr)
+E               subprocess.CalledProcessError: Command '['ffmpeg', '-v', 'error', '-xerror', '-i', 'C:\\Users\\lpp\\AppData\\Local\\Temp\\pytest-of-lpp\\pytest-282\\test_proxy_concurrent_cold_and0\\proxy-concurrent-corrupt-repair.mp4', '-f', 'null', '-']' returned non-zero exit status 3199971767.
+
+C:\Program Files\WindowsApps\PythonSoftwareFoundation.Python.3.13_3.13.3824.0_x64__qbz5n2kfra8p0\Lib\subprocess.py:577: CalledProcessError
+_ test_proxy_staging_recovery_preserves_live_staging_active_producer_and_artifacts _
+
+tmp_path = WindowsPath('C:/Users/lpp/AppData/Local/Temp/pytest-of-lpp/pytest-282/test_proxy_staging_recovery_pr0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x00000254A534BBB0>
+
+    def test_proxy_staging_recovery_preserves_live_staging_active_producer_and_artifacts(
+        tmp_path: Path, monkeypatch: pytest.MonkeyPatch,
+    ) -> None:
+        source = _make_video(tmp_path / "proxy-staging-source.mp4")
+        source_hash = _sha256(source.read_bytes())
+        app = create_app(web_dist=tmp_path / "no-dist", data_dir=tmp_path / "data", secure_cookies=False)
+        worker = _worker(app)
+        with _client(app) as owner:
+            _register(owner, "ProxyStagingOwner")
+            project = _project(owner, "ProxyStaging")
+            project_id = project["project_id"]
+            asset = _upload(owner, project_id, source)
+            artifact, artifact_bytes = _add_clip_and_export(owner, worker, project_id, asset)
+            proxy = owner.get(asset["media_url"] + "?proxy=1")
+            assert proxy.status_code == 200, proxy.text
+            _assert_valid_proxy(proxy.content, tmp_path, "staging-baseline")
+            assert worker.run_once() is False
+    
+            work_proxies = app.state.settings.work_root / "proxies"
+            work_proxies.mkdir(parents=True, exist_ok=True)
+            old = time.time() - 3600
+            legacy_orphan = work_proxies / "deadbeef-crash-leftover.mp4"
+            legacy_orphan.write_bytes(b"simulated crashed legacy proxy staging")
+            os.utime(legacy_orphan, (old, old))
+            project_staging = work_proxies / project_id
+            project_staging.mkdir(parents=True, exist_ok=True)
+            old_project_leftover = project_staging / "old-project-leftover.mp4"
+            old_project_leftover.write_bytes(b"old project proxy staging")
+            os.utime(old_project_leftover, (old, old))
+            fresh_leftover = project_staging / "fresh-project-leftover.mp4"
+            fresh_leftover.write_bytes(b"fresh in-progress-like staging")
+            unrelated = app.state.settings.data_dir / "keep-user-note.txt"
+            unrelated.write_text("not a derivative", encoding="utf-8")
+    
+            recovered = worker.recover()
+>           assert recovered.get("proxy_staging_removed", 0) >= 2, recovered
+E           AssertionError: {'interrupted': 0, 'cancelled': 0, 'artifacts_failed': 0, 'media_orphans_removed': 0, ...}
+E           assert 0 >= 2
+E            +  where 0 = <built-in method get of dict object at 0x00000254A55E0D00>('proxy_staging_removed', 0)
+E            +    where <built-in method get of dict object at 0x00000254A55E0D00> = {'interrupted': 0, 'cancelled': 0, 'artifacts_failed': 0, 'media_orphans_removed': 0, ...}.get
+
+tests\p3\test_du04_proxy_recovery.py:395: AssertionError
+______ test_project_delete_reclaims_project_proxy_staging_and_cache_only ______
+
+tmp_path = WindowsPath('C:/Users/lpp/AppData/Local/Temp/pytest-of-lpp/pytest-282/test_project_delete_reclaims_p0')
+
+    def test_project_delete_reclaims_project_proxy_staging_and_cache_only(
+        tmp_path: Path,
+    ) -> None:
+        source_a = _make_video(tmp_path / "delete-a.mp4", color="red")
+        source_b = _make_video(tmp_path / "delete-b.mp4", color="blue")
+        source_a_hash = _sha256(source_a.read_bytes())
+        source_b_hash = _sha256(source_b.read_bytes())
+        app = create_app(web_dist=tmp_path / "no-dist", data_dir=tmp_path / "data", secure_cookies=False)
+        worker = _worker(app)
+        with _client(app) as owner:
+            _register(owner, "ProxyDeleteOwner")
+            project_a = _project(owner, "ProxyDeleteA")
+            project_b = _project(owner, "ProxyDeleteB")
+            pid_a, pid_b = project_a["project_id"], project_b["project_id"]
+            asset_a = _upload(owner, pid_a, source_a)
+            asset_b = _upload(owner, pid_b, source_b)
+            proxy_a = owner.get(asset_a["media_url"] + "?proxy=1")
+            proxy_b = owner.get(asset_b["media_url"] + "?proxy=1")
+            assert proxy_a.status_code == 200 and proxy_b.status_code == 200
+            _assert_valid_proxy(proxy_b.content, tmp_path, "other-project-before-delete")
+            b_proxy_hash = _sha256(proxy_b.content)
+            artifact_b, artifact_b_bytes = _add_clip_and_export(owner, worker, pid_b, asset_b)
+    
+            work_proxies = app.state.settings.work_root / "proxies"
+            old = time.time() - 3600
+            legacy_orphan = work_proxies / "deadbeef-crash-leftover.mp4"
+            work_proxies.mkdir(parents=True, exist_ok=True)
+            legacy_orphan.write_bytes(b"old flat proxy staging")
+            os.utime(legacy_orphan, (old, old))
+            recovered = worker.recover()
+>           assert recovered.get("proxy_staging_removed", 0) >= 1
+E           AssertionError: assert 0 >= 1
+E            +  where 0 = <built-in method get of dict object at 0x00000254A42BBD40>('proxy_staging_removed', 0)
+E            +    where <built-in method get of dict object at 0x00000254A42BBD40> = {'interrupted': 0, 'cancelled': 0, 'artifacts_failed': 0, 'media_orphans_removed': 0, ...}.get
+
+tests\p3\test_du04_proxy_recovery.py:500: AssertionError
+============================== warnings summary ===============================
+.venv\Lib\site-packages\fastapi\testclient.py:1
+  C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-phase3-du04\.venv\Lib\site-packages\fastapi\testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.
+    from starlette.testclient import TestClient as TestClient  # noqa
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ===========================
+FAILED tests/p3/test_du04_proxy_recovery.py::test_corrupt_and_zero_byte_proxy_caches_are_repaired_with_real_media
+FAILED tests/p3/test_du04_proxy_recovery.py::test_proxy_concurrent_cold_and_corrupt_cache_requests_are_consistent
+FAILED tests/p3/test_du04_proxy_recovery.py::test_proxy_staging_recovery_preserves_live_staging_active_producer_and_artifacts
+FAILED tests/p3/test_du04_proxy_recovery.py::test_project_delete_reclaims_project_proxy_staging_and_cache_only
+4 failed, 1 warning in 15.09s

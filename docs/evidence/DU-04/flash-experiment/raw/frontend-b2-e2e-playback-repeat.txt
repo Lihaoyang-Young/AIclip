@@ -1,0 +1,80 @@
+b2 playback repeat start: 2026-12-15T21:29:13.1876061+08:00
+[WebServer] INFO:     Started server process [10144]
+[WebServer] INFO:     Waiting for application startup.
+[WebServer] INFO:     Application startup complete.
+[WebServer] INFO:     Uvicorn running on http://127.0.0.1:18002 (Press CTRL+C to quit)
+
+Running 2 tests using 1 worker
+
+  x  1 e2e\du04-playback.spec.ts:95:1 鈥?real Chromium playback crosses trimmed clip, gap, next clip and looped selected-range tail without rewinding (9.9s)
+  x  2 e2e\du04-playback.spec.ts:95:1 鈥?real Chromium playback crosses trimmed clip, gap, next clip and looped selected-range tail without rewinding (9.8s)
+
+
+  1) e2e\du04-playback.spec.ts:95:1 鈥?real Chromium playback crosses trimmed clip, gap, next clip and looped selected-range tail without rewinding 
+
+    Error: playhead rewind at sample 83: [{"t":2883.9000000059605,"playhead":1996000,"playing":true,"videoSrc":null,"videoTime":null,"videoPaused":null,"gap":"鏃犺棰戝尯闂?路 榛戣壊鑳屾櫙","audios":[{"src":"/api/projects/c5272edf-fa71-49c3-a407-cc4e8bd28b2b/assets/bae29f0db3874ed9899ccccfde0a6059/media","time":0.703767,"paused":false}]},{"t":2908.0999999940395,"playhead":2013000,"playing":true,"videoSrc":"/api/projects/c5272edf-fa71-49c3-a407-cc4e8bd28b2b/assets/04c81ded58e2421b86b3570ac33d2bba/media","videoTime":0,"videoPaused":false,"gap":null,"audios":[{"src":"/api/projects/c5272edf-fa71-49c3-a407-cc4e8bd28b2b/assets/bae29f0db3874ed9899ccccfde0a6059/media","time":0.223767,"paused":false}]},{"t":2933.5,"playhead":2006000,"playing":true,"videoSrc":"/api/projects/c5272edf-fa71-49c3-a407-cc4e8bd28b2b/assets/04c81ded58e2421b86b3570ac33d2bba/media","videoTime":0.0141,"videoPaused":false,"gap":null,"audios":[{"src":"/api/projects/c5272edf-fa71-49c3-a407-cc4e8bd28b2b/assets/bae29f0db3874ed9899ccccfde0a6059/media","time":0.242433,"paused":false}]},{"t":2958.300000011921,"playhead":2023000,"playing":true,"videoSrc":"/api/projects/c5272edf-fa71-49c3-a407-cc4e8bd28b2b/assets/04c81ded58e2421b86b3570ac33d2bba/media","videoTime":0.0389,"videoPaused":false,"gap":null,"audios":[{"src":"/api/projects/c5272edf-fa71-49c3-a407-cc4e8bd28b2b/assets/bae29f0db3874ed9899ccccfde0a6059/media","time":0.274433,"paused":false}]}]
+
+    expect(received).toBeGreaterThanOrEqual(expected)
+
+    Expected: >= 2013000
+    Received:    2006000
+
+      176 |   for (let index = 1; index < samples.length; index += 1) {
+      177 |     expect(samples[index].playhead, `playhead rewind at sample ${index}: ${JSON.stringify(samples.slice(Math.max(0, index - 2), index + 2))}`)
+    > 178 |       .toBeGreaterThanOrEqual(samples[index - 1].playhead);
+          |        ^
+      179 |   }
+      180 |   const playing = samples.filter((sample) => sample.playing);
+      181 |   const redSamples = playing.filter((sample) => sample.playhead >= 150_000 && sample.playhead <= 650_000);
+        at C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-phase3-du04\web\e2e\du04-playback.spec.ts:178:8
+
+    attachment #1: screenshot (image/png) 鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€
+    test-results\du04-playback-real-Chromiu-72caa-ange-tail-without-rewinding\test-failed-1.png
+    鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€
+
+    Error Context: test-results\du04-playback-real-Chromiu-72caa-ange-tail-without-rewinding\error-context.md
+
+    attachment #3: trace (application/zip) 鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€
+    test-results\du04-playback-real-Chromiu-72caa-ange-tail-without-rewinding\trace.zip
+    Usage:
+
+        npx playwright show-trace test-results\du04-playback-real-Chromiu-72caa-ange-tail-without-rewinding\trace.zip
+
+    鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€
+
+  2) e2e\du04-playback.spec.ts:95:1 鈥?real Chromium playback crosses trimmed clip, gap, next clip and looped selected-range tail without rewinding 
+
+    Error: playhead rewind at sample 83: [{"t":2665.7000000178814,"playhead":1997000,"playing":true,"videoSrc":null,"videoTime":null,"videoPaused":null,"gap":"鏃犺棰戝尯闂?路 榛戣壊鑳屾櫙","audios":[{"src":"/api/projects/ef1d7a34-4a02-4223-8698-71fec4c6aab1/assets/50f9211a494b456e969314f8c3f6fcbd/media","time":0.6936,"paused":false}]},{"t":2689.4000000059605,"playhead":2014000,"playing":true,"videoSrc":"/api/projects/ef1d7a34-4a02-4223-8698-71fec4c6aab1/assets/f933d4da1e24426fa0ae9b99e83c3899/media","videoTime":0,"videoPaused":false,"gap":null,"audios":[{"src":"/api/projects/ef1d7a34-4a02-4223-8698-71fec4c6aab1/assets/50f9211a494b456e969314f8c3f6fcbd/media","time":0.219718,"paused":false}]},{"t":2715.800000011921,"playhead":2004000,"playing":true,"videoSrc":"/api/projects/ef1d7a34-4a02-4223-8698-71fec4c6aab1/assets/f933d4da1e24426fa0ae9b99e83c3899/media","videoTime":0.0096,"videoPaused":false,"gap":null,"audios":[{"src":"/api/projects/ef1d7a34-4a02-4223-8698-71fec4c6aab1/assets/50f9211a494b456e969314f8c3f6fcbd/media","time":0.242933,"paused":false}]},{"t":2739.800000011921,"playhead":2021000,"playing":true,"videoSrc":"/api/projects/ef1d7a34-4a02-4223-8698-71fec4c6aab1/assets/f933d4da1e24426fa0ae9b99e83c3899/media","videoTime":0.0336,"videoPaused":false,"gap":null,"audios":[{"src":"/api/projects/ef1d7a34-4a02-4223-8698-71fec4c6aab1/assets/50f9211a494b456e969314f8c3f6fcbd/media","time":0.270582,"paused":false}]}]
+
+    expect(received).toBeGreaterThanOrEqual(expected)
+
+    Expected: >= 2014000
+    Received:    2004000
+
+      176 |   for (let index = 1; index < samples.length; index += 1) {
+      177 |     expect(samples[index].playhead, `playhead rewind at sample ${index}: ${JSON.stringify(samples.slice(Math.max(0, index - 2), index + 2))}`)
+    > 178 |       .toBeGreaterThanOrEqual(samples[index - 1].playhead);
+          |        ^
+      179 |   }
+      180 |   const playing = samples.filter((sample) => sample.playing);
+      181 |   const redSamples = playing.filter((sample) => sample.playhead >= 150_000 && sample.playhead <= 650_000);
+        at C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-phase3-du04\web\e2e\du04-playback.spec.ts:178:8
+
+    attachment #1: screenshot (image/png) 鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€
+    test-results\du04-playback-real-Chromiu-72caa-ange-tail-without-rewinding-repeat1\test-failed-1.png
+    鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€
+
+    Error Context: test-results\du04-playback-real-Chromiu-72caa-ange-tail-without-rewinding-repeat1\error-context.md
+
+    attachment #3: trace (application/zip) 鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€
+    test-results\du04-playback-real-Chromiu-72caa-ange-tail-without-rewinding-repeat1\trace.zip
+    Usage:
+
+        npx playwright show-trace test-results\du04-playback-real-Chromiu-72caa-ange-tail-without-rewinding-repeat1\trace.zip
+
+    鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€
+
+  2 failed
+    e2e\du04-playback.spec.ts:95:1 鈥?real Chromium playback crosses trimmed clip, gap, next clip and looped selected-range tail without rewinding 
+    e2e\du04-playback.spec.ts:95:1 鈥?real Chromium playback crosses trimmed clip, gap, next clip and looped selected-range tail without rewinding 
+exit=1 end=2026-12-15T21:29:46.4335880+08:00

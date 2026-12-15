@@ -92,6 +92,8 @@ DU-04命令使用既有 `project_documents` 保存不可变Timeline快照及 `ti
 
 DU-03旧计划若请求字幕却未持久化字幕，GET迁移只标记`legacy_subtitles_pending`并显示待恢复状态；不在读取时调用Provider，也不把空字幕当作迁移完成。原有开剪批准先创建持久`timeline_subtitles`任务，ASR在事务外运行并校验无效行，再以冻结Timeline ref做CAS新增带字幕的正式revision，随后从该IR创建render。恢复期间手改则拒绝旧结果；若字幕已提交而后续任务入队前中断，显式重试复用已提交结果，不重复ASR。恢复前手动导出明确409，旧成片仍可下载。该流程只用于旧计划升级，不新增分析模型或剪辑真源。
 
+恢复任务因编辑冲突失败或被取消后，原批准重放仍返回原任务；用户可通过`POST /api/projects/{id}/subtitle-recovery-jobs`显式基于当前Timeline revision重新排队。服务端仍要求已有开剪批准、归属与CSRF，并以新幂等键冻结当前IR；恢复时保留手改字幕。字幕提交事务还校验Job lease/fencing、取消位和当前任务指针，不让旧attempt复活。409响应的`current_revision`仅在已知相关版本时提供，Timeline错误契约将它声明为可选；资源413在OpenAPI明确列出。
+
 短片段迁移按旧Renderer的整数累计帧分配确定必要起点位移，保留源区间/hash和联动音频/字幕映射，在`legacy_frame_allocation`与`legacy_time_changes`记录实际变化；手动编辑仍拒绝重叠。非音乐loop拒绝；重排校验所有实际移动的锁定联动对象；仅当前视频替换会解除其旧源联动，后续裁切不改写旧素材原声。
 
 实际入口为 `GET /api/projects/{id}/timeline`、`POST /api/projects/{id}/commands`、`POST /api/projects/{id}/export-jobs`（新任务202，幂等重放200）。React在本地IR上即时定位/播放、字幕覆盖和音频同步，不创建全片Job；原片 `GET .../assets/{id}/media` 在 `?proxy=1` 时显式生成并完整解码校验缓存的640×360 H.264代理。代理按Asset ID+完整内容hash派生的有界文件名原子发布，原片不变。正式导出始终为FFmpeg H.264/yuv420p/AAC、720p30/48k立体声，并经FFprobe和完整解码后发布。

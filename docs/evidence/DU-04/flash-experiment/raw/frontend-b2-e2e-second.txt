@@ -1,0 +1,14 @@
+b2 e2e second run start: 2026-12-15T21:17:47.0188618+08:00
+[WebServer] INFO:     Started server process [22556]
+[WebServer] INFO:     Waiting for application startup.
+[WebServer] INFO:     Application startup complete.
+[WebServer] INFO:     Uvicorn running on http://127.0.0.1:18002 (Press CTRL+C to quit)
+
+Running 3 tests using 1 worker
+
+  ok 1 e2e\du04-playback.spec.ts:95:1 鈥?real Chromium playback crosses trimmed clip, gap, next clip and looped selected-range tail without rewinding (9.6s)
+  ok 2 e2e\du04-playback.spec.ts:224:1 鈥?real 409 conflict keeps the draft across reload and resubmits against the latest revision (3.9s)
+  ok 3 e2e\du04-playback.spec.ts:293:1 鈥?real WebAudio gain produces proportionally louder PCM RMS above 1 and cleans up on navigation (6.5s)
+
+  3 passed (39.3s)
+exit=0 end=2026-12-15T21:18:29.4126264+08:00

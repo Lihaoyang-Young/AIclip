@@ -1,0 +1,21 @@
+b2 e2e first run start: 2026-12-15T21:17:08.5975770+08:00
+[WebServer] INFO:     Started server process [132]
+[WebServer] INFO:     Waiting for application startup.
+[WebServer] INFO:     Application startup complete.
+[WebServer] INFO:     Uvicorn running on http://127.0.0.1:18002 (Press CTRL+C to quit)
+[WebServer] error when starting dev server:
+[WebServer]   Plugin: vite:command-lock
+[WebServer]   Error: Found another Vite dev process for this project at http://127.0.0.1:15174/ (PID 22908).
+[WebServer]   Pass --bypass-lock to bypass this check.
+[WebServer]       at scanCommandLocks (file:///C:/Users/lpp/AppData/Local/Temp/opencode/AIclip-phase3-du04/web/node_modules/vite/dist/node/cli.js:741:9)
+[WebServer]       at async Object.publish (file:///C:/Users/lpp/AppData/Local/Temp/opencode/AIclip-phase3-du04/web/node_modules/vite/dist/node/cli.js:808:4)
+[WebServer]       at async BasicMinimalPluginContext.configureServer (file:///C:/Users/lpp/AppData/Local/Temp/opencode/AIclip-phase3-du04/web/node_modules/vite/dist/node/cli.js:852:3)
+[WebServer]       at async applyMiddlewares (file:///C:/Users/lpp/AppData/Local/Temp/opencode/AIclip-phase3-du04/web/node_modules/vite/dist/node/chunks/node.js:26114:84)
+[WebServer]       at async _createServer (file:///C:/Users/lpp/AppData/Local/Temp/opencode/AIclip-phase3-du04/web/node_modules/vite/dist/node/chunks/node.js:26026:3)
+[WebServer]       at async CAC.<anonymous> (file:///C:/Users/lpp/AppData/Local/Temp/opencode/AIclip-phase3-du04/web/node_modules/vite/dist/node/cli.js:965:18) {
+[WebServer]     plugin: 'vite:command-lock',
+[WebServer]     hook: 'configureServer'
+[WebServer]   }
+Error: Process from config.webServer was not able to start. Exit code: 1
+
+exit=1 end=2026-12-15T21:17:26.2056369+08:00

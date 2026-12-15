@@ -1,0 +1,95 @@
+b2 gain diag3 run start: 2026-12-15T21:24:08.7467854+08:00
+[WebServer] INFO:     Started server process [25948]
+[WebServer] INFO:     Waiting for application startup.
+[WebServer] INFO:     Application startup complete.
+[WebServer] INFO:     Uvicorn running on http://127.0.0.1:18002 (Press CTRL+C to quit)
+
+Running 4 tests using 1 worker
+
+[b2-gain-low] {"values":[0.008804158739863654,0.008847526771528098,0.00885329943157632,0.008804737973543775,0.00887398497843448,0.008805730674457907],"state":{"taps":1,"gainValues":[0.10000000149011612],"contextStates":["running"],"resumes":0,"closes":0,"disconnects":0,"events":["mark:added","create-gain:0","media:1:/api/projects/e3670f28-6f12-4e38-8553-c8819771a77f/assets/23af29d14fb84a25b0bbe64c961275e0/media","create-source:media=1","gain-connect:0:gain=1.000","mark:before-save-low","mark:saved-low","mark:before-play-low"]},"audio":{"count":1,"first":{"currentTime":1.591314,"paused":false,"readyState":4,"ended":false,"volume":1,"muted":false,"playbackRate":1,"src":"/api/projects/e3670f28-6f12-4e38-8553-c8819771a77f/assets/23af29d14fb84a25b0bbe64c961275e0/media"}}}
+[b2-gain-high] {"values":[0.13265030939855663,0.132095762101786,0.1331088763378513,0.13214279854828465,0.13208595780371776,0.13279948916876477],"state":{"taps":1,"gainValues":[1.5],"contextStates":["running"],"resumes":0,"closes":0,"disconnects":0,"events":["mark:added","create-gain:0","media:1:/api/projects/e3670f28-6f12-4e38-8553-c8819771a77f/assets/23af29d14fb84a25b0bbe64c961275e0/media","create-source:media=1","gain-connect:0:gain=1.000","mark:before-save-low","mark:saved-low","mark:before-play-low","mark:before-save-high","mark:saved-high","mark:before-play-high"]},"audio":{"count":1,"first":{"currentTime":1.637371,"paused":false,"readyState":4,"ended":false,"volume":1,"muted":false,"playbackRate":1,"src":"/api/projects/e3670f28-6f12-4e38-8553-c8819771a77f/assets/23af29d14fb84a25b0bbe64c961275e0/media"}}}
+[b2-webaudio] {"lowRms":0.008844513458566261,"highRms":0.13266769964764039,"ratio":14.999999747769785,"lowState":{"taps":1,"gainValues":[0.10000000149011612],"contextStates":["running"],"resumes":0,"closes":0,"disconnects":0,"events":["mark:added","create-gain:0","media:1:/api/projects/e3670f28-6f12-4e38-8553-c8819771a77f/assets/23af29d14fb84a25b0bbe64c961275e0/media","create-source:media=1","gain-connect:0:gain=1.000","mark:before-save-low","mark:saved-low","mark:before-play-low"]},"highState":{"taps":1,"gainValues":[1.5],"contextStates":["running"],"resumes":0,"closes":0,"disconnects":0,"events":["mark:added","create-gain:0","media:1:/api/projects/e3670f28-6f12-4e38-8553-c8819771a77f/assets/23af29d14fb84a25b0bbe64c961275e0/media","create-source:media=1","gain-connect:0:gain=1.000","mark:before-save-low","mark:saved-low","mark:before-play-low","mark:before-save-high","mark:saved-high","mark:before-play-high"]},"lowAudio":{"count":1,"first":{"currentTime":1.591314,"paused":false,"readyState":4,"ended":false,"volume":1,"muted":false,"playbackRate":1,"src":"/api/projects/e3670f28-6f12-4e38-8553-c8819771a77f/assets/23af29d14fb84a25b0bbe64c961275e0/media"}},"highAudio":{"count":1,"first":{"currentTime":1.637371,"paused":false,"readyState":4,"ended":false,"volume":1,"muted":false,"playbackRate":1,"src":"/api/projects/e3670f28-6f12-4e38-8553-c8819771a77f/assets/23af29d14fb84a25b0bbe64c961275e0/media"}},"lowValues":[0.0088,0.00885,0.00885,0.0088,0.00887,0.00881],"highValues":[0.13265,0.1321,0.13311,0.13214,0.13209,0.1328]}
+[b2-cleanup] {"taps":1,"gainValues":[1.5],"contextStates":["closed"],"resumes":0,"closes":1,"disconnects":2,"events":["mark:added","create-gain:0","media:1:/api/projects/e3670f28-6f12-4e38-8553-c8819771a77f/assets/23af29d14fb84a25b0bbe64c961275e0/media","create-source:media=1","gain-connect:0:gain=1.000","mark:before-save-low","mark:saved-low","mark:before-play-low","mark:before-save-high","mark:saved-high","mark:before-play-high","disconnect:MediaElementAudioSourceNode:gain=-1","disconnect:GainNode:gain=0"]}
+  ok 1 e2e\du04-playback.spec.ts:295:1 鈥?real WebAudio gain produces proportionally louder PCM RMS above 1 and cleans up on navigation (7.5s)
+[b2-gain-low] {"values":[0,0,0,0,0,0],"state":{"taps":2,"gainValues":[0.10000000149011612,0.10000000149011612],"contextStates":["running","running"],"resumes":0,"closes":0,"disconnects":2,"events":["mark:added","create-gain:0","media:1:/api/projects/92c4a63b-cf6b-4642-a077-a1edcf95aa5e/assets/32539ffb80344fe880f2ddc5454b1a18/media","create-source:media=1","gain-connect:0:gain=1.000","mark:before-save-low","mark:saved-low","mark:before-play-low","disconnect:MediaElementAudioSourceNode:gain=-1","disconnect:GainNode:gain=0","create-gain:1","media:2:/api/projects/92c4a63b-cf6b-4642-a077-a1edcf95aa5e/assets/32539ffb80344fe880f2ddc5454b1a18/media","create-source:media=2","gain-connect:1:gain=1.000"]},"audio":{"count":1,"first":{"currentTime":1.608639,"paused":false,"readyState":4,"ended":false,"volume":1,"muted":false,"playbackRate":1,"src":"/api/projects/92c4a63b-cf6b-4642-a077-a1edcf95aa5e/assets/32539ffb80344fe880f2ddc5454b1a18/media"}}}
+  x  2 e2e\du04-playback.spec.ts:295:1 鈥?real WebAudio gain produces proportionally louder PCM RMS above 1 and cleans up on navigation (5.2s)
+[b2-gain-low] {"values":[0.008841458445986543,0.008852229972554538,0.008846393605712578,0.008804737973543775,0.00887398497843448,0.008805730674457907],"state":{"taps":1,"gainValues":[0.10000000149011612],"contextStates":["running"],"resumes":0,"closes":0,"disconnects":0,"events":["mark:added","create-gain:0","media:1:/api/projects/9bb6f013-726b-43c6-9693-f05db0c46212/assets/f290eb750937473996c4cf46556e893d/media","create-source:media=1","gain-connect:0:gain=1.000","mark:before-save-low","mark:saved-low","mark:before-play-low"]},"audio":{"count":1,"first":{"currentTime":1.589333,"paused":false,"readyState":4,"ended":false,"volume":1,"muted":false,"playbackRate":1,"src":"/api/projects/9bb6f013-726b-43c6-9693-f05db0c46212/assets/f290eb750937473996c4cf46556e893d/media"}}}
+[b2-gain-high] {"values":[0.13214279854828465,0.132712899369756,0.13282505121122862,0.1320710672902619,0.13212396143678873,0.13217564009210142],"state":{"taps":1,"gainValues":[1.5],"contextStates":["running"],"resumes":0,"closes":0,"disconnects":0,"events":["mark:added","create-gain:0","media:1:/api/projects/9bb6f013-726b-43c6-9693-f05db0c46212/assets/f290eb750937473996c4cf46556e893d/media","create-source:media=1","gain-connect:0:gain=1.000","mark:before-save-low","mark:saved-low","mark:before-play-low","mark:before-save-high","mark:saved-high","mark:before-play-high"]},"audio":{"count":1,"first":{"currentTime":1.589333,"paused":false,"readyState":4,"ended":false,"volume":1,"muted":false,"playbackRate":1,"src":"/api/projects/9bb6f013-726b-43c6-9693-f05db0c46212/assets/f290eb750937473996c4cf46556e893d/media"}}}
+[b2-webaudio] {"lowRms":0.008844513458566261,"highRms":0.13217564009210142,"ratio":14.944365307521137,"lowState":{"taps":1,"gainValues":[0.10000000149011612],"contextStates":["running"],"resumes":0,"closes":0,"disconnects":0,"events":["mark:added","create-gain:0","media:1:/api/projects/9bb6f013-726b-43c6-9693-f05db0c46212/assets/f290eb750937473996c4cf46556e893d/media","create-source:media=1","gain-connect:0:gain=1.000","mark:before-save-low","mark:saved-low","mark:before-play-low"]},"highState":{"taps":1,"gainValues":[1.5],"contextStates":["running"],"resumes":0,"closes":0,"disconnects":0,"events":["mark:added","create-gain:0","media:1:/api/projects/9bb6f013-726b-43c6-9693-f05db0c46212/assets/f290eb750937473996c4cf46556e893d/media","create-source:media=1","gain-connect:0:gain=1.000","mark:before-save-low","mark:saved-low","mark:before-play-low","mark:before-save-high","mark:saved-high","mark:before-play-high"]},"lowAudio":{"count":1,"first":{"currentTime":1.589333,"paused":false,"readyState":4,"ended":false,"volume":1,"muted":false,"playbackRate":1,"src":"/api/projects/9bb6f013-726b-43c6-9693-f05db0c46212/assets/f290eb750937473996c4cf46556e893d/media"}},"highAudio":{"count":1,"first":{"currentTime":1.589333,"paused":false,"readyState":4,"ended":false,"volume":1,"muted":false,"playbackRate":1,"src":"/api/projects/9bb6f013-726b-43c6-9693-f05db0c46212/assets/f290eb750937473996c4cf46556e893d/media"}},"lowValues":[0.00884,0.00885,0.00885,0.0088,0.00887,0.00881],"highValues":[0.13214,0.13271,0.13283,0.13207,0.13212,0.13218]}
+[b2-cleanup] {"taps":1,"gainValues":[1.5],"contextStates":["closed"],"resumes":0,"closes":1,"disconnects":2,"events":["mark:added","create-gain:0","media:1:/api/projects/9bb6f013-726b-43c6-9693-f05db0c46212/assets/f290eb750937473996c4cf46556e893d/media","create-source:media=1","gain-connect:0:gain=1.000","mark:before-save-low","mark:saved-low","mark:before-play-low","mark:before-save-high","mark:saved-high","mark:before-play-high","disconnect:MediaElementAudioSourceNode:gain=-1","disconnect:GainNode:gain=0"]}
+  ok 3 e2e\du04-playback.spec.ts:295:1 鈥?real WebAudio gain produces proportionally louder PCM RMS above 1 and cleans up on navigation (7.0s)
+[b2-gain-low] {"values":[0,0,0,0,0,0],"state":{"taps":2,"gainValues":[0.10000000149011612,0.10000000149011612],"contextStates":["running","running"],"resumes":0,"closes":0,"disconnects":2,"events":["mark:added","create-gain:0","media:1:/api/projects/32f14c4f-1fbf-49a0-9823-055b3cd51962/assets/80c01097fbed4a08b5c8ca05f1843745/media","create-source:media=1","gain-connect:0:gain=1.000","mark:before-save-low","mark:saved-low","mark:before-play-low","disconnect:MediaElementAudioSourceNode:gain=-1","disconnect:GainNode:gain=0","create-gain:1","media:2:/api/projects/32f14c4f-1fbf-49a0-9823-055b3cd51962/assets/80c01097fbed4a08b5c8ca05f1843745/media","create-source:media=2","gain-connect:1:gain=1.000"]},"audio":{"count":1,"first":{"currentTime":1.621333,"paused":false,"readyState":4,"ended":false,"volume":1,"muted":false,"playbackRate":1,"src":"/api/projects/32f14c4f-1fbf-49a0-9823-055b3cd51962/assets/80c01097fbed4a08b5c8ca05f1843745/media"}}}
+  x  4 e2e\du04-playback.spec.ts:295:1 鈥?real WebAudio gain produces proportionally louder PCM RMS above 1 and cleans up on navigation (6.0s)
+
+
+  1) e2e\du04-playback.spec.ts:295:1 鈥?real WebAudio gain produces proportionally louder PCM RMS above 1 and cleans up on navigation 
+
+    Error: no audible PCM RMS samples: [0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]
+
+    expect(received).toBeGreaterThan(expected)
+
+    Expected: > 5
+    Received:   0
+
+      444 |   const medianPositive = (values: number[]) => {
+      445 |     const positive = values.filter((value) => value > 0.001).sort((a, b) => a - b);
+    > 446 |     expect(positive.length, `no audible PCM RMS samples: ${JSON.stringify(values)}`).toBeGreaterThan(5);
+          |                                                                                      ^
+      447 |     return positive[Math.floor(positive.length / 2)];
+      448 |   };
+      449 |   await page.getByLabel("鏃堕棿杞存挱鏀句綅缃?).fill("0");
+        at medianPositive (C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-phase3-du04\web\e2e\du04-playback.spec.ts:446:86)
+        at C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-phase3-du04\web\e2e\du04-playback.spec.ts:458:18
+
+    attachment #1: screenshot (image/png) 鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€
+    test-results\du04-playback-real-WebAudi-1bba6-and-cleans-up-on-navigation-repeat1\test-failed-1.png
+    鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€
+
+    Error Context: test-results\du04-playback-real-WebAudi-1bba6-and-cleans-up-on-navigation-repeat1\error-context.md
+
+    attachment #3: trace (application/zip) 鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€
+    test-results\du04-playback-real-WebAudi-1bba6-and-cleans-up-on-navigation-repeat1\trace.zip
+    Usage:
+
+        npx playwright show-trace test-results\du04-playback-real-WebAudi-1bba6-and-cleans-up-on-navigation-repeat1\trace.zip
+
+    鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€
+
+  2) e2e\du04-playback.spec.ts:295:1 鈥?real WebAudio gain produces proportionally louder PCM RMS above 1 and cleans up on navigation 
+
+    Error: no audible PCM RMS samples: [0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]
+
+    expect(received).toBeGreaterThan(expected)
+
+    Expected: > 5
+    Received:   0
+
+      444 |   const medianPositive = (values: number[]) => {
+      445 |     const positive = values.filter((value) => value > 0.001).sort((a, b) => a - b);
+    > 446 |     expect(positive.length, `no audible PCM RMS samples: ${JSON.stringify(values)}`).toBeGreaterThan(5);
+          |                                                                                      ^
+      447 |     return positive[Math.floor(positive.length / 2)];
+      448 |   };
+      449 |   await page.getByLabel("鏃堕棿杞存挱鏀句綅缃?).fill("0");
+        at medianPositive (C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-phase3-du04\web\e2e\du04-playback.spec.ts:446:86)
+        at C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-phase3-du04\web\e2e\du04-playback.spec.ts:458:18
+
+    attachment #1: screenshot (image/png) 鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€
+    test-results\du04-playback-real-WebAudi-1bba6-and-cleans-up-on-navigation-repeat3\test-failed-1.png
+    鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€
+
+    Error Context: test-results\du04-playback-real-WebAudi-1bba6-and-cleans-up-on-navigation-repeat3\error-context.md
+
+    attachment #3: trace (application/zip) 鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€
+    test-results\du04-playback-real-WebAudi-1bba6-and-cleans-up-on-navigation-repeat3\trace.zip
+    Usage:
+
+        npx playwright show-trace test-results\du04-playback-real-WebAudi-1bba6-and-cleans-up-on-navigation-repeat3\trace.zip
+
+    鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€
+
+  2 failed
+    e2e\du04-playback.spec.ts:295:1 鈥?real WebAudio gain produces proportionally louder PCM RMS above 1 and cleans up on navigation 
+    e2e\du04-playback.spec.ts:295:1 鈥?real WebAudio gain produces proportionally louder PCM RMS above 1 and cleans up on navigation 
+  2 passed (38.7s)
+exit=1 end=2026-12-15T21:24:50.6546742+08:00

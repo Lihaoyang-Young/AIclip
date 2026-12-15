@@ -1,0 +1,206 @@
+FFFFF                                                                    [100%]
+================================== FAILURES ===================================
+_ test_f01_readonly_timeline_init_does_not_conflict_and_replay_is_idempotent __
+
+tmp_path = WindowsPath('C:/Users/lpp/AppData/Local/Temp/pytest-of-lpp/pytest-261/test_f01_readonly_timeline_ini0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x000001FCACC0A190>
+
+    def test_f01_readonly_timeline_init_does_not_conflict_and_replay_is_idempotent(
+        tmp_path: Path, monkeypatch: pytest.MonkeyPatch,
+    ) -> None:
+        with Provider() as provider:
+            app, client, worker, project_id, queued = _prepare_queued_selection(
+                tmp_path, monkeypatch, provider, "SelectionInit",
+            )
+            with client:
+                # Approval fixes the selection baseline without waiting for a page view.
+                approved_ws = _workspace(client, project_id)
+>               assert approved_ws["timeline"] is not None
+E               assert None is not None
+
+tests\p3\test_du04_selection.py:360: AssertionError
+_ test_f02_manual_edit_before_selection_rejects_attempt_and_retry_without_provider_calls _
+
+tmp_path = WindowsPath('C:/Users/lpp/AppData/Local/Temp/pytest-of-lpp/pytest-261/test_f02_manual_edit_before_se0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x000001FCAFCFA190>
+
+    def test_f02_manual_edit_before_selection_rejects_attempt_and_retry_without_provider_calls(
+        tmp_path: Path, monkeypatch: pytest.MonkeyPatch,
+    ) -> None:
+        with Provider() as provider:
+            app, client, worker, project_id, queued = _prepare_queued_selection(
+                tmp_path, monkeypatch, provider, "SelectionManualEarly",
+            )
+            with client:
+                asset = _workspace(client, project_id)["assets"][0]
+                timeline = _timeline_get(client, project_id)
+                edited = client.post(
+                    f"/api/projects/{project_id}/commands",
+                    json={
+                        "timeline_id": timeline["timeline"]["id"],
+                        "expected_revision": timeline["timeline"]["revision"],
+                        "idempotency_key": "manual-before-selection",
+                        "commands": [{
+                            "type": "add_clip", "track_id": "video-v1",
+                            "asset_id": asset["asset_id"],
+                        }],
+                    },
+                    headers=_csrf(client),
+                )
+                assert edited.status_code == 200, edited.text
+                edited_timeline = edited.json()["timeline"]
+                assert edited_timeline["revision"] == 2
+                assert len(_clips(edited_timeline, "video")) == 1
+                calls_before = provider.calls
+                assert calls_before == (1, 0)
+    
+                assert worker.run_once() is True
+                workspace = _workspace(client, project_id)
+                failed = _job(workspace, queued["job_id"])
+                assert failed["status"] == "failed", failed
+                assert failed["error_code"] == "timeline_conflict"
+>               assert provider.calls == calls_before
+E               assert (2, 1) == (1, 0)
+E                 
+E                 At index 0 diff: 2 != 1
+E                 Use -v to get more diff
+
+tests\p3\test_du04_selection.py:452: AssertionError
+_____ test_f02_manual_edit_during_model_call_blocks_asr_before_it_starts ______
+
+tmp_path = WindowsPath('C:/Users/lpp/AppData/Local/Temp/pytest-of-lpp/pytest-261/test_f02_manual_edit_during_mo0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x000001FCAFF4AE70>
+
+    def test_f02_manual_edit_during_model_call_blocks_asr_before_it_starts(
+        tmp_path: Path, monkeypatch: pytest.MonkeyPatch,
+    ) -> None:
+        with Provider() as provider:
+            app, client, worker, project_id, queued = _prepare_queued_selection(
+                tmp_path, monkeypatch, provider, "SelectionManualDuringModel",
+            )
+            with client:
+                provider.analysis_started = threading.Event()
+                provider.analysis_release = threading.Event()
+                with ThreadPoolExecutor(max_workers=1) as executor:
+                    future = executor.submit(worker.run_once)
+                    try:
+                        assert provider.analysis_started.wait(timeout=15), "selection model call never started"
+                        assert provider.calls == (2, 0)
+                        asset = _workspace(client, project_id)["assets"][0]
+                        timeline = _timeline_get(client, project_id)
+                        edited = client.post(
+                            f"/api/projects/{project_id}/commands",
+                            json={
+                                "timeline_id": timeline["timeline"]["id"],
+                                "expected_revision": timeline["timeline"]["revision"],
+                                "idempotency_key": "manual-during-selection-model",
+                                "commands": [{
+                                    "type": "add_clip", "track_id": "video-v1",
+                                    "asset_id": asset["asset_id"],
+                                }],
+                            },
+                            headers=_csrf(client),
+                        )
+                        assert edited.status_code == 200, edited.text
+                        edited_timeline = edited.json()["timeline"]
+                        provider.analysis_release.set()
+                        assert future.result(timeout=30) is True
+                    finally:
+                        provider.analysis_release.set()
+    
+                workspace = _workspace(client, project_id)
+                failed = _job(workspace, queued["job_id"])
+                assert failed["status"] == "failed" and failed["error_code"] == "timeline_conflict", failed
+                # Analysis was already in flight (unavoidable), but ASR must never start.
+>               assert provider.calls == (2, 0)
+E               assert (2, 1) == (2, 0)
+E                 
+E                 At index 1 diff: 1 != 0
+E                 Use -v to get more diff
+
+tests\p3\test_du04_selection.py:532: AssertionError
+___ test_f03_asr_rows_are_validated_and_invalid_rows_discarded_with_warning ___
+
+tmp_path = WindowsPath('C:/Users/lpp/AppData/Local/Temp/pytest-of-lpp/pytest-261/test_f03_asr_rows_are_validate0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x000001FCAFDB9E10>
+
+    def test_f03_asr_rows_are_validated_and_invalid_rows_discarded_with_warning(
+        tmp_path: Path, monkeypatch: pytest.MonkeyPatch,
+    ) -> None:
+        with Provider() as provider:
+            app, client, worker, project_id, queued = _prepare_queued_selection(
+                tmp_path, monkeypatch, provider, "SelectionASRMixed",
+            )
+            with client:
+                provider.asr_sentences = [
+                    {"begin_time": 100, "end_time": 400, "text": "  Valid   line  ", "sentence_end": True},
+                    {"begin_time": 0, "end_time": 100, "text": None, "sentence_end": True},
+                    {"begin_time": 0, "end_time": 100, "text": "", "sentence_end": True},
+                    {"begin_time": 0, "end_time": 100, "text": "  \n\t ", "sentence_end": True},
+                    {"begin_time": 0, "end_time": 100, "text": 123, "sentence_end": True},
+                    {"begin_time": 0, "end_time": 100, "text": "bad\x00line", "sentence_end": True},
+                    {"begin_time": 0, "end_time": 100, "text": "x" * 251, "sentence_end": True},
+                    {"begin_time": 1500, "end_time": 2000, "text": "Too late", "sentence_end": True},
+                    {"begin_time": 500, "end_time": 900, "text": "Second line", "sentence_end": True},
+                ]
+                assert worker.run_once() is True
+                workspace = _workspace(client, project_id)
+                selection = _job(workspace, queued["job_id"])
+>               assert selection["status"] == "waiting_approval", json.dumps(selection, ensure_ascii=False)
+E               AssertionError: {"job_id": "e401e84603df4f17916f9685b8141df4", "project_id": "6ab4b967-d913-40c4-a08a-0c70f62d2d7a", "type": "selection", "status": "failed", "input_revision": 7, "input_hash": "a118875658579b39970294b5546255202ada9fa4df62b08ad4d2b2760eb7401d", "attempt": 1, "progress": 0.0, "cancel_requested": false, "result": null, "error_code": "internal_error", "error_message": "任务执行失败，可安全重试", "retry_of_job_id": null, "created_at": "2026-12-15T13:17:19.480666Z", "updated_at": "2026-12-15T13:17:20.259400Z", "finished_at": "2026-12-15T13:17:20.259400Z"}
+E               assert 'failed' == 'waiting_approval'
+E                 
+E                 - waiting_approval
+E                 + failed
+
+tests\p3\test_du04_selection.py:565: AssertionError
+_______ test_f03_caption_validation_covers_source_type_and_time_ranges ________
+
+tmp_path = WindowsPath('C:/Users/lpp/AppData/Local/Temp/pytest-of-lpp/pytest-261/test_f03_caption_validation_co0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x000001FCB0027CE0>
+
+    def test_f03_caption_validation_covers_source_type_and_time_ranges(
+        tmp_path: Path, monkeypatch: pytest.MonkeyPatch,
+    ) -> None:
+        with Provider() as provider:
+            app, client, worker, project_id, queued = _prepare_queued_selection(
+                tmp_path, monkeypatch, provider, "SelectionASRSources",
+            )
+            with client:
+                import core.transcription as transcription_module
+    
+                def fake_transcribe(*_args: Any, **_kwargs: Any) -> tuple[list[dict[str, Any]], tuple[str, ...]]:
+                    return [
+                        {"source_id": "video_01", "start": 0.1, "end": 0.4, "text": "Kept cue"},
+                        {"source_id": "video_99", "start": 0.1, "end": 0.4, "text": "Unknown source"},
+                        {"source_id": "video_01", "start": -1, "end": 0.4, "text": "Negative start"},
+                        {"source_id": "video_01", "start": 0.1, "end": 5.0, "text": "Too long range"},
+                        {"source_id": "video_01", "start": 0.1, "end": 0.4, "text": None},
+                        {"source_id": "video_01", "start": 0.1, "end": 0.4, "text": "bad\x00text"},
+                    ], ("ASR partial warning",)
+    
+                monkeypatch.setattr(transcription_module, "transcribe_selected", fake_transcribe)
+                assert worker.run_once() is True
+                workspace = _workspace(client, project_id)
+                selection = _job(workspace, queued["job_id"])
+>               assert selection["status"] == "waiting_approval", json.dumps(selection, ensure_ascii=False)
+E               AssertionError: {"job_id": "88a32f005cd14c7798cdd7e0a08618e7", "project_id": "6a39af01-121d-406e-bd53-38c82f5104f1", "type": "selection", "status": "failed", "input_revision": 7, "input_hash": "745881b3a1033c0fc747d9a0a4832f23968314921061b1d021237669c259caa4", "attempt": 1, "progress": 0.0, "cancel_requested": false, "result": null, "error_code": "internal_error", "error_message": "任务执行失败，可安全重试", "retry_of_job_id": null, "created_at": "2026-12-15T13:17:22.635951Z", "updated_at": "2026-12-15T13:17:23.261571Z", "finished_at": "2026-12-15T13:17:23.261571Z"}
+E               assert 'failed' == 'waiting_approval'
+E                 
+E                 - waiting_approval
+E                 + failed
+
+tests\p3\test_du04_selection.py:610: AssertionError
+============================== warnings summary ===============================
+.venv\Lib\site-packages\fastapi\testclient.py:1
+  C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-phase3-du04\.venv\Lib\site-packages\fastapi\testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.
+    from starlette.testclient import TestClient as TestClient  # noqa
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ===========================
+FAILED tests/p3/test_du04_selection.py::test_f01_readonly_timeline_init_does_not_conflict_and_replay_is_idempotent
+FAILED tests/p3/test_du04_selection.py::test_f02_manual_edit_before_selection_rejects_attempt_and_retry_without_provider_calls
+FAILED tests/p3/test_du04_selection.py::test_f02_manual_edit_during_model_call_blocks_asr_before_it_starts
+FAILED tests/p3/test_du04_selection.py::test_f03_asr_rows_are_validated_and_invalid_rows_discarded_with_warning
+FAILED tests/p3/test_du04_selection.py::test_f03_caption_validation_covers_source_type_and_time_ranges
+5 failed, 1 warning in 17.03s
