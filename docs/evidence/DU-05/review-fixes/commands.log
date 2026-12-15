@@ -86,3 +86,10 @@ $env:Path = "C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-phase3-du05\.venv\S
 # CHECK OK ... paths=26, EXIT=0
 & $py scripts\check_phase3.py *> raw/final2-docs-check.txt
 # 54历史blob, 62映射, 14 DU, 918活动相对链接通过, EXIT=0
+git add tests/p3/test_du05_review_findings.py docs/DECISIONS.md docs/evidence/DU-05/review-fixes/...
+git commit -m "test: add DU-05 R1 E2 batch and E5 lease regressions"
+# 24acdb3bba7fc7032d0c90b915fdc9b5f2d6b20a
+git diff --stat 0720dedbf69507f9446304110e933e8556658e2d 24acdb3bba7fc7032d0c90b915fdc9b5f2d6b20a -- server web contracts
+# 空（产品代码/前端/契约零变化；仅测试与文档证据）
+git commit -m "docs: record final DU-05 R1 verification commit"
+# 最终HEAD见 git rev-parse HEAD / git log -1；仅文档，产品/测试树相对24acdb3不变；未push。

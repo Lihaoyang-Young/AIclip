@@ -8,7 +8,7 @@
 - 已`git merge --ff-only e5ee1da40fa6fe049108692dc81b403782129dda`整合主会话正式R1及证据文档（自包含`review-r1-resumed/`、`review-r1/`）；未改其报告内容。
 - 本修复产品/测试/契约改动提交SHA与最终证据提交SHA见文末“提交记录”；正式R1问题逐项ID：`DU05-R1-E1/E2/E5/E6/E7/E8`（E3/E4原为负向通过，本次继续保留回归）。
 - 契约增量：[contract-delta.md](contract-delta.md)；修复计划：[plan.md](plan.md)；原始日志/失败在[raw/](raw/)与[commands.log](commands.log)。
-- 提交记录：①产品/测试/契约/文档/证据实现提交 **`0720dedbf69507f9446304110e933e8556658e2d`**（`fix: close DU-05 R1 findings E1 E2 E5 E6 E7 E8`，基于`e5ee1da`）；②仅证据补记提交 **`95f99d5f22036011c1f74496233512dde036085f`**（移除0字节中间日志，不改变代码/测试）；③补强回归提交（`test: add DU-05 R1 E2 batch and E5 lease regressions`）新增E2同批两命令/单次消费与E5租约丢失fencing两项测试并补齐本文件/`raw/final2-*`/`raw/red-extra-*`证据，**产品代码与契约零变化**；④其后仅追加本记录的文档提交。R2固定审查SHA以`git rev-parse HEAD`记录的最终HEAD为准；最终产品与测试树相对③不变，相对①产品代码零变化。
+- 提交记录：①产品/测试/契约/文档/证据实现提交 **`0720dedbf69507f9446304110e933e8556658e2d`**（`fix: close DU-05 R1 findings E1 E2 E5 E6 E7 E8`，基于`e5ee1da`）；②仅证据补记提交 **`95f99d5f22036011c1f74496233512dde036085f`**（移除0字节中间日志，不改变代码/测试）；③补强回归提交 **`24acdb3bba7fc7032d0c90b915fdc9b5f2d6b20a`**（`test: add DU-05 R1 E2 batch and E5 lease regressions`）新增E2同批两命令/单次消费与E5租约丢失fencing两项测试并补齐本文件/`raw/final2-*`/`raw/red-extra-*`证据，**产品代码与契约零变化**；④其后仅追加本记录的文档提交。R2固定审查SHA以`git rev-parse HEAD`记录的最终HEAD为准；最终产品与测试树相对③不变，相对①产品代码零变化。
 
 ## 2. 逐项修复与验证（红→修复→复测）
 
