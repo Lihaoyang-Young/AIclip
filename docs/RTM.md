@@ -33,8 +33,8 @@ PRD为需求权威、ACCEPTANCE为用例权威。本表维护关联与**实际�
 | [P3-R027](PRD.md#p3-r027) | [DU-06](../tasks/DU-06.md) | [P3-AT027](ACCEPTANCE.md#p3-at027) | tests/p3/test_du06.py；涉及GUI配e2e/du06.spec.ts | 待记录 | HC-06 未执行 | 未实现/未执行 |
 | [P3-R028](PRD.md#p3-r028) | [DU-06](../tasks/DU-06.md) | [P3-AT028](ACCEPTANCE.md#p3-at028) | tests/p3/test_du06.py；涉及GUI配e2e/du06.spec.ts | 待记录 | HC-06 未执行 | 未实现/未执行 |
 | [P3-R029](PRD.md#p3-r029) | [DU-06](../tasks/DU-06.md) | [P3-AT029](ACCEPTANCE.md#p3-at029) | tests/p3/test_du06.py；涉及GUI配e2e/du06.spec.ts | 待记录 | HC-06 未执行 | 未实现/未执行 |
-| [P3-R030](PRD.md#p3-r030) | [DU-07](../tasks/DU-07.md) | [P3-AT030](ACCEPTANCE.md#p3-at030) | tests/p3/test_du07.py；涉及GUI配e2e/du07.spec.ts | 待记录 | HC-07 未执行 | 未实现/未执行 |
-| [P3-R031](PRD.md#p3-r031) | [DU-07](../tasks/DU-07.md) | [P3-AT031](ACCEPTANCE.md#p3-at031) | tests/p3/test_du07.py；涉及GUI配e2e/du07.spec.ts | 待记录 | HC-07 未执行 | 未实现/未执行 |
+| [P3-R030](PRD.md#p3-r030) | [DU-07](../tasks/DU-07.md) | [P3-AT030](ACCEPTANCE.md#p3-at030) | tests/p3/test_du07.py；涉及GUI配e2e/du07.spec.ts | [前期契约/DSP可行性](evidence/DU-07/preflight/summary.md)，非产品验收 | HC-07 延期未通过 | 产品未实现/AT未执行；仅native音频时序/包络准备 |
+| [P3-R031](PRD.md#p3-r031) | [DU-07](../tasks/DU-07.md) | [P3-AT031](ACCEPTANCE.md#p3-at031) | tests/p3/test_du07.py；涉及GUI配e2e/du07.spec.ts | [前期契约/DSP可行性](evidence/DU-07/preflight/summary.md)，V12响度失败保留 | HC-07 延期未通过 | 产品未实现/AT未执行；native12/13，压力归一化继续研究 |
 | [P3-R032](PRD.md#p3-r032) | [DU-08](../tasks/DU-08.md) | [P3-AT032](ACCEPTANCE.md#p3-at032) | tests/p3/test_du08.py；涉及GUI配e2e/du08.spec.ts | 待记录 | HC-08 未执行 | 未实现/未执行 |
 | [P3-R033](PRD.md#p3-r033) | [DU-08](../tasks/DU-08.md) | [P3-AT033](ACCEPTANCE.md#p3-at033) | tests/p3/test_du08.py；涉及GUI配e2e/du08.spec.ts | 待记录 | HC-08 未执行 | 未实现/未执行 |
 | [P3-R034](PRD.md#p3-r034) | [DU-08](../tasks/DU-08.md) | [P3-AT034](ACCEPTANCE.md#p3-at034) | tests/p3/test_du08.py；涉及GUI配e2e/du08.spec.ts | 待记录 | HC-08 未执行 | 未实现/未执行 |

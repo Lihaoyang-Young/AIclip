@@ -9,7 +9,7 @@
 | 主恢复入口/DU-05原候选 | `AIclip-phase3-du05` / `feat/phase3-du05` | 产品`6e3ce79`，归档HEAD`9f4c1f95c8996d3285d3fb8b065046d1c3c476fd` | 原候选固定不动，保存Review原始证据与后续准备 |
 | DU-05修复Developer | `AIclip-phase3-du05-fixes` / `fix/phase3-du05-r1` | 从`9f4c1f9`隔离 | 处理独立实验E1/E2/E5/E6/E7/E8，正式修复结果尚待运行/提交/复审 |
 | DU-06 Developer | `AIclip-phase3-du06` / `feat/phase3-du06` | 从`9f4c1f9`隔离；自身venv/npm依赖已安装成功 | Registry/转场/关键帧/混合预览D1～D3；之后需整合DU-05固定修复 |
-| DU-07准备 | 主恢复工作区`docs/evidence/DU-07/preflight/` | 不改产品 | 先做音频契约与真实DSP测量，不能冒称产品已实现 |
+| DU-07准备 | 主恢复工作区`docs/evidence/DU-07/preflight/`、`normalization-probe/` | 不改产品 | 前期契约/真实DSP最新12/13通过；高峰均比响度失败保留，另继续有界归一化研究；非产品验收 |
 | DU-08准备 | 主恢复工作区`docs/evidence/DU-08/preflight/` | 不改产品 | [12组原生FFmpeg实验](DU-08/preflight/summary.md)通过，仅可行性而非AT通过 |
 
 所有目录均在`C:\Users\lpp\AppData\Local\Temp\opencode\`下；不要覆盖或清理未提交证据，勿触碰同级DU-09。
@@ -21,6 +21,7 @@
 - 原DU-06 Flash `ses_d85456a9cffe8ucIUt5W4DuVJk`、原DU-07准备Flash `ses_d8544d894ffe0I2Onf054k5Ac6`均余额失败，未产出产品修改，不写成开发完成。
 - 接替DU-06 Developer（默认模型）`ses_d85427555ffeAxSXrgXhcb9eOx`；接替DU-07准备（默认模型）`ses_d854241daffe1CjnLr0QDIQYAL`。正常运行时不重复启动。
 - 用户随后明确“已经给deepseek flash充值”。此为用户报告，未主动探查账号/余额；后续协作可继续用Flash，不切换产品Qwen。DU-05原Developer Flash `ses_d8586aa8bffeVS2QeSIBOEmiMU`已在新修复目录接续。
+- DU-07准备会话已完成提案/测量，交接见[preflight摘要](DU-07/preflight/summary.md)：三轮10/11、10/13、12/13；首次声道/EOF/分析窗问题均保留。V12双遍loudnorm高峰均比失败仍为-26.70 LUFS，不能写成普适归一化通过。新Flash协作`ses_d85371ae7ffeECUiC4VwQkIhqo`仅写`DU-07/normalization-probe/`，预登记有界处理策略并实际复测，不修改此前失败。
 - 实际开发模型费用/Token未知，不填0；没有受控速度对照，不宣称加速倍数。
 
 ## DU-05正式R1：退回修复
@@ -31,6 +32,7 @@
 
 - 自动化`aut_27abc570c001cAMM6TcoC2JvKh`，名称“AIclip 无人值守每小时续工检查”；每1小时向主会话`ses_da4b56b3effe1bLOYVW3J9aUT7`发提醒，首次`2026-12-16T02:24:53.131+08:00`。正常运行或所有授权工作已完则忽略；仅意外停止且仍有可做工作时恢复。不保证API底层连接永不断。
 - 已实际执行`git push -u origin feat/phase3-du05`并用`git ls-remote --heads origin refs/heads/feat/phase3-du05`确认`9f4c1f95c8996d3285d3fb8b065046d1c3c476fd`；随后原始中断Review证据/恢复入口/DU-08原生实验已追加存档并回读确认`49fe71a1b20686722af25f484a5e6abc09c2ca5e`。这是GitHub分支存档，不是PR/合并/发布/验收通过。
+- 后续已推送/回读：DU08空间实验首失败/校准与状态`5b65ea48cf43a7b3a1fda51c501d0bdfff4a77ca`；正式独立R1退修报告/脚本及RTM状态`e5ee1da40fa6fe049108692dc81b403782129dda`。均不改变待修产品6e3ce79。
 - 分支push不触发当前仅main push/PR的CI；未主动创建产品PR，不把本地结果说成远端CI。后续稳定修复和DU-06～08依次归档并核对SHA。
 - HC-04 PR #23仍未有人类签核；HC-04～08可延期但不能算通过。正式真实Qwen/ASR验收仍缺新配置/费用授权，完成无关工程工作后再明确列待办。
 
