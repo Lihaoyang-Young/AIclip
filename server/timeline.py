@@ -5,10 +5,12 @@ import hashlib
 import sqlite3
 import uuid
 from copy import deepcopy
+from pathlib import Path
 from typing import Any, Iterable
 
 from pydantic import ValidationError
 
+from core.schemas import Source, validate_captions
 from server.assets import AssetService
 from server.database import Database
 from server.jobs import JobService
@@ -58,6 +60,15 @@ def _stable_id(prefix: str, seed: str) -> str:
     return f"{prefix}-{hashlib.sha256(seed.encode('utf-8')).hexdigest()[:24]}"
 
 
+class _LegacyRawCaptions(list):
+    """Marker for untrusted DU-03 raw_plan captions.
+
+    Raw rows must pass ``validate_captions`` against the bound Assets before
+    they can become Timeline subtitle clips.  The marker also distinguishes a
+    legacy migration from an already-cleaned selection caption list.
+    """
+
+
 def _asset_range(asset: sqlite3.Row | dict[str, Any]) -> tuple[int, int]:
     value = _json_loads(asset["source_range_json"])
     return int(value["start_us"]), int(value["end_us"])
@@ -102,6 +113,56 @@ def _new_media_clip(
         playback_rate=rate, linked_group_id=linked_group_id, reason=reason,
         source=_source(asset), provenance=provenance, volume=volume, muted=muted, loop=loop,
     )
+
+
+def _legacy_caption_sources(
+    edit_payload: dict[str, Any], assets: dict[str, sqlite3.Row],
+) -> list[Source]:
+    """Build the legacy caption validation context from bound Asset probes."""
+    sources: list[Source] = []
+    seen: set[str] = set()
+    bindings = edit_payload.get("asset_bindings", [])
+    if not isinstance(bindings, list):
+        return sources
+    for binding in bindings:
+        if not isinstance(binding, dict):
+            continue
+        source_id = binding.get("source_id")
+        if not isinstance(source_id, str) or not source_id or source_id in seen:
+            continue
+        asset_id = binding.get("asset_id")
+        asset = assets.get(asset_id) if isinstance(asset_id, str) else None
+        if asset is None or asset["media_type"] != "video":
+            continue
+        if asset["content_hash"] != binding.get("content_hash"):
+            continue
+        try:
+            probe = _asset_probe(asset)
+            range_start, range_end = _asset_range(asset)
+            start_us = (
+                int(probe["video_start_us"])
+                if probe.get("video_start_us") is not None else int(range_start)
+            )
+            end_us = (
+                int(probe["video_end_us"])
+                if probe.get("video_end_us") is not None else int(range_end)
+            )
+            if end_us <= start_us:
+                continue
+            storage_key = str(asset["storage_key"]) if asset["storage_key"] else "legacy-source"
+            sources.append(Source(
+                source_id,
+                Path(storage_key),
+                duration_s=end_us / 1_000_000,
+                has_audio=bool(probe.get("has_audio")),
+                video_start_s=start_us / 1_000_000,
+                video_stream_index=probe.get("video_stream_index"),
+                audio_stream_index=probe.get("audio_stream_index"),
+            ))
+            seen.add(source_id)
+        except (KeyError, TypeError, ValueError):
+            continue
+    return sources
 
 
 _LEGACY_FPS = Rational(num=30, den=1)
@@ -335,15 +396,15 @@ class TimelineService:
         return payload
 
     @staticmethod
-    def _raw_legacy_captions(payload: dict[str, Any]) -> list[dict[str, Any]]:
+    def _raw_legacy_captions(payload: dict[str, Any]) -> _LegacyRawCaptions:
         raw = payload.get("raw_plan")
         if not isinstance(raw, str) or not raw.strip():
-            return []
+            return _LegacyRawCaptions()
         try:
             parsed = json_loads_captions(raw)
         except ValueError:
-            return []
-        return parsed
+            return _LegacyRawCaptions()
+        return _LegacyRawCaptions(parsed)
 
     def import_legacy(
         self,
@@ -424,7 +485,41 @@ class TimelineService:
         }
         tracks = default_tracks()
         by_role = {track.role: track for track in tracks}
-        caption_rows = list(captions)
+        legacy_raw_captions = isinstance(captions, _LegacyRawCaptions)
+        caption_items = list(captions)
+        subtitles_requested = bool(options.get("subtitles", False))
+        metadata_warnings = list(warnings)
+        caption_rows: list[Any] = []
+        if legacy_raw_captions:
+            if subtitles_requested:
+                sources = _legacy_caption_sources(edit_payload, assets)
+                validated_captions, discarded_captions = validate_captions(
+                    caption_items, sources,
+                )
+                caption_rows = list(validated_captions)
+                if discarded_captions:
+                    warning = f"已跳过 {discarded_captions} 条无效字幕。"
+                    if warning not in metadata_warnings:
+                        metadata_warnings.append(warning)
+        elif "subtitles" not in options or subtitles_requested:
+            # Selection captions are already validated by the caller.  An
+            # explicit subtitles=false switch still suppresses them; projects
+            # with no legacy switch key retain direct-import compatibility.
+            # Raw dict rows (direct callers/back-compat fixtures) still get the
+            # caption contract validation; clean Caption objects are trusted.
+            raw_dict_items = [item for item in caption_items if isinstance(item, dict)]
+            cleaned_items = [item for item in caption_items if not isinstance(item, dict)]
+            if raw_dict_items:
+                sources = _legacy_caption_sources(edit_payload, assets)
+                validated_captions, discarded_captions = validate_captions(
+                    raw_dict_items, sources,
+                )
+                caption_rows.extend(validated_captions)
+                if discarded_captions:
+                    warning = f"已跳过 {discarded_captions} 条无效字幕。"
+                    if warning not in metadata_warnings:
+                        metadata_warnings.append(warning)
+            caption_rows.extend(cleaned_items)
         raw_rows = list(edit_payload.get("clips", []))
         if len(raw_rows) > MAX_CLIPS:
             raise ServiceError(413, "timeline_limit", "Timeline片段数量超过限制")
@@ -548,12 +643,13 @@ class TimelineService:
                 ))
         if sum(len(track.clips) for track in tracks) > MAX_CLIPS:
             raise ServiceError(413, "timeline_limit", "Timeline片段数量超过限制")
+        has_subtitle_clips = any(track.role == "subtitle" and track.clips for track in tracks)
         metadata = {
             "origin": "legacy_edit_plan", "legacy_edit_plan_ref": edit_ref,
             "fade": bool(options.get("fade", False)),
-            "subtitles_requested": bool(options.get("subtitles", False)),
-            "warnings": list(warnings),
-            "asr_subtitles_imported": any(track.role == "subtitle" and track.clips for track in tracks),
+            "subtitles_requested": subtitles_requested,
+            "warnings": metadata_warnings,
+            "asr_subtitles_imported": has_subtitle_clips,
             "legacy_frame_allocation": {
                 "fps": {"num": _LEGACY_FPS.num, "den": _LEGACY_FPS.den},
                 "source_total_us": raw_cursor,
@@ -563,6 +659,10 @@ class TimelineService:
             },
             "legacy_time_changes": time_changes,
         }
+        if legacy_raw_captions:
+            metadata["legacy_subtitles_pending"] = bool(
+                subtitles_requested and not has_subtitle_clips
+            )
         return Timeline(
             id=timeline_id, project_id=project_id, revision=revision,
             tracks=tracks, metadata=metadata,
@@ -681,7 +781,10 @@ class TimelineService:
             if item.track_id == "subtitle-s1":
                 continue
             item.source_in, item.source_out = source_in, source_out
-            item.duration_us = source_duration_to_timeline_us(source_in, source_out, item.playback_rate)
+            if not item.loop:
+                item.duration_us = source_duration_to_timeline_us(
+                    source_in, source_out, item.playback_rate,
+                )
             self._mark(item, "source_in", "source_out")
         if track.kind == "subtitle" and command.timeline_end_us is not None:
             if command.timeline_end_us <= clip.timeline_start:
@@ -1100,8 +1203,12 @@ class TimelineService:
         return TimelineRenderer(self.database, self.projects, self.assets, self.jobs)
 
 
-def json_loads_captions(raw: str) -> list[dict[str, Any]]:
-    """Read only captions from an immutable legacy raw plan; invalid ones are ignored."""
+def json_loads_captions(raw: str) -> list[Any]:
+    """Read raw caption rows from an immutable legacy plan for validation.
+
+    Malformed rows are intentionally kept so ``validate_captions`` can count
+    them as discarded and produce an accurate warning.
+    """
     import json
     try:
         payload = json.loads(raw)
@@ -1110,4 +1217,4 @@ def json_loads_captions(raw: str) -> list[dict[str, Any]]:
     rows = payload.get("captions", []) if isinstance(payload, dict) else []
     if not isinstance(rows, list):
         return []
-    return [row for row in rows if isinstance(row, dict)]
+    return list(rows)

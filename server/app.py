@@ -67,6 +67,7 @@ from server.models import (
     ProjectResponse,
     RegisterRequest,
     WorkspaceResponse,
+    TimelineErrorResponse,
     build_static_not_built_payload,
     resolve_build_commit,
     stages,
@@ -87,6 +88,12 @@ _ERROR_RESPONSES = {
     409: {"model": ErrorResponse},
     422: {"model": ErrorResponse},
     429: {"model": ErrorResponse},
+}
+
+_TIMELINE_ERROR_RESPONSES = {
+    **_ERROR_RESPONSES,
+    409: {"model": TimelineErrorResponse},
+    413: {"model": ErrorResponse},
 }
 
 
@@ -632,7 +639,7 @@ def create_app(
     @app.get(
         "/api/projects/{project_id}/timeline",
         response_model=TimelineEnvelope,
-        responses=_ERROR_RESPONSES,
+        responses=_TIMELINE_ERROR_RESPONSES,
         tags=["timeline"],
     )
     def api_timeline(
@@ -643,7 +650,7 @@ def create_app(
     @app.post(
         "/api/projects/{project_id}/commands",
         response_model=TimelineCommandResponse,
-        responses={**_ERROR_RESPONSES, 409: {"model": ConflictResponse}},
+        responses=_TIMELINE_ERROR_RESPONSES,
         tags=["timeline"],
     )
     def api_timeline_commands(
@@ -657,7 +664,7 @@ def create_app(
         "/api/projects/{project_id}/export-jobs",
         response_model=JobCreateResponse,
         status_code=202,
-        responses={200: {"model": JobCreateResponse}, **_ERROR_RESPONSES},
+        responses={200: {"model": JobCreateResponse}, **_TIMELINE_ERROR_RESPONSES},
         tags=["timeline", "jobs"],
     )
     def api_create_export(
@@ -670,6 +677,27 @@ def create_app(
             principal.user_id, project_id, timeline_id=payload.timeline_id,
             expected_revision=payload.expected_revision,
             idempotency_key=payload.idempotency_key,
+        )
+        response.status_code = 202 if created else 200
+        return JobCreateResponse(job=job, project=project, created=created)
+
+    @app.post(
+        "/api/projects/{project_id}/subtitle-recovery-jobs",
+        response_model=JobCreateResponse,
+        status_code=202,
+        responses={200: {"model": JobCreateResponse}, **_TIMELINE_ERROR_RESPONSES},
+        tags=["timeline", "jobs"],
+    )
+    def api_recover_subtitles(
+        project_id: str,
+        payload: TimelineExportRequest,
+        response: Response,
+        principal: SessionPrincipal = Depends(require_csrf),
+    ) -> JobCreateResponse:
+        from server.timeline_subtitles import LegacySubtitleRestorer
+        job, project, created = LegacySubtitleRestorer(analysis).request_recovery(
+            principal.user_id, project_id, timeline_id=payload.timeline_id,
+            expected_revision=payload.expected_revision, idempotency_key=payload.idempotency_key,
         )
         response.status_code = 202 if created else 200
         return JobCreateResponse(job=job, project=project, created=created)

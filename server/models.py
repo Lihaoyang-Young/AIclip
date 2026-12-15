@@ -249,6 +249,12 @@ class ConflictResponse(ErrorResponse):
     current_revision: int = Field(ge=1)
 
 
+class TimelineErrorResponse(ErrorResponse):
+    """Some Timeline conflicts report a revision; locks/idempotency do not."""
+
+    current_revision: int | None = Field(default=None, ge=1)
+
+
 # ---------------------------------------------------------------------------
 # DU-03 assets and media contracts
 # ---------------------------------------------------------------------------

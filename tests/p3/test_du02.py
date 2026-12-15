@@ -1126,6 +1126,7 @@ def test_openapi_exposes_du04_routes_and_unknown_api_error_shape(app: Any) -> No
         "/api/projects/{project_id}/timeline",
         "/api/projects/{project_id}/commands",
         "/api/projects/{project_id}/export-jobs",
+        "/api/projects/{project_id}/subtitle-recovery-jobs",
         "/api/projects/{project_id}/assessment-jobs",
         "/api/projects/{project_id}/plan-approvals",
         "/api/projects/{project_id}/jobs",

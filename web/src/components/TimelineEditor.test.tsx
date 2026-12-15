@@ -1,4 +1,4 @@
-import { act, render, screen, waitFor } from "@testing-library/react";
+import { act, render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { TimelineEditor } from "./TimelineEditor";
@@ -7,11 +7,12 @@ import {
   createTimelineExport,
   editTimeline,
   getTimeline,
+  recoverTimelineSubtitles,
   type Asset,
   type Project,
   type Workspace,
 } from "../api/client";
-import type { Timeline, TimelineClip, TimelineCommandResponse, TimelineEnvelope, TimelineTrack } from "../api/contracts";
+import type { JobCreateResponse, Timeline, TimelineClip, TimelineCommandResponse, TimelineEnvelope, TimelineTrack } from "../api/contracts";
 
 vi.mock("../api/client", async (importOriginal) => {
   const actual = await importOriginal<typeof import("../api/client")>();
@@ -20,6 +21,7 @@ vi.mock("../api/client", async (importOriginal) => {
     getTimeline: vi.fn(),
     editTimeline: vi.fn(),
     createTimelineExport: vi.fn(),
+    recoverTimelineSubtitles: vi.fn(),
   };
 });
 
@@ -66,7 +68,7 @@ function track(id: string, role: TimelineTrack["role"], clips: TimelineClip[] = 
   };
 }
 
-function timelineFixture(): Timeline {
+function timelineFixture(metadata: Record<string, unknown> = {}): Timeline {
   const tracks = [
     track("video-v1", "video", [clip("c1", "video-v1", 0), clip("c2", "video-v1", 2_000_000)]),
     track("audio-original", "original"), track("audio-music", "music"), track("subtitle-s1", "subtitle"),
@@ -74,7 +76,24 @@ function timelineFixture(): Timeline {
   return {
     schema_version: 1, id: "timeline-1", project_id: "p1", revision: 1, timebase: 1_000_000,
     fps: { num: 30, den: 1 }, canvas: { width: 1280, height: 720 }, audio_sample_rate: 48000,
-    tracks, transitions: [], duration_us: 4_000_000, metadata: {},
+    tracks, transitions: [], duration_us: 4_000_000, metadata,
+  };
+}
+
+function pendingTimeline(revision = 3): Timeline {
+  return { ...timelineFixture({ legacy_subtitles_pending: true }), revision };
+}
+
+function recoveryResponse(created = true): JobCreateResponse {
+  return {
+    job: {
+      job_id: "job-recovery", project_id: "p1", type: "timeline_subtitles", status: "queued",
+      input_revision: 4, input_hash: "d".repeat(64), attempt: 1, progress: 0, cancel_requested: false,
+      result: null, error_code: null, error_message: null, retry_of_job_id: null,
+      created_at: NOW, updated_at: NOW, finished_at: null,
+    },
+    project: { ...project, project_revision: 4 },
+    created,
   };
 }
 
@@ -100,8 +119,9 @@ function setup(timeline: Timeline = timelineFixture()) {
   const workspace = workspaceFixture(timeline);
   vi.mocked(getTimeline).mockResolvedValue({ timeline, project_revision: 2, migrated: false });
   const onRefresh = vi.fn().mockResolvedValue(workspace);
-  const utils = render(<TimelineEditor workspace={workspace} disabled={false} onRefresh={onRefresh} onBusyChange={vi.fn()} onPreview={vi.fn()} />);
-  return { timeline, workspace, onRefresh, ...utils };
+  const onBusyChange = vi.fn();
+  const utils = render(<TimelineEditor workspace={workspace} disabled={false} onRefresh={onRefresh} onBusyChange={onBusyChange} onPreview={vi.fn()} />);
+  return { timeline, workspace, onRefresh, onBusyChange, ...utils };
 }
 
 function linkedSubtitle(): TimelineClip {
@@ -396,5 +416,143 @@ describe("DU-04 TimelineEditor real command contracts", () => {
       timeline_id: "timeline-1", expected_revision: 1, idempotency_key: expect.stringMatching(/^export-/),
     }));
     expect(workspace.timeline?.revision).toBe(1);
+  });
+
+  it("shows the legacy subtitle recovery entry with guidance and disables export only while pending", async () => {
+    const first = setup(pendingTimeline(4));
+    await screen.findByRole("button", { name: /视频 V1 source\.mp4 0\.000秒/ });
+    await waitFor(() => expect(first.onRefresh).toHaveBeenCalledTimes(1));
+    const region = await screen.findByRole("region", { name: "旧计划字幕恢复" });
+    expect(within(region).getByText(/素材准备/)).toHaveTextContent(/确认开剪/);
+    expect(within(region).getByText(/取消/)).toHaveTextContent(/编辑冲突/);
+    expect(within(region).getByText(/当前 revision/)).toHaveTextContent(/现有手改会保留/);
+    expect(within(region).getByText(/恢复完成前暂不能导出当前 Timeline/)).toBeVisible();
+    const recoveryButton = within(region).getByRole("button", { name: "恢复旧计划字幕" });
+    await waitFor(() => expect(recoveryButton).toBeEnabled());
+    expect(recoverTimelineSubtitles).not.toHaveBeenCalled();
+    const exportButton = screen.getByRole("button", { name: /导出当前 Timeline/ });
+    expect(exportButton).toBeDisabled();
+    expect(exportButton).toHaveAttribute("title", expect.stringMatching(/恢复/));
+    first.unmount();
+
+    vi.clearAllMocks();
+    setup(timelineFixture());
+    await screen.findByRole("button", { name: /视频 V1 source\.mp4 0\.000秒/ });
+    expect(screen.queryByRole("region", { name: "旧计划字幕恢复" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "恢复旧计划字幕" })).not.toBeInTheDocument();
+    expect(screen.getByRole("button", { name: /导出当前 Timeline/ })).toBeEnabled();
+  });
+
+  it("queues legacy subtitle recovery from the current envelope with a fresh UUID key and holds busy through onRefresh", async () => {
+    const user = userEvent.setup();
+    const timeline = pendingTimeline(4);
+    const { workspace, onRefresh, onBusyChange } = setup(timeline);
+    await waitFor(() => expect(onRefresh).toHaveBeenCalledTimes(1));
+    const recoveryButton = screen.getByRole("button", { name: "恢复旧计划字幕" });
+    await waitFor(() => expect(recoveryButton).toBeEnabled());
+    onBusyChange.mockClear();
+    const recoveryDeferred = deferred<JobCreateResponse>();
+    const refreshDeferred = deferred<Workspace>();
+    vi.mocked(recoverTimelineSubtitles).mockReturnValueOnce(recoveryDeferred.promise);
+    onRefresh.mockReturnValueOnce(refreshDeferred.promise);
+    const uuidKey = /^subtitle-recovery-[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+    await user.click(recoveryButton);
+    expect(recoverTimelineSubtitles).toHaveBeenCalledTimes(1);
+    expect(recoverTimelineSubtitles).toHaveBeenCalledWith("p1", {
+      timeline_id: "timeline-1",
+      expected_revision: 4,
+      idempotency_key: expect.stringMatching(uuidKey),
+    });
+    const firstKey = vi.mocked(recoverTimelineSubtitles).mock.calls[0][1].idempotency_key;
+    expect(onBusyChange.mock.calls.map((call) => call[0])).toEqual([true]);
+    expect(recoveryButton).toBeDisabled();
+    expect(screen.getByRole("button", { name: /导出当前 Timeline/ })).toBeDisabled();
+
+    await act(async () => {
+      recoveryDeferred.resolve(recoveryResponse(true));
+      await Promise.resolve();
+    });
+    await waitFor(() => expect(onRefresh).toHaveBeenCalledTimes(2));
+    expect(onBusyChange.mock.calls.map((call) => call[0])).toEqual([true]);
+    expect(recoveryButton).toBeDisabled();
+    expect(screen.getByText(/已排队/)).toBeVisible();
+    await act(async () => {
+      refreshDeferred.resolve(workspace);
+      await Promise.resolve();
+    });
+    await waitFor(() => expect(onBusyChange).toHaveBeenLastCalledWith(false));
+    expect(recoveryButton).toBeEnabled();
+    expect(screen.getByText(/已排队/)).toBeVisible();
+
+    vi.mocked(recoverTimelineSubtitles).mockResolvedValueOnce(recoveryResponse(false));
+    onRefresh.mockResolvedValueOnce(workspace);
+    await user.click(recoveryButton);
+    await waitFor(() => expect(recoverTimelineSubtitles).toHaveBeenCalledTimes(2));
+    const secondKey = vi.mocked(recoverTimelineSubtitles).mock.calls[1][1].idempotency_key;
+    expect(secondKey).toMatch(uuidKey);
+    expect(secondKey).not.toBe(firstKey);
+    await waitFor(() => expect(onBusyChange).toHaveBeenLastCalledWith(false));
+    expect(screen.getByText(/队列/)).toBeVisible();
+  });
+
+  it("releases busy, keeps the pending recovery entry and preserves the draft on 409", async () => {
+    const user = userEvent.setup();
+    const { onRefresh, onBusyChange } = setup(pendingTimeline(3));
+    await waitFor(() => expect(onRefresh).toHaveBeenCalledTimes(1));
+    await waitFor(() => expect(screen.getByRole("button", { name: "恢复旧计划字幕" })).toBeEnabled());
+    await user.click(screen.getByRole("button", { name: /视频 V1 source\.mp4 0\.000秒/ }));
+    const end = screen.getByLabelText("到（秒）");
+    await user.clear(end);
+    await user.type(end, "0.5");
+    vi.mocked(recoverTimelineSubtitles).mockRejectedValueOnce(new ApiError("请先在素材准备确认开剪，再恢复旧计划字幕", {
+      status: 409, code: "approval_required", retryable: false, traceId: "t", currentRevision: null,
+    }));
+    await user.click(screen.getByRole("button", { name: "恢复旧计划字幕" }));
+    expect(await screen.findByRole("alert")).toHaveTextContent("请先在素材准备确认开剪，再恢复旧计划字幕");
+    expect(screen.getByRole("alert")).toHaveTextContent(/现有手改和草稿仍保留/);
+    expect(screen.getByRole("alert")).toHaveTextContent(/载入最新版本后重试/);
+    expect(end).toHaveValue(0.5);
+    expect(screen.getByRole("region", { name: "旧计划字幕恢复" })).toBeVisible();
+    expect(screen.getByRole("button", { name: "恢复旧计划字幕" })).toBeEnabled();
+    expect(screen.getByRole("button", { name: /导出当前 Timeline/ })).toBeDisabled();
+    expect(onBusyChange).toHaveBeenLastCalledWith(false);
+    expect(onRefresh).toHaveBeenCalledTimes(1);
+  });
+
+  it("explains a 404 recovery failure without losing the draft or hiding recovery", async () => {
+    const user = userEvent.setup();
+    const { onRefresh, onBusyChange } = setup(pendingTimeline(3));
+    await waitFor(() => expect(onRefresh).toHaveBeenCalledTimes(1));
+    await waitFor(() => expect(screen.getByRole("button", { name: "恢复旧计划字幕" })).toBeEnabled());
+    await user.click(screen.getByRole("button", { name: /视频 V1 source\.mp4 0\.000秒/ }));
+    const end = screen.getByLabelText("到（秒）");
+    await user.clear(end);
+    await user.type(end, "0.5");
+    vi.mocked(recoverTimelineSubtitles).mockRejectedValueOnce(new ApiError("项目不存在或无权访问", {
+      status: 404, code: "project_not_found", retryable: false, traceId: "t", currentRevision: null,
+    }));
+    await user.click(screen.getByRole("button", { name: "恢复旧计划字幕" }));
+    expect(await screen.findByRole("alert")).toHaveTextContent("项目不存在或无权访问");
+    expect(screen.getByRole("alert")).toHaveTextContent(/现有手改和草稿仍保留/);
+    expect(screen.getByRole("alert")).toHaveTextContent(/确认项目仍存在/);
+    expect(end).toHaveValue(0.5);
+    expect(screen.getByRole("button", { name: "恢复旧计划字幕" })).toBeEnabled();
+    expect(onBusyChange).toHaveBeenLastCalledWith(false);
+    expect(onRefresh).toHaveBeenCalledTimes(1);
+  });
+
+  it("keeps the queued notice and releases busy if the post-recovery workspace refresh fails", async () => {
+    const user = userEvent.setup();
+    const { onRefresh, onBusyChange } = setup(pendingTimeline(3));
+    await waitFor(() => expect(onRefresh).toHaveBeenCalledTimes(1));
+    await waitFor(() => expect(screen.getByRole("button", { name: "恢复旧计划字幕" })).toBeEnabled());
+    vi.mocked(recoverTimelineSubtitles).mockResolvedValueOnce(recoveryResponse(true));
+    onRefresh.mockRejectedValueOnce(new Error("刷新工作区失败"));
+    await user.click(screen.getByRole("button", { name: "恢复旧计划字幕" }));
+    await waitFor(() => expect(onBusyChange).toHaveBeenLastCalledWith(false));
+    expect(screen.getByRole("status")).toHaveTextContent("已排队");
+    expect(screen.getByRole("alert")).toHaveTextContent("旧计划字幕恢复任务已排队");
+    expect(screen.getByRole("alert")).toHaveTextContent("刷新工作区失败");
+    expect(screen.getByRole("button", { name: "恢复旧计划字幕" })).toBeEnabled();
   });
 });

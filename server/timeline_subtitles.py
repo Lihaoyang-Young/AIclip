@@ -5,15 +5,17 @@ commits a new IR revision under CAS, then queues a render of that frozen IR.
 """
 from __future__ import annotations
 
+import hashlib
+import uuid
 from typing import Any
 
 from core.schemas import Clip, EditPlan, Source, validate_captions
 from core.transcription import transcribe_selected
 from server.jobs import ClaimedJob
-from server.services import ServiceError, _json_loads, _now_text
+from server.services import ServiceError, _idempotency_key, _json_loads, _now_text
 from server.timeline import TimelineService, _stable_id
 from server.timeline_models import Timeline, TimelineClip
-from server.worker import JobContext, JobOutcome
+from server.worker import JobCancelled, JobContext, JobOutcome
 
 
 class LegacySubtitleRestorer:
@@ -21,6 +23,74 @@ class LegacySubtitleRestorer:
         self.analysis = analysis
         self.timelines: TimelineService = analysis.timelines
         self.database = analysis.database
+
+    def request_recovery(
+        self, owner_id: str, project_id: str, *, timeline_id: str,
+        expected_revision: int, idempotency_key: str,
+    ) -> tuple[Any, Any, bool]:
+        """Explicitly recover the current edit after a conflict or cancellation.
+
+        Approval replay stays idempotent. This separate user action receives a
+        fresh key and freezes the current IR rather than retrying stale input.
+        """
+        key = _idempotency_key(idempotency_key)
+        assert key is not None
+        job_key = "subtitle-recovery:" + hashlib.sha256(key.encode("utf-8")).hexdigest()
+        self.analysis.projects.get(owner_id, project_id)
+        with self.database.read() as connection:
+            previous = connection.execute(
+                "SELECT * FROM jobs WHERE project_id = ? AND owner_id = ? "
+                "AND type = 'timeline_subtitles' AND idempotency_key = ?",
+                (project_id, owner_id, job_key),
+            ).fetchone()
+            if previous is not None:
+                frozen = _json_loads(previous["input_json"])
+                if (
+                    frozen["timeline"]["id"] != timeline_id
+                    or frozen["timeline_ref"]["revision"] != expected_revision
+                ):
+                    raise ServiceError(409, "idempotency_conflict", "同一幂等键不能用于不同字幕恢复")
+                return self.analysis.jobs._response(previous), self.analysis.projects.get(owner_id, project_id), False
+            project = self.timelines._project(connection, owner_id, project_id)
+            state = self.timelines._state(project)
+            ref = state.get("active_timeline_ref")
+            if not ref:
+                raise ServiceError(409, "timeline_not_initialized", "请先打开当前Timeline")
+            timeline = self.timelines._load_ref(connection, project_id, ref)
+            if timeline.id != timeline_id or timeline.revision != expected_revision:
+                raise ServiceError(
+                    409, "revision_conflict", "Timeline已变化，请载入最新后恢复字幕",
+                    current_revision=timeline.revision,
+                )
+            if not timeline.metadata.get("legacy_subtitles_pending"):
+                raise ServiceError(409, "subtitles_already_restored", "当前Timeline无需恢复旧字幕")
+            edit_ref = state.get("edit_plan_ref")
+            mode = state.get("workflow_mode", "collaborative")
+            approval = connection.execute(
+                "SELECT approval_id FROM plan_approvals WHERE project_id = ? AND owner_id = ? "
+                "AND milestone = 'cut' AND plan_revision = ? AND plan_hash = ? AND mode = ?",
+                (project_id, owner_id, (edit_ref or {}).get("revision"), (edit_ref or {}).get("hash"), mode),
+            ).fetchone()
+            if approval is None:
+                raise ServiceError(409, "approval_required", "请先在素材准备确认开剪，再恢复旧计划字幕")
+            input_data = {
+                "edit_plan_ref": edit_ref, "analysis_settings": state.get("analysis_settings", {}),
+                "timeline_ref": ref, "timeline": timeline.model_dump(mode="json"),
+                "approval_id": approval["approval_id"],
+            }
+            project_revision = project["project_revision"]
+        job_id = uuid.uuid4().hex
+        job, created = self.analysis.jobs.create(
+            owner_id=owner_id, project_id=project_id, job_type="timeline_subtitles",
+            input_data=input_data, expected_revision=project_revision, idempotency_key=job_key,
+            state_changes={
+                "subtitle_job_id": job_id,
+                "subtitle_input_hash": self.analysis.jobs.input_digest("timeline_subtitles", input_data),
+                "workflow_stage": "prepare_subtitles",
+            },
+            job_id=job_id,
+        )
+        return job, self.analysis.projects.get(owner_id, project_id), created
 
     def _current(self, claimed: ClaimedJob) -> tuple[Any, dict[str, Any], Timeline]:
         with self.database.read() as connection:
@@ -30,6 +100,7 @@ class LegacySubtitleRestorer:
         if (
             state.get("edit_plan_ref") != claimed.input["edit_plan_ref"]
             or state.get("subtitle_input_hash") != claimed.input_hash
+            or state.get("subtitle_job_id") != claimed.job_id
         ):
             raise ServiceError(409, "stale_job", "旧计划或字幕恢复输入已变化，未覆盖当前项目")
         return project, state, timeline
@@ -118,12 +189,16 @@ class LegacySubtitleRestorer:
                         text=caption.text, provenance="asr",
                     ))
             with self.database.write(immediate=True) as connection:
+                running = self.analysis.jobs._owned_running(connection, claimed)
+                if running["cancel_requested"]:
+                    raise JobCancelled("subtitle restoration cancelled")
                 project = self.timelines._project(connection, claimed.owner_id, claimed.project_id)
                 latest = self.timelines._state(project)
                 if (
                     latest.get("active_timeline_ref") != claimed.input["timeline_ref"]
                     or latest.get("edit_plan_ref") != claimed.input["edit_plan_ref"]
                     or latest.get("subtitle_input_hash") != claimed.input_hash
+                    or latest.get("subtitle_job_id") != claimed.job_id
                 ):
                     raise ServiceError(409, "timeline_conflict", "字幕恢复期间已有编辑，识别结果未覆盖")
                 candidate.revision = self.timelines._next_revision(connection, claimed.project_id)

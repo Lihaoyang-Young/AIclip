@@ -654,3 +654,12 @@ export async function createTimelineExport(
     { method: "POST", body: input, expectedStatuses: [200, 202] }, isJobCreateResponse,
   ) as JobCreateResponse;
 }
+
+export async function recoverTimelineSubtitles(
+  projectId: string, input: TimelineExportRequest,
+): Promise<JobCreateResponse> {
+  return await request(
+    `/api/projects/${encodeURIComponent(projectId)}/subtitle-recovery-jobs`,
+    { method: "POST", body: input, expectedStatuses: [200, 202] }, isJobCreateResponse,
+  ) as JobCreateResponse;
+}

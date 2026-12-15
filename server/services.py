@@ -680,6 +680,18 @@ class ProjectService:
                     # The deleted tombstone makes this idempotent; a later Worker
                     # recovery retries without exposing any media through the API.
                     pass
+            # Project-scoped proxy generation staging/locks are disposable derived
+            # work; never reclaim the shared work/proxies root or other projects.
+            try:
+                proxies_root = (settings.work_root / "proxies").resolve()
+                staging_target = (proxies_root / project_id).resolve()
+                staging_target.relative_to(proxies_root)
+                if staging_target != proxies_root:
+                    shutil.rmtree(staging_target)
+            except FileNotFoundError:
+                pass
+            except (OSError, ValueError):
+                pass
             job_ids = state.get("deleted_job_ids", []) if isinstance(state, dict) else []
             if not isinstance(job_ids, list):
                 continue

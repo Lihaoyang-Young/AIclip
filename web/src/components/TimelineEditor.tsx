@@ -5,6 +5,7 @@ import {
   createTimelineExport,
   editTimeline,
   getTimeline,
+  recoverTimelineSubtitles,
   type Asset,
   type Workspace,
 } from "../api/client";
@@ -65,6 +66,16 @@ function assetName(assets: Asset[], id: string | null): string {
 
 function sortedClips(track: Track): Clip[] {
   return [...track.clips].sort((a, b) => a.timeline_start - b.timeline_start || a.id.localeCompare(b.id));
+}
+
+function recoveryErrorMessage(cause: unknown): string {
+  const base = cause instanceof Error ? cause.message : "恢复旧计划字幕失败，请重试。";
+  const preserved = "当前旧计划字幕仍待恢复，现有手改和草稿仍保留。";
+  if (cause instanceof ApiError) {
+    if (cause.status === 404) return `${base} ${preserved}请确认项目仍存在且当前账号可访问后重试。`;
+    if (cause.status === 409) return `${base} ${preserved}请按提示在“素材准备”确认开剪或载入最新版本后重试。`;
+  }
+  return `${base} ${preserved}`;
 }
 
 export function TimelineEditor({ workspace, disabled, onRefresh, onBusyChange, onPreview }: Props) {
@@ -283,6 +294,43 @@ export function TimelineEditor({ workspace, disabled, onRefresh, onBusyChange, o
     }
   }
 
+  async function recoverSubtitles() {
+    if (!envelope || busy || busyRef.current) return;
+    const current = envelope.timeline;
+    if (current.metadata?.legacy_subtitles_pending !== true) return;
+    const sequence = ++requestSequence.current;
+    busyRef.current = true;
+    setBusy(true);
+    onBusyChange(true);
+    setError(null);
+    setNotice(null);
+    try {
+      const result = await recoverTimelineSubtitles(projectId, {
+        timeline_id: current.id,
+        expected_revision: current.revision,
+        idempotency_key: `subtitle-recovery-${crypto.randomUUID()}`,
+      });
+      if (sequence !== requestSequence.current) return;
+      setNotice(result.created
+        ? "已排队恢复旧计划字幕任务，完成后会自动刷新时间轴状态。"
+        : "旧计划字幕恢复任务已在队列中，完成后会自动刷新时间轴状态。");
+      try {
+        await onRefresh();
+      } catch (refreshCause) {
+        const detail = refreshCause instanceof Error ? refreshCause.message : "未知错误";
+        setError(`旧计划字幕恢复任务已排队，但刷新工作区失败：${detail}。请稍后点“载入最新”。`);
+      }
+    } catch (cause) {
+      setError(recoveryErrorMessage(cause));
+    } finally {
+      if (sequence === requestSequence.current) {
+        busyRef.current = false;
+        setBusy(false);
+        onBusyChange(false);
+      }
+    }
+  }
+
   function dropClip(event: DragEvent<HTMLDivElement>, track: Track) {
     event.preventDefault();
     setDragTime(null);
@@ -299,6 +347,7 @@ export function TimelineEditor({ workspace, disabled, onRefresh, onBusyChange, o
   }
 
   const controlsDisabled = disabled || busy || !envelope;
+  const legacySubtitlesPending = timeline?.metadata?.legacy_subtitles_pending === true;
   const videoTrack = timeline?.tracks.find((track) => track.role === "video");
   const hasVideo = Boolean(videoTrack?.clips.length);
   const videoIndex = selected && videoTrack ? sortedClips(videoTrack).findIndex((clip) => clip.id === selected.clip.id) : -1;
@@ -309,13 +358,20 @@ export function TimelineEditor({ workspace, disabled, onRefresh, onBusyChange, o
         <div><h2>多轨时间轴</h2><span>{timeline ? `${timeline.tracks.reduce((sum, track) => sum + track.clips.length, 0)} 个片段 · Timeline revision ${timeline.revision}` : "正在初始化"}</span></div>
         <div className="timeline-actions">
           <button className="button button-secondary" type="button" disabled={controlsDisabled} onClick={() => setAttempt((value) => value + 1)}><RefreshCw size={14} />载入最新</button>
-          <button className="button button-primary" type="button" disabled={controlsDisabled || !hasVideo} onClick={() => void exportCurrent()}><Download size={14} />导出当前 Timeline</button>
+          <button className="button button-primary" type="button" disabled={controlsDisabled || !hasVideo || legacySubtitlesPending} title={legacySubtitlesPending ? "旧计划字幕尚未恢复，请先恢复旧计划字幕后导出" : undefined} onClick={() => void exportCurrent()}><Download size={14} />导出当前 Timeline</button>
           <span className="timeline-duration">总时长 {timeline ? timeLabel(timeline.duration_us) : "00:00.000"}</span>
         </div>
       </div>
       {loadError && <div className="timeline-message is-error" role="alert"><AlertCircle size={15} />{loadError}<button type="button" onClick={() => setAttempt((value) => value + 1)}>重试</button></div>}
       {error && <div className="timeline-message is-error" role="alert"><AlertCircle size={15} />{error}</div>}
       {notice && <div className="timeline-message" role="status">{notice}</div>}
+      {timeline && legacySubtitlesPending && (
+        <div className="timeline-message timeline-recovery" role="region" aria-label="旧计划字幕恢复">
+          <AlertCircle size={15} />
+          <span>旧计划字幕尚未恢复，恢复完成前暂不能导出当前 Timeline。请先在“素材准备”确认开剪；若恢复被取消或因编辑冲突失败，可点击右侧按钮基于当前 revision 重新排队，现有手改会保留。</span>
+          <button type="button" disabled={controlsDisabled} onClick={() => void recoverSubtitles()}>恢复旧计划字幕</button>
+        </div>
+      )}
       {!timeline && !loadError && <div className="timeline-loading" role="status"><LoaderCircle className="spin" size={17} />正在读取或一次转换旧剪辑计划</div>}
       {timeline && (
         <>
