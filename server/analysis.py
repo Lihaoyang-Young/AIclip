@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import os
 import shutil
+import sqlite3
 import subprocess
 import uuid
 from dataclasses import asdict, replace
@@ -222,49 +223,22 @@ class AnalysisService:
             "provider_endpoint": endpoint,
         }
         digest = self.jobs.input_digest("assessment", input_data)
-        # Idempotency outlives later edits and old CAS revisions. Check the
-        # original Job before appending a new conversation document.
-        with self.database.read() as connection:
-            existing = connection.execute(
-                "SELECT job_id, request_hash FROM jobs WHERE project_id = ? AND owner_id = ? "
-                "AND type = 'assessment' AND idempotency_key = ?",
-                (project_id, owner_id, idempotency_key),
-            ).fetchone()
-        if existing is not None:
-            if existing["request_hash"] != digest:
-                raise ServiceError(
-                    409, "idempotency_conflict", "同一幂等键不能用于不同任务输入",
-                )
-            return (
-                self.jobs.get(owner_id, project_id, existing["job_id"]),
-                self.projects.get(owner_id, project_id),
-                False,
-            )
-        # Reopening the form can generate a fresh idempotency key for an active
-        # identical request. Deduplicate that Job before adding conversation or
-        # advancing the project revision. Completed jobs intentionally miss this
-        # check so the same input can exercise the persisted result cache.
-        with self.database.read() as connection:
-            active = connection.execute(
-                "SELECT job_id FROM jobs WHERE project_id = ? AND owner_id = ? "
-                "AND type = 'assessment' AND request_hash = ? "
-                "AND status IN ('queued', 'running', 'waiting_approval')",
-                (project_id, owner_id, digest),
-            ).fetchone()
-        if active is not None:
-            return (
-                self.jobs.get(owner_id, project_id, active["job_id"]),
-                self.projects.get(owner_id, project_id),
-                False,
-            )
-        conversation = self.plans.record_conversation(
-            owner_id=owner_id,
-            project_id=project_id,
-            goal=goal,
-            expected_revision=expected_revision,
-            idempotency_key=idempotency_key,
-        )
-        expected_revision = conversation.project_revision
+        def record_current_conversation(
+            connection: sqlite3.Connection, _current: sqlite3.Row,
+        ) -> int:
+            # JobService checks idempotency and active identical input in this
+            # same BEGIN IMMEDIATE transaction before invoking this callback.
+            # A fresh-key double submit therefore cannot add a duplicate
+            # conversation or race a separate revision check before Job creation.
+            return self.plans.record_conversation(
+                owner_id=owner_id,
+                project_id=project_id,
+                goal=goal,
+                expected_revision=expected_revision,
+                idempotency_key=idempotency_key,
+                connection=connection,
+            ).project_revision
+
         job_id = uuid.uuid4().hex
         job, created = self.jobs.create(
             owner_id=owner_id,
@@ -291,6 +265,7 @@ class AnalysisService:
             },
             job_id=job_id,
             supersede_waiting_types=("assessment", "selection", "render"),
+            before_create=record_current_conversation,
         )
         return job, self.projects.get(owner_id, project_id), created
 

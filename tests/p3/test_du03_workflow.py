@@ -1035,6 +1035,81 @@ def test_concurrent_identical_assessment_submission_creates_one_job_and_conversa
             assert provider.analysis_calls == 0
 
 
+def test_simultaneous_fresh_key_assessments_share_one_atomic_job(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    video = _make_video(tmp_path / "fresh-key-race.mp4")
+    with Provider() as provider:
+        app = _stack(tmp_path, monkeypatch, provider)
+        with _client(app) as owner:
+            _register(owner, "FreshKeyRace")
+            project = _create_project(owner, "FreshKeyRace")
+            asset = _upload(owner, project["project_id"], video)
+            session = owner.cookies.get(SESSION_COOKIE)
+            csrf = owner.cookies.get(CSRF_COOKIE)
+            assert session and csrf
+            with _client(app) as first, _client(app) as second:
+                for client in (first, second):
+                    client.cookies.set(SESSION_COOKIE, session)
+                    client.cookies.set(CSRF_COOKIE, csrf)
+                current = _workspace(first, project["project_id"])["project"]
+                payload = {
+                    "asset_ids": [asset["asset_id"]], "goal": "不同新键同时提交",
+                    "target_duration_us": 1_000_000, "prompt": None, "skill_id": "campus",
+                    "mode": "collaborative", "render_options": {
+                        "subtitles": False, "keep_original": True, "fade": False,
+                        "music_asset_id": None,
+                    },
+                    "expected_revision": current["project_revision"],
+                }
+                # Force both legacy callers to pass the active lookup before
+                # either writes. The transactional implementation supplies its
+                # connection and is serialized by SQLite instead of this barrier.
+                barrier = threading.Barrier(2)
+                plans = app.state.analysis_service.plans
+                original_record = plans.record_conversation
+
+                def synchronized_record(**kwargs: Any) -> Any:
+                    if kwargs.get("connection") is None:
+                        barrier.wait(timeout=5)
+                    return original_record(**kwargs)
+
+                monkeypatch.setattr(plans, "record_conversation", synchronized_record)
+                jobs = app.state.analysis_service.jobs
+                original_create = jobs.create
+                create_barrier = threading.Barrier(2)
+
+                def synchronized_create(**kwargs: Any) -> Any:
+                    if kwargs.get("before_create") is not None:
+                        create_barrier.wait(timeout=5)
+                    return original_create(**kwargs)
+
+                monkeypatch.setattr(jobs, "create", synchronized_create)
+
+                def submit(client: TestClient, key: str) -> Any:
+                    return client.post(
+                        f"/api/projects/{project['project_id']}/assessment-jobs",
+                        json={**payload, "idempotency_key": key}, headers=_csrf(client),
+                    )
+
+                with ThreadPoolExecutor(max_workers=2) as executor:
+                    responses = list(executor.map(
+                        lambda item: submit(*item), ((first, "fresh-a"), (second, "fresh-b")),
+                    ))
+                assert sorted(response.status_code for response in responses) == [200, 201]
+                assert len({response.json()["job"]["job_id"] for response in responses}) == 1
+                assert sorted(response.json()["created"] for response in responses) == [False, True]
+                workspace = _workspace(first, project["project_id"])
+                assert len(workspace["jobs"]) == 1
+                assert len(workspace["conversation"]) == 2
+                with app.state.database.read() as connection:
+                    assert connection.execute(
+                        "SELECT COUNT(*) FROM project_documents WHERE project_id = ? "
+                        "AND kind = 'conversation'", (project["project_id"],),
+                    ).fetchone()[0] == 1
+            assert provider.analysis_calls == 0
+
+
 def test_analysis_timeout_is_visible_and_retry_succeeds_without_stale_pointer(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch,
 ) -> None:

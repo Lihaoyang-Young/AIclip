@@ -7,7 +7,7 @@ import sqlite3
 import time
 import uuid
 from dataclasses import dataclass
-from typing import Any, Mapping
+from typing import Any, Callable, Mapping
 
 from server.database import Database
 from server.models import JobListResponse, JobResponse
@@ -139,8 +139,14 @@ class JobService:
         state_changes: Mapping[str, Any] | None = None,
         job_id: str | None = None,
         supersede_waiting_types: tuple[str, ...] = (),
+        before_create: Callable[[sqlite3.Connection, sqlite3.Row], int] | None = None,
     ) -> tuple[JobResponse, bool]:
-        """Create or deduplicate a queued job without advancing project revision."""
+        """Create or deduplicate a queued job in one database transaction.
+
+        ``before_create`` is an internal transaction hook used by assessment to
+        persist conversation after idempotency/active dedup but before CAS/state.
+        It returns the expected revision produced by that same transaction.
+        """
         if not job_type or not isinstance(input_data, dict) or attempt < 1:
             raise ServiceError(422, "validation_failed", "任务类型或输入无效")
         key = _idempotency_key(idempotency_key)
@@ -181,6 +187,9 @@ class JobService:
                 return self._response(active), False
             if current_row["status"] != "active":
                 raise ServiceError(409, "project_deleting", "项目正在删除，不能创建任务")
+            if before_create is not None:
+                expected_revision = before_create(connection, current_row)
+                current_row = self._project_row(connection, owner_id, project_id)
             if int(current_row["project_revision"]) != expected_revision:
                 raise ServiceError(
                     409, "revision_conflict", "项目版本已变化，请重新加载后创建任务",

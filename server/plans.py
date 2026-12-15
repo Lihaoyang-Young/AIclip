@@ -20,6 +20,7 @@ from server.services import (
     _json_dumps,
     _json_loads,
     _now_text,
+    _project_response,
 )
 
 
@@ -110,60 +111,88 @@ class PlanService:
         goal: str,
         expected_revision: int,
         idempotency_key: str,
+        connection: sqlite3.Connection | None = None,
     ) -> ProjectResponse:
-        """Persist goal changes with the assessment idempotency key."""
-        with self.database.write(immediate=True) as connection:
-            current = connection.execute(
-                "SELECT * FROM projects WHERE project_id = ? AND owner_id = ? "
-                "AND status = 'active'",
-                (project_id, owner_id),
-            ).fetchone()
-            if current is None:
-                raise ResourceNotFound("project")
-            latest = connection.execute(
-                "SELECT * FROM project_documents WHERE project_id = ? AND owner_id = ? "
-                "AND kind = 'conversation' ORDER BY revision DESC LIMIT 1",
-                (project_id, owner_id),
-            ).fetchone()
-            latest_payload = _json_loads(latest["payload_json"]) if latest is not None else {}
-            if latest_payload.get("idempotency_key") == idempotency_key:
-                return self.projects.get(owner_id, project_id)
-            if int(current["project_revision"]) != expected_revision:
-                raise ServiceError(
-                    409, "revision_conflict", "项目版本已变化，请重新加载目标",
-                    current_revision=int(current["project_revision"]),
-                )
-            messages = latest_payload.get("messages", [])
-            if not isinstance(messages, list):
-                raise ServiceError(500, "conversation_invalid", "对话状态损坏")
-            now = _now_text()
-            revision = int(latest["revision"]) + 1 if latest is not None else 1
-            payload = {
-                "schema_version": 1,
-                "idempotency_key": idempotency_key,
-                "goal": goal,
-                "messages": [
-                    *messages,
-                    {"role": "user", "text": goal, "created_at": now},
-                    {
-                        "role": "system",
-                        "text": "已更新剪辑目标，将重新评估素材；上一成功成片保留。",
-                        "created_at": now,
-                    },
-                ],
-            }
-            ref = self._ref("conversation", revision, payload)
-            connection.execute(
-                "INSERT INTO project_documents(project_id, owner_id, kind, revision, "
-                "schema_version, payload_json, payload_hash, created_at, updated_at) "
-                "VALUES (?, ?, 'conversation', ?, 1, ?, ?, ?, ?)",
-                (
-                    project_id, owner_id, revision, _json_dumps(payload),
-                    ref["hash"], now, now,
-                ),
+        """Persist goal changes alone or inside the caller's assessment transaction."""
+        if connection is not None:
+            return self._record_conversation(
+                connection,
+                owner_id=owner_id,
+                project_id=project_id,
+                goal=goal,
+                expected_revision=expected_revision,
+                idempotency_key=idempotency_key,
             )
-            self._commit(connection, current, {"conversation_ref": ref})
-        return self.projects.get(owner_id, project_id)
+        with self.database.write(immediate=True) as transaction:
+            return self._record_conversation(
+                transaction,
+                owner_id=owner_id,
+                project_id=project_id,
+                goal=goal,
+                expected_revision=expected_revision,
+                idempotency_key=idempotency_key,
+            )
+
+    def _record_conversation(
+        self,
+        connection: sqlite3.Connection,
+        *,
+        owner_id: str,
+        project_id: str,
+        goal: str,
+        expected_revision: int,
+        idempotency_key: str,
+    ) -> ProjectResponse:
+        current = connection.execute(
+            "SELECT * FROM projects WHERE project_id = ? AND owner_id = ? "
+            "AND status = 'active'",
+            (project_id, owner_id),
+        ).fetchone()
+        if current is None:
+            raise ResourceNotFound("project")
+        latest = connection.execute(
+            "SELECT * FROM project_documents WHERE project_id = ? AND owner_id = ? "
+            "AND kind = 'conversation' ORDER BY revision DESC LIMIT 1",
+            (project_id, owner_id),
+        ).fetchone()
+        latest_payload = _json_loads(latest["payload_json"]) if latest is not None else {}
+        if latest_payload.get("idempotency_key") == idempotency_key:
+            return _project_response(current)
+        if int(current["project_revision"]) != expected_revision:
+            raise ServiceError(
+                409, "revision_conflict", "项目版本已变化，请重新加载目标",
+                current_revision=int(current["project_revision"]),
+            )
+        messages = latest_payload.get("messages", [])
+        if not isinstance(messages, list):
+            raise ServiceError(500, "conversation_invalid", "对话状态损坏")
+        now = _now_text()
+        revision = int(latest["revision"]) + 1 if latest is not None else 1
+        payload = {
+            "schema_version": 1,
+            "idempotency_key": idempotency_key,
+            "goal": goal,
+            "messages": [
+                *messages,
+                {"role": "user", "text": goal, "created_at": now},
+                {
+                    "role": "system",
+                    "text": "已更新剪辑目标，将重新评估素材；上一成功成片保留。",
+                    "created_at": now,
+                },
+            ],
+        }
+        ref = self._ref("conversation", revision, payload)
+        connection.execute(
+            "INSERT INTO project_documents(project_id, owner_id, kind, revision, "
+            "schema_version, payload_json, payload_hash, created_at, updated_at) "
+            "VALUES (?, ?, 'conversation', ?, 1, ?, ?, ?, ?)",
+            (
+                project_id, owner_id, revision, _json_dumps(payload),
+                ref["hash"], now, now,
+            ),
+        )
+        return self._commit(connection, current, {"conversation_ref": ref})
 
     def current_workspace(self, owner_id: str, project_id: str) -> dict[str, Any]:
         project = self.projects.resources.get_project(owner_id, project_id)
