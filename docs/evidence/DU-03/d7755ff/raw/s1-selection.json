@@ -1,0 +1,322 @@
+{
+  "project": {
+    "project_id": "1c4ec640-52c9-4915-b938-77aaaf217229",
+    "name": "DU-03 真实验收 S1 2026-12-15",
+    "start_mode": "assets",
+    "status": "active",
+    "active_stage": "editing",
+    "project_revision": 12,
+    "schema_version": 1,
+    "created_at": "2026-12-15T04:39:20.841251Z",
+    "updated_at": "2026-12-15T04:40:25.740792Z"
+  },
+  "assets": [
+    {
+      "asset_id": "39daffa30a8d458fa10db40ca9c4f519",
+      "project_id": "1c4ec640-52c9-4915-b938-77aaaf217229",
+      "media_type": "video",
+      "origin": "upload",
+      "display_name": "01-context.mp4",
+      "content_hash": "5dbdd8150105196c22ea3e646de1c40673ce56044bd8554fdf30db34e38fa687",
+      "size_bytes": 11276953,
+      "mime_type": "video/mp4",
+      "probe": {
+        "video_start_us": 33367,
+        "video_end_us": 24024000,
+        "container_duration_us": 24024000,
+        "has_audio": true,
+        "video_stream_index": 0,
+        "audio_stream_index": 1,
+        "video_codec": "h264",
+        "audio_codec": "aac",
+        "width": 1280,
+        "height": 720,
+        "pix_fmt": "yuv420p",
+        "frame_rate": "30000/1001",
+        "audio_sample_rate": 48000,
+        "audio_channels": 2
+      },
+      "source_range": {
+        "start_us": 33367,
+        "end_us": 24024000
+      },
+      "media_url": "/api/projects/1c4ec640-52c9-4915-b938-77aaaf217229/assets/39daffa30a8d458fa10db40ca9c4f519/media",
+      "created_at": "2026-12-15T04:39:21.819156Z"
+    },
+    {
+      "asset_id": "b203ee41282344ebaf2311b66c88381d",
+      "project_id": "1c4ec640-52c9-4915-b938-77aaaf217229",
+      "media_type": "video",
+      "origin": "upload",
+      "display_name": "02-match.mp4",
+      "content_hash": "32cf5d534fc029db7b6cc0fb23e913675de3428e68c09dc33365a93ee069524c",
+      "size_bytes": 14212322,
+      "mime_type": "video/mp4",
+      "probe": {
+        "video_start_us": 33367,
+        "video_end_us": 33033000,
+        "container_duration_us": 33033000,
+        "has_audio": true,
+        "video_stream_index": 0,
+        "audio_stream_index": 1,
+        "video_codec": "h264",
+        "audio_codec": "aac",
+        "width": 1280,
+        "height": 720,
+        "pix_fmt": "yuv420p",
+        "frame_rate": "30000/1001",
+        "audio_sample_rate": 48000,
+        "audio_channels": 2
+      },
+      "source_range": {
+        "start_us": 33367,
+        "end_us": 33033000
+      },
+      "media_url": "/api/projects/1c4ec640-52c9-4915-b938-77aaaf217229/assets/b203ee41282344ebaf2311b66c88381d/media",
+      "created_at": "2026-12-15T04:39:22.252360Z"
+    },
+    {
+      "asset_id": "d2056639a77e4068852251a8f7e05679",
+      "project_id": "1c4ec640-52c9-4915-b938-77aaaf217229",
+      "media_type": "video",
+      "origin": "upload",
+      "display_name": "03-result.mp4",
+      "content_hash": "decd3a57beec82d18668c596f38134231f67475971be48575d99eba2cd566a0f",
+      "size_bytes": 10848359,
+      "mime_type": "video/mp4",
+      "probe": {
+        "video_start_us": 0,
+        "video_end_us": 23023000,
+        "container_duration_us": 23023000,
+        "has_audio": true,
+        "video_stream_index": 0,
+        "audio_stream_index": 1,
+        "video_codec": "h264",
+        "audio_codec": "aac",
+        "width": 1280,
+        "height": 720,
+        "pix_fmt": "yuv420p",
+        "frame_rate": "30000/1001",
+        "audio_sample_rate": 48000,
+        "audio_channels": 2
+      },
+      "source_range": {
+        "start_us": 0,
+        "end_us": 23023000
+      },
+      "media_url": "/api/projects/1c4ec640-52c9-4915-b938-77aaaf217229/assets/d2056639a77e4068852251a8f7e05679/media",
+      "created_at": "2026-12-15T04:39:22.618484Z"
+    }
+  ],
+  "jobs": [
+    {
+      "job_id": "37a894ecd4c441269db52edfd241f771",
+      "project_id": "1c4ec640-52c9-4915-b938-77aaaf217229",
+      "type": "assessment",
+      "status": "succeeded",
+      "input_revision": 6,
+      "input_hash": "3e2ce3c8fca894c859fedfdba3c39beb2e490db34989e36d3c81d2edc333e841",
+      "attempt": 1,
+      "progress": 1,
+      "cancel_requested": false,
+      "result": {
+        "cached": false,
+        "creation_plan_ref": {
+          "hash": "f33ae61047568b67e64650d33b22a8b6d40f948e1f34172c92ac12c0e12393e7",
+          "kind": "creation_plan",
+          "revision": 1
+        },
+        "provider_calls": 1
+      },
+      "error_code": null,
+      "error_message": null,
+      "retry_of_job_id": null,
+      "created_at": "2026-12-15T04:39:23.576577Z",
+      "updated_at": "2026-12-15T04:40:05.952822Z",
+      "finished_at": "2026-12-15T04:40:05.952822Z"
+    },
+    {
+      "job_id": "79722cfa4dcb4d26951614e6d4c6cc0a",
+      "project_id": "1c4ec640-52c9-4915-b938-77aaaf217229",
+      "type": "selection",
+      "status": "waiting_approval",
+      "input_revision": 11,
+      "input_hash": "dc000aa30b707e7569f23f7516e98d3bdfbcc88cb92c940fb5c654203b878f88",
+      "attempt": 1,
+      "progress": 0.8,
+      "cancel_requested": false,
+      "result": {
+        "cached": false,
+        "edit_plan_ref": {
+          "hash": "28550a17cf9d1b7c065fa156431d400c390026d28e065ddb7ab4b136b58bc53b",
+          "kind": "edit_plan",
+          "revision": 2
+        },
+        "provider_calls": 1
+      },
+      "error_code": null,
+      "error_message": null,
+      "retry_of_job_id": null,
+      "created_at": "2026-12-15T04:40:05.981694Z",
+      "updated_at": "2026-12-15T04:40:25.782320Z",
+      "finished_at": null
+    }
+  ],
+  "artifacts": [],
+  "workflow_mode": "collaborative",
+  "workflow_stage": "cut_review",
+  "pending_milestone": "cut",
+  "goal": "制作38秒机器人比赛短片：先交代场地/现场，再展示机器人比赛过程，最后呈现可见最终比分或结果；保留原声并烧录真实识别字幕。",
+  "target_duration_us": 38000000,
+  "prompt": "Use video_01 from 19 seconds onward as venue setup, then video_02 for the match and video_03 for the result. Keep original audio and exclude the earlier award.",
+  "render_options": {
+    "subtitles": true,
+    "keep_original": true,
+    "fade": false,
+    "music_asset_id": null
+  },
+  "conversation": [
+    {
+      "role": "user",
+      "text": "制作38秒机器人比赛短片：先交代场地/现场，再展示机器人比赛过程，最后呈现可见最终比分或结果；保留原声并烧录真实识别字幕。",
+      "created_at": "2026-12-15T04:39:23.540731Z"
+    },
+    {
+      "role": "system",
+      "text": "已更新剪辑目标，将重新评估素材；上一成功成片保留。",
+      "created_at": "2026-12-15T04:39:23.540731Z"
+    },
+    {
+      "role": "user",
+      "text": "制作38秒机器人比赛短片：先交代场地/现场，再展示机器人比赛过程，最后呈现可见最终比分或结果；保留原声并烧录真实识别字幕。",
+      "created_at": "2026-12-15T04:40:05.443435Z"
+    },
+    {
+      "role": "system",
+      "text": "已更新剪辑目标，将重新评估素材；上一成功成片保留。",
+      "created_at": "2026-12-15T04:40:05.443435Z"
+    }
+  ],
+  "creation_plan": {
+    "revision": 1,
+    "goal": "制作38秒机器人比赛短片：先交代场地/现场，再展示机器人比赛过程，最后呈现可见最终比分或结果；保留原声并烧录真实识别字幕。",
+    "summary": "三段素材可完整支撑38秒比赛短片：video_01的19秒后为场馆全景与观众鼓掌，适合做开场交代（按指令排除0–19秒的颁奖环节）；video_02全程为机器人对抗过程，含机器人行驶、穿杆、手柄操作与计分动作，原声有现场解说；video_03大屏依次出现彩纸、RED WINS与76比110的最终比分，并有队员庆祝与欢呼原声，适合作结果收尾。按5秒+23秒+10秒拼接，总时长约38秒，保留原声并烧录真实识别字幕。",
+    "steps": [
+      {
+        "node": "开场交代",
+        "source_ids": [
+          "video_01"
+        ],
+        "evidence": "video_01 19–24.024秒：场馆中庭全景，二楼栏杆与场边观众集体鼓掌欢呼，场地内多台机器人沿橙色横杆围栏排列，两名成年人（其中一人穿牛仔外套）站在场边，原声为掌声与欢呼。",
+        "action": "裁取video_01的19.0–24.024秒作为片头，保留原声掌声，烧录对应识别字幕（如欢呼/掌声提示）。",
+        "purpose": "交代比赛场地、观众规模与现场氛围，引出即将开始的机器人比赛。",
+        "fallback": "素材齐全，无需降级；若需更长开场可向前借用video_02开头的裁判与记分屏画面。"
+      },
+      {
+        "node": "活动经过",
+        "source_ids": [
+          "video_02"
+        ],
+        "evidence": "video_02 0.033–23.033秒：机器人21385与16787在橙色横杆场地内行驶对抗，16787从横杆下穿过；16–20秒地面摆放两只手柄与红色锥桶；20–23秒机器人24587贴近黑色计分板完成动作，背景紫衣队员与裁判观看，原声含现场解说与对话。",
+        "action": "裁取video_02的0.033–23.033秒接在片头后，保留原声解说，烧录真实识别字幕。",
+        "purpose": "展示机器人比赛的实际过程：行驶、穿越障碍、操控与计分动作。",
+        "fallback": "素材齐全，无需降级；若时长需压缩可截取7–23秒的近景对抗段。"
+      },
+      {
+        "node": "结果或收尾",
+        "source_ids": [
+          "video_03"
+        ],
+        "evidence": "video_03 6–16秒：大屏先显示彩纸动画，随后出现红色“RED WINS”字样，约10秒切到Final Match 2记分表76比110并标WINNER，队员击掌、拥抱、大笑，原声喊出“It's over!”与“Team Red takes it all”。",
+        "action": "裁取video_03的6.0–16.0秒作为结尾，保留原声欢呼与宣告，烧录识别字幕（含最终比分与获胜队名）。",
+        "purpose": "呈现可见的最终比分与获胜结果，以队伍庆祝收束全片。",
+        "fallback": "素材齐全，无需降级；若需强调比分可延长至16–23秒的第二机位RED WINS画面。"
+      }
+    ],
+    "asset_bindings": [
+      {
+        "source_id": "video_01",
+        "asset_id": "39daffa30a8d458fa10db40ca9c4f519",
+        "content_hash": "5dbdd8150105196c22ea3e646de1c40673ce56044bd8554fdf30db34e38fa687"
+      },
+      {
+        "source_id": "video_02",
+        "asset_id": "b203ee41282344ebaf2311b66c88381d",
+        "content_hash": "32cf5d534fc029db7b6cc0fb23e913675de3428e68c09dc33365a93ee069524c"
+      },
+      {
+        "source_id": "video_03",
+        "asset_id": "d2056639a77e4068852251a8f7e05679",
+        "content_hash": "decd3a57beec82d18668c596f38134231f67475971be48575d99eba2cd566a0f"
+      }
+    ]
+  },
+  "edit_plan": {
+    "schema_version": 1,
+    "workflow_id": "campus_vlog_v1",
+    "revision": 2,
+    "clips": [
+      {
+        "source_id": "video_01",
+        "start_us": 19000000,
+        "end_us": 24024000,
+        "reason": "片头交代场地：画面为校园场馆中庭全景，二楼栏杆和场边观众集体鼓掌欢呼，场地内多台机器人沿橙色横杆围栏排列，保留现场掌声与欢呼声，建立比赛地点和氛围。"
+      },
+      {
+        "source_id": "video_02",
+        "start_us": 33367,
+        "end_us": 23033000,
+        "reason": "活动经过：展示机器人比赛实际过程，包括机器人21385与16787在橙色横杆场地内行驶对抗、16787从横杆下穿过，地面出现手柄与红色锥桶，以及机器人24587贴近黑色计分板完成动作；背景可见紫衣队员和裁判观看，保留现场原声。"
+      },
+      {
+        "source_id": "video_03",
+        "start_us": 6000000,
+        "end_us": 16000000,
+        "reason": "结果收尾：大屏先出现彩纸动画，随后显示红色“RED WINS”，并切到Final Match 2记分表76比110及WINNER标识；队员击掌、拥抱、大笑，保留现场欢呼与宣告声，用可见比分和庆祝结束短片。"
+      }
+    ],
+    "repairs": [
+      {
+        "code": "BOUNDARY_ROUNDING",
+        "message": "已修正原片边界取整误差",
+        "clip": 1,
+        "repairable": true
+      },
+      {
+        "code": "BOUNDARY_ROUNDING",
+        "message": "已修正原片边界取整误差",
+        "clip": 2,
+        "repairable": true
+      }
+    ],
+    "preferences": [],
+    "asset_bindings": [
+      {
+        "source_id": "video_01",
+        "asset_id": "39daffa30a8d458fa10db40ca9c4f519",
+        "content_hash": "5dbdd8150105196c22ea3e646de1c40673ce56044bd8554fdf30db34e38fa687"
+      },
+      {
+        "source_id": "video_02",
+        "asset_id": "b203ee41282344ebaf2311b66c88381d",
+        "content_hash": "32cf5d534fc029db7b6cc0fb23e913675de3428e68c09dc33365a93ee069524c"
+      },
+      {
+        "source_id": "video_03",
+        "asset_id": "d2056639a77e4068852251a8f7e05679",
+        "content_hash": "decd3a57beec82d18668c596f38134231f67475971be48575d99eba2cd566a0f"
+      }
+    ]
+  },
+  "creation_plan_ref": {
+    "kind": "creation_plan",
+    "revision": 1,
+    "hash": "f33ae61047568b67e64650d33b22a8b6d40f948e1f34172c92ac12c0e12393e7"
+  },
+  "edit_plan_ref": {
+    "kind": "edit_plan",
+    "revision": 2,
+    "hash": "28550a17cf9d1b7c065fa156431d400c390026d28e065ddb7ab4b136b58bc53b"
+  },
+  "last_success_artifact_id": null
+}

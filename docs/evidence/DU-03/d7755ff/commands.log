@@ -1,0 +1,19 @@
+# 仓库根目录执行。
+
+node scripts/du03_real_acceptance.mjs s1 runtime/du03-real-acceptance/s1-20261215-03
+# 真实评估/选段通过；render internal_error；无ASR/Artifact。raw/s1-console.log。
+
+# 无网络隔离诊断：逐步重建真实render前置状态，复现TIME_RANGE。
+# 修复后同一真实raw plan预检：revision2、2 repairs、0 preferences、完整微秒指纹相等；未发布Artifact。
+
+.\.venv\Scripts\python.exe -m pytest tests/p3/test_du03_workflow.py -k submicrosecond_boundary_round_trip -q
+# 修复前1 failed：raw/round-trip-regression-before-fix.txt。
+
+.\.venv\Scripts\python.exe -m pytest tests/p3/test_du03_workflow.py -k "submicrosecond_boundary_round_trip or server_validator_boundary_rounding or server_validator_exhaustion" -q
+# 修复后5 passed。
+
+.\.venv\Scripts\python.exe -m pytest -q
+# 157 passed +9 subtests，raw/pytest-after-round-trip-fix.txt。
+
+# Reviewer独立：相关7 passed、Workspace 5 passed、篡改矩阵全部拒绝；见review.md。
+# 未执行真实ASR/成功Artifact/S2/HC-03；未push/合并。

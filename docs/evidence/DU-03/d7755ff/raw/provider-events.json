@@ -1,0 +1,191 @@
+[
+  {
+    "job_id": "37a894ecd4c441269db52edfd241f771",
+    "type": "assessment",
+    "status": "succeeded",
+    "error_code": null,
+    "attempt": 1,
+    "model": {
+      "id": "qwen3.8-omni-flash",
+      "revision": null
+    },
+    "provider_endpoint": "https://dashscope.aliyuncs.com/compatible-mode/v1/chat/completions",
+    "result": {
+      "cached": false,
+      "creation_plan_ref": {
+        "hash": "f33ae61047568b67e64650d33b22a8b6d40f948e1f34172c92ac12c0e12393e7",
+        "kind": "creation_plan",
+        "revision": 1
+      },
+      "provider_calls": 1
+    },
+    "events": [
+      {
+        "seq": 1,
+        "stage": "assessment",
+        "action": "created",
+        "status": "queued",
+        "payload_json": "{}",
+        "created_at": "2026-12-15T04:39:23.576874Z"
+      },
+      {
+        "seq": 2,
+        "stage": "assessment",
+        "action": "claimed",
+        "status": "running",
+        "payload_json": "{\"lease_generation\":1}",
+        "created_at": "2026-12-15T04:39:23.903254Z"
+      },
+      {
+        "seq": 3,
+        "stage": "assessment",
+        "action": "provider_started",
+        "status": "running",
+        "payload_json": "{\"call\":1,\"model\":\"qwen3.8-omni-flash\"}",
+        "created_at": "2026-12-15T04:39:24.588352Z"
+      },
+      {
+        "seq": 4,
+        "stage": "assessment",
+        "action": "provider_completed",
+        "status": "running",
+        "payload_json": "{\"call\":1,\"usage\":{\"completion_tokens\":2533,\"completion_tokens_details\":{\"reasoning_tokens\":1726,\"text_tokens\":807},\"prompt_tokens\":10725,\"prompt_tokens_details\":{\"audio_tokens\":566,\"cached_tokens\":0,\"text_tokens\":553,\"video_tokens\":9606},\"total_tokens\":13258}}",
+        "created_at": "2026-12-15T04:40:04.336821Z"
+      },
+      {
+        "seq": 5,
+        "stage": "assessment",
+        "action": "waiting_approval",
+        "status": "waiting_approval",
+        "payload_json": "{}",
+        "created_at": "2026-12-15T04:40:04.472290Z"
+      },
+      {
+        "seq": 6,
+        "stage": "assessment",
+        "action": "approved_complete",
+        "status": "succeeded",
+        "payload_json": "{}",
+        "created_at": "2026-12-15T04:40:05.953193Z"
+      }
+    ]
+  },
+  {
+    "job_id": "79722cfa4dcb4d26951614e6d4c6cc0a",
+    "type": "selection",
+    "status": "succeeded",
+    "error_code": null,
+    "attempt": 1,
+    "model": {
+      "id": "qwen3.8-omni-flash",
+      "revision": null
+    },
+    "provider_endpoint": "https://dashscope.aliyuncs.com/compatible-mode/v1/chat/completions",
+    "result": {
+      "cached": false,
+      "edit_plan_ref": {
+        "hash": "28550a17cf9d1b7c065fa156431d400c390026d28e065ddb7ab4b136b58bc53b",
+        "kind": "edit_plan",
+        "revision": 2
+      },
+      "provider_calls": 1
+    },
+    "events": [
+      {
+        "seq": 1,
+        "stage": "selection",
+        "action": "created",
+        "status": "queued",
+        "payload_json": "{}",
+        "created_at": "2026-12-15T04:40:05.981934Z"
+      },
+      {
+        "seq": 2,
+        "stage": "selection",
+        "action": "claimed",
+        "status": "running",
+        "payload_json": "{\"lease_generation\":1}",
+        "created_at": "2026-12-15T04:40:06.049056Z"
+      },
+      {
+        "seq": 3,
+        "stage": "selection",
+        "action": "provider_started",
+        "status": "running",
+        "payload_json": "{\"call\":1,\"model\":\"qwen3.8-omni-flash\"}",
+        "created_at": "2026-12-15T04:40:06.486640Z"
+      },
+      {
+        "seq": 4,
+        "stage": "selection",
+        "action": "provider_completed",
+        "status": "running",
+        "payload_json": "{\"call\":1,\"usage\":{\"completion_tokens\":1116,\"completion_tokens_details\":{\"reasoning_tokens\":748,\"text_tokens\":368},\"prompt_tokens\":11475,\"prompt_tokens_details\":{\"audio_tokens\":566,\"cached_tokens\":10752,\"text_tokens\":1303,\"video_tokens\":9606},\"total_tokens\":12591}}",
+        "created_at": "2026-12-15T04:40:25.620792Z"
+      },
+      {
+        "seq": 5,
+        "stage": "selection",
+        "action": "validation_repaired",
+        "status": "running",
+        "payload_json": "{\"codes\":[\"BOUNDARY_ROUNDING\",\"BOUNDARY_ROUNDING\"]}",
+        "created_at": "2026-12-15T04:40:25.680975Z"
+      },
+      {
+        "seq": 6,
+        "stage": "selection",
+        "action": "waiting_approval",
+        "status": "waiting_approval",
+        "payload_json": "{}",
+        "created_at": "2026-12-15T04:40:25.782786Z"
+      },
+      {
+        "seq": 7,
+        "stage": "selection",
+        "action": "approved_complete",
+        "status": "succeeded",
+        "payload_json": "{}",
+        "created_at": "2026-12-15T04:40:27.160419Z"
+      }
+    ]
+  },
+  {
+    "job_id": "30e5a5cf13b7456b92e8dd27d02d6c9a",
+    "type": "render",
+    "status": "failed",
+    "error_code": "internal_error",
+    "attempt": 1,
+    "model": {
+      "id": "qwen3.8-omni-flash",
+      "revision": null
+    },
+    "provider_endpoint": "https://dashscope.aliyuncs.com/compatible-mode/v1/chat/completions",
+    "result": null,
+    "events": [
+      {
+        "seq": 1,
+        "stage": "render",
+        "action": "created",
+        "status": "queued",
+        "payload_json": "{}",
+        "created_at": "2026-12-15T04:40:27.194335Z"
+      },
+      {
+        "seq": 2,
+        "stage": "render",
+        "action": "claimed",
+        "status": "running",
+        "payload_json": "{\"lease_generation\":1}",
+        "created_at": "2026-12-15T04:40:27.354595Z"
+      },
+      {
+        "seq": 3,
+        "stage": "render",
+        "action": "failed",
+        "status": "failed",
+        "payload_json": "{}",
+        "created_at": "2026-12-15T04:40:27.762262Z"
+      }
+    ]
+  }
+]

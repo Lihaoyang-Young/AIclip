@@ -1,0 +1,16 @@
+{"at":"2026-12-15T04:39:20.410Z","event":"browser_console_error","text":"Failed to load resource: the server responded with a status of 401 (Unauthorized)"}
+{"at":"2026-12-15T04:39:20.921Z","event":"project_created","projectId":"1c4ec640-52c9-4915-b938-77aaaf217229","username":"real-s1-3d9ac5b4e7e6"}
+{"at":"2026-12-15T04:39:23.288Z","event":"assets_verified","projectId":"1c4ec640-52c9-4915-b938-77aaaf217229","assets":[{"assetId":"39daffa30a8d458fa10db40ca9c4f519","name":"01-context.mp4","hash":"5dbdd8150105196c22ea3e646de1c40673ce56044bd8554fdf30db34e38fa687","bytes":11276953},{"assetId":"b203ee41282344ebaf2311b66c88381d","name":"02-match.mp4","hash":"32cf5d534fc029db7b6cc0fb23e913675de3428e68c09dc33365a93ee069524c","bytes":14212322},{"assetId":"d2056639a77e4068852251a8f7e05679","name":"03-result.mp4","hash":"decd3a57beec82d18668c596f38134231f67475971be48575d99eba2cd566a0f","bytes":10848359}]}
+{"at":"2026-12-15T04:39:23.602Z","event":"assessment_submitted","jobId":"37a894ecd4c441269db52edfd241f771"}
+{"at":"2026-12-15T04:39:23.773Z","event":"job","jobId":"37a894ecd4c441269db52edfd241f771","type":"assessment","status":"queued","progress":0,"errorCode":null}
+{"at":"2026-12-15T04:39:25.842Z","event":"job","jobId":"37a894ecd4c441269db52edfd241f771","type":"assessment","status":"running","progress":0.05,"errorCode":null}
+{"at":"2026-12-15T04:40:05.017Z","event":"job","jobId":"37a894ecd4c441269db52edfd241f771","type":"assessment","status":"waiting_approval","progress":0.8,"errorCode":null}
+{"at":"2026-12-15T04:40:05.018Z","event":"real_assessment_completed","jobId":"37a894ecd4c441269db52edfd241f771","result":{"cached":false,"creation_plan_ref":{"hash":"f33ae61047568b67e64650d33b22a8b6d40f948e1f34172c92ac12c0e12393e7","kind":"creation_plan","revision":1},"provider_calls":1}}
+{"at":"2026-12-15T04:40:05.607Z","event":"job","jobId":"37a894ecd4c441269db52edfd241f771","type":"assessment","status":"waiting_approval","progress":0.8,"errorCode":null}
+{"at":"2026-12-15T04:40:05.608Z","event":"real_repeat_dedup_verified","jobId":"37a894ecd4c441269db52edfd241f771","result":{"cached":false,"creation_plan_ref":{"hash":"f33ae61047568b67e64650d33b22a8b6d40f948e1f34172c92ac12c0e12393e7","kind":"creation_plan","revision":1},"provider_calls":1}}
+{"at":"2026-12-15T04:40:06.284Z","event":"job","jobId":"79722cfa4dcb4d26951614e6d4c6cc0a","type":"selection","status":"running","progress":0.05,"errorCode":null}
+{"at":"2026-12-15T04:40:26.961Z","event":"job","jobId":"79722cfa4dcb4d26951614e6d4c6cc0a","type":"selection","status":"waiting_approval","progress":0.8,"errorCode":null}
+{"at":"2026-12-15T04:40:27.510Z","event":"job","jobId":"30e5a5cf13b7456b92e8dd27d02d6c9a","type":"render","status":"running","progress":0.05,"errorCode":null}
+{"at":"2026-12-15T04:40:29.580Z","event":"job","jobId":"30e5a5cf13b7456b92e8dd27d02d6c9a","type":"render","status":"failed","progress":0,"errorCode":"internal_error"}
+{"at":"2026-12-15T04:40:29.707Z","event":"acceptance_failed","message":"render failed: internal_error: 浠诲姟鎵ц澶辫触锛屽彲瀹夊叏閲嶈瘯","projectId":"1c4ec640-52c9-4915-b938-77aaaf217229","jobId":"30e5a5cf13b7456b92e8dd27d02d6c9a"}
+DU-03 real acceptance failed: render failed: internal_error: 浠诲姟鎵ц澶辫触锛屽彲瀹夊叏閲嶈瘯
