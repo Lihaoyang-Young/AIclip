@@ -4,7 +4,7 @@
 
 ## 先读什么
 
-- 当前进度：[ROADMAP](ROADMAP.md)；当前开发单元：[DU-03](../tasks/DU-03.md)。
+- 当前进度：[ROADMAP](ROADMAP.md)；最近完成：[DU-03](../tasks/DU-03.md)（HC-03通过、PR #20已合并）；下一开发单元为DU-04，尚未开始实现。
 - 需求与硬边界：[PRD](PRD.md)、[ARCHITECTURE](ARCHITECTURE.md)、[ACCEPTANCE](ACCEPTANCE.md)。
 - 人类选择及后续替代关系：[DECISIONS](DECISIONS.md)；原始对话证据：[GRILL_ME_SOURCE](evidence/GRILL_ME_SOURCE.md)。
 - 新文档或归档文件加入 `docs/`、`tasks/`、`templates/` 后，必须运行 `python scripts/check_phase3.py`，不得靠删除链接检查掩盖断链。
@@ -17,7 +17,8 @@
 | --- | --- | --- |
 | H | 可追溯的人类原文、明确选择或书面验收结论 | 同文件内智能体的解释、推荐或技术实现不一定是人类原话 |
 | P | 2026-12-11 初始第三阶段计划包，由智能体依据H编制 | 不把计划提案、建议参数或推测反写成人类已确认要求 |
-| A | 开发或独立Review智能体在后续DU中生成的状态、修复、审查与交接记录 | AI Review不是Human Checkpoint；Developer总结不是独立复测 |
+| A | 有可追溯依据的开发/Review智能体状态、修复、审查与交接记录 | AI Review不是Human Checkpoint；Developer总结不是独立复测 |
+| U | 作者或原始出处未核实 | 成员角色、职责、签名或“负责人要求”等文本不自动证明实际作者；含H引用时须回源核验 |
 | S | 从固定第二阶段基线导入的历史快照，作者可能混合 | 不用旧排期、旧Streamlit约定或旧完成度推进第三阶段 |
 | M | 测试、CI、API或浏览器产生的机器记录 | 可解码、结构化JSON或测试绿不自动等于真实模型/创作质量通过 |
 
@@ -69,4 +70,4 @@
 - `docs/evidence/DU-XX/` 中的失败、旧prompt、resume、Review、人类评论和原始日志：即使已有更新结论，也保留完整修复链，不随机清理。
 - `history/phase2/` 的任何原文件：固定blob受校验保护。
 - 无法确认作者或含负责人裁定、组员签名、人类验收的记录：只能按实际内容标注，不能统称为“旧AI草稿”后抹除。
-- 当前PR #20、DU-03和HC-03记录：本次整理不改变其候选提交、通过状态或后续门槛。
+- PR #20、DU-03和HC-03记录：HC-03通过及PR合并在本次整理期间发生，已按可追溯人类记录回填；整理本身不参与或替代该验收。

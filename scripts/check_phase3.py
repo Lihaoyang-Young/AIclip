@@ -13,7 +13,6 @@ BASELINE = "7bdbd350568eac7f90bbe74253e5bc8818bc9aea"
 ROOT = Path(__file__).resolve().parents[1]
 LINK = re.compile(r"(?<!!)\[[^\]]+\]\(([^)]+)\)")
 EXPLICIT_ANCHOR = re.compile(r"<a\s+id=[\"']([^\"']+)[\"']\s*>\s*</a>", re.I)
-HISTORICAL_EVIDENCE = {"Phase2Handoff.md", "PublicFootage.md", "V0.0.md", "V0.1.md", "Workspace.md"}
 
 
 def git(*args: str) -> str:
@@ -97,9 +96,7 @@ def check_links(errors: list[str]) -> int:
     anchor_cache: dict[Path, set[str]] = {}
     for source in sorted(set(files)):
         relative_source = source.relative_to(ROOT)
-        if "history" in relative_source.parts or (
-            relative_source.parts[:2] == ("docs", "evidence") and source.name in HISTORICAL_EVIDENCE
-        ):
+        if "history" in relative_source.parts:
             continue
         text = source.read_text(encoding="utf-8")
         for raw_target in LINK.findall(text):

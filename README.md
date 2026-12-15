@@ -1,8 +1,8 @@
 # AIclip · 新手视频创作工作台
 
-第三阶段使用 **React + TypeScript + FastAPI + SQLite**。DU-01 的真实骨架与 DU-02 的账号、权限和持久项目已通过各自关卡；当前处于 **DU-03：真实粗剪与持久任务** 的 HC-03 待人类验收阶段。
+第三阶段使用 **React + TypeScript + FastAPI + SQLite**。DU-01 的真实骨架、DU-02 的账号/权限/持久项目及 DU-03 的真实粗剪与持久任务均已通过各自 Human Checkpoint；DU-03 PR #20 已按用户授权合并，DU-04 尚未开始实现。
 
-DU-03 已接通流式视频/音频上传、FFprobe、稳定 Asset、持久 Job/Worker、三模式批准、FFmpeg 粗剪、字幕/配乐/淡黑、失败保留和 Range 下载。真实 S1/S2、模型计数、累计回归和独立 AI Review 已完成；S1 的真实 ASR 为 2 段成功、1 段失败并明确提示，音画与创作质量仍由 HC-03 判断。完整范围见[产品需求](docs/PRD.md)，实际进度见[路线图](docs/ROADMAP.md)，文档来源与归档边界见[文档索引](docs/README.md)，第二阶段原文保存在[历史快照](history/phase2/README.md)。
+DU-03 已接通流式视频/音频上传、FFprobe、稳定 Asset、持久 Job/Worker、三模式批准、FFmpeg 粗剪、字幕/配乐/淡黑、失败保留和 Range 下载。真实 S1/S2、模型计数、累计回归和独立 AI Review 已完成；HC-03 已记录用户实际听看通过，同时保留首次参数纠正及切换/收尾略突兀的反馈。完整范围见[产品需求](docs/PRD.md)，实际进度见[路线图](docs/ROADMAP.md)，文档来源与归档边界见[文档索引](docs/README.md)，第二阶段原文保存在[历史快照](history/phase2/README.md)。
 
 ## 环境准备
 
@@ -103,10 +103,10 @@ $env:AICLIP_SECURE_COOKIES = '0'
 
 FastAPI 会为非 API 的 React 路径返回入口。登录并创建项目后，可直接刷新 `/projects/<项目ID>/workspace/editing`，不会空白或隐式选择其他项目。
 
-正式公网部署和 Timeline 手动编辑尚未交付；本地 Provider 的 FFmpeg 成片只作工程证据，真实 Qwen/ASR 技术结果也不替代人工音画与创作质量验收。本 DU 不作为生产发布完成证明。AT-004～006 的真实资源 API、运行任务删除、分析缓存、真实模型调用计数与 S1/S2 已完成技术补验，HC-03 尚未通过；详见[验收契约](docs/ACCEPTANCE.md#du-02--du-03-累计补验安排)和[RTM](docs/RTM.md)。
+正式公网部署和 Timeline 手动编辑尚未交付；本地 Provider 的 FFmpeg 成片只作工程证据，真实 Qwen/ASR 技术结果也不替代人工音画与创作质量验收。本 DU 不作为生产发布完成证明。AT-004～006 的真实资源 API、运行任务删除、分析缓存、真实模型调用计数与 S1/S2 已完成技术补验，HC-03 已通过；审核机重建样例的字节差异和新版媒体未完整解码等限制保留在[人类验收记录](docs/evidence/DU-03/ddb0034/human.md)。详见[验收契约](docs/ACCEPTANCE.md#du-02--du-03-累计补验安排)和[RTM](docs/RTM.md)。
 
 ## 开发治理
 
-按 `tasks/DU-01.md` 至 `tasks/DU-14.md` 顺序推进。每个 DU 必须经过真实运行、累计回归和独立 Reviewer，最后停在唯一 Human Checkpoint。DU-02 已通过 Developer、独立 Reviewer 和 HC-02 人类验收；AT-004～006 的真实路径子项仍按正式安排由 DU-03 累计补验。
+按 `tasks/DU-01.md` 至 `tasks/DU-14.md` 顺序推进。每个 DU 必须经过真实运行、累计回归和独立 Reviewer，最后停在唯一 Human Checkpoint。DU-01～03 已通过各自人类验收；AT-004～006 的真实路径子项已在 DU-03 累计补验。
 
 第二阶段计划基线为 `7bdbd350568eac7f90bbe74253e5bc8818bc9aea`，本地注释 Tag 为 `phase2-final-20261208`。恢复代码时使用隔离检出，不覆盖当前工作；Tag 不等于数据库或媒体备份。
