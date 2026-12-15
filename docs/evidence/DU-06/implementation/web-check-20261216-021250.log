@@ -1,0 +1,20 @@
+
+> aiclip-web@3.0.0-du06 check
+> npm run typecheck && npm run test && npm run build
+
+
+> aiclip-web@3.0.0-du06 typecheck
+> tsc --noEmit
+
+src/components/EffectsInspector.tsx(57,41): error TS7053: Element implicitly has an 'any' type because expression of type 'string' can't be used to index type '{ [key: string]: unknown; } | { scale: number; position_x: number; position_y: number; opacity: number; crop_left: number; crop_right: number; crop_top: number; crop_bottom: number; } | { gain: number; } | { ...; } | { ...; }'.
+  No index signature with a parameter of type 'string' was found on type '{ [key: string]: unknown; } | { scale: number; position_x: number; position_y: number; opacity: number; crop_left: number; crop_right: number; crop_top: number; crop_bottom: number; } | { gain: number; } | { ...; } | { ...; }'.
+src/components/TimelinePreview.tsx(81,30): error TS2339: Property 'gain' does not exist on type '{ [key: string]: unknown; } | { scale: number; position_x: number; position_y: number; opacity: number; crop_left: number; crop_right: number; crop_top: number; crop_bottom: number; } | { gain: number; } | { ...; } | { ...; }'.
+  Property 'gain' does not exist on type '{ scale: number; position_x: number; position_y: number; opacity: number; crop_left: number; crop_right: number; crop_top: number; crop_bottom: number; }'.
+src/effects.ts(30,24): error TS7053: Element implicitly has an 'any' type because expression of type 'string' can't be used to index type '{ [key: string]: unknown; } | { scale: number; position_x: number; position_y: number; opacity: number; crop_left: number; crop_right: number; crop_top: number; crop_bottom: number; } | { gain: number; } | { ...; } | { ...; }'.
+  No index signature with a parameter of type 'string' was found on type '{ [key: string]: unknown; } | { scale: number; position_x: number; position_y: number; opacity: number; crop_left: number; crop_right: number; crop_top: number; crop_bottom: number; } | { gain: number; } | { ...; } | { ...; }'.
+src/effects.ts(33,43): error TS2339: Property 'start_us' does not exist on type '{ [key: string]: unknown; } | { scale: number; position_x: number; position_y: number; opacity: number; crop_left: number; crop_right: number; crop_top: number; crop_bottom: number; } | { gain: number; } | { ...; } | { ...; }'.
+  Property 'start_us' does not exist on type '{ scale: number; position_x: number; position_y: number; opacity: number; crop_left: number; crop_right: number; crop_top: number; crop_bottom: number; }'.
+src/effects.ts(34,46): error TS2339: Property 'duration_us' does not exist on type '{ [key: string]: unknown; } | { scale: number; position_x: number; position_y: number; opacity: number; crop_left: number; crop_right: number; crop_top: number; crop_bottom: number; } | { gain: number; } | { ...; } | { ...; }'.
+  Property 'duration_us' does not exist on type '{ scale: number; position_x: number; position_y: number; opacity: number; crop_left: number; crop_right: number; crop_top: number; crop_bottom: number; }'.
+
+Wall start=2026-12-16T02:12:50.7646588+08:00 end=2026-12-16T02:13:00.8578300+08:00 exit=2

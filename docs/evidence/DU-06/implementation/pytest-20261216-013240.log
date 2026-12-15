@@ -1,0 +1,97 @@
+..........F                                                              [100%]
+================================== FAILURES ===================================
+______ test_du06_vertical_cross_dissolve_preview_export_agent_batch_undo ______
+
+tmp_path = WindowsPath('C:/Users/lpp/AppData/Local/Temp/pytest-of-lpp/pytest-323/test_du06_vertical_cross_disso0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x000002500EACE520>
+
+    def test_du06_vertical_cross_dissolve_preview_export_agent_batch_undo(tmp_path, monkeypatch):
+        with AgentProvider() as provider:
+            app, client, worker, pid, assets, current = _prepare_stack(
+                tmp_path, monkeypatch, provider, name="DU06Vertical", videos=0,
+            )
+            with client:
+                for color, duration in (("red", 5), ("blue", 6)):
+                    asset = _upload(client, pid, _video(tmp_path / f"{color}.mp4", color=color,
+                        duration=duration, frequency=440 if color == "red" else 880),
+                        _project_get(client, pid)["project_revision"])
+                    assets.append(asset)
+                    current = _add(client, pid, current, asset, key=f"add-{color}")
+                first, second = _clips(current["timeline"], "video")
+                commands = [
+                    {"type": "set_transition", "clip_id": first["id"], "to_clip_id": second["id"],
+                     "transition_type": "cross_dissolve", "duration_us": 1_000_000, "ripple_mode": "linked"},
+                    _effect(first["id"], scale=1.0, opacity=1.0),
+                    {"type": "set_keyframes", "clip_id": first["id"], "registry_id": "transform",
+                     "property": "scale", "keyframes": [
+                         {"time_us": 0, "value": 1.0}, {"time_us": 2_500_000, "value": 1.1},
+                         {"time_us": 5_000_000, "value": 1.2}]},
+                    {"type": "set_keyframes", "clip_id": second["id"], "registry_id": "transform",
+                     "property": "opacity", "keyframes": [
+                         {"time_us": 0, "value": 1.0}, {"time_us": 3_000_000, "value": 0.5},
+                         {"time_us": 6_000_000, "value": 1.0}]},
+                ]
+                preflight = client.post(f"/api/projects/{pid}/command-previews", json={
+                    "timeline_id": current["timeline"]["id"], "expected_revision": 3,
+                    "idempotency_key": "preflight", "commands": commands,
+                }, headers=_csrf(client))
+                assert preflight.status_code == 200, preflight.text
+                assert preflight.json()["timeline"]["duration_us"] == 10_000_000
+                assert _timeline(client, pid)["timeline"]["revision"] == 3  # no writes
+                provider.agent_commands = commands
+                task = _agent_task(client, pid, instruction="两镜头交叉溶解并推近和透明度变化",
+                    context=_context(pid, 3, selected=[first["id"], second["id"]]),
+                    expected_revision=_project_get(client, pid)["project_revision"], key="effects-agent")
+                assert worker.run_once()
+                job = _job_by_id(_workspace(client, pid), task["job"]["job_id"])
+                assert job["status"] == "succeeded", job
+                current = _timeline(client, pid)
+                assert current["timeline"]["duration_us"] == 10_000_000
+                assert _clips(current["timeline"], "video")[1]["timeline_start"] == 4_000_000
+                assert _clips(current["timeline"], "original")[1]["timeline_start"] == 4_000_000
+                body = {"timeline_id": current["timeline"]["id"], "expected_revision": 4,
+                        "idempotency_key": "preview"}
+                preview = client.post(f"/api/projects/{pid}/preview-jobs", json=body, headers=_csrf(client))
+                assert preview.status_code == 202, preview.text
+                duplicate = client.post(f"/api/projects/{pid}/preview-jobs",
+                                       json={**body, "idempotency_key": "preview-dedup"}, headers=_csrf(client))
+                assert duplicate.status_code == 200
+                assert duplicate.json()["job"]["job_id"] == preview.json()["job"]["job_id"]
+                assert worker.run_once()
+                preview_job = _job_by_id(_workspace(client, pid), preview.json()["job"]["job_id"])
+                assert preview_job["status"] == "succeeded", preview_job
+                result = preview_job["result"]
+                download_url = f"/api/projects/{pid}/artifacts/{result['artifact_id']}/download"
+                low = tmp_path / "preview.mp4"
+                low.write_bytes(client.get(download_url).content)
+                lowprobe = _probe(low)
+                lowvideo = next(s for s in lowprobe["streams"] if s["codec_type"] == "video")
+                assert (lowvideo["width"], lowvideo["height"], int(lowvideo["nb_read_frames"])) == (640, 360, 300)
+                _decode(low)
+                cached = client.post(f"/api/projects/{pid}/preview-jobs",
+                    json={**body, "idempotency_key": "cache"}, headers=_csrf(client))
+                assert cached.status_code == 200 and cached.json()["job"]["job_id"] == preview_job["job_id"]
+                assert _workspace(client, pid)["artifacts"] == []  # preview is not a formal deliverable
+                exported = _export(client, pid, current, key="export-effects")
+                assert worker.run_once()
+                ws = _workspace(client, pid)
+                export_job = _job_by_id(ws, exported["job"]["job_id"])
+>               assert export_job["status"] == "succeeded", export_job
+E               AssertionError: {'job_id': '8199bcf9c45447f0b62fbbfdfeb0fc39', 'project_id': '842854fb-6680-45bf-9d9a-6c2f9c423be9', 'type': 'timeline_export', 'status': 'failed', ...}
+E               assert 'failed' == 'succeeded'
+E                 
+E                 - succeeded
+E                 + failed
+
+tests\p3\test_du06.py:137: AssertionError
+============================== warnings summary ===============================
+.venv\Lib\site-packages\fastapi\testclient.py:1
+  C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-phase3-du06\.venv\Lib\site-packages\fastapi\testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.
+    from starlette.testclient import TestClient as TestClient  # noqa
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ===========================
+FAILED tests/p3/test_du06.py::test_du06_vertical_cross_dissolve_preview_export_agent_batch_undo
+1 failed, 10 passed, 1 warning in 965.63s (0:16:05)
+
+Wall start=2026-12-16T01:32:40.1286413+08:00 end=2026-12-16T01:48:47.3461200+08:00 exit=1

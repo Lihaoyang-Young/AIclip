@@ -1,6 +1,6 @@
 import { defineConfig } from "@playwright/test";
 import { fileURLToPath } from "node:url";
-import { API_ORIGIN, E2E_DATA_DIR, PROVIDER_ORIGIN, WEB_ORIGIN } from "./e2e/server";
+import { API_ORIGIN, API_PORT, E2E_DATA_DIR, PROVIDER_ORIGIN, WEB_ORIGIN, WEB_PORT, PROVIDER_PORT } from "./e2e/server";
 
 const repository = fileURLToPath(new URL("..", import.meta.url));
 
@@ -20,12 +20,12 @@ export default defineConfig({
   webServer: [
     {
       // Build first so the FastAPI static deep-link assertion uses this frontend.
-      command: "npm run build --prefix web && python -m uvicorn server.app:app --host 127.0.0.1 --port 18002",
+      command: `npm run build --prefix web && python -m uvicorn server.app:app --host 127.0.0.1 --port ${API_PORT}`,
       cwd: repository,
       env: {
         AICLIP_DATA_DIR: E2E_DATA_DIR,
         AICLIP_SECURE_COOKIES: "0",
-        AICLIP_BUILD_COMMIT: "du05-e2e",
+        AICLIP_BUILD_COMMIT: "du06-e2e",
         DASHSCOPE_API_KEY: "playwright-offline-key",
         AICLIP_API_URL: `${PROVIDER_ORIGIN}/analysis`,
         AICLIP_ASR_API_URL: `${PROVIDER_ORIGIN}/asr`,
@@ -36,7 +36,7 @@ export default defineConfig({
       reuseExistingServer: false,
     },
     {
-      command: "npm run dev -- --host 127.0.0.1 --port 15173 --strictPort",
+      command: `npm run dev -- --host 127.0.0.1 --port ${WEB_PORT} --strictPort`,
       cwd: fileURLToPath(new URL(".", import.meta.url)),
       env: { AICLIP_API_PROXY_TARGET: API_ORIGIN },
       url: WEB_ORIGIN,
@@ -45,6 +45,7 @@ export default defineConfig({
     },
     {
       command: "node e2e/provider.mjs",
+      env: { AICLIP_E2E_PROVIDER_PORT: String(PROVIDER_PORT) },
       cwd: fileURLToPath(new URL(".", import.meta.url)),
       url: `${PROVIDER_ORIGIN}/health`,
       timeout: 30_000,

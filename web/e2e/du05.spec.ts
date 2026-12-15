@@ -5,6 +5,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { expect, test, type Page } from "@playwright/test";
 import { createProject, registerUser } from "./helpers";
+import { PROVIDER_ORIGIN } from "./server";
 
 function videoFixture(): string {
   const directory = mkdtempSync(join(tmpdir(), "aiclip-du05-media-"));
@@ -33,7 +34,7 @@ async function workspace(page: Page) {
 type ProviderRequest = { messages?: { content?: string }[] };
 
 async function providerRequests(page: Page): Promise<{ count: number; requests: ProviderRequest[] }> {
-  const response = await page.request.get("http://127.0.0.1:19091/requests");
+  const response = await page.request.get(`${PROVIDER_ORIGIN}/requests`);
   expect(response.status()).toBe(200);
   return await response.json() as { count: number; requests: ProviderRequest[] };
 }

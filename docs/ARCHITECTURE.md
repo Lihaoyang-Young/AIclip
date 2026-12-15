@@ -118,6 +118,62 @@ DU-05在DU-04同一`TimelineService`上扩展而非另建写路径；SQLite sche
 
 ## C-05 统一编辑事务
 
+### DU-06 实际扩展（独立 R06 待审，HC06 延期未通过）
+
+基线 `9f4c1f9`，API/build `3.0.0-du06`，IR仍为v1、SQLite仍为v2。
+无效果/转场的旧快照按兼容缺省值读取，不改写旧payload/hash。
+`server/effects.py`为Registry真源（`du06.1`）；`GET /api/effects`鉴权返回
+各参数严格JSON Schema、默认/范围/单位/动态属性/两端能力/测试引用。
+transform注册scale、position_x/y（画布比例）、opacity、crop四边；
+volume注册gain（0～4）；fade_in/out注册Clip局部start_us/duration_us。
+每Clip同Registry ID至多一实例、最多4种效果；每属性最多100点、
+Timeline总计最多4096点，未知效果/version/参数/动态属性不静默忽略。
+
+`set_effect`补丁式更新显式静态字段，空keyframes不抹现有曲线；
+`set_keyframes`按属性替换数组（空数组明确清除）；
+`remove_effect`明确移除；`set_transition`支持hard_cut/fade_in/fade_out/
+fade_black/cross_dissolve。GUI、AgentProposal、逐字段授权沿用同一
+严格判别联合与TimelineService候选/CAS/幂等/原子提交/undo/redo。
+新增保护路径覆盖每参数、每属性曲线、outgoing transition。静态参数
+与同属性曲线相互覆盖使用`effective.transform.<property>`投影；
+volume/muted与gain/曲线/视频关联音频渐变的间接覆盖使用
+`audio_gain_policy`，opacity/fade/transition跨表示使用
+`visual_opacity_policy`。只在跨表示物理影响时派生冲突，旧八字段
+直接修改仍保留原授权字段；所有投影在同一授权枚举内，消费绑定不变。
+同批新建对象上明确手改的效果/曲线也受保护。
+
+`POST /api/projects/{id}/command-previews`要求会话/CSRF/Timeline CAS，
+只读返回候选、总长、每对象位移和效果旧/新值，不写revision/历史/授权。
+转场GUI先预检再显式应用；带效果的裁切/替换提交前展示重映射。
+cross_dissolve只接受相邻同轨Clip，命令建立显式重叠并移动目标及下游；
+5s+6s/1s => start2=4s/end=10s，Renderer不再扣长。
+修改重叠按新旧差值移动一次；hard_cut=0；fade_black在片内淡出/入
+不改总长。`ripple_mode=linked`只移动下游视频/联动原声/源字幕，
+`all_downstream`额外移动旧接缝后开始的独立音频/字幕。
+非邻接、间隙、非零硬切、少于一帧、转场入/出总长≥Clip长度拒绝；
+后续编辑若破坏已声明转场整体拒绝，不悄悄删转场。
+
+插值作用于左点→右点：linear、hold、smoothstep=`u*u*(3-2*u)`；
+端点外保持，Clip末端允许边界点但播放仍半开。裁切偏移按源差/rate
+转局部播放时间，求交插入边界采样；`curve_start/end`保存smoothstep
+子域，不重新拉伸原曲线。部分fade相交裁切明确拒绝，要求同批先调整/
+移除fade，不能静默改变坡度。循环音乐曲线始终按整个输出Clip局部时间，
+换循环源不重启曲线。音量正式实现为`Clip.volume * volume.gain(t)`，
+通过逐样本aeval独立保留左右声道；mono明确复制左右，避免默认矩阵
+意外-3dB；DU07须复用这一个gain域，不重复乘第二套曲线。
+
+基础fade即时、transform/volume曲线近似且标明；画布拟合后CSS预览
+使用同一标量函数，FFmpeg权威按目标帧采样缩放/位置/opacity/crop，
+复杂转场使用`POST /api/projects/{id}/preview-jobs`创建持久
+`timeline_preview` Job，独立轮询/取消。缓存键含Timeline ref/revision、
+所有Asset hash、Registry版本、640×360/30fps/48k配置；活跃任务去重，
+成功缓存命中前重新校验媒体hash，损坏缓存新请求重建。
+Artifact kind=preview与render隔离；预览完整FFprobe/解码和租约fencing
+后发布，不进入正式成片列表，不改last_success/render_input_hash/
+workflow_stage。旧预览只留历史，React按project/id/revision隔离并拒绝
+旧创建/轮询回包；正式成片仍1280×720 H264/yuv420p/AAC48k立体声。
+实际数据、失败与未测边界见[DU06证据](evidence/DU-06/implementation/summary.md)。
+
 请求包含project_id、timeline_id、expected_revision、idempotency_key、actor、context、commands、authorization_refs。命令集合包含add/trim/move/reorder/delete/replace_clip、subtitle、set_effect、set_transition、set_keyframes、undo/redo等；参数必须Schema验证，不能接受任意执行代码。
 
 1. 验身份、项目/资产归属、阶段、最新revision、用途开关和授权范围。

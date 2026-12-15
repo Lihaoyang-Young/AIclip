@@ -10,6 +10,7 @@ from datetime import datetime
 from typing import Annotated, Any, Literal
 
 from pydantic import BaseModel, ConfigDict, Field, StringConstraints, field_validator, model_validator
+from server.effects import Effect, CurvePoint, EFFECT_PROPERTIES, POLICY_PROPERTIES
 
 TIMEBASE = 1_000_000
 MAX_TIMELINE_US = 2 * 60 * 60 * TIMEBASE
@@ -21,11 +22,26 @@ ContextStage = Literal["planning", "assets", "editing", "delivery"]
 ProtectedProperty = Literal[
     "asset_id", "source_in", "source_out", "timeline_start",
     "duration_us", "volume", "muted", "text",
+    "effects.transform.scale", "keyframes.transform.scale",
+    "effects.transform.position_x", "keyframes.transform.position_x",
+    "effects.transform.position_y", "keyframes.transform.position_y",
+    "effects.transform.opacity", "keyframes.transform.opacity",
+    "effects.transform.crop_left", "keyframes.transform.crop_left",
+    "effects.transform.crop_right", "keyframes.transform.crop_right",
+    "effects.transform.crop_top", "keyframes.transform.crop_top",
+    "effects.transform.crop_bottom", "keyframes.transform.crop_bottom",
+    "effects.volume.gain", "keyframes.volume.gain",
+    "effects.fade_in.start_us", "effects.fade_in.duration_us",
+    "effects.fade_out.start_us", "effects.fade_out.duration_us", "transition",
+    "audio_gain_policy", "visual_opacity_policy",
+    "effective.transform.scale", "effective.transform.position_x", "effective.transform.position_y",
+    "effective.transform.opacity", "effective.transform.crop_left", "effective.transform.crop_right",
+    "effective.transform.crop_top", "effective.transform.crop_bottom",
 ]
 PROTECTED_PROPERTIES: tuple[str, ...] = (
     "asset_id", "source_in", "source_out", "timeline_start",
     "duration_us", "volume", "muted", "text",
-)
+) + EFFECT_PROPERTIES + POLICY_PROPERTIES
 
 
 class IRModel(BaseModel):
@@ -54,15 +70,6 @@ class SourceReference(IRModel):
     media_type: Literal["video", "audio"]
 
 
-class Effect(IRModel):
-    """IR extension point only; DU-04 exposes no effect commands or claims."""
-
-    registry_id: ObjectId
-    version: int = Field(strict=True, ge=1)
-    params: dict[str, Any] = Field(default_factory=dict)
-    keyframes: list[dict[str, Any]] = Field(default_factory=list)
-
-
 class TimelineClip(IRModel):
     id: ObjectId
     asset_id: ObjectId | None = None
@@ -72,9 +79,9 @@ class TimelineClip(IRModel):
     timeline_start: StrictMicros
     duration_us: StrictPositiveMicros
     playback_rate: Rational = Field(default_factory=lambda: Rational(num=1, den=1))
-    effects: list[Effect] = Field(default_factory=list)
+    effects: list[Effect] = Field(default_factory=list, max_length=4)
     linked_group_id: ObjectId | None = None
-    protected_properties: list[str] = Field(default_factory=list, max_length=32)
+    protected_properties: list[str] = Field(default_factory=list, max_length=64)
     locked: bool = False
     reason: str = Field(default="", max_length=2000)
     source: SourceReference | None = None
@@ -103,6 +110,11 @@ class TimelineClip(IRModel):
             raise ValueError("clip exceeds the two-hour Timeline limit")
         if len(set(self.protected_properties)) != len(self.protected_properties):
             raise ValueError("protected_properties must be unique")
+        if len({e.registry_id for e in self.effects}) != len(self.effects):
+            raise ValueError("effect registry ids must be unique per clip")
+        for effect in self.effects:
+            if any(point.time_us > self.duration_us for point in effect.keyframes):
+                raise ValueError("keyframe time exceeds Clip local duration")
         return self
 
 
@@ -128,13 +140,12 @@ class TimelineTrack(IRModel):
 
 
 class Transition(IRModel):
-    """Serialized v1 shape; transitions are not editable/rendered in DU-04."""
 
     id: ObjectId
     from_clip_id: ObjectId
     to_clip_id: ObjectId
-    type: str = Field(min_length=1, max_length=80)
-    duration_us: StrictPositiveMicros
+    type: Literal["hard_cut", "fade_black", "cross_dissolve"]
+    duration_us: StrictMicros
     parameters: dict[str, Any] = Field(default_factory=dict)
 
 
@@ -300,14 +311,46 @@ class RedoCommand(IRModel):
     type: Literal["redo"]
 
 
+class SetEffectCommand(IRModel):
+    type: Literal["set_effect"]
+    clip_id: ObjectId
+    effect: Effect
+
+
+class RemoveEffectCommand(IRModel):
+    type: Literal["remove_effect"]
+    clip_id: ObjectId
+    registry_id: Literal["transform", "volume", "fade_in", "fade_out"]
+
+
+class SetKeyframesCommand(IRModel):
+    type: Literal["set_keyframes"]
+    clip_id: ObjectId
+    registry_id: Literal["transform", "volume"]
+    property: str = Field(min_length=1, max_length=40)
+    keyframes: list[CurvePoint] = Field(max_length=100)
+
+
+class SetTransitionCommand(IRModel):
+    type: Literal["set_transition"]
+    clip_id: ObjectId
+    to_clip_id: ObjectId | None = None
+    transition_type: Literal["hard_cut", "fade_in", "fade_out", "fade_black", "cross_dissolve"]
+    duration_us: StrictMicros
+    start_us: StrictMicros | None = None
+    ripple_mode: Literal["linked", "all_downstream"] = "linked"
+
+
 AgentCommand = Annotated[
     TrimClipCommand | MoveClipCommand | ReorderClipCommand | DeleteClipCommand
-    | ReplaceClipCommand | AddClipCommand | SubtitleCommand | SetAudioCommand,
+    | ReplaceClipCommand | AddClipCommand | SubtitleCommand | SetAudioCommand
+    | SetEffectCommand | RemoveEffectCommand | SetKeyframesCommand | SetTransitionCommand,
     Field(discriminator="type"),
 ]
 TimelineCommand = Annotated[
     TrimClipCommand | MoveClipCommand | ReorderClipCommand | DeleteClipCommand
     | ReplaceClipCommand | AddClipCommand | SubtitleCommand | SetAudioCommand
+    | SetEffectCommand | RemoveEffectCommand | SetKeyframesCommand | SetTransitionCommand
     | UndoCommand | RedoCommand,
     Field(discriminator="type"),
 ]
@@ -341,6 +384,14 @@ class TimelineChange(IRModel):
     command: str
     clip_ids: list[ObjectId]
     summary: str
+    time_changes: list[dict[str, Any]] = Field(default_factory=list)
+    property_changes: list[dict[str, Any]] = Field(default_factory=list)
+
+
+class TimelineCommandPreview(IRModel):
+    base_revision: int
+    timeline: Timeline
+    changes: list[TimelineChange]
 
 
 class TimelineCommandResponse(IRModel):

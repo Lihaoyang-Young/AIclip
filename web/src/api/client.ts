@@ -28,6 +28,7 @@ import type {
   TimelineCommandResponse,
   TimelineExportRequest,
   TimelineHistoryResponse,
+  CommandPreview,
 } from "./contracts";
 
 export type {
@@ -693,6 +694,37 @@ export async function createTimelineExport(
     `/api/projects/${encodeURIComponent(projectId)}/export-jobs`,
     { method: "POST", body: input, expectedStatuses: [200, 202] }, isJobCreateResponse,
   ) as JobCreateResponse;
+}
+
+export async function previewTimelineCommands(projectId: string, input: TimelineCommandRequest): Promise<CommandPreview> {
+  return await request(`/api/projects/${encodeURIComponent(projectId)}/command-previews`,
+    { method: "POST", body: input }, (value): value is CommandPreview => (
+      isRecord(value) && isTimeline(value.timeline) && Number.isInteger(value.base_revision) && Array.isArray(value.changes)
+    )) as CommandPreview;
+}
+
+export async function createTimelinePreview(projectId: string, input: TimelineExportRequest): Promise<JobCreateResponse> {
+  return await request(`/api/projects/${encodeURIComponent(projectId)}/preview-jobs`,
+    { method: "POST", body: input, expectedStatuses: [200, 202] }, isJobCreateResponse) as JobCreateResponse;
+}
+
+export async function getJob(projectId: string, jobId: string): Promise<Job> {
+  return await request(`/api/projects/${encodeURIComponent(projectId)}/jobs/${encodeURIComponent(jobId)}`,
+    {}, isJob) as Job;
+}
+
+export type EffectRegistry = {
+  version: string;
+  effects: { id: string; version: number; parameters: { properties: Record<string, {
+    default: number; minimum?: number; maximum?: number;
+  }> }; dynamic_properties: string[]; units: Record<string, string>; preview: string; renderer: string }[];
+};
+export async function getEffectRegistry(): Promise<EffectRegistry> {
+  return await request("/api/effects", {}, (value): value is EffectRegistry => (
+    isRecord(value) && typeof value.version === "string" && Array.isArray(value.effects)
+    && value.effects.every((e) => isRecord(e) && typeof e.id === "string" && isRecord(e.parameters)
+      && isRecord(e.parameters.properties) && Array.isArray(e.dynamic_properties))
+  )) as EffectRegistry;
 }
 
 export async function recoverTimelineSubtitles(

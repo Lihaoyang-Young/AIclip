@@ -1,6 +1,8 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Pause, Play } from "lucide-react";
 import type { Asset, Timeline } from "../api/client";
+import { effectValues, parameter } from "../effects";
+import { RenderedPreview } from "./RenderedPreview";
 
 const MICROS = 1_000_000;
 type Clip = Timeline["tracks"][number]["clips"][number];
@@ -38,6 +40,8 @@ export function TimelinePreview({ timeline, assets, onPlayheadChange }: { timeli
   const [playing, setPlaying] = useState(false);
   const [proxyAssets, setProxyAssets] = useState<Set<string>>(new Set());
   const videoRef = useRef<HTMLVideoElement>(null);
+  const surfaceRef = useRef<HTMLDivElement>(null);
+  const [surfaceSize, setSurfaceSize] = useState<{ width: number; height: number } | null>(null);
   const audioRefs = useRef(new Map<string, HTMLAudioElement>());
   const audioRefCallbacks = useRef(new Map<string, (element: HTMLAudioElement | null) => void>());
   const routedAudio = useRef(new Map<string, HTMLAudioElement>());
@@ -55,8 +59,27 @@ export function TimelinePreview({ timeline, assets, onPlayheadChange }: { timeli
   const currentSubtitles = subtitles.filter((clip) => clip.timeline_start <= playhead && playhead < clip.timeline_start + clip.duration_us);
   const currentAsset = assets.find((asset) => asset.asset_id === currentVideo?.asset_id);
   const currentProxy = currentAsset ? proxyAssets.has(currentAsset.asset_id) : false;
+  const values = effectValues(currentVideo?.effects, playhead - (currentVideo?.timeline_start ?? 0));
+  const approximate = videoClips.some((clip) => (clip.effects ?? []).some((e) => e.registry_id === "transform"))
+    || audioClips.some((clip) => (clip.effects ?? []).some((e) => e.registry_id === "volume"));
+  const complex = (timeline.transitions ?? []).some((t) => t.type === "cross_dissolve" || t.type === "fade_black");
+  useEffect(() => {
+    const surface = surfaceRef.current;
+    if (!surface || typeof ResizeObserver === "undefined") return;
+    const observer = new ResizeObserver(([entry]) => {
+      const { width, height } = entry.contentRect;
+      const aspect = (timeline.canvas?.width ?? 1280) / (timeline.canvas?.height ?? 720);
+      const w = Math.min(width, height * aspect);
+      setSurfaceSize({ width: w, height: w / aspect });
+    });
+    observer.observe(surface);
+    return () => observer.disconnect();
+  }, [timeline.canvas?.width, timeline.canvas?.height]);
   const gainLimitedVolume = gainFallback && timeline.tracks.some((track) => (
-    track.kind === "audio" && track.clips.some((clip) => !clip.muted && clip.volume > 1)
+    track.kind === "audio" && track.clips.some((clip) => !clip.muted && (
+      clip.volume > 1 || (clip.effects ?? []).some((e) => e.registry_id === "volume"
+        && (parameter(e, "gain", 1) * clip.volume > 1 || (e.keyframes ?? []).some((p) => p.value * clip.volume > 1)))
+    ))
   ));
 
   function ensureAudioContext(): AudioContext | null {
@@ -141,7 +164,7 @@ export function TimelinePreview({ timeline, assets, onPlayheadChange }: { timeli
     }
     if (graph && graph.connected) {
       // HTMLMediaElement.volume cannot exceed 1; IR volume is 0..4, so route through real WebAudio gain.
-      graph.gain.gain.value = Math.max(0, Math.min(4, volume));
+      graph.gain.gain.value = Math.max(0, Math.min(16, volume)); // Clip 0..4 × Registry gain 0..4
       media.volume = 1;
       return true;
     }
@@ -218,7 +241,7 @@ export function TimelinePreview({ timeline, assets, onPlayheadChange }: { timeli
       if (Math.abs(media.currentTime - expected) > 0.08) media.currentTime = expected;
       media.playbackRate = clip.playback_rate.num / clip.playback_rate.den;
       media.muted = clip.muted;
-      if (applyClipGain(media, clip.volume)) {
+      if (applyClipGain(media, clip.volume * effectValues(clip.effects, playhead - clip.timeline_start).gain)) {
         routed.set(id, media);
       } else if (routed.get(id) === media) {
         disconnectGraph(media);
@@ -306,11 +329,16 @@ export function TimelinePreview({ timeline, assets, onPlayheadChange }: { timeli
   }
 
   return (
-    <div className="timeline-preview" aria-label="Timeline即时预览区域">
+    <div ref={surfaceRef} className="timeline-preview" aria-label="Timeline即时预览区域">
+      {complex && <RenderedPreview key={`${timeline.id}:${timeline.revision}`} timeline={timeline} />}
       {currentVideo && currentAsset ? (
+        <div className="preview-picture" style={{ width: surfaceSize?.width ?? "100%", height: surfaceSize?.height ?? "100%" }}>
         <video
           key={`${currentVideo.id}-${currentProxy ? "proxy" : "original"}`}
           ref={videoRef} className="asset-preview" playsInline preload="metadata" muted
+          style={{ opacity: values.opacity,
+            transform: `translate(${values.position_x * 100}%, ${values.position_y * 100}%) scale(${values.scale})`,
+            clipPath: `inset(${values.crop_top * 100}% ${values.crop_right * 100}% ${values.crop_bottom * 100}% ${values.crop_left * 100}%)` }}
           src={`${currentAsset.media_url}${currentProxy ? "?proxy=1" : ""}`}
           aria-label="Timeline即时预览"
           onLoadedMetadata={(event) => {
@@ -324,7 +352,7 @@ export function TimelinePreview({ timeline, assets, onPlayheadChange }: { timeli
             if (!currentProxy) setProxyAssets((current) => new Set(current).add(currentAsset.asset_id));
             else setPlaying(false);
           }}
-        />
+        /></div>
       ) : <div className="preview-gap"><span>{videoClips.length ? "无视频区间 · 黑色背景" : "先把视频加入时间轴"}</span></div>}
       <div className="subtitle-overlay" aria-live="off">{currentSubtitles.map((clip) => <p key={clip.id}>{clip.text}</p>)}</div>
       {currentAudio.map((clip) => {
@@ -351,7 +379,7 @@ export function TimelinePreview({ timeline, assets, onPlayheadChange }: { timeli
         <span>{clock(playhead)} / {clock(timeline.duration_us)}</span>
       </div>
       {gainLimitedVolume && <span className="preview-warning" role="status" style={{ position: "absolute", left: 12, bottom: 5, color: "#f0b95c", fontSize: 10 }}>近似预览：当前浏览器无 WebAudio 增益，超过 1 的音量按 1 近似预览</span>}
-      <span className="preview-revision">{gainLimitedVolume ? "近似预览（音量受限）" : currentProxy ? "代理即时预览" : "即时预览"} · Timeline revision {timeline.revision} · 不触发全片渲染</span>
+      <span className="preview-revision">{gainLimitedVolume ? "近似预览（音量受限）" : approximate ? "近似预览（关键帧）" : currentProxy ? "代理即时预览" : "即时预览"} · Timeline revision {timeline.revision} · {complex ? "复杂转场需上方渲染预览" : "不触发全片渲染"}</span>
     </div>
   );
 }

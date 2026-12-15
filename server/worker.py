@@ -110,7 +110,7 @@ class Worker:
                 raise ServiceError(
                     422, "unsupported_job_type", "当前任务类型尚未开放",
                 )
-            if claimed.type in {"render", "timeline_export"}:
+            if claimed.type in {"render", "timeline_export", "timeline_preview"}:
                 semaphore = self._render_semaphore
             elif claimed.type in {"assessment", "selection", "timeline_subtitles"}:
                 semaphore = self._analysis_semaphore

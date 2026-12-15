@@ -2,6 +2,12 @@
 
 第三阶段使用 **React + TypeScript + FastAPI + SQLite**。DU-01～03已通过各自人类关卡；DU-04独立技术复审通过，但**HC-04已延期、未通过**。2026-12-16用户明确允许本开发线在隔离分支有条件提前推进DU-05，不代签验收或自动合并发布；DU-05的D1契约、实现与本地测试见[DU-05实现证据](docs/evidence/DU-05/implementation/summary.md)，**R-05与HC-05尚未执行**。DU-09仍由其他组员负责，进度以组员确认为准。
 
+当前本地分支为DU06工程候选（`3.0.0-du06`）；最新[无人值守授权](docs/evidence/UNATTENDED_DU05_DU08_20261216.md)允许DU05～08按依赖推进，
+HC04～08延期不算通过。DU06实现Registry、逐字段受保护的画面/音量关键帧、
+五种基础衔接、提交前时间变化预检和真正640×360持久FFmpeg预览；
+正式导出仍720p。实测、失败、限制见[DU06工程证据](docs/evidence/DU-06/implementation/summary.md)。
+R06待独立Reviewer、HC06延期未通过，正式Qwen验收缺授权；这不是发布或第三阶段完成。
+
 DU-04在DU-03真实上传、持久Job/Worker和发布保护上新增：版本化多轨Timeline、旧EditPlan一次转换、稳定Clip/source hash、裁切/移动/排序/删除/替换、字幕与原声/音乐编辑、原片/代理即时预览、expected_revision CAS与整批幂等写入，以及从冻结IR执行的真实FFmpeg导出。删除保留黑色/静音空隙，排序只紧密重排联动组；正式成片经FFprobe和完整解码。[独立R2](docs/evidence/DU-04/flash-experiment/review-r2.md)对产品候选ad24d2f技术通过；人类HC-04尚未执行，不能把AI通过当作DU完成。
 
 DU-05在DU-04基础上收敛GUI与Agent写路径：`POST /api/projects/{id}/commands`统一接受手动/undo/redo与同一命令Schema；`POST /api/projects/{id}/agent-tasks`把模型规划放到持久`agent_edit` Job（模型HTTP调用不在SQLite写事务内），一次任务整批候选执行后单次CAS提交，成功批次在undo栈只占一步；`GET /api/projects/{id}/timeline/history`返回持久undo/redo栈与事务轨迹；手动编辑按实际改变字段自动写入`protected_properties`，Agent修改受保护属性时Job停在`waiting_approval`给出逐字段旧/新值与摘要，`POST /api/projects/{id}/authorizations`绑定owner、项目、Timeline revision、对象、属性、旧/新摘要、候选指纹与Job后在同一事务创建并消费授权、整批提交；`GET /api/projects/{id}/authorizations`提供消费/失效审计。AI栏显示项目、真实阶段、Timeline revision、选中片段/轨道/播放位置芯片（选中对象/轨道/播放位置可移除，移除后不进入后续请求与Provider提示），Agent运行期间不冻结手动编辑，迟到或陈旧任务返回409冲突而不覆盖。完整范围见[产品需求](docs/PRD.md)，实际进度见[路线图](docs/ROADMAP.md)，契约见[架构](docs/ARCHITECTURE.md)，文档来源与归档边界见[文档索引](docs/README.md)，第二阶段原文保存在[历史快照](history/phase2/README.md)。
@@ -26,14 +32,14 @@ npm ci --prefix web
 npm --prefix web exec -- playwright install chromium
 ```
 
-## 启动 DU-05 本地开发
+## 启动 DU-06 本地开发
 
 在仓库根目录分别打开三个 PowerShell 窗口。API 与 Worker 必须使用相同的 `AICLIP_DATA_DIR` 和显式 Provider 环境；不要把一个窗口设置的变量当成另一个窗口已继承。Agent任务使用Settings既有Qwen兼容接口（`AICLIP_MODEL`默认`qwen3.8-omni-flash`），需要授权人员在环境中提供新的`DASHSCOPE_API_KEY`；不要在文档、日志或旧`.env`中复用Key。
 
 **窗口 1：API 服务**
 
 ```powershell
-$env:AICLIP_DATA_DIR = "$PWD\runtime\du05"
+$env:AICLIP_DATA_DIR = "$PWD\runtime\du06"
 $env:AICLIP_SECURE_COOKIES = '0'
 # 真实评估/Agent所需的新 DASHSCOPE_API_KEY 由授权人员在环境中提供，不写入文档或旧.env。
 .\.venv\Scripts\python.exe -m uvicorn server.app:app --host 127.0.0.1 --port 8000
@@ -42,7 +48,7 @@ $env:AICLIP_SECURE_COOKIES = '0'
 **窗口 2：持久 Worker**
 
 ```powershell
-$env:AICLIP_DATA_DIR = "$PWD\runtime\du05"
+$env:AICLIP_DATA_DIR = "$PWD\runtime\du06"
 $env:AICLIP_SECURE_COOKIES = '0'
 # 在同一授权环境中提供新的 Provider 配置；Worker 不读取仓库旧.env。
 .\.venv\Scripts\python.exe -m server.worker
@@ -65,6 +71,15 @@ npm --prefix web run dev
 DU-04/05可在不上模型的情况下体验手动路径：上传视频/音频 → 进入“智能剪辑” → 在“选择素材”中重复加入同一Asset或选择配乐 → 点击轨道Clip后裁切、移动、排序、替换或删除 → 添加/修改字幕并调整原声/音乐 → 用中央“即时预览”定位播放 → “导出当前 Timeline”。也可沿用素材评估、计划确认和开剪；新选段会一次转换为同一正式Timeline。冲突时草稿保留，使用“载入最新”后明确重提；时间轴工具栏的“撤销/重做”每次生成新revision。
 
 DU-05的人机路径（需要真实配置或隔离loopback Provider的Worker）：手动改一个音频Clip音量保护该字段 → 选中视频Clip，在右侧AI栏核对可移除的上下文芯片并输入编辑请求 → Agent只裁切选中片段且保留已保护音量 → 时间轴“撤销”一次回退整批Agent编辑，“重做”生成新revision → 要求Agent修改受保护音量时出现“受保护的手动属性需要确认”，逐字段勾选后点“允许本次覆盖”，授权只消费一次；刷新或重开恢复已提交revision与历史；Agent规划期间继续手动编辑会使迟到结果以409冲突失败且不覆盖。缺少Provider配置时`agent_edit`任务明确失败为`provider_not_configured`，不会自动重试或伪成功。
+
+DU06无付费调用手动体验（Worker必须运行）：
+
+1. 上传5秒红片与6秒蓝片（可用FFmpeg色卡），依序加入时间轴；选中第一镜，展开“画面效果与关键帧”。
+2. 选交叉溶解/1秒与明确下游规则，点“预检转场与时间变化”，看到11秒→10秒及每对象位移后再“应用已预检效果”。渐明/渐暗在片内；淡黑不扣时长。
+3. 点击“三点缓慢推近”或“透明度淡入预设”，预检后应用；高级属性支持缩放/位置/裁切与linear/hold/smoothstep曲线。界面明确区分即时/近似预览，裁切带效果的片段会先显示曲线重映射。
+4. 复杂转场点击“渲染低清预览（640×360）”，观察真实Job/取消/失败/缓存状态；低清不替换正式成片。修改revision后旧预览不再显示。
+5. “导出当前 Timeline”得到真实720p FFmpeg成片；失败保留上次成功下载，撤销/重做生成新revision。
+6. 有授权Provider或隔离测试Provider时，AI栏可“附加下一镜上下文”并核对/移除两镜芯片，让AI整批应用同一效果命令；一次撤销整批，受保护的效果/音量及跨表示覆盖仍须逐字段一次批准。
 
 旧DU-03项目会一次转换为Timeline。若原来请求字幕但旧计划未保存字幕，页面显示“待恢复”；确认开剪后，持久Worker先通过已配置ASR恢复字幕并保存新版本，再导出。读取项目不会调用Provider；恢复期间的手改不会被迟到结果覆盖。未配置ASR时保留明确警告与上次成片，可继续手动编辑字幕。迁移前建议按部署文档备份SQLite与媒体。
 
@@ -91,6 +106,15 @@ npm --prefix web run test:e2e
 ```
 
 测试包括真实进程重启、不同及同规范用户名并发注册、CSRF、会话撤销、项目 CAS/幂等、两用户隔离、迁移失败回滚和缓存键失效。Playwright 使用独立端口和每次唯一的隔离数据目录，不污染正式账号和项目。
+
+共享宿主并行开发时只覆盖测试端口，不改变产品默认端口/超时，也不复用已有服务：
+
+```powershell
+$env:AICLIP_E2E_API_PORT = '18602'
+$env:AICLIP_E2E_WEB_PORT = '15673'
+$env:AICLIP_E2E_PROVIDER_PORT = '18603'
+npm --prefix web run test:e2e
+```
 
 `scripts/check_phase3.py` 核对第二阶段本地 Tag、54 个历史 Git blob、62 条需求及验收映射、14 个 DU 和活动文档链接。`CHECKSUMS.md` 是原始文档包的导入清单；活动文档后续变化以 Git 为准，历史文件不得改写。
 

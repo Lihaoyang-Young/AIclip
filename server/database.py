@@ -22,7 +22,7 @@ from typing import Iterator, Sequence
 from server.config import Settings
 
 SCHEMA_VERSION = 2
-APP_BUILD = "3.0.0-du05"
+APP_BUILD = "3.0.0-du06"
 
 
 class MigrationError(RuntimeError):

@@ -133,7 +133,7 @@ def test_du05_agent_context_and_authorization_schema_samples() -> None:
 def test_du05_openapi_exposes_versioned_contract_and_no_client_actor(tmp_path: Path) -> None:
     app = create_app(web_dist=tmp_path / "no-dist", data_dir=tmp_path / "data", secure_cookies=False)
     schema = app.openapi()
-    assert schema["info"]["version"] == "3.0.0-du05"
+    assert schema["info"]["version"] == "3.0.0-du06"
     for path in (
         "/api/projects/{project_id}/timeline/history",
         "/api/projects/{project_id}/agent-tasks",
@@ -150,6 +150,21 @@ def test_du05_openapi_exposes_versioned_contract_and_no_client_actor(tmp_path: P
     assert set(grants_property["enum"]) == {
         "asset_id", "source_in", "source_out", "timeline_start",
         "duration_us", "volume", "muted", "text",
+        "effects.transform.scale", "keyframes.transform.scale",
+        "effects.transform.position_x", "keyframes.transform.position_x",
+        "effects.transform.position_y", "keyframes.transform.position_y",
+        "effects.transform.opacity", "keyframes.transform.opacity",
+        "effects.transform.crop_left", "keyframes.transform.crop_left",
+        "effects.transform.crop_right", "keyframes.transform.crop_right",
+        "effects.transform.crop_top", "keyframes.transform.crop_top",
+        "effects.transform.crop_bottom", "keyframes.transform.crop_bottom",
+        "effects.volume.gain", "keyframes.volume.gain",
+        "effects.fade_in.start_us", "effects.fade_in.duration_us",
+        "effects.fade_out.start_us", "effects.fade_out.duration_us", "transition",
+        "audio_gain_policy", "visual_opacity_policy",
+        "effective.transform.scale", "effective.transform.position_x", "effective.transform.position_y",
+        "effective.transform.opacity", "effective.transform.crop_left", "effective.transform.crop_right",
+        "effective.transform.crop_top", "effective.transform.crop_bottom",
     }
     for model_name in (
         "TimelineCommandRequest", "AgentTaskCreateRequest", "AuthorizationCreateRequest",
