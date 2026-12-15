@@ -33,7 +33,9 @@ from server.database import Database
 from server.jobs import JobService
 from server.plans import PlanService
 from server.timeline import TimelineService
+from server.workspace import WorkspaceReader
 from server.timeline_models import (
+    MAX_AUTHORIZATION_GRANTS,
     TimelineCommandRequest,
     TimelineCommandResponse,
     TimelineEnvelope,
@@ -243,6 +245,9 @@ def create_app(
         settings, database, projects, assets, jobs, plans, artifacts, timelines,
     )
     agents = AgentService(settings, database, projects, assets, jobs, timelines)
+    workspace_reader = WorkspaceReader(
+        database, projects, assets, jobs, artifacts, plans, timelines,
+    )
     throttler = FailureThrottler(limit=5, window_seconds=60)
 
     @asynccontextmanager
@@ -275,6 +280,7 @@ def create_app(
     app.state.analysis_service = analysis
     app.state.timeline_service = timelines
     app.state.agent_service = agents
+    app.state.workspace_reader = workspace_reader
     app.state.auth_throttler = throttler
 
     def require_session(request: Request) -> SessionPrincipal:
@@ -636,16 +642,7 @@ def create_app(
     def api_workspace(
         project_id: str, principal: SessionPrincipal = Depends(require_session),
     ) -> WorkspaceResponse:
-        current_timeline = timelines.current(principal.user_id, project_id)
-        return WorkspaceResponse(
-            project=projects.get(principal.user_id, project_id),
-            assets=assets.list(principal.user_id, project_id).assets,
-            jobs=jobs.list(principal.user_id, project_id).jobs,
-            artifacts=artifacts.list(principal.user_id, project_id).artifacts,
-            timeline=current_timeline[0] if current_timeline else None,
-            timeline_ref=current_timeline[1] if current_timeline else None,
-            **plans.current_workspace(principal.user_id, project_id),
-        )
+        return workspace_reader.read(principal.user_id, project_id)
 
     @app.get(
         "/api/projects/{project_id}/timeline",
@@ -996,6 +993,22 @@ def create_app(
     def validation_exception_handler(
         request: Request, exc: RequestValidationError
     ) -> JSONResponse:
+        if request.url.path.endswith("/authorizations"):
+            for violation in exc.errors():
+                ctx = violation.get("ctx") or {}
+                if (
+                    tuple(violation.get("loc", ())) == ("body", "grants")
+                    and violation.get("type") == "too_long"
+                    and ctx.get("max_length") == MAX_AUTHORIZATION_GRANTS
+                ):
+                    error = ServiceError(
+                        413, "authorization_limit",
+                        "单次逐字段授权数量超过受支持提案全集上限，未执行任何授权",
+                        details={"max_grants": MAX_AUTHORIZATION_GRANTS},
+                    )
+                    return JSONResponse(
+                        status_code=413, content=_error_content(request, error),
+                    )
         error = ServiceError(422, "validation_failed", "请求格式或字段不合法")
         return JSONResponse(status_code=422, content=_error_content(request, error))
 

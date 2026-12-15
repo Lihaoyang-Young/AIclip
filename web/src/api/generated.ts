@@ -702,7 +702,10 @@ export interface components {
             expected_revision: number;
             /** Job Id */
             job_id: string;
-            /** Grants */
+            /**
+             * Grants
+             * @description 逐字段精确授权；上限为 MAX_CLIPS × 受保护属性全集（8000），覆盖受支持Agent提案可能产生的全部冲突。
+             */
             grants: components["schemas"]["AuthorizationGrantRequest"][];
             /** Idempotency Key */
             idempotency_key: string;
@@ -1478,7 +1481,7 @@ export interface components {
              * Kind
              * @enum {string}
              */
-            kind: "manual" | "agent" | "undo" | "redo";
+            kind: "manual" | "agent" | "undo" | "redo" | "recovery";
             /** Actor Id */
             actor_id: string;
             /**

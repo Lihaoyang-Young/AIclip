@@ -1,10 +1,10 @@
 # AIclip · 新手视频创作工作台
 
-第三阶段使用 **React + TypeScript + FastAPI + SQLite**。DU-01～03已通过各自人类关卡；DU-04独立技术复审通过，但**HC-04已延期、未通过**。2026-12-16用户明确允许本开发线在隔离分支有条件提前推进DU-05，不代签验收或自动合并发布；DU-05的D1契约、实现与本地测试见[DU-05实现证据](docs/evidence/DU-05/implementation/summary.md)，**R-05与HC-05尚未执行**。DU-09仍由其他组员负责，进度以组员确认为准。
+第三阶段使用 **React + TypeScript + FastAPI + SQLite**。DU-01～03已通过各自人类关卡；DU-04独立技术复审通过，但**HC-04已延期、未通过**。2026-12-16用户明确允许本开发线在隔离分支有条件提前推进DU-05，不代签验收或自动合并发布；DU-05独立R1不通过（2 High＋4 Medium，[正式R1报告](docs/evidence/DU-05/review-r1-resumed/review.md)），修复证据见[DU-05 R1修复](docs/evidence/DU-05/review-fixes/summary.md)，**R2与HC-05尚未执行、DU-05未通过**。DU-09仍由其他组员负责，进度以组员确认为准。
 
 DU-04在DU-03真实上传、持久Job/Worker和发布保护上新增：版本化多轨Timeline、旧EditPlan一次转换、稳定Clip/source hash、裁切/移动/排序/删除/替换、字幕与原声/音乐编辑、原片/代理即时预览、expected_revision CAS与整批幂等写入，以及从冻结IR执行的真实FFmpeg导出。删除保留黑色/静音空隙，排序只紧密重排联动组；正式成片经FFprobe和完整解码。[独立R2](docs/evidence/DU-04/flash-experiment/review-r2.md)对产品候选ad24d2f技术通过；人类HC-04尚未执行，不能把AI通过当作DU完成。
 
-DU-05在DU-04基础上收敛GUI与Agent写路径：`POST /api/projects/{id}/commands`统一接受手动/undo/redo与同一命令Schema；`POST /api/projects/{id}/agent-tasks`把模型规划放到持久`agent_edit` Job（模型HTTP调用不在SQLite写事务内），一次任务整批候选执行后单次CAS提交，成功批次在undo栈只占一步；`GET /api/projects/{id}/timeline/history`返回持久undo/redo栈与事务轨迹；手动编辑按实际改变字段自动写入`protected_properties`，Agent修改受保护属性时Job停在`waiting_approval`给出逐字段旧/新值与摘要，`POST /api/projects/{id}/authorizations`绑定owner、项目、Timeline revision、对象、属性、旧/新摘要、候选指纹与Job后在同一事务创建并消费授权、整批提交；`GET /api/projects/{id}/authorizations`提供消费/失效审计。AI栏显示项目、真实阶段、Timeline revision、选中片段/轨道/播放位置芯片（选中对象/轨道/播放位置可移除，移除后不进入后续请求与Provider提示），Agent运行期间不冻结手动编辑，迟到或陈旧任务返回409冲突而不覆盖。完整范围见[产品需求](docs/PRD.md)，实际进度见[路线图](docs/ROADMAP.md)，契约见[架构](docs/ARCHITECTURE.md)，文档来源与归档边界见[文档索引](docs/README.md)，第二阶段原文保存在[历史快照](history/phase2/README.md)。
+DU-05在DU-04基础上收敛GUI与Agent写路径：`POST /api/projects/{id}/commands`统一接受手动/undo/redo与同一命令Schema；`POST /api/projects/{id}/agent-tasks`把模型规划放到持久`agent_edit` Job（模型HTTP调用不在SQLite写事务内），先做幂等重放再按请求`expected_revision`做项目revision CAS，一次任务整批候选执行后单次CAS提交，成功批次在undo栈只占一步；`GET /api/projects/{id}/timeline/history`返回持久undo/redo栈与事务轨迹；手动编辑按实际改变字段自动写入`protected_properties`（普通Clip不重复保护派生时长；循环音乐独立输出时长`duration_us`任何改变均保护，与源区间同改/同批也不遗漏），Agent修改受保护属性时在单事务复核lease/取消位/active Timeline revision后原子进入`waiting_approval`并给出逐字段旧/新值与摘要（dry-run后Timeline已变则直接`cancelled/proposal_stale`且清空结果），`POST /api/projects/{id}/authorizations`绑定owner、项目、Timeline revision、对象、属性、旧/新摘要、候选指纹与Job后在同一事务创建并消费授权、整批提交，逐字段grants上限为`MAX_CLIPS×受保护属性全集=8000`（不扩大为任意授权、不削减Agent 50命令上限；超限Schema拒绝）；`GET /api/projects/{id}/authorizations`提供消费/失效审计。`GET /api/projects/{id}/workspace`在单个SQLite显式读事务快照中组装项目/Timeline/Job/Asset/Artifact/规划数据；前端对终态Agent结果revision与Timeline不一致的响应拒绝应用并立即有界重同步。旧字幕恢复是系统基线事务，写入`recovery`历史收据并rebase保留的undo/redo快照，使无关手动/Agent撤销重做保留已恢复字幕且导出不再409。AI栏显示项目、真实阶段、Timeline revision、选中片段/轨道/播放位置芯片（选中对象/轨道/播放位置可移除，移除后不进入后续请求与Provider提示），Agent运行期间不冻结手动编辑，迟到或陈旧任务返回409冲突而不覆盖。完整范围见[产品需求](docs/PRD.md)，实际进度见[路线图](docs/ROADMAP.md)，契约见[架构](docs/ARCHITECTURE.md)与[R1修复契约增量](docs/evidence/DU-05/review-fixes/contract-delta.md)，文档来源与归档边界见[文档索引](docs/README.md)，第二阶段原文保存在[历史快照](history/phase2/README.md)。
 
 ## 环境准备
 
@@ -64,9 +64,9 @@ npm --prefix web run dev
 
 DU-04/05可在不上模型的情况下体验手动路径：上传视频/音频 → 进入“智能剪辑” → 在“选择素材”中重复加入同一Asset或选择配乐 → 点击轨道Clip后裁切、移动、排序、替换或删除 → 添加/修改字幕并调整原声/音乐 → 用中央“即时预览”定位播放 → “导出当前 Timeline”。也可沿用素材评估、计划确认和开剪；新选段会一次转换为同一正式Timeline。冲突时草稿保留，使用“载入最新”后明确重提；时间轴工具栏的“撤销/重做”每次生成新revision。
 
-DU-05的人机路径（需要真实配置或隔离loopback Provider的Worker）：手动改一个音频Clip音量保护该字段 → 选中视频Clip，在右侧AI栏核对可移除的上下文芯片并输入编辑请求 → Agent只裁切选中片段且保留已保护音量 → 时间轴“撤销”一次回退整批Agent编辑，“重做”生成新revision → 要求Agent修改受保护音量时出现“受保护的手动属性需要确认”，逐字段勾选后点“允许本次覆盖”，授权只消费一次；刷新或重开恢复已提交revision与历史；Agent规划期间继续手动编辑会使迟到结果以409冲突失败且不覆盖。缺少Provider配置时`agent_edit`任务明确失败为`provider_not_configured`，不会自动重试或伪成功。
+DU-05的人机路径（需要真实配置或隔离loopback Provider的Worker）：手动改一个音频Clip音量或循环音乐长度保护相应字段 → 选中视频Clip，在右侧AI栏核对可移除的上下文芯片并输入编辑请求 → Agent只裁切选中片段且保留已保护音量/长度 → 时间轴“撤销”一次回退整批Agent编辑，“重做”生成新revision → 要求Agent修改受保护字段时出现“受保护的手动属性需要确认”，逐字段勾选后点“允许本次覆盖”，授权只消费一次；项目或上下文陈旧时提交返回409并刷新版本；刷新或重开恢复已提交revision与历史；Agent规划期间继续手动编辑会使迟到结果以409冲突失败且不覆盖。缺少Provider配置时`agent_edit`任务明确失败为`provider_not_configured`，不会自动重试或伪成功。
 
-旧DU-03项目会一次转换为Timeline。若原来请求字幕但旧计划未保存字幕，页面显示“待恢复”；确认开剪后，持久Worker先通过已配置ASR恢复字幕并保存新版本，再导出。读取项目不会调用Provider；恢复期间的手改不会被迟到结果覆盖。未配置ASR时保留明确警告与上次成片，可继续手动编辑字幕。迁移前建议按部署文档备份SQLite与媒体。
+旧DU-03项目会一次转换为Timeline。若原来请求字幕但旧计划未保存字幕，页面显示“待恢复”；确认开剪后，持久Worker先通过已配置ASR恢复字幕并保存新版本，再导出。读取项目不会调用Provider；恢复期间的手改不会被迟到结果覆盖。恢复作为系统基线事务写入`recovery`历史收据并rebase保留的手动/Agent历史快照：恢复后撤销/重做无关编辑仍保留字幕且不回到待恢复状态、不重复调用ASR；旧成功成片保持不变。未配置ASR时保留明确警告与上次成片，可继续手动编辑字幕。迁移前建议按部署文档备份SQLite与媒体。
 
 若旧字幕恢复被取消或因手改冲突失败，在当前时间轴点击“恢复旧计划字幕”可按当前版本重新排队；已有手改会保留。此操作仍要求先确认开剪，旧失败记录不会被覆盖。
 

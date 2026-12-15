@@ -637,7 +637,7 @@ export function isTimeline(value: unknown): value is Timeline {
 function isTimelineHistoryEntry(value: unknown): boolean {
   if (!isRecord(value)) return false;
   return typeof value.transaction_id === "string"
-    && ["manual", "agent", "undo", "redo"].includes(value.kind as string)
+    && ["manual", "agent", "undo", "redo", "recovery"].includes(value.kind as string)
     && typeof value.actor_id === "string"
     && typeof value.summary === "string"
     && Array.isArray(value.commands) && value.commands.every((item) => typeof item === "string")

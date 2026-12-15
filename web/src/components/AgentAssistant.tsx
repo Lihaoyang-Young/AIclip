@@ -49,6 +49,7 @@ type Props = {
   selection: TimelineSelection | null;
   playheadUs: number;
   disabled: boolean;
+  projectRevision?: number;
   onRefresh: () => Promise<Workspace>;
 };
 
@@ -92,7 +93,7 @@ function latestAgentJob(workspace: Workspace): Job | null {
 }
 
 export function AgentAssistant({
-  workspace, stageLabel, timeline, selection, playheadUs, disabled, onRefresh,
+  workspace, stageLabel, timeline, selection, playheadUs, disabled, onRefresh, projectRevision,
 }: Props) {
   const [instruction, setInstruction] = useState("");
   const [removedChips, setRemovedChips] = useState<Set<string>>(new Set());
@@ -103,6 +104,7 @@ export function AgentAssistant({
   const [selectedGrants, setSelectedGrants] = useState<Set<string>>(new Set());
 
   const projectId = workspace.project.project_id;
+  const expectedProjectRevision = projectRevision ?? workspace.project.project_revision;
   useEffect(() => {
     setInstruction("");
     setRemovedChips(new Set());
@@ -155,7 +157,7 @@ export function AgentAssistant({
       const created = await createAgentTask(projectId, {
         instruction: instruction.trim(),
         context,
-        expected_revision: workspace.project.project_revision,
+        expected_revision: expectedProjectRevision,
         idempotency_key: `agent-${crypto.randomUUID()}`,
       });
       setNotice(created.created
@@ -166,6 +168,7 @@ export function AgentAssistant({
     } catch (cause) {
       const conflict = cause instanceof ApiError && cause.status === 409;
       setError(`${cause instanceof Error ? cause.message : "提交 AI 请求失败。"}${conflict ? " 请确认上下文与最新 revision 后重试。" : ""}`);
+      if (conflict) await onRefresh().catch(() => undefined);
     } finally {
       setSending(false);
     }
@@ -222,7 +225,7 @@ export function AgentAssistant({
     setError(null);
     try {
       await retryJob(projectId, job.job_id, {
-        expected_revision: workspace.project.project_revision,
+        expected_revision: expectedProjectRevision,
         idempotency_key: `agent-retry-${crypto.randomUUID()}`,
       });
       setNotice("已重试 AI 任务，将按当前时间轴重新校验。");

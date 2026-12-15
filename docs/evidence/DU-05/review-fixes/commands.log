@@ -1,0 +1,64 @@
+# DU-05 R1 修复实际命令与原始结果（Developer，fix/phase3-du05-r1；2026-12-16）
+# 原DU05工作区只读，未改原产品/原review证据；所有Python使用原DU05 .venv绝对路径，CWD为本修复目录。
+# 本修复目录 npm ci 已实际执行：added 134 packages, audited 135 packages, found 0 vulnerabilities（exit 0）。
+
+git status --short --branch
+git rev-parse HEAD
+# 进入 HEAD 9f4c1f95c8996d3285d3fb8b065046d1c3c476fd；产品仍 6e3ce798428e98f940290dae17788734533440c4；
+# 随后 merge --ff-only e5ee1da（主会话正式R1/证据文档提交，自包含 review-r1-resumed）
+
+npm ci --prefix web
+# added 134 packages, audited 135 packages, 0 vulnerabilities（新目录web依赖；不重装Python）
+
+# 红测试（先写测试，针对固定缺陷代码实际失败；原始日志保留）
+$py = 'C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-phase3-du05\.venv\Scripts\python.exe'
+& $py -m pytest tests/p3/test_du05_review_findings.py tests/p3/test_du05_review_contract.py -q --tb=short *> raw/red-backend-3.txt
+# 7 failed, 1 passed（E1项目CAS 202、E2循环duration漏保护、E5 stale waiting_approval、E6缺recovery历史、E7混合快照、E8 21 grants 422、E8 schema bound缺；E5取消子测试当时即通过）
+npm --prefix web run test -- src/components/AgentAssistant.review.test.tsx src/pages/WorkspacePage.review.test.tsx *> raw/red-frontend-1.txt
+# 2 failed | 1 passed：E1前端发送旧project_revision 4而非最新7；E7不一致快照无可见拒绝/即时重同步。E8前端21字段原无硬上限，红测作为守护。
+
+# 修复后定向/复测
+& $py -m pytest tests/p3/test_du05_review_findings.py tests/p3/test_du05_review_contract.py -q --tb=short *> raw/green-backend-5.txt
+# 13 passed, 1 warning in 33.37s（含E1/E2同命令+同批/E5手动竞态+取消+lease/E6历史rebase/重启/真实导出/E7显式事务快照/E8 21冲突+多属性联动+Schema8000/E4授权故障回滚）
+npm --prefix web run test -- src/components/AgentAssistant.review.test.tsx src/pages/WorkspacePage.review.test.tsx src/api/client.review.test.ts *> raw/green-frontend-all-1.txt
+# 3 files, 5 tests passed
+& $py scripts\export_openapi.py
+# WROTE contracts/openapi.json (paths=26)
+npm --prefix web run generate:api
+# openapi-typescript 7.13.0 -> src/api/generated.ts
+& $py scripts\export_openapi.py --check
+# CHECK OK paths=26
+
+& $py -m pytest tests/p3/test_du05.py tests/p3/test_du05_boundaries.py tests/p3/test_du05_contract.py tests/p3/test_du05_review_findings.py tests/p3/test_du05_review_contract.py tests/p3/test_du04_legacy_subtitles.py tests/p3/test_du04_review_recovery.py tests/p3/test_du04_boundaries.py -q --tb=short *> raw/postfix-targeted-2.txt
+# 47 passed, 1 warning in 117.66s (0:01:57), EXIT=0
+npm --prefix web run check *> raw/postfix-web-check-4.txt
+# typecheck通过; vitest 13 files / 81 tests passed; vite build通过; EXIT=0
+
+# 将正式Reviewer可分享复现脚本只读复制到隔离runtime自检（不修改review-r1-resumed原件）
+& $py runtime/du05-fixes-selfcheck/repro_findings.py E1 E2 E3 E4 E5 E6 E8 *> raw/reviewer-repro-on-fix-3.txt
+# E1/E2/E5/E6/E8 reproduces=false；E3/E4 passed=true；EXIT=0
+# E6实际：undo_kinds=["manual"], undo_cues=1, undo_pending=false, export_status=202（不再409 pending）
+# E7旧脚本钩子timeline_service.current在新单快照reader下不再被调用，旧脚本entered.wait(15) AssertionError（见raw/reviewer-repro-on-fix-1.txt）；新E7回归用server.workspace._after_timeline_read验证显式in_transaction=True与全旧/全新一致。
+
+# 补入端点多于8000 grants明确资源错误映射后的最终定向复测
+& $py -m pytest tests/p3/test_du05.py tests/p3/test_du05_boundaries.py tests/p3/test_du05_contract.py tests/p3/test_du05_review_findings.py tests/p3/test_du05_review_contract.py tests/p3/test_du04_legacy_subtitles.py tests/p3/test_du04_review_recovery.py tests/p3/test_du04_boundaries.py -q --tb=short *> raw/postfix-targeted-3.txt
+# 47 passed, 1 warning in 119.94s (0:01:59), EXIT=0
+npm --prefix web run check *> raw/final-web-check.txt
+# typecheck通过; 13 test files / 81 tests passed; vite build通过; EXIT=0
+
+# 最终累计回归（隔离开发工作区；无新付费Provider）
+& $py -m pytest -q --tb=short *> raw/final-root-pytest.txt
+# 239 passed, 1 warning, 9 subtests passed in 458.94s (0:07:38), EXIT=0
+
+# 官方全量Playwright E2E（主会话协调独占默认端口；e2e/server.ts实读 15173/18002/19091）
+# 运行前端口检查：仅用户 127.0.0.1:18004 进程32452在听；15173/18002/19091均无监听；未杀陌生进程。
+$env:Path = "$PWD\web\node_modules\.bin;$env:Path"; npm --prefix web run test:e2e *> raw/final-e2e-full.txt
+# 19 passed (2.4m), EXIT=0; du05测试体14.4s；du01 6/du02 2/du03 4/du04 6/du05 1
+# 运行后端口复查：15173/18002/19091均无监听（Playwright已清理），仅用户18004保留。
+
+& $py scripts\export_openapi.py --check *> raw/final-openapi-check.txt
+# CHECK OK ... paths=26, EXIT=0
+& $py scripts\check_phase3.py *> raw/final-docs-check.txt
+# 54历史blob, 62映射, 14 DU, 918活动相对链接通过, EXIT=0
+
+# 提交记录（见summary.md文末；未push/PR/merge/公网部署；原DU05未改）

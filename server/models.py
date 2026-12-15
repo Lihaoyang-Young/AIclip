@@ -15,6 +15,7 @@ from typing import Any, Literal
 from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
 
 from server.timeline_models import (
+    MAX_AUTHORIZATION_GRANTS,
     AgentContext,
     IRModel,
     ObjectId,
@@ -561,7 +562,13 @@ class AuthorizationCreateRequest(IRModel):
     timeline_id: ObjectId
     expected_revision: int = Field(strict=True, ge=1)
     job_id: ObjectId
-    grants: list[AuthorizationGrantRequest] = Field(min_length=1, max_length=20)
+    grants: list[AuthorizationGrantRequest] = Field(
+        min_length=1, max_length=MAX_AUTHORIZATION_GRANTS,
+        description=(
+            "逐字段精确授权；上限为 MAX_CLIPS × 受保护属性全集"
+            f"（{MAX_AUTHORIZATION_GRANTS}），覆盖受支持Agent提案可能产生的全部冲突。"
+        ),
+    )
     idempotency_key: str = Field(min_length=1, max_length=128)
 
     @field_validator("grants")
