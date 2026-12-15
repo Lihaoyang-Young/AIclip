@@ -31,6 +31,13 @@ from server.config import Settings
 from server.database import Database
 from server.jobs import JobService
 from server.plans import PlanService
+from server.timeline import TimelineService
+from server.timeline_models import (
+    TimelineCommandRequest,
+    TimelineCommandResponse,
+    TimelineEnvelope,
+    TimelineExportRequest,
+)
 from server.models import (
     API_VERSION,
     APP_NAME,
@@ -214,10 +221,11 @@ def create_app(
     projects = ProjectService(database)
     assets = AssetService(database, settings, projects)
     jobs = JobService(database, projects)
-    plans = PlanService(database, projects, jobs)
     artifacts = ArtifactService(database, settings, projects, jobs)
+    timelines = TimelineService(database, projects, assets, jobs)
+    plans = PlanService(database, projects, jobs, timelines)
     analysis = AnalysisService(
-        settings, database, projects, assets, jobs, plans, artifacts,
+        settings, database, projects, assets, jobs, plans, artifacts, timelines,
     )
     throttler = FailureThrottler(limit=5, window_seconds=60)
 
@@ -227,11 +235,11 @@ def create_app(
         yield
 
     app = FastAPI(
-        title="AIclip Phase-3 API (DU-03 real assets and projects)",
+        title="AIclip Phase-3 API (DU-04 Timeline and manual editing)",
         version=API_VERSION,
         description=(
-            "AIclip 第三阶段 DU-03 开发入口：保留账号/项目，新增真实流式素材上传、"
-            "FFprobe与鉴权Range媒体。分析、Worker、渲染和下载按实际实现逐步开放。"
+            "AIclip 第三阶段 DU-04 开发入口：统一Timeline IR、CAS手动编辑、"
+            "原片/代理即时预览与真实FFmpeg导出；保留DU-01至03累计能力。"
         ),
         docs_url="/docs",
         redoc_url=None,
@@ -248,6 +256,7 @@ def create_app(
     app.state.plan_service = plans
     app.state.artifact_service = artifacts
     app.state.analysis_service = analysis
+    app.state.timeline_service = timelines
     app.state.auth_throttler = throttler
 
     def require_session(request: Request) -> SessionPrincipal:
@@ -585,12 +594,16 @@ def create_app(
         project_id: str,
         asset_id: str,
         download: bool = False,
+        proxy: bool = False,
         principal: SessionPrincipal = Depends(require_session),
     ) -> FileResponse:
-        path, asset = assets.media_path(principal.user_id, project_id, asset_id)
+        if proxy:
+            path, asset = assets.proxy_path(principal.user_id, project_id, asset_id)
+        else:
+            path, asset = assets.media_path(principal.user_id, project_id, asset_id)
         return FileResponse(
             path,
-            media_type=asset["mime_type"],
+            media_type="video/mp4" if proxy else asset["mime_type"],
             filename=asset["display_name"],
             content_disposition_type="attachment" if download else "inline",
             headers={"Cache-Control": "private, no-store"},
@@ -605,13 +618,61 @@ def create_app(
     def api_workspace(
         project_id: str, principal: SessionPrincipal = Depends(require_session),
     ) -> WorkspaceResponse:
+        current_timeline = timelines.current(principal.user_id, project_id)
         return WorkspaceResponse(
             project=projects.get(principal.user_id, project_id),
             assets=assets.list(principal.user_id, project_id).assets,
             jobs=jobs.list(principal.user_id, project_id).jobs,
             artifacts=artifacts.list(principal.user_id, project_id).artifacts,
+            timeline=current_timeline[0] if current_timeline else None,
+            timeline_ref=current_timeline[1] if current_timeline else None,
             **plans.current_workspace(principal.user_id, project_id),
         )
+
+    @app.get(
+        "/api/projects/{project_id}/timeline",
+        response_model=TimelineEnvelope,
+        responses=_ERROR_RESPONSES,
+        tags=["timeline"],
+    )
+    def api_timeline(
+        project_id: str, principal: SessionPrincipal = Depends(require_session),
+    ) -> TimelineEnvelope:
+        return timelines.get_or_create(principal.user_id, project_id)
+
+    @app.post(
+        "/api/projects/{project_id}/commands",
+        response_model=TimelineCommandResponse,
+        responses={**_ERROR_RESPONSES, 409: {"model": ConflictResponse}},
+        tags=["timeline"],
+    )
+    def api_timeline_commands(
+        project_id: str,
+        payload: TimelineCommandRequest,
+        principal: SessionPrincipal = Depends(require_csrf),
+    ) -> TimelineCommandResponse:
+        return timelines.execute(principal.user_id, project_id, payload)
+
+    @app.post(
+        "/api/projects/{project_id}/export-jobs",
+        response_model=JobCreateResponse,
+        status_code=202,
+        responses={200: {"model": JobCreateResponse}, **_ERROR_RESPONSES},
+        tags=["timeline", "jobs"],
+    )
+    def api_create_export(
+        project_id: str,
+        payload: TimelineExportRequest,
+        response: Response,
+        principal: SessionPrincipal = Depends(require_csrf),
+    ) -> JobCreateResponse:
+        job, project, created = timelines.create_export(
+            principal.user_id, project_id, timeline_id=payload.timeline_id,
+            expected_revision=payload.expected_revision,
+            idempotency_key=payload.idempotency_key,
+        )
+        response.status_code = 202 if created else 200
+        return JobCreateResponse(job=job, project=project, created=created)
 
     @app.post(
         "/api/projects/{project_id}/assessment-jobs",

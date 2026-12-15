@@ -668,7 +668,7 @@ class ProjectService:
                 state = _json_loads(row["state_json"])
             except (ValueError, json.JSONDecodeError):
                 state = {}
-            for root in (settings.media_root, settings.artifact_root):
+            for root in (settings.media_root, settings.artifact_root, settings.proxy_root):
                 try:
                     target = (root / project_id).resolve()
                     target.relative_to(root.resolve())

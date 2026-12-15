@@ -21,6 +21,7 @@ from fastapi.testclient import TestClient
 
 from core.workspace import Workspace
 from server.app import CSRF_COOKIE, SESSION_COOKIE, create_app
+from server.timeline_render import TimelineRenderer
 
 PASSWORD = "Correct-horse-12345"
 ORIGIN = "http://testserver"
@@ -569,14 +570,14 @@ def test_collaborative_real_api_local_provider_ffmpeg_cache_and_failure_recovery
             _approve(client, project["project_id"], "creation")
             assert worker.run_once() is True
             _approve(client, project["project_id"], "cut")
-            original_render = Workspace.render
+            original_render = TimelineRenderer._render
 
             def fail_render(*_args: Any, **_kwargs: Any) -> Any:
                 raise RuntimeError("injected render failure")
 
-            monkeypatch.setattr(Workspace, "render", fail_render)
+            monkeypatch.setattr(TimelineRenderer, "_render", fail_render)
             assert worker.run_once() is True
-            monkeypatch.setattr(Workspace, "render", original_render)
+            monkeypatch.setattr(TimelineRenderer, "_render", original_render)
             failed_workspace = _workspace(client, project["project_id"])
             failed = next(
                 job for job in failed_workspace["jobs"]
@@ -1625,7 +1626,7 @@ def test_server_validator_exhaustion_preserves_previous_artifact_and_events(
             assert provider.analysis_calls == before_calls + 2
             assert expected_issue in json.dumps(provider.analysis_payloads[-1], ensure_ascii=False)
             assert workspace["last_success_artifact_id"] == old_artifact["artifact_id"]
-            assert workspace["artifacts"] == [old_artifact]
+            assert workspace["artifacts"] == [{**old_artifact, "current": False}]
             _assert_valid_download(client, old_artifact)
             with app.state.database.read() as connection:
                 assert connection.execute(
@@ -2020,18 +2021,18 @@ def test_running_old_render_can_only_be_historical_after_goal_change(
     with Provider() as provider:
         app = _stack(tmp_path, monkeypatch, provider)
         worker = _worker(app)
-        original_render = Workspace.render
+        original_render = TimelineRenderer._render
         rendered = threading.Event()
         release_publish = threading.Event()
 
-        def pause_before_publish(self: Workspace, *args: Any, **kwargs: Any) -> Any:
+        def pause_before_publish(self: TimelineRenderer, *args: Any, **kwargs: Any) -> Any:
             result = original_render(self, *args, **kwargs)
             rendered.set()
             if not release_publish.wait(timeout=10):
                 raise RuntimeError("injected publication gate timeout")
             return result
 
-        monkeypatch.setattr(Workspace, "render", pause_before_publish)
+        monkeypatch.setattr(TimelineRenderer, "_render", pause_before_publish)
         with _client(app) as client:
             _register(client, "RunningStale")
             project = _create_project(client, "RunningStale")
@@ -2067,7 +2068,7 @@ def test_running_old_render_can_only_be_historical_after_goal_change(
             assert workspace["artifacts"][0]["current"] is False
             assert workspace["last_success_artifact_id"] is None
             assert workspace["workflow_stage"] == "assess" and workspace["goal"] == "新目标"
-            monkeypatch.setattr(Workspace, "render", original_render)
+            monkeypatch.setattr(TimelineRenderer, "_render", original_render)
             assert worker.run_once() is True
             current = _workspace(client, project["project_id"])
             assert current["creation_plan"]["goal"] == "新目标"

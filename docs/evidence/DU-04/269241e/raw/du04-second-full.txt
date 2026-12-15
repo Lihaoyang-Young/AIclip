@@ -1,0 +1,121 @@
+.F..F                                                                    [100%]
+================================== FAILURES ===================================
+_____________ test_real_vertical_edit_ir_export_media_and_reopen ______________
+
+tmp_path = WindowsPath('C:/Users/lpp/AppData/Local/Temp/pytest-of-lpp/pytest-244/test_real_vertical_edit_ir_exp0')
+
+    def test_real_vertical_edit_ir_export_media_and_reopen(tmp_path: Path) -> None:
+        red = _video(tmp_path / "red.mp4", color="red", duration=2, frequency=1000)
+        blue = _video(tmp_path / "blue.mp4", color="blue", duration=1, frequency=700)
+        music_path = _audio(tmp_path / "music.wav", duration=1, frequency=320, rate=44_100)
+        original_hashes = {path: hashlib.sha256(path.read_bytes()).hexdigest() for path in (red, blue, music_path)}
+        app = create_app(web_dist=tmp_path / "no-dist", data_dir=tmp_path / "data", secure_cookies=False)
+        worker = _worker(app)
+        with _client(app) as client:
+            _register(client, "DU04Vertical")
+            project = _project(client)
+            first = _upload(client, project["project_id"], red, 1)
+            second = _upload(client, project["project_id"], blue, 2)
+            music = _upload(client, project["project_id"], music_path, 3, media_type="audio")
+            current = _timeline(client, project["project_id"])
+            assert current["migrated"] is False and current["timeline"]["duration_us"] == 0
+    
+            # Same Asset twice: independent stable Clip IDs and source edits.
+            current = _add(client, project["project_id"], current, first, key="add-red-1")
+            red_one = _clips(current["timeline"], "video")[0]
+            current = _add(client, project["project_id"], current, first, key="add-red-2")
+            red_two = _clips(current["timeline"], "video")[1]
+            assert red_one["id"] != red_two["id"] and red_one["asset_id"] == red_two["asset_id"]
+            current = _add(client, project["project_id"], current, second, key="add-blue")
+            current = _add(client, project["project_id"], current, music, track="audio-music", key="add-music")
+            current = _command(client, project["project_id"], current, [
+                {"type": "trim_clip", "clip_id": red_one["id"], "source_in": 0, "source_out": 500_000},
+                {"type": "subtitle", "text": "First subtitle", "timeline_start": 100_000, "timeline_end": 400_000},
+            ], key="trim-and-subtitle")
+            assert _clips(current["timeline"], "video")[0]["duration_us"] == 500_000
+            assert _clips(current["timeline"], "video")[1]["duration_us"] == 2_000_000
+            subtitle = _clips(current["timeline"], "subtitle")[0]
+            current = _command(client, project["project_id"], current, [
+                {"type": "subtitle", "clip_id": subtitle["id"], "text": "Edited subtitle", "timeline_start": 50_000, "timeline_end": 350_000},
+                {"type": "move_clip", "clip_id": _clips(current["timeline"], "music")[0]["id"], "timeline_start": 250_000, "link_mode": "current"},
+                {"type": "set_audio", "clip_id": _clips(current["timeline"], "original")[0]["id"], "volume": 0.25},
+            ], key="subtitle-music-volume")
+            assert _clips(current["timeline"], "subtitle")[0]["text"] == "Edited subtitle"
+            assert _clips(current["timeline"], "music")[0]["timeline_start"] == 250_000
+            assert _clips(current["timeline"], "original")[0]["volume"] == 0.25
+    
+            # Reorder is contiguous and moves only linked original audio, not independent music/subtitle.
+            independent_music = _clips(current["timeline"], "music")[0]["timeline_start"]
+            red_two = _clips(current["timeline"], "video")[1]
+            current = _command(client, project["project_id"], current, [
+                {"type": "reorder_clip", "clip_id": red_two["id"], "target_index": 0},
+            ], key="reorder")
+            assert _clips(current["timeline"], "video")[0]["id"] == red_two["id"]
+            assert _clips(current["timeline"], "music")[0]["timeline_start"] == independent_music
+    
+            # Replace the last blue clip with a 0.5 s red source range, then delete the middle red instance.
+            blue = _clips(current["timeline"], "video")[-1]
+            middle = _clips(current["timeline"], "video")[1]
+            current = _command(client, project["project_id"], current, [
+                {"type": "replace_clip", "clip_id": blue["id"], "asset_id": first["asset_id"], "source_in": 500_000, "source_out": 1_000_000},
+                {"type": "delete_clip", "clip_id": middle["id"]},
+            ], key="replace-delete")
+            videos = _clips(current["timeline"], "video")
+            assert len(videos) == 2 and all(clip["asset_id"] == first["asset_id"] for clip in videos)
+            reopened = _timeline(client, project["project_id"])
+            assert reopened["timeline"] == current["timeline"]
+    
+            created = _export(client, project["project_id"], current, "export-vertical")
+            assert created["job"]["type"] == "timeline_export"
+            assert worker.run_once() is True
+            workspace_response = client.get(f"/api/projects/{project['project_id']}/workspace")
+            assert workspace_response.status_code == 200
+            workspace = workspace_response.json()
+            job = next(job for job in workspace["jobs"] if job["job_id"] == created["job"]["job_id"])
+            assert job["status"] == "succeeded", json.dumps(job, ensure_ascii=False)
+            assert job["result"]["timeline_revision"] == current["timeline"]["revision"]
+            artifact = next(item for item in workspace["artifacts"] if item["job_id"] == job["job_id"])
+            downloaded = client.get(artifact["download_url"])
+            assert downloaded.status_code == 200
+            assert hashlib.sha256(downloaded.content).hexdigest() == artifact["content_hash"]
+            output = tmp_path / "vertical-output.mp4"
+            output.write_bytes(downloaded.content)
+            probe = _probe(output)
+            _decode(output)
+            video_stream = next(stream for stream in probe["streams"] if stream["codec_type"] == "video")
+            audio_stream = next(stream for stream in probe["streams"] if stream["codec_type"] == "audio")
+            assert (video_stream["width"], video_stream["height"], video_stream["r_frame_rate"]) == (1280, 720, "30/1")
+>           assert int(video_stream["nb_read_frames"]) == 75  # 2.0 s reordered red + 0.5 s replaced red
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           AssertionError: assert 90 == 75
+E            +  where 90 = int('90')
+
+tests\p3\test_du04.py:284: AssertionError
+________ test_real_proxy_fallback_is_decodable_cached_and_owner_scoped ________
+
+tmp_path = WindowsPath('C:/Users/lpp/AppData/Local/Temp/pytest-of-lpp/pytest-244/test_real_proxy_fallback_is_de0')
+
+    def test_real_proxy_fallback_is_decodable_cached_and_owner_scoped(tmp_path: Path) -> None:
+        source = _video(tmp_path / "proxy.mp4", duration=0.5)
+        app = create_app(web_dist=tmp_path / "no-dist", data_dir=tmp_path / "data", secure_cookies=False)
+        with _client(app) as client, _client(app) as other:
+            _register(client, "DU04Proxy")
+            project = _project(client)
+            asset = _upload(client, project["project_id"], source, 1)
+            response = client.get(asset["media_url"] + "?proxy=1")
+>           assert response.status_code == 200, response.text
+E           AssertionError: {"code":"internal_error","message":"服务器处理失败","retryable":true,"trace_id":"12e82700c2cd456f80ec11169ff4aaac"}
+E           assert 500 == 200
+E            +  where 500 = <Response [500 Internal Server Error]>.status_code
+
+tests\p3\test_du04.py:451: AssertionError
+============================== warnings summary ===============================
+.venv\Lib\site-packages\fastapi\testclient.py:1
+  C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-phase3-du04\.venv\Lib\site-packages\fastapi\testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.
+    from starlette.testclient import TestClient as TestClient  # noqa
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ===========================
+FAILED tests/p3/test_du04.py::test_real_vertical_edit_ir_export_media_and_reopen
+FAILED tests/p3/test_du04.py::test_real_proxy_fallback_is_decodable_cached_and_owner_scoped
+2 failed, 3 passed, 1 warning in 13.00s

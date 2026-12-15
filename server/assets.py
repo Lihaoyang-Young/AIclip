@@ -16,6 +16,7 @@ from typing import Any
 
 from starlette.datastructures import UploadFile
 
+from core.editor import _run
 from core.pipeline import probe_source_metadata
 from core.schemas import Upload
 from server.config import Settings
@@ -79,6 +80,7 @@ class AssetService:
         self.projects = projects
         self.resources = projects.resources
         self.store = AtomicFileStore(settings.media_root)
+        self.proxy_store = AtomicFileStore(settings.proxy_root)
 
     @staticmethod
     def _response(row: sqlite3.Row | dict[str, Any]) -> AssetResponse:
@@ -452,6 +454,69 @@ class AssetService:
             staging.unlink(missing_ok=True)
             if published is not None and published_created and not keep_published:
                 published.unlink(missing_ok=True)
+
+    def proxy_path(
+        self, owner_id: str, project_id: str, asset_id: str,
+    ) -> tuple[Path, sqlite3.Row]:
+        """Return a real, immutable H.264/AAC browser fallback for one owned video.
+
+        Generation is explicit via ``?proxy=1`` and cached by Asset ID + content hash.
+        The source is hash-checked before use and never overwritten. Concurrent
+        callers may do duplicate CPU work, but AtomicFileStore prevents different
+        content from replacing the immutable target.
+        """
+        source, asset = self.media_path(owner_id, project_id, asset_id)
+        if asset["media_type"] != "video":
+            raise ServiceError(422, "proxy_not_applicable", "只有视频素材需要浏览器代理")
+        cache_id = hashlib.sha256(
+            f"{asset_id}:{asset['content_hash']}".encode("ascii")
+        ).hexdigest()[:32]
+        # Keep Windows paths comfortably below MAX_PATH even with AtomicFileStore's
+        # unique pending suffix. The full content hash is still verified on publish.
+        key = f"{project_id}/{cache_id}.mp4"
+        target = self.proxy_store.resolve(key)
+        if target.is_file() and target.stat().st_size > 0:
+            return target, asset
+        probe = _json_loads(asset["probe_json"])
+        video_stream = probe.get("video_stream_index")
+        if video_stream is None:
+            raise ServiceError(422, "asset_not_usable", "素材没有可代理的视频流")
+        audio_stream = probe.get("audio_stream_index")
+        staging_dir = self.settings.work_root / "proxies"
+        staging_dir.mkdir(parents=True, exist_ok=True)
+        staging = staging_dir / f"{uuid.uuid4().hex}.mp4"
+        try:
+            args = [
+                "-hide_banner", "-loglevel", "error", "-xerror", "-y",
+                "-i", str(source.resolve()), "-map", f"0:{video_stream}",
+            ]
+            if audio_stream is not None:
+                args.extend(["-map", f"0:{audio_stream}"])
+            args.extend([
+                "-vf", "scale=w=640:h=360:force_original_aspect_ratio=decrease,"
+                "pad=640:360:(ow-iw)/2:(oh-ih)/2,fps=30,setsar=1",
+                "-c:v", "libx264", "-preset", "veryfast", "-crf", "28",
+                "-pix_fmt", "yuv420p", "-movflags", "+faststart",
+            ])
+            if audio_stream is not None:
+                args.extend(["-c:a", "aac", "-ar", "48000", "-ac", "2"])
+            else:
+                args.append("-an")
+            args.append(str(staging))
+            _run("ffmpeg", "生成浏览器代理", args)
+            _run("ffmpeg", "完整解码浏览器代理", [
+                "-v", "error", "-xerror", "-i", str(staging), "-f", "null", "-",
+            ])
+            with staging.open("rb") as stream:
+                published, _ = self.proxy_store.publish(
+                    key, stream, expected_sha256=hash_file(staging),
+                    expected_size=staging.stat().st_size,
+                )
+            return published, asset
+        except RuntimeError as exc:
+            raise ServiceError(503, "proxy_failed", "浏览器代理暂时生成失败，请重试", retryable=True) from exc
+        finally:
+            staging.unlink(missing_ok=True)
 
     def reconcile_files(self, *, now: float | None = None) -> dict[str, int]:
         """Reclaim only stale crash leftovers, never a just-published live upload."""

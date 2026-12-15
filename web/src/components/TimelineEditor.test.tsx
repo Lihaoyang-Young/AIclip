@@ -1,0 +1,188 @@
+import { render, screen, waitFor } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
+import { beforeEach, describe, expect, it, vi } from "vitest";
+import { TimelineEditor } from "./TimelineEditor";
+import {
+  ApiError,
+  createTimelineExport,
+  editTimeline,
+  getTimeline,
+  type Asset,
+  type Project,
+  type Workspace,
+} from "../api/client";
+import type { Timeline, TimelineClip, TimelineCommandResponse, TimelineTrack } from "../api/contracts";
+
+vi.mock("../api/client", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("../api/client")>();
+  return {
+    ...actual,
+    getTimeline: vi.fn(),
+    editTimeline: vi.fn(),
+    createTimelineExport: vi.fn(),
+  };
+});
+
+const NOW = "2026-12-15T00:00:00Z";
+const project: Project = {
+  project_id: "p1", name: "Timeline", start_mode: "assets", status: "active",
+  active_stage: "editing", project_revision: 2, schema_version: 1, created_at: NOW, updated_at: NOW,
+};
+const video: Asset = {
+  asset_id: "a1", project_id: "p1", media_type: "video", origin: "upload", display_name: "source.mp4",
+  content_hash: "a".repeat(64), size_bytes: 1000, mime_type: "video/mp4",
+  probe: {
+    video_start_us: 0, video_end_us: 2_000_000, container_duration_us: 2_000_000, has_audio: true,
+    video_stream_index: 0, audio_stream_index: 1, video_codec: "h264", audio_codec: "aac",
+    width: 320, height: 180, pix_fmt: "yuv420p", frame_rate: "30/1", audio_sample_rate: 48000, audio_channels: 2,
+  },
+  source_range: { start_us: 0, end_us: 2_000_000 }, media_url: "/media/a1", created_at: NOW,
+};
+const music: Asset = {
+  ...video, asset_id: "m1", media_type: "audio", display_name: "music.wav", mime_type: "audio/wav",
+  source_range: { start_us: 0, end_us: 1_000_000 },
+  probe: {
+    video_start_us: null, video_end_us: null, container_duration_us: 1_000_000, has_audio: true,
+    video_stream_index: null, audio_stream_index: 0, video_codec: null, audio_codec: "pcm_s16le",
+    width: null, height: null, pix_fmt: null, frame_rate: null, audio_sample_rate: 44100, audio_channels: 2,
+  },
+};
+
+function clip(id: string, trackId: string, start: number, duration = 2_000_000): TimelineClip {
+  return {
+    id, asset_id: trackId === "subtitle-s1" ? null : trackId === "audio-music" ? "m1" : "a1",
+    track_id: trackId, source_in: 0, source_out: duration, timeline_start: start, duration_us: duration,
+    playback_rate: { num: 1, den: 1 }, linked_group_id: null, text: null, locked: false,
+    muted: false, loop: false, volume: 1, protected_properties: [], effects: [], reason: "",
+    source: null, provenance: "user",
+  };
+}
+
+function track(id: string, role: TimelineTrack["role"], clips: TimelineClip[] = []): TimelineTrack {
+  return {
+    id, role, kind: role === "video" ? "video" : role === "subtitle" ? "subtitle" : "audio",
+    name: { video: "视频 V1", original: "原声 A1", music: "音乐 M1", subtitle: "字幕 S1" }[role],
+    z_order: 0, clips,
+  };
+}
+
+function timelineFixture(): Timeline {
+  const tracks = [
+    track("video-v1", "video", [clip("c1", "video-v1", 0), clip("c2", "video-v1", 2_000_000)]),
+    track("audio-original", "original"), track("audio-music", "music"), track("subtitle-s1", "subtitle"),
+  ];
+  return {
+    schema_version: 1, id: "timeline-1", project_id: "p1", revision: 1, timebase: 1_000_000,
+    fps: { num: 30, den: 1 }, canvas: { width: 1280, height: 720 }, audio_sample_rate: 48000,
+    tracks, transitions: [], duration_us: 4_000_000, metadata: {},
+  };
+}
+
+function workspaceFixture(timeline: Timeline): Workspace {
+  return {
+    project, assets: [video, music], jobs: [], artifacts: [], workflow_mode: "collaborative",
+    workflow_stage: "assess", pending_milestone: null, goal: "", target_duration_us: null,
+    prompt: null, render_options: { subtitles: false, keep_original: true, fade: false },
+    conversation: [], creation_plan: null, edit_plan: null, creation_plan_ref: null, edit_plan_ref: null,
+    timeline, timeline_ref: null, last_success_artifact_id: null,
+  };
+}
+
+function response(timeline: Timeline): TimelineCommandResponse {
+  return {
+    transaction_id: "tx-1", timeline_id: timeline.id, new_revision: timeline.revision,
+    project_revision: 3, changes: [{ command: "test", clip_ids: [], summary: "已保存" }],
+    notices: [], timeline,
+  };
+}
+
+function setup() {
+  const timeline = timelineFixture();
+  const workspace = workspaceFixture(timeline);
+  vi.mocked(getTimeline).mockResolvedValue({ timeline, project_revision: 2, migrated: false });
+  const onRefresh = vi.fn().mockResolvedValue(workspace);
+  const utils = render(<TimelineEditor workspace={workspace} disabled={false} onRefresh={onRefresh} onBusyChange={vi.fn()} onPreview={vi.fn()} />);
+  return { timeline, workspace, onRefresh, ...utils };
+}
+
+beforeEach(() => vi.clearAllMocks());
+
+describe("DU-04 TimelineEditor real command contracts", () => {
+  it("adds the same Asset again without an export or reusing Clip IDs", async () => {
+    const user = userEvent.setup();
+    const { timeline } = setup();
+    await screen.findByRole("button", { name: /视频 V1 source\.mp4 0\.000秒/ });
+    vi.mocked(editTimeline).mockResolvedValue(response({ ...timeline, revision: 2 }));
+    await user.selectOptions(screen.getByLabelText("选择素材"), "a1");
+    await user.click(screen.getByRole("button", { name: "加入时间轴" }));
+    expect(editTimeline).toHaveBeenCalledWith("p1", expect.objectContaining({
+      expected_revision: 1,
+      commands: [{ type: "add_clip", track_id: "video-v1", asset_id: "a1", loop: false }],
+    }));
+    expect(createTimelineExport).not.toHaveBeenCalled();
+  });
+
+  it("trims only the selected Asset instance and keeps a stale draft after conflict", async () => {
+    const user = userEvent.setup();
+    const { timeline } = setup();
+    await user.click(await screen.findByRole("button", { name: /视频 V1 source\.mp4 0\.000秒/ }));
+    const end = screen.getByLabelText("到（秒）");
+    await user.clear(end);
+    await user.type(end, "0.5");
+    vi.mocked(editTimeline).mockRejectedValue(new ApiError("Timeline冲突", {
+      status: 409, code: "revision_conflict", retryable: false, traceId: "t", currentRevision: 9,
+    }));
+    await user.click(screen.getByRole("button", { name: "保存裁切" }));
+    expect(await screen.findByRole("alert")).toHaveTextContent("草稿仍保留");
+    expect(end).toHaveValue(0.5);
+    expect(editTimeline).toHaveBeenCalledWith("p1", expect.objectContaining({
+      commands: [{ type: "trim_clip", clip_id: "c1", source_in: 0, source_out: 500_000, link_mode: "linked" }],
+    }));
+    expect(createTimelineExport).not.toHaveBeenCalled();
+    expect(timeline.tracks[0].clips[1].duration_us).toBe(2_000_000);
+  });
+
+  it("edits subtitle text/time and music without implicit full render jobs", async () => {
+    const user = userEvent.setup();
+    const { timeline } = setup();
+    const subtitle = { ...clip("s1", "subtitle-s1", 0, 1_000_000), text: "Old" };
+    timeline.tracks[3].clips.push(subtitle);
+    timeline.tracks[2].clips.push(clip("m1", "audio-music", 0, 1_000_000));
+    await screen.findByRole("button", { name: /字幕 S1 Old/ });
+    vi.mocked(editTimeline).mockResolvedValue(response({ ...timeline, revision: 2 }));
+    await user.click(screen.getByRole("button", { name: /字幕 S1 Old/ }));
+    await user.clear(screen.getByLabelText("字幕文字"));
+    await user.type(screen.getByLabelText("字幕文字"), "New subtitle");
+    await user.click(screen.getByRole("button", { name: /保存字幕/ }));
+    expect(editTimeline).toHaveBeenLastCalledWith("p1", expect.objectContaining({
+      commands: [expect.objectContaining({ type: "subtitle", clip_id: "s1", text: "New subtitle" })],
+    }));
+    await user.click(screen.getByRole("button", { name: /音乐 M1 music\.wav/ }));
+    await user.clear(screen.getByLabelText("音量（0–2）"));
+    await user.type(screen.getByLabelText("音量（0–2）"), "0.2");
+    await user.click(screen.getByRole("button", { name: "保存声音" }));
+    expect(editTimeline).toHaveBeenLastCalledWith("p1", expect.objectContaining({
+      commands: [{ type: "set_audio", clip_id: "m1", volume: 0.2, muted: false }],
+    }));
+    expect(createTimelineExport).not.toHaveBeenCalled();
+  });
+
+  it("creates FFmpeg export only from the explicit current-revision action", async () => {
+    const user = userEvent.setup();
+    const { workspace } = setup();
+    await screen.findByRole("button", { name: /视频 V1 source\.mp4 0\.000秒/ });
+    vi.mocked(createTimelineExport).mockResolvedValue({
+      job: {
+        job_id: "job1", project_id: "p1", type: "timeline_export", status: "queued", input_revision: 2,
+        input_hash: "b".repeat(64), attempt: 1, progress: 0, cancel_requested: false,
+        result: null, error_code: null, error_message: null, retry_of_job_id: null,
+        created_at: NOW, updated_at: NOW, finished_at: null,
+      }, project, created: true,
+    });
+    await user.click(screen.getByRole("button", { name: "导出当前 Timeline" }));
+    await waitFor(() => expect(createTimelineExport).toHaveBeenCalledWith("p1", {
+      timeline_id: "timeline-1", expected_revision: 1, idempotency_key: expect.stringMatching(/^export-/),
+    }));
+    expect(workspace.timeline?.revision).toBe(1);
+  });
+});

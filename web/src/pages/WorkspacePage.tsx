@@ -1,7 +1,6 @@
 import { useEffect, useRef, useState, type ComponentType } from "react";
 import {
   AlertCircle,
-  Captions,
   ChevronLeft,
   Clapperboard,
   Download,
@@ -9,7 +8,6 @@ import {
   FolderOpen,
   Lightbulb,
   LoaderCircle,
-  Music2,
   PanelLeftClose,
   PanelLeftOpen,
   PanelRightClose,
@@ -17,7 +15,6 @@ import {
   RefreshCw,
   Scissors,
   Sparkles,
-  Video,
 } from "lucide-react";
 import { Link, useLocation, useNavigate, useParams } from "react-router-dom";
 import {
@@ -33,6 +30,8 @@ import {
 import { AssetPanel } from "../components/AssetPanel";
 import { WorkflowPanel } from "../components/WorkflowPanel";
 import { ConnectionError, ServiceBadge } from "../components/ServiceStatus";
+import { TimelineEditor } from "../components/TimelineEditor";
+import { TimelinePreview } from "../components/TimelinePreview";
 import { UserMenu } from "../components/UserMenu";
 import type { MetaState } from "../useAppMeta";
 
@@ -85,6 +84,7 @@ export function WorkspacePage({ meta }: Props) {
   const [assetsOpen, setAssetsOpen] = useState(true);
   const [assistantOpen, setAssistantOpen] = useState(true);
   const [selectedAsset, setSelectedAsset] = useState<Asset | null>(null);
+  const [proxyAssets, setProxyAssets] = useState<Set<string>>(new Set());
   const [uploading, setUploading] = useState(false);
   const [workflow, setWorkflow] = useState<Workspace | null>(null);
   const [workflowError, setWorkflowError] = useState<string | null>(null);
@@ -93,6 +93,7 @@ export function WorkspacePage({ meta }: Props) {
 
   useEffect(() => {
     setSelectedAsset(null);
+    setProxyAssets(new Set());
     setWorkflow(null);
     setWorkflowError(null);
     setWorkflowBusy(false);
@@ -219,6 +220,7 @@ export function WorkspacePage({ meta }: Props) {
       );
       setProject(updated);
       setSaveState(savedState);
+      setSelectedAsset(null);
       if (target !== requestedStage) {
         navigate(`/projects/${encodeURIComponent(updated.project_id)}/workspace/${target}`);
       }
@@ -282,6 +284,7 @@ export function WorkspacePage({ meta }: Props) {
       : saveState.status === "error"
         ? `保存失败 · revision ${project.project_revision}`
         : `已保存 · revision ${project.project_revision}`;
+  const showTimeline = requestedStage === "editing" && Boolean(workflow?.timeline) && !selectedAsset;
 
   return (
     <div className="workspace-page">
@@ -363,10 +366,15 @@ export function WorkspacePage({ meta }: Props) {
         <section className="preview-column" aria-labelledby="stage-title">
           <div className="preview-heading">
             <div><span className="section-kicker">当前阶段</span><h1 id="stage-title">{stage.label}</h1></div>
-            <span className="preview-mode">{selectedAsset ? "原片预览 · hash已校验" : "预览区域 · 暂无内容"}</span>
+            <div className="preview-heading-actions">
+              {selectedAsset && workflow?.timeline && requestedStage === "editing" && <button className="button button-quiet" type="button" onClick={() => setSelectedAsset(null)}>时间轴即时预览</button>}
+              <span className="preview-mode">{showTimeline ? `即时预览 · Timeline revision ${workflow?.timeline?.revision}` : selectedAsset ? `${proxyAssets.has(selectedAsset.asset_id) ? "代理" : "原片"}预览 · hash已校验` : "预览区域 · 暂无内容"}</span>
+            </div>
           </div>
-          <div className={`video-canvas ${selectedAsset ? "has-media" : ""}`}>
-            {selectedAsset ? (
+          <div className={`video-canvas ${selectedAsset || showTimeline ? "has-media" : ""}`}>
+            {showTimeline && workflow?.timeline ? (
+              <TimelinePreview timeline={workflow.timeline} assets={workflow.assets} />
+            ) : selectedAsset ? (
               <>
                 {selectedAsset.media_type === "audio" ? (
                   <audio
@@ -379,12 +387,13 @@ export function WorkspacePage({ meta }: Props) {
                   />
                 ) : (
                   <video
-                    key={selectedAsset.asset_id}
+                    key={`${selectedAsset.asset_id}-${proxyAssets.has(selectedAsset.asset_id) ? "proxy" : "original"}`}
                     className="asset-preview"
                     controls
                     preload="metadata"
-                    src={selectedAsset.media_url}
+                    src={`${selectedAsset.media_url}${proxyAssets.has(selectedAsset.asset_id) ? "?proxy=1" : ""}`}
                     aria-label={`原片预览 ${selectedAsset.display_name}`}
+                    onError={() => setProxyAssets((current) => new Set(current).add(selectedAsset.asset_id))}
                   />
                 )}
                 <span className="canvas-time">{((selectedAsset.source_range.end_us - selectedAsset.source_range.start_us) / 1_000_000).toFixed(2)} 秒原片</span>
@@ -431,24 +440,20 @@ export function WorkspacePage({ meta }: Props) {
           </aside>
         )}
 
-        <section className="timeline-panel" aria-label="多轨时间轴">
-          <div className="timeline-toolbar"><div><h2>时间轴</h2><span>0 个片段</span></div><span className="timeline-duration">总时长 00:00</span></div>
-          <div className="timeline-content">
-            <div className="track-labels">
-              <div className="ruler-label" />
-              <div><Video size={15} /><span>视频 V1</span></div>
-              <div><Music2 size={15} /><span>原声 A1</span></div>
-              <div><Captions size={15} /><span>字幕 S1</span></div>
-            </div>
-            <div className="tracks-area">
-              <div className="time-ruler">{["00:00", "00:05", "00:10", "00:15", "00:20"].map((time) => <span key={time}>{time}</span>)}</div>
-              <div className="track track-video" />
-              <div className="track" />
-              <div className="track" />
-              <div className="timeline-empty"><Film size={16} />编辑功能尚未接入；加入素材后可在这里裁切、排序和调整</div>
-            </div>
-          </div>
-        </section>
+        {requestedStage === "editing" && workflow ? (
+          <TimelineEditor
+            workspace={workflow}
+            disabled={controlsDisabled}
+            onRefresh={refreshWorkflow}
+            onBusyChange={setWorkflowBusy}
+            onPreview={() => setSelectedAsset(null)}
+          />
+        ) : (
+          <section className="timeline-panel" aria-label="多轨时间轴只读状态">
+            <div className="timeline-toolbar"><div><h2>时间轴</h2><span>{workflow?.timeline ? `Timeline revision ${workflow.timeline.revision}` : "进入智能剪辑后初始化"}</span></div><span className="timeline-duration">总时长 {workflow?.timeline ? (workflow.timeline.duration_us / 1_000_000).toFixed(3) : "0.000"} 秒</span></div>
+            <div className="timeline-readonly"><Film size={16} />{workflow?.timeline ? "当前快照已保存；进入智能剪辑可继续手动编辑。" : "上传素材后，可在智能剪辑中直接加入时间轴，或确认AI选段后一次转换。"}</div>
+          </section>
+        )}
       </main>
       <footer className="workspace-footer"><span>DU-03 · 真实粗剪与持久任务</span><span>{meta.status === "ready" ? `版本 ${meta.data.version} · 构建 ${meta.data.build_commit}` : "等待服务元信息"}</span></footer>
     </div>

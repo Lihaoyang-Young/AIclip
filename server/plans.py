@@ -56,10 +56,14 @@ def edit_plan_payload(
 
 
 class PlanService:
-    def __init__(self, database: Database, projects: ProjectService, jobs: JobService) -> None:
+    def __init__(
+        self, database: Database, projects: ProjectService, jobs: JobService,
+        timelines: Any | None = None,
+    ) -> None:
         self.database = database
         self.projects = projects
         self.jobs = jobs
+        self.timelines = timelines
 
     def next_revision(self, owner_id: str, project_id: str, kind: str) -> int:
         with self.database.read() as connection:
@@ -315,6 +319,8 @@ class PlanService:
         skill: SceneSkill,
         asset_bindings: list[dict[str, Any]],
         raw_plan: str,
+        captions: Any = (),
+        transcription_warnings: Any = (),
     ) -> dict[str, Any]:
         payload = edit_plan_payload(validation, asset_bindings, raw_plan)
         ref = self._ref("edit_plan", validation.revision, payload)
@@ -349,11 +355,19 @@ class PlanService:
             requires_preference = (
                 state.get("workflow_mode") == "fine" and bool(validation.preferences)
             )
+            timeline_changes: dict[str, Any] = {}
+            if self.timelines is not None:
+                timeline_changes = self.timelines.import_legacy(
+                    connection, current, edit_payload=payload, edit_ref=ref,
+                    base_timeline_ref=claimed.input.get("base_timeline_ref"),
+                    captions=captions, warnings=transcription_warnings,
+                )
             self._commit(connection, current, {
                 "edit_plan_ref": ref,
                 "scene_skill_snapshot": asdict(skill),
                 "workflow_stage": "preference_review" if requires_preference else "cut_review",
                 "render_input_hash": None,
+                **timeline_changes,
             })
         return ref
 
@@ -391,6 +405,7 @@ class PlanService:
             input_data = {
                 "creation_plan_ref": state["creation_plan_ref"],
                 "analysis_settings": state.get("analysis_settings", {}),
+                "base_timeline_ref": state.get("active_timeline_ref"),
             }
             digest = self.jobs.input_digest("selection", input_data)
             self.jobs.create(
@@ -413,6 +428,16 @@ class PlanService:
                 "edit_plan_ref": state["edit_plan_ref"],
                 "analysis_settings": state.get("analysis_settings", {}),
             }
+            if self.timelines is not None and state.get("active_timeline_ref"):
+                current_timeline = self.timelines.current(owner_id, project_id)
+                if current_timeline is None:
+                    raise ServiceError(409, "timeline_not_initialized", "Timeline尚未初始化")
+                timeline, timeline_ref, _ = current_timeline
+                input_data.update({
+                    "timeline_ref": timeline_ref,
+                    "timeline": timeline.model_dump(mode="json"),
+                    "export_kind": "approved_legacy_plan",
+                })
             digest = self.jobs.input_digest("render", input_data)
             self.jobs.create(
                 owner_id=owner_id,

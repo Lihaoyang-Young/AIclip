@@ -60,8 +60,17 @@ class ArtifactService:
                 "AND status = 'ready' ORDER BY created_at DESC, artifact_id DESC",
                 (project_id, owner_id),
             ).fetchall()
+            current_id = state.get("last_success_artifact_id")
+            if current_id:
+                current_job = connection.execute(
+                    "SELECT j.input_hash FROM jobs j JOIN artifacts a ON a.job_id = j.job_id "
+                    "WHERE a.artifact_id = ? AND a.project_id = ? AND a.owner_id = ? "
+                    "AND j.status = 'succeeded'", (current_id, project_id, owner_id),
+                ).fetchone()
+                if current_job is None or current_job["input_hash"] != state.get("render_input_hash"):
+                    current_id = None
         return ArtifactListResponse(artifacts=[
-            self._response(row, state.get("last_success_artifact_id")) for row in rows
+            self._response(row, current_id) for row in rows
         ])
 
     @staticmethod

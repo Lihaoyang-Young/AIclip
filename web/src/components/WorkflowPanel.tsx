@@ -52,7 +52,8 @@ const JOB_LABELS: Record<Job["status"], string> = {
 const TYPE_LABELS: Record<string, string> = {
   assessment: "素材评估",
   selection: "选段方案",
-  render: "粗剪渲染",
+  render: "Timeline 粗剪渲染",
+  timeline_export: "Timeline 手动编辑导出",
 };
 
 function jobWarnings(job: Job): string[] {

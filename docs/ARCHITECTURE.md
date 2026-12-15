@@ -82,6 +82,14 @@ source_*使用原片时间轴；timeline_start使用成片时间轴。恒定正�
 轨道type为video/audio/subtitle，视频层按显式z_order合成，音频相加，字幕有显式内容与显示时间。无视频区间按画布背景呈现，无音频区间为静音，不能隐式延长素材可剪范围。
 基本视频轨非转场重叠拒绝；多层合成需放不同视频轨。音频、字幕允许显式重叠且按混音/层级处理。音画联动组提供“保持联动/仅编辑当前轨”语义，裁切默认保持联动；移动采用显式ripple_group，不能暗中推动其他独立轨。
 
+DU-04实际实现补充（不改变上述契约）：固定轨ID为 `video-v1`、`audio-original`、`audio-music`、`subtitle-s1`，原声与音乐分属不同role；Clip另存派生 `duration_us`、素材hash/source引用、文字、音量、静音和显式loop。普通Clip满足 `duration_us=round((source_out-source_in)/playback_rate)`，loop仅用于明确循环的音乐输出长度。目标帧起点/终点分别由绝对Timeline微秒计算，禁止逐段float累计；音频以48kHz绝对样本边界裁切。相同Asset的每次使用具有不同Clip ID和独立候选对象。
+
+DU-04命令使用既有 `project_documents` 保存不可变Timeline快照及 `timeline_command` 收据，在同一个 `BEGIN IMMEDIATE` 中完成候选执行、全量校验、Timeline/收据写入、项目active ref和project_revision CAS；因此无需改动共享SQLite schema。409返回当前Timeline revision；幂等收据包含owner、原请求hash和服务端actor，重放返回原响应。删除明确保留空隙（输出黑色/静音），不暗中ripple；reorder从0紧密重排视频及其联动组，独立音乐/改时字幕不动。replace在保持联动时移除旧源原声/源字幕并为新源重建可用原声，不把旧文字悄然映射到新素材。ASR字幕保留源Asset/hash与源区间，trim求交并映射；只改文字继续联动，手改字幕时间则解除该cue联动。锁、越界、未知Asset/hash变化、同视频轨微秒或量化后重叠均拒绝，整批失败不写任何新revision。
+
+旧EditPlan只作为不可变迁移输入。新selection发布时在同一事务转换并设置active Timeline；其输入记录base Timeline ref，运行期间手改会使旧selection失败而不覆盖。旧render输入仍可由原适配器恢复；所有新批准render和手动export读取冻结Timeline IR。自动字幕在selection完成时生成并转换为正式字幕Clip，不在正式渲染时偷偷改变IR。新编辑使旧Artifact不再是current，但保留上一成功下载；新任务失败不删除它。
+
+实际入口为 `GET /api/projects/{id}/timeline`、`POST /api/projects/{id}/commands`、`POST /api/projects/{id}/export-jobs`（新任务202，幂等重放200）。React在本地IR上即时定位/播放、字幕覆盖和音频同步，不创建全片Job；原片 `GET .../assets/{id}/media` 在 `?proxy=1` 时显式生成并完整解码校验缓存的640×360 H.264代理。代理按Asset ID+完整内容hash派生的有界文件名原子发布，原片不变。正式导出始终为FFmpeg H.264/yuv420p/AAC、720p30/48k立体声，并经FFprobe和完整解码后发布。
+
 Transition具有id、from_clip_id、to_clip_id、type、duration、parameters。cross_dissolve使用相邻Clip的显式重叠区，两个端点必须属于同一顺序链；5s+6s重叠1s输出10s。数据中已重叠时，Renderer不能再扣一次duration。设置转场的命令负责移动下游联动组，并在提交前展示时间变化。淡黑采用各片段内部淡出/淡入，默认保持总时长，延续P2行为。其他转场必须声明重叠/内部处理语义，禁止复用错误时长公式。
 
 Effect具有registry_id、version、params和keyframes。Registry定义参数范围、默认值、可动画属性、前端预览能力、后端实现和测试引用。

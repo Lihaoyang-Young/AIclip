@@ -14,6 +14,8 @@ from typing import Any, Literal
 
 from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
 
+from server.timeline_models import Timeline
+
 # ---------------------------------------------------------------------------
 # 固定常量（DU-01 契约，修改必须同步 tests/p3/test_du01.py 与证据）
 # ---------------------------------------------------------------------------
@@ -24,14 +26,14 @@ APP_NAME: str = "AIclip"
 PHASE: str = "phase3"
 """当前开发阶段：第三阶段。"""
 
-CURRENT_DU: str = "DU-03"
-"""当前交付单元：真实粗剪、持久任务与媒体。"""
+CURRENT_DU: str = "DU-04"
+"""当前交付单元：统一Timeline IR与基础手动编辑。"""
 
 RELEASE_STAGE: Literal["skeleton"] = "skeleton"
 """发布形态：真实但最小的应用骨架（非完整业务、非 Mock 产品）。"""
 
-API_VERSION: str = "3.0.0-du03"
-"""第三阶段 DU-03 版本标识。"""
+API_VERSION: str = "3.0.0-du04"
+"""第三阶段 DU-04 版本标识。"""
 
 BASELINE_COMMIT: str = "7bdbd350568eac7f90bbe74253e5bc8818bc9aea"
 """AGENTS.md 与 tasks/DU-01.md 固定的计划基线 SHA，不随当前 HEAD 变化。"""
@@ -530,4 +532,6 @@ class WorkspaceResponse(BaseModel):
     edit_plan: EditPlanResponse | None = None
     creation_plan_ref: PlanRefResponse | None = None
     edit_plan_ref: PlanRefResponse | None = None
+    timeline: Timeline | None = None
+    timeline_ref: PlanRefResponse | None = None
     last_success_artifact_id: str | None = None

@@ -22,4 +22,26 @@ export type ApprovalRequest = paths["/api/projects/{project_id}/plan-approvals"]
 export type ApprovalResponse = paths["/api/projects/{project_id}/plan-approvals"]["post"]["responses"][200]["content"]["application/json"];
 export type JobRetryRequest = paths["/api/projects/{project_id}/jobs/{job_id}/retry"]["post"]["requestBody"]["content"]["application/json"];
 export type Artifact = paths["/api/projects/{project_id}/artifacts"]["get"]["responses"][200]["content"]["application/json"]["artifacts"][number];
-export type Workspace = paths["/api/projects/{project_id}/workspace"]["get"]["responses"][200]["content"]["application/json"];
+type GeneratedWorkspace = paths["/api/projects/{project_id}/workspace"]["get"]["responses"][200]["content"]["application/json"];
+type GeneratedTimeline = paths["/api/projects/{project_id}/timeline"]["get"]["responses"][200]["content"]["application/json"]["timeline"];
+type GeneratedTrack = GeneratedTimeline["tracks"][number];
+type GeneratedClip = NonNullable<GeneratedTrack["clips"]>[number];
+export type TimelineClip = Omit<GeneratedClip, "asset_id" | "playback_rate" | "linked_group_id" | "text"> & {
+  asset_id: string | null;
+  playback_rate: NonNullable<GeneratedClip["playback_rate"]>;
+  linked_group_id: string | null;
+  text: string | null;
+};
+export type TimelineTrack = Omit<GeneratedTrack, "clips"> & { clips: TimelineClip[] };
+export type Timeline = Omit<GeneratedTimeline, "tracks" | "fps"> & {
+  tracks: TimelineTrack[];
+  fps: NonNullable<GeneratedTimeline["fps"]>;
+};
+export type Workspace = Omit<GeneratedWorkspace, "timeline"> & { timeline?: Timeline | null };
+type GeneratedEnvelope = paths["/api/projects/{project_id}/timeline"]["get"]["responses"][200]["content"]["application/json"];
+export type TimelineEnvelope = Omit<GeneratedEnvelope, "timeline"> & { timeline: Timeline };
+export type TimelineCommandRequest = paths["/api/projects/{project_id}/commands"]["post"]["requestBody"]["content"]["application/json"];
+export type TimelineCommand = TimelineCommandRequest["commands"][number];
+type GeneratedCommandResponse = paths["/api/projects/{project_id}/commands"]["post"]["responses"][200]["content"]["application/json"];
+export type TimelineCommandResponse = Omit<GeneratedCommandResponse, "timeline"> & { timeline: Timeline };
+export type TimelineExportRequest = paths["/api/projects/{project_id}/export-jobs"]["post"]["requestBody"]["content"]["application/json"];

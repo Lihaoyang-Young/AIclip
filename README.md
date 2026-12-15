@@ -1,8 +1,8 @@
 # AIclip · 新手视频创作工作台
 
-第三阶段使用 **React + TypeScript + FastAPI + SQLite**。DU-01 的真实骨架与 DU-02 的账号、权限和持久项目已通过各自关卡；当前处于 **DU-03：真实粗剪与持久任务** 的边界补验阶段。
+第三阶段使用 **React + TypeScript + FastAPI + SQLite**。DU-01～03已通过各自人类关卡；当前为 **DU-04：统一Timeline IR与基础手动编辑**（Developer验证/独立Review待完成），并与隔离工作区中的DU-09并行。
 
-DU-03 已接通流式视频/音频上传、FFprobe、稳定 Asset、持久 Job/Worker、三模式批准、FFmpeg 粗剪、字幕/配乐/淡黑、失败保留和 Range 下载；本地受控 Provider 的工程回归不等于真实 Qwen/ASR 验收。离线工程独立 Reviewer 已通过；真实 S1/S2、真实模型计数和 HC-03 仍未完成。完整范围见[产品需求](docs/PRD.md)，实际进度见[路线图](docs/ROADMAP.md)，第二阶段原文保存在[历史快照](history/phase2/README.md)。
+DU-04在DU-03真实上传、持久Job/Worker和发布保护上新增：版本化多轨Timeline、旧EditPlan一次转换、稳定Clip/source hash、裁切/移动/排序/删除/替换、字幕与原声/音乐编辑、原片/代理即时预览、expected_revision CAS与整批幂等写入，以及从冻结IR执行的真实FFmpeg导出。删除保留黑色/静音空隙，排序只紧密重排联动组；正式成片经FFprobe和完整解码。独立R-04和HC-04尚未执行，本页不是验收通过声明。完整范围见[产品需求](docs/PRD.md)，实际进度见[路线图](docs/ROADMAP.md)，第二阶段原文保存在[历史快照](history/phase2/README.md)。
 
 ## 环境准备
 
@@ -24,14 +24,14 @@ npm ci --prefix web
 npm --prefix web exec -- playwright install chromium
 ```
 
-## 启动 DU-03 本地开发
+## 启动 DU-04 本地开发
 
 在仓库根目录分别打开三个 PowerShell 窗口。API 与 Worker 必须使用相同的 `AICLIP_DATA_DIR` 和显式 Provider 环境；不要把一个窗口设置的变量当成另一个窗口已继承。
 
 **窗口 1：API 服务**
 
 ```powershell
-$env:AICLIP_DATA_DIR = "$PWD\runtime\du03"
+$env:AICLIP_DATA_DIR = "$PWD\runtime\du04"
 $env:AICLIP_SECURE_COOKIES = '0'
 # 真实评估所需的新 DASHSCOPE_API_KEY 由授权人员在环境中提供，不写入文档或旧.env。
 .\.venv\Scripts\python.exe -m uvicorn server.app:app --host 127.0.0.1 --port 8000
@@ -40,7 +40,7 @@ $env:AICLIP_SECURE_COOKIES = '0'
 **窗口 2：持久 Worker**
 
 ```powershell
-$env:AICLIP_DATA_DIR = "$PWD\runtime\du03"
+$env:AICLIP_DATA_DIR = "$PWD\runtime\du04"
 $env:AICLIP_SECURE_COOKIES = '0'
 # 在同一授权环境中提供新的 Provider 配置；Worker 不读取仓库旧.env。
 .\.venv\Scripts\python.exe -m server.worker
@@ -60,7 +60,9 @@ npm --prefix web run dev
 /projects/{project_id}/workspace/planning|assets|editing|delivery
 ```
 
-`AICLIP_DATA_DIR` 指向需要持久保存的 SQLite 和项目数据根，重启同一命令即可恢复。DU-03 上传默认单文件上限512MiB，可用 `AICLIP_MAX_UPLOAD_BYTES` 设置正整数字节数；raw multipart请求和实际文件内容分别受限。`AICLIP_SECURE_COOKIES=0` **仅用于本机 HTTP 开发**；生产部署必须使用安全 HTTPS 和 Secure Cookie，详见[部署契约](docs/DEPLOYMENT.md)。
+DU-04可在不上模型的情况下体验手动路径：上传视频/音频 → 进入“智能剪辑” → 在“选择素材”中重复加入同一Asset或选择配乐 → 点击轨道Clip后裁切、移动、排序、替换或删除 → 添加/修改字幕并调整原声/音乐 → 用中央“即时预览”定位播放 → “导出当前 Timeline”。也可沿用素材评估、计划确认和开剪；新选段会一次转换为同一正式Timeline。冲突时草稿保留，使用“载入最新”后明确重提。
+
+`AICLIP_DATA_DIR` 指向需要持久保存的 SQLite 和项目数据根，重启同一命令即可恢复。上传默认单文件上限512MiB，可用 `AICLIP_MAX_UPLOAD_BYTES` 设置正整数字节数；raw multipart请求和实际文件内容分别受限。`AICLIP_SECURE_COOKIES=0` **仅用于本机 HTTP 开发**；生产部署必须使用安全 HTTPS 和 Secure Cookie，详见[部署契约](docs/DEPLOYMENT.md)。
 
 Vite 将 `/api` 同源代理到 FastAPI，不需要也不应配置宽松 CORS。健康与版本接口为：
 
@@ -103,7 +105,7 @@ $env:AICLIP_SECURE_COOKIES = '0'
 
 FastAPI 会为非 API 的 React 路径返回入口。登录并创建项目后，可直接刷新 `/projects/<项目ID>/workspace/editing`，不会空白或隐式选择其他项目。
 
-正式公网部署、真实 Qwen/ASR 验收和 Timeline 手动编辑尚未交付；本地 Provider 的 FFmpeg 成片只作工程证据。本 DU 不作为生产发布完成证明。DU-03 正在累计补验 AT-004～006 的真实资源 API、运行任务删除和分析缓存；真实模型调用计数与 S1/S2 正在验收，详见[验收契约](docs/ACCEPTANCE.md#du-02--du-03-累计补验安排)和[RTM](docs/RTM.md)。
+正式公网部署和DU-04独立Review/HC仍未完成；本地 Provider 的 FFmpeg 成片只作工程证据。本 DU 不作为生产发布完成证明。DU-03历史真实模型证据保持原提交来源；DU-04验证不发起真实付费Provider调用，自动分析与ASR使用隔离本地Provider。详见[验收契约](docs/ACCEPTANCE.md)和[RTM](docs/RTM.md)。
 
 ## 开发治理
 

@@ -132,6 +132,7 @@ class AnalysisService:
         jobs: JobService,
         plans: PlanService,
         artifacts: ArtifactService,
+        timelines: Any | None = None,
     ) -> None:
         self.settings = settings
         self.database = database
@@ -140,6 +141,7 @@ class AnalysisService:
         self.jobs = jobs
         self.plans = plans
         self.artifacts = artifacts
+        self.timelines = timelines
         self.cache = AnalysisCacheService(database)
 
     @staticmethod
@@ -677,12 +679,27 @@ class AnalysisService:
                 result=payload,
                 result_schema=_CACHE_SCHEMA,
             )
+        captions: list[dict[str, Any]] = []
+        transcription_warnings: tuple[str, ...] = ()
+        if settings["render_options"].get("subtitles") and validation.plan is not None:
+            from core.transcription import transcribe_selected
+            self._validate_provider_url(self.settings.asr_api_url)
+            context.check(progress=0.65)
+            captions, transcription_warnings = transcribe_selected(
+                validation.plan, sources, workspace._edit_dir or workspace.directory,
+                cancel_event=context.cancel_event,
+                api_key=self.settings.dashscope_api_key,
+                api_url=self.settings.asr_api_url,
+                allow_dotenv=False,
+            )
         ref = self.plans.publish_edit(
             claimed,
             validation,
             skill,
             bindings,
             workspace._raw or "",
+            captions=captions,
+            transcription_warnings=transcription_warnings,
         )
         result = {
             "edit_plan_ref": ref,
@@ -727,6 +744,10 @@ class AnalysisService:
             claimed.owner_id, claimed.project_id, "preference", edit_ref, mode,
         ):
             raise ServiceError(409, "preference_required", "请先确认策略偏差")
+        if "timeline_ref" in claimed.input:
+            if self.timelines is None:
+                raise ServiceError(500, "timeline_unavailable", "Timeline渲染服务未配置")
+            return self.timelines.renderer().render(claimed, context)
         creation_payload = self.plans.document(
             claimed.owner_id, claimed.project_id, state["creation_plan_ref"],
         )

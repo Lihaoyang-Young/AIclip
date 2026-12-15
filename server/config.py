@@ -185,3 +185,7 @@ class Settings:
     @property
     def work_root(self) -> Path:
         return self.data_dir / "work"
+
+    @property
+    def proxy_root(self) -> Path:
+        return self.data_dir / "proxies"
