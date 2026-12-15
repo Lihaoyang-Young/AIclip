@@ -90,7 +90,13 @@ DU-04命令使用既有 `project_documents` 保存不可变Timeline快照及 `ti
 
 旧EditPlan只作为不可变迁移输入。新selection发布时在同一事务转换并设置active Timeline；其输入记录base Timeline ref，运行期间手改会使旧selection失败而不覆盖。旧render输入仍可由原适配器恢复；所有新批准render和手动export读取冻结Timeline IR。自动字幕在selection完成时生成并转换为正式字幕Clip，不在正式渲染时偷偷改变IR。新编辑使旧Artifact不再是current，但保留上一成功下载；新任务失败不删除它。
 
+DU-03旧计划若请求字幕却未持久化字幕，GET迁移只标记`legacy_subtitles_pending`并显示待恢复状态；不在读取时调用Provider，也不把空字幕当作迁移完成。原有开剪批准先创建持久`timeline_subtitles`任务，ASR在事务外运行并校验无效行，再以冻结Timeline ref做CAS新增带字幕的正式revision，随后从该IR创建render。恢复期间手改则拒绝旧结果；若字幕已提交而后续任务入队前中断，显式重试复用已提交结果，不重复ASR。恢复前手动导出明确409，旧成片仍可下载。该流程只用于旧计划升级，不新增分析模型或剪辑真源。
+
+短片段迁移按旧Renderer的整数累计帧分配确定必要起点位移，保留源区间/hash和联动音频/字幕映射，在`legacy_frame_allocation`与`legacy_time_changes`记录实际变化；手动编辑仍拒绝重叠。非音乐loop拒绝；重排校验所有实际移动的锁定联动对象；仅当前视频替换会解除其旧源联动，后续裁切不改写旧素材原声。
+
 实际入口为 `GET /api/projects/{id}/timeline`、`POST /api/projects/{id}/commands`、`POST /api/projects/{id}/export-jobs`（新任务202，幂等重放200）。React在本地IR上即时定位/播放、字幕覆盖和音频同步，不创建全片Job；原片 `GET .../assets/{id}/media` 在 `?proxy=1` 时显式生成并完整解码校验缓存的640×360 H.264代理。代理按Asset ID+完整内容hash派生的有界文件名原子发布，原片不变。正式导出始终为FFmpeg H.264/yuv420p/AAC、720p30/48k立体声，并经FFprobe和完整解码后发布。
+
+音乐循环只重复已选源区间，先提取受控PCM再循环，不循环整个Asset。音频起点和终点按绝对48kHz样本位置计算，延迟采用整数样本。浏览器用WebAudio增益支持0～4音量；能力不可用时明确显示音量受限的近似预览。字幕纯改文字不重写时间，未编辑的微秒端点保留原值。409草稿在显式载入最新后仍保留供核对重提。
 
 Transition具有id、from_clip_id、to_clip_id、type、duration、parameters。cross_dissolve使用相邻Clip的显式重叠区，两个端点必须属于同一顺序链；5s+6s重叠1s输出10s。数据中已重叠时，Renderer不能再扣一次duration。设置转场的命令负责移动下游联动组，并在提交前展示时间变化。淡黑采用各片段内部淡出/淡入，默认保持总时长，延续P2行为。其他转场必须声明重叠/内部处理语义，禁止复用错误时长公式。
 

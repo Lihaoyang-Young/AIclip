@@ -14,6 +14,19 @@ const MICROS = 1_000_000;
 type Clip = Timeline["tracks"][number]["clips"][number];
 type Track = Timeline["tracks"][number];
 type LinkMode = "linked" | "current";
+type InspectorDraft = {
+  clipId: string;
+  sourceIn: string;
+  sourceOut: string;
+  position: string;
+  clipEnd: string;
+  subtitleText: string;
+  subtitleStart: string;
+  subtitleEnd: string;
+  volume: string;
+  muted: boolean;
+  replaceAsset: string;
+};
 
 type Props = {
   workspace: Workspace;
@@ -33,6 +46,10 @@ function micros(value: string): number {
   const result = Math.round(parsed * MICROS);
   if (!Number.isSafeInteger(result) || result < 0) return Number.NaN;
   return result;
+}
+
+function microsFromInput(value: string, original: number): number {
+  return value === seconds(original) ? original : micros(value);
 }
 
 function timeLabel(value: number): string {
@@ -74,17 +91,36 @@ export function TimelineEditor({ workspace, disabled, onRefresh, onBusyChange, o
   const [error, setError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
   const [dragTime, setDragTime] = useState<number | null>(null);
+  const [conflictDraft, setConflictDraft] = useState<InspectorDraft | null>(null);
+  const conflictDraftRef = useRef<InspectorDraft | null>(null);
   const requestSequence = useRef(0);
   const busyRef = useRef(false);
 
   const projectId = workspace.project.project_id;
   useEffect(() => {
+    conflictDraftRef.current = null;
+    setConflictDraft(null);
+  }, [projectId]);
+  useEffect(() => {
     const controller = new AbortController();
     setEnvelope(null);
     setSelectedId(null);
     setLoadError(null);
+    setError(null);
+    setNotice(null);
     void getTimeline(projectId, controller.signal).then(async (loaded) => {
       if (controller.signal.aborted) return;
+      const draft = conflictDraftRef.current;
+      if (draft) {
+        const stillExists = loaded.timeline.tracks.some((track) => track.clips.some((item) => item.id === draft.clipId));
+        if (stillExists) {
+          setNotice(`已载入最新 Timeline revision ${loaded.timeline.revision}；已保留所选片段的冲突草稿，请重新选择该片段核对后提交。`);
+        } else {
+          conflictDraftRef.current = null;
+          setConflictDraft(null);
+          setNotice(`已载入最新 Timeline revision ${loaded.timeline.revision}；冲突草稿对应的片段已不存在。`);
+        }
+      }
       setEnvelope(loaded);
       await onRefresh();
     }).catch((cause: unknown) => {
@@ -115,6 +151,20 @@ export function TimelineEditor({ workspace, disabled, onRefresh, onBusyChange, o
 
   useEffect(() => {
     if (!selected) return;
+    const draft = conflictDraft && conflictDraft.clipId === selected.clip.id ? conflictDraft : null;
+    if (draft) {
+      setSourceIn(draft.sourceIn);
+      setSourceOut(draft.sourceOut);
+      setPosition(draft.position);
+      setClipEnd(draft.clipEnd);
+      setSubtitleText(draft.subtitleText);
+      setSubtitleStart(draft.subtitleStart);
+      setSubtitleEnd(draft.subtitleEnd);
+      setVolume(draft.volume);
+      setMuted(draft.muted);
+      setReplaceAsset(draft.replaceAsset);
+      return;
+    }
     setSourceIn(seconds(selected.clip.source_in));
     setSourceOut(seconds(selected.clip.source_out));
     setPosition(seconds(selected.clip.timeline_start));
@@ -125,7 +175,7 @@ export function TimelineEditor({ workspace, disabled, onRefresh, onBusyChange, o
     setVolume(String(selected.clip.volume));
     setMuted(selected.clip.muted);
     setReplaceAsset("");
-  }, [selectedId, timeline?.revision]);
+  }, [selectedId, timeline?.revision, conflictDraft]);
 
   async function run(commands: TimelineCommand[], label: string): Promise<boolean> {
     if (!envelope || busy || busyRef.current) return false;
@@ -133,6 +183,10 @@ export function TimelineEditor({ workspace, disabled, onRefresh, onBusyChange, o
       setError("时间必须是有限、非负且可安全表示的数字。");
       return false;
     }
+    const draft: InspectorDraft | null = selected ? {
+      clipId: selected.clip.id,
+      sourceIn, sourceOut, position, clipEnd, subtitleText, subtitleStart, subtitleEnd, volume, muted, replaceAsset,
+    } : null;
     const sequence = ++requestSequence.current;
     busyRef.current = true;
     setBusy(true);
@@ -147,6 +201,8 @@ export function TimelineEditor({ workspace, disabled, onRefresh, onBusyChange, o
         commands,
       });
       if (sequence !== requestSequence.current) return false;
+      conflictDraftRef.current = null;
+      setConflictDraft(null);
       setEnvelope({
         timeline: result.timeline,
         project_revision: result.project_revision,
@@ -154,10 +210,19 @@ export function TimelineEditor({ workspace, disabled, onRefresh, onBusyChange, o
       });
       setNotice(result.changes.map((change) => change.summary).join("；") || label);
       onPreview();
-      await onRefresh();
+      try {
+        await onRefresh();
+      } catch (refreshCause) {
+        const detail = refreshCause instanceof Error ? refreshCause.message : "未知错误";
+        setError(`Timeline revision ${result.timeline.revision} 已保存，但刷新工作区失败：${detail}。请稍后点“载入最新”。`);
+      }
       return true;
     } catch (cause) {
       const conflict = cause instanceof ApiError && cause.status === 409;
+      if (conflict && draft) {
+        conflictDraftRef.current = draft;
+        setConflictDraft(draft);
+      }
       setError(`${cause instanceof Error ? cause.message : "编辑失败，请重试。"}${conflict ? " 草稿仍保留；请载入最新版本后重新提交。" : ""}`);
       return false;
     } finally {
@@ -287,12 +352,28 @@ export function TimelineEditor({ workspace, disabled, onRefresh, onBusyChange, o
                 <div className="inspector-grid">
                   <label>保留原片从（秒）<input aria-label="保留原片从（秒）" type="number" min={0} step={0.001} value={sourceIn} disabled={controlsDisabled} onChange={(event) => setSourceIn(event.target.value)} /></label>
                   <label>到（秒）<input aria-label="到（秒）" type="number" min={0} step={0.001} value={sourceOut} disabled={controlsDisabled} onChange={(event) => setSourceOut(event.target.value)} /></label>
-                  <button className="button button-secondary" type="button" disabled={controlsDisabled} onClick={() => void run([{ type: "trim_clip", clip_id: selected.clip.id, source_in: micros(sourceIn), source_out: micros(sourceOut), link_mode: linkMode }], "已裁切")}>保存裁切</button>
+                  <button className="button button-secondary" type="button" disabled={controlsDisabled} onClick={() => void run([{
+                    type: "trim_clip",
+                    clip_id: selected.clip.id,
+                    source_in: microsFromInput(sourceIn, selected.clip.source_in),
+                    source_out: microsFromInput(sourceOut, selected.clip.source_out),
+                    link_mode: linkMode,
+                  }], "已裁切")}>保存裁切</button>
                   <label>成片位置（秒）<input aria-label="成片位置（秒）" type="number" min={0} step={0.001} value={position} disabled={controlsDisabled} onChange={(event) => setPosition(event.target.value)} /></label>
-                  <button className="button button-secondary" type="button" disabled={controlsDisabled} onClick={() => void run([{ type: "move_clip", clip_id: selected.clip.id, timeline_start: micros(position), link_mode: linkMode }], "已移动")}>保存位置</button>
+                  <button className="button button-secondary" type="button" disabled={controlsDisabled} onClick={() => void run([{
+                    type: "move_clip",
+                    clip_id: selected.clip.id,
+                    timeline_start: microsFromInput(position, selected.clip.timeline_start),
+                    link_mode: linkMode,
+                  }], "已移动")}>保存位置</button>
                   {selected.clip.loop && <>
                     <label>循环片段结束（秒）<input aria-label="循环片段结束（秒）" type="number" min={0} step={0.001} value={clipEnd} disabled={controlsDisabled} onChange={(event) => setClipEnd(event.target.value)} /></label>
-                    <button className="button button-secondary" type="button" disabled={controlsDisabled} onClick={() => void run([{ type: "trim_clip", clip_id: selected.clip.id, timeline_end_us: micros(clipEnd), link_mode: "current" }], "已调整音乐长度")}>保存音乐长度</button>
+                    <button className="button button-secondary" type="button" disabled={controlsDisabled} onClick={() => void run([{
+                      type: "trim_clip",
+                      clip_id: selected.clip.id,
+                      timeline_end_us: microsFromInput(clipEnd, selected.clip.timeline_start + selected.clip.duration_us),
+                      link_mode: "current",
+                    }], "已调整音乐长度")}>保存音乐长度</button>
                   </>}
                 </div>
               )}
@@ -300,10 +381,21 @@ export function TimelineEditor({ workspace, disabled, onRefresh, onBusyChange, o
                 <label>字幕文字<textarea aria-label="字幕文字" rows={2} value={subtitleText} disabled={controlsDisabled} onChange={(event) => setSubtitleText(event.target.value)} /></label>
                 <label>字幕开始（秒）<input aria-label="字幕开始（秒）" type="number" min={0} step={0.001} value={subtitleStart} disabled={controlsDisabled} onChange={(event) => setSubtitleStart(event.target.value)} /></label>
                 <label>字幕结束（秒）<input aria-label="字幕结束（秒）" type="number" min={0} step={0.001} value={subtitleEnd} disabled={controlsDisabled} onChange={(event) => setSubtitleEnd(event.target.value)} /></label>
-                <button className="button button-secondary" type="button" disabled={controlsDisabled || !subtitleText.trim()} onClick={() => void run([{ type: "subtitle", clip_id: selected.clip.id, text: subtitleText, timeline_start: micros(subtitleStart), timeline_end: micros(subtitleEnd) }], "已修改字幕")}>保存字幕（改时会解除联动）</button>
+                <button className="button button-secondary" type="button" disabled={controlsDisabled || !subtitleText.trim()} onClick={() => {
+                  const clip = selected.clip;
+                  const start = microsFromInput(subtitleStart, clip.timeline_start);
+                  const end = microsFromInput(subtitleEnd, clip.timeline_start + clip.duration_us);
+                  const timingChanged = start !== clip.timeline_start || end !== clip.timeline_start + clip.duration_us;
+                  void run([{
+                    type: "subtitle",
+                    clip_id: clip.id,
+                    text: subtitleText,
+                    ...(timingChanged ? { timeline_start: start, timeline_end: end } : {}),
+                  }], "已修改字幕");
+                }}>保存字幕（改时会解除联动）</button>
               </div>}
               {selected.track.kind === "audio" && <div className="audio-editor">
-                <label>音量（0–2）<input aria-label="音量（0–2）" type="number" min={0} max={2} step={0.05} value={volume} disabled={controlsDisabled} onChange={(event) => setVolume(event.target.value)} /></label>
+                <label>音量（0–4）<input aria-label="音量（0–4）" type="number" min={0} max={4} step={0.05} value={volume} disabled={controlsDisabled} onChange={(event) => setVolume(event.target.value)} /></label>
                 <label className="mute-control"><input type="checkbox" checked={muted} disabled={controlsDisabled} onChange={(event) => setMuted(event.target.checked)} />静音此片段</label>
                 <button className="button button-secondary" type="button" disabled={controlsDisabled} onClick={() => void run([{ type: "set_audio", clip_id: selected.clip.id, volume: Number(volume), muted }], "已调整声音")}>保存声音</button>
               </div>}

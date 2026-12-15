@@ -96,13 +96,21 @@ function response(timeline: Timeline): TimelineCommandResponse {
   };
 }
 
-function setup() {
-  const timeline = timelineFixture();
+function setup(timeline: Timeline = timelineFixture()) {
   const workspace = workspaceFixture(timeline);
   vi.mocked(getTimeline).mockResolvedValue({ timeline, project_revision: 2, migrated: false });
   const onRefresh = vi.fn().mockResolvedValue(workspace);
   const utils = render(<TimelineEditor workspace={workspace} disabled={false} onRefresh={onRefresh} onBusyChange={vi.fn()} onPreview={vi.fn()} />);
   return { timeline, workspace, onRefresh, ...utils };
+}
+
+function linkedSubtitle(): TimelineClip {
+  return {
+    ...clip("s-linked", "subtitle-s1", 500_400, 400_000),
+    asset_id: "a1", source_in: 500_400, source_out: 900_400, text: "ASR 字幕",
+    linked_group_id: "group-1", provenance: "asr",
+    source: { asset_id: "a1", content_hash: video.content_hash, media_type: "video" },
+  };
 }
 
 beforeEach(() => vi.clearAllMocks());
@@ -158,13 +166,115 @@ describe("DU-04 TimelineEditor real command contracts", () => {
       commands: [expect.objectContaining({ type: "subtitle", clip_id: "s1", text: "New subtitle" })],
     }));
     await user.click(screen.getByRole("button", { name: /音乐 M1 music\.wav/ }));
-    await user.clear(screen.getByLabelText("音量（0–2）"));
-    await user.type(screen.getByLabelText("音量（0–2）"), "0.2");
+    await user.clear(screen.getByLabelText("音量（0–4）"));
+    await user.type(screen.getByLabelText("音量（0–4）"), "0.2");
     await user.click(screen.getByRole("button", { name: "保存声音" }));
     expect(editTimeline).toHaveBeenLastCalledWith("p1", expect.objectContaining({
       commands: [{ type: "set_audio", clip_id: "m1", volume: 0.2, muted: false }],
     }));
     expect(createTimelineExport).not.toHaveBeenCalled();
+  });
+
+  it("saves linked subtitle text without timing so the source linkage survives", async () => {
+    const user = userEvent.setup();
+    const timeline = timelineFixture();
+    timeline.tracks[3].clips.push(linkedSubtitle());
+    setup(timeline);
+    await user.click(await screen.findByRole("button", { name: /字幕 S1 ASR 字幕/ }));
+    await user.clear(screen.getByLabelText("字幕文字"));
+    await user.type(screen.getByLabelText("字幕文字"), "只改文字");
+    vi.mocked(editTimeline).mockResolvedValue(response({ ...timeline, revision: 2 }));
+    await user.click(screen.getByRole("button", { name: /保存字幕/ }));
+    expect(editTimeline).toHaveBeenLastCalledWith("p1", expect.objectContaining({
+      expected_revision: 1,
+      commands: [{ type: "subtitle", clip_id: "s-linked", text: "只改文字" }],
+    }));
+  });
+
+  it("keeps untouched microsecond endpoints exact when one trim or subtitle edge changes", async () => {
+    const user = userEvent.setup();
+    const timeline = timelineFixture();
+    timeline.tracks[0].clips = [{
+      ...clip("c-precise", "video-v1", 0, 1_400_200),
+      source_in: 100_400, source_out: 1_500_600,
+    }];
+    setup(timeline);
+    await user.click(await screen.findByRole("button", { name: /视频 V1 source\.mp4 0\.000秒/ }));
+    const end = screen.getByLabelText("到（秒）");
+    expect(end).toHaveValue(1.501);
+    await user.clear(end);
+    await user.type(end, "1.000");
+    vi.mocked(editTimeline).mockResolvedValue(response({ ...timeline, revision: 2 }));
+    await user.click(screen.getByRole("button", { name: "保存裁切" }));
+    expect(editTimeline).toHaveBeenLastCalledWith("p1", expect.objectContaining({
+      expected_revision: 1,
+      commands: [{ type: "trim_clip", clip_id: "c-precise", source_in: 100_400, source_out: 1_000_000, link_mode: "linked" }],
+    }));
+  });
+
+  it("sends both subtitle times for a timing edit while preserving the untouched microsecond edge", async () => {
+    const user = userEvent.setup();
+    const timeline = timelineFixture();
+    timeline.tracks[3].clips.push(linkedSubtitle());
+    setup(timeline);
+    await user.click(await screen.findByRole("button", { name: /字幕 S1 ASR 字幕/ }));
+    const start = screen.getByLabelText("字幕开始（秒）");
+    expect(start).toHaveValue(0.5);
+    await user.clear(start);
+    await user.type(start, "0.6");
+    vi.mocked(editTimeline).mockResolvedValue(response({ ...timeline, revision: 2 }));
+    await user.click(screen.getByRole("button", { name: /保存字幕/ }));
+    expect(editTimeline).toHaveBeenLastCalledWith("p1", expect.objectContaining({
+      expected_revision: 1,
+      commands: [{
+        type: "subtitle", clip_id: "s-linked", text: "ASR 字幕",
+        timeline_start: 600_000, timeline_end: 900_400,
+      }],
+    }));
+  });
+
+  it("keeps a 409 conflict draft across an explicit reload and resubmits against the latest revision", async () => {
+    const user = userEvent.setup();
+    const { timeline } = setup();
+    await user.click(await screen.findByRole("button", { name: /视频 V1 source\.mp4 0\.000秒/ }));
+    const end = screen.getByLabelText("到（秒）");
+    await user.clear(end);
+    await user.type(end, "0.5");
+    vi.mocked(editTimeline).mockRejectedValueOnce(new ApiError("Timeline冲突", {
+      status: 409, code: "revision_conflict", retryable: false, traceId: "t", currentRevision: 9,
+    }));
+    await user.click(screen.getByRole("button", { name: "保存裁切" }));
+    expect(await screen.findByRole("alert")).toHaveTextContent("草稿仍保留");
+    expect(end).toHaveValue(0.5);
+    const latest: Timeline = { ...timeline, revision: 9 };
+    vi.mocked(getTimeline).mockResolvedValueOnce({ timeline: latest, project_revision: 10, migrated: false });
+    await user.click(screen.getByRole("button", { name: /载入最新/ }));
+    expect(await screen.findByText(/2 个片段 · Timeline revision 9/)).toBeVisible();
+    expect(screen.queryByRole("alert")).not.toBeInTheDocument();
+    expect(await screen.findByRole("status")).toHaveTextContent(/草稿/);
+    await user.click(screen.getByRole("button", { name: /视频 V1 source\.mp4 0\.000秒/ }));
+    expect(screen.getByLabelText("到（秒）")).toHaveValue(0.5);
+    vi.mocked(editTimeline).mockResolvedValueOnce(response({ ...latest, revision: 10 }));
+    await user.click(screen.getByRole("button", { name: "保存裁切" }));
+    await waitFor(() => expect(editTimeline).toHaveBeenLastCalledWith("p1", expect.objectContaining({
+      expected_revision: 9,
+      commands: [{ type: "trim_clip", clip_id: "c1", source_in: 0, source_out: 500_000, link_mode: "linked" }],
+    })));
+  });
+
+  it("keeps a committed edit and clears the form when the follow-up workspace refresh fails", async () => {
+    const user = userEvent.setup();
+    const { timeline, onRefresh } = setup();
+    await screen.findByRole("button", { name: /视频 V1 source\.mp4 0\.000秒/ });
+    await waitFor(() => expect(onRefresh).toHaveBeenCalledTimes(1));
+    await user.type(screen.getByLabelText("新字幕"), "刷新失败仍已保存");
+    vi.mocked(editTimeline).mockResolvedValueOnce(response({ ...timeline, revision: 2 }));
+    vi.mocked(onRefresh).mockRejectedValueOnce(new Error("工作区刷新失败"));
+    await user.click(screen.getByRole("button", { name: "添加字幕" }));
+    expect(await screen.findByText(/2 个片段 · Timeline revision 2/)).toBeVisible();
+    expect(screen.getByLabelText("新字幕")).toHaveValue("");
+    expect(screen.getByRole("status")).toHaveTextContent("已保存");
+    expect(screen.getByRole("alert")).toHaveTextContent("刷新工作区失败");
   });
 
   it("creates FFmpeg export only from the explicit current-revision action", async () => {

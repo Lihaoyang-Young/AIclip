@@ -66,7 +66,74 @@ async function exportAndDecode(page: Page, label: string, testInfo: TestInfo, ou
   expect(video.pix_fmt).toBe("yuv420p");
   expect([video.width, video.height, video.r_frame_rate]).toEqual([1280, 720, "30/1"]);
   expect(Number(video.nb_read_frames)).toBeGreaterThan(0);
+  const expectedFrames = Math.max(...before.timeline.tracks.flatMap((track: any) =>
+    track.clips.map((clip: any) => Math.max(
+      Math.round(clip.timeline_start * 30 / 1_000_000) + 1,
+      Math.round((clip.timeline_start + clip.duration_us) * 30 / 1_000_000),
+    )),
+  ));
+  expect(Number(video.nb_read_frames)).toBe(expectedFrames);
+  // Inspect actual output pixels after every GUI edit, including the black
+  // intervals left by trim/delete/move. Read above the subtitle baseline.
+  const videos = before.timeline.tracks.find((track: any) => track.kind === "video").clips;
+  const probeTimes = new Set<number>([0.1]);
+  for (const clip of videos) probeTimes.add((clip.timeline_start + clip.duration_us / 2) / 1_000_000);
+  for (let frame = 3; frame < expectedFrames; frame += 15) probeTimes.add(frame / 30);
+  for (const seconds of probeTimes) {
+    if (seconds >= expectedFrames / 30) continue;
+    const pixels = execFileSync("ffmpeg", [
+      "-v", "error", "-ss", String(seconds), "-i", media, "-frames:v", "1",
+      "-vf", "crop=16:16:100:100", "-pix_fmt", "rgb24", "-f", "rawvideo", "-",
+    ]);
+    expect(pixels.length).toBe(16 * 16 * 3);
+    const means = [0, 1, 2].map((channel) => {
+      let sum = 0;
+      for (let index = channel; index < pixels.length; index += 3) sum += pixels[index];
+      return sum / (16 * 16);
+    });
+    const frameTime = Math.round(seconds * 30) / 30;
+    const clip = videos.find((item: any) => item.timeline_start / 1_000_000 <= frameTime &&
+      frameTime < (item.timeline_start + item.duration_us) / 1_000_000);
+    const asset = before.assets.find((item: any) => item.asset_id === clip?.asset_id);
+    if (!clip) expect(Math.max(...means)).toBeLessThan(8);
+    else if (asset.display_name.includes("red")) {
+      expect(means[0]).toBeGreaterThan(180);
+      expect(means[2]).toBeLessThan(15);
+    } else {
+      expect(asset.display_name).toContain("blue");
+      expect(means[2]).toBeGreaterThan(180);
+      expect(means[0]).toBeLessThan(15);
+    }
+  }
   expect([audio.codec_name, audio.sample_rate, audio.channels]).toEqual(["aac", "48000", 2]);
+  if (label === "06-music-move" || label === "07-original-volume") {
+    const pcm = execFileSync("ffmpeg", [
+      "-v", "error", "-i", media, "-ac", "1", "-ar", "48000", "-f", "s16le", "-",
+    ]);
+    function toneAmplitude(start: number, duration: number, frequency: number) {
+      let real = 0;
+      let imaginary = 0;
+      const count = Math.round(duration * 48000);
+      const first = Math.round(start * 48000);
+      for (let index = 0; index < count; index += 1) {
+        const sample = pcm.readInt16LE((first + index) * 2);
+        const angle = 2 * Math.PI * frequency * index / 48000;
+        real += sample * Math.cos(angle);
+        imaginary += sample * Math.sin(angle);
+      }
+      return 2 * Math.hypot(real, imaginary) / count;
+    }
+    const musicDuring = toneAmplitude(0.3, 0.1, 320);
+    expect(musicDuring).toBeGreaterThan(1000);
+    expect(toneAmplitude(0.05, 0.1, 320)).toBeLessThan(musicDuring * 0.05);
+    expect(toneAmplitude(0.85, 0.1, 320)).toBeLessThan(musicDuring * 0.05);
+    if (label === "07-original-volume") {
+      const quiet = toneAmplitude(0.05, 0.1, 1000);
+      const unchanged = toneAmplitude(2.05, 0.1, 1000);
+      expect(quiet / unchanged).toBeGreaterThan(0.2);
+      expect(quiet / unchanged).toBeLessThan(0.3);
+    }
+  }
   expect(completed.result.subtitles_vtt ?? "").toContain(label === "04-subtitle" ? "字幕已修改" : "");
   await testInfo.attach(`du04-${label}`, { path: media, contentType: "video/mp4" });
   return { media, probe, artifact, job: completed };
@@ -142,7 +209,7 @@ test("Chromium edits each Timeline operation with immediate preview and real FFm
   await exportAndDecode(page, "06-music-move", testInfo, outputDir);
 
   await page.getByRole("button", { name: /原声 A1 edit-red\.mp4 0\.000秒/ }).click();
-  await page.getByLabel("音量（0–2）").fill("0.25");
+  await page.getByLabel("音量（0–4）").fill("0.25");
   await page.getByRole("button", { name: "保存声音" }).click();
   await exportAndDecode(page, "07-original-volume", testInfo, outputDir);
 

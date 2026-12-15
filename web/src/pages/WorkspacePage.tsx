@@ -90,6 +90,14 @@ export function WorkspacePage({ meta }: Props) {
   const [workflowError, setWorkflowError] = useState<string | null>(null);
   const [workflowBusy, setWorkflowBusy] = useState(false);
   const saveLock = useRef(false);
+  const activeProjectIdRef = useRef<string | undefined>(projectId);
+  activeProjectIdRef.current = projectId;
+  const workspaceRequestSeq = useRef(0);
+  const appliedWorkspaceRef = useRef<{ projectId: string; projectRevision: number; timelineRevision: number } | null>(null);
+  const latestWorkspaceRef = useRef<Workspace | null>(workflow);
+  latestWorkspaceRef.current = workflow;
+  const latestProjectRef = useRef<Project | null>(project);
+  latestProjectRef.current = project;
 
   useEffect(() => {
     setSelectedAsset(null);
@@ -157,21 +165,51 @@ export function WorkspacePage({ meta }: Props) {
 
   const shouldPoll = workflow?.jobs.some((job) => job.status === "queued" || job.status === "running") ?? false;
 
+  function applyWorkspaceResponse(requestProjectId: string, loaded: Workspace): boolean {
+    if (activeProjectIdRef.current !== requestProjectId) return false;
+    if (loaded.project.project_id !== requestProjectId) return false;
+    const timelineRevision = loaded.timeline?.revision ?? 0;
+    const applied = appliedWorkspaceRef.current;
+    if (applied && applied.projectId === requestProjectId
+      && (loaded.project.project_revision < applied.projectRevision || timelineRevision < applied.timelineRevision)) {
+      return false;
+    }
+    const existingProject = latestProjectRef.current;
+    if (existingProject && existingProject.project_id === requestProjectId
+      && loaded.project.project_revision < existingProject.project_revision) {
+      return false;
+    }
+    appliedWorkspaceRef.current = {
+      projectId: requestProjectId,
+      projectRevision: loaded.project.project_revision,
+      timelineRevision,
+    };
+    latestProjectRef.current = loaded.project;
+    latestWorkspaceRef.current = loaded;
+    setWorkflow(loaded);
+    setWorkflowError(null);
+    setProject((current) => (
+      current?.project_id === loaded.project.project_id
+      && current.project_revision >= loaded.project.project_revision
+        ? current
+        : loaded.project
+    ));
+    return true;
+  }
+
   async function refreshWorkflow(): Promise<Workspace> {
     if (!projectId) throw new Error("项目尚未加载，请稍后重试。");
+    const requestProjectId = projectId;
+    const requestSeq = ++workspaceRequestSeq.current;
     try {
-      const loaded = await getWorkspace(projectId);
-      setWorkflow(loaded);
-      setWorkflowError(null);
-      setProject((current) => (
-        current?.project_id === loaded.project.project_id
-        && current.project_revision === loaded.project.project_revision
-          ? current
-          : loaded.project
-      ));
-      return loaded;
+      const loaded = await getWorkspace(requestProjectId);
+      if (applyWorkspaceResponse(requestProjectId, loaded)) return loaded;
+      const current = latestWorkspaceRef.current;
+      return current && current.project.project_id === requestProjectId ? current : loaded;
     } catch (cause) {
-      setWorkflowError(cause instanceof Error ? cause.message : "无法读取工作流，请重试。");
+      if (activeProjectIdRef.current === requestProjectId && requestSeq === workspaceRequestSeq.current) {
+        setWorkflowError(cause instanceof Error ? cause.message : "无法读取工作流，请重试。");
+      }
       throw cause;
     }
   }
@@ -179,21 +217,18 @@ export function WorkspacePage({ meta }: Props) {
   useEffect(() => {
     if (!projectId || loadState.status !== "ready") return;
     const controller = new AbortController();
+    const requestProjectId = projectId;
     const load = async () => {
+      const requestSeq = ++workspaceRequestSeq.current;
       try {
-        const loaded = await getWorkspace(projectId, controller.signal);
+        const loaded = await getWorkspace(requestProjectId, controller.signal);
         if (controller.signal.aborted) return;
-        setWorkflow(loaded);
-        setWorkflowError(null);
-        setProject((current) => (
-          current?.project_id === loaded.project.project_id
-          && current.project_revision === loaded.project.project_revision
-            ? current
-            : loaded.project
-        ));
+        applyWorkspaceResponse(requestProjectId, loaded);
       } catch (cause) {
         if (controller.signal.aborted) return;
-        setWorkflowError(cause instanceof Error ? cause.message : "无法读取工作流，请重试。");
+        if (activeProjectIdRef.current === requestProjectId && requestSeq === workspaceRequestSeq.current) {
+          setWorkflowError(cause instanceof Error ? cause.message : "无法读取工作流，请重试。");
+        }
       }
     };
     void load();
@@ -371,6 +406,11 @@ export function WorkspacePage({ meta }: Props) {
               <span className="preview-mode">{showTimeline ? `即时预览 · Timeline revision ${workflow?.timeline?.revision}` : selectedAsset ? `${proxyAssets.has(selectedAsset.asset_id) ? "代理" : "原片"}预览 · hash已校验` : "预览区域 · 暂无内容"}</span>
             </div>
           </div>
+          {workflow?.timeline?.metadata?.legacy_subtitles_pending === true && (
+            <p className="timeline-message" role="status">
+              旧计划尚未保存可编辑字幕。请在“素材准备”确认开剪，后台会先恢复字幕再导出；原片和上次成片均保留。
+            </p>
+          )}
           <div className={`video-canvas ${selectedAsset || showTimeline ? "has-media" : ""}`}>
             {showTimeline && workflow?.timeline ? (
               <TimelinePreview timeline={workflow.timeline} assets={workflow.assets} />
