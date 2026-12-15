@@ -1,0 +1,105 @@
+[
+  {
+    "job_id": "09a6ef9aad3d42079f01819b8e88e2d0",
+    "type": "assessment",
+    "status": "cancelled",
+    "error_code": "superseded",
+    "result": null,
+    "events": [
+      {
+        "seq": 1,
+        "action": "created",
+        "status": "queued",
+        "payload_json": "{}",
+        "created_at": "2026-12-15T07:12:10.601524Z"
+      },
+      {
+        "seq": 2,
+        "action": "claimed",
+        "status": "running",
+        "payload_json": "{\"lease_generation\":1}",
+        "created_at": "2026-12-15T07:12:10.617393Z"
+      },
+      {
+        "seq": 3,
+        "action": "provider_started",
+        "status": "running",
+        "payload_json": "{\"call\":1,\"model\":\"qwen3.8-omni-flash\"}",
+        "created_at": "2026-12-15T07:12:11.058125Z"
+      },
+      {
+        "seq": 4,
+        "action": "provider_completed",
+        "status": "running",
+        "payload_json": "{\"call\":1,\"usage\":{\"completion_tokens\":5954,\"completion_tokens_details\":{\"reasoning_tokens\":5375,\"text_tokens\":579},\"prompt_tokens\":8264,\"prompt_tokens_details\":{\"audio_tokens\":410,\"cached_tokens\":0,\"text_tokens\":890,\"video_tokens\":6964},\"total_tokens\":14218}}",
+        "created_at": "2026-12-15T07:13:59.176962Z"
+      },
+      {
+        "seq": 5,
+        "action": "waiting_approval",
+        "status": "waiting_approval",
+        "payload_json": "{}",
+        "created_at": "2026-12-15T07:13:59.300247Z"
+      },
+      {
+        "seq": 6,
+        "action": "superseded",
+        "status": "cancelled",
+        "payload_json": "{\"replacement_type\":\"assessment\"}",
+        "created_at": "2026-12-15T07:14:01.399241Z"
+      }
+    ]
+  },
+  {
+    "job_id": "de4521b614b745f6ab9ea77935f19719",
+    "type": "assessment",
+    "status": "waiting_approval",
+    "error_code": null,
+    "result": {
+      "cached": false,
+      "creation_plan_ref": {
+        "hash": "9ac439cecb1032e4d3d3fd6c58247a5a29d3603618ed54c3e8c2ad6d1edcb592",
+        "kind": "creation_plan",
+        "revision": 2
+      },
+      "provider_calls": 1
+    },
+    "events": [
+      {
+        "seq": 1,
+        "action": "created",
+        "status": "queued",
+        "payload_json": "{}",
+        "created_at": "2026-12-15T07:14:01.399534Z"
+      },
+      {
+        "seq": 2,
+        "action": "claimed",
+        "status": "running",
+        "payload_json": "{\"lease_generation\":1}",
+        "created_at": "2026-12-15T07:14:01.907072Z"
+      },
+      {
+        "seq": 3,
+        "action": "provider_started",
+        "status": "running",
+        "payload_json": "{\"call\":1,\"model\":\"qwen3.8-omni-flash\"}",
+        "created_at": "2026-12-15T07:14:02.543631Z"
+      },
+      {
+        "seq": 4,
+        "action": "provider_completed",
+        "status": "running",
+        "payload_json": "{\"call\":1,\"usage\":{\"completion_tokens\":5724,\"completion_tokens_details\":{\"reasoning_tokens\":5017,\"text_tokens\":707},\"prompt_tokens\":11264,\"prompt_tokens_details\":{\"audio_tokens\":573,\"cached_tokens\":0,\"text_tokens\":965,\"video_tokens\":9726},\"total_tokens\":16988}}",
+        "created_at": "2026-12-15T07:15:43.727875Z"
+      },
+      {
+        "seq": 5,
+        "action": "waiting_approval",
+        "status": "waiting_approval",
+        "payload_json": "{}",
+        "created_at": "2026-12-15T07:15:43.854242Z"
+      }
+    ]
+  }
+]

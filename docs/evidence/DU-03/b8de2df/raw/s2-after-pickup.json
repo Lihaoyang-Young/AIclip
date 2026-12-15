@@ -1,0 +1,255 @@
+{
+  "project": {
+    "project_id": "48f71672-f816-4104-b11a-6df6843a4dbb",
+    "name": "DU-03 真实验收 S2 2026-12-15",
+    "start_mode": "assets",
+    "status": "active",
+    "active_stage": "assets",
+    "project_revision": 12,
+    "schema_version": 1,
+    "created_at": "2026-12-15T07:12:09.109911Z",
+    "updated_at": "2026-12-15T07:15:43.815083Z"
+  },
+  "assets": [
+    {
+      "asset_id": "64a82a9b47a04b9e8887a12cd04eb84c",
+      "project_id": "48f71672-f816-4104-b11a-6df6843a4dbb",
+      "media_type": "video",
+      "origin": "upload",
+      "display_name": "01-interview.mp4",
+      "content_hash": "b00ad9f429ff6b60ef44bdaa1e315556dc34ca8e35e4d06db244ba929457e598",
+      "size_bytes": 7010152,
+      "mime_type": "video/mp4",
+      "probe": {
+        "video_start_us": 0,
+        "video_end_us": 36002633,
+        "container_duration_us": 36002633,
+        "has_audio": true,
+        "video_stream_index": 0,
+        "audio_stream_index": 1,
+        "video_codec": "h264",
+        "audio_codec": "aac",
+        "width": 1280,
+        "height": 720,
+        "pix_fmt": "yuv420p",
+        "frame_rate": "60000/1001",
+        "audio_sample_rate": 48000,
+        "audio_channels": 2
+      },
+      "source_range": {
+        "start_us": 0,
+        "end_us": 36002633
+      },
+      "media_url": "/api/projects/48f71672-f816-4104-b11a-6df6843a4dbb/assets/64a82a9b47a04b9e8887a12cd04eb84c/media",
+      "created_at": "2026-12-15T07:12:09.502060Z"
+    },
+    {
+      "asset_id": "3154d912560d4655aa069fffb7bbea67",
+      "project_id": "48f71672-f816-4104-b11a-6df6843a4dbb",
+      "media_type": "video",
+      "origin": "upload",
+      "display_name": "02-venue.mp4",
+      "content_hash": "2bab3188a01377620f930a307e48a0895fb1628a5fa94c42fa1e112652eeba41",
+      "size_bytes": 12673875,
+      "mime_type": "video/mp4",
+      "probe": {
+        "video_start_us": 0,
+        "video_end_us": 22022000,
+        "container_duration_us": 22022000,
+        "has_audio": true,
+        "video_stream_index": 0,
+        "audio_stream_index": 1,
+        "video_codec": "h264",
+        "audio_codec": "aac",
+        "width": 1280,
+        "height": 720,
+        "pix_fmt": "yuv420p",
+        "frame_rate": "30000/1001",
+        "audio_sample_rate": 48000,
+        "audio_channels": 2
+      },
+      "source_range": {
+        "start_us": 0,
+        "end_us": 22022000
+      },
+      "media_url": "/api/projects/48f71672-f816-4104-b11a-6df6843a4dbb/assets/3154d912560d4655aa069fffb7bbea67/media",
+      "created_at": "2026-12-15T07:12:09.878099Z"
+    },
+    {
+      "asset_id": "db414a6d90d74c85b46203942ce53996",
+      "project_id": "48f71672-f816-4104-b11a-6df6843a4dbb",
+      "media_type": "video",
+      "origin": "upload",
+      "display_name": "03-pickup.mp4",
+      "content_hash": "58723f294b9a8a45172c60c367a704d8f69b924dc1eef97eb2c7ae6ee1973dc0",
+      "size_bytes": 11985839,
+      "mime_type": "video/mp4",
+      "probe": {
+        "video_start_us": 33367,
+        "video_end_us": 23023000,
+        "container_duration_us": 23023000,
+        "has_audio": true,
+        "video_stream_index": 0,
+        "audio_stream_index": 1,
+        "video_codec": "h264",
+        "audio_codec": "aac",
+        "width": 1280,
+        "height": 720,
+        "pix_fmt": "yuv420p",
+        "frame_rate": "30000/1001",
+        "audio_sample_rate": 48000,
+        "audio_channels": 2
+      },
+      "source_range": {
+        "start_us": 33367,
+        "end_us": 23023000
+      },
+      "media_url": "/api/projects/48f71672-f816-4104-b11a-6df6843a4dbb/assets/db414a6d90d74c85b46203942ce53996/media",
+      "created_at": "2026-12-15T07:14:00.730890Z"
+    }
+  ],
+  "jobs": [
+    {
+      "job_id": "09a6ef9aad3d42079f01819b8e88e2d0",
+      "project_id": "48f71672-f816-4104-b11a-6df6843a4dbb",
+      "type": "assessment",
+      "status": "cancelled",
+      "input_revision": 5,
+      "input_hash": "d52bc40d60d2f4d710564860894d36eaaeabfb6403589f852e2f46f6d5439c52",
+      "attempt": 1,
+      "progress": 0.8,
+      "cancel_requested": true,
+      "result": null,
+      "error_code": "superseded",
+      "error_message": "已被新的素材评估取代",
+      "retry_of_job_id": null,
+      "created_at": "2026-12-15T07:12:10.601254Z",
+      "updated_at": "2026-12-15T07:14:01.398898Z",
+      "finished_at": "2026-12-15T07:14:01.398889Z"
+    },
+    {
+      "job_id": "de4521b614b745f6ab9ea77935f19719",
+      "project_id": "48f71672-f816-4104-b11a-6df6843a4dbb",
+      "type": "assessment",
+      "status": "waiting_approval",
+      "input_revision": 11,
+      "input_hash": "597bc458e066310ed4815d3d75477bf39987fda883e5eb247c1a02e34ab14ef5",
+      "attempt": 1,
+      "progress": 0.8,
+      "cancel_requested": false,
+      "result": {
+        "cached": false,
+        "creation_plan_ref": {
+          "hash": "9ac439cecb1032e4d3d3fd6c58247a5a29d3603618ed54c3e8c2ad6d1edcb592",
+          "kind": "creation_plan",
+          "revision": 2
+        },
+        "provider_calls": 1
+      },
+      "error_code": null,
+      "error_message": null,
+      "retry_of_job_id": null,
+      "created_at": "2026-12-15T07:14:01.399354Z",
+      "updated_at": "2026-12-15T07:15:43.853754Z",
+      "finished_at": null
+    }
+  ],
+  "artifacts": [],
+  "workflow_mode": "collaborative",
+  "workflow_stage": "creation_review",
+  "pending_milestone": "creation",
+  "goal": "制作30秒机器人活动纪录，交代采访与场馆，并展示机器人抓取或搬运等实际操作近景及同期声；缺少的操作特写必须明确标为缺口，不得虚构。",
+  "target_duration_us": 30000000,
+  "prompt": null,
+  "render_options": {
+    "subtitles": false,
+    "keep_original": true,
+    "fade": false,
+    "music_asset_id": null
+  },
+  "conversation": [
+    {
+      "role": "user",
+      "text": "制作30秒机器人活动纪录，交代采访与场馆，并展示机器人抓取或搬运等实际操作近景及同期声；缺少的操作特写必须明确标为缺口，不得虚构。",
+      "created_at": "2026-12-15T07:12:10.600321Z"
+    },
+    {
+      "role": "system",
+      "text": "已更新剪辑目标，将重新评估素材；上一成功成片保留。",
+      "created_at": "2026-12-15T07:12:10.600321Z"
+    },
+    {
+      "role": "user",
+      "text": "制作30秒机器人活动纪录，交代采访与场馆，并展示机器人抓取或搬运等实际操作近景及同期声；缺少的操作特写必须明确标为缺口，不得虚构。",
+      "created_at": "2026-12-15T07:14:01.397772Z"
+    },
+    {
+      "role": "system",
+      "text": "已更新剪辑目标，将重新评估素材；上一成功成片保留。",
+      "created_at": "2026-12-15T07:14:01.397772Z"
+    }
+  ],
+  "creation_plan": {
+    "revision": 2,
+    "goal": "制作30秒机器人活动纪录，交代采访与场馆，并展示机器人抓取或搬运等实际操作近景及同期声；缺少的操作特写必须明确标为缺口，不得虚构。",
+    "summary": "三段素材可支撑30秒纪录：video_01为基地联络人在军机尾翼前的同期声采访，可交代事件起因与地点；video_02为室内机库场馆全景与学生入场，可交代活动场地；video_03有顶拍机器人行驶与接触黄色锥状标记的近景，但连续画面未清楚显示夹爪夹紧、提升动作，抓取/搬运特写仍为缺口；无比分、颁奖或比赛结束画面，结果节点亦为缺口。时长算式：开场交代10秒（video_01 0.000–10.000）＋活动经过14秒（video_02 1.000–7.000共6秒＋video_03 9.000–17.000共8秒）＋结果或收尾6秒（video_03 17.000–23.000），合计30秒。",
+    "steps": [
+      {
+        "node": "开场交代",
+        "source_ids": [
+          "video_01"
+        ],
+        "evidence": "video_01 0.000–10.000秒：穿蓝色polo衫的男子站在灰色军用运输机尾翼前（机身有星形徽标），下三分之一字幕显示'Robert Richert / School Liaison Program Manager'；他对镜头说'Today we have our first ever Maxwell Air Force Base Robotics Competition…a partnership that we as Maxwell Air Force Base have embarked upon with Montgomery Public Schools'，人声清晰，伴户外环境声。",
+        "action": "",
+        "purpose": "",
+        "fallback": ""
+      },
+      {
+        "node": "活动经过",
+        "source_ids": [
+          "video_02",
+          "video_03"
+        ],
+        "evidence": "video_02 1.000–7.000秒：室内机库场馆，高窗与悬挂的美国国旗，多个以黄色胶带围隔的VEX比赛场地，红蓝圆环与黄色锥状标记散落在场地上，学生成群走入场地，现场为人群环境声；video_03 9.000–17.000秒：顶拍近景中两台机器人在场地上行驶，接触地面黄色六边形底座锥状标记并使其随车移动，伴机械行驶声与人群环境声；连续画面未清楚显示夹爪夹紧、提升动作，抓取/搬运无法确认。",
+        "action": "补拍机器人夹爪清楚接触、夹紧、提升并移动圆环或黄色锥状标记的特写",
+        "purpose": "落实目标要求的抓取/搬运实际操作近景及同期声",
+        "fallback": "以现有顶拍行驶、接触并推动黄色锥状标记的镜头作为操作段降级呈现"
+      },
+      {
+        "node": "结果或收尾",
+        "source_ids": [
+          "video_03"
+        ],
+        "evidence": "video_03 17.000–23.000秒：'Field 2 Queueing'指示牌旁的排队区，两名穿迷彩服的人站在放有机器人的长桌边，周围有学生；随后镜头摇向美国国旗下的人群，仅有现场环境声；素材中无比分、颁奖或比赛结束画面。",
+        "action": "补拍比分牌、颁奖或比赛结束等结果画面",
+        "purpose": "为活动提供可见的结果或收尾依据",
+        "fallback": "以排队区与人群摇镜作为收尾降级呈现"
+      }
+    ],
+    "asset_bindings": [
+      {
+        "source_id": "video_01",
+        "asset_id": "64a82a9b47a04b9e8887a12cd04eb84c",
+        "content_hash": "b00ad9f429ff6b60ef44bdaa1e315556dc34ca8e35e4d06db244ba929457e598"
+      },
+      {
+        "source_id": "video_02",
+        "asset_id": "3154d912560d4655aa069fffb7bbea67",
+        "content_hash": "2bab3188a01377620f930a307e48a0895fb1628a5fa94c42fa1e112652eeba41"
+      },
+      {
+        "source_id": "video_03",
+        "asset_id": "db414a6d90d74c85b46203942ce53996",
+        "content_hash": "58723f294b9a8a45172c60c367a704d8f69b924dc1eef97eb2c7ae6ee1973dc0"
+      }
+    ]
+  },
+  "edit_plan": null,
+  "creation_plan_ref": {
+    "kind": "creation_plan",
+    "revision": 2,
+    "hash": "9ac439cecb1032e4d3d3fd6c58247a5a29d3603618ed54c3e8c2ad6d1edcb592"
+  },
+  "edit_plan_ref": null,
+  "last_success_artifact_id": null
+}
