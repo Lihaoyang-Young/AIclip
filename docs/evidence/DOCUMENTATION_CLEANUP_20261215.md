@@ -52,6 +52,8 @@
 - `history/`、DU-01、初始计划契约、GRILL原文、模板和CHECKSUMS无意外diff。新worktree切换时暴露的DU-01 artifacts换行属性差异未纳入任何提交。
 - 未运行产品全量测试：本次没有产品应用/契约变更；文档检查通过不冒充HC或产品验收。HC-03通过只引用既有可追溯人类记录。
 
-## 当前处置
+## 整理时点处置与后续发布
 
-c9b7dee经Reviewer确认可安全保留，供以后另行授权的发布/合并使用。分支无upstream，未改变PR #20或产品工作区。DU-04仍未开始实现；记录中的用户授权与实际开发状态分开。
+在整理审查时点，c9b7dee经Reviewer确认可安全保留，供以后另行授权的发布/合并使用；当时分支无upstream，未改变PR #20或产品工作区，DU-04尚未开始实现。以上是该时点的历史状态，不作为当前进度。
+
+随后用户明确授权DU-04/DU-09立即并行并“在GitHub上发一下”，整理内容与并行计划已通过 [PR #21](https://github.com/Lihaoyang-Young/AIclip/pull/21) 发布，未合并。当前开发状态以[ROADMAP](../ROADMAP.md)和[并行计划变更记录](PLAN_PARALLEL_DU04_DU09_20261215.md)为准。
