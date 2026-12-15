@@ -1,0 +1,17 @@
+# 651b6ba；本地隔离测试，无真实Provider/数据删除。
+
+# v6首次运行因10人上限注册429，未创建项目或调用模型；raw/v6-registration-limit。
+.\.venv\Scripts\python.exe -m pytest -q tests/p3/test_du02.py::test_registration_unlimited_distinct_and_same_username_races
+# 旧实现[429,429]失败；raw/registration-limit-removal-before.txt。
+
+# 移除上限后，上述新测试+认证flow+throttling共3项通过。
+.\.venv\Scripts\python.exe -m pytest -q
+# 159 passed +9 subtests，0 skipped，183.68s。
+npm --prefix web run check
+# 28/28/typecheck/build通过。
+.\.venv\Scripts\python.exe scripts/export_openapi.py --check
+# paths=19，契约一致。
+.\.venv\Scripts\python.exe scripts/check_phase3.py
+# 通过。
+
+# 当前隔离E2E见raw/e2e-isolated.txt；独立Review后重启API继续v6。
