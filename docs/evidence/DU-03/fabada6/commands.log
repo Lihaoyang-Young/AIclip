@@ -1,0 +1,15 @@
+# fabada6，仓库根目录，本地Provider。
+
+# v3新增断言先在v2执行，实际失败于混合节点约束；raw/prompt-v3-before.txt。
+
+.\.venv\Scripts\python.exe -m pytest -q tests/p3/test_du03_workflow.py::test_default_assessment_prompt_grounding_and_preset_metadata tests/p3/test_du03_workflow.py::test_custom_assessment_prompt_keeps_goal_and_exact_skill_nodes tests/p3/test_du03_workflow.py::test_analysis_cache_restart_and_semantic_invalidation_matrix tests/p3/test_du03_workflow.py::test_simultaneous_fresh_key_assessments_share_one_atomic_job
+# v3后4 passed。
+
+.\.venv\Scripts\python.exe -m pytest -q
+# 159 passed +9 subtests，0 skipped，161.06s。
+npm --prefix web run check
+# 28/28、typecheck、build通过。
+
+# 纯本地重建v3完整文本/hash，断言S1 custom hash不变；无Provider调用。
+# 当前隔离E2E见raw/e2e-isolated.txt。
+# v3真实S2未运行，等待Review与API/Worker重启；无HC-03。
