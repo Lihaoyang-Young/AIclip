@@ -23,9 +23,9 @@
 - 用户随后明确“已经给deepseek flash充值”。此为用户报告，未主动探查账号/余额；后续协作可继续用Flash，不切换产品Qwen。DU-05原Developer Flash `ses_d8586aa8bffeVS2QeSIBOEmiMU`已在新修复目录接续。
 - 实际开发模型费用/Token未知，不填0；没有受控速度对照，不宣称加速倍数。
 
-## 首批DU-05疑似缺陷（待接替Reviewer正式结论）
+## DU-05正式R1：退回修复
 
-E1项目expected_revision未检查；E2循环音乐同时改源区间/输出时长漏保护duration；E5待批准发布竞态；E6旧字幕恢复与undo栈不一致；E7 workspace跨读不一致导致旧Timeline＋新成功Job；E8超过20冲突无法一次授权。原始复现见`DU-05/review-r1/raw/review-experiments-findings*.json`，修复Developer在隔离目录先复现红测试再修复，不能由原始累计绿掩盖。
+接替Reviewer亲自确认[正式R1不通过](DU-05/review-r1-resumed/review.md)：High E2/E6，Medium E1/E5/E7/E8。E1项目expected_revision未检查；E2循环音乐同时改源区间/输出时长漏保护duration；E5待批准发布竞态；E6旧字幕恢复与undo栈不一致（补证undo后export409）；E7 workspace跨读不一致导致旧Timeline＋新成功Job；E8超过20冲突无法一次授权。E7浏览器亲测能自动重读恢复，不主张永久陈旧UI。修复Developer已收到正式ID/精确验证要求；先复现红测试再修复，不能由原始累计绿掩盖。R2待固定修复SHA，尚未执行。
 
 ## 自动恢复与GitHub
 
