@@ -240,7 +240,7 @@ export function WorkspacePage({ meta }: Props) {
   }, [projectId, loadState.status, project?.project_revision, shouldPoll]);
 
   async function changeStage(target: StageId, force = false) {
-    if (!project || !requestedStage || saveLock.current || loadState.status !== "ready") return;
+    if (!project || !requestedStage || saveLock.current || loadState.status !== "ready" || workflowBusy) return;
     if (!force && target === requestedStage && project.active_stage === target) return;
     saveLock.current = true;
     setSaveState({ status: "saving", message: null, currentRevision: null, target });
@@ -480,7 +480,7 @@ export function WorkspacePage({ meta }: Props) {
           </aside>
         )}
 
-        {requestedStage === "editing" && workflow ? (
+        {loadState.status === "ready" && requestedStage === "editing" && project.active_stage === requestedStage && !saving && workflow ? (
           <TimelineEditor
             workspace={workflow}
             disabled={controlsDisabled}
@@ -495,7 +495,7 @@ export function WorkspacePage({ meta }: Props) {
           </section>
         )}
       </main>
-      <footer className="workspace-footer"><span>DU-03 · 真实粗剪与持久任务</span><span>{meta.status === "ready" ? `版本 ${meta.data.version} · 构建 ${meta.data.build_commit}` : "等待服务元信息"}</span></footer>
+      <footer className="workspace-footer"><span>多轨编辑 · 预览与导出</span><span>{meta.status === "ready" ? `版本 ${meta.data.version} · 构建 ${meta.data.build_commit}` : "等待服务元信息"}</span></footer>
     </div>
   );
 }

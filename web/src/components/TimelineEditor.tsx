@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState, type DragEvent } from "react";
+import { useEffect, useLayoutEffect, useMemo, useRef, useState, type DragEvent } from "react";
 import { AlertCircle, ArrowLeft, ArrowRight, Captions, Download, LoaderCircle, Music2, Plus, RefreshCw, Scissors, Trash2, Video } from "lucide-react";
 import {
   ApiError,
@@ -94,20 +94,26 @@ export function TimelineEditor({ workspace, disabled, onRefresh, onBusyChange, o
   const [conflictDraft, setConflictDraft] = useState<InspectorDraft | null>(null);
   const conflictDraftRef = useRef<InspectorDraft | null>(null);
   const requestSequence = useRef(0);
+  const initSequence = useRef(0);
   const busyRef = useRef(false);
 
   const projectId = workspace.project.project_id;
-  useEffect(() => {
+  useLayoutEffect(() => {
     conflictDraftRef.current = null;
     setConflictDraft(null);
   }, [projectId]);
-  useEffect(() => {
+  useLayoutEffect(() => {
     const controller = new AbortController();
+    const initId = ++initSequence.current;
+    let ownsInitialization = true;
     setEnvelope(null);
     setSelectedId(null);
     setLoadError(null);
     setError(null);
     setNotice(null);
+    busyRef.current = true;
+    setBusy(true);
+    onBusyChange(true);
     void getTimeline(projectId, controller.signal).then(async (loaded) => {
       if (controller.signal.aborted) return;
       const draft = conflictDraftRef.current;
@@ -125,8 +131,21 @@ export function TimelineEditor({ workspace, disabled, onRefresh, onBusyChange, o
       await onRefresh();
     }).catch((cause: unknown) => {
       if (!controller.signal.aborted) setLoadError(cause instanceof Error ? cause.message : "无法读取Timeline。");
+    }).finally(() => {
+      if (controller.signal.aborted || initSequence.current !== initId || !ownsInitialization) return;
+      ownsInitialization = false;
+      busyRef.current = false;
+      setBusy(false);
+      onBusyChange(false);
     });
-    return () => controller.abort();
+    return () => {
+      controller.abort();
+      if (ownsInitialization && initSequence.current === initId) {
+        ownsInitialization = false;
+        busyRef.current = false;
+        onBusyChange(false);
+      }
+    };
   }, [projectId, attempt]);
 
   useEffect(() => {

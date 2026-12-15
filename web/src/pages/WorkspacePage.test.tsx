@@ -1,10 +1,11 @@
-import { act, render, screen, waitFor } from "@testing-library/react";
+import { act, render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { MemoryRouter, Route, Routes, useNavigate } from "react-router-dom";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { AuthProvider } from "../auth/AuthContext";
 import { WorkspacePage } from "./WorkspacePage";
 import {
+  ApiError,
   createTimelineExport,
   editTimeline,
   getMe,
@@ -18,7 +19,7 @@ import {
   type Project,
   type Workspace,
 } from "../api/client";
-import type { Timeline, TimelineClip, TimelineCommandResponse, TimelineTrack } from "../api/contracts";
+import type { Timeline, TimelineClip, TimelineCommandResponse, TimelineEnvelope, TimelineTrack } from "../api/contracts";
 import type { MetaState } from "../useAppMeta";
 
 vi.mock("../api/client", async (importOriginal) => {
@@ -58,9 +59,9 @@ const META: MetaState & { retry: () => void } = {
   retry: vi.fn(),
 };
 
-function projectFixture(id: string, name: string, revision: number): Project {
+function projectFixture(id: string, name: string, revision: number, activeStage: Project["active_stage"] = "editing"): Project {
   return {
-    project_id: id, name, start_mode: "assets", status: "active", active_stage: "editing",
+    project_id: id, name, start_mode: "assets", status: "active", active_stage: activeStage,
     project_revision: revision, schema_version: 1, created_at: NOW, updated_at: NOW,
   };
 }
@@ -109,7 +110,7 @@ function timelineFixture(projectId: string, revision: number, assetId: string, s
   };
 }
 
-function workspaceFixture(project: Project, timeline: Timeline, assets: Asset[], jobs: Job[] = []): Workspace {
+function workspaceFixture(project: Project, timeline: Timeline | null, assets: Asset[], jobs: Job[] = []): Workspace {
   return {
     project, assets, jobs, artifacts: [], workflow_mode: "collaborative", workflow_stage: "assess",
     pending_milestone: null, goal: "", target_duration_us: null, prompt: null,
@@ -167,7 +168,7 @@ beforeEach(() => {
 });
 
 describe("DU-04 WorkspacePage stale response fencing", () => {
-  it("does not let a delayed Load Latest workspace GET overwrite a newer saved edit", async () => {
+  it("does not let a delayed workspace refresh overwrite a newer saved edit", async () => {
     const user = userEvent.setup();
     const p1 = projectFixture("p1", "项目一", 2);
     const p1New = projectFixture("p1", "项目一", 3);
@@ -176,10 +177,9 @@ describe("DU-04 WorkspacePage stale response fencing", () => {
     const timeline2 = timelineFixture("p1", 2, "a1", 500_000, "c1");
     const ws1 = workspaceFixture(p1, timeline1, [video]);
     const ws2 = workspaceFixture(p1New, timeline2, [video]);
-    const staleReload = deferred<Workspace>();
+    const staleRetry = deferred<Workspace>();
     const laterRecovery = deferred<Workspace>();
-    let phase: "initial" | "stale" | "new" = "initial";
-    let newCalls = 0;
+    let calls = 0;
     vi.mocked(getProject).mockResolvedValue(p1);
     vi.mocked(listAssets).mockResolvedValue([video]);
     vi.mocked(getTimeline).mockResolvedValue({ timeline: timeline1, project_revision: 2, migrated: false });
@@ -188,29 +188,26 @@ describe("DU-04 WorkspacePage stale response fencing", () => {
       changes: [{ command: "trim_clip", clip_ids: ["c1"], summary: "已裁切当前轨" }], notices: [], timeline: timeline2,
     } satisfies TimelineCommandResponse);
     vi.mocked(getWorkspace).mockImplementation(() => {
-      if (phase === "initial") return Promise.resolve(ws1);
-      if (phase === "stale") {
-        phase = "new";
-        return staleReload.promise;
-      }
-      newCalls += 1;
-      if (newCalls <= 2) return Promise.resolve(ws2);
+      calls += 1;
+      if (calls === 1) return Promise.resolve(ws1);
+      if (calls === 2) return Promise.reject(new Error("初始刷新失败"));
+      if (calls === 3) return staleRetry.promise;
+      if (calls <= 5) return Promise.resolve(ws2);
       return laterRecovery.promise;
     });
     renderWorkspace();
-    await user.click(await screen.findByRole("button", { name: /视频 V1 source\.mp4 0\.000秒/ }));
+    const retryButton = await screen.findByRole("button", { name: /重试工作流/ });
+    await waitFor(() => expect(calls).toBeGreaterThanOrEqual(2));
+    await user.click(retryButton);
+    await waitFor(() => expect(calls).toBe(3));
     expect(document.querySelector(".preview-mode")).toHaveTextContent("Timeline revision 1");
 
-    phase = "stale";
-    await user.click(screen.getByRole("button", { name: /载入最新/ }));
-    await waitFor(() => expect(phase).toBe("new"));
-    await screen.findByRole("button", { name: /视频 V1 source\.mp4 0\.000秒/ });
     await user.click(screen.getByRole("button", { name: /视频 V1 source\.mp4 0\.000秒/ }));
     const end = screen.getByLabelText("到（秒）");
     await user.clear(end);
     await user.type(end, "0.5");
     await user.click(screen.getByRole("button", { name: "保存裁切" }));
-    await waitFor(() => expect(newCalls).toBeGreaterThanOrEqual(2));
+    await waitFor(() => expect(calls).toBeGreaterThanOrEqual(5));
     await waitFor(() => {
       expect(document.querySelector(".preview-mode")).toHaveTextContent("Timeline revision 2");
       expect(document.querySelector(".save-state")).toHaveTextContent("revision 3");
@@ -218,7 +215,7 @@ describe("DU-04 WorkspacePage stale response fencing", () => {
     expect(screen.getByRole("button", { name: /视频 V1 source\.mp4 0\.000秒/ })).toHaveTextContent("0.500s");
 
     await act(async () => {
-      staleReload.resolve(ws1);
+      staleRetry.resolve(ws1);
       await Promise.resolve();
     });
     await new Promise((resolve) => setTimeout(resolve, 30));
@@ -226,10 +223,10 @@ describe("DU-04 WorkspacePage stale response fencing", () => {
     expect(document.querySelector(".preview-revision")).toHaveTextContent("Timeline revision 2");
     expect(document.querySelector(".save-state")).toHaveTextContent("revision 3");
     expect(screen.getByRole("button", { name: /视频 V1 source\.mp4 0\.000秒/ })).toHaveTextContent("0.500s");
-    expect(newCalls).toBe(2);
+    expect(calls).toBe(5);
   });
 
-  it("ignores delayed success and error responses from a previous project after navigating", async () => {
+  it("ignores a delayed success response from a previous project after navigating", async () => {
     const user = userEvent.setup();
     const p1 = projectFixture("p1", "项目一", 2);
     const p2 = projectFixture("p2", "项目二", 7);
@@ -240,10 +237,8 @@ describe("DU-04 WorkspacePage stale response fencing", () => {
     const ws1 = workspaceFixture(p1, timeline1, [video1]);
     const ws2 = workspaceFixture(p2, timeline2, [video2]);
     const staleSuccess = deferred<Workspace>();
-    const staleError = deferred<Workspace>();
     const recovery = deferred<Workspace>();
-    let p1Phase: "initial" | "stale" = "initial";
-    let p1StaleCalls = 0;
+    let p1Calls = 0;
     let p2Calls = 0;
     vi.mocked(getProject).mockImplementation(async (projectId) => projectId === "p2" ? p2 : p1);
     vi.mocked(listAssets).mockImplementation(async (projectId) => projectId === "p2" ? [video2] : [video1]);
@@ -256,19 +251,11 @@ describe("DU-04 WorkspacePage stale response fencing", () => {
         if (p2Calls <= 3) return Promise.resolve(ws2);
         return recovery.promise;
       }
-      if (p1Phase === "initial") return Promise.resolve(ws1);
-      p1StaleCalls += 1;
-      return p1StaleCalls === 1 ? staleSuccess.promise : staleError.promise;
+      p1Calls += 1;
+      return p1Calls === 1 ? Promise.resolve(ws1) : staleSuccess.promise;
     });
     renderWorkspace();
-    await screen.findByRole("button", { name: /视频 V1 source\.mp4 0\.000秒/ });
-    p1Phase = "stale";
-    await user.click(screen.getByRole("button", { name: /载入最新/ }));
-    await waitFor(() => expect(p1StaleCalls).toBe(1));
-    await screen.findByRole("button", { name: /视频 V1 source\.mp4 0\.000秒/ });
-    await user.click(screen.getByRole("button", { name: /载入最新/ }));
-    await waitFor(() => expect(p1StaleCalls).toBe(2));
-
+    await waitFor(() => expect(p1Calls).toBe(2));
     await user.click(screen.getByRole("button", { name: "go-p2" }));
     expect(await screen.findByText("项目二")).toBeInTheDocument();
     await waitFor(() => expect(document.querySelector(".preview-mode")).toHaveTextContent("Timeline revision 5"));
@@ -278,6 +265,53 @@ describe("DU-04 WorkspacePage stale response fencing", () => {
 
     await act(async () => {
       staleSuccess.resolve(ws1);
+      await Promise.resolve();
+    });
+    await new Promise((resolve) => setTimeout(resolve, 30));
+    expect(screen.getByText("项目二")).toBeInTheDocument();
+    expect(document.querySelector(".preview-mode")).toHaveTextContent("Timeline revision 5");
+    expect(document.querySelector(".preview-revision")).toHaveTextContent("Timeline revision 5");
+    expect(document.querySelector(".save-state")).toHaveTextContent("revision 7");
+    expect(p2Calls).toBe(p2CallsBeforeStale);
+  });
+
+  it("ignores a delayed error response from a previous project after navigating", async () => {
+    const user = userEvent.setup();
+    const p1 = projectFixture("p1", "项目一", 2);
+    const p2 = projectFixture("p2", "项目二", 7);
+    const video1 = assetFixture("p1", "a1", "source.mp4");
+    const video2 = assetFixture("p2", "a2", "p2-source.mp4");
+    const timeline1 = timelineFixture("p1", 1, "a1", 2_000_000, "c1");
+    const timeline2 = timelineFixture("p2", 5, "a2", 2_000_000, "c9");
+    const ws1 = workspaceFixture(p1, timeline1, [video1]);
+    const ws2 = workspaceFixture(p2, timeline2, [video2]);
+    const staleError = deferred<Workspace>();
+    const recovery = deferred<Workspace>();
+    let p1Calls = 0;
+    let p2Calls = 0;
+    vi.mocked(getProject).mockImplementation(async (projectId) => projectId === "p2" ? p2 : p1);
+    vi.mocked(listAssets).mockImplementation(async (projectId) => projectId === "p2" ? [video2] : [video1]);
+    vi.mocked(getTimeline).mockImplementation(async (projectId) => projectId === "p2"
+      ? { timeline: timeline2, project_revision: 7, migrated: false }
+      : { timeline: timeline1, project_revision: 2, migrated: false });
+    vi.mocked(getWorkspace).mockImplementation((projectId) => {
+      if (projectId === "p2") {
+        p2Calls += 1;
+        if (p2Calls <= 3) return Promise.resolve(ws2);
+        return recovery.promise;
+      }
+      p1Calls += 1;
+      return p1Calls === 1 ? Promise.resolve(ws1) : staleError.promise;
+    });
+    renderWorkspace();
+    await waitFor(() => expect(p1Calls).toBe(2));
+    await user.click(screen.getByRole("button", { name: "go-p2" }));
+    expect(await screen.findByText("项目二")).toBeInTheDocument();
+    await waitFor(() => expect(document.querySelector(".preview-mode")).toHaveTextContent("Timeline revision 5"));
+    expect(document.querySelector(".save-state")).toHaveTextContent("revision 7");
+    const p2CallsBeforeStale = p2Calls;
+
+    await act(async () => {
       staleError.reject(new Error("项目一旧请求失败"));
       await Promise.resolve();
       await Promise.resolve();
@@ -285,7 +319,6 @@ describe("DU-04 WorkspacePage stale response fencing", () => {
     await new Promise((resolve) => setTimeout(resolve, 30));
     expect(screen.getByText("项目二")).toBeInTheDocument();
     expect(document.querySelector(".preview-mode")).toHaveTextContent("Timeline revision 5");
-    expect(document.querySelector(".preview-revision")).toHaveTextContent("Timeline revision 5");
     expect(document.querySelector(".save-state")).toHaveTextContent("revision 7");
     expect(document.querySelector(".workflow-load-error")).toBeNull();
     expect(p2Calls).toBe(p2CallsBeforeStale);
@@ -328,5 +361,98 @@ describe("DU-04 WorkspacePage stale response fencing", () => {
     expect(document.querySelector(".preview-mode")).toHaveTextContent("Timeline revision 2");
     expect(document.querySelector(".preview-revision")).toHaveTextContent("Timeline revision 2");
     expect(document.querySelector(".save-state")).toHaveTextContent("revision 3");
+  });
+
+  it("waits for deep-link stage reconciliation before mounting or initializing TimelineEditor", async () => {
+    const p1Planning = projectFixture("p1", "项目一", 1, "planning");
+    const p1Editing = projectFixture("p1", "项目一", 2, "editing");
+    const video = assetFixture("p1", "a1", "source.mp4");
+    const timeline1 = timelineFixture("p1", 1, "a1", 2_000_000, "c1");
+    const reconcile = deferred<Project>();
+    let reconciled = false;
+    vi.mocked(getProject).mockResolvedValue(p1Planning);
+    vi.mocked(listAssets).mockResolvedValue([video]);
+    vi.mocked(getWorkspace).mockImplementation(async () => (
+      reconciled ? workspaceFixture(p1Editing, timeline1, [video]) : workspaceFixture(p1Planning, null, [video])
+    ));
+    vi.mocked(updateProject).mockReturnValueOnce(reconcile.promise);
+    vi.mocked(getTimeline).mockResolvedValue({ timeline: timeline1, project_revision: 2, migrated: false });
+    renderWorkspace();
+    expect(await screen.findByRole("heading", { level: 1, name: "智能剪辑" })).toBeInTheDocument();
+    await waitFor(() => expect(getWorkspace).toHaveBeenCalled());
+    await new Promise((resolve) => setTimeout(resolve, 30));
+    expect(updateProject).toHaveBeenCalledTimes(1);
+    expect(getTimeline).not.toHaveBeenCalled();
+    expect(screen.queryByRole("region", { name: "多轨时间轴" })).not.toBeInTheDocument();
+
+    reconciled = true;
+    await act(async () => {
+      reconcile.resolve(p1Editing);
+      await Promise.resolve();
+    });
+    await screen.findByText(/已保存 · revision 2/);
+    await waitFor(() => expect(getTimeline).toHaveBeenCalledTimes(1));
+  });
+
+  it("locks stage navigation during Timeline initialization through onRefresh and releases after success", async () => {
+    const user = userEvent.setup();
+    const p1Rev2 = projectFixture("p1", "项目一", 2, "editing");
+    const p1Rev3 = projectFixture("p1", "项目一", 3, "editing");
+    const video = assetFixture("p1", "a1", "source.mp4");
+    const timeline1 = timelineFixture("p1", 1, "a1", 2_000_000, "c1");
+    const timelineDeferred = deferred<TimelineEnvelope>();
+    const refreshDeferred = deferred<Workspace>();
+    let serverProject = p1Rev2;
+    let workspaceCalls = 0;
+    vi.mocked(getProject).mockImplementation(async () => serverProject);
+    vi.mocked(listAssets).mockResolvedValue([video]);
+    vi.mocked(getTimeline).mockReturnValueOnce(timelineDeferred.promise);
+    vi.mocked(getWorkspace).mockImplementation(() => {
+      workspaceCalls += 1;
+      if (workspaceCalls === 1) return Promise.resolve(workspaceFixture(p1Rev2, timeline1, [video]));
+      if (workspaceCalls === 2) return refreshDeferred.promise;
+      return Promise.resolve(workspaceFixture(serverProject, timeline1, [video]));
+    });
+    vi.mocked(updateProject).mockImplementation(async (_projectId, changes, expectedRevision) => {
+      if (expectedRevision !== serverProject.project_revision) {
+        throw new ApiError("项目版本已变化，请重新加载后提交", {
+          status: 409, code: "revision_conflict", retryable: false, traceId: "t", currentRevision: serverProject.project_revision,
+        });
+      }
+      serverProject = {
+        ...serverProject,
+        active_stage: changes.active_stage ?? serverProject.active_stage,
+        project_revision: serverProject.project_revision + 1,
+      };
+      return serverProject;
+    });
+    renderWorkspace();
+    await waitFor(() => expect(getTimeline).toHaveBeenCalledTimes(1));
+    const planningNav = within(screen.getByRole("navigation", { name: "创作阶段" })).getByRole("button", { name: /拍摄规划/ });
+    await waitFor(() => expect(planningNav).toBeDisabled());
+    await user.click(planningNav);
+    await new Promise((resolve) => setTimeout(resolve, 20));
+    expect(getProject).toHaveBeenCalledTimes(1);
+    expect(updateProject).not.toHaveBeenCalled();
+
+    await act(async () => {
+      serverProject = p1Rev3;
+      timelineDeferred.resolve({ timeline: timeline1, project_revision: 3, migrated: false });
+      await Promise.resolve();
+    });
+    await waitFor(() => expect(workspaceCalls).toBeGreaterThanOrEqual(2));
+    expect(planningNav).toBeDisabled();
+    await act(async () => {
+      refreshDeferred.resolve(workspaceFixture(serverProject, timeline1, [video]));
+      await Promise.resolve();
+    });
+    await waitFor(() => expect(planningNav).not.toBeDisabled());
+    expect(getTimeline).toHaveBeenCalledTimes(1);
+
+    await user.click(planningNav);
+    expect(await screen.findByRole("heading", { level: 1, name: "拍摄规划" })).toBeInTheDocument();
+    expect(updateProject).toHaveBeenCalledTimes(1);
+    expect(vi.mocked(updateProject).mock.calls[0][2]).toBe(3);
+    expect(serverProject).toMatchObject({ active_stage: "planning", project_revision: 4 });
   });
 });

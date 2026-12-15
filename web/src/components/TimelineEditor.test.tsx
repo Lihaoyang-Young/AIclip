@@ -1,4 +1,4 @@
-import { render, screen, waitFor } from "@testing-library/react";
+import { act, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { TimelineEditor } from "./TimelineEditor";
@@ -11,7 +11,7 @@ import {
   type Project,
   type Workspace,
 } from "../api/client";
-import type { Timeline, TimelineClip, TimelineCommandResponse, TimelineTrack } from "../api/contracts";
+import type { Timeline, TimelineClip, TimelineCommandResponse, TimelineEnvelope, TimelineTrack } from "../api/contracts";
 
 vi.mock("../api/client", async (importOriginal) => {
   const actual = await importOriginal<typeof import("../api/client")>();
@@ -111,6 +111,15 @@ function linkedSubtitle(): TimelineClip {
     linked_group_id: "group-1", provenance: "asr",
     source: { asset_id: "a1", content_hash: video.content_hash, media_type: "video" },
   };
+}
+
+type Deferred<T> = { promise: Promise<T>; resolve: (value: T) => void; reject: (reason?: unknown) => void };
+
+function deferred<T>(): Deferred<T> {
+  let resolve!: (value: T) => void;
+  let reject!: (reason?: unknown) => void;
+  const promise = new Promise<T>((onResolve, onReject) => { resolve = onResolve; reject = onReject; });
+  return { promise, resolve, reject };
 }
 
 beforeEach(() => vi.clearAllMocks());
@@ -275,6 +284,99 @@ describe("DU-04 TimelineEditor real command contracts", () => {
     expect(screen.getByLabelText("新字幕")).toHaveValue("");
     expect(screen.getByRole("status")).toHaveTextContent("已保存");
     expect(screen.getByRole("alert")).toHaveTextContent("刷新工作区失败");
+  });
+
+  it("holds initialization busy from Timeline load through onRefresh and releases once on success", async () => {
+    const timelineDeferred = deferred<TimelineEnvelope>();
+    const refreshDeferred = deferred<Workspace>();
+    vi.mocked(getTimeline).mockReset();
+    vi.mocked(getTimeline).mockReturnValueOnce(timelineDeferred.promise);
+    const timeline = timelineFixture();
+    const workspace = workspaceFixture(timeline);
+    const onRefresh = vi.fn().mockReturnValueOnce(refreshDeferred.promise);
+    const onBusyChange = vi.fn();
+    render(<TimelineEditor workspace={workspace} disabled={false} onRefresh={onRefresh} onBusyChange={onBusyChange} onPreview={vi.fn()} />);
+    expect(onBusyChange.mock.calls.map((call) => call[0])).toEqual([true]);
+    expect(getTimeline).toHaveBeenCalledTimes(1);
+    await act(async () => {
+      timelineDeferred.resolve({ timeline, project_revision: 2, migrated: false });
+      await Promise.resolve();
+    });
+    await waitFor(() => expect(onRefresh).toHaveBeenCalledTimes(1));
+    expect(onBusyChange.mock.calls.map((call) => call[0])).toEqual([true]);
+    expect(screen.getByRole("button", { name: /载入最新/ })).toBeDisabled();
+    expect(getTimeline).toHaveBeenCalledTimes(1);
+    await act(async () => {
+      refreshDeferred.resolve(workspace);
+      await Promise.resolve();
+    });
+    await waitFor(() => expect(onBusyChange).toHaveBeenLastCalledWith(false));
+    expect(onBusyChange.mock.calls.map((call) => call[0])).toEqual([true, false]);
+    expect(screen.getByRole("button", { name: /载入最新/ })).not.toBeDisabled();
+  });
+
+  it("releases initialization busy state and shows the error when getTimeline fails", async () => {
+    const pending = deferred<TimelineEnvelope>();
+    vi.mocked(getTimeline).mockReset();
+    vi.mocked(getTimeline).mockReturnValueOnce(pending.promise);
+    const workspace = workspaceFixture(timelineFixture());
+    const onRefresh = vi.fn().mockResolvedValue(workspace);
+    const onBusyChange = vi.fn();
+    render(<TimelineEditor workspace={workspace} disabled={false} onRefresh={onRefresh} onBusyChange={onBusyChange} onPreview={vi.fn()} />);
+    expect(onBusyChange.mock.calls.map((call) => call[0])).toEqual([true]);
+    await act(async () => {
+      pending.reject(new Error("读取失败"));
+      await Promise.resolve();
+    });
+    await waitFor(() => expect(onBusyChange).toHaveBeenLastCalledWith(false));
+    expect(onBusyChange.mock.calls.map((call) => call[0])).toEqual([true, false]);
+    expect(screen.getByRole("alert")).toHaveTextContent("读取失败");
+    expect(onRefresh).not.toHaveBeenCalled();
+  });
+
+  it("releases initialization busy state and shows the error when onRefresh fails", async () => {
+    const timelineDeferred = deferred<TimelineEnvelope>();
+    const refreshDeferred = deferred<Workspace>();
+    vi.mocked(getTimeline).mockReset();
+    vi.mocked(getTimeline).mockReturnValueOnce(timelineDeferred.promise);
+    const timeline = timelineFixture();
+    const workspace = workspaceFixture(timeline);
+    const onRefresh = vi.fn().mockReturnValueOnce(refreshDeferred.promise);
+    const onBusyChange = vi.fn();
+    render(<TimelineEditor workspace={workspace} disabled={false} onRefresh={onRefresh} onBusyChange={onBusyChange} onPreview={vi.fn()} />);
+    expect(onBusyChange.mock.calls.map((call) => call[0])).toEqual([true]);
+    await act(async () => {
+      timelineDeferred.resolve({ timeline, project_revision: 2, migrated: false });
+      await Promise.resolve();
+    });
+    await waitFor(() => expect(onRefresh).toHaveBeenCalledTimes(1));
+    expect(onBusyChange.mock.calls.map((call) => call[0])).toEqual([true]);
+    await act(async () => {
+      refreshDeferred.reject(new Error("刷新失败"));
+      await Promise.resolve();
+    });
+    await waitFor(() => expect(onBusyChange).toHaveBeenLastCalledWith(false));
+    expect(onBusyChange.mock.calls.map((call) => call[0])).toEqual([true, false]);
+    expect(screen.getByRole("alert")).toHaveTextContent("刷新失败");
+  });
+
+  it("releases initialization busy state on unmount/abort and ignores late resolution", async () => {
+    const pending = deferred<TimelineEnvelope>();
+    vi.mocked(getTimeline).mockReset();
+    vi.mocked(getTimeline).mockReturnValueOnce(pending.promise);
+    const workspace = workspaceFixture(timelineFixture());
+    const onRefresh = vi.fn();
+    const onBusyChange = vi.fn();
+    const { unmount } = render(<TimelineEditor workspace={workspace} disabled={false} onRefresh={onRefresh} onBusyChange={onBusyChange} onPreview={vi.fn()} />);
+    expect(onBusyChange.mock.calls.map((call) => call[0])).toEqual([true]);
+    unmount();
+    expect(onBusyChange.mock.calls.map((call) => call[0])).toEqual([true, false]);
+    await act(async () => {
+      pending.resolve({ timeline: timelineFixture(), project_revision: 2, migrated: false });
+      await Promise.resolve();
+    });
+    expect(onRefresh).not.toHaveBeenCalled();
+    expect(onBusyChange.mock.calls.map((call) => call[0])).toEqual([true, false]);
   });
 
   it("creates FFmpeg export only from the explicit current-revision action", async () => {
