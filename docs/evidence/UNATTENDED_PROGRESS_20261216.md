@@ -9,6 +9,7 @@
 | 主恢复入口/DU-05原候选 | `AIclip-phase3-du05` / `feat/phase3-du05` | 产品`6e3ce79`，归档HEAD`9f4c1f95c8996d3285d3fb8b065046d1c3c476fd` | 原候选固定不动，保存Review原始证据与后续准备 |
 | DU-05修复Developer | `AIclip-phase3-du05-fixes` / `fix/phase3-du05-r1` | 从`9f4c1f9`隔离 | 处理独立实验E1/E2/E5/E6/E7/E8，正式修复结果尚待运行/提交/复审 |
 | DU-06 Developer | `AIclip-phase3-du06` / `feat/phase3-du06` | 从`9f4c1f9`隔离；自身venv/npm依赖已安装成功 | Registry/转场/关键帧/混合预览D1～D3；之后需整合DU-05固定修复 |
+| DU-07 DSP Developer | `AIclip-phase3-du07` / `feat/phase3-du07` | 从`659497f474beba3eaf870c6a4ad808170671e2c2`隔离 | 先实现内部受控DSP模块/定向测试，暂不改共享Renderer/IR/API；待DU06固定后集成，不是DU07整体验收 |
 | DU-07准备 | 主恢复工作区`docs/evidence/DU-07/preflight/`、`normalization-probe/`、`normalization-review/` | 不改产品 | 原始DSP12/13；新有界归一化12 native case通过但强限幅损伤动态，独立核查失败边界中；非产品验收 |
 | DU-08准备 | 主恢复工作区`docs/evidence/DU-08/preflight/` | 不改产品 | [12组原生FFmpeg实验](DU-08/preflight/summary.md)通过，仅可行性而非AT通过 |
 
@@ -24,6 +25,7 @@
 - DU-07准备会话已完成提案/测量，交接见[preflight摘要](DU-07/preflight/summary.md)：三轮10/11、10/13、12/13；首次声道/EOF/分析窗问题均保留。V12双遍loudnorm高峰均比失败仍为-26.70 LUFS，不能写成普适归一化通过。新Flash协作`ses_d85371ae7ffeECUiC4VwQkIhqo`仅写`DU-07/normalization-probe/`，预登记有界处理策略并实际复测，不修改此前失败。
 - 新有界归一化协作已结束，见[报告](DU-07/normalization-probe/report.md)：最多6轮有界增益+限峰/独立AAC复测，12 native case通过；原V12在5轮达AAC -16.06 LUFS/-1.72 dBTP，代价为约30 dB瞬时限幅和明显动态压缩，不能静默应用或绕过手改保护。首轮旁路簿记脚本失败保留，原双遍loudnorm失败不改写。新独立Flash协作`ses_d852cf85fffeZl51TM7Vmv73HE`只写`normalization-review/`亲自核查短音频/增益上限/未授权动态/峰值及失败边界；仍不是DU07产品验收。
 - 上述独立DSP审查已结束：[8项风险/实际反例](DU-07/normalization-review/report.md)。测量/63媒体hash/25轮参数真实性通过，另实触发ceiling/gain-bound/max-attempts等安全失败；未误发成功。但native无动态授权门、短音频误归静音、WAV自动探测异常、sample limiter高频真峰值失败/平台、资源治理等不能直接产品化。后续DU07先在独立分支实现可复用受控DSP模块与真实测试，等DU06固定契约后集成统一命令/API/预览；不另建永久渲染入口，不以模块通过签AT。
+- DU-07 DSP Flash Developer `ses_d85206f88ffeKqP5JrPlZgeBdr`已在上述新工作区开工，范围限定新增内部`server/audio_dsp.py`/局部类型、`tests/p3/test_du07_dsp*.py`及`dsp-implementation/`证据；显式动态许可、有限JSON、样本流式处理、配额/取消/超时、PCM/AAC独立发布前门、短音频状态与首失败必须实际测试。不改DU06正在实现的共享Renderer/IR/API/前端，避免并发冲突。最终还须接同一命令/保护/授权/预览与独立Reviewer，不将内部许可布尔冒充用户授权。
 - 实际开发模型费用/Token未知，不填0；没有受控速度对照，不宣称加速倍数。
 
 ## DU-05正式R1：退回修复
@@ -36,6 +38,7 @@
 - 已实际执行`git push -u origin feat/phase3-du05`并用`git ls-remote --heads origin refs/heads/feat/phase3-du05`确认`9f4c1f95c8996d3285d3fb8b065046d1c3c476fd`；随后原始中断Review证据/恢复入口/DU-08原生实验已追加存档并回读确认`49fe71a1b20686722af25f484a5e6abc09c2ca5e`。这是GitHub分支存档，不是PR/合并/发布/验收通过。
 - 后续已推送/回读：DU08空间实验首失败/校准与状态`5b65ea48cf43a7b3a1fda51c501d0bdfff4a77ca`；正式独立R1退修报告/脚本及RTM状态`e5ee1da40fa6fe049108692dc81b403782129dda`。均不改变待修产品6e3ce79。
 - DU07前期三轮DSP契约/失败与命令已归档并回读`95fdab723d11d43c176e8ee2a754017b1dd2df78`，不含大媒体或产品变更。
+- 新有界归一化方案/首失败`aebc2a645b04e2a34e435774d9598d2111a1c953`、独立风险报告/反例`659497f474beba3eaf870c6a4ad808170671e2c2`均已push并ls-remote核对；只是证据分支，不代表产品修复或验收通过。
 - 分支push不触发当前仅main push/PR的CI；未主动创建产品PR，不把本地结果说成远端CI。后续稳定修复和DU-06～08依次归档并核对SHA。
 - HC-04 PR #23仍未有人类签核；HC-04～08可延期但不能算通过。正式真实Qwen/ASR验收仍缺新配置/费用授权，完成无关工程工作后再明确列待办。
 
