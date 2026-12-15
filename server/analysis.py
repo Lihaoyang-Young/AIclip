@@ -33,6 +33,20 @@ from server.worker import JobContext, JobOutcome
 
 ANALYZER_VERSION = "du03-core-adapter-1"
 _CACHE_SCHEMA = {"type": "object"}
+_ASSESSMENT_GROUNDING = (
+    "证据纪律：只写素材中可直接看到或听到的事实，不得为满足目标、叙事结构或预期补拍而补全。"
+    "物体名称须同时核对可见的颜色和形状，区分圆环、实心圆盘、锥体、目标底座与立柱；"
+    "不得用赛事常识或剪辑目标推断素材里有什么。"
+    "只有连续画面清楚显示夹爪接触、夹紧、提升和移动，才可写夹取、抓取、搬运或放置；"
+    "只能确认行驶、靠近、接触、推动或堆叠时，就使用相应的保守动词。"
+    "若无法确认具体操作，必须保留缺口并填写action、purpose、fallback，不得宣称已覆盖；新增素材不自动等于缺口已覆盖。"
+    "人物只写可见行为，不推断未清楚显示的视线、情绪、身份或观众反应。"
+    "只有明确听到时才引用对白或具体声源，否则使用现场环境声等中性表述。"
+    "evidence引用的每个时间区间都必须直接包含对应物体、动作或人物行为，不得把其他时刻的画面归入该区间。"
+    "各step建议选段时长必须合计等于目标秒数，在summary写明时长算式；"
+    "仅允许输出帧量化造成的既有容差，不得输出不足或超出的算术。"
+    "没有明确结果画面时继续说明缺口与降级，不得虚构颁奖、比分或名次。"
+)
 
 
 def _skill(snapshot: dict[str, Any]) -> SceneSkill:
@@ -223,6 +237,23 @@ class AnalysisService:
                 )
             return (
                 self.jobs.get(owner_id, project_id, existing["job_id"]),
+                self.projects.get(owner_id, project_id),
+                False,
+            )
+        # Reopening the form can generate a fresh idempotency key for an active
+        # identical request. Deduplicate that Job before adding conversation or
+        # advancing the project revision. Completed jobs intentionally miss this
+        # check so the same input can exercise the persisted result cache.
+        with self.database.read() as connection:
+            active = connection.execute(
+                "SELECT job_id FROM jobs WHERE project_id = ? AND owner_id = ? "
+                "AND type = 'assessment' AND request_hash = ? "
+                "AND status IN ('queued', 'running', 'waiting_approval')",
+                (project_id, owner_id, digest),
+            ).fetchone()
+        if active is not None:
+            return (
+                self.jobs.get(owner_id, project_id, active["job_id"]),
                 self.projects.get(owner_id, project_id),
                 False,
             )
@@ -439,7 +470,10 @@ class AnalysisService:
         # A custom prompt replaces the preset creative guidance, not the user's
         # goal or the Skill's structural node contract. Keep its full text while
         # always sending the exact enum required by parse_creation.
-        prompt = f"{custom}\n{requirements}" if custom else f"{skill.prompt}\n{requirements}"
+        prompt = (
+            f"{custom}\n{requirements}" if custom
+            else f"{skill.prompt}\n{requirements}\n{_ASSESSMENT_GROUNDING}"
+        )
         workspace, sources, bindings, skill = self._stage_workspace(
             claimed, settings, "assessment",
         )
@@ -472,6 +506,9 @@ class AnalysisService:
             def assessor(source_rows: list, workflow: Any, folder: Path, **kwargs: Any) -> str:
                 nonlocal provider_calls
                 provider_calls += 1
+                # Core receives a composed override in both branches; preserve
+                # whether the original product input was user-custom or preset.
+                kwargs["prompt_source"] = "custom" if custom else "preset"
                 return self._analyze(claimed, context, source_rows, workflow, folder, kwargs)
 
             try:
@@ -606,6 +643,9 @@ class AnalysisService:
             def selector(source_rows: list, workflow: Any, folder: Path, **kwargs: Any) -> str:
                 nonlocal provider_calls
                 provider_calls += 1
+                # Selection guidance is server-composed from the Skill and the
+                # approved plan, even when the earlier assessment was custom.
+                kwargs["prompt_source"] = "preset"
                 return self._analyze(claimed, context, source_rows, workflow, folder, kwargs)
 
             try:

@@ -328,6 +328,7 @@ def analyze(
     *,
     allow_reorder: bool = False,
     target_total_s: float | None = None,
+    prompt_source: str | None = None,
     response_contract: str | None = None,
     api_key: str | None = None,
     model: str | None = None,
@@ -338,6 +339,8 @@ def analyze(
     """返回模型原始 JSON 正文，时间基准为各自原片的 0 秒。
 
     prompt_override 非空时替代预置提示词；来源与指纹记入证据元数据。
+    服务端组合预置规则时可显式传 prompt_source="preset"，避免把内部
+    prompt_override 误记为用户自定义；独立Core调用仍按是否覆盖自动判断。
     """
     if not sources:
         raise ValueError("没有可分析的素材")
@@ -359,7 +362,9 @@ def analyze(
     job_dir.mkdir(parents=True, exist_ok=True)
     custom = (prompt_override or "").strip()
     prompt_text = custom or PROMPT_PATH.read_text(encoding="utf-8").strip()
-    prompt_source = "custom" if custom else "preset"
+    prompt_source = prompt_source or ("custom" if custom else "preset")
+    if prompt_source not in {"custom", "preset"}:
+        raise ValueError("prompt_source 仅接受 custom 或 preset")
     if allow_reorder:
         prompt_text += (
             "\n播放顺序以 clips 数组为准，可为叙事跨素材重排。"

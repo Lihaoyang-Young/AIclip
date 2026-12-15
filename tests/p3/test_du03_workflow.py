@@ -445,6 +445,43 @@ def test_custom_assessment_prompt_keeps_goal_and_exact_skill_nodes(
             assert "目标：38秒交代场地、比赛过程和最终结果" in sent_text
             assert "必须逐项评估：开场交代、活动经过、结果或收尾" in sent_text
             assert "不得翻译或改写" in sent_text
+            metadata_path = next((tmp_path / "workflow-data" / "work").glob(
+                f"{created['job']['job_id']}-1/assessment/**/analysis_meta.json",
+            ))
+            metadata = json.loads(metadata_path.read_text(encoding="utf-8"))
+            assert metadata["prompt_source"] == "custom"
+
+
+def test_default_assessment_prompt_grounding_and_preset_metadata(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    video = _make_video(tmp_path / "default-assessment-grounding.mp4")
+    with Provider() as provider:
+        app = _stack(tmp_path, monkeypatch, provider)
+        worker = _worker(app)
+        with _client(app) as client:
+            _register(client, "DefaultAssessmentGrounding")
+            project = _create_project(client, "DefaultAssessmentGrounding")
+            asset = _upload(client, project["project_id"], video)
+            created = _create_assessment(
+                client, project["project_id"], asset["asset_id"],
+                key="default-assessment-grounding", mode="collaborative",
+                goal="30秒交代采访、场馆和真实操作，缺失内容不得虚构", prompt=None,
+            )
+            assert worker.run_once() is True
+            content = provider.analysis_payloads[0]["messages"][1]["content"]
+            sent_text = "\n".join(
+                item["text"] for item in content if item.get("type") == "text"
+            )
+            for phrase in (
+                "证据纪律", "颜色和形状", "无法确认具体操作", "时间区间", "时长算式",
+            ):
+                assert phrase in sent_text
+            metadata_path = next((tmp_path / "workflow-data" / "work").glob(
+                f"{created['job']['job_id']}-1/assessment/**/analysis_meta.json",
+            ))
+            metadata = json.loads(metadata_path.read_text(encoding="utf-8"))
+            assert metadata["prompt_source"] == "preset"
 
 
 def test_collaborative_real_api_local_provider_ffmpeg_cache_and_failure_recovery(
@@ -480,6 +517,11 @@ def test_collaborative_real_api_local_provider_ffmpeg_cache_and_failure_recovery
             assert selection["status"] == "waiting_approval", (
                 selection["error_code"], selection["error_message"],
             )
+            selection_meta_path = next((tmp_path / "workflow-data" / "work").glob(
+                f"{selection['job_id']}-1/selection/**/analysis_meta.json",
+            ))
+            selection_meta = json.loads(selection_meta_path.read_text(encoding="utf-8"))
+            assert selection_meta["prompt_source"] == "preset"
             assert workspace["edit_plan"]["clips"][0]["reason"]
             _approve(client, project["project_id"], "cut")
             assert worker.run_once() is True
@@ -947,6 +989,25 @@ def test_concurrent_identical_assessment_submission_creates_one_job_and_conversa
                         "SELECT COUNT(*) FROM project_documents WHERE project_id = ? "
                         "AND kind = 'conversation'", (project["project_id"],),
                     ).fetchone()[0] == 1
+
+                # The browser generates a fresh key when an active request is
+                # reopened. Job dedup must happen before conversation/revision writes.
+                active_replay = second.post(
+                    f"/api/projects/{project['project_id']}/assessment-jobs",
+                    json={
+                        **payload,
+                        "expected_revision": workspace["project"]["project_revision"],
+                        "idempotency_key": "double-submit-fresh-key",
+                    },
+                    headers=_csrf(second),
+                )
+                assert active_replay.status_code == 200, active_replay.text
+                assert active_replay.json()["created"] is False
+                assert active_replay.json()["job"]["job_id"] == responses[0].json()["job"]["job_id"]
+                after_active_replay = _workspace(first, project["project_id"])
+                assert after_active_replay["project"] == workspace["project"]
+                assert after_active_replay["conversation"] == workspace["conversation"]
+                assert after_active_replay["jobs"] == workspace["jobs"]
 
                 # A later request must not make an older idempotency key stale.
                 later = _workspace(first, project["project_id"])["project"]
