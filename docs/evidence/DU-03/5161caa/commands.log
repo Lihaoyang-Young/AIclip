@@ -1,0 +1,19 @@
+# 仓库根目录，HEAD 5161caa；真实Worker由用户在14:01重启。
+
+node scripts/du03_real_acceptance.mjs s1 runtime/du03-real-acceptance/s1-20261215-04
+# 正式页面真实评估/选段/渲染/下载/完成后缓存全通过。
+
+.\.venv\Scripts\python.exe scripts/du03_verify_real_media.py --media runtime/du03-real-acceptance/s1-20261215-04/S1-real.mp4 --workspace runtime/du03-real-acceptance/s1-20261215-04/s1-rendered.json --output-dir runtime/du03-real-acceptance/s1-20261215-04/media-validation --target-seconds 38
+# exit 0；38.033333秒、1141帧、完整解码、流规格和5条字幕通过。
+
+# 独立Reviewer再次运行同一媒体工具到reviewer-r4-s1-20261215-04，exit 0。
+# FFmpeg另抽5条字幕中点并执行volumedetect；mean_volume=-16.0dB，人工听音未执行。
+
+# 隔离detached worktree AIclip-du03-e2e-5161caa，独立npm ci、数据/端口/本地Provider：
+npm --prefix web run test:e2e
+# 12 passed (41.9s)，raw/e2e-isolated.txt；非真实模型证据。
+
+node scripts/du03_real_acceptance.mjs s2 runtime/du03-real-acceptance/s2-20261215-02
+# 两轮结构完成；独立Reviewer判事实质量失败，当前计划未批准/未渲染。
+
+# 无HC-03、无真实S2导出、无push/PR合并。

@@ -1,0 +1,37 @@
+{
+  "model": "qwen-audio-3.1-asr-flash",
+  "calls": [
+    {
+      "source_id": "video_01",
+      "start": 19.0,
+      "end": 24.024,
+      "status": "error"
+    },
+    {
+      "source_id": "video_02",
+      "start": 5.0,
+      "end": 26.0,
+      "elapsed_s": 1.86,
+      "usage": {
+        "duration": 21,
+        "input_tokens": 263,
+        "output_tokens": 84,
+        "total_tokens": 347
+      },
+      "status": "success"
+    },
+    {
+      "source_id": "video_03",
+      "start": 8.0,
+      "end": 20.0,
+      "elapsed_s": 0.674,
+      "usage": {
+        "duration": 8,
+        "input_tokens": 150,
+        "output_tokens": 37,
+        "total_tokens": 187
+      },
+      "status": "success"
+    }
+  ]
+}

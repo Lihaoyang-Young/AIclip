@@ -1,0 +1,144 @@
+{
+  "status": "browser_assessments_complete_pending_gap_and_human_review",
+  "mode": "s2",
+  "commit": "b8de2df32d8fa13a609b1bd3bcef8d7a8a2a24cb",
+  "startedAt": "2026-12-15T07:12:08.229Z",
+  "finishedAt": "2026-12-15T07:15:44.983Z",
+  "projectId": "48f71672-f816-4104-b11a-6df6843a4dbb",
+  "jobs": {
+    "beforePickup": "09a6ef9aad3d42079f01819b8e88e2d0",
+    "afterPickup": "de4521b614b745f6ab9ea77935f19719"
+  },
+  "firstAssets": [
+    {
+      "assetId": "64a82a9b47a04b9e8887a12cd04eb84c",
+      "hash": "b00ad9f429ff6b60ef44bdaa1e315556dc34ca8e35e4d06db244ba929457e598"
+    },
+    {
+      "assetId": "3154d912560d4655aa069fffb7bbea67",
+      "hash": "2bab3188a01377620f930a307e48a0895fb1628a5fa94c42fa1e112652eeba41"
+    }
+  ],
+  "afterAssets": [
+    {
+      "assetId": "64a82a9b47a04b9e8887a12cd04eb84c",
+      "hash": "b00ad9f429ff6b60ef44bdaa1e315556dc34ca8e35e4d06db244ba929457e598",
+      "name": "01-interview.mp4"
+    },
+    {
+      "assetId": "3154d912560d4655aa069fffb7bbea67",
+      "hash": "2bab3188a01377620f930a307e48a0895fb1628a5fa94c42fa1e112652eeba41",
+      "name": "02-venue.mp4"
+    },
+    {
+      "assetId": "db414a6d90d74c85b46203942ce53996",
+      "hash": "58723f294b9a8a45172c60c367a704d8f69b924dc1eef97eb2c7ae6ee1973dc0",
+      "name": "03-pickup.mp4"
+    }
+  ],
+  "beforePlan": {
+    "revision": 1,
+    "goal": "制作30秒机器人活动纪录，交代采访与场馆，并展示机器人抓取或搬运等实际操作近景及同期声；缺少的操作特写必须明确标为缺口，不得虚构。",
+    "summary": "成片30.000秒＝9.000（开场交代）＋13.000（活动经过）＋8.000（结果或收尾）。采访段交代地点与事件：Maxwell空军基地首届机器人竞赛、与Montgomery公立学校合作；场馆段展示机库内赛场、学生入场、军人与机器人场地画面。素材中机器人仅见行驶与靠近红蓝圆环，未见夹爪接触—夹紧—提升—移动的连续近景，且无颁奖/比分/名次画面，二者均为缺口，以现有全景与现场环境声降级呈现，不虚构结果。",
+    "steps": [
+      {
+        "node": "开场交代",
+        "source_ids": [
+          "video_01"
+        ],
+        "evidence": "video_01 0.000–9.000秒：穿深蓝polo衫的男子站在带星徽的灰色军机机身前，下三分之一字幕为“Robert Richert / School Liaison Program Manager”，面向镜头说：“Today we have our first ever Maxwell Air Force Base Robotics Competition… a partnership that we as Maxwell Air Force Base have embarked upon with Montgomery Public Schools.”",
+        "action": "",
+        "purpose": "",
+        "fallback": ""
+      },
+      {
+        "node": "活动经过",
+        "source_ids": [
+          "video_02"
+        ],
+        "evidence": "video_02 0.000–13.000秒：室内机库场馆，成排大窗、墙上悬挂美国国旗；学生沿黄黑胶带围起的赛场走动，场内有机器人及红色、蓝色圆环状物体和黑色立柱；约11–13秒，一名着迷彩服的人员与学生站在赛场旁。声音为现场环境声（人群交谈、脚步），无清晰可引的对白。",
+        "action": "补拍能连续清楚显示机器人夹爪接触、夹紧、提升并移动圆环（或其他物件）的近景及同期声",
+        "purpose": "展示机器人抓取或搬运等实际操作近景",
+        "fallback": "以现有中远景中机器人行驶、靠近红蓝圆环的画面配合现场环境声降级呈现，不宣称已完成抓取"
+      },
+      {
+        "node": "结果或收尾",
+        "source_ids": [
+          "video_02"
+        ],
+        "evidence": "video_02 13.000–21.000秒：13–15秒军人与学生仍站在赛场旁；16秒起切到赛场全景，机器人在场地上行驶、靠近散落的红色与蓝色圆环，背景看台有观众；全程无颁奖、比分或名次画面，亦无夹取动作的连续确认。",
+        "action": "补拍宣布结果、颁奖或名次展示等收尾镜头",
+        "purpose": "交代活动结果",
+        "fallback": "以赛场全景中机器人行驶、观众在场及现场环境声作降级收尾，不虚构任何结果"
+      }
+    ],
+    "asset_bindings": [
+      {
+        "source_id": "video_01",
+        "asset_id": "64a82a9b47a04b9e8887a12cd04eb84c",
+        "content_hash": "b00ad9f429ff6b60ef44bdaa1e315556dc34ca8e35e4d06db244ba929457e598"
+      },
+      {
+        "source_id": "video_02",
+        "asset_id": "3154d912560d4655aa069fffb7bbea67",
+        "content_hash": "2bab3188a01377620f930a307e48a0895fb1628a5fa94c42fa1e112652eeba41"
+      }
+    ]
+  },
+  "afterPlan": {
+    "revision": 2,
+    "goal": "制作30秒机器人活动纪录，交代采访与场馆，并展示机器人抓取或搬运等实际操作近景及同期声；缺少的操作特写必须明确标为缺口，不得虚构。",
+    "summary": "三段素材可支撑30秒纪录：video_01为基地联络人在军机尾翼前的同期声采访，可交代事件起因与地点；video_02为室内机库场馆全景与学生入场，可交代活动场地；video_03有顶拍机器人行驶与接触黄色锥状标记的近景，但连续画面未清楚显示夹爪夹紧、提升动作，抓取/搬运特写仍为缺口；无比分、颁奖或比赛结束画面，结果节点亦为缺口。时长算式：开场交代10秒（video_01 0.000–10.000）＋活动经过14秒（video_02 1.000–7.000共6秒＋video_03 9.000–17.000共8秒）＋结果或收尾6秒（video_03 17.000–23.000），合计30秒。",
+    "steps": [
+      {
+        "node": "开场交代",
+        "source_ids": [
+          "video_01"
+        ],
+        "evidence": "video_01 0.000–10.000秒：穿蓝色polo衫的男子站在灰色军用运输机尾翼前（机身有星形徽标），下三分之一字幕显示'Robert Richert / School Liaison Program Manager'；他对镜头说'Today we have our first ever Maxwell Air Force Base Robotics Competition…a partnership that we as Maxwell Air Force Base have embarked upon with Montgomery Public Schools'，人声清晰，伴户外环境声。",
+        "action": "",
+        "purpose": "",
+        "fallback": ""
+      },
+      {
+        "node": "活动经过",
+        "source_ids": [
+          "video_02",
+          "video_03"
+        ],
+        "evidence": "video_02 1.000–7.000秒：室内机库场馆，高窗与悬挂的美国国旗，多个以黄色胶带围隔的VEX比赛场地，红蓝圆环与黄色锥状标记散落在场地上，学生成群走入场地，现场为人群环境声；video_03 9.000–17.000秒：顶拍近景中两台机器人在场地上行驶，接触地面黄色六边形底座锥状标记并使其随车移动，伴机械行驶声与人群环境声；连续画面未清楚显示夹爪夹紧、提升动作，抓取/搬运无法确认。",
+        "action": "补拍机器人夹爪清楚接触、夹紧、提升并移动圆环或黄色锥状标记的特写",
+        "purpose": "落实目标要求的抓取/搬运实际操作近景及同期声",
+        "fallback": "以现有顶拍行驶、接触并推动黄色锥状标记的镜头作为操作段降级呈现"
+      },
+      {
+        "node": "结果或收尾",
+        "source_ids": [
+          "video_03"
+        ],
+        "evidence": "video_03 17.000–23.000秒：'Field 2 Queueing'指示牌旁的排队区，两名穿迷彩服的人站在放有机器人的长桌边，周围有学生；随后镜头摇向美国国旗下的人群，仅有现场环境声；素材中无比分、颁奖或比赛结束画面。",
+        "action": "补拍比分牌、颁奖或比赛结束等结果画面",
+        "purpose": "为活动提供可见的结果或收尾依据",
+        "fallback": "以排队区与人群摇镜作为收尾降级呈现"
+      }
+    ],
+    "asset_bindings": [
+      {
+        "source_id": "video_01",
+        "asset_id": "64a82a9b47a04b9e8887a12cd04eb84c",
+        "content_hash": "b00ad9f429ff6b60ef44bdaa1e315556dc34ca8e35e4d06db244ba929457e598"
+      },
+      {
+        "source_id": "video_02",
+        "asset_id": "3154d912560d4655aa069fffb7bbea67",
+        "content_hash": "2bab3188a01377620f930a307e48a0895fb1628a5fa94c42fa1e112652eeba41"
+      },
+      {
+        "source_id": "video_03",
+        "asset_id": "db414a6d90d74c85b46203942ce53996",
+        "content_hash": "58723f294b9a8a45172c60c367a704d8f69b924dc1eef97eb2c7ae6ee1973dc0"
+      }
+    ]
+  },
+  "providerCallsRecordedByJobs": 2
+}

@@ -1,0 +1,81 @@
+F                                                                        [100%]
+================================== FAILURES ===================================
+__ test_analysis_timeout_is_visible_and_retry_succeeds_without_stale_pointer __
+
+tmp_path = WindowsPath('C:/Users/lpp/AppData/Local/Temp/pytest-of-lpp/pytest-159/test_analysis_timeout_is_visib0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x0000025347F663F0>
+
+    def test_analysis_timeout_is_visible_and_retry_succeeds_without_stale_pointer(
+        tmp_path: Path, monkeypatch: pytest.MonkeyPatch,
+    ) -> None:
+        video = _make_video(tmp_path / "provider-timeout.mp4")
+        with Provider() as provider:
+            provider.analysis_started = threading.Event()
+            provider.analysis_release = threading.Event()
+            monkeypatch.setenv("AICLIP_TIMEOUT_S", "0.1")
+            app = _stack(tmp_path, monkeypatch, provider)
+            worker = _worker(app)
+            with _client(app) as client:
+                _register(client, "ProviderTimeout")
+                project = _create_project(client, "ProviderTimeout")
+                asset = _upload(client, project["project_id"], video)
+                assessment = _create_assessment(
+                    client, project["project_id"], asset["asset_id"],
+                    key="provider-timeout-assessment", mode="collaborative",
+                )["job"]
+                thread = threading.Thread(target=worker.run_once)
+                thread.start()
+                try:
+                    assert provider.analysis_started.wait(timeout=5)
+                    thread.join(timeout=5)
+                finally:
+                    provider.analysis_release.set()
+                    thread.join(timeout=5)
+                assert not thread.is_alive()
+                workspace = _workspace(client, project["project_id"])
+                failed = workspace["jobs"][0]
+>               assert failed["status"] == "failed" and failed["error_code"] == "provider_timeout"
+E               AssertionError: assert ('failed' == 'failed'
+E                 
+E                   failed and 'internal_error' == 'provider_timeout'
+E                 
+E                 - provider_timeout
+E                 + internal_error)
+
+tests\p3\test_du03_workflow.py:946: AssertionError
+---------------------------- Captured stderr call -----------------------------
+----------------------------------------
+Exception occurred during processing of request from ('127.0.0.1', 65520)
+Traceback (most recent call last):
+  File "C:\Program Files\WindowsApps\PythonSoftwareFoundation.Python.3.13_3.13.3824.0_x64__qbz5n2kfra8p0\Lib\socketserver.py", line 697, in process_request_thread
+    self.finish_request(request, client_address)
+    ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Program Files\WindowsApps\PythonSoftwareFoundation.Python.3.13_3.13.3824.0_x64__qbz5n2kfra8p0\Lib\socketserver.py", line 362, in finish_request
+    self.RequestHandlerClass(request, client_address, self)
+    ~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Program Files\WindowsApps\PythonSoftwareFoundation.Python.3.13_3.13.3824.0_x64__qbz5n2kfra8p0\Lib\socketserver.py", line 766, in __init__
+    self.handle()
+    ~~~~~~~~~~~^^
+  File "C:\Program Files\WindowsApps\PythonSoftwareFoundation.Python.3.13_3.13.3824.0_x64__qbz5n2kfra8p0\Lib\http\server.py", line 447, in handle
+    self.handle_one_request()
+    ~~~~~~~~~~~~~~~~~~~~~~~^^
+  File "C:\Program Files\WindowsApps\PythonSoftwareFoundation.Python.3.13_3.13.3824.0_x64__qbz5n2kfra8p0\Lib\http\server.py", line 435, in handle_one_request
+    method()
+    ~~~~~~^^
+  File "C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-phase3-du02\tests\p3\test_du03_workflow.py", line 138, in do_POST
+    self.wfile.write(body)
+    ~~~~~~~~~~~~~~~~^^^^^^
+  File "C:\Program Files\WindowsApps\PythonSoftwareFoundation.Python.3.13_3.13.3824.0_x64__qbz5n2kfra8p0\Lib\socketserver.py", line 845, in write
+    self._sock.sendall(b)
+    ~~~~~~~~~~~~~~~~~~^^^
+ConnectionAbortedError: [WinError 10053] 浣犵殑涓绘満涓殑杞欢涓浜嗕竴涓凡寤虹珛鐨勮繛鎺ャ€?
+----------------------------------------
+============================== warnings summary ===============================
+.venv\Lib\site-packages\fastapi\testclient.py:1
+  C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-phase3-du02\.venv\Lib\site-packages\fastapi\testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.
+    from starlette.testclient import TestClient as TestClient  # noqa
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ===========================
+FAILED tests/p3/test_du03_workflow.py::test_analysis_timeout_is_visible_and_retry_succeeds_without_stale_pointer
+1 failed, 29 deselected, 1 warning in 5.62s

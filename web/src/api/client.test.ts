@@ -33,7 +33,7 @@ afterEach(() => {
   document.cookie = "aiclip_csrf=; expires=Thu, 01 Jan 1970 00:00:00 GMT; path=/";
 });
 
-describe("DU-02 API client security and runtime contracts", () => {
+describe("DU-03 API client security and runtime contracts", () => {
   it("uses same-origin cookies and sends the exact CSRF cookie value on mutations", async () => {
     document.cookie = "aiclip_csrf=raw%2Ftoken+123; path=/";
     const fetchMock = vi.fn().mockResolvedValue(jsonResponse({ ...project, name: "新名字" }));

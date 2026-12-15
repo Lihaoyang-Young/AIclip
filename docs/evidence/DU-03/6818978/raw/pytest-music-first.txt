@@ -1,0 +1,146 @@
+FF                                                                       [100%]
+================================== FAILURES ===================================
+_____ test_music_mix_fade_and_missing_or_corrupt_music_fallback[missing] ______
+
+tmp_path = WindowsPath('C:/Users/lpp/AppData/Local/Temp/pytest-of-lpp/pytest-125/test_music_mix_fade_and_missin0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x000002115A6563F0>
+failure_mode = 'missing'
+
+    @pytest.mark.parametrize("failure_mode", ["missing", "corrupt"])
+    def test_music_mix_fade_and_missing_or_corrupt_music_fallback(
+        tmp_path: Path, monkeypatch: pytest.MonkeyPatch, failure_mode: str,
+    ) -> None:
+        video = _make_video(tmp_path / "music-input.mp4", duration=2)
+        music_path = tmp_path / "music.wav"
+        subprocess.run([
+            "ffmpeg", "-nostdin", "-v", "error", "-xerror", "-y",
+            "-f", "lavfi", "-i", "sine=frequency=330:sample_rate=48000:duration=2",
+            str(music_path),
+        ], check=True, capture_output=True, timeout=60)
+        with Provider() as provider:
+            provider.clips = [
+                {"source_id": "video_01", "start": 0, "end": 1, "reason": "鍓嶅崐娈?},
+                {"source_id": "video_01", "start": 1, "end": 2, "reason": "鍚庡崐娈?},
+            ]
+            app = _stack(tmp_path, monkeypatch, provider)
+            worker = _worker(app)
+            with _client(app) as client:
+                _register(client, f"MusicOwner-{failure_mode}")
+                project = _create_project(client, f"Music-{failure_mode}")
+>               asset = _upload(client, project["project_id"], video)
+                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests\p3\test_du03_workflow.py:491: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+client = <starlette.testclient.TestClient object at 0x0000021173909400>
+project_id = 'af2eeb01-b280-43b7-a757-7216d5728f9b'
+video = WindowsPath('C:/Users/lpp/AppData/Local/Temp/pytest-of-lpp/pytest-125/test_music_mix_fade_and_missin0/music-input.mp4')
+expected_revision = 1, media_type = 'video', key = 'video-1'
+
+    def _upload(
+        client: TestClient,
+        project_id: str,
+        video: Path,
+        *,
+        expected_revision: int = 1,
+        media_type: str = "video",
+        key: str = "video-1",
+    ) -> dict[str, Any]:
+        response = client.post(
+            f"/api/projects/{project_id}/assets",
+            data={
+                "expected_revision": str(expected_revision),
+                "idempotency_key": key,
+                "media_type": media_type,
+            },
+            files={"file": (
+                video.name,
+                video.read_bytes(),
+                "audio/wav" if media_type == "audio" else "video/mp4",
+            )},
+            headers=_csrf(client),
+        )
+>       assert response.status_code == 201, response.text
+E       AssertionError: {"code":"internal_error","message":"鏈嶅姟鍣ㄥ鐞嗗け璐?,"retryable":true,"trace_id":"75695b00a5ac48ceb6f660aaab4f410f"}
+E       assert 500 == 201
+E        +  where 500 = <Response [500 Internal Server Error]>.status_code
+
+tests\p3\test_du03_workflow.py:211: AssertionError
+_____ test_music_mix_fade_and_missing_or_corrupt_music_fallback[corrupt] ______
+
+tmp_path = WindowsPath('C:/Users/lpp/AppData/Local/Temp/pytest-of-lpp/pytest-125/test_music_mix_fade_and_missin1')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x000002115A656520>
+failure_mode = 'corrupt'
+
+    @pytest.mark.parametrize("failure_mode", ["missing", "corrupt"])
+    def test_music_mix_fade_and_missing_or_corrupt_music_fallback(
+        tmp_path: Path, monkeypatch: pytest.MonkeyPatch, failure_mode: str,
+    ) -> None:
+        video = _make_video(tmp_path / "music-input.mp4", duration=2)
+        music_path = tmp_path / "music.wav"
+        subprocess.run([
+            "ffmpeg", "-nostdin", "-v", "error", "-xerror", "-y",
+            "-f", "lavfi", "-i", "sine=frequency=330:sample_rate=48000:duration=2",
+            str(music_path),
+        ], check=True, capture_output=True, timeout=60)
+        with Provider() as provider:
+            provider.clips = [
+                {"source_id": "video_01", "start": 0, "end": 1, "reason": "鍓嶅崐娈?},
+                {"source_id": "video_01", "start": 1, "end": 2, "reason": "鍚庡崐娈?},
+            ]
+            app = _stack(tmp_path, monkeypatch, provider)
+            worker = _worker(app)
+            with _client(app) as client:
+                _register(client, f"MusicOwner-{failure_mode}")
+                project = _create_project(client, f"Music-{failure_mode}")
+>               asset = _upload(client, project["project_id"], video)
+                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests\p3\test_du03_workflow.py:491: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+client = <starlette.testclient.TestClient object at 0x0000021173B78050>
+project_id = 'fbc4fd6c-d815-418e-85b9-b85b66eb7616'
+video = WindowsPath('C:/Users/lpp/AppData/Local/Temp/pytest-of-lpp/pytest-125/test_music_mix_fade_and_missin1/music-input.mp4')
+expected_revision = 1, media_type = 'video', key = 'video-1'
+
+    def _upload(
+        client: TestClient,
+        project_id: str,
+        video: Path,
+        *,
+        expected_revision: int = 1,
+        media_type: str = "video",
+        key: str = "video-1",
+    ) -> dict[str, Any]:
+        response = client.post(
+            f"/api/projects/{project_id}/assets",
+            data={
+                "expected_revision": str(expected_revision),
+                "idempotency_key": key,
+                "media_type": media_type,
+            },
+            files={"file": (
+                video.name,
+                video.read_bytes(),
+                "audio/wav" if media_type == "audio" else "video/mp4",
+            )},
+            headers=_csrf(client),
+        )
+>       assert response.status_code == 201, response.text
+E       AssertionError: {"code":"internal_error","message":"鏈嶅姟鍣ㄥ鐞嗗け璐?,"retryable":true,"trace_id":"6ab865d3fa3645eb92d14399c94e0cbd"}
+E       assert 500 == 201
+E        +  where 500 = <Response [500 Internal Server Error]>.status_code
+
+tests\p3\test_du03_workflow.py:211: AssertionError
+============================== warnings summary ===============================
+.venv\Lib\site-packages\fastapi\testclient.py:1
+  C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-phase3-du02\.venv\Lib\site-packages\fastapi\testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.
+    from starlette.testclient import TestClient as TestClient  # noqa
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ===========================
+FAILED tests/p3/test_du03_workflow.py::test_music_mix_fade_and_missing_or_corrupt_music_fallback[missing]
+FAILED tests/p3/test_du03_workflow.py::test_music_mix_fade_and_missing_or_corrupt_music_fallback[corrupt]
+2 failed, 3 deselected, 1 warning in 2.59s

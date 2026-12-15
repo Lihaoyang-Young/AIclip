@@ -1,0 +1,220 @@
+FFF                                                                      [100%]
+================================== FAILURES ===================================
+_ test_selection_cache_uses_semantic_plan_and_supersedes_old_waiting_job[same-second_options0] _
+
+tmp_path = WindowsPath('C:/Users/lpp/AppData/Local/Temp/pytest-of-lpp/pytest-170/test_selection_cache_uses_sema0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x000002D39E6B63F0>
+variant = 'same', second_options = {}
+
+    @pytest.mark.parametrize(
+        ("variant", "second_options"),
+        [
+            ("same", {}),
+            ("fade", {"fade": True}),
+            ("mode", {"mode": "fine"}),
+        ],
+    )
+    def test_selection_cache_uses_semantic_plan_and_supersedes_old_waiting_job(
+        tmp_path: Path, monkeypatch: pytest.MonkeyPatch,
+        variant: str, second_options: dict[str, Any],
+    ) -> None:
+        video = _make_video(tmp_path / f"semantic-selection-{variant}.mp4")
+        with Provider() as provider:
+            app = _stack(tmp_path, monkeypatch, provider)
+            worker = _worker(app)
+            with _client(app) as client:
+                _register(client, f"SemanticSelection-{variant}")
+                project = _create_project(client, f"SemanticSelection-{variant}")
+                asset = _upload(client, project["project_id"], video)
+                _create_assessment(
+                    client, project["project_id"], asset["asset_id"],
+                    key=f"semantic-{variant}-first-assessment", mode="collaborative",
+                )
+                assert worker.run_once() is True
+                _approve(client, project["project_id"], "creation")
+                assert worker.run_once() is True
+                first = _workspace(client, project["project_id"])
+                old_selection = next(job for job in first["jobs"] if job["type"] == "selection")
+                assert old_selection["status"] == "waiting_approval"
+                assert provider.analysis_calls == 2
+    
+                second_created = _create_assessment(
+                    client, project["project_id"], asset["asset_id"],
+                    key=f"semantic-{variant}-second-assessment",
+                    **{"mode": "collaborative", **second_options},
+                )
+                assert worker.run_once() is True
+                second_assessment = _workspace(client, project["project_id"])
+                latest_assessment = next(
+                    job for job in second_assessment["jobs"]
+                    if job["job_id"] == second_created["job"]["job_id"]
+                )
+                assert latest_assessment["result"]["cached"] is True
+                assert second_assessment["creation_plan_ref"]["revision"] > first["creation_plan_ref"]["revision"]
+                assert provider.analysis_calls == 2
+                _approve(client, project["project_id"], "creation")
+                assert worker.run_once() is True
+    
+                final = _workspace(client, project["project_id"])
+                jobs = [job for job in final["jobs"] if job["type"] == "selection"]
+                new_selection = next(job for job in jobs if job["job_id"] != old_selection["job_id"])
+                superseded = next(job for job in jobs if job["job_id"] == old_selection["job_id"])
+                assert new_selection["status"] == "waiting_approval"
+                assert new_selection["result"]["cached"] is True
+                assert new_selection["result"]["provider_calls"] == 0
+>               assert superseded["status"] == "cancelled"
+E               AssertionError: assert 'waiting_approval' == 'cancelled'
+E                 
+E                 - cancelled
+E                 + waiting_approval
+
+tests\p3\test_du03_workflow.py:1082: AssertionError
+_ test_selection_cache_uses_semantic_plan_and_supersedes_old_waiting_job[fade-second_options1] _
+
+tmp_path = WindowsPath('C:/Users/lpp/AppData/Local/Temp/pytest-of-lpp/pytest-170/test_selection_cache_uses_sema1')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x000002D39E6B6520>
+variant = 'fade', second_options = {'fade': True}
+
+    @pytest.mark.parametrize(
+        ("variant", "second_options"),
+        [
+            ("same", {}),
+            ("fade", {"fade": True}),
+            ("mode", {"mode": "fine"}),
+        ],
+    )
+    def test_selection_cache_uses_semantic_plan_and_supersedes_old_waiting_job(
+        tmp_path: Path, monkeypatch: pytest.MonkeyPatch,
+        variant: str, second_options: dict[str, Any],
+    ) -> None:
+        video = _make_video(tmp_path / f"semantic-selection-{variant}.mp4")
+        with Provider() as provider:
+            app = _stack(tmp_path, monkeypatch, provider)
+            worker = _worker(app)
+            with _client(app) as client:
+                _register(client, f"SemanticSelection-{variant}")
+                project = _create_project(client, f"SemanticSelection-{variant}")
+                asset = _upload(client, project["project_id"], video)
+                _create_assessment(
+                    client, project["project_id"], asset["asset_id"],
+                    key=f"semantic-{variant}-first-assessment", mode="collaborative",
+                )
+                assert worker.run_once() is True
+                _approve(client, project["project_id"], "creation")
+                assert worker.run_once() is True
+                first = _workspace(client, project["project_id"])
+                old_selection = next(job for job in first["jobs"] if job["type"] == "selection")
+                assert old_selection["status"] == "waiting_approval"
+                assert provider.analysis_calls == 2
+    
+                second_created = _create_assessment(
+                    client, project["project_id"], asset["asset_id"],
+                    key=f"semantic-{variant}-second-assessment",
+                    **{"mode": "collaborative", **second_options},
+                )
+                assert worker.run_once() is True
+                second_assessment = _workspace(client, project["project_id"])
+                latest_assessment = next(
+                    job for job in second_assessment["jobs"]
+                    if job["job_id"] == second_created["job"]["job_id"]
+                )
+                assert latest_assessment["result"]["cached"] is True
+                assert second_assessment["creation_plan_ref"]["revision"] > first["creation_plan_ref"]["revision"]
+                assert provider.analysis_calls == 2
+                _approve(client, project["project_id"], "creation")
+                assert worker.run_once() is True
+    
+                final = _workspace(client, project["project_id"])
+                jobs = [job for job in final["jobs"] if job["type"] == "selection"]
+                new_selection = next(job for job in jobs if job["job_id"] != old_selection["job_id"])
+                superseded = next(job for job in jobs if job["job_id"] == old_selection["job_id"])
+                assert new_selection["status"] == "waiting_approval"
+                assert new_selection["result"]["cached"] is True
+                assert new_selection["result"]["provider_calls"] == 0
+>               assert superseded["status"] == "cancelled"
+E               AssertionError: assert 'waiting_approval' == 'cancelled'
+E                 
+E                 - cancelled
+E                 + waiting_approval
+
+tests\p3\test_du03_workflow.py:1082: AssertionError
+_ test_selection_cache_uses_semantic_plan_and_supersedes_old_waiting_job[mode-second_options2] _
+
+tmp_path = WindowsPath('C:/Users/lpp/AppData/Local/Temp/pytest-of-lpp/pytest-170/test_selection_cache_uses_sema2')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x000002D3B7C8F890>
+variant = 'mode', second_options = {'mode': 'fine'}
+
+    @pytest.mark.parametrize(
+        ("variant", "second_options"),
+        [
+            ("same", {}),
+            ("fade", {"fade": True}),
+            ("mode", {"mode": "fine"}),
+        ],
+    )
+    def test_selection_cache_uses_semantic_plan_and_supersedes_old_waiting_job(
+        tmp_path: Path, monkeypatch: pytest.MonkeyPatch,
+        variant: str, second_options: dict[str, Any],
+    ) -> None:
+        video = _make_video(tmp_path / f"semantic-selection-{variant}.mp4")
+        with Provider() as provider:
+            app = _stack(tmp_path, monkeypatch, provider)
+            worker = _worker(app)
+            with _client(app) as client:
+                _register(client, f"SemanticSelection-{variant}")
+                project = _create_project(client, f"SemanticSelection-{variant}")
+                asset = _upload(client, project["project_id"], video)
+                _create_assessment(
+                    client, project["project_id"], asset["asset_id"],
+                    key=f"semantic-{variant}-first-assessment", mode="collaborative",
+                )
+                assert worker.run_once() is True
+                _approve(client, project["project_id"], "creation")
+                assert worker.run_once() is True
+                first = _workspace(client, project["project_id"])
+                old_selection = next(job for job in first["jobs"] if job["type"] == "selection")
+                assert old_selection["status"] == "waiting_approval"
+                assert provider.analysis_calls == 2
+    
+                second_created = _create_assessment(
+                    client, project["project_id"], asset["asset_id"],
+                    key=f"semantic-{variant}-second-assessment",
+                    **{"mode": "collaborative", **second_options},
+                )
+                assert worker.run_once() is True
+                second_assessment = _workspace(client, project["project_id"])
+                latest_assessment = next(
+                    job for job in second_assessment["jobs"]
+                    if job["job_id"] == second_created["job"]["job_id"]
+                )
+                assert latest_assessment["result"]["cached"] is True
+                assert second_assessment["creation_plan_ref"]["revision"] > first["creation_plan_ref"]["revision"]
+                assert provider.analysis_calls == 2
+                _approve(client, project["project_id"], "creation")
+                assert worker.run_once() is True
+    
+                final = _workspace(client, project["project_id"])
+                jobs = [job for job in final["jobs"] if job["type"] == "selection"]
+                new_selection = next(job for job in jobs if job["job_id"] != old_selection["job_id"])
+                superseded = next(job for job in jobs if job["job_id"] == old_selection["job_id"])
+                assert new_selection["status"] == "waiting_approval"
+                assert new_selection["result"]["cached"] is True
+                assert new_selection["result"]["provider_calls"] == 0
+>               assert superseded["status"] == "cancelled"
+E               AssertionError: assert 'waiting_approval' == 'cancelled'
+E                 
+E                 - cancelled
+E                 + waiting_approval
+
+tests\p3\test_du03_workflow.py:1082: AssertionError
+============================== warnings summary ===============================
+.venv\Lib\site-packages\fastapi\testclient.py:1
+  C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-phase3-du02\.venv\Lib\site-packages\fastapi\testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.
+    from starlette.testclient import TestClient as TestClient  # noqa
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ===========================
+FAILED tests/p3/test_du03_workflow.py::test_selection_cache_uses_semantic_plan_and_supersedes_old_waiting_job[same-second_options0]
+FAILED tests/p3/test_du03_workflow.py::test_selection_cache_uses_semantic_plan_and_supersedes_old_waiting_job[fade-second_options1]
+FAILED tests/p3/test_du03_workflow.py::test_selection_cache_uses_semantic_plan_and_supersedes_old_waiting_job[mode-second_options2]
+3 failed, 31 deselected, 1 warning in 12.91s

@@ -1,0 +1,236 @@
+FFFF                                                                     [100%]
+================================== FAILURES ===================================
+_ test_retry_of_waiting_analysis_job_is_completed_by_current_approval[assessment] _
+
+tmp_path = WindowsPath('C:/Users/lpp/AppData/Local/Temp/pytest-of-lpp/pytest-134/test_retry_of_waiting_analysis0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x000002E3AFE6A3F0>
+failure_stage = 'assessment'
+
+    @pytest.mark.parametrize("failure_stage", ["assessment", "selection"])
+    def test_retry_of_waiting_analysis_job_is_completed_by_current_approval(
+        tmp_path: Path, monkeypatch: pytest.MonkeyPatch, failure_stage: str,
+    ) -> None:
+        video = _make_video(tmp_path / f"retry-{failure_stage}.mp4")
+        with Provider() as provider:
+            app = _stack(tmp_path, monkeypatch, provider)
+            worker = _worker(app)
+            with _client(app) as client:
+                _register(client, f"Retry-{failure_stage}")
+                project = _create_project(client, f"Retry-{failure_stage}")
+                asset = _upload(client, project["project_id"], video)
+                _create_assessment(
+                    client, project["project_id"], asset["asset_id"],
+                    key=f"retry-{failure_stage}-assessment", mode="collaborative",
+                )
+                if failure_stage == "assessment":
+                    provider.analysis_failures = 1
+                assert worker.run_once() is True
+                if failure_stage == "selection":
+                    _approve(client, project["project_id"], "creation")
+                    provider.analysis_failures = 1
+                    assert worker.run_once() is True
+    
+                workspace = _workspace(client, project["project_id"])
+                failed = next(
+                    job for job in workspace["jobs"]
+                    if job["type"] == failure_stage and job["status"] == "failed"
+                )
+                retried = _retry(
+                    client, project["project_id"], failed["job_id"], f"retry-{failure_stage}-1",
+                )
+                assert retried["attempt"] == 2 and retried["retry_of_job_id"] == failed["job_id"]
+                assert worker.run_once() is True
+                waiting = next(
+                    job for job in _workspace(client, project["project_id"])["jobs"]
+                    if job["job_id"] == retried["job_id"]
+                )
+                assert waiting["status"] == "waiting_approval", json.dumps(waiting)
+    
+                milestone = "creation" if failure_stage == "assessment" else "cut"
+                _approve(client, project["project_id"], milestone)
+                completed = next(
+                    job for job in _workspace(client, project["project_id"])["jobs"]
+                    if job["job_id"] == retried["job_id"]
+                )
+>               assert completed["status"] == "succeeded", json.dumps(
+                    _workspace(client, project["project_id"])["jobs"], ensure_ascii=False,
+                )
+E               AssertionError: [{"job_id": "9ab44a0c6a834ee1b3635b53031fe27c", "project_id": "803691df-2f4a-4c0f-ad1e-d250d70dd582", "type": "assessment", "status": "failed", "input_revision": 4, "input_hash": "1c82047d2f7e16a5a7a28d47397ff11a27819ff5cb8cdcf930ebf6598830d3e2", "attempt": 1, "progress": 0.0, "cancel_requested": false, "result": null, "error_code": "internal_error", "error_message": "浠诲姟鎵ц澶辫触锛屽彲瀹夊叏閲嶈瘯", "retry_of_job_id": null, "created_at": "2026-12-14T15:14:00.937941Z", "updated_at": "2026-12-14T15:14:01.197712Z", "finished_at": "2026-12-14T15:14:01.197712Z"}, {"job_id": "21a991c9f15c49df9397854abee56c22", "project_id": "803691df-2f4a-4c0f-ad1e-d250d70dd582", "type": "assessment", "status": "waiting_approval", "input_revision": 4, "input_hash": "1c82047d2f7e16a5a7a28d47397ff11a27819ff5cb8cdcf930ebf6598830d3e2", "attempt": 2, "progress": 0.8, "cancel_requested": false, "result": {"cached": false, "creation_plan_ref": {"hash": "52f8e2e5c4b8ecb43d8e0b3330da97d4f5dc81cd898a1f2570225a7a850f55af", "kind": "creation_plan", "revision": 1}, "provider_calls": 1}, "error_code": null, "error_message": null, "retry_of_job_id": "9ab44a0c6a834ee1b3635b53031fe27c", "created_at": "2026-12-14T15:14:01.274585Z", "updated_at": "2026-12-14T15:14:01.639921Z", "finished_at": null}, {"job_id": "f80123f4f428438c8e26ee5e90c162d5", "project_id": "803691df-2f4a-4c0f-ad1e-d250d70dd582", "type": "selection", "status": "queued", "input_revision": 7, "input_hash": "139a84203c165ea7d3e1a7af07f21e659f3ac797689e16abe0e70610fd1dcd8e", "attempt": 1, "progress": 0.0, "cancel_requested": false, "result": null, "error_code": null, "error_message": null, "retry_of_job_id": null, "created_at": "2026-12-14T15:14:01.741143Z", "updated_at": "2026-12-14T15:14:01.741143Z", "finished_at": null}]
+E               assert 'waiting_approval' == 'succeeded'
+E                 
+E                 - succeeded
+E                 + waiting_approval
+
+tests\p3\test_du03_workflow.py:542: AssertionError
+_ test_retry_of_waiting_analysis_job_is_completed_by_current_approval[selection] _
+
+tmp_path = WindowsPath('C:/Users/lpp/AppData/Local/Temp/pytest-of-lpp/pytest-134/test_retry_of_waiting_analysis1')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x000002E3AFE6A520>
+failure_stage = 'selection'
+
+    @pytest.mark.parametrize("failure_stage", ["assessment", "selection"])
+    def test_retry_of_waiting_analysis_job_is_completed_by_current_approval(
+        tmp_path: Path, monkeypatch: pytest.MonkeyPatch, failure_stage: str,
+    ) -> None:
+        video = _make_video(tmp_path / f"retry-{failure_stage}.mp4")
+        with Provider() as provider:
+            app = _stack(tmp_path, monkeypatch, provider)
+            worker = _worker(app)
+            with _client(app) as client:
+                _register(client, f"Retry-{failure_stage}")
+                project = _create_project(client, f"Retry-{failure_stage}")
+                asset = _upload(client, project["project_id"], video)
+                _create_assessment(
+                    client, project["project_id"], asset["asset_id"],
+                    key=f"retry-{failure_stage}-assessment", mode="collaborative",
+                )
+                if failure_stage == "assessment":
+                    provider.analysis_failures = 1
+                assert worker.run_once() is True
+                if failure_stage == "selection":
+                    _approve(client, project["project_id"], "creation")
+                    provider.analysis_failures = 1
+                    assert worker.run_once() is True
+    
+                workspace = _workspace(client, project["project_id"])
+                failed = next(
+                    job for job in workspace["jobs"]
+                    if job["type"] == failure_stage and job["status"] == "failed"
+                )
+                retried = _retry(
+                    client, project["project_id"], failed["job_id"], f"retry-{failure_stage}-1",
+                )
+                assert retried["attempt"] == 2 and retried["retry_of_job_id"] == failed["job_id"]
+                assert worker.run_once() is True
+                waiting = next(
+                    job for job in _workspace(client, project["project_id"])["jobs"]
+                    if job["job_id"] == retried["job_id"]
+                )
+                assert waiting["status"] == "waiting_approval", json.dumps(waiting)
+    
+                milestone = "creation" if failure_stage == "assessment" else "cut"
+                _approve(client, project["project_id"], milestone)
+                completed = next(
+                    job for job in _workspace(client, project["project_id"])["jobs"]
+                    if job["job_id"] == retried["job_id"]
+                )
+>               assert completed["status"] == "succeeded", json.dumps(
+                    _workspace(client, project["project_id"])["jobs"], ensure_ascii=False,
+                )
+E               AssertionError: [{"job_id": "cef9fd597bbc494cb705236c50ea9f95", "project_id": "776bb52f-01bb-4c27-aa02-1860b1dc0029", "type": "assessment", "status": "succeeded", "input_revision": 4, "input_hash": "41496fc673f6aff35f1958f10b97fdfd3856cb6c64dbed1d64a38b698eff4ff2", "attempt": 1, "progress": 1.0, "cancel_requested": false, "result": {"cached": false, "creation_plan_ref": {"hash": "d1b404e5bc4fc00e538fa97c0cb976bc350f5ea05ef14e5684e2a8a011090a11", "kind": "creation_plan", "revision": 1}, "provider_calls": 1}, "error_code": null, "error_message": null, "retry_of_job_id": null, "created_at": "2026-12-14T15:14:02.665201Z", "updated_at": "2026-12-14T15:14:03.079579Z", "finished_at": "2026-12-14T15:14:03.079579Z"}, {"job_id": "da4f9b6fca964477ad44928e52810be8", "project_id": "776bb52f-01bb-4c27-aa02-1860b1dc0029", "type": "selection", "status": "failed", "input_revision": 7, "input_hash": "a6a473be5ae4fdb1484aa7d781942a54c67fe9419e8f28d8d8dbf07888f97467", "attempt": 1, "progress": 0.0, "cancel_requested": false, "result": null, "error_code": "internal_error", "error_message": "浠诲姟鎵ц澶辫触锛屽彲瀹夊叏閲嶈瘯", "retry_of_job_id": null, "created_at": "2026-12-14T15:14:03.100725Z", "updated_at": "2026-12-14T15:14:03.334572Z", "finished_at": "2026-12-14T15:14:03.334572Z"}, {"job_id": "718a0d4d32fb4f238434d601e3db671c", "project_id": "776bb52f-01bb-4c27-aa02-1860b1dc0029", "type": "selection", "status": "waiting_approval", "input_revision": 7, "input_hash": "a6a473be5ae4fdb1484aa7d781942a54c67fe9419e8f28d8d8dbf07888f97467", "attempt": 2, "progress": 0.8, "cancel_requested": false, "result": {"cached": false, "edit_plan_ref": {"hash": "51dadbf4c7ba40e13282703f4f1a71c5e1025231e545e845a3718c80e573ad43", "kind": "edit_plan", "revision": 1}, "provider_calls": 1}, "error_code": null, "error_message": null, "retry_of_job_id": "da4f9b6fca964477ad44928e52810be8", "created_at": "2026-12-14T15:14:03.416018Z", "updated_at": "2026-12-14T15:14:03.748367Z", "finished_at": null}, {"job_id": "e1424f53c6404f3da615c3acc533e7dc", "project_id": "776bb52f-01bb-4c27-aa02-1860b1dc0029", "type": "render", "status": "queued", "input_revision": 10, "input_hash": "b183dea137d3dbc2f493fd9192ec4c9d0335701c0fe5b6a9a4327bd337ed9854", "attempt": 1, "progress": 0.0, "cancel_requested": false, "result": null, "error_code": null, "error_message": null, "retry_of_job_id": null, "created_at": "2026-12-14T15:14:03.844312Z", "updated_at": "2026-12-14T15:14:03.844312Z", "finished_at": null}]
+E               assert 'waiting_approval' == 'succeeded'
+E                 
+E                 - succeeded
+E                 + waiting_approval
+
+tests\p3\test_du03_workflow.py:542: AssertionError
+_ test_new_assessment_immediately_fences_old_selection_and_render[selection] __
+
+tmp_path = WindowsPath('C:/Users/lpp/AppData/Local/Temp/pytest-of-lpp/pytest-134/test_new_assessment_immediatel0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x000002E3C924E690>
+stale_type = 'selection'
+
+    @pytest.mark.parametrize("stale_type", ["selection", "render"])
+    def test_new_assessment_immediately_fences_old_selection_and_render(
+        tmp_path: Path, monkeypatch: pytest.MonkeyPatch, stale_type: str,
+    ) -> None:
+        video = _make_video(tmp_path / f"stale-{stale_type}.mp4")
+        with Provider() as provider:
+            app = _stack(tmp_path, monkeypatch, provider)
+            worker = _worker(app)
+            with _client(app) as client:
+                _register(client, f"Stale-{stale_type}")
+                project = _create_project(client, f"Stale-{stale_type}")
+                asset = _upload(client, project["project_id"], video)
+                _create_assessment(
+                    client, project["project_id"], asset["asset_id"],
+                    key=f"stale-{stale_type}-assessment-1", mode="collaborative", goal="鏃х洰鏍?,
+                )
+                assert worker.run_once() is True
+                _approve(client, project["project_id"], "creation")
+                if stale_type == "render":
+                    assert worker.run_once() is True
+                    _approve(client, project["project_id"], "cut")
+                old_job = next(
+                    job for job in _workspace(client, project["project_id"])["jobs"]
+                    if job["type"] == stale_type and job["status"] == "queued"
+                )
+    
+                _create_assessment(
+                    client, project["project_id"], asset["asset_id"],
+                    key=f"stale-{stale_type}-assessment-2", mode="collaborative", goal="鏂扮洰鏍?,
+                )
+                assert worker.run_once() is True
+                workspace = _workspace(client, project["project_id"])
+                stale = next(job for job in workspace["jobs"] if job["job_id"] == old_job["job_id"])
+>               assert stale["status"] == "failed" and stale["error_code"] == "stale_job", json.dumps(
+                    workspace["jobs"], ensure_ascii=False,
+                )
+E               AssertionError: [{"job_id": "7472536fce8a481ebdd0dffba3f290d6", "project_id": "7ebfb686-0f34-42c1-a3f1-1a14e84d913c", "type": "assessment", "status": "succeeded", "input_revision": 4, "input_hash": "09ebcef54eeab6bd6842dc1f586d62bc9b664e26b5097635e13b90ce2f8acea0", "attempt": 1, "progress": 1.0, "cancel_requested": false, "result": {"cached": false, "creation_plan_ref": {"hash": "0a2fe0d467dcedc94ed9258b1ff6bc9d06862183b8b382eca2a887c8e1d0687b", "kind": "creation_plan", "revision": 1}, "provider_calls": 1}, "error_code": null, "error_message": null, "retry_of_job_id": null, "created_at": "2026-12-14T15:14:04.666993Z", "updated_at": "2026-12-14T15:14:05.082190Z", "finished_at": "2026-12-14T15:14:05.082190Z"}, {"job_id": "46b1f48016724ccd8f97ecf8c14f2f37", "project_id": "7ebfb686-0f34-42c1-a3f1-1a14e84d913c", "type": "selection", "status": "waiting_approval", "input_revision": 7, "input_hash": "c010d40fd1b8fa75d0ef2c4b16cfe790a7e522b125be56781ad6712ff93fedc7", "attempt": 1, "progress": 0.8, "cancel_requested": false, "result": {"cached": false, "edit_plan_ref": {"hash": "f328523fecdd2a66206b18cc981b327f630edef5645b260385219fffc8974b74", "kind": "edit_plan", "revision": 1}, "provider_calls": 1}, "error_code": null, "error_message": null, "retry_of_job_id": null, "created_at": "2026-12-14T15:14:05.103563Z", "updated_at": "2026-12-14T15:14:05.533715Z", "finished_at": null}, {"job_id": "c05c334b3d1041a1ada2474f19b91cf7", "project_id": "7ebfb686-0f34-42c1-a3f1-1a14e84d913c", "type": "assessment", "status": "queued", "input_revision": 9, "input_hash": "c1929c8276ff6c853caed8323ba49bf8ad9f449101e795eca6f696660ac5a125", "attempt": 1, "progress": 0.0, "cancel_requested": false, "result": null, "error_code": null, "error_message": null, "retry_of_job_id": null, "created_at": "2026-12-14T15:14:05.195729Z", "updated_at": "2026-12-14T15:14:05.195729Z", "finished_at": null}]
+E               assert ('waiting_approval' == 'failed'
+E                 
+E                 - failed
+E                 + waiting_approval)
+
+tests\p3\test_du03_workflow.py:584: AssertionError
+___ test_new_assessment_immediately_fences_old_selection_and_render[render] ___
+
+tmp_path = WindowsPath('C:/Users/lpp/AppData/Local/Temp/pytest-of-lpp/pytest-134/test_new_assessment_immediatel1')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x000002E3C9517130>
+stale_type = 'render'
+
+    @pytest.mark.parametrize("stale_type", ["selection", "render"])
+    def test_new_assessment_immediately_fences_old_selection_and_render(
+        tmp_path: Path, monkeypatch: pytest.MonkeyPatch, stale_type: str,
+    ) -> None:
+        video = _make_video(tmp_path / f"stale-{stale_type}.mp4")
+        with Provider() as provider:
+            app = _stack(tmp_path, monkeypatch, provider)
+            worker = _worker(app)
+            with _client(app) as client:
+                _register(client, f"Stale-{stale_type}")
+                project = _create_project(client, f"Stale-{stale_type}")
+                asset = _upload(client, project["project_id"], video)
+                _create_assessment(
+                    client, project["project_id"], asset["asset_id"],
+                    key=f"stale-{stale_type}-assessment-1", mode="collaborative", goal="鏃х洰鏍?,
+                )
+                assert worker.run_once() is True
+                _approve(client, project["project_id"], "creation")
+                if stale_type == "render":
+                    assert worker.run_once() is True
+                    _approve(client, project["project_id"], "cut")
+                old_job = next(
+                    job for job in _workspace(client, project["project_id"])["jobs"]
+                    if job["type"] == stale_type and job["status"] == "queued"
+                )
+    
+                _create_assessment(
+                    client, project["project_id"], asset["asset_id"],
+                    key=f"stale-{stale_type}-assessment-2", mode="collaborative", goal="鏂扮洰鏍?,
+                )
+                assert worker.run_once() is True
+                workspace = _workspace(client, project["project_id"])
+                stale = next(job for job in workspace["jobs"] if job["job_id"] == old_job["job_id"])
+>               assert stale["status"] == "failed" and stale["error_code"] == "stale_job", json.dumps(
+                    workspace["jobs"], ensure_ascii=False,
+                )
+E               AssertionError: [{"job_id": "be8131c67c2946ce868ad66251891ca6", "project_id": "39f0c574-cf14-4d49-a449-e07a29bfa085", "type": "assessment", "status": "succeeded", "input_revision": 4, "input_hash": "e0890dcc0eb1db489d03e41540cd0f5678a58fc467130fd53460cbdc54c9e368", "attempt": 1, "progress": 1.0, "cancel_requested": false, "result": {"cached": false, "creation_plan_ref": {"hash": "22128556ab06003b5a618b47703e8b12c69ca368c9c4dceddb45e716878a99fd", "kind": "creation_plan", "revision": 1}, "provider_calls": 1}, "error_code": null, "error_message": null, "retry_of_job_id": null, "created_at": "2026-12-14T15:14:06.450271Z", "updated_at": "2026-12-14T15:14:06.871793Z", "finished_at": "2026-12-14T15:14:06.871793Z"}, {"job_id": "297b86f9cf724c8796741c48153cf201", "project_id": "39f0c574-cf14-4d49-a449-e07a29bfa085", "type": "selection", "status": "succeeded", "input_revision": 7, "input_hash": "0ae313eb038e4edb5737d3ca2617c7cd160be06dbe471f66a7e9c00dba7cb2de", "attempt": 1, "progress": 1.0, "cancel_requested": false, "result": {"cached": false, "edit_plan_ref": {"hash": "5d86cef988e9f38b0a7b4935f38f29ad3d77e090e6308c681619432bccd396a7", "kind": "edit_plan", "revision": 1}, "provider_calls": 1}, "error_code": null, "error_message": null, "retry_of_job_id": null, "created_at": "2026-12-14T15:14:06.891819Z", "updated_at": "2026-12-14T15:14:07.267963Z", "finished_at": "2026-12-14T15:14:07.267963Z"}, {"job_id": "8ec0d158901e449f90446bb0dc498468", "project_id": "39f0c574-cf14-4d49-a449-e07a29bfa085", "type": "render", "status": "succeeded", "input_revision": 10, "input_hash": "9dccdde53242727c9df51f6864f7c6b848c6649edd930551fac6c6d1fc94ac6c", "attempt": 1, "progress": 1.0, "cancel_requested": false, "result": {"artifact_id": "a9a50a3394eb4c6ead106c7bcc48b4d7", "effects": [], "warnings": []}, "error_code": null, "error_message": null, "retry_of_job_id": null, "created_at": "2026-12-14T15:14:07.285152Z", "updated_at": "2026-12-14T15:14:07.833986Z", "finished_at": "2026-12-14T15:14:07.833986Z"}, {"job_id": "07c19f038b9d435d9dc640348e36ca13", "project_id": "39f0c574-cf14-4d49-a449-e07a29bfa085", "type": "assessment", "status": "queued", "input_revision": 12, "input_hash": "da082649efd207ee8ec3c97aed4754a3b8d8dab4bbb7a22f3fb2671752445ecd", "attempt": 1, "progress": 0.0, "cancel_requested": false, "result": null, "error_code": null, "error_message": null, "retry_of_job_id": null, "created_at": "2026-12-14T15:14:07.369407Z", "updated_at": "2026-12-14T15:14:07.369407Z", "finished_at": null}]
+E               assert ('succeeded' == 'failed'
+E                 
+E                 - failed
+E                 + succeeded)
+
+tests\p3\test_du03_workflow.py:584: AssertionError
+============================== warnings summary ===============================
+.venv\Lib\site-packages\fastapi\testclient.py:1
+  C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-phase3-du02\.venv\Lib\site-packages\fastapi\testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.
+    from starlette.testclient import TestClient as TestClient  # noqa
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ===========================
+FAILED tests/p3/test_du03_workflow.py::test_retry_of_waiting_analysis_job_is_completed_by_current_approval[assessment]
+FAILED tests/p3/test_du03_workflow.py::test_retry_of_waiting_analysis_job_is_completed_by_current_approval[selection]
+FAILED tests/p3/test_du03_workflow.py::test_new_assessment_immediately_fences_old_selection_and_render[selection]
+FAILED tests/p3/test_du03_workflow.py::test_new_assessment_immediately_fences_old_selection_and_render[render]
+4 failed, 5 deselected, 1 warning in 8.44s

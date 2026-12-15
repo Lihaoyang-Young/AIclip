@@ -1,0 +1,121 @@
+DU-03 D-03-1 基线命令（2026-12-14）
+
+git status --short --branch
+git rev-parse HEAD
+# dc2358d79506c831b2f81ef4aa9c48450ee8fb6f；建分支前干净
+gh pr view 19 --json state,mergedAt,headRefOid,url
+# OPEN，mergedAt=null，HEAD=dc2358d
+git fetch origin
+git rev-parse origin/main
+# b0b855147d97ed91a43ec04d5f7f244f0d148335
+git switch -c feat/phase3-du03
+# 从du-02-human-approved / dc2358d创建
+
+python --version；node --version；npm --version；ffmpeg/ffprobe -version
+# Python 3.13.14；Node 24.22.1；npm 11.19.1；FFmpeg 2026-10-22 git bf0e831606
+python -m pip check
+# No broken requirements found.
+python -m pytest -q --junitxml=<temp>/du03-baseline-pytest.xml
+# 100 passed、9 subtests、0 skipped in 37.18s；1个既有弃用警告
+npm --prefix web run check
+# TypeScript通过；2文件22/22；production build通过
+python scripts/check_phase3.py
+python scripts/export_openapi.py --check
+# D-03-1文档完成后的实际结果见下方收尾记录
+
+六个公开S1/S2输入：Get-FileHash SHA256 + FFprobe流/容器参数
+# 实际结果见raw/sample-inventory.json；参数冻结见samples.md
+# 只读既有本机公开素材，未修改源文件，未重新下载
+
+[D-03-1收尾]
+python scripts/check_phase3.py
+# 54历史blob、62需求/用例、14DU、648活动链接，全部通过
+python scripts/export_openapi.py --check
+# paths=8，与DU-02基线一致；未虚构DU-03路由
+python -m pip check；git diff --check
+# 通过
+原始输出：raw/d03-1-checks.log
+结论：D-03-1完成，进入D-03-2；真实Qwen/ASR仍阻塞，HC-03未执行。
+
+子代理：
+ses_d8cb66354ffeGTsygq9aaxVTYW / ses_d8cb6634fffexhMbfMy1Ap3ifb
+# OpenCode free均返回Free usage limit reached，无结果
+# 用户授权DU-03改用官方 deepseek/deepseek-flash#max，重跑只读盘点
+
+真实Qwen/ASR：未调用；新授权配置仍缺失。
+HC-03：未执行。DU-03用例：尚未执行。
+
+[D-03-2迁移切片]
+python -m pytest tests/p3/test_du03.py tests/p3/test_du02.py::test_migration_checksum_future_version_partial_rollback_and_backup_failure -q
+# 2 passed；两次夹具失败与修复见migration-fixes.md
+python -m pytest -q
+# 101 passed、9 subtests、0 skipped in 38.13s
+原始输出：raw/migration-pytest.log / migration-pytest.xml
+
+[D-03-2真实Asset/Range切片]
+python -m pytest tests/p3/test_du03.py -q
+# 5 passed in 8.43s；含真实FFmpeg媒体、迁移、并发、Range和故障回滚
+python -m pytest tests/p3/test_du03.py::test_asset_upload_concurrent_idempotency_and_cas_retry -q（修复前重复）
+# 第5次复现201+500；Windows扩展路径根因与修复见asset-fixes.md
+python -m pytest tests/p3/test_du03.py::test_asset_upload_concurrent_idempotency_and_cas_retry -q（修复后重复）
+# 连续10/10通过
+python -m pytest -q
+# 105 passed、9 subtests、0 skipped in 70.93s
+npm --prefix web run check
+# 22/22、typecheck、build通过
+npm --prefix web run test:e2e
+# 8/8 passed in 37.9s（DU-01/02累计回归；DU-03上传浏览器用例另接）
+scripts/export_openapi.py / --check；npm --prefix web run generate:api
+# 10条真实路径，类型已同步；check一致
+check_phase3.py；pip check；git diff --check
+# 54历史blob、62映射、14DU、648链接；依赖和格式通过
+原始输出：raw/assets-pytest.* / assets-web-check.log / assets-e2e.log
+边界：真实Qwen/ASR、Worker和渲染尚未验收；当前仅真实Asset/FFmpeg基础。
+[D-03-2 React真实上传]
+npm --prefix web run check
+# 23/23、TypeScript、production build通过
+npm --prefix web run test:e2e
+# 10/10 passed in 32.0s；含真实MP4上传、预览、刷新、Range和201丢响应→200重试
+# 完整运行早期曾暴露二进制代理、ARIA和10人测试隔离问题，均修复；见asset-ui.md
+截图：screenshots/asset-upload.png（实际Chromium，已人工查看）
+原始输出：raw/asset-ui-web-check.log / raw/asset-ui-e2e.log
+[DU-03中断恢复保存]
+保存前HEAD：8e0e1c45e74546dce7f6ada7dc23ca855521fa15；工作区干净。
+本次只写恢复/状态文档，不重复已通过测试，不声称新代码已运行。
+停止确认属于本工作区的旧DU-02 API进程；未删除runtime/du02或媒体数据。
+恢复入口：resume.md；本地Tag：du-03-progress-20261214。
+[D-03-2持久Job/Worker]
+python -m pytest tests/p3/test_du03_jobs.py -q
+# 4 passed in 10.63s；含真实独立Worker进程kill/interrupted/retry
+python -m pytest -q
+# 109 passed、9 subtests、0 skipped in 80.68s
+原始输出：raw/jobs-pytest.log / jobs-pytest.xml
+边界：仅队列与恢复基础；Analyzer/ASR/Renderer正式处理器和API尚未接入。
+[D-03-2真实Core/本地Provider/FFmpeg闭环]
+python -m pytest tests/p3/test_du03_workflow.py -q
+# 3 passed in 15.30s；collaborative/auto/fine、缓存、失败保留和重试
+python -m pytest -q
+# 114 passed、9 subtests、0 skipped in 90.05s
+npm --prefix web run check
+# 23/23、typecheck、build通过
+npm --prefix web run test:e2e
+# 10/10 passed in 40.3s
+scripts/export_openapi.py / --check；npm --prefix web run generate:api
+# 19条真实API；生成类型一致
+原始输出：raw/analysis-pytest.* / analysis-web-check.log / analysis-e2e.log
+说明：本地Provider仅离线工程证据；真实Qwen/ASR/S1/S2/HC-03未执行。
+[D-03-2 React完整粗剪工作流]
+npm --prefix web run check
+# 26/26组件测试、TypeScript、生产构建通过
+npm --prefix web run test:e2e
+# 11/11 passed in 33.5s；含真实Worker+本地Provider完整粗剪
+python -m pytest -q
+# 114 passed、9 subtests、0 skipped in 62.65s
+截图：screenshots/workflow-delivery.png（实际通过用例，已人工查看）
+失败/竞态与修复：workflow-ui.md；原始输出：raw/ui-workflow-*
+边界：本地Provider为离线工程验证；真实Qwen/ASR/S1/S2和HC-03未执行。
+[配乐WIP中断保存]
+保存前完整验证HEAD：2022cbdd21790225f1fa76efff2a4301cacf64b1。
+本次配乐/音频改动：仅py_compile与git diff --check通过；未运行新增测试/全量/E2E，不标通过。
+恢复说明：music-pause.md；本地Tag：du-03-music-paused-20261214。
+未push、未合并、未调用真实Qwen/ASR，未删除任何项目或媒体。

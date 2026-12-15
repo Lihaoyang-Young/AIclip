@@ -1,0 +1,16 @@
+# 修复代码0c4aba7；均在仓库根目录、本地离线Provider。
+
+# 新增回归旧代码首跑：1 passed、2 failed；见raw/regression-before-initial.txt。
+# 修正重放测试的expected_revision以匹配浏览器后，旧代码准确复现revision/对话增长；raw/replay-before.txt。
+
+.\.venv\Scripts\python.exe -m pytest -q tests/p3/test_du03_workflow.py::test_custom_assessment_prompt_keeps_goal_and_exact_skill_nodes tests/p3/test_du03_workflow.py::test_default_assessment_prompt_grounding_and_preset_metadata tests/p3/test_du03_workflow.py::test_concurrent_identical_assessment_submission_creates_one_job_and_conversation
+# 修复后3 passed。
+
+.\.venv\Scripts\python.exe -m pytest -q
+# 158 passed, 9 subtests passed, 0 skipped, 167.89s。
+
+npm --prefix web run check
+# typecheck、28/28、production build通过。
+
+# 纯本地重建默认prompt完整SHA-256，并断言S1 custom短hash与真实meta一致；无Provider调用。
+# v2真实S2未运行，等待独立代码Review和授权Worker重启。

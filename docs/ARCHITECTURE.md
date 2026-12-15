@@ -34,11 +34,11 @@ React + TypeScript → 同源HTTPS API → FastAPI模块化单体 → 领域服�
 
 - SQLite 使用短事务和唯一约束管理 `users`、`sessions`、`projects`、`project_documents`、`assets`、`analysis_cache`、`jobs`、`artifacts` 与迁移记录。`Workspace` 对象锁不再承担跨进程持久化；项目索引和版本化 JSON 状态在同一事务更新。
 - 新增 `/api/auth/register|login|logout|me` 与 `/api/projects` 项目生命周期接口。密码采用成熟 Argon2id 哈希；数据库只存会话和 CSRF 令牌的 SHA-256 哈希，浏览器使用 HttpOnly 会话 Cookie 与 CSRF 双提交 Cookie。生产 Secure 与本地开发模式明确区分。缺失、不匹配或非 ASCII 的 CSRF 值统一返回403，不能形成500或业务写入。退出允许安全重试并重复清 Cookie，但不能用旧会话访问其他 API。
-- 注册人数 `<10` 的检查与插入在同一写事务内；用户名规范化唯一。项目 owner 来自会话，修改采用 expected_revision CAS；删除通过状态机和 Job 协调，不能先删目录或让晚回包复活项目。无活跃 Job 的最终删除在同一事务清理 Artifact、缓存、文档、Asset 和已结束 Job，仅保留项目 tombstone；任一步失败全部回滚。
+- 注册不设固定人数上限；规范化用户名检查与插入在同一写事务内，并由唯一索引兜底。项目 owner 来自会话，修改采用 expected_revision CAS；删除通过状态机和 Job 协调，不能先删目录或让晚回包复活项目。无活跃 Job 的最终删除在同一事务清理 Artifact、缓存、文档、Asset 和已结束 Job，仅保留项目 tombstone；任一步失败全部回滚。
 - 项目、Asset、Job、Artifact 的仓储查询同时校验 project_id 和 owner_id；嵌套路由还须校验 ID 关系。未登录401，登录后他人和未知资源统一404。DU-03 的真实资源 API 出现时按累计补验安排复测，不能用不存在的路由冒充权限通过。
 - 缓存键包含完整有序媒体清单/hash/所选流/区间、模型、完整 prompt hash、Skill 快照、相关参数、分析器与结果 Schema；权威 JSON 存 SQLite。缓存输入和结果的常量时间文本比较使用UTF-8字节，中文target/result必须能重复命中，不能因非ASCII异常静默miss。外部大结果若落文件，必须临时写入、完整校验、不可变原子发布后才登记 ready。
 - 新前端使用项目级深链 `/projects/{id}/workspace/{stage}`，认证、项目和阶段全部来自真实 API；旧无项目 ID 的深链不得隐式选择或新建项目。DU-01 的四阶段、面板和断连断言迁移到真实项目上下文。
-- 应用导入和 OpenAPI 导出不得写入默认生产数据库；迁移由显式启动/lifespan 执行。测试使用隔离数据目录，不消耗真实10人名额。
+- 应用导入和 OpenAPI 导出不得写入默认生产数据库；迁移由显式启动/lifespan 执行。测试使用隔离数据目录，不污染正式账号和项目。
 
 ## C-01 ProjectState
 
@@ -54,6 +54,17 @@ Asset包含稳定asset_id、project_id、media_type(video/audio/image)、origin(
 同一Asset可供多个Clip引用。原片只读；替换Clip不改原始Asset。生成来源含Provider/model/request_id、prompt摘要或受保护原文、参考Asset、用途、时间、用量与许可信息（未知必须标未知）。
 
 分析缓存键至少含媒体哈希、所选流、分析模型、提示词/Skill版本和相关参数。重复开项目复用已有结果；素材或相关参数变更才失效。不能用“文件同名”判断相同媒体。旧Source.duration_s实际是可剪终点，迁移时取video_start_s与终点差值，不能当作从零开始的时长。
+
+## DU-03 当前真实粗剪入口
+
+- SQLite schema v2在保留v1 checksum前提下增加Asset上传幂等/hash大小、Job输入与fencing、计划批准和Job事件；已有v1升级前自动创建一致性备份。v1遗留Asset若缺探测、大小或MIME仍保留原行，但列表显式返回409 `asset_metadata_incomplete`，要求重新上传，不伪造可读元数据。
+- `POST /api/projects/{project_id}/assets` 在认证/CSRF后解析单文件multipart，路由级raw body限额在解析前生效，服务再分块校验实际文件大小、SHA-256、FFprobe和不可变发布；同键同内容200、不同内容409，新上传受项目CAS约束。`media_type=video|audio`明确区分分析与配乐输入。
+- `GET /api/projects/{project_id}/assets` 返回稳定Asset及整数微秒可剪区间，不返回owner/storage_key/绝对路径。`GET|HEAD .../media` 同时校验项目/owner/Asset和文件hash/size，支持200/206/416及inline/attachment。
+- `POST /assessment-jobs` 冻结目标、custom prompt、Skill、模型与选项并创建持久Job；`POST /plan-approvals` 在creation/cut批准后分别入队selection/render，没有独立的公开selection/render路由。新评估立即失效旧后代输入，retry更新当前Job指针。
+- 独立 `python -m server.worker` 使用SQLite原子租约和信号量限制资源；删除项目先取消，非运行任务可直接完成，最后的running生产者退出后finalize并回收目标文件。晚回包和旧租约不得复活资源。
+- Workspace公开CreationPlan/EditPlan的受控 `source_id→asset_id/content_hash`绑定，不暴露内部路径。缺口不得携带虚构已拍证据；补拍后的素材关联可由UI和API核对。
+- Renderer从原片执行真实FFmpeg，保存warnings、effects和映射后的WebVTT到Job结果；Artifact经规格校验、完整解码、不可变发布后才可下载。ready文件与pending/孤儿对账分离。
+- 分析缓存包含语义媒体/模型/prompt/Skill/target；selection使用去除revision/ref簿记的CreationPlan语义摘要，且cache material与实际Analyzer prompt一致。纯RenderOptions、协作模式和项目元信息仍冻结在Job输入，但不造成无谓的Provider重分析。上传孤儿只对超过宽限期的未引用文件对账，避免误删活跃上传。真实Qwen/ASR调用计数、S1/S2创作质量和HC-03仍未因此通过。
 
 ## C-03 ShootingPlan与CreationPlan
 
@@ -128,7 +139,7 @@ P2的schemas/EditPlan仅作迁移输入和回归fixtures；正式状态收敛Tim
 
 | 入口语义 | 建议路径 | 关键约束 |
 | --- | --- | --- |
-| 账号 | POST /auth/register、/login、/logout；GET /auth/me | 10人上限竞争、会话撤销、不接受客户端角色 |
+| 账号 | POST /auth/register、/login、/logout；GET /auth/me | 不同用户并发注册、同规范用户名竞争、会话撤销、不接受客户端角色 |
 | 项目 | GET/POST /projects；GET/PATCH/DELETE /projects/{id} | 所有权、project_revision、删除与运行任务协调 |
 | 素材 | POST /projects/{id}/assets；GET /assets/{id}/media | 流式限额、稳定ID、同名隔离、Range权限 |
 | 规划 | GET /projects/{id}/plans；POST /projects/{id}/plan-commands | 目标对象/expected_revision、局部编辑、引用完整 |

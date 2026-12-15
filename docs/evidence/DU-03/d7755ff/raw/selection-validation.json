@@ -1,0 +1,44 @@
+{
+  "plan": {
+    "workflow_id": "campus_vlog_v1",
+    "clips": [
+      {
+        "source_id": "video_01",
+        "start": 19.0,
+        "end": 24.023999999999997,
+        "reason": "片头交代场地：画面为校园场馆中庭全景，二楼栏杆和场边观众集体鼓掌欢呼，场地内多台机器人沿橙色横杆围栏排列，保留现场掌声与欢呼声，建立比赛地点和氛围。"
+      },
+      {
+        "source_id": "video_02",
+        "start": 0.033367,
+        "end": 23.033,
+        "reason": "活动经过：展示机器人比赛实际过程，包括机器人21385与16787在橙色横杆场地内行驶对抗、16787从横杆下穿过，地面出现手柄与红色锥桶，以及机器人24587贴近黑色计分板完成动作；背景可见紫衣队员和裁判观看，保留现场原声。"
+      },
+      {
+        "source_id": "video_03",
+        "start": 6.0,
+        "end": 16.0,
+        "reason": "结果收尾：大屏先出现彩纸动画，随后显示红色“RED WINS”，并切到Final Match 2记分表76比110及WINNER标识；队员击掌、拥抱、大笑，保留现场欢呼与宣告声，用可见比分和庆祝结束短片。"
+      }
+    ],
+    "captions": [],
+    "discarded_captions": 0
+  },
+  "revision": 2,
+  "issue": null,
+  "repairs": [
+    {
+      "code": "BOUNDARY_ROUNDING",
+      "message": "已修正原片边界取整误差",
+      "clip": 1,
+      "repairable": true
+    },
+    {
+      "code": "BOUNDARY_ROUNDING",
+      "message": "已修正原片边界取整误差",
+      "clip": 2,
+      "repairable": true
+    }
+  ],
+  "preferences": []
+}

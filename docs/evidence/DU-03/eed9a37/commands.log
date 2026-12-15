@@ -1,0 +1,25 @@
+# DU-03真实失败与修复，所有命令在仓库根目录。
+
+node scripts/du03_real_acceptance.mjs s1 runtime/du03-real-acceptance/s1-20261215-01
+# 页面控件定位失败；只上传，未创建模型Job。
+
+node scripts/du03_real_acceptance.mjs s1 runtime/du03-real-acceptance/s1-20261215-02
+# 一次真实Qwen完成，invalid_assessment；未ASR/渲染。
+
+.\.venv\Scripts\python.exe -m pytest tests/p3/test_du03_workflow.py -k custom_assessment_prompt_keeps_goal -q
+# 修复前1 failed；raw/custom-prompt-regression-before-fix.txt；修复后1 passed。
+
+.\.venv\Scripts\python.exe -m pytest -q
+# 5fd55de：154 passed +9 subtests；raw/pytest-after-custom-prompt-fix.txt。
+
+.\.venv\Scripts\python.exe -m pytest tests/p3/test_du03_acceptance_tools.py -q
+# 2 passed。
+
+.\.venv\Scripts\python.exe -m pytest -q
+# eed9a37：156 passed +9 subtests；raw/pytest-after-review-tool-fixes.txt。
+
+node --check scripts/du03_real_acceptance.mjs
+.\.venv\Scripts\python.exe -m py_compile scripts/du03_verify_real_media.py
+# 均通过。Reviewer另独立执行两轮验收工具测试均2 passed，并检查越界拒绝和所有媒体日志脱敏；见 review-r3-closure.md。
+
+# 未执行真实ASR、S1成功成片、S2或HC-03；未push/合并。

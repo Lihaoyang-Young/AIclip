@@ -1,0 +1,26 @@
+........................................................................ [ 47%]
+............................................................... [ 89%]
+................                                                         [100%]
+============================== warnings summary ===============================
+.venv\Lib\site-packages\fastapi\testclient.py:1
+  C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-phase3-du02\.venv\Lib\site-packages\fastapi\testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.
+    from starlette.testclient import TestClient as TestClient  # noqa
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+============================ slowest 15 durations =============================
+5.93s call     tests/p3/test_du03_workflow.py::test_analysis_cache_restart_and_semantic_invalidation_matrix
+4.54s call     tests/p3/test_du03_workflow.py::test_collaborative_real_api_local_provider_ffmpeg_cache_and_failure_recovery
+4.26s call     tests/p3/test_du03_workflow.py::test_music_mix_fade_and_missing_or_corrupt_music_fallback[corrupt]
+4.20s call     tests/p3/test_du03_workflow.py::test_music_mix_fade_and_missing_or_corrupt_music_fallback[missing]
+3.94s call     tests/p3/test_du03_workflow.py::test_analysis_cache_does_not_reanalyze_render_only_or_project_metadata_changes
+3.36s call     tests/p3/test_du03_workflow.py::test_server_validator_exhaustion_preserves_previous_artifact_and_events[unknown-invalid_clip0-SOURCE_UNKNOWN]
+3.30s call     tests/p3/test_du03_workflow.py::test_server_validator_exhaustion_preserves_previous_artifact_and_events[nan-invalid_clip1-TIME_FINITE]
+3.26s call     tests/p3/test_du03_workflow.py::test_server_validator_exhaustion_preserves_previous_artifact_and_events[range-invalid_clip2-TIME_RANGE]
+3.15s call     tests/p3/test_du03_workflow.py::test_s2_gap_pickup_traceability_and_scoped_cache_invalidation
+2.94s call     tests/test_app.py::test_export_reordered_clips_with_subtitles_music_and_fade
+2.71s call     tests/p3/test_du03_workflow.py::test_running_old_render_can_only_be_historical_after_goal_change
+2.65s call     tests/p3/test_du03_workflow.py::test_complete_workspace_restart_preserves_current_artifact_and_download
+2.59s call     tests/p3/test_du02_process.py::test_real_uvicorn_process_restart_preserves_project
+2.58s call     tests/p3/test_du03_workflow.py::test_server_subtitles_persist_mapped_vtt_and_are_burned_into_real_frames
+2.51s call     tests/p3/test_du03_workflow.py::test_server_asr_failure_warns_and_preserves_decodable_original_audio
+151 passed, 1 warning, 9 subtests passed in 130.98s (0:02:10)

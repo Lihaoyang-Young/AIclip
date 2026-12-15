@@ -1,0 +1,16 @@
+# 8eff7bc；仓库根目录。
+
+# R4-RACE-1新增回归先在旧实现执行：
+.\.venv\Scripts\python.exe -m pytest -q tests/p3/test_du03_workflow.py::test_simultaneous_fresh_key_assessments_share_one_atomic_job
+# 修复前[201,409]失败；raw/fresh-key-race-before-atomic.txt。
+
+# 原子事务修复后，相关4项通过；竞态强制barrier版本连续运行3次通过。
+# 全量：159 passed +9 subtests，0 skipped；前端28/28/typecheck/build通过。
+
+# 诊断性同计划对照，无网络/Key/SQLite写入：
+.\.venv\Scripts\python.exe runtime/du03-real-acceptance/s1-contrast-20261215-01/run_contrast.py
+# 配乐+淡黑和缺失回退均38.033333秒/1141帧/完整解码通过；原片/正式Artifact hash不变。
+# 脚本及report保存在raw/contrast；完整对照MP4只留ignored runtime，不嵌入Git。
+
+# 当前代码E2E在隔离detached worktree使用本地Provider运行，结果见raw/e2e-isolated.txt（复制后）。
+# v2真实S2等待API/Worker重启，HC-03未执行。

@@ -1,4 +1,4 @@
-"""SQLite persistence and transactional schema migrations for DU-02.
+"""SQLite persistence and transactional schema migrations for DU-02/03.
 
 Only Python's :mod:`sqlite3` is used.  Every request gets a short-lived
 connection; no Python object lock is treated as a cross-process consistency
@@ -21,8 +21,8 @@ from typing import Iterator, Sequence
 
 from server.config import Settings
 
-SCHEMA_VERSION = 1
-APP_BUILD = "3.0.0-du02"
+SCHEMA_VERSION = 2
+APP_BUILD = "3.0.0-du03"
 
 
 class MigrationError(RuntimeError):
@@ -206,6 +206,79 @@ _V1_STATEMENTS: tuple[str, ...] = (
     "CREATE INDEX analysis_cache_owner_idx ON analysis_cache(owner_id, project_id, cache_key)",
 )
 
+# DU-03 adds only forward-compatible fields and new tables.  Never edit v1 above:
+# existing installations authenticate its exact ordered statements by checksum.
+_V2_STATEMENTS: tuple[str, ...] = (
+    "ALTER TABLE assets ADD COLUMN size_bytes INTEGER",
+    "ALTER TABLE assets ADD COLUMN mime_type TEXT",
+    "ALTER TABLE assets ADD COLUMN idempotency_key TEXT",
+    "ALTER TABLE assets ADD COLUMN request_hash TEXT",
+    """
+    CREATE UNIQUE INDEX assets_idempotency_idx
+    ON assets(project_id, owner_id, idempotency_key)
+    WHERE idempotency_key IS NOT NULL
+    """,
+    "ALTER TABLE jobs ADD COLUMN idempotency_key TEXT",
+    "ALTER TABLE jobs ADD COLUMN request_hash TEXT",
+    "ALTER TABLE jobs ADD COLUMN input_json TEXT CHECK (input_json IS NULL OR json_valid(input_json))",
+    "ALTER TABLE jobs ADD COLUMN result_json TEXT CHECK (result_json IS NULL OR json_valid(result_json))",
+    "ALTER TABLE jobs ADD COLUMN error_message TEXT",
+    "ALTER TABLE jobs ADD COLUMN retry_of_job_id TEXT",
+    "ALTER TABLE jobs ADD COLUMN finished_at TEXT",
+    "ALTER TABLE jobs ADD COLUMN lease_generation INTEGER NOT NULL DEFAULT 0",
+    """
+    CREATE UNIQUE INDEX jobs_idempotency_idx
+    ON jobs(project_id, owner_id, type, idempotency_key)
+    WHERE idempotency_key IS NOT NULL
+    """,
+    """
+    CREATE UNIQUE INDEX jobs_active_input_idx
+    ON jobs(project_id, type, input_hash)
+    WHERE status IN ('queued', 'running', 'waiting_approval')
+    """,
+    "CREATE INDEX jobs_claim_idx ON jobs(status, created_at)",
+    "ALTER TABLE artifacts ADD COLUMN mime_type TEXT",
+    "ALTER TABLE artifacts ADD COLUMN metadata_json TEXT NOT NULL DEFAULT '{}' CHECK (json_valid(metadata_json))",
+    """
+    CREATE UNIQUE INDEX artifacts_job_kind_idx
+    ON artifacts(job_id, kind) WHERE job_id IS NOT NULL
+    """,
+    """
+    CREATE TABLE plan_approvals (
+        approval_id TEXT PRIMARY KEY,
+        project_id TEXT NOT NULL,
+        owner_id TEXT NOT NULL,
+        milestone TEXT NOT NULL CHECK (milestone IN ('creation', 'preference', 'cut')),
+        plan_revision INTEGER NOT NULL CHECK (plan_revision >= 1),
+        plan_hash TEXT NOT NULL,
+        mode TEXT NOT NULL CHECK (mode IN ('auto', 'collaborative', 'fine')),
+        automatic INTEGER NOT NULL DEFAULT 0 CHECK (automatic IN (0, 1)),
+        created_at TEXT NOT NULL,
+        UNIQUE (project_id, milestone, plan_revision, mode),
+        FOREIGN KEY (project_id, owner_id)
+            REFERENCES projects(project_id, owner_id) ON DELETE CASCADE
+    )
+    """,
+    "CREATE INDEX plan_approvals_project_idx ON plan_approvals(project_id, owner_id, milestone, plan_revision)",
+    """
+    CREATE TABLE job_events (
+        job_id TEXT NOT NULL,
+        project_id TEXT NOT NULL,
+        owner_id TEXT NOT NULL,
+        seq INTEGER NOT NULL CHECK (seq >= 1),
+        stage TEXT NOT NULL,
+        action TEXT NOT NULL,
+        status TEXT NOT NULL,
+        payload_json TEXT NOT NULL DEFAULT '{}' CHECK (json_valid(payload_json)),
+        created_at TEXT NOT NULL,
+        PRIMARY KEY (job_id, seq),
+        FOREIGN KEY (job_id, project_id, owner_id)
+            REFERENCES jobs(job_id, project_id, owner_id) ON DELETE CASCADE
+    )
+    """,
+    "CREATE INDEX job_events_project_idx ON job_events(project_id, owner_id, job_id, seq)",
+)
+
 
 def _utc_now_text() -> str:
     return datetime.now(timezone.utc).isoformat(timespec="microseconds").replace("+00:00", "Z")
@@ -232,8 +305,9 @@ class Migration:
 
 MIGRATIONS: dict[int, Migration] = {
     1: Migration(version=1, statements=_V1_STATEMENTS),
+    2: Migration(version=2, statements=_V2_STATEMENTS),
 }
-EXPECTED_TABLES = frozenset(
+_V1_TABLES = frozenset(
     {
         "schema_migrations",
         "users",
@@ -246,6 +320,11 @@ EXPECTED_TABLES = frozenset(
         "artifacts",
     }
 )
+EXPECTED_TABLES_BY_VERSION = {
+    1: _V1_TABLES,
+    2: _V1_TABLES | {"plan_approvals", "job_events"},
+}
+EXPECTED_TABLES = EXPECTED_TABLES_BY_VERSION[SCHEMA_VERSION]
 
 
 class Database:
@@ -328,21 +407,23 @@ class Database:
             if user_version != 0 or tables != {"schema_migrations"}:
                 raise MigrationError("Incomplete migration registry")
             return 0, None, tables
-        if versions != [SCHEMA_VERSION] or user_version != SCHEMA_VERSION:
+        current = versions[-1]
+        if versions != list(range(1, current + 1)) or user_version != current:
             raise MigrationError("Unsupported or incomplete schema migration history")
-        row = rows[-1]
-        if row["checksum"] != MIGRATIONS[SCHEMA_VERSION].checksum:
-            raise MigrationError("Applied migration checksum does not match this build")
-        if not EXPECTED_TABLES.issubset(tables):
+        for row in rows:
+            version = int(row["version"])
+            if row["checksum"] != MIGRATIONS[version].checksum:
+                raise MigrationError("Applied migration checksum does not match this build")
+        if not EXPECTED_TABLES_BY_VERSION[current].issubset(tables):
             raise MigrationError("Schema registry is present but required tables are missing")
-        return SCHEMA_VERSION, str(row["checksum"]), tables
+        return current, str(rows[-1]["checksum"]), tables
 
     def initialize(self) -> None:
-        """Validate/migrate the DB and create a consistent pre-v1 backup.
+        """Validate and sequentially migrate without import/openapi side effects.
 
-        No method on this class is called by module import or ``app.openapi()``.
-        A future version/checksum mismatch is rejected before WAL or migration
-        writes are attempted.
+        An existing database receives at most one consistent backup before its
+        first migration step.  Fresh installations do not create a pointless
+        intermediate backup between v1 and v2.
         """
         if self._initialized:
             return
@@ -352,9 +433,16 @@ class Database:
             self.settings.data_dir.mkdir(parents=True, exist_ok=True)
             connection = self._connect_raw()
             try:
-                version, _, _ = self._inspect(connection)
-                if version == 0:
-                    self._migrate_v1(connection)
+                version, _, tables = self._inspect(connection)
+                backup_required = bool(tables)
+                while version < SCHEMA_VERSION:
+                    self._migrate(
+                        connection,
+                        target_version=version + 1,
+                        backup_before=backup_required,
+                    )
+                    backup_required = False
+                    version, _, _ = self._inspect(connection)
                 # Enable WAL only after version validation and successful migration.
                 connection.execute("PRAGMA journal_mode = WAL")
                 connection.execute("PRAGMA synchronous = NORMAL")
@@ -362,28 +450,38 @@ class Database:
             finally:
                 connection.close()
 
-    def _migrate_v1(self, connection: sqlite3.Connection) -> None:
-        migration = MIGRATIONS[1]
+    def _migrate(
+        self,
+        connection: sqlite3.Connection,
+        *,
+        target_version: int,
+        backup_before: bool,
+    ) -> None:
+        migration = MIGRATIONS[target_version]
         connection.execute("BEGIN IMMEDIATE")
         backup_path: Path | None = None
         try:
             # Recheck under the write lock so two startup racers cannot both migrate.
-            version, _, tables = self._inspect(connection)
-            if version == SCHEMA_VERSION:
+            current, _, tables = self._inspect(connection)
+            if current >= target_version:
                 connection.rollback()
                 return
-            if tables:  # an existing, registry-only v0 database must be backed up
-                backup_path = self._backup_locked(connection, target_version=1)
+            if current != target_version - 1:
+                raise MigrationError("Migration chain must advance exactly one version")
+            if backup_before:
+                backup_path = self._backup_locked(
+                    connection, target_version=target_version,
+                )
             for index, statement in enumerate(migration.statements):
-                if index == 0 and "schema_migrations" in tables:
+                if target_version == 1 and index == 0 and "schema_migrations" in tables:
                     # A registry-only v0 is a supported recoverable starting point.
                     continue
                 connection.execute(statement)
-            connection.execute("PRAGMA user_version = 1")
+            connection.execute(f"PRAGMA user_version = {target_version}")
             connection.execute(
                 "INSERT INTO schema_migrations(version, checksum, applied_at, app_build) "
                 "VALUES (?, ?, ?, ?)",
-                (1, migration.checksum, _utc_now_text(), APP_BUILD),
+                (target_version, migration.checksum, _utc_now_text(), APP_BUILD),
             )
             connection.commit()
         except BaseException as exc:
@@ -391,7 +489,7 @@ class Database:
             if isinstance(exc, MigrationError):
                 raise
             raise MigrationError(
-                "Schema migration failed and was rolled back; "
+                f"Schema migration to v{target_version} failed and was rolled back; "
                 f"backup={str(backup_path) if backup_path else 'not-required'}"
             ) from exc
 

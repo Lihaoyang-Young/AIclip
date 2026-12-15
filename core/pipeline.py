@@ -2,6 +2,7 @@
 
 import json
 import subprocess
+import threading
 from collections.abc import Callable, Sequence
 from dataclasses import replace
 from math import isfinite
@@ -16,7 +17,13 @@ from .workflow import load_workflow
 PlanAnalyzer = Callable[[list[Source], Workflow, Path], str]
 
 
-def _probe_source(upload: Upload) -> Source:
+def probe_source_metadata(upload: Upload) -> tuple[Source, dict]:
+    """Return the legacy Source plus sanitized FFprobe metadata for persistence.
+
+    ``Source.duration_s`` remains the absolute trimmable end, not container
+    duration.  The same selected stream indexes are later used by analysis, ASR
+    and rendering.  No model or network request is involved.
+    """
     path = upload.path.resolve()
     label = f"素材 {upload.source_id}"
     if not path.is_file():
@@ -26,7 +33,10 @@ def _probe_source(upload: Upload) -> Source:
         result = subprocess.run(
             [
                 "ffprobe", "-v", "error", "-f", "mov", "-protocol_whitelist", "file",
-                "-show_entries", "stream=index,codec_type,start_time,duration:stream_disposition=attached_pic:format=start_time",
+                "-show_entries",
+                "stream=index,codec_type,codec_name,start_time,duration,width,height,"
+                "pix_fmt,r_frame_rate,sample_rate,channels:stream_disposition="
+                "attached_pic:format=start_time,duration",
                 "-of", "json", str(path),
             ],
             check=True,
@@ -60,10 +70,16 @@ def _probe_source(upload: Upload) -> Source:
     if not isfinite(end) or not isfinite(offset) or duration <= 0 or end <= 0:
         raise ValueError(f"{label} 没有可用的视频轨时长")
     audio = next((stream for stream in streams if stream["codec_type"] == "audio"), None)
-    return Source(
+    source = Source(
         upload.source_id, path, end, audio is not None, max(0, offset),
         video["index"], audio["index"] if audio is not None else None,
     )
+    return source, metadata
+
+
+def _probe_source(upload: Upload) -> Source:
+    """Compatibility wrapper for existing P2 callers and regression tests."""
+    return probe_source_metadata(upload)[0]
 
 
 def probe_uploads(uploads: Sequence[Upload]) -> list[Source]:
@@ -77,13 +93,20 @@ def probe_uploads(uploads: Sequence[Upload]) -> list[Source]:
 def publish_plan(
     plan: EditPlan, sources: list[Source], job_dir: Path, options: RenderOptions | None,
     *, transcribe: bool,
+    cancel_event: threading.Event | None = None,
+    asr_config: dict | None = None,
 ) -> JobResult:
     warnings = ()
     if transcribe:
-        rows, warnings = transcribe_selected(plan, sources, job_dir)
+        rows, warnings = transcribe_selected(
+            plan, sources, job_dir, cancel_event=cancel_event,
+            **(asr_config or {}),
+        )
         captions, discarded = validate_captions(rows, sources)
         plan = replace(plan, captions=captions, discarded_captions=discarded)
-    media = render_with_options(plan, sources, job_dir, options) if options is not None else None
+    media = render_with_options(
+        plan, sources, job_dir, options, cancel_event=cancel_event,
+    ) if options is not None else None
     output = media.path if media else render(plan, sources, job_dir)
     if not output.is_file() or output.stat().st_size == 0:
         raise RuntimeError("没有生成可用的 MP4 文件")

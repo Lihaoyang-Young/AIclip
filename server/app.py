@@ -1,4 +1,4 @@
-"""AIclip Phase-3 FastAPI application (DU-01 skeleton + DU-02 real APIs).
+"""AIclip Phase-3 FastAPI application (DU-01/02 + DU-03 real assets).
 
 Importing this module and generating OpenAPI never opens or creates a database.
 The configured ``AICLIP_DATA_DIR`` is initialized by FastAPI lifespan (or on the
@@ -20,11 +20,17 @@ from urllib.parse import urlsplit
 from fastapi import Depends, FastAPI, Query, Request, Response
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import FileResponse, JSONResponse
+from starlette.datastructures import UploadFile
 from starlette.exceptions import HTTPException as StarletteHTTPException
 from starlette.staticfiles import StaticFiles
 
+from server.analysis import AnalysisService
+from server.artifacts import ArtifactService
+from server.assets import AssetService
 from server.config import Settings
 from server.database import Database
+from server.jobs import JobService
+from server.plans import PlanService
 from server.models import (
     API_VERSION,
     APP_NAME,
@@ -32,10 +38,20 @@ from server.models import (
     CURRENT_DU,
     PHASE,
     RELEASE_STAGE,
+    ApprovalRequest,
+    ApprovalResponse,
+    ArtifactListResponse,
+    AssessmentJobCreateRequest,
+    AssetListResponse,
+    AssetResponse,
     AuthResponse,
     ConflictResponse,
     ErrorResponse,
     HealthResponse,
+    JobCreateResponse,
+    JobListResponse,
+    JobResponse,
+    JobRetryRequest,
     LoginRequest,
     MetaResponse,
     ProjectCreateRequest,
@@ -43,6 +59,7 @@ from server.models import (
     ProjectPatchRequest,
     ProjectResponse,
     RegisterRequest,
+    WorkspaceResponse,
     build_static_not_built_payload,
     resolve_build_commit,
     stages,
@@ -195,6 +212,13 @@ def create_app(
     database = Database(settings)
     auth = AuthService(database)
     projects = ProjectService(database)
+    assets = AssetService(database, settings, projects)
+    jobs = JobService(database, projects)
+    plans = PlanService(database, projects, jobs)
+    artifacts = ArtifactService(database, settings, projects, jobs)
+    analysis = AnalysisService(
+        settings, database, projects, assets, jobs, plans, artifacts,
+    )
     throttler = FailureThrottler(limit=5, window_seconds=60)
 
     @asynccontextmanager
@@ -203,11 +227,11 @@ def create_app(
         yield
 
     app = FastAPI(
-        title="AIclip Phase-3 API (DU-02 accounts and projects)",
+        title="AIclip Phase-3 API (DU-03 real assets and projects)",
         version=API_VERSION,
         description=(
-            "AIclip 第三阶段 DU-02：健康/元信息、Argon2id 账号、安全 Cookie/CSRF、"
-            "SQLite 持久项目与统一资源归属服务。素材/模型/Worker API 留待后续 DU。"
+            "AIclip 第三阶段 DU-03 开发入口：保留账号/项目，新增真实流式素材上传、"
+            "FFprobe与鉴权Range媒体。分析、Worker、渲染和下载按实际实现逐步开放。"
         ),
         docs_url="/docs",
         redoc_url=None,
@@ -219,6 +243,11 @@ def create_app(
     app.state.auth_service = auth
     app.state.project_service = projects
     app.state.resource_service = projects.resources
+    app.state.asset_service = assets
+    app.state.job_service = jobs
+    app.state.plan_service = plans
+    app.state.artifact_service = artifacts
+    app.state.analysis_service = analysis
     app.state.auth_throttler = throttler
 
     def require_session(request: Request) -> SessionPrincipal:
@@ -450,6 +479,286 @@ def create_app(
         assert project is not None
         return JSONResponse(
             status_code=202, content=project.model_dump(mode="json")
+        )
+
+    @app.post(
+        "/api/projects/{project_id}/assets",
+        response_model=AssetResponse,
+        status_code=201,
+        responses={200: {"model": AssetResponse}, **_ERROR_RESPONSES},
+        tags=["assets"],
+        # Bound the raw multipart body before parsing, including up to 1 MiB of
+        # form overhead; AssetService separately enforces the exact file bytes.
+        max_body_size=settings.max_upload_bytes + 1024 * 1024,
+        openapi_extra={
+            "requestBody": {
+                "required": True,
+                "content": {
+                    "multipart/form-data": {
+                        "schema": {
+                            "type": "object",
+                            "required": ["file", "expected_revision"],
+                            "properties": {
+                                "file": {"type": "string", "format": "binary"},
+                                "expected_revision": {"type": "integer", "minimum": 1},
+                                "idempotency_key": {"type": "string", "minLength": 1, "maxLength": 128},
+                                "media_type": {"type": "string", "enum": ["video", "audio"], "default": "video"},
+                            },
+                        }
+                    }
+                },
+            }
+        },
+    )
+    async def api_upload_asset(
+        project_id: str,
+        request: Request,
+        principal: SessionPrincipal = Depends(require_csrf),
+    ) -> JSONResponse:
+        upload: UploadFile | None = None
+        try:
+            try:
+                form = await request.form()
+            except Exception as exc:
+                raise ServiceError(
+                    422, "invalid_multipart", "上传表单格式不正确，请重新选择文件",
+                ) from exc
+            candidates = form.getlist("file")
+            if len(candidates) != 1 or not isinstance(candidates[0], UploadFile):
+                raise ServiceError(
+                    422, "validation_failed", "每次上传必须且只能选择一个文件",
+                )
+            upload = candidates[0]
+            raw_revision = form.get("expected_revision")
+            try:
+                expected_revision = int(raw_revision) if isinstance(raw_revision, str) else 0
+            except ValueError:
+                expected_revision = 0
+            if expected_revision < 1:
+                raise ServiceError(
+                    422, "validation_failed", "expected_revision必须为正整数",
+                )
+            raw_key = form.get("idempotency_key")
+            if raw_key is not None and not isinstance(raw_key, str):
+                raise ServiceError(422, "validation_failed", "幂等键必须是字符串")
+            raw_media_type = form.get("media_type", "video")
+            if not isinstance(raw_media_type, str):
+                raise ServiceError(422, "validation_failed", "素材类型必须是字符串")
+            asset, created = await assets.upload(
+                owner_id=principal.user_id,
+                project_id=project_id,
+                upload=upload,
+                expected_revision=expected_revision,
+                idempotency_key=raw_key,
+                media_type=raw_media_type,
+            )
+        finally:
+            if upload is not None:
+                await upload.close()
+        return JSONResponse(
+            status_code=201 if created else 200,
+            content=asset.model_dump(mode="json"),
+            headers={"Cache-Control": "no-store"},
+        )
+
+    @app.get(
+        "/api/projects/{project_id}/assets",
+        response_model=AssetListResponse,
+        responses=_ERROR_RESPONSES,
+        tags=["assets"],
+    )
+    def api_list_assets(
+        project_id: str, principal: SessionPrincipal = Depends(require_session),
+    ) -> AssetListResponse:
+        return assets.list(principal.user_id, project_id)
+
+    @app.head(
+        "/api/projects/{project_id}/assets/{asset_id}/media",
+        include_in_schema=False,
+    )
+    @app.get(
+        "/api/projects/{project_id}/assets/{asset_id}/media",
+        responses=_ERROR_RESPONSES,
+        tags=["assets"],
+    )
+    def api_asset_media(
+        project_id: str,
+        asset_id: str,
+        download: bool = False,
+        principal: SessionPrincipal = Depends(require_session),
+    ) -> FileResponse:
+        path, asset = assets.media_path(principal.user_id, project_id, asset_id)
+        return FileResponse(
+            path,
+            media_type=asset["mime_type"],
+            filename=asset["display_name"],
+            content_disposition_type="attachment" if download else "inline",
+            headers={"Cache-Control": "private, no-store"},
+        )
+
+    @app.get(
+        "/api/projects/{project_id}/workspace",
+        response_model=WorkspaceResponse,
+        responses=_ERROR_RESPONSES,
+        tags=["workspace"],
+    )
+    def api_workspace(
+        project_id: str, principal: SessionPrincipal = Depends(require_session),
+    ) -> WorkspaceResponse:
+        return WorkspaceResponse(
+            project=projects.get(principal.user_id, project_id),
+            assets=assets.list(principal.user_id, project_id).assets,
+            jobs=jobs.list(principal.user_id, project_id).jobs,
+            artifacts=artifacts.list(principal.user_id, project_id).artifacts,
+            **plans.current_workspace(principal.user_id, project_id),
+        )
+
+    @app.post(
+        "/api/projects/{project_id}/assessment-jobs",
+        response_model=JobCreateResponse,
+        status_code=201,
+        responses={200: {"model": JobCreateResponse}, **_ERROR_RESPONSES},
+        tags=["jobs"],
+    )
+    def api_create_assessment(
+        project_id: str,
+        payload: AssessmentJobCreateRequest,
+        response: Response,
+        principal: SessionPrincipal = Depends(require_csrf),
+    ) -> JobCreateResponse:
+        job, project, created = analysis.create_assessment(
+            owner_id=principal.user_id,
+            project_id=project_id,
+            asset_ids=payload.asset_ids,
+            goal=payload.goal,
+            target_duration_us=payload.target_duration_us,
+            prompt=payload.prompt,
+            skill_id=payload.skill_id,
+            mode=payload.mode,
+            render_options=payload.render_options.model_dump(),
+            expected_revision=payload.expected_revision,
+            idempotency_key=payload.idempotency_key,
+        )
+        response.status_code = 201 if created else 200
+        return JobCreateResponse(job=job, project=project, created=created)
+
+    @app.post(
+        "/api/projects/{project_id}/plan-approvals",
+        response_model=ApprovalResponse,
+        responses=_ERROR_RESPONSES,
+        tags=["plans"],
+    )
+    def api_approve_plan(
+        project_id: str,
+        payload: ApprovalRequest,
+        principal: SessionPrincipal = Depends(require_csrf),
+    ) -> ApprovalResponse:
+        project, approved = plans.approve(
+            owner_id=principal.user_id,
+            project_id=project_id,
+            milestone=payload.milestone,
+            plan_revision=payload.plan_revision,
+            plan_hash=payload.plan_hash,
+            expected_revision=payload.expected_revision,
+            automatic=False,
+        )
+        return ApprovalResponse(project=project, approved=approved)
+
+    @app.get(
+        "/api/projects/{project_id}/jobs",
+        response_model=JobListResponse,
+        responses=_ERROR_RESPONSES,
+        tags=["jobs"],
+    )
+    def api_list_jobs(
+        project_id: str, principal: SessionPrincipal = Depends(require_session),
+    ) -> JobListResponse:
+        return jobs.list(principal.user_id, project_id)
+
+    @app.get(
+        "/api/projects/{project_id}/jobs/{job_id}",
+        response_model=JobResponse,
+        responses=_ERROR_RESPONSES,
+        tags=["jobs"],
+    )
+    def api_get_job(
+        project_id: str,
+        job_id: str,
+        principal: SessionPrincipal = Depends(require_session),
+    ) -> JobResponse:
+        return jobs.get(principal.user_id, project_id, job_id)
+
+    @app.post(
+        "/api/projects/{project_id}/jobs/{job_id}/cancel",
+        response_model=JobResponse,
+        responses=_ERROR_RESPONSES,
+        tags=["jobs"],
+    )
+    def api_cancel_job(
+        project_id: str,
+        job_id: str,
+        principal: SessionPrincipal = Depends(require_csrf),
+    ) -> JobResponse:
+        return jobs.cancel(principal.user_id, project_id, job_id)
+
+    @app.post(
+        "/api/projects/{project_id}/jobs/{job_id}/retry",
+        response_model=JobResponse,
+        responses={200: {"model": JobResponse}, 201: {"model": JobResponse}, **_ERROR_RESPONSES},
+        tags=["jobs"],
+    )
+    def api_retry_job(
+        project_id: str,
+        job_id: str,
+        payload: JobRetryRequest,
+        response: Response,
+        principal: SessionPrincipal = Depends(require_csrf),
+    ) -> JobResponse:
+        job, created = jobs.retry(
+            owner_id=principal.user_id,
+            project_id=project_id,
+            job_id=job_id,
+            expected_revision=payload.expected_revision,
+            idempotency_key=payload.idempotency_key,
+        )
+        response.status_code = 201 if created else 200
+        return job
+
+    @app.get(
+        "/api/projects/{project_id}/artifacts",
+        response_model=ArtifactListResponse,
+        responses=_ERROR_RESPONSES,
+        tags=["artifacts"],
+    )
+    def api_list_artifacts(
+        project_id: str, principal: SessionPrincipal = Depends(require_session),
+    ) -> ArtifactListResponse:
+        return artifacts.list(principal.user_id, project_id)
+
+    @app.head(
+        "/api/projects/{project_id}/artifacts/{artifact_id}/download",
+        include_in_schema=False,
+    )
+    @app.get(
+        "/api/projects/{project_id}/artifacts/{artifact_id}/download",
+        responses=_ERROR_RESPONSES,
+        tags=["artifacts"],
+    )
+    def api_download_artifact(
+        project_id: str,
+        artifact_id: str,
+        inline: bool = False,
+        principal: SessionPrincipal = Depends(require_session),
+    ) -> FileResponse:
+        path, artifact = artifacts.download_path(
+            principal.user_id, project_id, artifact_id,
+        )
+        return FileResponse(
+            path,
+            media_type=artifact["mime_type"] or "video/mp4",
+            filename=f"aiclip-revision-{artifact['revision']}.mp4",
+            content_disposition_type="inline" if inline else "attachment",
+            headers={"Cache-Control": "private, no-store"},
         )
 
     # This catch-all must stay after every real API registration.

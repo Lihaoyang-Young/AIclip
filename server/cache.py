@@ -297,7 +297,7 @@ class AnalysisCacheService:
                 "created_at": row["created_at"],
                 "updated_at": row["updated_at"],
             }
-        except (ValueError, TypeError, json.JSONDecodeError, sqlite3.Error):
+        except (ValueError, TypeError, json.JSONDecodeError):
             # Corrupt cache entries are misses, never fabricated analysis success.
             return None
         except Exception as exc:

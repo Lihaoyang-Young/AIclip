@@ -1,0 +1,14 @@
+# 仓库根目录；真实S2只评估不渲染。
+
+node scripts/du03_real_acceptance.mjs s2 runtime/du03-real-acceptance/s2-20261215-01
+# 两轮真实评估完成；raw/console.log。
+
+npm --prefix web run check
+# typecheck、28/28、build通过；raw/web-check.txt。
+
+$env:PATH = "$PWD\.venv\Scripts;$env:PATH"
+npm --prefix web run test:e2e
+# 未启动：现有5173 Vite命令锁；未停止页面、未bypass。raw/e2e-not-run-vite-lock.txt。
+
+# FFmpeg抽取公开S2原片代表帧，实际检查物体/颜色、缺口和补拍覆盖。
+# 无真实ASR/S2渲染/HC-03。

@@ -1,0 +1,36 @@
+{
+  "summary": "三段素材可以组成约30秒的校园机器人活动纪录：video_01提供Maxwell空军基地采访、字幕和事件起因；video_02提供机库场馆、学生入场和比赛区域全景；video_03提供机器人近景操作、现场电机与碰撞声，以及排队区收尾画面。素材中缺少颁奖、比分、获胜者或参赛者总结等明确结果镜头，因此结果或收尾只能降级为现场收尾，不能虚构比赛结果。",
+  "steps": [
+    {
+      "node": "开场交代",
+      "source_ids": [
+        "video_01"
+      ],
+      "evidence": "Robert Richert 站在 Maxwell AFB 飞机尾翼前，字幕显示 School Liaison Program Manager；同期声提到 today we have our first ever Maxwell Air Force Base robotics competition，并说明与 Montgomery Public Schools 的合作。",
+      "action": "截取 video_01 0.000–9.000 秒，保留人物、飞机背景、字幕和采访同期声。",
+      "purpose": "交代活动地点、主办方、校地合作背景和机器人比赛起因。",
+      "fallback": "若需压缩时长，可截到约7秒，但必须保留 Maxwell Air Force Base、robotics competition 关键词，以及飞机背景或字幕作为地点依据。"
+    },
+    {
+      "node": "活动经过",
+      "source_ids": [
+        "video_02",
+        "video_03"
+      ],
+      "evidence": "video_02 显示室内机库场馆，学生成群走过 VEX 比赛围栏、看台和美国国旗；video_03 显示比赛台近景，多台机器人行驶并接触、搬运黄色环与锥体，能听到电机声、碰撞声和现场嘈杂声。",
+      "action": "先用 video_02 0.000–5.000 秒交代场馆和学生入场，再接 video_03 2.000–15.000 秒展示机器人实际操作近景，合计约18秒。",
+      "purpose": "呈现活动进行过程，并满足机器人抓取或搬运等实际操作近景及同期声要求。",
+      "fallback": "如果30秒节奏紧张，优先压缩 video_02 全景至约3秒，保留 video_03 操作近景至少10秒；不得用远景人群或空场馆替代操作特写。"
+    },
+    {
+      "node": "结果或收尾",
+      "source_ids": [
+        "video_03"
+      ],
+      "evidence": "video_03 后段出现 Field 2 Queuing 指示牌，军人与学生在桌前查看或调整机器人，随后人群抬头望向场馆，现场声持续。",
+      "action": "截取 video_03 17.000–20.000 秒约3秒，保留排队区、设备检查和现场同期声作为收尾。",
+      "purpose": "以排队区和机器人检查画面收束活动经过，形成现场延续感。",
+      "fallback": "素材中没有颁奖、比分、获胜者或参赛者总结等明确结果镜头；如需真正结果节点，应补拍颁奖、成绩公布或赛后采访。当前仅降级为现场收尾，不虚构比赛结果。"
+    }
+  ]
+}

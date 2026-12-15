@@ -1,14 +1,14 @@
 # AIclip · 新手视频创作工作台
 
-第三阶段使用 **React + TypeScript + FastAPI + SQLite**。当前开发到 **DU-02：注册登录、10 人上限、两用户隔离和可持久恢复的真实项目**。DU-01 的首页、四阶段导航、真实服务元信息和工作区布局继续保留。
+第三阶段使用 **React + TypeScript + FastAPI + SQLite**。DU-01 的真实骨架与 DU-02 的账号、权限和持久项目已通过各自关卡；当前处于 **DU-03：真实粗剪与持久任务** 的边界补验阶段。
 
-上传、真实模型分析、AI 对话、Timeline 编辑和实际导出仍属于后续 DU，页面会明确显示空态，不返回假成功。完整范围见[产品需求](docs/PRD.md)，实际进度见[路线图](docs/ROADMAP.md)，第二阶段原文保存在[历史快照](history/phase2/README.md)。
+DU-03 已接通流式视频/音频上传、FFprobe、稳定 Asset、持久 Job/Worker、三模式批准、FFmpeg 粗剪、字幕/配乐/淡黑、失败保留和 Range 下载；本地受控 Provider 的工程回归不等于真实 Qwen/ASR 验收。离线工程独立 Reviewer 已通过；真实 S1/S2、真实模型计数和 HC-03 仍未完成。完整范围见[产品需求](docs/PRD.md)，实际进度见[路线图](docs/ROADMAP.md)，第二阶段原文保存在[历史快照](history/phase2/README.md)。
 
 ## 环境准备
 
 - Python 3.13
 - Node.js 24 与 npm
-- 运行第二阶段媒体回归时需要 FFmpeg/FFprobe；DU-02 的账号和项目路径本身不发起媒体处理
+- DU-03 媒体上传、分析与导出需要 FFmpeg/FFprobe；DU-02 的账号和项目路径本身不发起媒体处理
 
 在仓库根目录创建隔离环境并安装锁定依赖：
 
@@ -24,19 +24,31 @@ npm ci --prefix web
 npm --prefix web exec -- playwright install chromium
 ```
 
-## 启动 DU-02
+## 启动 DU-03 本地开发
 
-在仓库根目录分别打开两个 PowerShell 窗口。
+在仓库根目录分别打开三个 PowerShell 窗口。API 与 Worker 必须使用相同的 `AICLIP_DATA_DIR` 和显式 Provider 环境；不要把一个窗口设置的变量当成另一个窗口已继承。
 
 **窗口 1：API 服务**
 
 ```powershell
-$env:AICLIP_DATA_DIR = "$PWD\runtime\du02"
+$env:AICLIP_DATA_DIR = "$PWD\runtime\du03"
 $env:AICLIP_SECURE_COOKIES = '0'
+# 真实评估所需的新 DASHSCOPE_API_KEY 由授权人员在环境中提供，不写入文档或旧.env。
 .\.venv\Scripts\python.exe -m uvicorn server.app:app --host 127.0.0.1 --port 8000
 ```
 
-**窗口 2：React 页面**
+**窗口 2：持久 Worker**
+
+```powershell
+$env:AICLIP_DATA_DIR = "$PWD\runtime\du03"
+$env:AICLIP_SECURE_COOKIES = '0'
+# 在同一授权环境中提供新的 Provider 配置；Worker 不读取仓库旧.env。
+.\.venv\Scripts\python.exe -m server.worker
+```
+
+缺少新配置时，上传/项目功能可用，但模型任务会明确失败并可重试，不会静默换模型。Playwright 的本地 Provider 只属于隔离测试，不是正式运行配置。
+
+**窗口 3：React 页面**
 
 ```powershell
 npm --prefix web run dev
@@ -48,7 +60,7 @@ npm --prefix web run dev
 /projects/{project_id}/workspace/planning|assets|editing|delivery
 ```
 
-`AICLIP_DATA_DIR` 指向需要持久保存的 SQLite 和项目数据根，重启同一命令即可恢复。`AICLIP_SECURE_COOKIES=0` **仅用于本机 HTTP 开发**；生产部署必须使用安全 HTTPS 和 Secure Cookie，详见[部署契约](docs/DEPLOYMENT.md)。
+`AICLIP_DATA_DIR` 指向需要持久保存的 SQLite 和项目数据根，重启同一命令即可恢复。DU-03 上传默认单文件上限512MiB，可用 `AICLIP_MAX_UPLOAD_BYTES` 设置正整数字节数；raw multipart请求和实际文件内容分别受限。`AICLIP_SECURE_COOKIES=0` **仅用于本机 HTTP 开发**；生产部署必须使用安全 HTTPS 和 Secure Cookie，详见[部署契约](docs/DEPLOYMENT.md)。
 
 Vite 将 `/api` 同源代理到 FastAPI，不需要也不应配置宽松 CORS。健康与版本接口为：
 
@@ -68,7 +80,7 @@ $env:PATH = "$PWD\.venv\Scripts;$env:PATH"
 npm --prefix web run test:e2e
 ```
 
-测试包括真实进程重启、10 人注册竞争、CSRF、会话撤销、项目 CAS/幂等、两用户隔离、迁移失败回滚和缓存键失效。Playwright 使用独立端口和每次唯一的隔离数据目录，不消耗真实账号名额。
+测试包括真实进程重启、不同及同规范用户名并发注册、CSRF、会话撤销、项目 CAS/幂等、两用户隔离、迁移失败回滚和缓存键失效。Playwright 使用独立端口和每次唯一的隔离数据目录，不污染正式账号和项目。
 
 `scripts/check_phase3.py` 核对第二阶段本地 Tag、54 个历史 Git blob、62 条需求及验收映射、14 个 DU 和活动文档链接。`CHECKSUMS.md` 是原始文档包的导入清单；活动文档后续变化以 Git 为准，历史文件不得改写。
 
@@ -91,7 +103,7 @@ $env:AICLIP_SECURE_COOKIES = '0'
 
 FastAPI 会为非 API 的 React 路径返回入口。登录并创建项目后，可直接刷新 `/projects/<项目ID>/workspace/editing`，不会空白或隐式选择其他项目。
 
-正式公网部署、真实上传/模型/Worker、Timeline 编辑和成片导出尚未交付；本 DU 不作为生产发布完成证明。AT-004～006 的真实资源 API、运行任务删除和真实分析调用计数按负责人确认的安排由 DU-03 累计补验，详见[验收契约](docs/ACCEPTANCE.md#du-02--du-03-累计补验安排)。
+正式公网部署、真实 Qwen/ASR 验收和 Timeline 手动编辑尚未交付；本地 Provider 的 FFmpeg 成片只作工程证据。本 DU 不作为生产发布完成证明。DU-03 正在累计补验 AT-004～006 的真实资源 API、运行任务删除和分析缓存；真实模型调用计数与 S1/S2 正在验收，详见[验收契约](docs/ACCEPTANCE.md#du-02--du-03-累计补验安排)和[RTM](docs/RTM.md)。
 
 ## 开发治理
 

@@ -1,0 +1,283 @@
+"""DU-03 verified, immutable render Artifact publication and download."""
+
+from __future__ import annotations
+
+import json
+import sqlite3
+import threading
+import uuid
+from pathlib import Path
+from typing import Any
+
+from core.editor import _run
+from server.cache import hash_file
+from server.config import Settings
+from server.database import Database
+from server.jobs import ClaimedJob, JobService
+from server.models import ArtifactListResponse, ArtifactResponse
+from server.services import ProjectService, ServiceError, _json_dumps, _json_loads, _now_text
+from server.storage import AtomicFileStore
+
+
+class ArtifactService:
+    def __init__(
+        self, database: Database, settings: Settings, projects: ProjectService, jobs: JobService,
+    ) -> None:
+        self.database = database
+        self.settings = settings
+        self.projects = projects
+        self.jobs = jobs
+        self.store = AtomicFileStore(settings.artifact_root)
+
+    def _response(self, row: sqlite3.Row | dict[str, Any], current_id: str | None) -> ArtifactResponse:
+        return ArtifactResponse(
+            artifact_id=row["artifact_id"],
+            project_id=row["project_id"],
+            job_id=row["job_id"],
+            kind=row["kind"],
+            revision=int(row["revision"]),
+            content_hash=row["content_hash"],
+            size_bytes=int(row["size_bytes"]),
+            mime_type=row["mime_type"] or "video/mp4",
+            status=row["status"],
+            current=row["artifact_id"] == current_id,
+            download_url=(
+                f"/api/projects/{row['project_id']}/artifacts/{row['artifact_id']}/download"
+            ),
+            created_at=row["created_at"],
+        )
+
+    def list(self, owner_id: str, project_id: str) -> ArtifactListResponse:
+        self.projects.resources.get_project(owner_id, project_id)
+        with self.database.read() as connection:
+            project = connection.execute(
+                "SELECT state_json FROM projects WHERE project_id = ? AND owner_id = ?",
+                (project_id, owner_id),
+            ).fetchone()
+            state = _json_loads(project["state_json"])
+            rows = connection.execute(
+                "SELECT * FROM artifacts WHERE project_id = ? AND owner_id = ? "
+                "AND status = 'ready' ORDER BY created_at DESC, artifact_id DESC",
+                (project_id, owner_id),
+            ).fetchall()
+        return ArtifactListResponse(artifacts=[
+            self._response(row, state.get("last_success_artifact_id")) for row in rows
+        ])
+
+    @staticmethod
+    def _verify_output(
+        path: Path, expected_duration_us: int, cancel_event: threading.Event | None,
+    ) -> dict[str, Any]:
+        metadata = json.loads(_run("ffprobe", "核验成片规格", [
+            "-v", "error", "-show_streams", "-show_format", "-of", "json", str(path),
+        ], cancel_event=cancel_event))
+        streams = metadata.get("streams", [])
+        video = next((stream for stream in streams if stream.get("codec_type") == "video"), None)
+        audio = next((stream for stream in streams if stream.get("codec_type") == "audio"), None)
+        if video is None or audio is None:
+            raise ServiceError(422, "invalid_artifact", "成片缺少视频或音频轨")
+        actual_us = int(round(float(metadata["format"]["duration"]) * 1_000_000))
+        if abs(actual_us - expected_duration_us) > 2 * 1_000_000 // 30:
+            raise ServiceError(422, "artifact_duration_mismatch", "成片时长与获准计划不符")
+        if not (
+            video.get("codec_name") == "h264"
+            and video.get("pix_fmt") == "yuv420p"
+            and int(video.get("width", 0)) == 1280
+            and int(video.get("height", 0)) == 720
+            and video.get("r_frame_rate") == "30/1"
+            and audio.get("codec_name") == "aac"
+            and int(audio.get("sample_rate", 0)) == 48_000
+            and int(audio.get("channels", 0)) == 2
+        ):
+            raise ServiceError(422, "invalid_artifact", "成片规格不符合H.264/AAC 720p30基线")
+        _run("ffmpeg", "完整解码成片", [
+            "-v", "error", "-xerror", "-i", str(path), "-f", "null", "-",
+        ], cancel_event=cancel_event)
+        return metadata
+
+    def publish(
+        self,
+        claimed: ClaimedJob,
+        *,
+        output: Path,
+        revision: int,
+        expected_duration_us: int,
+        result_details: dict[str, Any] | None = None,
+        cancel_event: threading.Event | None = None,
+    ) -> ArtifactResponse:
+        """Verify and publish one attempt, then atomically commit Job+Artifact+state."""
+        try:
+            output.resolve().relative_to(self.settings.work_root.resolve())
+        except ValueError as exc:
+            raise ServiceError(500, "artifact_source_forbidden", "只能发布当前Worker工作目录产物") from exc
+        if not output.is_file() or output.stat().st_size == 0:
+            raise ServiceError(422, "invalid_artifact", "没有生成可发布的成片")
+        metadata = self._verify_output(output, expected_duration_us, cancel_event)
+        size = output.stat().st_size
+        content_hash = hash_file(output)
+        artifact_id = uuid.uuid4().hex
+        storage_key = f"{claimed.project_id}/{artifact_id}.mp4"
+        now = _now_text()
+        published: Path | None = None
+        published_created = False
+        committed = False
+        keep_published = False
+        try:
+            # A pending row is never downloadable and lets startup recovery mark
+            # a crash as failed without exposing a partial file.
+            with self.database.write(immediate=True) as connection:
+                self.jobs._owned_running(connection, claimed)
+                connection.execute(
+                    "INSERT INTO artifacts(artifact_id, project_id, owner_id, job_id, kind, "
+                    "revision, storage_key, content_hash, size_bytes, status, created_at, "
+                    "updated_at, mime_type, metadata_json) "
+                    "VALUES (?, ?, ?, ?, 'render', ?, ?, ?, ?, 'pending', ?, ?, 'video/mp4', ?)",
+                    (
+                        artifact_id, claimed.project_id, claimed.owner_id, claimed.job_id,
+                        revision, storage_key, content_hash, size, now, now,
+                        _json_dumps({"ffprobe": metadata}),
+                    ),
+                )
+            with output.open("rb") as source:
+                published, published_created = self.store.publish(
+                    storage_key,
+                    source,
+                    expected_sha256=content_hash,
+                    expected_size=size,
+                )
+
+            with self.database.write(immediate=True) as connection:
+                job = self.jobs._owned_running(connection, claimed)
+                project = connection.execute(
+                    "SELECT * FROM projects WHERE project_id = ? AND owner_id = ?",
+                    (claimed.project_id, claimed.owner_id),
+                ).fetchone()
+                cancelled = (
+                    bool(job["cancel_requested"]) or project is None
+                    or project["status"] != "active"
+                )
+                now = _now_text()
+                if cancelled:
+                    connection.execute(
+                        "UPDATE artifacts SET status = 'deleted', updated_at = ? "
+                        "WHERE artifact_id = ?",
+                        (now, artifact_id),
+                    )
+                else:
+                    connection.execute(
+                        "UPDATE artifacts SET status = 'ready', updated_at = ? "
+                        "WHERE artifact_id = ? AND status = 'pending'",
+                        (now, artifact_id),
+                    )
+                result = None if cancelled else {
+                    **(result_details or {}),
+                    "artifact_id": artifact_id,
+                }
+                connection.execute(
+                    "UPDATE jobs SET status = ?, progress = ?, result_json = ?, "
+                    "error_code = ?, error_message = ?, finished_at = ?, lease_owner = NULL, "
+                    "lease_expires_at = NULL, heartbeat_at = NULL, updated_at = ? "
+                    "WHERE job_id = ?",
+                    (
+                        "cancelled" if cancelled else "succeeded",
+                        0 if cancelled else 1,
+                        _json_dumps(result) if result is not None else None,
+                        "cancelled" if cancelled else None,
+                        "任务已取消" if cancelled else None,
+                        now, now, claimed.job_id,
+                    ),
+                )
+                updated_job = connection.execute(
+                    "SELECT * FROM jobs WHERE job_id = ?", (claimed.job_id,),
+                ).fetchone()
+                self.jobs._event(
+                    connection, updated_job, stage=claimed.type,
+                    action="cancelled" if cancelled else "published",
+                    status="cancelled" if cancelled else "succeeded",
+                    payload={} if cancelled else {"artifact_id": artifact_id},
+                )
+                current = False
+                if not cancelled:
+                    state = _json_loads(project["state_json"])
+                    current = state.get("render_input_hash") == claimed.input_hash
+                    if current:
+                        self.projects._commit_index_and_state(
+                            connection,
+                            project,
+                            name=project["name"],
+                            active_stage=project["active_stage"],
+                            status=project["status"],
+                            now=now,
+                            state_changes={
+                                "last_success_artifact_id": artifact_id,
+                                "workflow_stage": "complete",
+                            },
+                        )
+                committed = True
+                keep_published = not cancelled
+                row = connection.execute(
+                    "SELECT * FROM artifacts WHERE artifact_id = ?", (artifact_id,),
+                ).fetchone()
+                return self._response(row, artifact_id if current else None)
+        finally:
+            if published is not None and published_created and not keep_published:
+                published.unlink(missing_ok=True)
+            if not committed:
+                with self.database.write(immediate=True) as connection:
+                    connection.execute(
+                        "UPDATE artifacts SET status = 'failed', updated_at = ? "
+                        "WHERE artifact_id = ? AND status = 'pending'",
+                        (_now_text(), artifact_id),
+                    )
+
+    def reconcile_files(self) -> int:
+        """Remove orphan/stale files without touching ready or live pending artifacts."""
+        root = self.store.root
+        if not root.exists():
+            return 0
+        with self.database.read() as connection:
+            rows = connection.execute(
+                "SELECT storage_key FROM artifacts WHERE status IN ('ready', 'pending')"
+            ).fetchall()
+        keep = {row["storage_key"] for row in rows}
+        removed = 0
+        for path in root.rglob("*"):
+            if not path.is_file():
+                continue
+            key = path.relative_to(root).as_posix()
+            if key not in keep:
+                path.unlink()
+                removed += 1
+        for directory in sorted(
+            (path for path in root.rglob("*") if path.is_dir()),
+            key=lambda path: len(path.parts),
+            reverse=True,
+        ):
+            try:
+                directory.rmdir()
+            except OSError:
+                pass
+        return removed
+
+    def download_path(
+        self, owner_id: str, project_id: str, artifact_id: str,
+    ) -> tuple[Path, sqlite3.Row]:
+        artifact = self.projects.resources.get_artifact(owner_id, project_id, artifact_id)
+        if artifact["status"] != "ready":
+            raise ServiceError(409, "artifact_not_ready", "成片尚未完成或已不可用")
+        with self.database.read() as connection:
+            job = connection.execute(
+                "SELECT status FROM jobs WHERE job_id = ? AND project_id = ? AND owner_id = ?",
+                (artifact["job_id"], project_id, owner_id),
+            ).fetchone()
+        if job is None or job["status"] != "succeeded":
+            raise ServiceError(409, "artifact_not_ready", "成片任务未成功完成")
+        path = self.store.resolve(artifact["storage_key"])
+        if not path.is_file():
+            raise ServiceError(410, "artifact_missing", "成片文件不可用，请重试渲染")
+        if (
+            path.stat().st_size != int(artifact["size_bytes"])
+            or hash_file(path) != artifact["content_hash"]
+        ):
+            raise ServiceError(410, "artifact_corrupt", "成片文件校验失败，请重试渲染")
+        return path, artifact

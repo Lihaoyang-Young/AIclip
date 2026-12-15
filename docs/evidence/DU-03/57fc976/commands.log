@@ -1,0 +1,29 @@
+# 基线 d97b7e3；修复 57fc97665a2cb9698f6692e035fc25cc7b826dc9
+
+# 在只有脚本副本、没有web/node_modules的隔离目录运行非法输出路径。
+# before: returncode=1, expected_path_error_present=false, module_not_found_present=true, destination_created=false
+# after:  returncode=1, expected_path_error_present=true,  module_not_found_present=false, destination_created=false
+
+.venv/Scripts/python.exe -m pytest tests/p3/test_du03_acceptance_tools.py -q
+# 2 passed（最终复跑2.07秒）
+
+.venv/Scripts/python.exe -m pytest
+# 159 passed, 0 skipped, 1 third-party deprecation warning, 252.35秒
+
+.venv/Scripts/python.exe scripts/export_openapi.py --check
+.venv/Scripts/python.exe scripts/check_phase3.py
+npm run generate:api --prefix web
+git diff --exit-code -- contracts/openapi.json web/src/api/generated.ts
+npm run check --prefix web
+# OpenAPI/文档/生成一致性通过；前端28 passed，typecheck/build通过
+
+# 首次E2E：全局Python缺jsonschema，服务未启动，未计通过。
+# 第二次E2E：项目venv正确，但正式5173持有Vite命令锁，未进入测试；未停服务/未bypass。
+
+git worktree add --detach C:/Users/lpp/AppData/Local/Temp/opencode/AIclip-du03-e2e-57fc976 57fc97665a2cb9698f6692e035fc25cc7b826dc9
+# 独立worktree中：npm ci --prefix web（134 packages，0 vulnerabilities）
+# PATH前置主工作区.venv/Scripts后：npm run test:e2e --prefix web
+# 12 passed, 59.1秒；独立15173/18002/19091和临时数据目录；本地Provider/合成媒体，非真实模型验收。
+
+git push origin feat/phase3-du03
+# PR #20 HEAD 57fc976；远端run 49509107587等待完成；未合并。

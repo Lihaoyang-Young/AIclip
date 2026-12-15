@@ -10,7 +10,7 @@ from __future__ import annotations
 
 import os
 from datetime import datetime
-from typing import Literal
+from typing import Any, Literal
 
 from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
 
@@ -24,14 +24,14 @@ APP_NAME: str = "AIclip"
 PHASE: str = "phase3"
 """当前开发阶段：第三阶段。"""
 
-CURRENT_DU: str = "DU-02"
-"""当前交付单元：账号、权限与持久项目。"""
+CURRENT_DU: str = "DU-03"
+"""当前交付单元：真实粗剪、持久任务与媒体。"""
 
 RELEASE_STAGE: Literal["skeleton"] = "skeleton"
 """发布形态：真实但最小的应用骨架（非完整业务、非 Mock 产品）。"""
 
-API_VERSION: str = "3.0.0-du02"
-"""第三阶段 DU-02 版本标识。"""
+API_VERSION: str = "3.0.0-du03"
+"""第三阶段 DU-03 版本标识。"""
 
 BASELINE_COMMIT: str = "7bdbd350568eac7f90bbe74253e5bc8818bc9aea"
 """AGENTS.md 与 tasks/DU-01.md 固定的计划基线 SHA，不随当前 HEAD 变化。"""
@@ -245,3 +245,289 @@ class ErrorResponse(BaseModel):
 
 class ConflictResponse(ErrorResponse):
     current_revision: int = Field(ge=1)
+
+
+# ---------------------------------------------------------------------------
+# DU-03 assets and media contracts
+# ---------------------------------------------------------------------------
+
+
+class SourceRangeResponse(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    start_us: int = Field(ge=0)
+    end_us: int = Field(ge=1)
+
+
+class AssetProbeResponse(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    video_start_us: int | None = Field(default=None, ge=0)
+    video_end_us: int | None = Field(default=None, ge=1)
+    container_duration_us: int | None = Field(default=None, ge=1)
+    has_audio: bool
+    video_stream_index: int | None = Field(default=None, ge=0)
+    audio_stream_index: int | None = Field(default=None, ge=0)
+    video_codec: str | None = None
+    audio_codec: str | None = None
+    width: int | None = Field(default=None, gt=0)
+    height: int | None = Field(default=None, gt=0)
+    pix_fmt: str | None = None
+    frame_rate: str | None = None
+    audio_sample_rate: int | None = Field(default=None, gt=0)
+    audio_channels: int | None = Field(default=None, gt=0)
+
+
+class AssetResponse(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    asset_id: str
+    project_id: str
+    media_type: Literal["video", "audio", "image"]
+    origin: Literal["upload", "generated"]
+    display_name: str
+    content_hash: str = Field(pattern=r"^[0-9a-f]{64}$")
+    size_bytes: int = Field(ge=0)
+    mime_type: str
+    probe: AssetProbeResponse
+    source_range: SourceRangeResponse
+    media_url: str
+    created_at: datetime
+
+    @model_validator(mode="after")
+    def _probe_matches_media_type(self) -> "AssetResponse":
+        if self.media_type == "video" and any(
+            value is None for value in (
+                self.probe.video_start_us,
+                self.probe.video_end_us,
+                self.probe.video_stream_index,
+                self.probe.video_codec,
+                self.probe.width,
+                self.probe.height,
+            )
+        ):
+            raise ValueError("video Asset requires complete selected video metadata")
+        if self.media_type == "audio" and (
+            not self.probe.has_audio
+            or self.probe.audio_stream_index is None
+            or not self.probe.audio_codec
+        ):
+            raise ValueError("audio Asset requires selected audio metadata")
+        return self
+
+
+class AssetListResponse(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    assets: list[AssetResponse]
+
+
+JobStatus = Literal[
+    "queued", "running", "waiting_approval", "succeeded", "failed",
+    "cancelled", "interrupted",
+]
+
+
+class JobResponse(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    job_id: str
+    project_id: str
+    type: str
+    status: JobStatus
+    input_revision: int = Field(ge=1)
+    input_hash: str = Field(pattern=r"^[0-9a-f]{64}$")
+    attempt: int = Field(ge=1)
+    progress: float = Field(ge=0, le=1)
+    cancel_requested: bool
+    result: Any = None
+    error_code: str | None = None
+    error_message: str | None = None
+    retry_of_job_id: str | None = None
+    created_at: datetime
+    updated_at: datetime
+    finished_at: datetime | None = None
+
+
+class JobListResponse(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    jobs: list[JobResponse]
+
+
+class ArtifactResponse(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    artifact_id: str
+    project_id: str
+    job_id: str
+    kind: str
+    revision: int = Field(ge=1)
+    content_hash: str = Field(pattern=r"^[0-9a-f]{64}$")
+    size_bytes: int = Field(ge=0)
+    mime_type: str
+    status: Literal["pending", "ready", "failed", "deleted"]
+    current: bool
+    download_url: str
+    created_at: datetime
+
+
+class ArtifactListResponse(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    artifacts: list[ArtifactResponse]
+
+
+WorkflowMode = Literal["auto", "collaborative", "fine"]
+Milestone = Literal["creation", "preference", "cut"]
+
+
+class RenderOptionsRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    subtitles: bool = False
+    keep_original: bool = True
+    fade: bool = False
+    music_asset_id: str | None = None
+
+
+class AssessmentJobCreateRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    asset_ids: list[str] = Field(min_length=1, max_length=50)
+    goal: str
+    target_duration_us: int = Field(ge=1_000_000, le=600_000_000)
+    prompt: str | None = None
+    skill_id: str = "campus"
+    mode: WorkflowMode = "collaborative"
+    render_options: RenderOptionsRequest = Field(default_factory=RenderOptionsRequest)
+    expected_revision: int = Field(ge=1)
+    idempotency_key: str = Field(min_length=1, max_length=128)
+
+
+class JobCreateResponse(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    job: JobResponse
+    project: ProjectResponse
+    created: bool
+
+
+class ApprovalRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    milestone: Milestone
+    plan_revision: int = Field(ge=1)
+    plan_hash: str = Field(pattern=r"^[0-9a-f]{64}$")
+    expected_revision: int = Field(ge=1)
+
+
+class ApprovalResponse(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    project: ProjectResponse
+    approved: bool
+
+
+class JobRetryRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    expected_revision: int = Field(ge=1)
+    idempotency_key: str = Field(min_length=1, max_length=128)
+
+
+class AssetBindingResponse(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    source_id: str
+    asset_id: str
+    content_hash: str = Field(pattern=r"^[0-9a-f]{64}$")
+
+
+class CreationStepResponse(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    node: str
+    source_ids: list[str]
+    evidence: str
+    action: str
+    purpose: str
+    fallback: str
+
+
+class CreationPlanResponse(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    revision: int = Field(ge=1)
+    goal: str
+    summary: str
+    steps: list[CreationStepResponse]
+    asset_bindings: list[AssetBindingResponse]
+
+
+class EditClipResponse(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    source_id: str
+    start_us: int = Field(ge=0)
+    end_us: int = Field(ge=1)
+    reason: str
+
+
+class ValidationIssueResponse(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    code: str
+    message: str
+    clip: int | None = None
+    repairable: bool = False
+
+
+class EditPlanResponse(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    schema_version: int = Field(ge=1)
+    workflow_id: str
+    revision: int = Field(ge=1)
+    clips: list[EditClipResponse]
+    repairs: list[ValidationIssueResponse]
+    preferences: list[ValidationIssueResponse]
+    asset_bindings: list[AssetBindingResponse]
+
+
+class PlanRefResponse(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    kind: str
+    revision: int = Field(ge=1)
+    hash: str = Field(pattern=r"^[0-9a-f]{64}$")
+
+
+class ConversationMessageResponse(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    role: Literal["user", "system"]
+    text: str
+    created_at: datetime
+
+
+class WorkspaceResponse(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    project: ProjectResponse
+    assets: list[AssetResponse]
+    jobs: list[JobResponse]
+    artifacts: list[ArtifactResponse]
+    workflow_mode: WorkflowMode
+    workflow_stage: str
+    pending_milestone: Milestone | None = None
+    goal: str = ""
+    target_duration_us: int | None = None
+    prompt: str | None = None
+    render_options: RenderOptionsRequest = Field(default_factory=RenderOptionsRequest)
+    conversation: list[ConversationMessageResponse] = Field(default_factory=list)
+    creation_plan: CreationPlanResponse | None = None
+    edit_plan: EditPlanResponse | None = None
+    creation_plan_ref: PlanRefResponse | None = None
+    edit_plan_ref: PlanRefResponse | None = None
+    last_success_artifact_id: str | None = None

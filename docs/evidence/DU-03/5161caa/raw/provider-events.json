@@ -1,0 +1,204 @@
+[
+  {
+    "job_id": "a73aaa637151459ea01f213888161956",
+    "type": "assessment",
+    "status": "succeeded",
+    "error_code": null,
+    "result": {
+      "cached": false,
+      "creation_plan_ref": {
+        "hash": "abff401fa857d1ac98eb1fc3ecccfd013123ddda05749d61dd035f04b5d79bb1",
+        "kind": "creation_plan",
+        "revision": 1
+      },
+      "provider_calls": 1
+    },
+    "events": [
+      {
+        "seq": 1,
+        "action": "created",
+        "status": "queued",
+        "payload_json": "{}",
+        "created_at": "2026-12-15T06:03:52.814900Z"
+      },
+      {
+        "seq": 2,
+        "action": "claimed",
+        "status": "running",
+        "payload_json": "{\"lease_generation\":1}",
+        "created_at": "2026-12-15T06:03:52.943010Z"
+      },
+      {
+        "seq": 3,
+        "action": "provider_started",
+        "status": "running",
+        "payload_json": "{\"call\":1,\"model\":\"qwen3.8-omni-flash\"}",
+        "created_at": "2026-12-15T06:03:53.624935Z"
+      },
+      {
+        "seq": 4,
+        "action": "provider_completed",
+        "status": "running",
+        "payload_json": "{\"call\":1,\"usage\":{\"completion_tokens\":3389,\"completion_tokens_details\":{\"reasoning_tokens\":2703,\"text_tokens\":686},\"prompt_tokens\":10725,\"prompt_tokens_details\":{\"audio_tokens\":566,\"cached_tokens\":0,\"text_tokens\":553,\"video_tokens\":9606},\"total_tokens\":14114}}",
+        "created_at": "2026-12-15T06:04:50.261864Z"
+      },
+      {
+        "seq": 5,
+        "action": "waiting_approval",
+        "status": "waiting_approval",
+        "payload_json": "{}",
+        "created_at": "2026-12-15T06:04:50.388631Z"
+      },
+      {
+        "seq": 6,
+        "action": "approved_complete",
+        "status": "succeeded",
+        "payload_json": "{}",
+        "created_at": "2026-12-15T06:04:52.060211Z"
+      }
+    ]
+  },
+  {
+    "job_id": "3be3cae314fd4a51be53059582c82407",
+    "type": "selection",
+    "status": "succeeded",
+    "error_code": null,
+    "result": {
+      "cached": false,
+      "edit_plan_ref": {
+        "hash": "fc2e40d74ec60aa14340225a2e3aaef0df2476444e517450768bc2ce13e201b3",
+        "kind": "edit_plan",
+        "revision": 2
+      },
+      "provider_calls": 1
+    },
+    "events": [
+      {
+        "seq": 1,
+        "action": "created",
+        "status": "queued",
+        "payload_json": "{}",
+        "created_at": "2026-12-15T06:04:52.094890Z"
+      },
+      {
+        "seq": 2,
+        "action": "claimed",
+        "status": "running",
+        "payload_json": "{\"lease_generation\":1}",
+        "created_at": "2026-12-15T06:04:52.489374Z"
+      },
+      {
+        "seq": 3,
+        "action": "provider_started",
+        "status": "running",
+        "payload_json": "{\"call\":1,\"model\":\"qwen3.8-omni-flash\"}",
+        "created_at": "2026-12-15T06:04:52.917618Z"
+      },
+      {
+        "seq": 4,
+        "action": "provider_completed",
+        "status": "running",
+        "payload_json": "{\"call\":1,\"usage\":{\"completion_tokens\":1170,\"completion_tokens_details\":{\"reasoning_tokens\":880,\"text_tokens\":290},\"prompt_tokens\":11354,\"prompt_tokens_details\":{\"audio_tokens\":566,\"cached_tokens\":10752,\"text_tokens\":1182,\"video_tokens\":9606},\"total_tokens\":12524}}",
+        "created_at": "2026-12-15T06:05:17.920967Z"
+      },
+      {
+        "seq": 5,
+        "action": "validation_repaired",
+        "status": "running",
+        "payload_json": "{\"codes\":[\"BOUNDARY_ROUNDING\"]}",
+        "created_at": "2026-12-15T06:05:17.977088Z"
+      },
+      {
+        "seq": 6,
+        "action": "waiting_approval",
+        "status": "waiting_approval",
+        "payload_json": "{}",
+        "created_at": "2026-12-15T06:05:18.079541Z"
+      },
+      {
+        "seq": 7,
+        "action": "approved_complete",
+        "status": "succeeded",
+        "payload_json": "{}",
+        "created_at": "2026-12-15T06:05:19.468212Z"
+      }
+    ]
+  },
+  {
+    "job_id": "96eb6b53f042417cbde7c5da0accc896",
+    "type": "render",
+    "status": "succeeded",
+    "error_code": null,
+    "result": {
+      "artifact_id": "b20665c9d1124a2da67698bfb81a00d6",
+      "effects": [
+        "字幕已写入画面，播放时直接显示"
+      ],
+      "subtitles_vtt": "WEBVTT\n\n00:00:11.513 --> 00:00:12.713\nGuys, what are you doing?\n\n00:00:15.753 --> 00:00:18.713\nTen points and penalties, that's something to watch for next thing.\n\n00:00:22.713 --> 00:00:26.033\nRobert representing the red team is operating 53 to 20.\n\n00:00:26.033 --> 00:00:27.313\nGo!\n\n00:00:31.713 --> 00:00:33.633\nTeam Red takes it all!\n",
+      "warnings": [
+        "video_01 的部分音频识别失败，对应字幕已跳过。"
+      ]
+    },
+    "events": [
+      {
+        "seq": 1,
+        "action": "created",
+        "status": "queued",
+        "payload_json": "{}",
+        "created_at": "2026-12-15T06:05:19.499053Z"
+      },
+      {
+        "seq": 2,
+        "action": "claimed",
+        "status": "running",
+        "payload_json": "{\"lease_generation\":1}",
+        "created_at": "2026-12-15T06:05:19.677893Z"
+      },
+      {
+        "seq": 3,
+        "action": "published",
+        "status": "succeeded",
+        "payload_json": "{\"artifact_id\":\"b20665c9d1124a2da67698bfb81a00d6\"}",
+        "created_at": "2026-12-15T06:05:34.748899Z"
+      }
+    ]
+  },
+  {
+    "job_id": "ef8e858ab2954d07b0f558b13a725505",
+    "type": "assessment",
+    "status": "waiting_approval",
+    "error_code": null,
+    "result": {
+      "cached": true,
+      "creation_plan_ref": {
+        "hash": "52a6d43ebd256f1aff0a17b7e068fc7249fc04e55a0b370689b924f6b34a1401",
+        "kind": "creation_plan",
+        "revision": 2
+      },
+      "provider_calls": 0
+    },
+    "events": [
+      {
+        "seq": 1,
+        "action": "created",
+        "status": "queued",
+        "payload_json": "{}",
+        "created_at": "2026-12-15T06:05:37.649639Z"
+      },
+      {
+        "seq": 2,
+        "action": "claimed",
+        "status": "running",
+        "payload_json": "{\"lease_generation\":1}",
+        "created_at": "2026-12-15T06:05:37.879935Z"
+      },
+      {
+        "seq": 3,
+        "action": "waiting_approval",
+        "status": "waiting_approval",
+        "payload_json": "{}",
+        "created_at": "2026-12-15T06:05:38.304738Z"
+      }
+    ]
+  }
+]

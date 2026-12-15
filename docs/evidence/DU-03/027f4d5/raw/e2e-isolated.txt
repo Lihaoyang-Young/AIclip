@@ -1,0 +1,25 @@
+
+> aiclip-web@3.0.0-du03 test:e2e
+> playwright test
+
+[WebServer] INFO:     Started server process [20512]
+[WebServer] INFO:     Waiting for application startup.
+[WebServer] INFO:     Application startup complete.
+[WebServer] INFO:     Uvicorn running on http://127.0.0.1:18002 (Press CTRL+C to quit)
+
+Running 12 tests using 1 worker
+
+  ok  1 e2e\du01.spec.ts:5:1 鈥?project home reads real API metadata and both entries create real projects (1.2s)
+  ok  2 e2e\du01.spec.ts:21:1 鈥?four-stage navigation and project deep-link refresh stay usable (2.0s)
+  ok  3 e2e\du01.spec.ts:40:1 鈥?a disconnected metadata request produces a visible error and retry recovers (1.4s)
+  ok  4 e2e\du01.spec.ts:53:1 鈥?1024px layout keeps project navigation and workspace controls in view (1.2s)
+  ok  5 e2e\du01.spec.ts:66:1 鈥?FastAPI serves the built project SPA deep link without a blank refresh (1.3s)
+  ok  6 e2e\du01.spec.ts:78:1 鈥?capture authenticated project home and workspace review screenshots (1.3s)
+  ok  7 e2e\du02.spec.ts:4:1 鈥?register, logout/login, two-project lifecycle, refresh and second-user isolation (2.9s)
+  ok  8 e2e\du02.spec.ts:59:1 鈥?small screens keep registration, logout and real project creation reachable (1.1s)
+  ok  9 e2e\du03.spec.ts:34:1 鈥?upload a real MP4, preview it and recover the Asset after refresh (2.0s)
+  ok 10 e2e\du03.spec.ts:90:1 鈥?local audio uploads, previews and reaches assessment only as selected music (3.1s)
+  ok 11 e2e\du03.spec.ts:110:1 鈥?a lost successful upload response retries with the same key without duplication (1.6s)
+  ok 12 e2e\du03.spec.ts:169:1 鈥?Chromium completes assessment, approvals, real Worker FFmpeg render and download (6.2s)
+
+  12 passed (36.9s)

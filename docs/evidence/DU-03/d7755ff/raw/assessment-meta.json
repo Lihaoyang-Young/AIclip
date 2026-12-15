@@ -1,0 +1,56 @@
+{
+  "model": "qwen3.8-omni-flash",
+  "api_url": "https://dashscope.aliyuncs.com/compatible-mode/v1/chat/completions",
+  "timeout_s": 300,
+  "target_total_s": 38,
+  "prompt_source": "custom",
+  "prompt_sha256": "548a494a1a996766",
+  "elapsed_s": 34.777,
+  "usage": {
+    "completion_tokens": 2533,
+    "completion_tokens_details": {
+      "reasoning_tokens": 1726,
+      "text_tokens": 807
+    },
+    "prompt_tokens": 10725,
+    "prompt_tokens_details": {
+      "audio_tokens": 566,
+      "cached_tokens": 0,
+      "text_tokens": 553,
+      "video_tokens": 9606
+    },
+    "total_tokens": 13258
+  },
+  "finished_at": "2026-12-15T12:40:04",
+  "sources": [
+    {
+      "source_id": "video_01",
+      "duration_s": 24.023999999999997
+    },
+    {
+      "source_id": "video_02",
+      "duration_s": 33.033
+    },
+    {
+      "source_id": "video_03",
+      "duration_s": 23.023
+    }
+  ],
+  "proxies": [
+    {
+      "source_id": "video_01",
+      "file": "proxy_video_01.mp4",
+      "bytes": 980789
+    },
+    {
+      "source_id": "video_02",
+      "file": "proxy_video_02.mp4",
+      "bytes": 1240811
+    },
+    {
+      "source_id": "video_03",
+      "file": "proxy_video_03.mp4",
+      "bytes": 989892
+    }
+  ]
+}

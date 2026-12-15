@@ -1,0 +1,114 @@
+{
+  "verdict": "technical_media_passed_creative_and_audio_review_pending",
+  "media": "S1-real.mp4",
+  "sha256": "ff707d6db2793b01d8549f8f73ccae0fcd93a740288d709a8f312adc4f12729a",
+  "bytes": 18498309,
+  "artifact_id": "b20665c9d1124a2da67698bfb81a00d6",
+  "edit_plan_revision": 2,
+  "target_seconds": 38.0,
+  "actual_duration_us": 38033333,
+  "expected_plan_duration_us": 38033333,
+  "tolerance_us": 66667,
+  "decoded_video_frames": 1141,
+  "expected_frames": 1141,
+  "video": {
+    "codec_name": "h264",
+    "pix_fmt": "yuv420p",
+    "width": 1280,
+    "height": 720,
+    "r_frame_rate": "30/1"
+  },
+  "audio": {
+    "codec_name": "aac",
+    "sample_rate": "48000",
+    "channels": 2
+  },
+  "full_decode": "passed",
+  "render_job_id": "96eb6b53f042417cbde7c5da0accc896",
+  "render_warnings": [
+    "video_01 的部分音频识别失败，对应字幕已跳过。"
+  ],
+  "subtitles_required": true,
+  "subtitle_cue_count": 5,
+  "subtitle_cues": [
+    {
+      "start_s": 11.513,
+      "end_s": 12.713,
+      "text": "Guys, what are you doing?"
+    },
+    {
+      "start_s": 15.753,
+      "end_s": 18.713,
+      "text": "Ten points and penalties, that's something to watch for next thing."
+    },
+    {
+      "start_s": 22.713,
+      "end_s": 26.033,
+      "text": "Robert representing the red team is operating 53 to 20."
+    },
+    {
+      "start_s": 26.033,
+      "end_s": 27.313,
+      "text": "Go!"
+    },
+    {
+      "start_s": 31.713,
+      "end_s": 33.633,
+      "text": "Team Red takes it all!"
+    }
+  ],
+  "frames": [
+    {
+      "time_s": 0,
+      "file": "frame-00-0.000.png"
+    },
+    {
+      "time_s": 2.517,
+      "file": "frame-01-2.517.png"
+    },
+    {
+      "time_s": 5.0,
+      "file": "frame-02-5.000.png"
+    },
+    {
+      "time_s": 10.0,
+      "file": "frame-03-10.000.png"
+    },
+    {
+      "time_s": 15.0,
+      "file": "frame-04-15.000.png"
+    },
+    {
+      "time_s": 15.533,
+      "file": "frame-05-15.533.png"
+    },
+    {
+      "time_s": 19.017,
+      "file": "frame-06-19.017.png"
+    },
+    {
+      "time_s": 20.0,
+      "file": "frame-07-20.000.png"
+    },
+    {
+      "time_s": 25.0,
+      "file": "frame-08-25.000.png"
+    },
+    {
+      "time_s": 30.0,
+      "file": "frame-09-30.000.png"
+    },
+    {
+      "time_s": 32.033,
+      "file": "frame-10-32.033.png"
+    },
+    {
+      "time_s": 35.0,
+      "file": "frame-11-35.000.png"
+    },
+    {
+      "time_s": 37.933,
+      "file": "frame-12-37.933.png"
+    }
+  ]
+}

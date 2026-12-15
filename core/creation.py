@@ -64,6 +64,8 @@ def parse_creation(
         fields = {key: row.get(key, "") for key in ("evidence", "action", "purpose", "fallback")}
         if any(not isinstance(value, str) for value in fields.values()):
             raise ValueError("素材评估说明格式有误")
+        if not references and fields["evidence"].strip():
+            raise ValueError("缺失素材不得虚构已拍画面或对白证据")
         required = ("evidence",) if references else ("action", "purpose", "fallback")
         if any(not fields[key].strip() for key in required):
             raise ValueError("叙事节点缺少素材依据、补拍动作、用途或可行降级方案")

@@ -2,6 +2,7 @@
 
 import json
 import re
+import threading
 from collections.abc import Callable
 from dataclasses import asdict, replace
 from pathlib import Path
@@ -34,6 +35,35 @@ _EDIT_CONTRACT = (
     '或先调用 {"tool":"inspect_sources","source_ids":["video_01"]} 查询指定原片的精确可剪区间、音轨和关联叙事节点。'
     '已有足够依据时直接组装；需要核对边界或来源时先查询。每次返回一个工具请求。'
 )
+
+
+def _microseconds(value: float) -> int:
+    return round(value * 1_000_000)
+
+
+def _validation_key(result: ValidationResult) -> tuple:
+    """Compare approved/revalidated content in the persisted microsecond domain.
+
+    Raw FFprobe/JSON floats can differ below one microsecond after API storage.
+    Revision, reasons, captions, issues, repairs and preferences remain exact.
+    """
+    plan = result.plan
+    plan_key = None if plan is None else (
+        plan.workflow_id,
+        tuple(
+            (clip.source_id, _microseconds(clip.start), _microseconds(clip.end), clip.reason)
+            for clip in plan.clips
+        ),
+        tuple(
+            (
+                caption.source_id, _microseconds(caption.start), _microseconds(caption.end),
+                caption.text,
+            )
+            for caption in plan.captions
+        ),
+        plan.discarded_captions,
+    )
+    return plan_key, result.revision, result.issue, result.repairs, result.preferences
 
 
 class Workspace:
@@ -112,7 +142,7 @@ class Workspace:
 
     def assess(
         self, uploads: tuple[Upload, ...], goal: str, skill: SceneSkill, options: RenderOptions, *,
-        assessor=None,
+        assessor=None, prompt_override: str | None = None,
     ) -> None:
         with self._lock:
             self._assert_sources(uploads)
@@ -128,7 +158,9 @@ class Workspace:
             self.sources = []
             self.sources = self._tool("probe", lambda: probe_uploads(uploads))
             self._source_paths = uploads
-            prompt = f"{skill.prompt}\n目标：{goal}\n必须逐项评估：{'、'.join(skill.nodes)}。"
+            prompt = prompt_override if prompt_override is not None else (
+                f"{skill.prompt}\n目标：{goal}\n必须逐项评估：{'、'.join(skill.nodes)}。"
+            )
             workflow = load_workflow(PRESET_ID)
             raw = self._tool("evaluate", lambda: (assessor or analyze)(
                 self.sources, workflow, folder, prompt_override=prompt,
@@ -223,7 +255,7 @@ class Workspace:
             prompt += "\n素材查询结果：\n" + json.dumps(result, ensure_ascii=False) + "\n现在请调用 assemble。"
         raise RuntimeError("模型没有完成剪辑方案")
 
-    def prepare_edit(self, *, selector=None) -> None:
+    def prepare_edit(self, *, selector=None, prompt_override: str | None = None) -> None:
         with self._lock:
             creation, skill = self.creation, self.skill
             self._require(
@@ -234,7 +266,7 @@ class Workspace:
             self._revision += 1
             self.validation = None
             self._edit_dir = Path(mkdtemp(prefix=f"edit-{self._revision}-", dir=self.directory))
-            prompt = (
+            prompt = prompt_override if prompt_override is not None else (
                 f"{skill.prompt}\n只根据已确认的创作计划安排片段，优先覆盖已有素材的节点。"
                 "按播放顺序列出 clips，理由说明对应内容。不得把缺失内容写成已拍摄事实。\n"
                 + json.dumps(asdict(creation), ensure_ascii=False)
@@ -265,7 +297,12 @@ class Workspace:
                 "preference_review" if self.authorization == "fine" and validation.preferences else "cut_review"
             )
 
-    def render(self) -> JobResult:
+    def render(
+        self,
+        *,
+        cancel_event: threading.Event | None = None,
+        asr_config: dict | None = None,
+    ) -> JobResult:
         with self._lock:
             validation = self.validation
             self._require(
@@ -288,10 +325,15 @@ class Workspace:
             checked = self._tool(
                 "validate", lambda: self._review(validation.revision - bool(validation.repairs)),
             )
-            self._require(checked == validation, "render", "校验结果与已批准的剪辑方案不一致")
+            self._require(
+                _validation_key(checked) == _validation_key(validation),
+                "render", "校验结果与已批准的剪辑方案不一致",
+            )
             render_dir = Path(mkdtemp(prefix="render-", dir=self._edit_dir))
             result = self._tool("render", lambda: publish_plan(
-                validation.plan, self.sources, render_dir, self.options, transcribe=self.options.subtitles,
+                validation.plan, self.sources, render_dir, self.options,
+                transcribe=self.options.subtitles, cancel_event=cancel_event,
+                asr_config=asr_config,
             ))
             self.last_success = result
             self.artifact_revision = validation.revision

@@ -1,0 +1,12 @@
+# 39bf3fe；本地Provider/离线检查。
+
+# v4新增断言先在v3失败；raw/prompt-v4-before.txt。
+# 初次v4后断言短语不连续失败保留于prompt-v4-after-initial.txt；随后用完整禁止短语匹配，4项通过。
+
+.\.venv\Scripts\python.exe -m pytest -q
+# 159 passed +9 subtests，0 skipped，137.27s。
+npm --prefix web run check
+# 28/28、typecheck、build通过。
+
+# 纯本地重建v4完整prompt/hash，S1 custom hash断言不变；无真实Provider。
+# 当前隔离E2E见raw/e2e-isolated.txt；真实v4待Review与API/Worker重启。

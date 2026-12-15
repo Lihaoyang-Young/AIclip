@@ -414,12 +414,14 @@ def test_auth_validation_secure_cookie_origin_and_failure_throttling(tmp_path: P
         ).status_code == 429
 
 
-def test_registration_tenth_slot_and_same_username_races(tmp_path: Path) -> None:
+def test_registration_unlimited_distinct_and_same_username_races(tmp_path: Path) -> None:
+    # Since 2026-12-15 the user explicitly removed the fixed ten-account cap.
+    # Ten existing accounts must not prevent additional distinct registrations.
     app = create_app(
         web_dist=tmp_path / "no-dist", data_dir=tmp_path / "capacity", secure_cookies=False
     )
     with _client(app) as setup:
-        for index in range(9):
+        for index in range(10):
             _register(setup, f"user-{index}")
         barrier = threading.Barrier(2)
 
@@ -434,11 +436,10 @@ def test_registration_tenth_slot_and_same_username_races(tmp_path: Path) -> None
                 ).status_code
 
         with ThreadPoolExecutor(max_workers=2) as executor:
-            statuses = list(executor.map(claim, ("last-A", "last-B")))
-        assert statuses.count(201) == 1, statuses
-        assert statuses.count(429) == 1, statuses
+            statuses = list(executor.map(claim, ("next-A", "next-B")))
+        assert statuses == [201, 201], statuses
         with app.state.database.read() as connection:
-            assert connection.execute("SELECT COUNT(*) FROM users").fetchone()[0] == 10
+            assert connection.execute("SELECT COUNT(*) FROM users").fetchone()[0] == 12
 
     race_app = create_app(
         web_dist=tmp_path / "no-dist", data_dir=tmp_path / "username", secure_cookies=False
@@ -927,7 +928,7 @@ def test_import_openapi_has_no_database_side_effect(tmp_path: Path) -> None:
     environment["AICLIP_DATA_DIR"] = str(data_dir)
     environment["AICLIP_SECURE_COOKIES"] = "0"
     root = Path(__file__).resolve().parents[2]
-    code = "import server.app; assert server.app.app.openapi()['info']['version'] == '3.0.0-du02'"
+    code = "import server.app; assert server.app.app.openapi()['info']['version'] == '3.0.0-du03'"
     subprocess.run(
         [sys.executable, "-c", code], cwd=root, env=environment, check=True, timeout=30
     )
@@ -942,11 +943,16 @@ def test_migration_checksum_future_version_partial_rollback_and_backup_failure(t
         tables = {row[0] for row in connection.execute(
             "SELECT name FROM sqlite_master WHERE type='table'"
         )}
-        migration = connection.execute("SELECT * FROM schema_migrations").fetchone()
+        migrations = connection.execute(
+            "SELECT * FROM schema_migrations ORDER BY version"
+        ).fetchall()
         assert int(connection.execute("PRAGMA user_version").fetchone()[0]) == SCHEMA_VERSION
         assert connection.execute("PRAGMA integrity_check").fetchone()[0] == "ok"
     assert EXPECTED_TABLES <= tables
-    assert migration["checksum"] == MIGRATIONS[1].checksum
+    assert [row["version"] for row in migrations] == [1, 2]
+    assert [row["checksum"] for row in migrations] == [
+        MIGRATIONS[1].checksum, MIGRATIONS[2].checksum,
+    ]
     database.initialize()  # restart/idempotent validation
 
     # Inject invalid DDL after users would have been created.  Transactional DDL
@@ -971,7 +977,9 @@ def test_migration_checksum_future_version_partial_rollback_and_backup_failure(t
     assert not names, f"partial migration leaked tables: {names}"
     failing.initialize()
     with failing.read() as connection:
-        assert connection.execute("SELECT COUNT(*) FROM schema_migrations").fetchone()[0] == 1
+        assert [row[0] for row in connection.execute(
+            "SELECT version FROM schema_migrations ORDER BY version"
+        )] == [1, 2]
 
     # Existing registry-only v0 gives us a real pre-migration object to back up.
     backup_settings = Settings.from_env(data_dir=tmp_path / "backup", secure_cookies=False)
@@ -1100,9 +1108,9 @@ def test_consistent_backup_atomic_write_and_immutable_publication(tmp_path: Path
     assert not list((tmp_path / "store").rglob("*.pending-*"))
 
 
-def test_openapi_exposes_only_du02_real_routes_and_unknown_api_error_shape(app: Any) -> None:
+def test_openapi_exposes_du03_asset_routes_and_unknown_api_error_shape(app: Any) -> None:
     schema = app.openapi()
-    assert schema["info"]["version"] == "3.0.0-du02"
+    assert schema["info"]["version"] == "3.0.0-du03"
     expected = {
         "/api/health",
         "/api/meta",
@@ -1112,6 +1120,17 @@ def test_openapi_exposes_only_du02_real_routes_and_unknown_api_error_shape(app: 
         "/api/auth/me",
         "/api/projects",
         "/api/projects/{project_id}",
+        "/api/projects/{project_id}/assets",
+        "/api/projects/{project_id}/assets/{asset_id}/media",
+        "/api/projects/{project_id}/workspace",
+        "/api/projects/{project_id}/assessment-jobs",
+        "/api/projects/{project_id}/plan-approvals",
+        "/api/projects/{project_id}/jobs",
+        "/api/projects/{project_id}/jobs/{job_id}",
+        "/api/projects/{project_id}/jobs/{job_id}/cancel",
+        "/api/projects/{project_id}/jobs/{job_id}/retry",
+        "/api/projects/{project_id}/artifacts",
+        "/api/projects/{project_id}/artifacts/{artifact_id}/download",
     }
     assert set(schema["paths"]) == expected
     with _client(app) as client:

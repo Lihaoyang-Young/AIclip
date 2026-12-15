@@ -1,0 +1,26 @@
+........................................................................ [ 49%]
+............................................................... [ 93%]
+..........                                                               [100%]
+============================== warnings summary ===============================
+.venv\Lib\site-packages\fastapi\testclient.py:1
+  C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-phase3-du02\.venv\Lib\site-packages\fastapi\testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.
+    from starlette.testclient import TestClient as TestClient  # noqa
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+============================ slowest 15 durations =============================
+10.49s call     tests/p3/test_du03_workflow.py::test_analysis_cache_restart_and_semantic_invalidation_matrix
+8.09s call     tests/p3/test_du03_workflow.py::test_collaborative_real_api_local_provider_ffmpeg_cache_and_failure_recovery
+5.84s call     tests/p3/test_du02_process.py::test_real_uvicorn_process_restart_preserves_project
+5.21s call     tests/p3/test_du03_workflow.py::test_analysis_cache_does_not_reanalyze_render_only_or_project_metadata_changes
+4.49s call     tests/p3/test_du03_workflow.py::test_short_music_loops_and_muting_original_removes_its_tone
+4.45s call     tests/p3/test_du03_workflow.py::test_server_subtitles_persist_mapped_vtt_and_are_burned_into_real_frames
+4.24s call     tests/p3/test_du03_workflow.py::test_music_mix_fade_and_missing_or_corrupt_music_fallback[corrupt]
+4.22s call     tests/p3/test_du03_workflow.py::test_music_mix_fade_and_missing_or_corrupt_music_fallback[missing]
+4.20s call     tests/p3/test_du03_workflow.py::test_fine_mode_requires_preference_before_cut_and_render
+4.18s call     tests/p3/test_du03_workflow.py::test_complete_workspace_restart_preserves_current_artifact_and_download
+3.96s call     tests/p3/test_du03_jobs.py::test_real_worker_process_interrupted_then_retry_succeeds
+3.87s call     tests/p3/test_du03_workflow.py::test_server_asr_failure_warns_and_preserves_decodable_original_audio
+3.61s call     tests/p3/test_du03_workflow.py::test_server_silent_input_skips_asr_and_exports_legal_silent_audio
+3.58s call     tests/p3/test_du03_workflow.py::test_auto_mode_uses_server_side_approvals_without_waiting
+3.53s call     tests/p3/test_du02.py::test_registration_tenth_slot_and_same_username_races
+145 passed, 1 warning, 9 subtests passed in 167.44s (0:02:47)

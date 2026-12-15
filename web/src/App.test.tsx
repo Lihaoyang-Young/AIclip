@@ -3,13 +3,13 @@ import userEvent from "@testing-library/user-event";
 import { MemoryRouter } from "react-router-dom";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import App from "./App";
-import type { AppMeta, Project } from "./api/client";
+import type { AppMeta, Asset, Project, Workspace } from "./api/client";
 
 const APP_META: AppMeta = {
   app_name: "AIclip",
-  version: "3.0.0-du02",
+  version: "3.0.0-du03",
   phase: "phase3",
-  du: "DU-02",
+  du: "DU-03",
   release_stage: "skeleton",
   baseline_commit: "7bdbd350568eac7f90bbe74253e5bc8818bc9aea",
   build_commit: "test-build",
@@ -36,6 +36,59 @@ function projectFixture(id: string, name: string, activeStage: Project["active_s
     schema_version: 1,
     created_at: NOW,
     updated_at: NOW,
+  };
+}
+
+function assetFixture(projectId = "p1"): Asset {
+  return {
+    asset_id: "a1",
+    project_id: projectId,
+    media_type: "video",
+    origin: "upload",
+    display_name: "01-context.mp4",
+    content_hash: "5dbdd8150105196c22ea3e646de1c40673ce56044bd8554fdf30db34e38fa687",
+    size_bytes: 11276953,
+    mime_type: "video/mp4",
+    probe: {
+      video_start_us: 0,
+      video_end_us: 24_000_000,
+      container_duration_us: 24_024_000,
+      has_audio: true,
+      video_stream_index: 0,
+      audio_stream_index: 1,
+      video_codec: "h264",
+      audio_codec: "aac",
+      width: 1280,
+      height: 720,
+      pix_fmt: "yuv420p",
+      frame_rate: "30000/1001",
+      audio_sample_rate: 48000,
+      audio_channels: 2,
+    },
+    source_range: { start_us: 0, end_us: 24_000_000 },
+    media_url: `/api/projects/${projectId}/assets/a1/media`,
+    created_at: NOW,
+  };
+}
+
+function workspaceFixture(project: Project): Workspace {
+  return {
+    project,
+    assets: [],
+    jobs: [],
+    artifacts: [],
+    workflow_mode: "collaborative",
+    workflow_stage: "assess",
+    pending_milestone: null,
+    goal: "",
+    target_duration_us: null,
+    render_options: { subtitles: false, keep_original: true, fade: false },
+    conversation: [],
+    creation_plan: null,
+    edit_plan: null,
+    creation_plan_ref: null,
+    edit_plan_ref: null,
+    last_success_artifact_id: null,
   };
 }
 
@@ -100,6 +153,16 @@ function installApi({ authenticated = true, initialProjects = [], onRequest }: {
       );
       projects = [...projects, created];
       return jsonResponse(created, 201);
+    }
+    const workspaceMatch = /^\/api\/projects\/([^/]+)\/workspace$/.exec(url.pathname);
+    if (workspaceMatch && method === "GET") {
+      const current = projects.find((item) => item.project_id === decodeURIComponent(workspaceMatch[1]));
+      return current ? jsonResponse(workspaceFixture(current)) : errorResponse(404, "project_not_found", "项目不存在或无权访问。");
+    }
+    const assetMatch = /^\/api\/projects\/([^/]+)\/assets$/.exec(url.pathname);
+    if (assetMatch && method === "GET") {
+      const current = projects.find((item) => item.project_id === decodeURIComponent(assetMatch[1]));
+      return current ? jsonResponse({ assets: [] }) : errorResponse(404, "project_not_found", "项目不存在或无权访问。");
     }
     const match = /^\/api\/projects\/([^/]+)$/.exec(url.pathname);
     if (match) {
@@ -379,5 +442,25 @@ describe("DU-01 workspace regressions in a DU-02 project context", () => {
     renderApp("/not-a-page");
     expect(await screen.findByRole("heading", { name: "没有找到这个页面" })).toBeInTheDocument();
     expect(screen.getByRole("link", { name: "返回项目首页" })).toHaveAttribute("href", "/");
+  });
+});
+
+describe("DU-03 real asset workspace", () => {
+  it("loads an Asset from the API and selects its authorized original preview", async () => {
+    const asset = assetFixture();
+    installApi({
+      initialProjects: [projectFixture("p1", "真实素材项目", "assets", "assets")],
+      onRequest: (url) => url.pathname === "/api/projects/p1/assets"
+        ? jsonResponse({ assets: [asset] })
+        : undefined,
+    });
+    const user = userEvent.setup();
+    renderApp("/projects/p1/workspace/assets");
+    const card = await screen.findByRole("button", { name: /01-context\.mp4/ });
+    expect(card).toHaveTextContent("含原声");
+    expect(card).toHaveTextContent("SHA-256 5dbdd8150105");
+    await user.click(card);
+    expect(screen.getByLabelText("原片预览 01-context.mp4")).toHaveAttribute("src", asset.media_url);
+    expect(screen.getByText("原片预览 · hash已校验")).toBeInTheDocument();
   });
 });
