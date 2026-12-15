@@ -8,4 +8,4 @@
 
 v3代码上的新增断言实际失败于缺少黄色六边形底座规则，见 `raw/prompt-v4-before.txt`。初次v4后测试因断言使用了不连续的“不得称为锥体”而失败，改断言为产品实际完整短语“不得称为黄色锥状标记或锥体”后4/4通过；初败保留于 `prompt-v4-after-initial.txt`，没有放宽产品文本。
 
-全量后端159项+9子测试、0 skip，137.27秒；前端28项/typecheck/build通过。当前E2E见raw。真实v4尚未运行，需独立预审及API/Worker重启。
+全量后端159项+9子测试、0 skip，137.27秒；前端28项/typecheck/build通过。当前E2E见raw。独立预审已通过，见 `review.md`；真实v4尚未运行，需API/Worker重启。
