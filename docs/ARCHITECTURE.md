@@ -72,6 +72,8 @@ ShootingPlan具有version、goal、script、storyboard_shots、checklist和progr
 CreationPlan复用当前叙事节点结构，扩充shot_id→asset/interval的匹配依据、缺口、补拍动作、用途、fallback、人工修正来源。拍摄计划只是参考；未匹配镜头不能阻断已有素材开剪。
 局部再生成必须指明目标集合和expected_revision，按编辑事务应用，未选产物与用户保护属性不被覆盖。
 
+2026-12-15起DU-09与DU-04并行：ShootingPlan使用自身version作为规划命令的expected_revision，在规划域提供同一写入口、独立候选快照、短数据库事务CAS、原子提交、属性保护和审计，不依赖尚未落地的Timeline IR或DU-05 undo/redo。规划revision与Timeline revision不得混用；后续统一命令服务通过明确适配收敛写路径，并回归R037，不能把规划保存退回last-write-wins。
+
 ## C-04 Timeline IR v1
 
 Project → Timeline → Track → Clip → Effect/Transition → Keyframe。Asset为独立媒体资源。每个对象有稳定ID。Timeline含schema_version、revision、timebase、fps(有理数)、canvas(width/height)、audio_sample_rate、tracks、transitions、duration、metadata。
