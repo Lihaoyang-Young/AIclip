@@ -23,6 +23,7 @@
 - 用户随后明确“已经给deepseek flash充值”。此为用户报告，未主动探查账号/余额；后续协作可继续用Flash，不切换产品Qwen。DU-05原Developer Flash `ses_d8586aa8bffeVS2QeSIBOEmiMU`已在新修复目录接续。
 - DU-07准备会话已完成提案/测量，交接见[preflight摘要](DU-07/preflight/summary.md)：三轮10/11、10/13、12/13；首次声道/EOF/分析窗问题均保留。V12双遍loudnorm高峰均比失败仍为-26.70 LUFS，不能写成普适归一化通过。新Flash协作`ses_d85371ae7ffeECUiC4VwQkIhqo`仅写`DU-07/normalization-probe/`，预登记有界处理策略并实际复测，不修改此前失败。
 - 新有界归一化协作已结束，见[报告](DU-07/normalization-probe/report.md)：最多6轮有界增益+限峰/独立AAC复测，12 native case通过；原V12在5轮达AAC -16.06 LUFS/-1.72 dBTP，代价为约30 dB瞬时限幅和明显动态压缩，不能静默应用或绕过手改保护。首轮旁路簿记脚本失败保留，原双遍loudnorm失败不改写。新独立Flash协作`ses_d852cf85fffeZl51TM7Vmv73HE`只写`normalization-review/`亲自核查短音频/增益上限/未授权动态/峰值及失败边界；仍不是DU07产品验收。
+- 上述独立DSP审查已结束：[8项风险/实际反例](DU-07/normalization-review/report.md)。测量/63媒体hash/25轮参数真实性通过，另实触发ceiling/gain-bound/max-attempts等安全失败；未误发成功。但native无动态授权门、短音频误归静音、WAV自动探测异常、sample limiter高频真峰值失败/平台、资源治理等不能直接产品化。后续DU07先在独立分支实现可复用受控DSP模块与真实测试，等DU06固定契约后集成统一命令/API/预览；不另建永久渲染入口，不以模块通过签AT。
 - 实际开发模型费用/Token未知，不填0；没有受控速度对照，不宣称加速倍数。
 
 ## DU-05正式R1：退回修复

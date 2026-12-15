@@ -1,0 +1,35 @@
+[aist#0:0/pcm_f32le @ 000002812db732c0] Guessed Channel Layout: stereo
+Input #0, wav, from 'C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-phase3-du05\runtime\du07-normalization-review\run-01\sandbox-root\runtime\du07-normalization-probe\run-01\R06b_E02_short_0p5s-attempt01.wav':
+  Metadata:
+    encoder         : Lavf63.11.101
+  Duration: 00:00:00.50, bitrate: 3073 kb/s
+  Stream #0:0: Audio: pcm_f32le ([3][0][0][0] / 0x0003), 48000 Hz, stereo, flt, 3072 kb/s
+Stream mapping:
+  Stream #0:0 -> #0:0 (pcm_f32le (native) -> pcm_s16le (native))
+[Parsed_ebur128_0 @ 000002812db93100] t: 0.0999792  TARGET:-23 LUFS    M:-120.7 S:-120.7     I: -70.0 LUFS       LRA:   0.0 LU  FTPK: -16.0 -16.0 dBFS  TPK: -16.0 -16.0 dBFS
+Output #0, null, to 'pipe:':
+  Metadata:
+    encoder         : Lavf63.11.101
+  Stream #0:0: Audio: pcm_s16le, 48000 Hz, stereo, s16, 1536 kb/s
+    Metadata:
+      encoder         : Lavc63.2.100 pcm_s16le
+[Parsed_ebur128_0 @ 000002812db93100] t: 0.199979   TARGET:-23 LUFS    M:-120.7 S:-120.7     I: -70.0 LUFS       LRA:   0.0 LU  FTPK: -16.0 -16.0 dBFS  TPK: -16.0 -16.0 dBFS
+[Parsed_ebur128_0 @ 000002812db93100] t: 0.299979   TARGET:-23 LUFS    M:-120.7 S:-120.7     I: -70.0 LUFS       LRA:   0.0 LU  FTPK: -16.0 -16.0 dBFS  TPK: -16.0 -16.0 dBFS
+[Parsed_ebur128_0 @ 000002812db93100] t: 0.399979   TARGET:-23 LUFS    M: -16.0 S:-120.7     I: -16.0 LUFS       LRA:   0.0 LU  FTPK: -16.0 -16.0 dBFS  TPK: -16.0 -16.0 dBFS
+[Parsed_ebur128_0 @ 000002812db93100] t: 0.499979   TARGET:-23 LUFS    M: -16.0 S:-120.7     I: -16.0 LUFS       LRA:   0.0 LU  FTPK: -16.0 -16.0 dBFS  TPK: -16.0 -16.0 dBFS
+[Parsed_ebur128_0 @ 000002812db93100] Summary:
+
+  Integrated loudness:
+    I:         -16.0 LUFS
+    Threshold: -26.0 LUFS
+
+  Loudness range:
+    LRA:         0.0 LU
+    Threshold:   0.0 LUFS
+    LRA low:     0.0 LUFS
+    LRA high:    0.0 LUFS
+
+  True peak:
+    Peak:      -16.0 dBFS
+[out#0/null @ 000002812daefac0] video:0KiB audio:94KiB subtitle:0KiB other streams:0KiB global headers:0KiB muxing overhead: unknown
+size=N/A time=00:00:00.50 bitrate=N/A speed=38.3x elapsed=0:00:00.01    
