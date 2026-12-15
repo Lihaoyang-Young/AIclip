@@ -1,6 +1,8 @@
-# HC-03 邀请（已发布 PR #20，等待人审）
+# HC-03 邀请（历史步骤，已通过）
 
-发布入口：[https://github.com/Lihaoyang-Young/AIclip/pull/20](https://github.com/Lihaoyang-Young/AIclip/pull/20)。当前仍是待 Human，不是通过记录。
+> 最终结果：HC-03于2026-12-15通过，PR #20已按用户授权合并。以下保留发布时的体验步骤和当时边界；正式结论见 [human.md](human.md)。
+
+发布入口：[https://github.com/Lihaoyang-Young/AIclip/pull/20](https://github.com/Lihaoyang-Young/AIclip/pull/20)。本文发布时仍是待 Human，不是通过记录。
 
 ## 待验收范围
 
@@ -24,4 +26,4 @@
 - 实际模型费用/请求ID未知，不填0；Chromium为主，未验Firefox/WebKit；未做生产部署。
 - 原HC-02只覆盖旧10人契约；取消上限已AI审查，仍需本次HC体验注册和项目隔离。
 
-本文不包含账号密码、Key、Cookie或Base64。用户已明确授权push和新建PR；未授权合并。
+本文不包含账号密码、Key、Cookie或Base64。发布时用户已授权push和新建PR、尚未授权合并；后续HC-03通过时用户明确授权合并，见 `human.md`。

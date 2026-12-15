@@ -1,8 +1,8 @@
 # AIclip · 新手视频创作工作台
 
-第三阶段使用 **React + TypeScript + FastAPI + SQLite**。DU-01～03已通过各自人类关卡；当前为 **DU-04：统一Timeline IR与基础手动编辑**（Developer验证/独立Review待完成），并与隔离工作区中的DU-09并行。
+第三阶段使用 **React + TypeScript + FastAPI + SQLite**。DU-01～03已通过各自人类关卡；当前开发线只负责 **DU-04：统一Timeline IR与基础手动编辑**（Developer验证/独立Review待完成）。DU-09由其他组员负责，进度以组员确认为准。
 
-DU-04在DU-03真实上传、持久Job/Worker和发布保护上新增：版本化多轨Timeline、旧EditPlan一次转换、稳定Clip/source hash、裁切/移动/排序/删除/替换、字幕与原声/音乐编辑、原片/代理即时预览、expected_revision CAS与整批幂等写入，以及从冻结IR执行的真实FFmpeg导出。删除保留黑色/静音空隙，排序只紧密重排联动组；正式成片经FFprobe和完整解码。独立R-04和HC-04尚未执行，本页不是验收通过声明。完整范围见[产品需求](docs/PRD.md)，实际进度见[路线图](docs/ROADMAP.md)，第二阶段原文保存在[历史快照](history/phase2/README.md)。
+DU-04在DU-03真实上传、持久Job/Worker和发布保护上新增：版本化多轨Timeline、旧EditPlan一次转换、稳定Clip/source hash、裁切/移动/排序/删除/替换、字幕与原声/音乐编辑、原片/代理即时预览、expected_revision CAS与整批幂等写入，以及从冻结IR执行的真实FFmpeg导出。删除保留黑色/静音空隙，排序只紧密重排联动组；正式成片经FFprobe和完整解码。独立R-04和HC-04尚未执行，本页不是验收通过声明。完整范围见[产品需求](docs/PRD.md)，实际进度见[路线图](docs/ROADMAP.md)，文档来源与归档边界见[文档索引](docs/README.md)，第二阶段原文保存在[历史快照](history/phase2/README.md)。
 
 ## 环境准备
 
@@ -105,10 +105,10 @@ $env:AICLIP_SECURE_COOKIES = '0'
 
 FastAPI 会为非 API 的 React 路径返回入口。登录并创建项目后，可直接刷新 `/projects/<项目ID>/workspace/editing`，不会空白或隐式选择其他项目。
 
-正式公网部署和DU-04独立Review/HC仍未完成；本地 Provider 的 FFmpeg 成片只作工程证据。本 DU 不作为生产发布完成证明。DU-03历史真实模型证据保持原提交来源；DU-04验证不发起真实付费Provider调用，自动分析与ASR使用隔离本地Provider。详见[验收契约](docs/ACCEPTANCE.md)和[RTM](docs/RTM.md)。
+正式公网部署和DU-04独立Review/HC仍未完成；本地 Provider 的 FFmpeg 成片只作工程证据。本 DU 不作为生产发布完成证明。DU-03历史真实模型证据保持原提交来源；DU-04产品验证不发起真实付费Qwen/ASR调用，自动分析与ASR使用隔离本地Provider。AT-004～006 的真实资源 API、运行任务删除、分析缓存、真实模型调用计数与 S1/S2 已完成技术补验，HC-03 已通过；审核机重建样例的字节差异和新版媒体未完整解码等限制保留在[人类验收记录](docs/evidence/DU-03/ddb0034/human.md)。详见[验收契约](docs/ACCEPTANCE.md)和[RTM](docs/RTM.md)。
 
 ## 开发治理
 
-按 `tasks/DU-01.md` 至 `tasks/DU-14.md` 顺序推进。每个 DU 必须经过真实运行、累计回归和独立 Reviewer，最后停在唯一 Human Checkpoint。DU-02 已通过 Developer、独立 Reviewer 和 HC-02 人类验收；AT-004～006 的真实路径子项仍按正式安排由 DU-03 累计补验。
+按[路线图](docs/ROADMAP.md)的声明前置推进。自2026-12-15起，DU-04多轨时间轴与DU-09拍摄规划并行，但当前开发线只负责DU-04，DU-09由其他组员负责。两线分别使用隔离分支、独立Reviewer及各自Human Checkpoint；DU-11在两线汇流前不得开始。每个DU仍必须经过真实运行和累计回归。DU-01～03已通过各自人类验收；AT-004～006的真实路径子项已在DU-03累计补验。
 
 第二阶段计划基线为 `7bdbd350568eac7f90bbe74253e5bc8818bc9aea`，本地注释 Tag 为 `phase2-final-20261208`。恢复代码时使用隔离检出，不覆盖当前工作；Tag 不等于数据库或媒体备份。
