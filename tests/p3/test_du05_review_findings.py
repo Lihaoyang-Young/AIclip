@@ -209,6 +209,133 @@ def test_review_e2_loop_music_duration_protection_and_agent_approval(
             assert len(_doc_payloads(app, project_id, "authorization_consumption")) == 1
 
 
+def test_review_e2_loop_multicommand_batch_protection_undo_and_single_use(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    with AgentProvider() as provider:
+        app, client, worker, project_id, assets, current = _prepare_stack(
+            tmp_path, monkeypatch, provider, name="ReviewE2Batch", videos=0, audio=True,
+        )
+        with client:
+            audio_asset = next(asset for asset in assets if asset["media_type"] == "audio")
+            added = _command(client, project_id, current, [{
+                "type": "add_clip", "track_id": "audio-music",
+                "asset_id": audio_asset["asset_id"], "timeline_start": 0, "loop": True,
+            }], key="e2b-add-loop")
+            music = _clips(added["timeline"], "music")[0]
+            # Two separate trim commands in one manual batch change the source range and the
+            # independent looping output duration; all three fields must be protected.
+            manual = _command(client, project_id, added, [
+                {
+                    "type": "trim_clip", "clip_id": music["id"],
+                    "source_in": 100_000, "source_out": 900_000, "link_mode": "current",
+                },
+                {
+                    "type": "trim_clip", "clip_id": music["id"],
+                    "timeline_end_us": 2_500_000, "link_mode": "current",
+                },
+            ], key="e2b-manual-batch")
+            after_manual = _clips(manual["timeline"], "music")[0]
+            assert (after_manual["source_in"], after_manual["source_out"], after_manual["duration_us"]) == (
+                100_000, 900_000, 2_500_000,
+            )
+            assert after_manual["protected_properties"] == ["duration_us", "source_in", "source_out"]
+            # The add_clip above and this two-command batch are each one manual step.
+            assert [entry["kind"] for entry in manual["history"]["undo_stack"]] == ["manual", "manual"]
+
+            provider.agent_commands = [{
+                "type": "trim_clip", "clip_id": music["id"],
+                "timeline_end_us": 3_500_000, "link_mode": "current",
+            }]
+            project = _project_get(client, project_id)
+            task = _agent_create(
+                client, project_id, instruction="批处理后只改循环输出时长",
+                context=_context(
+                    project_id, manual["timeline"]["revision"],
+                    selected=[music["id"]], track="audio-music",
+                ),
+                expected_revision=project["project_revision"], key="e2b-agent-duration",
+            )
+            assert task.status_code == 202, task.text
+            job_id = task.json()["job"]["job_id"]
+            assert worker.run_once() is True
+            job = _job_by_id(_workspace(client, project_id), job_id)
+            assert job["status"] == "waiting_approval", job
+            assert [
+                (c["clip_id"], c["property"], c["old_value"], c["new_value"])
+                for c in job["result"]["conflicts"]
+            ] == [(music["id"], "duration_us", 2_500_000, 3_500_000)]
+            assert _clips(_workspace(client, project_id)["timeline"], "music")[0]["duration_us"] == 2_500_000
+            assert _doc_payloads(app, project_id, "authorization") == []
+
+            grant = [{"clip_id": music["id"], "property": "duration_us"}]
+
+            def approve(key: str, expected_status: int = 201) -> Any:
+                response = client.post(
+                    f"/api/projects/{project_id}/authorizations",
+                    json={
+                        "timeline_id": manual["timeline"]["id"],
+                        "expected_revision": manual["timeline"]["revision"],
+                        "job_id": job_id, "grants": grant, "idempotency_key": key,
+                    },
+                    headers=_csrf(client),
+                )
+                assert response.status_code == expected_status, response.text
+                return response.json()
+
+            approved = approve("e2b-approve-duration")
+            assert approved["new_revision"] == manual["timeline"]["revision"] + 1
+            applied = _clips(approved["timeline"], "music")[0]
+            assert (applied["source_in"], applied["source_out"], applied["duration_us"]) == (
+                100_000, 900_000, 3_500_000,
+            )
+            assert len(approved["authorizations"]) == 1
+            assert approved["authorizations"][0]["status"] == "consumed"
+            assert [entry["kind"] for entry in _history(client, project_id)["undo_stack"]] == [
+                "manual", "manual", "agent",
+            ]
+            assert len(_doc_payloads(app, project_id, "authorization_consumption")) == 1
+
+            # Same-key replay after revision advances returns the original response without
+            # consuming a second authorization or touching the Timeline.
+            replay = approve("e2b-approve-duration", expected_status=200)
+            assert replay["created"] is False
+            assert replay["transaction_id"] == approved["transaction_id"]
+            assert replay["new_revision"] == approved["new_revision"]
+            assert len(_doc_payloads(app, project_id, "authorization_consumption")) == 1
+            assert len(_doc_payloads(app, project_id, "authorization")) == 1
+            # A new key cannot approve the consumed proposal again.
+            again = approve("e2b-approve-again", expected_status=409)
+            assert again["code"] in {"revision_conflict", "proposal_not_pending", "proposal_stale"}
+            assert len(_doc_payloads(app, project_id, "authorization_consumption")) == 1
+
+            # One undo reverses the whole Agent batch to the manual state; redo re-applies it.
+            undone = _command(
+                client, project_id, {"timeline": approved["timeline"]},
+                [{"type": "undo"}], key="e2b-undo-agent",
+            )
+            assert undone["new_revision"] == approved["new_revision"] + 1
+            undone_music = _clips(undone["timeline"], "music")[0]
+            assert (undone_music["source_in"], undone_music["source_out"], undone_music["duration_us"]) == (
+                100_000, 900_000, 2_500_000,
+            )
+            assert [entry["kind"] for entry in undone["history"]["undo_stack"]] == ["manual", "manual"]
+            assert [entry["kind"] for entry in undone["history"]["redo_stack"]] == ["agent"]
+            redone = _command(
+                client, project_id, {"timeline": undone["timeline"]},
+                [{"type": "redo"}], key="e2b-redo-agent",
+            )
+            assert redone["new_revision"] == undone["new_revision"] + 1
+            redone_music = _clips(redone["timeline"], "music")[0]
+            assert (redone_music["source_in"], redone_music["source_out"], redone_music["duration_us"]) == (
+                100_000, 900_000, 3_500_000,
+            )
+            assert [entry["kind"] for entry in redone["history"]["undo_stack"]] == [
+                "manual", "manual", "agent",
+            ]
+            assert len(_doc_payloads(app, project_id, "authorization_consumption")) == 1
+
+
 def test_review_e5_atomic_waiting_approval_rechecks_revision_after_dry_run(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch,
 ) -> None:
@@ -406,6 +533,113 @@ def test_review_e5_waiting_approval_atomic_checks_cancel_during_dry_run(
             assert _clips(ws["timeline"], "original")[0]["volume"] == 0.4
             assert _doc_payloads(app, project_id, "authorization") == []
 
+
+
+def test_review_e5_waiting_approval_fences_lost_lease_during_dry_run(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    with AgentProvider() as provider:
+        app, client, worker, project_id, assets, current = _prepare_stack(
+            tmp_path, monkeypatch, provider, name="ReviewE5Lease",
+        )
+        with client:
+            current = _add(client, project_id, current, assets[0], key="e5l-add")
+            audio = _clips(current["timeline"], "original")[0]
+            current = _command(client, project_id, current, [{
+                "type": "set_audio", "clip_id": audio["id"], "volume": 0.4, "muted": False,
+            }], key="e5l-manual-volume")
+            timeline = current["timeline"]
+            provider.agent_commands = [{
+                "type": "set_audio", "clip_id": audio["id"], "volume": 0.2,
+            }]
+            project = _project_get(client, project_id)
+            dryrun_done = threading.Event()
+            allow = threading.Event()
+            paused_once = {"value": False}
+            timelines = app.state.timeline_service
+            original = timelines.prepare_agent_batch
+
+            def paused(*args: Any, **kwargs: Any) -> Any:
+                result = original(*args, **kwargs)
+                if not paused_once["value"]:
+                    paused_once["value"] = True
+                    dryrun_done.set()
+                    assert allow.wait(20)
+                return result
+
+            timelines.prepare_agent_batch = paused  # type: ignore[method-assign]
+            try:
+                task = _agent_create(
+                    client, project_id, instruction="租约丢失不得进入待批准",
+                    context=_context(
+                        project_id, timeline["revision"],
+                        selected=[audio["id"]], track="audio-original",
+                    ),
+                    expected_revision=project["project_revision"], key="e5l-task",
+                )
+                assert task.status_code == 202, task.text
+                job_id = task.json()["job"]["job_id"]
+                results: list[Any] = []
+                thread = threading.Thread(
+                    target=lambda: results.append(worker.run_once()), daemon=True,
+                )
+                thread.start()
+                assert dryrun_done.wait(20), "Agent dry-run pause was not reached"
+                # Simulate a lease takeover/reclaim while the old worker is between dry-run
+                # and the waiting_approval write (new owner + generation).
+                with app.state.database.write(immediate=True) as connection:
+                    row = connection.execute(
+                        "SELECT lease_owner, lease_generation FROM jobs WHERE job_id = ?",
+                        (job_id,),
+                    ).fetchone()
+                    assert row is not None and row["lease_owner"] is not None
+                    updated = connection.execute(
+                        "UPDATE jobs SET lease_owner = 'other-worker', lease_generation = ? "
+                        "WHERE job_id = ? AND status = 'running' AND lease_owner = ? "
+                        "AND lease_generation = ?",
+                        (
+                            int(row["lease_generation"]) + 1, job_id,
+                            row["lease_owner"], int(row["lease_generation"]),
+                        ),
+                    )
+                    assert updated.rowcount == 1
+                allow.set()
+                thread.join(20)
+                assert results == [True]
+            finally:
+                timelines.prepare_agent_batch = original  # type: ignore[method-assign]
+
+            with app.state.database.read() as connection:
+                raw = connection.execute(
+                    "SELECT status, lease_owner, lease_generation, result_json, error_code "
+                    "FROM jobs WHERE job_id = ?", (job_id,),
+                ).fetchone()
+            assert raw is not None
+            assert raw["status"] == "running"
+            assert raw["lease_owner"] == "other-worker"
+            assert raw["result_json"] is None
+            assert raw["error_code"] is None
+            ws = _workspace(client, project_id)
+            job = _job_by_id(ws, job_id)
+            assert job["status"] == "running"
+            assert job["result"] is None
+            assert ws["timeline"]["revision"] == timeline["revision"]
+            assert _clips(ws["timeline"], "original")[0]["volume"] == 0.4
+            assert _doc_payloads(app, project_id, "authorization") == []
+            assert _doc_payloads(app, project_id, "authorization_consumption") == []
+            # No stale proposal exists to approve while the fencing owner is different.
+            approve = client.post(
+                f"/api/projects/{project_id}/authorizations",
+                json={
+                    "timeline_id": timeline["id"], "expected_revision": timeline["revision"],
+                    "job_id": job_id, "grants": [{"clip_id": audio["id"], "property": "volume"}],
+                    "idempotency_key": "e5l-approve",
+                },
+                headers=_csrf(client),
+            )
+            assert approve.status_code == 409
+            assert approve.json()["code"] == "proposal_not_pending"
+            assert _doc_payloads(app, project_id, "authorization") == []
 
 
 def test_review_e6_legacy_subtitle_recovery_rebases_history_and_preserves_subtitles(

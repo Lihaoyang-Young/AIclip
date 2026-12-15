@@ -6,4 +6,5 @@
 - `red-frontend-1.txt`：前端红测 **2 failed, 1 passed**：E1 AgentAssistant发送旧workspace project revision 4而非父级最新7；E7不一致快照未被拒绝且无即时重同步（E8 21冲突前端原无硬cap作为守护通过）。
 - `reviewer-repro-on-fix-1.txt`：修复过程中间版本（E6最初误选“恢复=独立可撤销事务”）运行正式Reviewer可分享脚本自检：E6仍`reproduces:true`（undo一次后字幕0/pending true/export 409），E7旧`timelines.current`暂停钩子不兼容新单快照reader而AssertionError（非产品缺陷复现）。据此改为历史rebase策略并保留初版失败日志。
 - `reviewer-repro-on-fix-3.txt`：最终修复后正式Reviewer脚本自检：E1/E2/E5/E6/E8 `reproduces:false`，E3/E4 `passed:true`；E6 `undo_kinds:["manual"]`, `undo_cues:1`, `undo_pending:false`, `export_status:202`。
-- 修复后日志见`green-*.txt`、`postfix-*.txt`、`final-*.txt`；正式R1原件/原DU05 `review-r1/`、`review-r1-resumed/`、`implementation/`、`b136614/`均未改写。
+- `red-extra-1.txt` / `red-extra-2.txt`：最终补强回归时新增E2同批两命令+单步undo/单次消费测试与E5 dry-run中丢失租约fencing测试；首跑时新测试自身两处期望写错（未计入前置`add_clip`的manual栈项；误以为authorization响应内嵌history而应调用`/timeline/history`），修正测试后`green-backend-8.txt` **2 passed in 7.48s**；均未放宽产品断言。
+- 修复后日志见`green-*.txt`、`postfix-*.txt`、`final-*.txt`、`final2-*.txt`；正式R1原件/原DU05 `review-r1/`、`review-r1-resumed/`、`implementation/`、`b136614/`均未改写。

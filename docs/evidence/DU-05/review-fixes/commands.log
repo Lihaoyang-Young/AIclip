@@ -66,3 +66,23 @@ git commit -m "fix: close DU-05 R1 findings E1 E2 E5 E6 E7 E8"
 # 0720dedbf69507f9446304110e933e8556658e2d
 git rev-parse HEAD
 # 随后仅docs证据SHA补记提交；产品树不变。
+
+# ===== 补强回归（最终提交；仅新增测试与证据，产品代码/契约零变化） =====
+& $py -m pytest tests/p3/test_du05_review_findings.py::test_review_e2_loop_multicommand_batch_protection_undo_and_single_use tests/p3/test_du05_review_findings.py::test_review_e5_waiting_approval_fences_lost_lease_during_dry_run -q --tb=short
+# 首跑测试自身两处笔误：raw/red-extra-1.txt、raw/red-extra-2.txt（保留）
+& $py -m pytest ...同两测试... -q --tb=short *> raw/green-backend-8.txt
+# 2 passed, 1 warning in 7.48s, EXIT=0
+& $py -m pytest tests/p3/test_du05.py tests/p3/test_du05_boundaries.py tests/p3/test_du05_contract.py tests/p3/test_du05_review_findings.py tests/p3/test_du05_review_contract.py tests/p3/test_du04_legacy_subtitles.py tests/p3/test_du04_review_recovery.py tests/p3/test_du04_boundaries.py -q --tb=short *> raw/final2-targeted.txt
+# 49 passed, 1 warning in 123.51s (0:02:03), EXIT=0
+npm --prefix web run check *> raw/final2-web-check.txt
+# typecheck通过; 13 test files / 81 tests passed; vite build 1.19s; EXIT=0
+& $py -m pytest -q --tb=short *> raw/final2-root-pytest.txt
+# 241 passed, 1 warning, 9 subtests passed in 470.26s (0:07:50), EXIT=0
+# E2E运行前端口检查：15173/18002/19091均无监听；仅用户127.0.0.1:18004(PID32452)在听，未触碰/未杀。
+$env:Path = "C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-phase3-du05\.venv\Scripts;$env:Path"; npm --prefix web run test:e2e *> raw/final2-e2e-full.txt
+# 19 passed (2.5m), EXIT=0; du05测试体14.3s；du01 6/du02 2/du03 4/du04 6/du05 1
+# 运行后端口复查：15173/18002/19091均无监听（Playwright已清理），仅用户18004保留（raw/final2-e2e-ports-after.txt）。
+& $py scripts\export_openapi.py --check *> raw/final2-openapi-check.txt
+# CHECK OK ... paths=26, EXIT=0
+& $py scripts\check_phase3.py *> raw/final2-docs-check.txt
+# 54历史blob, 62映射, 14 DU, 918活动相对链接通过, EXIT=0
