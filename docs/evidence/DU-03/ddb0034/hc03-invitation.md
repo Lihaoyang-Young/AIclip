@@ -1,4 +1,6 @@
-# HC-03 邀请草案（尚未发布/未执行）
+# HC-03 邀请（已发布 PR #20，等待人审）
+
+发布入口：[https://github.com/Lihaoyang-Young/AIclip/pull/20](https://github.com/Lihaoyang-Young/AIclip/pull/20)。当前仍是待 Human，不是通过记录。
 
 ## 待验收范围
 
@@ -22,4 +24,4 @@
 - 实际模型费用/请求ID未知，不填0；Chromium为主，未验Firefox/WebKit；未做生产部署。
 - 原HC-02只覆盖旧10人契约；取消上限已AI审查，仍需本次HC体验注册和项目隔离。
 
-本草案不包含账号密码、Key、Cookie或Base64。发布到GitHub需用户另行授权push和新建PR。
+本文不包含账号密码、Key、Cookie或Base64。用户已明确授权push和新建PR；未授权合并。
