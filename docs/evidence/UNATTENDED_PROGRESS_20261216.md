@@ -7,7 +7,7 @@
 | 职责 | 工作区/分支 | 基线/当前产品 | 正在执行 |
 | --- | --- | --- | --- |
 | 主恢复入口/DU-05原候选 | `AIclip-phase3-du05` / `feat/phase3-du05` | 产品`6e3ce79`，归档HEAD`9f4c1f95c8996d3285d3fb8b065046d1c3c476fd` | 原候选固定不动，保存Review原始证据与后续准备 |
-| DU-05修复Developer | `AIclip-phase3-du05-fixes` / `fix/phase3-du05-r1` | 从`9f4c1f9`隔离 | 处理独立实验E1/E2/E5/E6/E7/E8，正式修复结果尚待运行/提交/复审 |
+| DU-05修复候选/R2 | `AIclip-phase3-du05-fixes` / `fix/phase3-du05-r1` | 固定HEAD`5fbdd26774ea6bf8f42df3e1059464762c1ad30e`（产品0720ded，补强测试24acdb3） | Developer根241＋9子测试/前端81/E2E19通过，独立R2正在新固定候选上执行，尚未签通过 |
 | DU-06 Developer | `AIclip-phase3-du06` / `feat/phase3-du06` | 从`9f4c1f9`隔离；自身venv/npm依赖已安装成功 | Registry/转场/关键帧/混合预览D1～D3；之后需整合DU-05固定修复 |
 | DU-07 DSP Developer | `AIclip-phase3-du07` / `feat/phase3-du07` | 从`659497f474beba3eaf870c6a4ad808170671e2c2`隔离 | 先实现内部受控DSP模块/定向测试，暂不改共享Renderer/IR/API；待DU06固定后集成，不是DU07整体验收 |
 | DU-07准备 | 主恢复工作区`docs/evidence/DU-07/preflight/`、`normalization-probe/`、`normalization-review/` | 不改产品 | 原始DSP12/13；新有界归一化12 native case通过但强限幅损伤动态，独立核查失败边界中；非产品验收 |
@@ -32,6 +32,14 @@
 
 接替Reviewer亲自确认[正式R1不通过](DU-05/review-r1-resumed/review.md)：High E2/E6，Medium E1/E5/E7/E8。E1项目expected_revision未检查；E2循环音乐同时改源区间/输出时长漏保护duration；E5待批准发布竞态；E6旧字幕恢复与undo栈不一致（补证undo后export409）；E7 workspace跨读不一致导致旧Timeline＋新成功Job；E8超过20冲突无法一次授权。E7浏览器亲测能自动重读恢复，不主张永久陈旧UI。修复Developer已收到正式ID/精确验证要求；先复现红测试再修复，不能由原始累计绿掩盖。R2待固定修复SHA，尚未执行。
 
+### 固定修复候选与独立R2已启动
+
+- Developer固定HEAD`5fbdd26774ea6bf8f42df3e1059464762c1ad30e`，产品修复提交`0720dedbf69507f9446304110e933e8556658e2d`、补强测试`24acdb3bba7fc7032d0c90b915fdc9b5f2d6b20a`，其后仅证据；主会话实际核对clean与`0720ded..HEAD -- server web contracts`空差异。
+- Developer实测根pytest241 passed＋9子测试（470.26秒）、前端13文件81项/typecheck/build、官方E2E19、定向49；原始首红和最终日志在**修复工作区**`docs/evidence/DU-05/review-fixes/`，不是主工作区原候选产物。
+- 契约：E1项目CAS/幂等优先，E2循环独立duration保护，E5待批准原子复核，E6恢复历史rebase（恢复不是undo步，历史快照合入字幕），E7显式SQLite读快照/前端防护，E8授权上限按Clip×属性推导且精确scope不放宽。迁移/复杂历史边界仍须Reviewer独立验证，不能Developer自签。
+- 同一独立Reviewer `ses_d8542c979ffe2GppB8eotcC6dc`已转到修复工作区，只写`review-r2/`，要求逐条变体/全量/实际媒体复测；**R2进行中，尚无通过结论**。原R1仍保持不通过历史记录。
+- DU-06 Developer已收到固定SHA整合要求：安全保存自身修改后merge，逐项保留两侧语义并累计回归；不能ours/theirs全文件盖掉修复。后续R2发现仍须同步依赖。
+
 ## 自动恢复与GitHub
 
 - 自动化`aut_27abc570c001cAMM6TcoC2JvKh`，名称“AIclip 无人值守每小时续工检查”；每1小时向主会话`ses_da4b56b3effe1bLOYVW3J9aUT7`发提醒，首次`2026-12-16T02:24:53.131+08:00`。正常运行或所有授权工作已完则忽略；仅意外停止且仍有可做工作时恢复。不保证API底层连接永不断。
@@ -39,6 +47,7 @@
 - 后续已推送/回读：DU08空间实验首失败/校准与状态`5b65ea48cf43a7b3a1fda51c501d0bdfff4a77ca`；正式独立R1退修报告/脚本及RTM状态`e5ee1da40fa6fe049108692dc81b403782129dda`。均不改变待修产品6e3ce79。
 - DU07前期三轮DSP契约/失败与命令已归档并回读`95fdab723d11d43c176e8ee2a754017b1dd2df78`，不含大媒体或产品变更。
 - 新有界归一化方案/首失败`aebc2a645b04e2a34e435774d9598d2111a1c953`、独立风险报告/反例`659497f474beba3eaf870c6a4ad808170671e2c2`均已push并ls-remote核对；只是证据分支，不代表产品修复或验收通过。
+- DU-05修复分支已单独`git push -u origin fix/phase3-du05-r1`并ls-remote确认`5fbdd26774ea6bf8f42df3e1059464762c1ad30e`；未建PR/合并/发布。主存档分支和修复分支目前分别保留原候选/最新预研与固定修复，最终整合需保护两侧证据。
 - 分支push不触发当前仅main push/PR的CI；未主动创建产品PR，不把本地结果说成远端CI。后续稳定修复和DU-06～08依次归档并核对SHA。
 - HC-04 PR #23仍未有人类签核；HC-04～08可延期但不能算通过。正式真实Qwen/ASR验收仍缺新配置/费用授权，完成无关工程工作后再明确列待办。
 
