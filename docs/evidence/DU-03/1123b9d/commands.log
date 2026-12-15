@@ -1,0 +1,9 @@
+# 1123b9d；本地Provider/离线。
+
+# v6新增断言在v5实际失败；raw/prompt-v6-before.txt。修复后4项通过。
+.\.venv\Scripts\python.exe -m pytest -q
+# 159 passed +9 subtests，0 skipped，211.91s。
+npm --prefix web run check
+# 28/28、typecheck、build通过。
+# 纯本地重建v6 hash并断言S1 custom不变；无真实Provider。
+# 当前E2E见raw/e2e-isolated.txt；真实v6待Review和重启。
