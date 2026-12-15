@@ -1,0 +1,7 @@
+{
+  "returncode": 1,
+  "expected_path_error_present": true,
+  "module_not_found_present": false,
+  "destination_created": false,
+  "stderr": "file:///C:/Users/lpp/AppData/Local/Temp/opencode/AIclip-phase3-du02/runtime/du03-ci-import-repro/after/scripts/du03_real_acceptance.mjs:19\n  throw new Error(\"Real acceptance output must be a subdirectory of the ignored repository runtime/\");\n        ^\n\nError: Real acceptance output must be a subdirectory of the ignored repository runtime/\n    at file:///C:/Users/lpp/AppData/Local/Temp/opencode/AIclip-phase3-du02/runtime/du03-ci-import-repro/after/scripts/du03_real_acceptance.mjs:19:9\n    at ModuleJob.run (node:internal/modules/esm/module_job:561:25)\n    at async node:internal/modules/esm/loader:647:26\n    at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:101:5)\n\nNode.js v24.22.1\n"
+}
