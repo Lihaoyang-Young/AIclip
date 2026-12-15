@@ -1123,6 +1123,10 @@ def test_openapi_exposes_du03_asset_routes_and_unknown_api_error_shape(app: Any)
         "/api/projects/{project_id}/assets",
         "/api/projects/{project_id}/assets/{asset_id}/media",
         "/api/projects/{project_id}/workspace",
+        # DU-09 extends the cumulative contract. Keep this a closed route set
+        # so missing legacy endpoints and unexpected API additions still fail.
+        "/api/projects/{project_id}/plans",
+        "/api/projects/{project_id}/plan-commands",
         "/api/projects/{project_id}/assessment-jobs",
         "/api/projects/{project_id}/plan-approvals",
         "/api/projects/{project_id}/jobs",
@@ -1133,6 +1137,23 @@ def test_openapi_exposes_du03_asset_routes_and_unknown_api_error_shape(app: Any)
         "/api/projects/{project_id}/artifacts/{artifact_id}/download",
     }
     assert set(schema["paths"]) == expected
+    planning = schema["paths"]["/api/projects/{project_id}/plans"]
+    commands = schema["paths"]["/api/projects/{project_id}/plan-commands"]
+    assert set(planning) == {"get"}
+    assert set(commands) == {"post"}
+    assert planning["get"]["responses"]["200"]["content"]["application/json"]["schema"] == {
+        "$ref": "#/components/schemas/PlanningResponse",
+    }
+    assert commands["post"]["requestBody"]["content"]["application/json"]["schema"] == {
+        "$ref": "#/components/schemas/PlanCommand",
+    }
+    assert commands["post"]["responses"]["200"]["content"]["application/json"]["schema"] == {
+        "$ref": "#/components/schemas/PlanningCommandResponse",
+    }
+    assert commands["post"]["responses"]["409"]["content"]["application/json"]["schema"] == {
+        "$ref": "#/components/schemas/PlanningConflictResponse",
+    }
+    assert {"401", "403", "404", "409", "422", "429"} <= set(commands["post"]["responses"])
     with _client(app) as client:
         unknown = client.get("/api/not-implemented")
         assert unknown.status_code == 404
