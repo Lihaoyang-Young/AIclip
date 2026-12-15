@@ -28,3 +28,51 @@ Running 21 tests using 1 worker
 [b2-cleanup] {"taps":1,"gainValues":[1.5],"contextStates":["closed"],"closes":1,"disconnects":2}
   ok 15 e2e\du04-playback.spec.ts:296:1 鈥?real WebAudio gain produces proportionally louder PCM RMS above 1 and cleans up on navigation (7.1s)
   ok 16 e2e\du04-playback.spec.ts:520:1 鈥?real Chromium without AudioContext clearly marks >1 volume as approximate preview (2.7s)
+
+  ok 17 e2e\du04.spec.ts:142:1 鈥?Chromium edits each Timeline operation with immediate preview and real FFmpeg export (1.0m)
+  ok 18 e2e\du04.spec.ts:262:1 鈥?Timeline playback error switches to a real proxy without an export job (2.5s)
+
+  ok 19 e2e\du05.spec.ts:76:1 鈥?Chromium DU-05 human-AI transaction, protected volume approval, undo/redo, chips, conflict and real export (12.7s)
+  x  20 e2e\du06.spec.ts:35:1 鈥?DU06 GUI transition preflight + loopback Agent curves + real low-res preview/export + one undo (29.5s)
+
+  ok 21 e2e\du06.spec.ts:135:1 鈥?DU06 fixed browser/FFmpeg opacity vectors and Chinese subtitle timing (7.9s)
+
+
+  1) e2e\du06.spec.ts:35:1 鈥?DU06 GUI transition preflight + loopback Agent curves + real low-res preview/export + one undo 
+
+    Error: expect(received).toBe(expected) // Object.is equality
+
+    Expected: 5
+    Received: 4
+
+    Call Log:
+    - Timeout 25000ms exceeded while waiting on the predicate
+
+      66 |   await assistant.getByLabel("鍛婅瘔 AI 鎯虫€庝箞鏀?).fill("E2E_DU06_EFFECTS 缁欏綋鍓嶉暅澶存帹杩戝拰閫忔槑搴﹀彉鍖?);
+      67 |   await assistant.getByRole("button", { name: "鍙戦€佺粰 AI" }).click();
+    > 68 |   await expect.poll(async () => (await workspace(page, pid)).timeline.revision, { timeout: 25_000 }).toBe(5);
+         |                                                                                                      ^
+      69 |   let state = await workspace(page, pid);
+      70 |   const agent = state.jobs.find((j: any) => j.type === "agent_edit");
+      71 |   expect(agent.status).toBe("succeeded");
+        at C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-phase3-du06\web\e2e\du06.spec.ts:68:102
+
+    attachment #1: screenshot (image/png) 鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€
+    test-results\du06-DU06-GUI-transition-p-0ec93-res-preview-export-one-undo\test-failed-1.png
+    鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€
+
+    Error Context: test-results\du06-DU06-GUI-transition-p-0ec93-res-preview-export-one-undo\error-context.md
+
+    attachment #3: trace (application/zip) 鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€
+    test-results\du06-DU06-GUI-transition-p-0ec93-res-preview-export-one-undo\trace.zip
+    Usage:
+
+        npx playwright show-trace test-results\du06-DU06-GUI-transition-p-0ec93-res-preview-export-one-undo\trace.zip
+
+    鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€
+
+  1 failed
+    e2e\du06.spec.ts:35:1 鈥?DU06 GUI transition preflight + loopback Agent curves + real low-res preview/export + one undo 
+  20 passed (3.2m)
+
+Wall start=2026-12-16T02:19:47.4633397+08:00 end=2026-12-16T02:23:01.6410647+08:00 exit=1
