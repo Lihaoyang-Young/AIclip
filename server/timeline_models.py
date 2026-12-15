@@ -294,6 +294,41 @@ def frame_index(time_us: int, fps: Rational) -> int:
     return (numerator + denominator // 2) // denominator
 
 
+def frame_time_bounds(frame: int, fps: Rational) -> tuple[int, int]:
+    """Return the inclusive integer-microsecond interval mapping to ``frame``.
+
+    ``frame_index(t, fps) == frame`` exactly for every integer ``t`` in
+    ``[low, high]``.  The returned bounds can be negative for frame 0; callers
+    clamp timeline times to zero.
+    """
+    if frame < 0:
+        raise ValueError("frame must be non-negative")
+    denominator = TIMEBASE * fps.den
+    half = denominator // 2
+    low = -((-(frame * denominator - half)) // fps.num)
+    high = ((frame + 1) * denominator - half - 1) // fps.num
+    return low, high
+
+
+def legacy_frame_boundaries(durations_us: list[int], fps: Rational) -> tuple[int, ...]:
+    """Recompute the legacy renderer's cumulative frame allocation once.
+
+    The old DU-03 renderer rounded each cumulative elapsed time (with a
+    one-frame minimum per segment) instead of summing independently rounded
+    segment lengths.  This integer version uses the current absolute
+    ``frame_index`` rounding consistently and returns cumulative frame ends
+    ``[0, F1, F2, ...]`` in one deterministic pass.
+    """
+    boundaries = [0]
+    elapsed = 0
+    for duration in durations_us:
+        if duration <= 0:
+            raise ValueError("legacy clip duration must be positive")
+        elapsed += duration
+        boundaries.append(max(boundaries[-1] + 1, frame_index(elapsed, fps)))
+    return tuple(boundaries)
+
+
 def quantized_clip_frames(clip: TimelineClip, fps: Rational) -> tuple[int, int]:
     start = frame_index(clip.timeline_start, fps)
     end = max(start + 1, frame_index(clip.timeline_start + clip.duration_us, fps))

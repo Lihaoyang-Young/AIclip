@@ -554,3 +554,100 @@ def test_real_proxy_fallback_is_decodable_cached_and_owner_scoped(tmp_path: Path
         assert again.status_code == 206 and again.content == response.content[:100]
         _register(other, "DU04ProxyOther")
         assert other.get(asset["media_url"] + "?proxy=1").status_code == 404
+
+
+def test_looped_music_repeats_selected_source_range_in_real_export(tmp_path: Path) -> None:
+    """Loop the chosen middle quarter, never the unselected tail of an Asset."""
+    video = _video(tmp_path / "loop-range.mp4", duration=1)
+    music_path = tmp_path / "three-tones.wav"
+    subprocess.run([
+        "ffmpeg", "-nostdin", "-v", "error", "-xerror", "-y",
+        "-f", "lavfi", "-i", "sine=frequency=400:sample_rate=48000:duration=0.25",
+        "-f", "lavfi", "-i", "sine=frequency=800:sample_rate=48000:duration=0.25",
+        "-f", "lavfi", "-i", "sine=frequency=1200:sample_rate=48000:duration=0.25",
+        "-filter_complex", "[0:a][1:a][2:a]concat=n=3:v=0:a=1[music]",
+        "-map", "[music]", str(music_path),
+    ], check=True, capture_output=True, timeout=60)
+    app = create_app(web_dist=tmp_path / "no-dist", data_dir=tmp_path / "data", secure_cookies=False)
+    with _client(app) as client:
+        _register(client, "DU04LoopRange")
+        project = _project(client)
+        asset = _upload(client, project["project_id"], video, 1)
+        music = _upload(client, project["project_id"], music_path, 2, media_type="audio")
+        current = _add(client, project["project_id"], _timeline(client, project["project_id"]), asset, key="add")
+        current = _command(client, project["project_id"], current, [{
+            "type": "add_clip", "track_id": "audio-music", "asset_id": music["asset_id"],
+            "source_in": 250_000, "source_out": 500_000, "loop": True,
+        }], key="add-selected-loop")
+        current = _command(client, project["project_id"], current, [
+            {"type": "trim_clip", "clip_id": _clips(current["timeline"], "music")[0]["id"], "timeline_end_us": 1_000_000},
+            {"type": "set_audio", "clip_id": _clips(current["timeline"], "original")[0]["id"], "muted": True},
+        ], key="extend-loop")
+        job = _export(client, project["project_id"], current, "export-selected-loop")
+        assert _worker(app).run_once()
+        workspace = client.get(f"/api/projects/{project['project_id']}/workspace").json()
+        result = next(item for item in workspace["jobs"] if item["job_id"] == job["job"]["job_id"])
+        assert result["status"] == "succeeded", result
+        artifact = next(item for item in workspace["artifacts"] if item["job_id"] == result["job_id"])
+        output = tmp_path / "selected-loop.mp4"
+        output.write_bytes(client.get(artifact["download_url"]).content)
+        _decode(output)
+        pcm = subprocess.run([
+            "ffmpeg", "-v", "error", "-i", str(output), "-ac", "1", "-ar", "48000", "-f", "s16le", "-",
+        ], check=True, capture_output=True, timeout=60).stdout
+        samples = np.frombuffer(pcm, dtype=np.int16).astype(np.float64)
+        for quarter in range(4):
+            # Exclude AAC/loop boundary transients and inspect each repetition.
+            chunk = samples[quarter * 12_000 + 2_400:quarter * 12_000 + 9_600]
+            spectrum = np.abs(np.fft.rfft(chunk))
+            frequencies = np.fft.rfftfreq(chunk.size, 1 / 48_000)
+            amplitudes = {hz: spectrum[np.argmin(np.abs(frequencies - hz))] for hz in (400, 800, 1200)}
+            assert amplitudes[800] > max(amplitudes[400], amplitudes[1200]) * 20, (quarter, amplitudes)
+
+
+def test_trimmed_video_uses_source_time_and_keeps_a_short_final_frame(tmp_path: Path) -> None:
+    source = tmp_path / "three-colors.mp4"
+    subprocess.run([
+        "ffmpeg", "-nostdin", "-v", "error", "-xerror", "-y",
+        "-f", "lavfi", "-i", "color=c=red:s=320x180:r=30:d=1",
+        "-f", "lavfi", "-i", "color=c=blue:s=320x180:r=30:d=1",
+        "-f", "lavfi", "-i", "color=c=green:s=320x180:r=30:d=1",
+        "-filter_complex", "[0:v][1:v][2:v]concat=n=3:v=1:a=0[video]",
+        "-map", "[video]", "-c:v", "libx264", "-pix_fmt", "yuv420p", str(source),
+    ], check=True, capture_output=True, timeout=60)
+    source_hash = hashlib.sha256(source.read_bytes()).hexdigest()
+    app = create_app(web_dist=tmp_path / "no-dist", data_dir=tmp_path / "data", secure_cookies=False)
+    with _client(app) as client:
+        _register(client, "DU04SourceTime")
+        project = _project(client)
+        asset = _upload(client, project["project_id"], source, 1)
+        current = _timeline(client, project["project_id"])
+        current = _command(client, project["project_id"], current, [
+            {"type": "add_clip", "track_id": "video-v1", "asset_id": asset["asset_id"],
+             "source_in": 1_200_000, "source_out": 1_700_000, "timeline_start": 0},
+            {"type": "add_clip", "track_id": "video-v1", "asset_id": asset["asset_id"],
+             "source_in": 2_200_000, "source_out": 2_500_000, "timeline_start": 500_000},
+            {"type": "add_clip", "track_id": "video-v1", "asset_id": asset["asset_id"],
+             "source_in": 100_000, "source_out": 101_000, "timeline_start": 800_000},
+        ], key="source-ranges")
+        job = _export(client, project["project_id"], current, "export-source-ranges")
+        assert _worker(app).run_once()
+        workspace = client.get(f"/api/projects/{project['project_id']}/workspace").json()
+        result = next(item for item in workspace["jobs"] if item["job_id"] == job["job"]["job_id"])
+        assert result["status"] == "succeeded", result
+        artifact = next(item for item in workspace["artifacts"] if item["job_id"] == result["job_id"])
+        output = tmp_path / "source-ranges.mp4"
+        output.write_bytes(client.get(artifact["download_url"]).content)
+        _decode(output)
+        probe = _probe(output)
+        assert int(next(stream for stream in probe["streams"] if stream["codec_type"] == "video")["nb_read_frames"]) == 25
+        blue, green, red = (_frame(output, at).mean(axis=(0, 1)) for at in (0.2, 0.6, 0.8))
+        assert blue[2] > 180 and max(blue[:2]) < 10
+        assert green[1] > 90 and max(green[::2]) < 10
+        assert red[0] > 180 and max(red[1:]) < 10
+        # A video-only source still yields a decodable, silent stereo AAC track.
+        pcm = subprocess.run([
+            "ffmpeg", "-v", "error", "-i", str(output), "-ac", "1", "-f", "s16le", "-",
+        ], check=True, capture_output=True, timeout=60).stdout
+        assert np.max(np.abs(np.frombuffer(pcm, dtype=np.int16).astype(np.int32))) <= 2
+    assert hashlib.sha256(source.read_bytes()).hexdigest() == source_hash

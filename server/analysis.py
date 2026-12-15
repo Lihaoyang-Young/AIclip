@@ -17,7 +17,7 @@ from core.creation import CreationPlan, parse_creation
 from core.editor import _segment_lengths
 from core.pipeline import probe_uploads
 from core.scene import SceneSkill, load_skills
-from core.schemas import RenderOptions, Upload, validate_plan
+from core.schemas import RenderOptions, Upload, validate_captions, validate_plan
 from core.validator import ValidationIssue, ValidationResult
 from core.workflow import PRESET_ID
 from core.workspace import Workspace
@@ -82,6 +82,23 @@ def _creation_semantics(creation: CreationPlan) -> dict[str, Any]:
         "summary": creation.summary,
         "steps": [asdict(step) for step in creation.steps],
     }
+
+
+def sanitize_asr_captions(
+    rows: Any, sources: list[Any],
+) -> tuple[tuple[Any, ...], tuple[str, ...]]:
+    """Validate raw ASR rows through the legacy caption contract.
+
+    Returns ``(captions, warnings)``. Invalid rows (non-string/blank/NUL/too
+    long text, unknown source, bad or out-of-range time) are discarded and
+    summarized in one warning; they never become Timeline clips or fail the
+    selection job. Reusable by the F-04 legacy subtitle job.
+    """
+    captions, discarded = validate_captions(rows, sources)
+    warnings: tuple[str, ...] = ()
+    if discarded:
+        warnings = (f"已跳过 {discarded} 条无效字幕。",)
+    return captions, warnings
 
 
 def _validation(payload: dict[str, Any], sources: list, workflow_id: str) -> ValidationResult:
@@ -569,6 +586,29 @@ class AnalysisService:
             ).fetchone()
         return row is not None
 
+    def _assert_selection_base(
+        self, claimed: ClaimedJob, creation_ref: dict[str, Any],
+    ) -> None:
+        """Reject a stale selection before model/ASR work or at transaction CAS."""
+        with self.database.read() as connection:
+            project = connection.execute(
+                "SELECT * FROM projects WHERE project_id = ? AND owner_id = ? "
+                "AND status = 'active'",
+                (claimed.project_id, claimed.owner_id),
+            ).fetchone()
+            if project is None:
+                raise ServiceError(409, "stale_job", "项目不可执行旧选段任务")
+            state = _json_loads(project["state_json"])
+            if (
+                state.get("selection_input_hash") != claimed.input_hash
+                or state.get("creation_plan_ref") != creation_ref
+            ):
+                raise ServiceError(409, "stale_job", "已有新的选段输入，旧任务未执行")
+            self.plans.selection_base_ref(
+                connection, claimed.owner_id, claimed.project_id, state,
+                claimed.input.get("base_timeline_ref"),
+            )
+
     def select(self, claimed: ClaimedJob, context: JobContext) -> JobOutcome:
         settings = claimed.input["analysis_settings"]
         with self.database.read() as connection:
@@ -587,6 +627,7 @@ class AnalysisService:
             claimed.owner_id, claimed.project_id, "creation", creation_ref, settings["mode"],
         ):
             raise ServiceError(409, "approval_required", "当前创作计划尚未批准")
+        self._assert_selection_base(claimed, creation_ref)
         workspace, sources, bindings, skill = self._stage_workspace(claimed, settings, "selection")
         creation_payload = self.plans.document(
             claimed.owner_id, claimed.project_id, creation_ref,
@@ -679,18 +720,25 @@ class AnalysisService:
                 result=payload,
                 result_schema=_CACHE_SCHEMA,
             )
-        captions: list[dict[str, Any]] = []
+        captions: Any = ()
         transcription_warnings: tuple[str, ...] = ()
         if settings["render_options"].get("subtitles") and validation.plan is not None:
+            # Recheck after the model call: a manual edit made while the model
+            # was running must fail before paid ASR work starts.
+            self._assert_selection_base(claimed, creation_ref)
             from core.transcription import transcribe_selected
             self._validate_provider_url(self.settings.asr_api_url)
             context.check(progress=0.65)
-            captions, transcription_warnings = transcribe_selected(
+            rows, transcription_warnings = transcribe_selected(
                 validation.plan, sources, workspace._edit_dir or workspace.directory,
                 cancel_event=context.cancel_event,
                 api_key=self.settings.dashscope_api_key,
                 api_url=self.settings.asr_api_url,
                 allow_dotenv=False,
+            )
+            captions, caption_warnings = sanitize_asr_captions(rows, sources)
+            transcription_warnings = (
+                *tuple(transcription_warnings or ()), *caption_warnings,
             )
         ref = self.plans.publish_edit(
             claimed,
@@ -804,4 +852,10 @@ class AnalysisService:
         })
 
     def handlers(self) -> dict[str, Any]:
-        return {"assessment": self.assess, "selection": self.select, "render": self.render}
+        handlers: dict[str, Any] = {
+            "assessment": self.assess, "selection": self.select, "render": self.render,
+        }
+        if self.timelines is not None:
+            from server.timeline_subtitles import LegacySubtitleRestorer
+            handlers["timeline_subtitles"] = LegacySubtitleRestorer(self).restore
+        return handlers

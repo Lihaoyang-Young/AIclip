@@ -7,6 +7,8 @@ import uuid
 from copy import deepcopy
 from typing import Any, Iterable
 
+from pydantic import ValidationError
+
 from server.assets import AssetService
 from server.database import Database
 from server.jobs import JobService
@@ -25,6 +27,7 @@ from server.timeline_models import (
     AddClipCommand,
     DeleteClipCommand,
     MoveClipCommand,
+    Rational,
     ReorderClipCommand,
     ReplaceClipCommand,
     SetAudioCommand,
@@ -39,6 +42,9 @@ from server.timeline_models import (
     TimelineTrack,
     TrimClipCommand,
     default_tracks,
+    frame_index,
+    frame_time_bounds,
+    legacy_frame_boundaries,
     quantized_clip_frames,
     source_duration_to_timeline_us,
 )
@@ -96,6 +102,81 @@ def _new_media_clip(
         playback_rate=rate, linked_group_id=linked_group_id, reason=reason,
         source=_source(asset), provenance=provenance, volume=volume, muted=muted, loop=loop,
     )
+
+
+_LEGACY_FPS = Rational(num=30, den=1)
+
+
+def _legacy_timing_allocations(
+    durations: list[int], fps: Rational,
+) -> tuple[tuple[int, ...], list[dict[str, int]]]:
+    """Reproduce the legacy renderer's frame allocation once and place clips.
+
+    Source ranges are not changed.  For normal frame-aligned plans the
+    original contiguous source cursor is kept; a clip forced to at least one
+    frame shifts only as much as needed so new IR validation/renderer absolute
+    frame quantization yields the same cumulative frame ranges without
+    cumulatively rounding each segment's length.
+    """
+    legacy = legacy_frame_boundaries(durations, fps)
+    allocations: list[dict[str, int]] = []
+    start_frame = 0
+    previous_end_us = 0
+    for index, duration in enumerate(durations):
+        low_bound, high_bound = frame_time_bounds(start_frame, fps)
+        low = max(previous_end_us, low_bound, 0)
+        high = high_bound
+        if low > high:
+            # Defensive fallback for a forced previous frame: advance to the
+            # frame that owns ``low`` and recompute its microsecond bounds.
+            start_frame = frame_index(low, fps)
+            low_bound, high = frame_time_bounds(start_frame, fps)
+            low = max(low, low_bound, 0)
+        target_end = legacy[index + 1]
+        if target_end <= start_frame:
+            chosen = low
+        elif target_end == start_frame + 1:
+            chosen = low
+        else:
+            desired_low, desired_high = frame_time_bounds(target_end, fps)
+            feasible_low = max(low, desired_low - duration)
+            feasible_high = min(high, desired_high - duration)
+            if feasible_low <= feasible_high:
+                chosen = feasible_low
+            elif desired_high - duration < low:
+                chosen = low
+            elif desired_low - duration > high:
+                chosen = high
+            else:
+                chosen = low
+        if chosen + duration > MAX_TIMELINE_US:
+            raise ServiceError(413, "timeline_limit", "Timeline超过两小时限制")
+        if frame_index(chosen, fps) != start_frame:
+            raise ServiceError(500, "legacy_timing_invalid", "旧计划帧分配迁移失败")
+        end_frame = max(start_frame + 1, frame_index(chosen + duration, fps))
+        allocations.append({
+            "timeline_start_us": chosen,
+            "legacy_frames": legacy[index + 1] - legacy[index],
+            "migrated_frames": end_frame - start_frame,
+            "start_frame": start_frame,
+            "end_frame": end_frame,
+        })
+        start_frame = end_frame
+        previous_end_us = chosen + duration
+    return legacy, allocations
+
+
+def _is_timeline_resource_limit_error(exc: ValidationError) -> bool:
+    for error in exc.errors():
+        error_type = error.get("type")
+        context = error.get("ctx") or {}
+        if error_type == "too_long" and context.get("max_length") == MAX_CLIPS:
+            return True
+        if error_type == "less_than_equal" and context.get("le") == MAX_TIMELINE_US:
+            return True
+        if error_type == "value_error" and "two-hour Timeline limit" in str(error.get("msg", "")):
+            return True
+    return False
 
 
 class TimelineService:
@@ -216,6 +297,13 @@ class TimelineService:
                     assets=self._assets(connection, owner_id, project_id),
                     captions=self._raw_legacy_captions(payload), warnings=(),
                 )
+                # DU-03 persisted the selector reply before ASR ran. Do not
+                # silently turn its requested subtitles into an empty final IR.
+                # Recognition is deferred to a persisted job after cut approval.
+                timeline.metadata["legacy_subtitles_pending"] = bool(
+                    state.get("export_settings", {}).get("subtitles")
+                    and not any(track.kind == "subtitle" and track.clips for track in timeline.tracks)
+                )
             else:
                 timeline = Timeline(
                     id=timeline_id, project_id=project_id, revision=revision,
@@ -270,7 +358,9 @@ class TimelineService:
     ) -> dict[str, Any]:
         """Insert the converted IR in the caller's transaction; caller commits state."""
         state = self._state(current)
-        if state.get("active_timeline_ref") != base_timeline_ref:
+        if not self.selection_base_matches(
+            connection, current["owner_id"], current["project_id"], base_timeline_ref,
+        ):
             raise ServiceError(
                 409, "timeline_conflict", "选段期间Timeline已有手动修改，旧结果未覆盖",
                 current_revision=(state.get("active_timeline_ref") or {}).get("revision"),
@@ -289,6 +379,32 @@ class TimelineService:
             "active_timeline_id": timeline_id, "active_timeline_ref": ref,
             "render_input_hash": None, "render_job_id": None,
         }
+
+    def selection_base_matches(
+        self, connection: sqlite3.Connection, owner_id: str, project_id: str,
+        base_timeline_ref: dict[str, Any] | None,
+    ) -> bool:
+        """An untouched lazy empty revision is compatible with pre-IR jobs.
+
+        A manually emptied Timeline is an edit and must never receive this
+        exception. Check the complete revision/command history, not just clips.
+        """
+        project = self._project(connection, owner_id, project_id)
+        active = self._state(project).get("active_timeline_ref")
+        if active == base_timeline_ref:
+            return True
+        if base_timeline_ref is not None or not active or active.get("revision") != 1:
+            return False
+        timeline = self._load_ref(connection, project_id, active)
+        if timeline.metadata.get("origin") != "user" or any(track.clips for track in timeline.tracks):
+            return False
+        rows = connection.execute(
+            "SELECT kind, MAX(revision) AS revision FROM project_documents "
+            "WHERE project_id = ? AND kind IN ('timeline', 'timeline_command') GROUP BY kind",
+            (project_id,),
+        ).fetchall()
+        history = {row["kind"]: row["revision"] for row in rows}
+        return history == {"timeline": 1}
 
     def _convert_legacy(
         self,
@@ -309,8 +425,24 @@ class TimelineService:
         tracks = default_tracks()
         by_role = {track.role: track for track in tracks}
         caption_rows = list(captions)
-        cursor = 0
-        for index, row in enumerate(edit_payload.get("clips", [])):
+        raw_rows = list(edit_payload.get("clips", []))
+        if len(raw_rows) > MAX_CLIPS:
+            raise ServiceError(413, "timeline_limit", "Timeline片段数量超过限制")
+        clip_ranges: list[tuple[int, int]] = []
+        for row in raw_rows:
+            start_us, end_us = int(row["start_us"]), int(row["end_us"])
+            if start_us < 0 or end_us > MAX_TIMELINE_US:
+                raise ServiceError(413, "timeline_limit", "Timeline超过两小时限制")
+            if end_us <= start_us:
+                raise ServiceError(422, "invalid_legacy_plan", "旧计划片段区间无效")
+            clip_ranges.append((start_us, end_us))
+        durations = [end_us - start_us for start_us, end_us in clip_ranges]
+        legacy_boundaries, allocations = _legacy_timing_allocations(durations, _LEGACY_FPS)
+        time_changes: list[dict[str, Any]] = []
+        raw_cursor = 0
+        for index, (row, (start_us, end_us), allocation) in enumerate(
+            zip(raw_rows, clip_ranges, allocations)
+        ):
             binding = bindings.get(row["source_id"])
             asset = assets.get(binding["asset_id"]) if binding else None
             if (
@@ -318,22 +450,51 @@ class TimelineService:
                 or asset["content_hash"] != binding["content_hash"]
             ):
                 raise ServiceError(422, "invalid_legacy_plan", "旧计划引用的素材不存在或内容已变化")
-            start_us, end_us = int(row["start_us"]), int(row["end_us"])
             group = _stable_id("link", f"{edit_ref['hash']}:{index}")
             video_id = _stable_id("clip", f"{edit_ref['hash']}:{index}:video")
+            migrated_start = allocation["timeline_start_us"]
             video = _new_media_clip(
                 track=by_role["video"], asset=asset, source_in=start_us, source_out=end_us,
-                timeline_start=cursor, clip_id=video_id, linked_group_id=group,
+                timeline_start=migrated_start, clip_id=video_id, linked_group_id=group,
                 reason=row.get("reason", ""), provenance="legacy_edit_plan",
             )
             by_role["video"].clips.append(video)
+            if (
+                migrated_start != raw_cursor
+                or allocation["legacy_frames"] != allocation["migrated_frames"]
+            ):
+                time_changes.append({
+                    "clip_id": video_id, "track_id": "video-v1",
+                    "source_id": row["source_id"],
+                    "source_in": start_us, "source_out": end_us,
+                    "legacy_timeline_start_us": raw_cursor,
+                    "timeline_start_us": migrated_start,
+                    "delta_us": migrated_start - raw_cursor,
+                    "legacy_frames": allocation["legacy_frames"],
+                    "migrated_frames": allocation["migrated_frames"],
+                })
             if _asset_probe(asset).get("has_audio"):
+                audio_id = _stable_id("clip", f"{edit_ref['hash']}:{index}:audio")
                 by_role["original"].clips.append(_new_media_clip(
                     track=by_role["original"], asset=asset, source_in=start_us, source_out=end_us,
-                    timeline_start=cursor, clip_id=_stable_id("clip", f"{edit_ref['hash']}:{index}:audio"),
+                    timeline_start=migrated_start, clip_id=audio_id,
                     linked_group_id=group, provenance="legacy_edit_plan",
                     muted=not bool(options.get("keep_original", True)),
                 ))
+                if (
+                    migrated_start != raw_cursor
+                    or allocation["legacy_frames"] != allocation["migrated_frames"]
+                ):
+                    time_changes.append({
+                        "clip_id": audio_id, "track_id": "audio-original",
+                        "source_id": row["source_id"],
+                        "source_in": start_us, "source_out": end_us,
+                        "legacy_timeline_start_us": raw_cursor,
+                        "timeline_start_us": migrated_start,
+                        "delta_us": migrated_start - raw_cursor,
+                        "legacy_frames": allocation["legacy_frames"],
+                        "migrated_frames": allocation["migrated_frames"],
+                    })
             for caption_index, caption in enumerate(caption_rows):
                 caption_source = caption.get("source_id") if isinstance(caption, dict) else getattr(caption, "source_id", None)
                 if caption_source != row["source_id"]:
@@ -346,9 +507,11 @@ class TimelineService:
                 intersection_start, intersection_end = max(start_us, source_start), min(end_us, source_end)
                 if intersection_start >= intersection_end:
                     continue
-                cue_start = cursor + intersection_start - start_us
+                legacy_cue_start = raw_cursor + intersection_start - start_us
+                cue_start = migrated_start + intersection_start - start_us
+                cue_id = _stable_id("clip", f"{edit_ref['hash']}:{index}:caption:{caption_index}")
                 cue = TimelineClip(
-                    id=_stable_id("clip", f"{edit_ref['hash']}:{index}:caption:{caption_index}"),
+                    id=cue_id,
                     asset_id=asset["asset_id"], track_id=by_role["subtitle"].id,
                     source_in=intersection_start, source_out=intersection_end,
                     timeline_start=cue_start, duration_us=intersection_end - intersection_start,
@@ -356,26 +519,49 @@ class TimelineService:
                     text=" ".join(str(text).split()),
                 )
                 by_role["subtitle"].clips.append(cue)
-            cursor += end_us - start_us
+                if cue_start != legacy_cue_start:
+                    time_changes.append({
+                        "clip_id": cue_id, "track_id": "subtitle-s1",
+                        "source_id": row["source_id"],
+                        "source_in": intersection_start, "source_out": intersection_end,
+                        "legacy_timeline_start_us": legacy_cue_start,
+                        "timeline_start_us": cue_start,
+                        "delta_us": cue_start - legacy_cue_start,
+                    })
+            raw_cursor += end_us - start_us
 
+        timeline_end_us = max(
+            (clip.timeline_start + clip.duration_us for track in tracks for clip in track.clips),
+            default=0,
+        )
         music_asset_id = options.get("music_asset_id")
         if music_asset_id:
             music = assets.get(music_asset_id)
             if music is None or music["media_type"] != "audio":
                 raise ServiceError(422, "invalid_legacy_plan", "旧计划配乐引用无效")
             source_in, source_out = _asset_range(music)
-            if cursor > 0:
+            if timeline_end_us > 0:
                 by_role["music"].clips.append(_new_media_clip(
                     track=by_role["music"], asset=music, source_in=source_in, source_out=source_out,
                     timeline_start=0, clip_id=_stable_id("clip", f"{edit_ref['hash']}:music"),
-                    provenance="legacy_edit_plan", volume=0.2, loop=True, duration_us=cursor,
+                    provenance="legacy_edit_plan", volume=0.2, loop=True, duration_us=timeline_end_us,
                 ))
+        if sum(len(track.clips) for track in tracks) > MAX_CLIPS:
+            raise ServiceError(413, "timeline_limit", "Timeline片段数量超过限制")
         metadata = {
             "origin": "legacy_edit_plan", "legacy_edit_plan_ref": edit_ref,
             "fade": bool(options.get("fade", False)),
             "subtitles_requested": bool(options.get("subtitles", False)),
             "warnings": list(warnings),
             "asr_subtitles_imported": any(track.role == "subtitle" and track.clips for track in tracks),
+            "legacy_frame_allocation": {
+                "fps": {"num": _LEGACY_FPS.num, "den": _LEGACY_FPS.den},
+                "source_total_us": raw_cursor,
+                "legacy_total_frames": legacy_boundaries[-1],
+                "migrated_total_frames": allocations[-1]["end_frame"] if allocations else 0,
+                "timeline_end_us": timeline_end_us,
+            },
+            "legacy_time_changes": time_changes,
         }
         return Timeline(
             id=timeline_id, project_id=project_id, revision=revision,
@@ -451,6 +637,8 @@ class TimelineService:
             raise ServiceError(422, "track_asset_mismatch", "音乐轨只能加入音频素材")
         if track.role not in {"video", "music"}:
             raise ServiceError(422, "track_read_only", "请通过视频联动或字幕命令修改此轨")
+        if command.loop and track.role != "music":
+            raise ServiceError(422, "invalid_loop", "只有音乐轨片段支持循环")
         default_in, default_out = _asset_range(asset)
         source_in = default_in if command.source_in is None else command.source_in
         source_out = default_out if command.source_out is None else command.source_out
@@ -503,8 +691,8 @@ class TimelineService:
             clip.source = clip.asset_id = None
             clip.linked_group_id = None
         elif command.timeline_end_us is not None:
-            if not clip.loop:
-                raise ServiceError(422, "invalid_time_range", "非循环片段的长度由源区间和速度决定")
+            if not clip.loop or track.role != "music":
+                raise ServiceError(422, "invalid_time_range", "只有循环音乐片段可以调整输出长度")
             if command.timeline_end_us <= clip.timeline_start:
                 raise ServiceError(422, "invalid_time_range", "结束时间必须晚于开始时间")
             clip.duration_us = command.timeline_end_us - clip.timeline_start
@@ -555,14 +743,21 @@ class TimelineService:
         index = min(command.target_index, len(ordered))
         ordered.insert(index, clip)
         cursor = 0
-        changed: list[str] = []
+        plan: list[tuple[TimelineClip, list[TimelineClip], int]] = []
         for video in ordered:
             delta = cursor - video.timeline_start
-            for item in self._linked(timeline, video, "linked"):
+            linked = self._linked(timeline, video, "linked")
+            if delta != 0:
+                for item in linked:
+                    self._editable(item)
+            plan.append((video, linked, delta))
+            cursor += video.duration_us
+        changed: list[str] = []
+        for video, linked, delta in plan:
+            for item in linked:
                 item.timeline_start += delta
                 self._mark(item, "timeline_start")
                 changed.append(item.id)
-            cursor += video.duration_us
         self._mark(clip, "timeline_start")
         return TimelineChange(
             command=command.type, clip_ids=list(dict.fromkeys(changed)),
@@ -605,12 +800,22 @@ class TimelineService:
         clip.source_in, clip.source_out = source_in, source_out
         clip.duration_us = clip.duration_us if clip.loop else source_duration_to_timeline_us(source_in, source_out, clip.playback_rate)
         clip.provenance = "user"
+        detached = False
+        if command.link_mode == "current" and track.role == "video" and clip.linked_group_id:
+            # A current-only replacement breaks the target's old-source link so
+            # later linked trims/moves cannot rewrite the untouched old source
+            # audio/subtitle clips.  Other clips keep every field unchanged.
+            clip.linked_group_id = None
+            detached = True
         self._mark(clip, "asset_id", "source_in", "source_out")
         ids = [clip.id]
-        if command.link_mode == "linked" and clip.linked_group_id:
-            # Old source subtitles/original audio cannot silently follow different media.
-            for owner in timeline.tracks:
-                owner.clips = [item for item in owner.clips if item.id == clip.id or item.linked_group_id != clip.linked_group_id]
+        if command.link_mode == "linked":
+            if track.role == "video" and not clip.linked_group_id:
+                clip.linked_group_id = _clip_id("link")
+            if clip.linked_group_id:
+                # Old source subtitles/original audio cannot silently follow different media.
+                for owner in timeline.tracks:
+                    owner.clips = [item for item in owner.clips if item.id == clip.id or item.linked_group_id != clip.linked_group_id]
             if track.role == "video" and _asset_probe(asset).get("has_audio"):
                 original_track = self._find_track(timeline, "audio-original")
                 audio = _new_media_clip(
@@ -619,10 +824,12 @@ class TimelineService:
                 )
                 original_track.clips.append(audio)
                 ids.append(audio.id)
-        return TimelineChange(
-            command=command.type, clip_ids=ids,
-            summary="已替换素材；旧源联动字幕/原声未静默沿用",
+        summary = (
+            "已仅替换当前片段并解除旧源联动；其他轨保持不变"
+            if command.link_mode == "current" and detached
+            else "已替换素材；旧源联动字幕/原声未静默沿用"
         )
+        return TimelineChange(command=command.type, clip_ids=ids, summary=summary)
 
     def _subtitle(self, timeline: Timeline, command: SubtitleCommand) -> TimelineChange:
         text = " ".join(command.text.split())
@@ -691,6 +898,8 @@ class TimelineService:
         for track, clip in clips:
             if clip.track_id != track.id:
                 raise ServiceError(422, "invalid_timeline", "Clip track_id与所属轨道不一致")
+            if clip.loop and track.role != "music":
+                raise ServiceError(422, "invalid_loop", "只有音乐轨片段支持循环")
             if clip.timeline_start + clip.duration_us > MAX_TIMELINE_US:
                 raise ServiceError(413, "timeline_limit", "Timeline超过两小时限制")
             if track.kind == "subtitle":
@@ -781,6 +990,10 @@ class TimelineService:
                 self.validate(candidate, assets)
             except ServiceError:
                 raise
+            except ValidationError as exc:
+                if _is_timeline_resource_limit_error(exc):
+                    raise ServiceError(413, "timeline_limit", "Timeline超过资源上限") from exc
+                raise ServiceError(422, "invalid_edit", "编辑参数或结果不合法") from exc
             except ValueError as exc:
                 raise ServiceError(422, "invalid_edit", "编辑参数或结果不合法") from exc
             new_ref = self._store(connection, owner_id, candidate)
@@ -853,6 +1066,11 @@ class TimelineService:
             raise ServiceError(
                 409, "revision_conflict", "Timeline已更新，请预览最新版本后导出",
                 current_revision=timeline.revision,
+            )
+        if timeline.metadata.get("legacy_subtitles_pending"):
+            raise ServiceError(
+                409, "legacy_subtitles_pending",
+                "旧计划字幕尚待恢复，请先在素材准备确认开剪，后台会先保存字幕再导出",
             )
         if not any(track.kind == "video" and track.clips for track in timeline.tracks):
             raise ServiceError(422, "empty_timeline", "请先加入至少一个视频片段")

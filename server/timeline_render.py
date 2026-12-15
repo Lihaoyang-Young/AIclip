@@ -312,12 +312,13 @@ class TimelineRenderer:
             probe = _json_loads(asset["probe_json"])
             stream = probe.get("audio_stream_index")
             if stream is None:
-                warnings = timeline.metadata.setdefault("warnings", [])
                 warning = f"素材 {clip.asset_id} 没有可用音轨，已跳过。"
                 if warning not in warnings:
                     warnings.append(warning)
                 continue
-            samples = max(1, (clip.duration_us * sample_rate + 500_000) // 1_000_000)
+            start_sample = (clip.timeline_start * sample_rate + 500_000) // 1_000_000
+            end_sample = ((clip.timeline_start + clip.duration_us) * sample_rate + 500_000) // 1_000_000
+            samples = max(1, end_sample - start_sample)
             filters = [
                 f"aresample={sample_rate}:async=1:first_pts=0",
                 "aformat=sample_fmts=s16:channel_layouts=stereo",
@@ -334,9 +335,24 @@ class TimelineRenderer:
             output = temp / f"audio-{index:04d}.wav"
             args = ["-hide_banner", "-loglevel", "error", "-xerror"]
             if clip.loop:
+                # Loop an immutable PCM copy of precisely the selected interval.
+                # Looping the Asset itself also plays its unselected head/tail.
+                loop_source = temp / f"loop-source-{index:04d}.wav"
+                source_samples = max(1, ((clip.source_out - clip.source_in) * sample_rate + 500_000) // 1_000_000)
+                _run("ffmpeg", f"准备循环音频区间 {clip.id}", [
+                    "-hide_banner", "-loglevel", "error", "-xerror",
+                    "-ss", _seconds(clip.source_in), "-i", str(path.resolve()),
+                    "-map", f"0:{stream}", "-af",
+                    f"aresample={sample_rate}:async=1:first_pts=0,"
+                    "aformat=sample_fmts=s16:channel_layouts=stereo,"
+                    f"apad=whole_len={source_samples},atrim=end_sample={source_samples},asetpts=PTS-STARTPTS",
+                    "-c:a", "pcm_s16le", "-ar", str(sample_rate), "-ac", "2", str(loop_source),
+                ], cancel_event=context.cancel_event)
                 args.extend(["-stream_loop", "-1"])
+                args.extend(["-i", str(loop_source), "-map", "0:a:0"])
+            else:
+                args.extend(["-ss", _seconds(clip.source_in), "-i", str(path.resolve()), "-map", f"0:{stream}"])
             args.extend([
-                "-ss", _seconds(clip.source_in), "-i", str(path.resolve()), "-map", f"0:{stream}",
                 "-af", ",".join(filters), "-c:a", "pcm_s16le", "-ar", str(sample_rate), "-ac", "2",
                 str(output),
             ])
@@ -358,13 +374,14 @@ class TimelineRenderer:
             filters = []
             labels = []
             for index, (_, clip) in enumerate(audio):
+                start_samples = (clip.timeline_start * sample_rate + 500_000) // 1_000_000
                 end_samples = min(
                     total_samples,
                     ((clip.timeline_start + clip.duration_us) * sample_rate + 500_000) // 1_000_000,
                 )
                 label = f"a{index}"
                 filters.append(
-                    f"[{index + 1}:a]adelay={_seconds(clip.timeline_start)}s:all=1,"
+                    f"[{index + 1}:a]adelay={start_samples}S:all=1,"
                     f"apad=whole_len={end_samples},atrim=end_sample={end_samples},"
                     f"asetpts=PTS-STARTPTS[{label}]"
                 )

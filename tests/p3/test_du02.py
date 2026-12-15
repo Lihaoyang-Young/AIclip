@@ -1108,7 +1108,7 @@ def test_consistent_backup_atomic_write_and_immutable_publication(tmp_path: Path
     assert not list((tmp_path / "store").rglob("*.pending-*"))
 
 
-def test_openapi_exposes_du03_asset_routes_and_unknown_api_error_shape(app: Any) -> None:
+def test_openapi_exposes_du04_routes_and_unknown_api_error_shape(app: Any) -> None:
     schema = app.openapi()
     assert schema["info"]["version"] == "3.0.0-du04"
     expected = {
@@ -1123,6 +1123,9 @@ def test_openapi_exposes_du03_asset_routes_and_unknown_api_error_shape(app: Any)
         "/api/projects/{project_id}/assets",
         "/api/projects/{project_id}/assets/{asset_id}/media",
         "/api/projects/{project_id}/workspace",
+        "/api/projects/{project_id}/timeline",
+        "/api/projects/{project_id}/commands",
+        "/api/projects/{project_id}/export-jobs",
         "/api/projects/{project_id}/assessment-jobs",
         "/api/projects/{project_id}/plan-approvals",
         "/api/projects/{project_id}/jobs",

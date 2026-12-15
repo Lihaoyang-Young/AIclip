@@ -112,7 +112,7 @@ class Worker:
                 )
             if claimed.type in {"render", "timeline_export"}:
                 semaphore = self._render_semaphore
-            elif claimed.type in {"assessment", "selection"}:
+            elif claimed.type in {"assessment", "selection", "timeline_subtitles"}:
                 semaphore = self._analysis_semaphore
             else:
                 semaphore = nullcontext()
