@@ -1,0 +1,76 @@
+{
+  "verdict": "diagnostic_same_plan_contrast_passed_not_a_browser_or_artifact_publish",
+  "source_workspace": "s1-20261215-04/s1-rendered.json",
+  "edit_plan_revision": 2,
+  "edit_plan_hash": "fc2e40d74ec60aa14340225a2e3aaef0df2476444e517450768bc2ce13e201b3",
+  "approved_clips_unchanged": true,
+  "provider_calls": 0,
+  "asr_calls": 0,
+  "database_writes": 0,
+  "subtitles_in_contrasts": false,
+  "baseline_artifact": {
+    "artifact_id": "b20665c9d1124a2da67698bfb81a00d6",
+    "sha256_before_after": "ff707d6db2793b01d8549f8f73ccae0fcd93a740288d709a8f312adc4f12729a",
+    "unchanged": true
+  },
+  "source_hashes_before_after": {
+    "01-context.mp4": "5dbdd8150105196c22ea3e646de1c40673ce56044bd8554fdf30db34e38fa687",
+    "02-match.mp4": "32cf5d534fc029db7b6cc0fb23e913675de3428e68c09dc33365a93ee069524c",
+    "03-result.mp4": "decd3a57beec82d18668c596f38134231f67475971be48575d99eba2cd566a0f"
+  },
+  "music_fade": {
+    "sha256": "c7e4e4015cafe266037e6de4132ba554146776d6ac6449a2a202d93cb457f6b1",
+    "bytes": 23023774,
+    "duration_s": 38.033333,
+    "decoded_frames": 1141,
+    "full_decode": "passed",
+    "effects": [
+      "淡黑转场 2 处",
+      "已加入背景配乐"
+    ],
+    "warnings": [],
+    "baseline_tone_fft": {
+      "300": 205.4464111328125,
+      "310": 79.66524505615234,
+      "320": 91.03872680664062,
+      "330": 19.177345275878906,
+      "340": 74.8319320678711,
+      "1000": 24.64742660522461
+    },
+    "music_tone_fft": {
+      "300": 207.61520385742188,
+      "310": 83.0758056640625,
+      "320": 2177.681640625,
+      "330": 16.657573699951172,
+      "340": 72.94906616210938,
+      "1000": 25.48386573791504
+    },
+    "fade_times_s": {
+      "first_before_s": 4.5,
+      "first_boundary_s": 5.033,
+      "first_after_s": 5.5,
+      "second_before_s": 25.5,
+      "second_boundary_s": 26.033,
+      "second_after_s": 26.5
+    },
+    "fade_gray_means": {
+      "first_before_s": 138.04730902777777,
+      "first_boundary_s": 0.027777777777777776,
+      "first_after_s": 90.42751736111111,
+      "second_before_s": 133.43923611111111,
+      "second_boundary_s": 0.027777777777777776,
+      "second_after_s": 55.904513888888886
+    }
+  },
+  "missing_music": {
+    "sha256": "3c46937d7f94ede0a17699467e6f8298581c03726df975fc838640163c58fcab",
+    "bytes": 23175434,
+    "duration_s": 38.033333,
+    "decoded_frames": 1141,
+    "full_decode": "passed",
+    "effects": [],
+    "warnings": [
+      "配乐不存在或无法读取，已按原声设置继续导出。"
+    ]
+  }
+}
