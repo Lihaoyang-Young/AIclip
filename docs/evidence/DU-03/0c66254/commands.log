@@ -1,0 +1,7 @@
+# 0c66254；API/Worker于15:46/15:47加载027f4d5。
+
+node scripts/du03_real_acceptance.mjs s2 runtime/du03-real-acceptance/s2-v5-20261215-01
+# 第一轮真实Qwen17022 tokens后以invalid_assessment失败；未进入第二轮。
+
+# 根因：source_ids=[]且evidence非空，现有parse_creation拒绝。原始响应/事件/meta见raw。
+# 未批准/渲染/HC；v6将明确纯缺口evidence为空，不改Schema。

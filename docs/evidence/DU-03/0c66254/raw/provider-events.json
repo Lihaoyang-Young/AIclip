@@ -1,0 +1,47 @@
+{
+  "job": {
+    "job_id": "4d6d5f6cbf3d436480d15b493b0cab78",
+    "type": "assessment",
+    "status": "failed",
+    "error_code": "invalid_assessment",
+    "error_message": "素材评估结果未通过校验，请调整后重试",
+    "result_json": null
+  },
+  "events": [
+    {
+      "seq": 1,
+      "action": "created",
+      "status": "queued",
+      "payload_json": "{}",
+      "created_at": "2026-12-15T07:47:43.704338Z"
+    },
+    {
+      "seq": 2,
+      "action": "claimed",
+      "status": "running",
+      "payload_json": "{\"lease_generation\":1}",
+      "created_at": "2026-12-15T07:47:44.039950Z"
+    },
+    {
+      "seq": 3,
+      "action": "provider_started",
+      "status": "running",
+      "payload_json": "{\"call\":1,\"model\":\"qwen3.8-omni-flash\"}",
+      "created_at": "2026-12-15T07:47:44.524023Z"
+    },
+    {
+      "seq": 4,
+      "action": "provider_completed",
+      "status": "running",
+      "payload_json": "{\"call\":1,\"usage\":{\"completion_tokens\":8486,\"completion_tokens_details\":{\"reasoning_tokens\":7890,\"text_tokens\":596},\"prompt_tokens\":8536,\"prompt_tokens_details\":{\"audio_tokens\":410,\"cached_tokens\":0,\"text_tokens\":1162,\"video_tokens\":6964},\"total_tokens\":17022}}",
+      "created_at": "2026-12-15T07:50:05.223241Z"
+    },
+    {
+      "seq": 5,
+      "action": "failed",
+      "status": "failed",
+      "payload_json": "{}",
+      "created_at": "2026-12-15T07:50:05.273305Z"
+    }
+  ]
+}

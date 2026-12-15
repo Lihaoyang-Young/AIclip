@@ -1,0 +1,129 @@
+{
+  "project": {
+    "project_id": "ff407e32-6707-4137-b366-a6524cf98ece",
+    "name": "DU-03 真实验收 S2 2026-12-15",
+    "start_mode": "assets",
+    "status": "active",
+    "active_stage": "assets",
+    "project_revision": 5,
+    "schema_version": 1,
+    "created_at": "2026-12-15T07:47:42.158344Z",
+    "updated_at": "2026-12-15T07:47:43.703716Z"
+  },
+  "assets": [
+    {
+      "asset_id": "aaefd28970a1495db163980d01d2463d",
+      "project_id": "ff407e32-6707-4137-b366-a6524cf98ece",
+      "media_type": "video",
+      "origin": "upload",
+      "display_name": "01-interview.mp4",
+      "content_hash": "b00ad9f429ff6b60ef44bdaa1e315556dc34ca8e35e4d06db244ba929457e598",
+      "size_bytes": 7010152,
+      "mime_type": "video/mp4",
+      "probe": {
+        "video_start_us": 0,
+        "video_end_us": 36002633,
+        "container_duration_us": 36002633,
+        "has_audio": true,
+        "video_stream_index": 0,
+        "audio_stream_index": 1,
+        "video_codec": "h264",
+        "audio_codec": "aac",
+        "width": 1280,
+        "height": 720,
+        "pix_fmt": "yuv420p",
+        "frame_rate": "60000/1001",
+        "audio_sample_rate": 48000,
+        "audio_channels": 2
+      },
+      "source_range": {
+        "start_us": 0,
+        "end_us": 36002633
+      },
+      "media_url": "/api/projects/ff407e32-6707-4137-b366-a6524cf98ece/assets/aaefd28970a1495db163980d01d2463d/media",
+      "created_at": "2026-12-15T07:47:42.552746Z"
+    },
+    {
+      "asset_id": "8c8326d31a6d46ffbc4ee4c4e5fc45d9",
+      "project_id": "ff407e32-6707-4137-b366-a6524cf98ece",
+      "media_type": "video",
+      "origin": "upload",
+      "display_name": "02-venue.mp4",
+      "content_hash": "2bab3188a01377620f930a307e48a0895fb1628a5fa94c42fa1e112652eeba41",
+      "size_bytes": 12673875,
+      "mime_type": "video/mp4",
+      "probe": {
+        "video_start_us": 0,
+        "video_end_us": 22022000,
+        "container_duration_us": 22022000,
+        "has_audio": true,
+        "video_stream_index": 0,
+        "audio_stream_index": 1,
+        "video_codec": "h264",
+        "audio_codec": "aac",
+        "width": 1280,
+        "height": 720,
+        "pix_fmt": "yuv420p",
+        "frame_rate": "30000/1001",
+        "audio_sample_rate": 48000,
+        "audio_channels": 2
+      },
+      "source_range": {
+        "start_us": 0,
+        "end_us": 22022000
+      },
+      "media_url": "/api/projects/ff407e32-6707-4137-b366-a6524cf98ece/assets/8c8326d31a6d46ffbc4ee4c4e5fc45d9/media",
+      "created_at": "2026-12-15T07:47:42.986504Z"
+    }
+  ],
+  "jobs": [
+    {
+      "job_id": "4d6d5f6cbf3d436480d15b493b0cab78",
+      "project_id": "ff407e32-6707-4137-b366-a6524cf98ece",
+      "type": "assessment",
+      "status": "failed",
+      "input_revision": 5,
+      "input_hash": "4bb14767c7f33c53452170cd67e364919811aab518adc70389602d572f5a5a93",
+      "attempt": 1,
+      "progress": 0,
+      "cancel_requested": false,
+      "result": null,
+      "error_code": "invalid_assessment",
+      "error_message": "素材评估结果未通过校验，请调整后重试",
+      "retry_of_job_id": null,
+      "created_at": "2026-12-15T07:47:43.704076Z",
+      "updated_at": "2026-12-15T07:50:05.272775Z",
+      "finished_at": "2026-12-15T07:50:05.272775Z"
+    }
+  ],
+  "artifacts": [],
+  "workflow_mode": "collaborative",
+  "workflow_stage": "assess",
+  "pending_milestone": null,
+  "goal": "制作30秒机器人活动纪录，交代采访与场馆，并展示机器人抓取或搬运等实际操作近景及同期声；缺少的操作特写必须明确标为缺口，不得虚构。",
+  "target_duration_us": 30000000,
+  "prompt": null,
+  "render_options": {
+    "subtitles": false,
+    "keep_original": true,
+    "fade": false,
+    "music_asset_id": null
+  },
+  "conversation": [
+    {
+      "role": "user",
+      "text": "制作30秒机器人活动纪录，交代采访与场馆，并展示机器人抓取或搬运等实际操作近景及同期声；缺少的操作特写必须明确标为缺口，不得虚构。",
+      "created_at": "2026-12-15T07:47:43.703076Z"
+    },
+    {
+      "role": "system",
+      "text": "已更新剪辑目标，将重新评估素材；上一成功成片保留。",
+      "created_at": "2026-12-15T07:47:43.703076Z"
+    }
+  ],
+  "creation_plan": null,
+  "edit_plan": null,
+  "creation_plan_ref": null,
+  "edit_plan_ref": null,
+  "last_success_artifact_id": null
+}
