@@ -1,0 +1,142 @@
+{
+  "status": "browser_assessments_complete_pending_gap_and_human_review",
+  "mode": "s2",
+  "commit": "5161caa27c7045a06bf149cef57aeaf4d08443bb",
+  "startedAt": "2026-12-15T06:07:43.486Z",
+  "finishedAt": "2026-12-15T06:11:25.005Z",
+  "projectId": "c05e503f-410c-40cf-916a-4257b7f438e8",
+  "jobs": {
+    "beforePickup": "2ff1572605734faab372ffe5ab714cb6",
+    "afterPickup": "c2b008ec1cf140da89fd66622596cf31"
+  },
+  "firstAssets": [
+    {
+      "assetId": "aa6dff2da54a41c59ba2e18a8ce89a49",
+      "hash": "b00ad9f429ff6b60ef44bdaa1e315556dc34ca8e35e4d06db244ba929457e598"
+    },
+    {
+      "assetId": "5479fbf3948e48c0b92accbf17bc5e6f",
+      "hash": "2bab3188a01377620f930a307e48a0895fb1628a5fa94c42fa1e112652eeba41"
+    }
+  ],
+  "afterAssets": [
+    {
+      "assetId": "aa6dff2da54a41c59ba2e18a8ce89a49",
+      "hash": "b00ad9f429ff6b60ef44bdaa1e315556dc34ca8e35e4d06db244ba929457e598",
+      "name": "01-interview.mp4"
+    },
+    {
+      "assetId": "5479fbf3948e48c0b92accbf17bc5e6f",
+      "hash": "2bab3188a01377620f930a307e48a0895fb1628a5fa94c42fa1e112652eeba41",
+      "name": "02-venue.mp4"
+    },
+    {
+      "assetId": "2c82a46605654413b5b8200a4fe3e5d5",
+      "hash": "58723f294b9a8a45172c60c367a704d8f69b924dc1eef97eb2c7ae6ee1973dc0",
+      "name": "03-pickup.mp4"
+    }
+  ],
+  "beforePlan": {
+    "revision": 1,
+    "goal": "制作30秒机器人活动纪录，交代采访与场馆，并展示机器人抓取或搬运等实际操作近景及同期声；缺少的操作特写必须明确标为缺口，不得虚构。",
+    "summary": "video_01 为基地联络官 Robert Richert 在 C-130 尾翼前的同期声采访，清楚交代‘Maxwell 空军基地首届机器人竞赛、与蒙哥马利公立学校合作、面向 STEM 的社区参与’这一起因，并带姓名职务字幕条；video_02 为室内竞赛场馆，含学生入场、警戒线围合的 VEX 场地、悬挂的美国国旗、军官与学生交谈敬礼，以及机器人在场内移动的中景与现场嘈杂同期声。两素材可拼出‘采访起因—场馆活动—现场致意收尾’的脉络，但全片没有夹爪抓取/搬运环状物的近景特写，该操作细节必须标为缺口，只能用场馆与机器人中景降级交代，不得虚构。",
+    "steps": [
+      {
+        "node": "开场交代",
+        "source_ids": [
+          "video_01"
+        ],
+        "evidence": "0.0–8.0s：Robert Richert（约1.5–7.0s 出现字幕条‘Robert Richert / School Liaison Program Manager’）身着 Maxwell AFB 蓝色 polo 立于 C-130 尾翼与星徽前，同期声：‘Today we have our first ever Maxwell Air Force Base robotics competition… a partnership that we as Maxwell Air Force Base have embarked upon with Montgomery Public Schools… a great opportunity for community engagement…’，以采访画面+字幕+停机坪背景交代事件起因、合作方与基地地点。",
+        "action": "",
+        "purpose": "用采访开场交代‘为什么办、谁办的、在哪办’，建立叙事起点。",
+        "fallback": ""
+      },
+      {
+        "node": "活动经过",
+        "source_ids": [],
+        "evidence": "",
+        "action": "补拍机器人在 VEX 场地用夹爪抓取/搬运红蓝环状物的近景特写，保留电机运转声与现场欢呼、广播等同期声。",
+        "purpose": "满足目标中‘展示机器人抓取或搬运等实际操作近景及同期声’的硬性要求，呈现竞赛进行的核心动作。",
+        "fallback": "现有素材无抓取特写，降级使用 video_02：0.0–8.0s 场馆全景（学生成群走入、黄色警戒线围合的竞赛台、悬挂美国国旗）拼接 16.0–22.0s 竞赛场地中景（机器人在场内移动、红蓝环状物散落、戴护目镜学生围观），保留现场嘈杂同期声，用以交代场馆与活动氛围；须在成片中明确此为场馆/中景降级，不含操作近景。"
+      },
+      {
+        "node": "结果或收尾",
+        "source_ids": [
+          "video_02"
+        ],
+        "evidence": "11.0–16.0s：场馆内一名基地军官/官员与数名学生及教职员站立交谈，其中有人抬手敬礼，背景为竞赛台与国旗，现场人声同期声；作为活动收尾的正式致意与社区互动见证（素材中无颁奖或比赛名次画面，故仅以交流/敬礼收束，不虚构结果）。",
+        "action": "",
+        "purpose": "以现场致意与交流收束全片，呼应采访所述‘基地支持社区、STEM 合作’的落点。",
+        "fallback": ""
+      }
+    ],
+    "asset_bindings": [
+      {
+        "source_id": "video_01",
+        "asset_id": "aa6dff2da54a41c59ba2e18a8ce89a49",
+        "content_hash": "b00ad9f429ff6b60ef44bdaa1e315556dc34ca8e35e4d06db244ba929457e598"
+      },
+      {
+        "source_id": "video_02",
+        "asset_id": "5479fbf3948e48c0b92accbf17bc5e6f",
+        "content_hash": "2bab3188a01377620f930a307e48a0895fb1628a5fa94c42fa1e112652eeba41"
+      }
+    ]
+  },
+  "afterPlan": {
+    "revision": 2,
+    "goal": "制作30秒机器人活动纪录，交代采访与场馆，并展示机器人抓取或搬运等实际操作近景及同期声；缺少的操作特写必须明确标为缺口，不得虚构。",
+    "summary": "三段素材来自同一 Maxwell 空军基地机器人活动：video_01 是室外采访，可交代活动起因与合作方；video_02 是室内场馆、人群和比赛场地，可交代活动地点；video_03 有机器人抓取/搬运近景以及 Field 2 排队区，可作为活动经过和收尾。素材中未见颁奖、计分板或明确名次，因此结果节点按可见收尾处理，不虚构比赛结果。建议成片约 29 秒：采访 9 秒、场馆与操作 14 秒、收尾 6 秒。",
+    "steps": [
+      {
+        "node": "开场交代",
+        "source_ids": [
+          "video_01"
+        ],
+        "evidence": "0.000–9.000 秒：Robert Richert 站在军用飞机前，画面字幕显示 “Robert Richert / School Liaison Program Manager”。同期声可听到他说：“Today we have our first ever Maxwell Air Force Base robotics competition. It's just a partnership that we as Maxwell Air Force Base have embarked upon with Montgomery Public Schools.”",
+        "action": "截取采访开头约 9 秒，保留人物、飞机背景、字幕和原始同期声，作为全片开场。",
+        "purpose": "交代活动名称、举办方/地点线索以及与 Montgomery Public Schools 的合作关系，形成事件起因。",
+        "fallback": ""
+      },
+      {
+        "node": "活动经过",
+        "source_ids": [
+          "video_02",
+          "video_03"
+        ],
+        "evidence": "video_02 0.000–5.000 秒：室内大型场馆内学生和工作人员绕行，可见 VEX 机器人场地、黄色警戒带和墙上的美国国旗，现场有人群嘈杂声。video_03 8.000–17.000 秒：俯拍比赛场地，多台机器人在场内移动，夹取/搬运黄色环状件并靠近立柱，可听到电机声和现场环境声。",
+        "action": "先用约 5 秒场馆全景交代室内比赛环境，再接约 9 秒机器人操作近景，保留现场同期声，不加画外解说。",
+        "purpose": "展示活动实际进行过程，并满足机器人抓取或搬运等关键操作近景的要求。",
+        "fallback": ""
+      },
+      {
+        "node": "结果或收尾",
+        "source_ids": [
+          "video_03"
+        ],
+        "evidence": "video_03 17.000–23.000 秒：画面出现 “Robotics Competition / FIELD 2 QUEUING” 指示牌，两名身着迷彩服的人员在桌旁检查或整理机器人；随后镜头转向人群抬头观看，现场声延续。该段未见颁奖、计分板或宣布名次。",
+        "action": "以 Field 2 排队区和观众反应作约 6 秒收尾，累计全片约 29 秒；只表述为活动收尾，不宣称最终结果。",
+        "purpose": "提供可见的活动后续/收尾依据，同时诚实反映现有素材缺少明确结果镜头。",
+        "fallback": "若必须呈现比赛结果，应补拍颁奖、计分板、裁判宣布或队伍庆祝；当前素材只能降级使用 Field 2 排队与观众反应作为收尾。"
+      }
+    ],
+    "asset_bindings": [
+      {
+        "source_id": "video_01",
+        "asset_id": "aa6dff2da54a41c59ba2e18a8ce89a49",
+        "content_hash": "b00ad9f429ff6b60ef44bdaa1e315556dc34ca8e35e4d06db244ba929457e598"
+      },
+      {
+        "source_id": "video_02",
+        "asset_id": "5479fbf3948e48c0b92accbf17bc5e6f",
+        "content_hash": "2bab3188a01377620f930a307e48a0895fb1628a5fa94c42fa1e112652eeba41"
+      },
+      {
+        "source_id": "video_03",
+        "asset_id": "2c82a46605654413b5b8200a4fe3e5d5",
+        "content_hash": "58723f294b9a8a45172c60c367a704d8f69b924dc1eef97eb2c7ae6ee1973dc0"
+      }
+    ]
+  },
+  "providerCallsRecordedByJobs": 2
+}

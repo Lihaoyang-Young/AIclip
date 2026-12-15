@@ -1,0 +1,37 @@
+{
+  "workflow_id": "campus_vlog_v1",
+  "summary": "三段素材来自同一 Maxwell 空军基地机器人活动：video_01 是室外采访，可交代活动起因与合作方；video_02 是室内场馆、人群和比赛场地，可交代活动地点；video_03 有机器人抓取/搬运近景以及 Field 2 排队区，可作为活动经过和收尾。素材中未见颁奖、计分板或明确名次，因此结果节点按可见收尾处理，不虚构比赛结果。建议成片约 29 秒：采访 9 秒、场馆与操作 14 秒、收尾 6 秒。",
+  "steps": [
+    {
+      "node": "开场交代",
+      "source_ids": [
+        "video_01"
+      ],
+      "evidence": "0.000–9.000 秒：Robert Richert 站在军用飞机前，画面字幕显示 “Robert Richert / School Liaison Program Manager”。同期声可听到他说：“Today we have our first ever Maxwell Air Force Base robotics competition. It's just a partnership that we as Maxwell Air Force Base have embarked upon with Montgomery Public Schools.”",
+      "action": "截取采访开头约 9 秒，保留人物、飞机背景、字幕和原始同期声，作为全片开场。",
+      "purpose": "交代活动名称、举办方/地点线索以及与 Montgomery Public Schools 的合作关系，形成事件起因。",
+      "fallback": ""
+    },
+    {
+      "node": "活动经过",
+      "source_ids": [
+        "video_02",
+        "video_03"
+      ],
+      "evidence": "video_02 0.000–5.000 秒：室内大型场馆内学生和工作人员绕行，可见 VEX 机器人场地、黄色警戒带和墙上的美国国旗，现场有人群嘈杂声。video_03 8.000–17.000 秒：俯拍比赛场地，多台机器人在场内移动，夹取/搬运黄色环状件并靠近立柱，可听到电机声和现场环境声。",
+      "action": "先用约 5 秒场馆全景交代室内比赛环境，再接约 9 秒机器人操作近景，保留现场同期声，不加画外解说。",
+      "purpose": "展示活动实际进行过程，并满足机器人抓取或搬运等关键操作近景的要求。",
+      "fallback": ""
+    },
+    {
+      "node": "结果或收尾",
+      "source_ids": [
+        "video_03"
+      ],
+      "evidence": "video_03 17.000–23.000 秒：画面出现 “Robotics Competition / FIELD 2 QUEUING” 指示牌，两名身着迷彩服的人员在桌旁检查或整理机器人；随后镜头转向人群抬头观看，现场声延续。该段未见颁奖、计分板或宣布名次。",
+      "action": "以 Field 2 排队区和观众反应作约 6 秒收尾，累计全片约 29 秒；只表述为活动收尾，不宣称最终结果。",
+      "purpose": "提供可见的活动后续/收尾依据，同时诚实反映现有素材缺少明确结果镜头。",
+      "fallback": "若必须呈现比赛结果，应补拍颁奖、计分板、裁判宣布或队伍庆祝；当前素材只能降级使用 Field 2 排队与观众反应作为收尾。"
+    }
+  ]
+}
