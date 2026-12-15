@@ -1,0 +1,47 @@
+# DU-04 / DU-09 并行计划变更记录（2026-12-15）
+
+## 人类明确指令
+
+当前会话用户原文：“修改一下开发计划：从现在开始并行开发du04和du09，在GitHub上发一下”。
+
+这是H类当前指令，替代原ROADMAP的全部顺序执行策略，仅改变执行顺序与依赖编排，不改变PRD需求ID、Must或ACCEPTANCE门槛。
+
+## 实际开工基线与隔离
+
+共同产品基线：`main@269241e45f9a72c0ae2b0efde15709988bc158b8`。
+
+- DU-04：`feat/phase3-du04`，工作区 `C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-phase3-du04`，Developer D-04-1已启动。
+- DU-09：`feat/phase3-du09`，工作区 `C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-phase3-du09`，Developer D-09-1已启动。
+- 两线使用不同目录与分支；本计划变更不包含它们的产品代码，也不代表任一DU已通过Review或Human Checkpoint。
+
+## 计划调整
+
+- DU-04保持DU-03前置；DU-09前置由DU-08改为DU-03，与DU-04并行。
+- DU-05仍等待HC-04，DU-10仍等待HC-09；DU-11改为同时等待HC-08和HC-10，避免并行后绕过画面/多轨线。
+- DU-09在ShootingPlan规划域自行实现同一命令入口、version/expected_revision CAS、候选快照原子提交、手改属性保护、审计与回滚，不依赖未完成的DU-05；R035～R038及AT035～AT038不变。
+- 两线分别进行独立Review和HC-04/HC-09；共享迁移、OpenAPI、导航和公共组件采用可加性协调，后合入线基于更新main复测两线。
+
+## 已执行验证
+
+计划提交 `eb14ec9ed0bfe05a388ba84880e6112e589ec34b`：
+
+- `python scripts/check_phase3.py`：54个历史Git blob/Tag、62条需求映射、14个DU、742条活动相对链接通过。
+- `git diff --check`：通过。
+- 本次为计划/文档变更，未运行产品全量测试，未据此宣称任何新功能、真实模型或人类验收通过。
+
+## 独立计划Review
+
+独立Reviewer会话 `ses_d86ac6ad6ffehhhhy7G26Rn4qd` 对 `cfbc056..eb14ec9` 及累计 `269241e..eb14ec9` 只读复核，结论 **PASS，无发现**，可发布PR但不可据此合并或签署HC。
+
+Reviewer实际核对：
+
+- 计划diff仅10个Markdown，PRD/ACCEPTANCE与产品代码无变化；累计分支仅含已审查文档整理、证据、文档校验脚本和本计划。
+- 两个实际产品分支/隔离工作区均从269241e建立，D1状态真实；HC-04/HC-09未执行。
+- 活动区无DU-09仍等待DU-08的旧要求；历史时点记录保持原文，由新决策 supersede。
+- 表格、Mermaid、任务书和正文中的DU-11均要求DU-08与DU-10；DU-05/10及其他前置未被放宽。
+- R035～R038/AT035～AT038保持原映射和P0；规划域CAS、409/current_revision、草稿保留、原子回滚、属性保护和局部目标隔离均明确属于DU-09，不因DU-05未完成而省略。
+- 独立复跑 `python scripts/check_phase3.py` 为54/62/14/742通过；两个diff范围 `git diff --check` 均通过。Reviewer未运行产品测试，也未签署HC-04或HC-09。
+
+## GitHub发布
+
+用户已明确授权“在GitHub上发一下”，执行范围为推送本计划/整理分支并创建PR，不包括合并、发布两个产品分支或对公网部署。实际PR链接和HEAD在创建后追加。
