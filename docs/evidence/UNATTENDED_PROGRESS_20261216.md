@@ -30,7 +30,7 @@ E1项目expected_revision未检查；E2循环音乐同时改源区间/输出时�
 ## 自动恢复与GitHub
 
 - 自动化`aut_27abc570c001cAMM6TcoC2JvKh`，名称“AIclip 无人值守每小时续工检查”；每1小时向主会话`ses_da4b56b3effe1bLOYVW3J9aUT7`发提醒，首次`2026-12-16T02:24:53.131+08:00`。正常运行或所有授权工作已完则忽略；仅意外停止且仍有可做工作时恢复。不保证API底层连接永不断。
-- 已实际执行`git push -u origin feat/phase3-du05`并用`git ls-remote --heads origin refs/heads/feat/phase3-du05`确认`9f4c1f95c8996d3285d3fb8b065046d1c3c476fd`。这是GitHub分支存档，不是PR/合并/发布/验收通过。
+- 已实际执行`git push -u origin feat/phase3-du05`并用`git ls-remote --heads origin refs/heads/feat/phase3-du05`确认`9f4c1f95c8996d3285d3fb8b065046d1c3c476fd`；随后原始中断Review证据/恢复入口/DU-08原生实验已追加存档并回读确认`49fe71a1b20686722af25f484a5e6abc09c2ca5e`。这是GitHub分支存档，不是PR/合并/发布/验收通过。
 - 分支push不触发当前仅main push/PR的CI；未主动创建产品PR，不把本地结果说成远端CI。后续稳定修复和DU-06～08依次归档并核对SHA。
 - HC-04 PR #23仍未有人类签核；HC-04～08可延期但不能算通过。正式真实Qwen/ASR验收仍缺新配置/费用授权，完成无关工程工作后再明确列待办。
 
