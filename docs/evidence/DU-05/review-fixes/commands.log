@@ -62,3 +62,7 @@ $env:Path = "$PWD\web\node_modules\.bin;$env:Path"; npm --prefix web run test:e2
 # 54历史blob, 62映射, 14 DU, 918活动相对链接通过, EXIT=0
 
 # 提交记录（见summary.md文末；未push/PR/merge/公网部署；原DU05未改）
+git commit -m "fix: close DU-05 R1 findings E1 E2 E5 E6 E7 E8"
+# 0720dedbf69507f9446304110e933e8556658e2d
+git rev-parse HEAD
+# 随后仅docs证据SHA补记提交；产品树不变。

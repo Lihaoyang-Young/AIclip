@@ -8,6 +8,7 @@
 - 已`git merge --ff-only e5ee1da40fa6fe049108692dc81b403782129dda`整合主会话正式R1及证据文档（自包含`review-r1-resumed/`、`review-r1/`）；未改其报告内容。
 - 本修复产品/测试/契约改动提交SHA与最终证据提交SHA见文末“提交记录”；正式R1问题逐项ID：`DU05-R1-E1/E2/E5/E6/E7/E8`（E3/E4原为负向通过，本次继续保留回归）。
 - 契约增量：[contract-delta.md](contract-delta.md)；修复计划：[plan.md](plan.md)；原始日志/失败在[raw/](raw/)与[commands.log](commands.log)。
+- 提交记录：产品/测试/契约/文档/证据实现提交 **`0720dedbf69507f9446304110e933e8556658e2d`**（`fix: close DU-05 R1 findings E1 E2 E5 E6 E7 E8`，基于`e5ee1da`）；随后仅追加本SHA记录与移除空的失败重试日志文件，不改变代码/测试。R2固定审查SHA以 `git rev-parse HEAD` 记录的最终HEAD为准，产品树相对实现提交不变。
 
 ## 2. 逐项修复与验证（红→修复→复测）
 
