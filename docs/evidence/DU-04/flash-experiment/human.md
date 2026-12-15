@@ -1,6 +1,6 @@
 # HC-04 人类体验记录
 
-状态：待执行HC-04。Developer累计回归与[独立R2](review-r2.md)已对固定候选技术通过，现提供本DU唯一常规人类体验入口；尚无人类结论。
+状态：**HC-04延期，未执行、未通过**。2026-12-16用户明确允许延期并有条件提前开发DU-05，见[人类决定与边界](../../HC04_DEFERRED_DU05_CONDITIONAL_20261216.md)。Developer累计回归与[独立R2](review-r2.md)仍仅是技术通过，不代签人类结论；本页体验要求保留，待组员可审核时补验。
 
 已按用户授权发布到[PR #23](https://github.com/Lihaoyang-Young/AIclip/pull/23)，正式请求`yi-1127`、`zjq456`审查。审核机启动、样例、六步及回评格式见[PR体验邀请](hc04-pr-invitation.md)；请负责组员在同一PR记录明确人类结论，不代签。发布记录见[publication.md](publication.md)。
 

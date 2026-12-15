@@ -1,6 +1,6 @@
 # AIclip · 新手视频创作工作台
 
-第三阶段使用 **React + TypeScript + FastAPI + SQLite**。DU-01～03已通过各自人类关卡；当前开发线只负责 **DU-04：统一Timeline IR与基础手动编辑**（独立技术复审通过，待唯一HC-04）。DU-09由其他组员负责，进度以组员确认为准。
+第三阶段使用 **React + TypeScript + FastAPI + SQLite**。DU-01～03已通过各自人类关卡；DU-04独立技术复审通过，但**HC-04已延期、未通过**。2026-12-16用户明确允许本开发线在隔离分支有条件提前推进DU-05，不代签验收或自动合并发布。DU-09仍由其他组员负责，进度以组员确认为准。
 
 DU-04在DU-03真实上传、持久Job/Worker和发布保护上新增：版本化多轨Timeline、旧EditPlan一次转换、稳定Clip/source hash、裁切/移动/排序/删除/替换、字幕与原声/音乐编辑、原片/代理即时预览、expected_revision CAS与整批幂等写入，以及从冻结IR执行的真实FFmpeg导出。删除保留黑色/静音空隙，排序只紧密重排联动组；正式成片经FFprobe和完整解码。[独立R2](docs/evidence/DU-04/flash-experiment/review-r2.md)对产品候选ad24d2f技术通过；人类HC-04尚未执行，不能把AI通过当作DU完成。完整范围见[产品需求](docs/PRD.md)，实际进度见[路线图](docs/ROADMAP.md)，文档来源与归档边界见[文档索引](docs/README.md)，第二阶段原文保存在[历史快照](history/phase2/README.md)。
 
@@ -113,6 +113,6 @@ FastAPI 会为非 API 的 React 路径返回入口。登录并创建项目后，
 
 ## 开发治理
 
-按[路线图](docs/ROADMAP.md)的声明前置推进。自2026-12-15起，DU-04多轨时间轴与DU-09拍摄规划并行，但当前开发线只负责DU-04，DU-09由其他组员负责。两线分别使用隔离分支、独立Reviewer及各自Human Checkpoint；DU-11在两线汇流前不得开始。每个DU仍必须经过真实运行和累计回归。DU-01～03已通过各自人类验收；AT-004～006的真实路径子项已在DU-03累计补验。
+按[路线图](docs/ROADMAP.md)的声明前置推进。自2026-12-15起DU-04与DU-09并行；2026-12-16用户明确HC-04延期、允许本开发线在隔离分支提前开发DU-05，不把HC-04记为通过。DU-09仍由其他组员负责；独立Reviewer、各自Human Checkpoint、真实运行与累计回归不省略，DU-11仍须等待两线汇流。DU-01～03已通过人类验收，AT-004～006真实子项已在DU-03补验。此次例外不自动授权后续DU跳关或合并/发布。
 
 第二阶段计划基线为 `7bdbd350568eac7f90bbe74253e5bc8818bc9aea`，本地注释 Tag 为 `phase2-final-20261208`。恢复代码时使用隔离检出，不覆盖当前工作；Tag 不等于数据库或媒体备份。
