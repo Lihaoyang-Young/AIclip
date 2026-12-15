@@ -191,15 +191,9 @@ class AuthService:
         user_id = str(uuid.uuid4())
         try:
             with self.database.write(immediate=True) as connection:
-                count = int(connection.execute("SELECT COUNT(*) FROM users").fetchone()[0])
-                if count >= self.database.settings.registration_limit:
-                    raise ServiceError(
-                        429,
-                        "registration_limit_reached",
-                        "注册人数已达10人上限",
-                    )
-                # A second uniqueness check lives in SQLite itself.  Both it and
-                # the quota check commit in the same BEGIN IMMEDIATE transaction.
+                # There is no fixed account-count quota. Normalized-name
+                # uniqueness and insertion still share one BEGIN IMMEDIATE
+                # transaction, with SQLite uniqueness as the second safeguard.
                 duplicate = connection.execute(
                     "SELECT 1 FROM users WHERE username_normalized = ?", (normalized,)
                 ).fetchone()

@@ -69,7 +69,6 @@ class Settings:
     data_dir: Path
     secure_cookies: bool = True
     session_ttl_seconds: int = 7 * 24 * 60 * 60
-    registration_limit: int = 10
     max_upload_bytes: int = 512 * 1024 * 1024
     worker_concurrency: int = 1
     analysis_concurrency: int = 1

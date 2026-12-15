@@ -80,7 +80,7 @@ $env:PATH = "$PWD\.venv\Scripts;$env:PATH"
 npm --prefix web run test:e2e
 ```
 
-测试包括真实进程重启、10 人注册竞争、CSRF、会话撤销、项目 CAS/幂等、两用户隔离、迁移失败回滚和缓存键失效。Playwright 使用独立端口和每次唯一的隔离数据目录，不消耗真实账号名额。
+测试包括真实进程重启、不同及同规范用户名并发注册、CSRF、会话撤销、项目 CAS/幂等、两用户隔离、迁移失败回滚和缓存键失效。Playwright 使用独立端口和每次唯一的隔离数据目录，不污染正式账号和项目。
 
 `scripts/check_phase3.py` 核对第二阶段本地 Tag、54 个历史 Git blob、62 条需求及验收映射、14 个 DU 和活动文档链接。`CHECKSUMS.md` 是原始文档包的导入清单；活动文档后续变化以 Git 为准，历史文件不得改写。
 

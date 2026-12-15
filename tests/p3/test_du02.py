@@ -414,12 +414,14 @@ def test_auth_validation_secure_cookie_origin_and_failure_throttling(tmp_path: P
         ).status_code == 429
 
 
-def test_registration_tenth_slot_and_same_username_races(tmp_path: Path) -> None:
+def test_registration_unlimited_distinct_and_same_username_races(tmp_path: Path) -> None:
+    # Since 2026-12-15 the user explicitly removed the fixed ten-account cap.
+    # Ten existing accounts must not prevent additional distinct registrations.
     app = create_app(
         web_dist=tmp_path / "no-dist", data_dir=tmp_path / "capacity", secure_cookies=False
     )
     with _client(app) as setup:
-        for index in range(9):
+        for index in range(10):
             _register(setup, f"user-{index}")
         barrier = threading.Barrier(2)
 
@@ -434,11 +436,10 @@ def test_registration_tenth_slot_and_same_username_races(tmp_path: Path) -> None
                 ).status_code
 
         with ThreadPoolExecutor(max_workers=2) as executor:
-            statuses = list(executor.map(claim, ("last-A", "last-B")))
-        assert statuses.count(201) == 1, statuses
-        assert statuses.count(429) == 1, statuses
+            statuses = list(executor.map(claim, ("next-A", "next-B")))
+        assert statuses == [201, 201], statuses
         with app.state.database.read() as connection:
-            assert connection.execute("SELECT COUNT(*) FROM users").fetchone()[0] == 10
+            assert connection.execute("SELECT COUNT(*) FROM users").fetchone()[0] == 12
 
     race_app = create_app(
         web_dist=tmp_path / "no-dist", data_dir=tmp_path / "username", secure_cookies=False
