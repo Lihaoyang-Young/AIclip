@@ -38,10 +38,10 @@ PRD为需求权威、ACCEPTANCE为用例权威。本表维护关联与**实际�
 | [P3-R032](PRD.md#p3-r032) | [DU-08](../tasks/DU-08.md) | [P3-AT032](ACCEPTANCE.md#p3-at032) | tests/p3/test_du08.py；涉及GUI配e2e/du08.spec.ts | 待记录 | HC-08 未执行 | 未实现/未执行 |
 | [P3-R033](PRD.md#p3-r033) | [DU-08](../tasks/DU-08.md) | [P3-AT033](ACCEPTANCE.md#p3-at033) | tests/p3/test_du08.py；涉及GUI配e2e/du08.spec.ts | 待记录 | HC-08 未执行 | 未实现/未执行 |
 | [P3-R034](PRD.md#p3-r034) | [DU-08](../tasks/DU-08.md) | [P3-AT034](ACCEPTANCE.md#p3-at034) | tests/p3/test_du08.py；涉及GUI配e2e/du08.spec.ts | 待记录 | HC-08 未执行 | 未实现/未执行 |
-| [P3-R035](PRD.md#p3-r035) | [DU-09](../tasks/DU-09.md) | [P3-AT035](ACCEPTANCE.md#p3-at035) | tests/p3/test_du09.py；涉及GUI配e2e/du09.spec.ts | 待记录 | HC-09 未执行 | 开发中；验收未执行 |
-| [P3-R036](PRD.md#p3-r036) | [DU-09](../tasks/DU-09.md) | [P3-AT036](ACCEPTANCE.md#p3-at036) | tests/p3/test_du09.py；涉及GUI配e2e/du09.spec.ts | 待记录 | HC-09 未执行 | 开发中；验收未执行 |
-| [P3-R037](PRD.md#p3-r037) | [DU-09](../tasks/DU-09.md) | [P3-AT037](ACCEPTANCE.md#p3-at037) | tests/p3/test_du09.py；涉及GUI配e2e/du09.spec.ts | 待记录 | HC-09 未执行 | 开发中；验收未执行 |
-| [P3-R038](PRD.md#p3-r038) | [DU-09](../tasks/DU-09.md) | [P3-AT038](ACCEPTANCE.md#p3-at038) | tests/p3/test_du09.py；涉及GUI配e2e/du09.spec.ts | 待记录 | HC-09 未执行 | 开发中；验收未执行 |
+| [P3-R035](PRD.md#p3-r035) | [DU-09](../tasks/DU-09.md) | [P3-AT035](ACCEPTANCE.md#p3-at035) | tests/p3/test_du09.py；涉及GUI配e2e/du09.spec.ts | 待负责组员记录 | HC-09 未执行 | 其他组员负责；进度待确认 |
+| [P3-R036](PRD.md#p3-r036) | [DU-09](../tasks/DU-09.md) | [P3-AT036](ACCEPTANCE.md#p3-at036) | tests/p3/test_du09.py；涉及GUI配e2e/du09.spec.ts | 待负责组员记录 | HC-09 未执行 | 其他组员负责；进度待确认 |
+| [P3-R037](PRD.md#p3-r037) | [DU-09](../tasks/DU-09.md) | [P3-AT037](ACCEPTANCE.md#p3-at037) | tests/p3/test_du09.py；涉及GUI配e2e/du09.spec.ts | 待负责组员记录 | HC-09 未执行 | 其他组员负责；进度待确认 |
+| [P3-R038](PRD.md#p3-r038) | [DU-09](../tasks/DU-09.md) | [P3-AT038](ACCEPTANCE.md#p3-at038) | tests/p3/test_du09.py；涉及GUI配e2e/du09.spec.ts | 待负责组员记录 | HC-09 未执行 | 其他组员负责；进度待确认 |
 | [P3-R039](PRD.md#p3-r039) | [DU-10](../tasks/DU-10.md) | [P3-AT039](ACCEPTANCE.md#p3-at039) | tests/p3/test_du10.py；涉及GUI配e2e/du10.spec.ts | 待记录 | HC-10 未执行 | 未实现/未执行 |
 | [P3-R040](PRD.md#p3-r040) | [DU-10](../tasks/DU-10.md) | [P3-AT040](ACCEPTANCE.md#p3-at040) | tests/p3/test_du10.py；涉及GUI配e2e/du10.spec.ts | 待记录 | HC-10 未执行 | 未实现/未执行 |
 | [P3-R041](PRD.md#p3-r041) | [DU-10](../tasks/DU-10.md) | [P3-AT041](ACCEPTANCE.md#p3-at041) | tests/p3/test_du10.py；涉及GUI配e2e/du10.spec.ts | 待记录 | HC-10 未执行 | 未实现/未执行 |

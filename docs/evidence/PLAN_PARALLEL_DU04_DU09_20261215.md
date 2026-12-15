@@ -6,12 +6,12 @@
 
 这是H类当前指令，替代原ROADMAP的全部顺序执行策略，仅改变执行顺序与依赖编排，不改变PRD需求ID、Must或ACCEPTANCE门槛。
 
-## 实际开工基线与隔离
+## 初次计划的开工基线与隔离（后经责任纠正）
 
 共同产品基线：`main@269241e45f9a72c0ae2b0efde15709988bc158b8`。
 
-- DU-04：`feat/phase3-du04`，工作区 `C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-phase3-du04`，Developer D-04-1已启动。
-- DU-09：`feat/phase3-du09`，工作区 `C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-phase3-du09`，Developer D-09-1已启动。
+- DU-04：`feat/phase3-du04`，工作区 `C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-phase3-du04`，Developer D-04-1已启动并继续。
+- DU-09：初次计划时曾误由本助手启动 `feat/phase3-du09` / D-09-1；用户随后明确它由其他组员负责，本助手已停止，详见末节。
 - 两线使用不同目录与分支；本计划变更不包含它们的产品代码，也不代表任一DU已通过Review或Human Checkpoint。
 
 ## 计划调整
@@ -29,7 +29,7 @@
 - `git diff --check`：通过。
 - 本次为计划/文档变更，未运行产品全量测试，未据此宣称任何新功能、真实模型或人类验收通过。
 
-## 独立计划Review
+## 独立计划Review（责任纠正前时点）
 
 独立Reviewer会话 `ses_d86ac6ad6ffehhhhy7G26Rn4qd` 对 `cfbc056..eb14ec9` 及累计 `269241e..eb14ec9` 只读复核，结论 **PASS，无发现**，可发布PR但不可据此合并或签署HC。
 
@@ -47,3 +47,14 @@ Reviewer实际核对：
 用户已明确授权“在GitHub上发一下”，执行范围为推送本计划/整理分支并创建PR，不包括合并、发布两个产品分支或对公网部署。
 
 已推送 `docs/local-cleanup-20261215` 并创建 [PR #21](https://github.com/Lihaoyang-Young/AIclip/pull/21)，创建时HEAD为 `81e0ce12906e33b4b12839e634388a14d7c58c58`。本条发布记录随后回填，PR最新HEAD以页面为准；未合并。DU-04按用户后续“之后直接开始du4”继续推进，不等待本计划PR合并。
+
+## 责任纠正与DU-09保留现场
+
+用户随后明确：“等一下，你不负责du09，du09由其他组员负责”。
+
+- 本助手立即中断误启动的DU-09会话 `ses_d8685f49affdcE6tPGdt7MaSKU`，返回状态为cancelled；不再向该DU分派开发或Review工作。
+- 保留工作区 `C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-phase3-du09` 和本地分支 `feat/phase3-du09`，不清理、不覆盖、不提交、不推送。
+- 停止时HEAD为 `96756ba124a2a5e2a681262baba09321da0b46c8`（`docs: establish DU-09 planning baseline and contracts`），含DU-09基线/契约文档和证据；这不是独立Review或HC-09通过。
+- 停止时存在未提交修改：`server/database.py`、`server/models.py`、`server/services.py`。其内容未由本助手继续完成或审查，负责组员接管前必须自行核对；不得以 `git clean`、强制checkout或覆盖方式抹除。
+- 远端没有 `feat/phase3-du09` 分支，本次误启动未发布DU-09产品代码。
+- 当前职责：本助手只继续DU-04；DU-09由其他组员负责，其实际进度、证据和验收由负责组员确认。并行路线及DU-11双线汇流条件不变。
