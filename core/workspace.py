@@ -37,6 +37,35 @@ _EDIT_CONTRACT = (
 )
 
 
+def _microseconds(value: float) -> int:
+    return round(value * 1_000_000)
+
+
+def _validation_key(result: ValidationResult) -> tuple:
+    """Compare approved/revalidated content in the persisted microsecond domain.
+
+    Raw FFprobe/JSON floats can differ below one microsecond after API storage.
+    Revision, reasons, captions, issues, repairs and preferences remain exact.
+    """
+    plan = result.plan
+    plan_key = None if plan is None else (
+        plan.workflow_id,
+        tuple(
+            (clip.source_id, _microseconds(clip.start), _microseconds(clip.end), clip.reason)
+            for clip in plan.clips
+        ),
+        tuple(
+            (
+                caption.source_id, _microseconds(caption.start), _microseconds(caption.end),
+                caption.text,
+            )
+            for caption in plan.captions
+        ),
+        plan.discarded_captions,
+    )
+    return plan_key, result.revision, result.issue, result.repairs, result.preferences
+
+
 class Workspace:
     def __init__(self, directory: Path):
         self.directory = directory.resolve()
@@ -296,7 +325,10 @@ class Workspace:
             checked = self._tool(
                 "validate", lambda: self._review(validation.revision - bool(validation.repairs)),
             )
-            self._require(checked == validation, "render", "校验结果与已批准的剪辑方案不一致")
+            self._require(
+                _validation_key(checked) == _validation_key(validation),
+                "render", "校验结果与已批准的剪辑方案不一致",
+            )
             render_dir = Path(mkdtemp(prefix="render-", dir=self._edit_dir))
             result = self._tool("render", lambda: publish_plan(
                 validation.plan, self.sources, render_dir, self.options,

@@ -51,6 +51,18 @@ def _creation_semantics(creation: CreationPlan) -> dict[str, Any]:
 
 
 def _validation(payload: dict[str, Any], sources: list, workflow_id: str) -> ValidationResult:
+    # Persisted API plans use integer microseconds while FFprobe exposes binary
+    # floats (for example 24.023999999999997 -> 24.024000). Validate the stored
+    # boundaries in that same microsecond domain; Workspace.render still reruns
+    # the original raw-plan Validator against the original probe values below.
+    quantized_sources = [
+        replace(
+            source,
+            video_start_s=round(source.video_start_s * 1_000_000) / 1_000_000,
+            duration_s=round(source.duration_s * 1_000_000) / 1_000_000,
+        )
+        for source in sources
+    ]
     clips = [
         {
             "source_id": clip["source_id"],
@@ -62,7 +74,7 @@ def _validation(payload: dict[str, Any], sources: list, workflow_id: str) -> Val
     ]
     plan = validate_plan(
         _json_dumps({"workflow_id": workflow_id, "clips": clips}),
-        sources,
+        quantized_sources,
         workflow_id,
         allow_reorder=True,
     )

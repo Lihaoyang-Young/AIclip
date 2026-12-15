@@ -1386,6 +1386,56 @@ def test_server_validator_boundary_rounding_is_repaired_reviewed_and_rendered(
             _assert_valid_download(client, final["artifacts"][0])
 
 
+def test_server_validator_submicrosecond_boundary_round_trip_renders(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    video = _make_video(tmp_path / "validator-float-round-trip.mp4", duration=2)
+    with Provider() as provider:
+        app = _stack(tmp_path, monkeypatch, provider)
+        import server.analysis as analysis_module
+
+        original_probe = analysis_module.probe_uploads
+
+        def probe_with_float_tail(uploads: list[Any]) -> list[Any]:
+            return [
+                replace(source, duration_s=1.9999999999999998)
+                for source in original_probe(uploads)
+            ]
+
+        monkeypatch.setattr(analysis_module, "probe_uploads", probe_with_float_tail)
+        worker = _worker(app)
+        with _client(app) as client:
+            _register(client, "ValidatorFloatRoundTrip")
+            project = _create_project(client, "ValidatorFloatRoundTrip")
+            asset = _upload(client, project["project_id"], video)
+            _create_assessment(
+                client, project["project_id"], asset["asset_id"],
+                key="validator-float-assessment", mode="collaborative", target_us=2_000_000,
+            )
+            assert worker.run_once() is True
+            _approve(client, project["project_id"], "creation")
+            provider.selection_responses = [{
+                "tool": "assemble", "workflow_id": "campus_vlog_v1",
+                "clips": [{
+                    "source_id": "video_01", "start": 0, "end": 2.0,
+                    "reason": "模拟FFprobe浮点末位与整数微秒持久化的往返",
+                }],
+            }]
+            assert worker.run_once() is True
+            workspace = _workspace(client, project["project_id"])
+            assert workspace["edit_plan"]["clips"][0]["end_us"] == 2_000_000
+            assert [row["code"] for row in workspace["edit_plan"]["repairs"]] == [
+                "BOUNDARY_ROUNDING"
+            ]
+            _approve(client, project["project_id"], "cut")
+            assert worker.run_once() is True
+            final = _workspace(client, project["project_id"])
+            render = next(job for job in final["jobs"] if job["type"] == "render")
+            assert render["status"] == "succeeded", render
+            assert final["artifacts"][0]["current"] is True
+            _assert_valid_download(client, final["artifacts"][0])
+
+
 @pytest.mark.parametrize(
     ("variant", "invalid_clip", "expected_issue"),
     [
