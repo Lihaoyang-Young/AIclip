@@ -2,6 +2,8 @@
 
 状态：待执行HC-04。Developer累计回归与[独立R2](review-r2.md)已对固定候选技术通过，现提供本DU唯一常规人类体验入口；尚无人类结论。
 
+已按用户授权发布到[PR #23](https://github.com/Lihaoyang-Young/AIclip/pull/23)，正式请求`yi-1127`、`zjq456`审查。审核机启动、样例、六步及回评格式见[PR体验邀请](hc04-pr-invitation.md)；请负责组员在同一PR记录明确人类结论，不代签。发布记录见[publication.md](publication.md)。
+
 ## 本地入口
 
 - FastAPI提供已构建React页面：<http://127.0.0.1:18004>
