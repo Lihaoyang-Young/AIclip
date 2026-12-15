@@ -1,5 +1,6 @@
 import type { paths } from "./generated";
 import type {
+  AgentTaskCreateRequest,
   ApprovalRequest,
   ApprovalResponse,
   Asset,
@@ -7,6 +8,9 @@ import type {
   AssessmentJobCreateRequest,
   AuthResponse,
   Artifact,
+  AuthorizationCreateRequest,
+  AuthorizationListResponse,
+  AuthorizationResponse,
   Job,
   JobCreateResponse,
   JobRetryRequest,
@@ -23,11 +27,17 @@ import type {
   TimelineCommandRequest,
   TimelineCommandResponse,
   TimelineExportRequest,
+  TimelineHistoryResponse,
 } from "./contracts";
 
 export type {
+  AgentContext,
+  AgentTaskCreateRequest,
   Asset,
   AuthResponse,
+  AuthorizationCreateRequest,
+  AuthorizationListResponse,
+  AuthorizationResponse,
   Job,
   Project,
   ProjectCreateRequest,
@@ -41,6 +51,7 @@ export type {
   TimelineCommandRequest,
   TimelineCommandResponse,
   TimelineExportRequest,
+  TimelineHistoryResponse,
 } from "./contracts";
 export type AppMeta = paths["/api/meta"]["get"]["responses"][200]["content"]["application/json"];
 export type Health = paths["/api/health"]["get"]["responses"][200]["content"]["application/json"];
@@ -55,6 +66,7 @@ type ErrorDetails = {
   retryable: boolean;
   traceId: string | null;
   currentRevision: number | null;
+  details?: Record<string, unknown> | null;
 };
 
 export class ApiError extends Error {
@@ -63,6 +75,7 @@ export class ApiError extends Error {
   readonly retryable: boolean;
   readonly traceId: string | null;
   readonly currentRevision: number | null;
+  readonly details: Record<string, unknown> | null;
 
   constructor(message: string, details: ErrorDetails, options?: ErrorOptions) {
     super(message, options);
@@ -72,6 +85,7 @@ export class ApiError extends Error {
     this.retryable = details.retryable;
     this.traceId = details.traceId;
     this.currentRevision = details.currentRevision;
+    this.details = details.details ?? null;
   }
 }
 
@@ -127,6 +141,7 @@ function apiErrorFromResponse(
     currentRevision: typeof envelope.current_revision === "number" && Number.isInteger(envelope.current_revision)
       ? envelope.current_revision
       : null,
+    details: isRecord(envelope.details) ? envelope.details : null,
   });
   if (status === 401 && notifyUnauthorized) notifySessionExpired(message);
   return error;
@@ -619,16 +634,41 @@ export function isTimeline(value: unknown): value is Timeline {
   });
 }
 
+function isTimelineHistoryEntry(value: unknown): boolean {
+  if (!isRecord(value)) return false;
+  return typeof value.transaction_id === "string"
+    && ["manual", "agent", "undo", "redo"].includes(value.kind as string)
+    && typeof value.actor_id === "string"
+    && typeof value.summary === "string"
+    && Array.isArray(value.commands) && value.commands.every((item) => typeof item === "string")
+    && typeof value.revision_before === "number" && Number.isInteger(value.revision_before)
+    && typeof value.revision_after === "number" && Number.isInteger(value.revision_after)
+    && typeof value.created_at === "string";
+}
+
+export function isTimelineHistory(value: unknown): value is TimelineHistoryResponse {
+  if (!isRecord(value) || typeof value.timeline_id !== "string") return false;
+  if (typeof value.revision !== "number" || !Number.isInteger(value.revision) || value.revision < 1) return false;
+  if (typeof value.can_undo !== "boolean" || typeof value.can_redo !== "boolean") return false;
+  for (const key of ["undo_stack", "redo_stack", "transactions"] as const) {
+    const stack = value[key];
+    if (stack !== undefined && (!Array.isArray(stack) || !stack.every(isTimelineHistoryEntry))) return false;
+  }
+  return true;
+}
+
 function isTimelineEnvelope(value: unknown): value is TimelineEnvelope {
   return isRecord(value) && isTimeline(value.timeline)
     && Number.isInteger(value.project_revision) && (value.project_revision as number) >= 1
-    && typeof value.migrated === "boolean";
+    && typeof value.migrated === "boolean"
+    && (value.history === undefined || value.history === null || isTimelineHistory(value.history));
 }
 
 function isTimelineCommandResponse(value: unknown): value is TimelineCommandResponse {
   return isRecord(value) && typeof value.transaction_id === "string"
     && isTimeline(value.timeline) && value.new_revision === value.timeline.revision
-    && Number.isInteger(value.project_revision) && Array.isArray(value.changes) && Array.isArray(value.notices);
+    && Number.isInteger(value.project_revision) && Array.isArray(value.changes) && Array.isArray(value.notices)
+    && (value.history === undefined || value.history === null || isTimelineHistory(value.history));
 }
 
 export async function getTimeline(projectId: string, signal?: AbortSignal): Promise<TimelineEnvelope> {
@@ -662,4 +702,61 @@ export async function recoverTimelineSubtitles(
     `/api/projects/${encodeURIComponent(projectId)}/subtitle-recovery-jobs`,
     { method: "POST", body: input, expectedStatuses: [200, 202] }, isJobCreateResponse,
   ) as JobCreateResponse;
+}
+
+export async function getTimelineHistory(projectId: string, signal?: AbortSignal): Promise<TimelineHistoryResponse> {
+  return await request(
+    `/api/projects/${encodeURIComponent(projectId)}/timeline/history`, { signal }, isTimelineHistory,
+  ) as TimelineHistoryResponse;
+}
+
+export async function createAgentTask(
+  projectId: string, input: AgentTaskCreateRequest,
+): Promise<JobCreateResponse> {
+  return await request(
+    `/api/projects/${encodeURIComponent(projectId)}/agent-tasks`,
+    { method: "POST", body: input, expectedStatuses: [200, 202] }, isJobCreateResponse,
+  ) as JobCreateResponse;
+}
+
+function isAuthorizationRecord(value: unknown): boolean {
+  if (!isRecord(value)) return false;
+  return typeof value.authorization_id === "string" && typeof value.project_id === "string"
+    && typeof value.timeline_id === "string" && typeof value.job_id === "string"
+    && typeof value.base_revision === "number" && Number.isInteger(value.base_revision)
+    && typeof value.clip_id === "string" && typeof value.property === "string"
+    && typeof value.old_digest === "string" && typeof value.new_digest === "string"
+    && typeof value.candidate_fingerprint === "string"
+    && ["active", "consumed", "invalidated"].includes(value.status as string)
+    && typeof value.created_at === "string";
+}
+
+function isAuthorizationResponse(value: unknown): value is AuthorizationResponse {
+  return isRecord(value) && isProject(value.project) && isTimeline(value.timeline)
+    && isPlanRef(value.timeline_ref) && typeof value.transaction_id === "string"
+    && typeof value.new_revision === "number" && Number.isInteger(value.new_revision)
+    && Array.isArray(value.authorizations) && value.authorizations.every(isAuthorizationRecord)
+    && isJob(value.job) && typeof value.created === "boolean";
+}
+
+function isAuthorizationListResponse(value: unknown): value is AuthorizationListResponse {
+  return isRecord(value) && Array.isArray(value.authorizations)
+    && value.authorizations.every(isAuthorizationRecord);
+}
+
+export async function createAuthorization(
+  projectId: string, input: AuthorizationCreateRequest,
+): Promise<AuthorizationResponse> {
+  return await request(
+    `/api/projects/${encodeURIComponent(projectId)}/authorizations`,
+    { method: "POST", body: input, expectedStatuses: [200, 201] }, isAuthorizationResponse,
+  ) as AuthorizationResponse;
+}
+
+export async function listAuthorizations(
+  projectId: string, signal?: AbortSignal,
+): Promise<AuthorizationListResponse> {
+  return await request(
+    `/api/projects/${encodeURIComponent(projectId)}/authorizations`, { signal }, isAuthorizationListResponse,
+  ) as AuthorizationListResponse;
 }

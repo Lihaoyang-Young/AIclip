@@ -1,0 +1,108 @@
+............................................................F........... [ 33%]
+........................................................................ [ 67%]
+............................................................... [ 96%]
+.......                                                                  [100%]
+================================== FAILURES ===================================
+________ test_analysis_cache_restart_and_semantic_invalidation_matrix _________
+
+tmp_path = WindowsPath('C:/Users/lpp/AppData/Local/Temp/pytest-of-lpp/pytest-298/test_analysis_cache_restart_an0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x0000021A80D54FD0>
+
+    def test_analysis_cache_restart_and_semantic_invalidation_matrix(
+        tmp_path: Path, monkeypatch: pytest.MonkeyPatch,
+    ) -> None:
+        video = _make_video(tmp_path / "cache-base.mp4")
+        replacement_video = _make_video(tmp_path / "cache-replacement.mp4", duration=2)
+        username = "CacheMatrix"
+        with Provider() as provider:
+            app = _stack(tmp_path, monkeypatch, provider)
+            worker = _worker(app)
+            with _client(app) as client:
+                _register(client, username)
+                project = _create_project(client, "CacheMatrix")
+                asset = _upload(client, project["project_id"], video)
+                first = _run_isolated_assessment(
+                    client, worker, project["project_id"], asset["asset_id"], "cache-base",
+                )
+                assert first["result"]["cached"] is False
+                assert provider.analysis_calls == 1
+                assert "必须逐项评估" in json.dumps(
+                    provider.analysis_payloads[-1], ensure_ascii=False,
+                )
+                before = _workspace(client, project["project_id"])
+    
+            # Rebuild the real application against the same SQLite/media directory.
+            app = _stack(tmp_path, monkeypatch, provider)
+            worker = _worker(app)
+            with _client(app) as client:
+                _login(client, username)
+                restored = _workspace(client, project["project_id"])
+                for key in (
+                    "creation_plan", "creation_plan_ref", "conversation", "assets", "jobs", "artifacts", "prompt",
+                ):
+                    assert restored[key] == before[key], key
+                cached = _run_isolated_assessment(
+                    client, worker, project["project_id"], asset["asset_id"], "cache-after-restart",
+                )
+                assert cached["result"]["cached"] is True
+                assert cached["result"]["provider_calls"] == 0
+                assert provider.analysis_calls == 1
+    
+                replacement = _upload(
+                    client, project["project_id"], replacement_video,
+                    expected_revision=_workspace(client, project["project_id"])["project"]["project_revision"],
+                    key="cache-replacement-asset",
+                )
+                changed = _run_isolated_assessment(
+                    client, worker, project["project_id"], replacement["asset_id"], "cache-media-change",
+                )
+                assert changed["result"]["cached"] is False
+                assert provider.analysis_calls == 2
+    
+>               prompted = _run_isolated_assessment(
+                    client, worker, project["project_id"], asset["asset_id"], "cache-prompt-change",
+                    prompt="只使用明确可见的动作，并说明每个裁切理由。",
+                )
+
+tests\p3\test_du03_workflow.py:1366: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+client = <starlette.testclient.TestClient object at 0x0000021A80BEC9E0>
+worker = <server.worker.Worker object at 0x0000021A80065020>
+project_id = '858b5543-ef80-4d19-87e8-59aa0fa75005'
+asset_id = '7ab1ecaed3bd4bd0a2b1b62d2953c6ce', key = 'cache-prompt-change'
+overrides = {'prompt': '只使用明确可见的动作，并说明每个裁切理由。'}
+
+    def _run_isolated_assessment(
+        client: TestClient,
+        worker: Any,
+        project_id: str,
+        asset_id: str | list[str],
+        key: str,
+        **overrides: Any,
+    ) -> dict[str, Any]:
+        created = _create_assessment(
+            client, project_id, asset_id, key=key,
+            mode=overrides.pop("mode", "collaborative"), **overrides,
+        )
+        assert created["created"] is True
+        assert worker.run_once() is True
+        workspace = _workspace(client, project_id)
+        job = next(job for job in workspace["jobs"] if job["job_id"] == created["job"]["job_id"])
+>       assert job["status"] == "waiting_approval", json.dumps(job, ensure_ascii=False)
+E       AssertionError: {"job_id": "3ac53acd7c094af887e857e96b2fa543", "project_id": "858b5543-ef80-4d19-87e8-59aa0fa75005", "type": "assessment", "status": "failed", "input_revision": 20, "input_hash": "0251063ad6441aeab1416be60a81ef558378a100e4536b375bef2209bf6a6bed", "attempt": 1, "progress": 0.0, "cancel_requested": false, "result": null, "error_code": "provider_timeout", "error_message": "分析服务响应超时，可安全重试", "retry_of_job_id": null, "created_at": "2026-12-15T16:15:05.036463Z", "updated_at": "2026-12-15T16:15:26.562155Z", "finished_at": "2026-12-15T16:15:26.562155Z"}
+E       assert 'failed' == 'waiting_approval'
+E         
+E         - waiting_approval
+E         + failed
+
+tests\p3\test_du03_workflow.py:377: AssertionError
+============================== warnings summary ===============================
+..\AIclip-phase3-du05\.venv\Lib\site-packages\fastapi\testclient.py:1
+  C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-phase3-du05\.venv\Lib\site-packages\fastapi\testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.
+    from starlette.testclient import TestClient as TestClient  # noqa
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ===========================
+FAILED tests/p3/test_du03_workflow.py::test_analysis_cache_restart_and_semantic_invalidation_matrix
+1 failed, 213 passed, 1 warning, 9 subtests passed in 433.59s (0:07:13)

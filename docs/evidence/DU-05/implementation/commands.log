@@ -1,0 +1,75 @@
+# DU-05 Developer 实现、验证命令与真实结果（2026-12-16，Asia/Shanghai）
+# 仅列实际执行；通过仅指该命令在所列时间/代码状态的实际输出，不是验收签字。
+
+# 进入核对
+git status --short --branch
+git rev-parse HEAD
+git log --oneline -8
+# branch feat/phase3-du05, HEAD b136614e26bdeb34cef17e5ba4b14fe5a8ea45a4; untracked docs/evidence/DU-05 only.
+# 主会话负责 raw/environment-* 与 baseline-*；Developer 使用 docs/evidence/DU-05/implementation/。
+
+# D1 契约与实现
+# 读取 AGENTS/PROJECT_PLAN/ROADMAP/tasks/DU-05/HC04记录/PRD R020-025/ACCEPTANCE AT020-025+G01-08/RTM/ARCHITECTURE C04-08/UI_DESIGN 及 server/core/web/tests 既有路径。
+# 写入 docs/evidence/DU-05/implementation/contract.md（实际API/数据流/有效无效Schema/权限/回滚/范围/未决项）。
+
+.venv\Scripts\python.exe -m py_compile server\timeline.py server\timeline_models.py server\agent.py server\models.py server\app.py server\worker.py server\services.py
+.venv\Scripts\python.exe -c "import server.app as a; s=a.app.openapi(); print(s['info']['version']); print(len(s['paths']))"
+# 3.0.0-du05; 26
+
+.venv\Scripts\python.exe -m pytest tests/p3/test_du04.py -q -x --tb=short
+# 8 passed, 1 warning in 22.03s (DU-04核心回归，早于最终累计全量)
+
+.venv\Scripts\python.exe scripts\export_openapi.py
+# WROTE contracts/openapi.json (paths=26)
+npm --prefix web run generate:api
+# openapi-typescript 7.13.0 -> web/src/api/generated.ts
+
+# 前端实现后检查
+npm --prefix web run typecheck
+# 首轮TS错误见 raw/first-failures.md；修复后通过
+npm --prefix web test
+# 首轮65 passed（既有不变）；新增测试后最终见 raw/du05-web-check.txt
+
+# DU-05后端新增测试（首失败与修复过程见 raw/first-failures.md）
+.venv\Scripts\python.exe -m pytest tests/p3/test_du05.py -q --tb=short
+# 首轮2 failed/3 passed -> 修复后第二轮1 failed -> 修复后第三轮1 failed（测试排序断言） -> 第四轮5 passed in 17.38s；后新增属性级测试首轮1 failed（派生duration_us）->修复后通过
+.venv\Scripts\python.exe -m pytest tests/p3/test_du05_boundaries.py -q --tb=short
+# 首轮3 failed（测试解包/转义）-> 第二轮1 failed（收据计数断言）-> 第三轮5 passed in 16.00s
+.venv\Scripts\python.exe -m pytest tests/p3/test_du05_contract.py -q --tb=short
+# 3 passed in 4.09s
+.venv\Scripts\python.exe -m pytest tests/p3/test_du05.py tests/p3/test_du05_boundaries.py tests/p3/test_du05_contract.py -q --tb=short
+# 13 passed, 1 warning in 34.45s（当时尚未含后加的属性级测试；最终重跑见下）
+
+# E2E使用隔离loopback provider（web/e2e/provider.mjs，端口19091）与真实Worker/FFmpeg
+$env:Path = "$PWD\.venv\Scripts;$env:Path"; npm --prefix web run test:e2e -- e2e/du05.spec.ts
+# 首轮失败（UI时序，raw/first-failures.md） -> 修复/加固后测试体12.7s、12.6s两次通过（每次启动约33s）
+
+# 文档链接检查
+.venv\Scripts\python.exe scripts\export_openapi.py --check
+# EXIT=0; CHECK OK ... paths=26
+.venv\Scripts\python.exe scripts\check_phase3.py
+# 首次因summary相对链接错误EXIT=1；修复为../../HC04...后EXIT=0（早先863；最终加入本DU证据链接后扫描为869条，以raw/du05-docs-check.txt为准）
+
+# 主会话b136614进入基线（非Developer代码，原样记录于 ../b136614/）
+# .venv\Scripts\python.exe -m pytest -q -> baseline-pytest.txt: 213 passed, 1 failed, 9 subtests passed in 433.59s
+# 首失败 test_du03_workflow.py::test_analysis_cache_restart_and_semantic_invalidation_matrix cache-prompt-change 约21.5s provider_timeout
+# 同代码定向复跑3次: baseline-cache-repeat-{1,2,3}.txt -> 14.26s/12.92s/12.29s passed；只记定向3/3，首失败保留、根因未定
+# baseline-web-check.txt: 65 passed, typecheck/build通过
+# ===== 最终代码结果（2026-12-16 00:43-00:55）=====
+# 首失败记录：见 raw/du05-full-backend-p3-first-failed-console.txt、raw/first-failures.md
+.venv\Scripts\python.exe -m pytest tests/p3/test_du04_boundaries.py::test_reorder_compacts_linked_groups_but_keeps_music_and_detached_subtitle tests/p3/test_du05.py tests/p3/test_du05_boundaries.py tests/p3/test_du05_contract.py -q --tb=short
+# 15 passed, 1 warning in 37.95s（修复protected_properties未变化也重排 + subprocess编码）
+[Console]::OutputEncoding = UTF-8
+.venv\Scripts\python.exe -m pytest -q --tb=short *> raw/du05-full-backend-final.txt
+# 228 passed, 1 warning, 9 subtests passed in 439.33s (0:07:19), EXIT=0（根目录全部测试：DU-01~04既有+DU-05新增14项）
+.venv\Scripts\python.exe -m pytest tests/p3/test_du05.py tests/p3/test_du05_boundaries.py tests/p3/test_du05_contract.py -q --tb=short *> raw/du05-targeted-1.txt
+# 14 passed, 1 warning in 37.71s, EXIT=0
+npm --prefix web run check *> raw/du05-web-check.txt
+# typecheck pass; 10 test files, 76 tests passed; vite build pass; EXIT=0
+.venv\Scripts\python.exe scripts\export_openapi.py --check *> raw/du05-openapi-check.txt
+# CHECK OK ... paths=26, EXIT=0
+.venv\Scripts\python.exe scripts\check_phase3.py *> raw/du05-docs-check.txt
+# 54历史blob, 62映射, 14 DU, 869活动相对链接通过, EXIT=0
+$env:Path = "$PWD\.venv\Scripts;$env:Path"; npm --prefix web run test:e2e *> raw/du05-e2e-full.txt
+# 19 passed (2.5m), EXIT=0（du01 6, du02 2, du03 4, du04 6, du05 1；du05测试体13.5s）
+# 媒体实测值见 media-evidence.md（从pytest临时目录提取，不提交合成媒体二进制）。

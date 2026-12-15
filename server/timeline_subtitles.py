@@ -210,10 +210,15 @@ class LegacySubtitleRestorer:
                     "warnings": list(dict.fromkeys([*candidate.metadata.get("warnings", []), *warnings])),
                 })
                 candidate = Timeline.model_validate(candidate.model_dump(mode="json"))
+                now = _now_text()
+                self.timelines._invalidate_waiting_proposals(
+                    connection, claimed.owner_id, claimed.project_id,
+                    now, candidate.revision,
+                )
                 ref = self.timelines._store(connection, claimed.owner_id, candidate)
                 self.analysis.projects._commit_index_and_state(
                     connection, project, name=project["name"], active_stage=project["active_stage"],
-                    status=project["status"], now=_now_text(),
+                    status=project["status"], now=now,
                     state_changes={"active_timeline_ref": ref, "render_input_hash": None, "render_job_id": None},
                 )
         context.check(progress=0.9)

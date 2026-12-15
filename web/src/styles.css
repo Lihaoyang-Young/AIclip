@@ -526,3 +526,26 @@ input[aria-invalid="true"] { border-color: #c76a6a; }
   .preview-heading-actions { flex-wrap: wrap; justify-content: flex-end; }
   .subtitle-overlay p { font-size: 13px; }
 }
+
+/* DU-05 human-AI editing context, permissions and transaction UI */
+.agent-assistant { display: flex; flex-direction: column; gap: 10px; min-height: 0; padding: 0 13px 13px; overflow-y: auto; }
+.agent-assistant .panel-heading { padding: 12px 0 0; }
+.assistant-chips { display: flex; flex-wrap: wrap; gap: 5px; }
+.agent-assistant .context-chip { display: inline-flex; align-items: center; gap: 4px; }
+.chip-remove { display: inline-flex; align-items: center; justify-content: center; width: 18px; height: 18px; padding: 0; border: 0; border-radius: 50%; background: transparent; color: inherit; cursor: pointer; }
+.chip-remove:hover, .chip-remove:focus-visible { background: rgb(0 0 0 / 12%); outline: 2px solid #5d75ff; outline-offset: 1px; }
+.agent-context-note, .agent-hint { margin: 0; color: #6d7485; font-size: 11px; line-height: 1.5; }
+.agent-restore-context { align-self: flex-start; min-height: 26px; padding: 0 6px; font-size: 10px; }
+.agent-compose { display: flex; flex-direction: column; gap: 7px; padding: 10px; border: 1px solid #e7e3d7; border-radius: 10px; background: #fbfaf5; }
+.agent-compose label { color: #5c6170; font-size: 11px; font-weight: 600; }
+.agent-compose textarea { width: 100%; min-height: 66px; resize: vertical; }
+.agent-compose .button { min-height: 36px; }
+.agent-job-card { display: flex; flex-direction: column; gap: 7px; padding: 10px; border: 1px solid #dfe3ee; border-radius: 10px; background: #f7f8fc; font-size: 12px; line-height: 1.5; }
+.agent-job-card.is-waiting_approval { border-color: #e5c986; background: #fff9ec; }
+.agent-job-card.is-failed, .agent-job-card.is-cancelled { border-color: #efc7c2; background: #fff5f3; }
+.agent-job-card p { display: flex; align-items: flex-start; gap: 5px; margin: 0; }
+.agent-conflicts { display: flex; flex-direction: column; gap: 5px; margin: 0; padding: 0; list-style: none; }
+.agent-conflicts label { display: flex; align-items: flex-start; gap: 6px; font-size: 12px; }
+.agent-conflicts input { min-height: 0; margin-top: 3px; }
+.agent-error { display: flex; align-items: flex-start; gap: 5px; margin: 0; padding: 8px 9px; border-radius: 8px; background: #fff1ef; color: #9a2f25; font-size: 12px; line-height: 1.5; }
+.agent-assistant .assistant-notice { margin: 0; }

@@ -33,7 +33,7 @@ function expectedSourceTime(clip: Clip, playhead: number): number {
   return Math.min(clip.source_out - 1, source);
 }
 
-export function TimelinePreview({ timeline, assets }: { timeline: Timeline; assets: Asset[] }) {
+export function TimelinePreview({ timeline, assets, onPlayheadChange }: { timeline: Timeline; assets: Asset[]; onPlayheadChange?: (playheadUs: number) => void }) {
   const [playhead, setPlayhead] = useState(0);
   const [playing, setPlaying] = useState(false);
   const [proxyAssets, setProxyAssets] = useState<Set<string>>(new Set());
@@ -173,6 +173,10 @@ export function TimelinePreview({ timeline, assets }: { timeline: Timeline; asse
       }, 0);
     };
   }, []);
+
+  useEffect(() => {
+    onPlayheadChange?.(playhead);
+  }, [playhead, onPlayheadChange]);
 
   useEffect(() => {
     setPlaying(false);

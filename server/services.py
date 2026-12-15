@@ -40,6 +40,7 @@ class ServiceError(RuntimeError):
         *,
         retryable: bool = False,
         current_revision: int | None = None,
+        details: dict[str, Any] | None = None,
     ):
         super().__init__(message)
         self.status_code = status_code
@@ -47,6 +48,7 @@ class ServiceError(RuntimeError):
         self.message = message
         self.retryable = retryable
         self.current_revision = current_revision
+        self.details = details
 
 
 class ResourceNotFound(ServiceError):

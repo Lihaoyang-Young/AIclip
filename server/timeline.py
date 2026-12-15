@@ -5,6 +5,7 @@ import hashlib
 import sqlite3
 import uuid
 from copy import deepcopy
+from dataclasses import dataclass
 from pathlib import Path
 from typing import Any, Iterable
 
@@ -26,7 +27,9 @@ from server.services import (
 from server.timeline_models import (
     MAX_CLIPS,
     MAX_TIMELINE_US,
+    PROTECTED_PROPERTIES,
     AddClipCommand,
+    AgentContext,
     DeleteClipCommand,
     MoveClipCommand,
     Rational,
@@ -41,6 +44,8 @@ from server.timeline_models import (
     TimelineCommandRequest,
     TimelineCommandResponse,
     TimelineEnvelope,
+    TimelineHistoryEntry,
+    TimelineHistoryResponse,
     TimelineTrack,
     TrimClipCommand,
     default_tracks,
@@ -50,6 +55,29 @@ from server.timeline_models import (
     quantized_clip_frames,
     source_duration_to_timeline_us,
 )
+
+_REMOVED_VALUE: dict[str, bool] = {"removed": True}
+_HISTORY_LIMIT = 100
+_EXPORT_KINDS = {"manual", "agent", "undo", "redo"}
+
+
+def _value_digest(value: Any) -> str:
+    return hashlib.sha256(_json_dumps({"value": value}).encode("utf-8")).hexdigest()
+
+
+def _clip_field(clip: TimelineClip, name: str) -> Any:
+    return getattr(clip, name)
+
+
+@dataclass
+class TimelineCommit:
+    response: TimelineCommandResponse
+    timeline: Timeline
+    ref: dict[str, Any]
+    transaction_id: str
+    before_ref: dict[str, Any]
+    summary: str
+    project_revision: int
 
 
 def _clip_id(prefix: str) -> str:
@@ -344,6 +372,7 @@ class TimelineService:
                 timeline = self._load_ref(connection, project_id, active)
                 return TimelineEnvelope(
                     timeline=timeline, project_revision=project["project_revision"], migrated=False,
+                    history=self._history(connection, project_id, timeline, state),
                 )
             revision = self._next_revision(connection, project_id)
             timeline_id = state.get("active_timeline_id") or f"timeline-{uuid.uuid4().hex[:24]}"
@@ -378,6 +407,7 @@ class TimelineService:
             )
             return TimelineEnvelope(
                 timeline=timeline, project_revision=updated.project_revision, migrated=migrated,
+                history=self._history(connection, project_id, timeline, state),
             )
 
     @staticmethod
@@ -436,9 +466,14 @@ class TimelineService:
             captions=captions, warnings=warnings,
         )
         ref = self._store(connection, current["owner_id"], timeline)
+        self._invalidate_waiting_proposals(
+            connection, current["owner_id"], current["project_id"],
+            _now_text(), timeline.revision,
+        )
         return {
             "active_timeline_id": timeline_id, "active_timeline_ref": ref,
             "render_input_hash": None, "render_job_id": None,
+            "timeline_undo_stack": [], "timeline_redo_stack": [],
         }
 
     def selection_base_matches(
@@ -698,10 +733,6 @@ class TimelineService:
             if item.linked_group_id == clip.linked_group_id
         ]
 
-    @staticmethod
-    def _mark(clip: TimelineClip, *properties: str) -> None:
-        clip.protected_properties = sorted(set(clip.protected_properties).union(properties))
-
     def _apply(self, timeline: Timeline, command: Any, assets: dict[str, sqlite3.Row]) -> TimelineChange:
         if isinstance(command, AddClipCommand):
             return self._add(timeline, command, assets)
@@ -750,7 +781,6 @@ class TimelineService:
             track=track, asset=asset, source_in=source_in, source_out=source_out,
             timeline_start=start, linked_group_id=group, loop=command.loop,
         )
-        self._mark(clip, "asset_id", "source_in", "source_out", "timeline_start")
         track.clips.append(clip)
         ids = [clip.id]
         if track.role == "video" and _asset_probe(asset).get("has_audio"):
@@ -759,7 +789,6 @@ class TimelineService:
                 track=original, asset=asset, source_in=source_in, source_out=source_out,
                 timeline_start=start, linked_group_id=group,
             )
-            self._mark(audio, "asset_id", "source_in", "source_out", "timeline_start")
             original.clips.append(audio)
             ids.append(audio.id)
         return TimelineChange(command=command.type, clip_ids=ids, summary=f"已加入{track.name}")
@@ -785,7 +814,6 @@ class TimelineService:
                 item.duration_us = source_duration_to_timeline_us(
                     source_in, source_out, item.playback_rate,
                 )
-            self._mark(item, "source_in", "source_out")
         if track.kind == "subtitle" and command.timeline_end_us is not None:
             if command.timeline_end_us <= clip.timeline_start:
                 raise ServiceError(422, "invalid_time_range", "字幕结束时间必须晚于开始时间")
@@ -799,7 +827,6 @@ class TimelineService:
             if command.timeline_end_us <= clip.timeline_start:
                 raise ServiceError(422, "invalid_time_range", "结束时间必须晚于开始时间")
             clip.duration_us = command.timeline_end_us - clip.timeline_start
-            self._mark(clip, "duration_us")
         if command.link_mode == "linked" and clip.linked_group_id:
             group = clip.linked_group_id
             video = next((item for item in linked if item.track_id == "video-v1"), None)
@@ -815,7 +842,6 @@ class TimelineService:
                 cue.timeline_start = clip.timeline_start + new_start - source_in
                 cue.source_in, cue.source_out = new_start, new_end
                 cue.duration_us = new_end - new_start
-                self._mark(cue, "source_in", "source_out", "timeline_start")
         return TimelineChange(
             command=command.type, clip_ids=[item.id for item in linked],
             summary="已裁切片段及其联动轨" if len(linked) > 1 else "已裁切当前片段",
@@ -830,7 +856,6 @@ class TimelineService:
                 raise ServiceError(422, "invalid_time_range", "联动片段不能移动到负时间")
         for item in linked:
             item.timeline_start += delta
-            self._mark(item, "timeline_start")
         return TimelineChange(
             command=command.type, clip_ids=[item.id for item in linked],
             summary="已移动片段；未联动音乐与字幕保持原位",
@@ -859,9 +884,7 @@ class TimelineService:
         for video, linked, delta in plan:
             for item in linked:
                 item.timeline_start += delta
-                self._mark(item, "timeline_start")
                 changed.append(item.id)
-        self._mark(clip, "timeline_start")
         return TimelineChange(
             command=command.type, clip_ids=list(dict.fromkeys(changed)),
             summary="已按新顺序紧密排列；独立音乐和字幕未移动",
@@ -910,7 +933,6 @@ class TimelineService:
             # audio/subtitle clips.  Other clips keep every field unchanged.
             clip.linked_group_id = None
             detached = True
-        self._mark(clip, "asset_id", "source_in", "source_out")
         ids = [clip.id]
         if command.link_mode == "linked":
             if track.role == "video" and not clip.linked_group_id:
@@ -958,7 +980,6 @@ class TimelineService:
         if clip.track_id != track.id:
             raise ServiceError(422, "invalid_track_command", "目标不是字幕片段")
         clip.text = text
-        self._mark(clip, "text")
         if timing_changed:
             if command.timeline_start is None or command.timeline_end is None:
                 raise ServiceError(422, "invalid_subtitle", "调整字幕时间必须同时提供开始和结束")
@@ -969,7 +990,6 @@ class TimelineService:
             clip.source_in, clip.source_out = 0, clip.duration_us
             clip.asset_id = clip.source = None
             clip.linked_group_id = None
-            self._mark(clip, "timeline_start", "source_in", "source_out")
         return TimelineChange(
             command=command.type, clip_ids=[clip.id],
             summary="字幕改时已解除源联动；改字仍随片段联动" if timing_changed else "已修改字幕文字，保留源联动",
@@ -982,10 +1002,8 @@ class TimelineService:
             raise ServiceError(422, "invalid_track_command", "音量命令只接受音频片段")
         if command.volume is not None:
             clip.volume = command.volume
-            self._mark(clip, "volume")
         if command.muted is not None:
             clip.muted = command.muted
-            self._mark(clip, "muted")
         return TimelineChange(command=command.type, clip_ids=[clip.id], summary="已更新音量/静音设置")
 
     def validate(self, timeline: Timeline, assets: dict[str, sqlite3.Row]) -> None:
@@ -1043,6 +1061,629 @@ class TimelineService:
                 if current_frame_start < previous_frame_end:
                     raise ServiceError(422, "frame_overlap", "片段按目标帧率量化后会重叠，请调整边界")
 
+    # ------------------------------------------------------------------
+    # DU-05 unified command engine helpers
+    # ------------------------------------------------------------------
+
+    @staticmethod
+    def authorization_fingerprint(
+        timeline_id: str, base_revision: int, job_id: str, commands: list[Any],
+    ) -> str:
+        payloads = [
+            command.model_dump(mode="json") if hasattr(command, "model_dump") else command
+            for command in commands
+        ]
+        return hashlib.sha256(_json_dumps({
+            "timeline_id": timeline_id, "base_revision": base_revision,
+            "job_id": job_id, "commands": payloads,
+        }).encode("utf-8")).hexdigest()
+
+    @staticmethod
+    def _public_history_entry(item: dict[str, Any]) -> TimelineHistoryEntry | None:
+        try:
+            return TimelineHistoryEntry.model_validate({
+                key: item[key] for key in (
+                    "transaction_id", "kind", "actor_id", "summary", "commands",
+                    "revision_before", "revision_after", "created_at",
+                ) if key in item
+            })
+        except (ValidationError, KeyError, TypeError, ValueError):
+            return None
+
+    def _history(
+        self, connection: sqlite3.Connection, project_id: str,
+        timeline: Timeline, state: dict[str, Any],
+    ) -> TimelineHistoryResponse:
+        undo_raw = state.get("timeline_undo_stack")
+        redo_raw = state.get("timeline_redo_stack")
+        undo = [
+            entry for entry in (
+                self._public_history_entry(item) for item in (
+                    undo_raw if isinstance(undo_raw, list) else []
+                ) if isinstance(item, dict)
+            ) if entry is not None
+        ]
+        redo = [
+            entry for entry in (
+                self._public_history_entry(item) for item in (
+                    redo_raw if isinstance(redo_raw, list) else []
+                ) if isinstance(item, dict)
+            ) if entry is not None
+        ]
+        rows = connection.execute(
+            "SELECT payload_json, created_at FROM project_documents "
+            "WHERE project_id = ? AND kind = 'timeline_command' "
+            "ORDER BY revision DESC LIMIT 50", (project_id,),
+        ).fetchall()
+        transactions: list[TimelineHistoryEntry] = []
+        for row in rows:
+            try:
+                payload = _json_loads(row["payload_json"])
+            except (ValueError, TypeError):
+                continue
+            if not isinstance(payload, dict):
+                continue
+            kind = payload.get("kind")
+            if kind not in _EXPORT_KINDS:
+                kind = "manual"
+            response = payload.get("response") if isinstance(payload.get("response"), dict) else {}
+            changes = response.get("changes") if isinstance(response.get("changes"), list) else []
+            fallback_summary = "；".join(
+                str(change.get("summary", "")) for change in changes
+                if isinstance(change, dict) and change.get("summary")
+            )
+            commands = payload.get("commands")
+            if not isinstance(commands, list) or not all(isinstance(item, str) for item in commands):
+                commands = []
+            created_at = payload.get("created_at") or row["created_at"]
+            try:
+                transactions.append(TimelineHistoryEntry(
+                    transaction_id=str(payload.get("transaction_id") or f"tx-{row['revision']}"),
+                    kind=kind,
+                    actor_id=str(payload.get("actor_id") or ""),
+                    summary=str(payload.get("summary") or fallback_summary),
+                    commands=commands,
+                    revision_before=int(payload.get("expected_revision") or max(1, int(payload.get("new_revision") or 2) - 1)),
+                    revision_after=int(payload.get("new_revision") or max(1, int(payload.get("expected_revision") or 1) + 1)),
+                    created_at=created_at,
+                ))
+            except (ValidationError, TypeError, ValueError):
+                continue
+        return TimelineHistoryResponse(
+            timeline_id=timeline.id, revision=timeline.revision,
+            can_undo=bool(undo), can_redo=bool(redo),
+            undo_stack=undo, redo_stack=redo, transactions=transactions,
+        )
+
+    def history(self, owner_id: str, project_id: str) -> TimelineHistoryResponse:
+        with self.database.read() as connection:
+            project = self._project(connection, owner_id, project_id)
+            state = self._state(project)
+            ref = state.get("active_timeline_ref")
+            if not ref:
+                raise ServiceError(409, "timeline_not_initialized", "请先打开并初始化Timeline")
+            timeline = self._load_ref(connection, project_id, ref)
+            return self._history(connection, project_id, timeline, state)
+
+    def _invalidate_waiting_proposals(
+        self, connection: sqlite3.Connection, owner_id: str, project_id: str,
+        now: str, current_revision: int, *, exclude_job_id: str | None = None,
+    ) -> None:
+        rows = connection.execute(
+            "SELECT * FROM jobs WHERE project_id = ? AND owner_id = ? "
+            "AND type = 'agent_edit' AND status = 'waiting_approval'",
+            (project_id, owner_id),
+        ).fetchall()
+        for row in rows:
+            if exclude_job_id is not None and row["job_id"] == exclude_job_id:
+                continue
+            connection.execute(
+                "UPDATE jobs SET status = 'cancelled', cancel_requested = 1, "
+                "error_code = 'proposal_stale', error_message = ?, finished_at = ?, "
+                "updated_at = ? WHERE job_id = ? AND status = 'waiting_approval'",
+                ("时间轴已变化，待批准的Agent提案已失效", now, now, row["job_id"]),
+            )
+            updated = connection.execute(
+                "SELECT * FROM jobs WHERE job_id = ?", (row["job_id"],),
+            ).fetchone()
+            self.jobs._event(
+                connection, updated, stage="agent_edit", action="invalidated",
+                status="cancelled",
+                payload={"reason": "timeline_changed", "current_revision": current_revision},
+            )
+
+    def validate_context(
+        self, connection: sqlite3.Connection, owner_id: str, project: sqlite3.Row,
+        timeline: Timeline, context: AgentContext,
+    ) -> None:
+        project_id = project["project_id"]
+        if context.project_id != project_id:
+            raise ServiceError(422, "context_invalid", "上下文项目与当前项目不一致")
+        server_stage = project["active_stage"]
+        if context.active_stage != server_stage:
+            raise ServiceError(
+                409, "context_stale", "项目阶段已变化，请重新确认 AI 上下文",
+                details={"field": "active_stage", "current": server_stage},
+            )
+        if context.timeline_revision != timeline.revision:
+            raise ServiceError(
+                409, "context_stale", "Timeline已变化，请重新选择 AI 上下文",
+                current_revision=timeline.revision,
+                details={"field": "timeline_revision", "current_revision": timeline.revision},
+            )
+        tracks = {track.id: track for track in timeline.tracks}
+        clips = {clip.id: clip for track in timeline.tracks for clip in track.clips}
+        if context.selected_track_id is not None and context.selected_track_id not in tracks:
+            raise ServiceError(
+                409, "context_stale", "选中的轨道已不存在，请重新选择",
+                details={"field": "selected_track_id", "missing": [context.selected_track_id]},
+            )
+        missing_clips = [clip_id for clip_id in context.selected_clip_ids if clip_id not in clips]
+        if missing_clips:
+            raise ServiceError(
+                409, "context_stale", "选中的片段已不存在，请重新选择",
+                details={"field": "selected_clip_ids", "missing": missing_clips},
+            )
+        if context.explicit_references:
+            asset_ids = set(self._assets(connection, owner_id, project_id))
+            missing_refs = [
+                ref for ref in context.explicit_references
+                if ref not in clips and ref not in tracks and ref not in asset_ids
+            ]
+            if missing_refs:
+                raise ServiceError(
+                    409, "context_stale", "上下文引用的对象已不存在，请移除或重选",
+                    details={"field": "explicit_references", "missing": missing_refs},
+                )
+
+    def _prepare_candidate(
+        self, timeline: Timeline, commands: list[Any],
+        assets: dict[str, sqlite3.Row], *, origin: str, actor_id: str,
+    ) -> tuple[Timeline, list[TimelineChange], list[dict[str, Any]]]:
+        before_by_id = {
+            clip.id: clip for track in timeline.tracks for clip in track.clips
+        }
+        candidate = timeline.model_copy(deep=True)
+        changes: list[TimelineChange] = []
+        try:
+            for command in commands:
+                changes.append(self._apply(candidate, command, assets))
+            candidate.revision = timeline.revision + 1
+            if origin == "agent":
+                for track in candidate.tracks:
+                    for clip in track.clips:
+                        if clip.id not in before_by_id:
+                            clip.protected_properties = []
+            candidate.metadata = {
+                **deepcopy(candidate.metadata), "last_actor_id": actor_id,
+                "last_command_count": len(commands),
+            }
+            # Revalidate the complete candidate; no earlier command can leak if a later one fails.
+            candidate = Timeline.model_validate(candidate.model_dump(mode="json"))
+            after_by_id = {
+                clip.id: clip for track in candidate.tracks for clip in track.clips
+            }
+            conflicts: list[dict[str, Any]] = []
+            if origin == "manual":
+                for track in candidate.tracks:
+                    for clip in track.clips:
+                        before = before_by_id.get(clip.id)
+                        if before is None:
+                            continue
+                        protected = list(clip.protected_properties)
+                        added: list[str] = []
+                        for prop in PROTECTED_PROPERTIES:
+                            if _clip_field(before, prop) == _clip_field(clip, prop):
+                                continue
+                            # duration is derived from the source range for normal
+                            # clips; protect it only when output length alone was
+                            # edited (for example a looping music tail).
+                            if prop == "duration_us" and (
+                                before.source_in != clip.source_in
+                                or before.source_out != clip.source_out
+                            ):
+                                continue
+                            if prop not in protected and prop not in added:
+                                added.append(prop)
+                        if added:
+                            clip.protected_properties = sorted(set(protected).union(added))
+                candidate = Timeline.model_validate(candidate.model_dump(mode="json"))
+            else:
+                for before in before_by_id.values():
+                    after = after_by_id.get(before.id)
+                    for prop in sorted(set(before.protected_properties)):
+                        if prop not in PROTECTED_PROPERTIES:
+                            continue
+                        old_value = _clip_field(before, prop)
+                        new_value = _REMOVED_VALUE if after is None else _clip_field(after, prop)
+                        if old_value == new_value:
+                            continue
+                        conflicts.append({
+                            "clip_id": before.id, "property": prop,
+                            "old_value": old_value, "new_value": new_value,
+                            "old_digest": _value_digest(old_value),
+                            "new_digest": _value_digest(new_value),
+                        })
+            self.validate(candidate, assets)
+        except ServiceError:
+            raise
+        except ValidationError as exc:
+            if _is_timeline_resource_limit_error(exc):
+                raise ServiceError(413, "timeline_limit", "Timeline超过资源上限") from exc
+            raise ServiceError(422, "invalid_edit", "编辑参数或结果不合法") from exc
+        except ValueError as exc:
+            raise ServiceError(422, "invalid_edit", "编辑参数或结果不合法") from exc
+        return candidate, changes, conflicts
+
+    def _next_kind_revision(
+        self, connection: sqlite3.Connection, project_id: str, kind: str,
+    ) -> int:
+        return int(connection.execute(
+            "SELECT COALESCE(MAX(revision), 0) + 1 FROM project_documents "
+            "WHERE project_id = ? AND kind = ?", (project_id, kind),
+        ).fetchone()[0])
+
+    def _insert_document(
+        self, connection: sqlite3.Connection, owner_id: str, project_id: str,
+        kind: str, revision: int, payload: dict[str, Any], now: str,
+    ) -> str:
+        serialized = _json_dumps(payload)
+        payload_hash = hashlib.sha256(serialized.encode("utf-8")).hexdigest()
+        connection.execute(
+            "INSERT INTO project_documents(project_id, owner_id, kind, revision, schema_version, "
+            "payload_json, payload_hash, created_at, updated_at) "
+            "VALUES (?, ?, ?, ?, 1, ?, ?, ?, ?)",
+            (project_id, owner_id, kind, revision, serialized, payload_hash, now, now),
+        )
+        return payload_hash
+
+    def _verify_and_consume_authorizations(
+        self, connection: sqlite3.Connection, owner_id: str, project_id: str,
+        timeline: Timeline, commands: list[Any], job_id: str,
+        authorization_refs: list[str], conflicts: list[dict[str, Any]],
+        transaction_id: str, actor_id: str, now: str,
+    ) -> None:
+        if not conflicts:
+            if authorization_refs:
+                raise ServiceError(409, "authorization_invalid", "没有受保护的变更，不需要也不能消费授权")
+            return
+        fingerprint = self.authorization_fingerprint(
+            timeline.id, timeline.revision, job_id, commands,
+        )
+        if not authorization_refs:
+            raise ServiceError(
+                409, "property_protected", "Agent修改了受保护的手动属性，需要逐字段授权",
+                details={"conflicts": conflicts},
+            )
+        if len(authorization_refs) != len(conflicts):
+            raise ServiceError(
+                409, "authorization_invalid", "授权数量与受保护变更不一致",
+                details={"reason": "scope_mismatch", "conflicts": conflicts},
+            )
+        expected_by_key = {
+            (conflict["clip_id"], conflict["property"]): conflict for conflict in conflicts
+        }
+        matched: set[tuple[str, str]] = set()
+        consumption_revision = self._next_kind_revision(connection, project_id, "authorization_consumption")
+        for authorization_id in authorization_refs:
+            row = connection.execute(
+                "SELECT * FROM project_documents WHERE project_id = ? AND owner_id = ? "
+                "AND kind = 'authorization' AND json_extract(payload_json, '$.authorization_id') = ? "
+                "ORDER BY revision DESC LIMIT 1",
+                (project_id, owner_id, authorization_id),
+            ).fetchone()
+            if row is None:
+                raise ServiceError(
+                    409, "authorization_invalid", "授权不存在或不属于当前项目",
+                    details={"reason": "not_found"},
+                )
+            record = _json_loads(row["payload_json"])
+            if not isinstance(record, dict):
+                raise ServiceError(409, "authorization_invalid", "授权记录损坏", details={"reason": "corrupt"})
+            key = (record.get("clip_id"), record.get("property"))
+            if key in matched:
+                raise ServiceError(409, "authorization_invalid", "同一授权不能重复消费", details={"reason": "duplicate"})
+            consumed = connection.execute(
+                "SELECT 1 FROM project_documents WHERE project_id = ? AND owner_id = ? "
+                "AND kind = 'authorization_consumption' "
+                "AND json_extract(payload_json, '$.authorization_id') = ? LIMIT 1",
+                (project_id, owner_id, authorization_id),
+            ).fetchone()
+            if consumed is not None:
+                raise ServiceError(409, "authorization_invalid", "授权已被消费", details={"reason": "already_consumed"})
+            if (
+                record.get("owner_id") != owner_id
+                or record.get("project_id") != project_id
+                or record.get("timeline_id") != timeline.id
+                or record.get("base_revision") != timeline.revision
+                or record.get("job_id") != job_id
+                or record.get("candidate_fingerprint") != fingerprint
+                or record.get("status") != "active"
+            ):
+                raise ServiceError(
+                    409, "authorization_invalid", "授权与当前revision、候选或对象不匹配",
+                    details={"reason": "binding_mismatch", "authorization_id": authorization_id},
+                )
+            conflict = expected_by_key.get(key)  # type: ignore[arg-type]
+            if conflict is None:
+                raise ServiceError(
+                    409, "authorization_invalid", "授权覆盖了未列明的对象或属性",
+                    details={"reason": "scope_mismatch", "authorization_id": authorization_id},
+                )
+            if (
+                record.get("old_digest") != conflict["old_digest"]
+                or record.get("new_digest") != conflict["new_digest"]
+            ):
+                raise ServiceError(
+                    409, "authorization_invalid", "授权的旧/新值摘要与当前变更不一致",
+                    details={"reason": "digest_mismatch", "authorization_id": authorization_id},
+                )
+            matched.add(key)  # type: ignore[arg-type]
+            consumption = {
+                "schema_version": 1,
+                "authorization_id": authorization_id,
+                "owner_id": owner_id, "project_id": project_id,
+                "timeline_id": timeline.id, "job_id": job_id,
+                "clip_id": record.get("clip_id"), "property": record.get("property"),
+                "base_revision": timeline.revision,
+                "candidate_fingerprint": fingerprint,
+                "transaction_id": transaction_id,
+                "consumed_revision": timeline.revision + 1,
+                "consumed_at": now, "actor_id": actor_id,
+            }
+            self._insert_document(
+                connection, owner_id, project_id, "authorization_consumption",
+                consumption_revision, consumption, now,
+            )
+            consumption_revision += 1
+        if matched != set(expected_by_key):
+            raise ServiceError(
+                409, "authorization_invalid", "授权未覆盖全部受保护变更",
+                details={"reason": "incomplete_scope", "conflicts": conflicts},
+            )
+
+    def _commit_candidate(
+        self, connection: sqlite3.Connection, *, owner_id: str, project_id: str,
+        project: sqlite3.Row, state: dict[str, Any], timeline: Timeline,
+        before_ref: dict[str, Any], candidate: Timeline, changes: list[TimelineChange],
+        kind: str, actor_id: str, idempotency_key: str, request_hash: str,
+        command_types: list[str], command_payloads: list[dict[str, Any]],
+        authorization_refs: list[str] | None = None, job_id: str | None = None,
+        transaction_id: str | None = None,
+    ) -> TimelineCommit:
+        now = _now_text()
+        transaction_id = transaction_id or uuid.uuid4().hex
+        project_revision = int(project["project_revision"]) + 1
+        self._invalidate_waiting_proposals(
+            connection, owner_id, project_id, now, candidate.revision,
+            exclude_job_id=job_id,
+        )
+        new_ref = self._store(connection, owner_id, candidate)
+        summary = "；".join(change.summary for change in changes)[:600]
+        response = TimelineCommandResponse(
+            transaction_id=transaction_id, timeline_id=candidate.id,
+            new_revision=candidate.revision, project_revision=project_revision,
+            changes=changes, notices=[], timeline=candidate,
+        )
+        undo_stack = list(state.get("timeline_undo_stack") or [])
+        if not isinstance(undo_stack, list):
+            undo_stack = []
+        entry = {
+            "transaction_id": transaction_id, "kind": kind, "actor_id": actor_id,
+            "summary": summary, "commands": list(command_types),
+            "revision_before": timeline.revision, "revision_after": candidate.revision,
+            "created_at": now, "before_ref": before_ref, "after_ref": new_ref,
+        }
+        undo_stack = [*(item for item in undo_stack if isinstance(item, dict)), entry][-_HISTORY_LIMIT:]
+        redo_stack: list[dict[str, Any]] = []
+        receipt: dict[str, Any] = {
+            "schema_version": 2, "transaction_id": transaction_id, "kind": kind,
+            "origin": "agent" if kind == "agent" else "gui",
+            "actor_id": actor_id, "owner_id": owner_id,
+            "idempotency_key": idempotency_key, "request_hash": request_hash,
+            "expected_revision": timeline.revision, "new_revision": candidate.revision,
+            "commands": list(command_types), "command_payloads": list(command_payloads),
+            "changes": [change.model_dump(mode="json") for change in changes],
+            "summary": summary, "before_ref": before_ref, "after_ref": new_ref,
+            "authorization_refs": list(authorization_refs or []),
+            "job_id": job_id, "created_at": now,
+            "response": response.model_dump(mode="json"),
+        }
+        receipt_revision = candidate.revision
+        self._insert_document(
+            connection, owner_id, project_id, "timeline_command",
+            receipt_revision, receipt, now,
+        )
+        state_changes = {
+            "active_timeline_id": candidate.id, "active_timeline_ref": new_ref,
+            "render_input_hash": None, "render_job_id": None,
+            "timeline_undo_stack": undo_stack, "timeline_redo_stack": redo_stack,
+            "last_timeline_transaction_id": transaction_id,
+            "last_timeline_actor_id": actor_id,
+        }
+        updated = self.projects._commit_index_and_state(
+            connection, project, name=project["name"], active_stage=project["active_stage"],
+            status=project["status"], now=now, state_changes=state_changes,
+        )
+        assert updated.project_revision == project_revision
+        new_state = {**state, **state_changes, "project_revision": project_revision}
+        history = self._history(connection, project_id, candidate, new_state)
+        final_response = response.model_copy(update={"history": history})
+        receipt["response"] = final_response.model_dump(mode="json")
+        serialized = _json_dumps(receipt)
+        connection.execute(
+            "UPDATE project_documents SET payload_json = ?, payload_hash = ?, updated_at = ? "
+            "WHERE project_id = ? AND owner_id = ? AND kind = 'timeline_command' AND revision = ?",
+            (
+                serialized, hashlib.sha256(serialized.encode("utf-8")).hexdigest(),
+                now, project_id, owner_id, receipt_revision,
+            ),
+        )
+        return TimelineCommit(
+            response=final_response, timeline=candidate, ref=new_ref,
+            transaction_id=transaction_id, before_ref=before_ref,
+            summary=summary, project_revision=project_revision,
+        )
+
+    def prepare_agent_batch(
+        self, timeline: Timeline, commands: list[Any], assets: dict[str, sqlite3.Row],
+        job_id: str,
+    ) -> tuple[Timeline, list[TimelineChange], list[dict[str, Any]], str]:
+        actor_id = f"agent:job:{job_id}"
+        candidate, changes, conflicts = self._prepare_candidate(
+            timeline, commands, assets, origin="agent", actor_id=actor_id,
+        )
+        fingerprint = self.authorization_fingerprint(
+            timeline.id, timeline.revision, job_id, commands,
+        )
+        return candidate, changes, conflicts, fingerprint
+
+    def commit_agent_in_transaction(
+        self, connection: sqlite3.Connection, *, owner_id: str, project_id: str,
+        job_id: str, timeline_id: str, expected_revision: int,
+        commands: list[Any], authorization_refs: list[str] | None = None,
+        request_hash: str | None = None, transaction_id: str | None = None,
+    ) -> TimelineCommit:
+        """Commit one complete Agent task batch in the caller's write transaction."""
+        project = self._project(connection, owner_id, project_id)
+        state = self._state(project)
+        ref = state.get("active_timeline_ref")
+        if not ref:
+            raise ServiceError(409, "timeline_not_initialized", "Timeline尚未初始化")
+        timeline = self._load_ref(connection, project_id, ref)
+        if timeline.id != timeline_id:
+            raise ServiceError(409, "timeline_changed", "当前Timeline已更换，请重新加载",
+                               current_revision=timeline.revision)
+        if timeline.revision != expected_revision:
+            raise ServiceError(
+                409, "revision_conflict", "Timeline已在Agent运行期间更新，迟到结果未覆盖",
+                current_revision=timeline.revision,
+                details={"expected_revision": expected_revision, "current_revision": timeline.revision},
+            )
+        assets = self._assets(connection, owner_id, project_id)
+        actor_id = f"agent:job:{job_id}"
+        candidate, changes, conflicts = self._prepare_candidate(
+            timeline, commands, assets, origin="agent", actor_id=actor_id,
+        )
+        now = _now_text()
+        transaction_id = transaction_id or uuid.uuid4().hex
+        refs = list(authorization_refs or [])
+        self._verify_and_consume_authorizations(
+            connection, owner_id, project_id, timeline, commands, job_id,
+            refs, conflicts, transaction_id, actor_id, now,
+        )
+        return self._commit_candidate(
+            connection, owner_id=owner_id, project_id=project_id, project=project,
+            state=state, timeline=timeline, before_ref=ref, candidate=candidate,
+            changes=changes, kind="agent", actor_id=actor_id,
+            idempotency_key=f"agent-task:{job_id}", request_hash=request_hash or "",
+            command_types=[command.type for command in commands],
+            command_payloads=[command.model_dump(mode="json") for command in commands],
+            authorization_refs=refs, job_id=job_id, transaction_id=transaction_id,
+        )
+
+    def _execute_history(
+        self, connection: sqlite3.Connection, *, owner_id: str, project_id: str,
+        project: sqlite3.Row, state: dict[str, Any], timeline: Timeline,
+        direction: str, key: str, request_hash: str,
+    ) -> TimelineCommit:
+        stack_key = "timeline_undo_stack" if direction == "undo" else "timeline_redo_stack"
+        other_key = "timeline_redo_stack" if direction == "undo" else "timeline_undo_stack"
+        raw_stack = state.get(stack_key)
+        stack = [item for item in raw_stack if isinstance(item, dict)] if isinstance(raw_stack, list) else []
+        if not stack:
+            code = "nothing_to_undo" if direction == "undo" else "nothing_to_redo"
+            message = "没有可撤销的编辑" if direction == "undo" else "没有可重做的编辑"
+            raise ServiceError(409, code, message)
+        entry = stack[-1]
+        source_ref = entry.get("before_ref" if direction == "undo" else "after_ref")
+        if not isinstance(source_ref, dict) or "revision" not in source_ref or "hash" not in source_ref:
+            raise ServiceError(500, "history_invalid", "撤销历史损坏，未执行修改")
+        restored = self._load_ref(connection, project_id, source_ref)
+        candidate = restored.model_copy(deep=True)
+        candidate.revision = timeline.revision + 1
+        actor_id = f"user:{owner_id}"
+        now = _now_text()
+        summary = (
+            "已撤销：" if direction == "undo" else "已重做："
+        ) + str(entry.get("summary") or entry.get("kind") or "编辑")[:300]
+        candidate.metadata = {
+            **deepcopy(candidate.metadata), "last_actor_id": actor_id,
+            "last_command_count": 1, "last_history_action": direction,
+        }
+        try:
+            candidate = Timeline.model_validate(candidate.model_dump(mode="json"))
+            self.validate(candidate, self._assets(connection, owner_id, project_id))
+        except ValidationError as exc:
+            raise ServiceError(422, "invalid_edit", "撤销/重做结果不合法") from exc
+        before_ref = state["active_timeline_ref"]
+        transaction_id = uuid.uuid4().hex
+        project_revision = int(project["project_revision"]) + 1
+        self._invalidate_waiting_proposals(
+            connection, owner_id, project_id, now, candidate.revision,
+        )
+        new_ref = self._store(connection, owner_id, candidate)
+        other_raw = state.get(other_key)
+        other_stack = [item for item in other_raw if isinstance(item, dict)] if isinstance(other_raw, list) else []
+        if direction == "undo":
+            new_undo = stack[:-1]
+            new_redo = [*other_stack, entry][-_HISTORY_LIMIT:]
+        else:
+            new_redo = stack[:-1]
+            new_undo = [*other_stack, entry][-_HISTORY_LIMIT:]
+        changes = [TimelineChange(command=direction, clip_ids=[], summary=summary)]
+        response = TimelineCommandResponse(
+            transaction_id=transaction_id, timeline_id=candidate.id,
+            new_revision=candidate.revision, project_revision=project_revision,
+            changes=changes, notices=[], timeline=candidate,
+        )
+        receipt = {
+            "schema_version": 2, "transaction_id": transaction_id, "kind": direction,
+            "origin": "gui", "actor_id": actor_id, "owner_id": owner_id,
+            "idempotency_key": key, "request_hash": request_hash,
+            "expected_revision": timeline.revision, "new_revision": candidate.revision,
+            "commands": [direction], "command_payloads": [{"type": direction}],
+            "changes": [change.model_dump(mode="json") for change in changes],
+            "summary": summary, "before_ref": before_ref, "after_ref": new_ref,
+            "authorization_refs": [], "job_id": None, "created_at": now,
+            "history_of": entry.get("transaction_id"),
+            "response": response.model_dump(mode="json"),
+        }
+        self._insert_document(
+            connection, owner_id, project_id, "timeline_command",
+            candidate.revision, receipt, now,
+        )
+        state_changes = {
+            "active_timeline_id": candidate.id, "active_timeline_ref": new_ref,
+            "render_input_hash": None, "render_job_id": None,
+            "timeline_undo_stack": new_undo, "timeline_redo_stack": new_redo,
+            "last_timeline_transaction_id": transaction_id,
+            "last_timeline_actor_id": actor_id,
+        }
+        updated = self.projects._commit_index_and_state(
+            connection, project, name=project["name"], active_stage=project["active_stage"],
+            status=project["status"], now=now, state_changes=state_changes,
+        )
+        assert updated.project_revision == project_revision
+        new_state = {**state, **state_changes, "project_revision": project_revision}
+        history = self._history(connection, project_id, candidate, new_state)
+        final_response = response.model_copy(update={"history": history})
+        receipt["response"] = final_response.model_dump(mode="json")
+        serialized = _json_dumps(receipt)
+        connection.execute(
+            "UPDATE project_documents SET payload_json = ?, payload_hash = ?, updated_at = ? "
+            "WHERE project_id = ? AND owner_id = ? AND kind = 'timeline_command' AND revision = ?",
+            (
+                serialized, hashlib.sha256(serialized.encode("utf-8")).hexdigest(),
+                now, project_id, owner_id, candidate.revision,
+            ),
+        )
+        return TimelineCommit(
+            response=final_response, timeline=candidate, ref=new_ref,
+            transaction_id=transaction_id, before_ref=before_ref,
+            summary=summary, project_revision=project_revision,
+        )
+
     def execute(
         self, owner_id: str, project_id: str, request: TimelineCommandRequest,
     ) -> TimelineCommandResponse:
@@ -1076,65 +1717,39 @@ class TimelineService:
                     409, "revision_conflict", "Timeline已在其他请求中更新，草稿未覆盖服务器版本",
                     current_revision=timeline.revision,
                 )
-            candidate = timeline.model_copy(deep=True)
+            if request.context is not None:
+                self.validate_context(connection, owner_id, project, timeline, request.context)
+            command_types = [command.type for command in request.commands]
+            history_direction = (
+                "undo" if "undo" in command_types else "redo" if "redo" in command_types else None
+            )
+            if history_direction is not None:
+                if len(request.commands) != 1:
+                    raise ServiceError(422, "undo_exclusive", "撤销/重做必须作为单独命令提交")
+                if request.authorization_refs:
+                    raise ServiceError(422, "authorization_not_applicable", "撤销/重做不能消费Agent授权")
+                result = self._execute_history(
+                    connection, owner_id=owner_id, project_id=project_id, project=project,
+                    state=state, timeline=timeline, direction=history_direction,
+                    key=key, request_hash=request_hash,
+                )
+                return result.response
+            if request.authorization_refs:
+                raise ServiceError(422, "authorization_not_applicable", "手动编辑不能消费Agent授权")
             assets = self._assets(connection, owner_id, project_id)
-            changes: list[TimelineChange] = []
-            notices: list[str] = []
-            try:
-                for command in request.commands:
-                    changes.append(self._apply(candidate, command, assets))
-                candidate.revision = timeline.revision + 1
-                candidate.metadata = {
-                    **deepcopy(candidate.metadata), "last_actor_id": owner_id,
-                    "last_command_count": len(request.commands),
-                }
-                # Revalidate the complete candidate; no earlier command can leak if a later one fails.
-                candidate = Timeline.model_validate(candidate.model_dump(mode="json"))
-                self.validate(candidate, assets)
-            except ServiceError:
-                raise
-            except ValidationError as exc:
-                if _is_timeline_resource_limit_error(exc):
-                    raise ServiceError(413, "timeline_limit", "Timeline超过资源上限") from exc
-                raise ServiceError(422, "invalid_edit", "编辑参数或结果不合法") from exc
-            except ValueError as exc:
-                raise ServiceError(422, "invalid_edit", "编辑参数或结果不合法") from exc
-            new_ref = self._store(connection, owner_id, candidate)
-            transaction_id = uuid.uuid4().hex
-            project_revision = int(project["project_revision"]) + 1
-            response = TimelineCommandResponse(
-                transaction_id=transaction_id, timeline_id=candidate.id,
-                new_revision=candidate.revision, project_revision=project_revision,
-                changes=changes, notices=notices, timeline=candidate,
+            actor_id = f"user:{owner_id}"
+            candidate, changes, _ = self._prepare_candidate(
+                timeline, request.commands, assets, origin="manual", actor_id=actor_id,
             )
-            now = _now_text()
-            receipt = {
-                "schema_version": 1, "transaction_id": transaction_id,
-                "idempotency_key": key, "request_hash": request_hash,
-                "expected_revision": request.expected_revision,
-                "new_revision": candidate.revision, "actor_id": owner_id,
-                "response": response.model_dump(mode="json"),
-            }
-            connection.execute(
-                "INSERT INTO project_documents(project_id, owner_id, kind, revision, schema_version, "
-                "payload_json, payload_hash, created_at, updated_at) "
-                "VALUES (?, ?, 'timeline_command', ?, 1, ?, ?, ?, ?)",
-                (
-                    project_id, owner_id, candidate.revision, _json_dumps(receipt),
-                    hashlib.sha256(_json_dumps(receipt).encode("utf-8")).hexdigest(), now, now,
-                ),
+            result = self._commit_candidate(
+                connection, owner_id=owner_id, project_id=project_id, project=project,
+                state=state, timeline=timeline, before_ref=ref, candidate=candidate,
+                changes=changes, kind="manual", actor_id=actor_id,
+                idempotency_key=key, request_hash=request_hash,
+                command_types=command_types,
+                command_payloads=[command.model_dump(mode="json") for command in request.commands],
             )
-            updated = self.projects._commit_index_and_state(
-                connection, project, name=project["name"], active_stage=project["active_stage"],
-                status=project["status"], now=now,
-                state_changes={
-                    "active_timeline_id": candidate.id, "active_timeline_ref": new_ref,
-                    # Existing success remains downloadable but cannot be called this revision's result.
-                    "render_input_hash": None, "render_job_id": None,
-                },
-            )
-            assert updated.project_revision == project_revision
-            return response
+            return result.response
 
     def create_export(
         self, owner_id: str, project_id: str, *, timeline_id: str,

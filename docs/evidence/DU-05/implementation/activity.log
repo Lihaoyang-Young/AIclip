@@ -1,0 +1,20 @@
+# DU-05 implementation activity log (Developer collaborator; local times Asia/Shanghai)
+
+- 2026-12-16T00:15:01+08:00 START: branch feat/phase3-du05 HEAD b136614e26bdeb34cef17e5ba4b14fe5a8ea45a4; dirty only untracked docs/evidence/DU-05/ (main session raw environment-* logs owned by main session).
+- 2026-12-16T00:15+08:00 Read AGENTS, PROJECT_PLAN, ROADMAP, tasks/DU-05.md, HC04 deferred record, PRD R020-025, ACCEPTANCE AT020-025/G01-08, RTM, ARCHITECTURE C04-08, UI_DESIGN, existing server/timeline/subtitles/render/plans/analysis/jobs/worker/database/services/models, core/workspace/schemas/validator, frontend TimelineEditor/Preview/WorkspacePage/client/contracts, DU03/04 tests and e2e harness. Environment reported ready by main session; not reinstalled.
+- 2026-12-16T00:18+08:00 D1 contract written to docs/evidence/DU-05/implementation/contract.md (actual API/dataflow/valid-invalid schema/permissions/rollback/scope/open items).
+- 2026-12-16T00:19-00:28+08:00 D2 implementation:
+  * server/timeline_models.py: AgentContext/Undo/Redo/authorization-facing strict schemas/history optional fields.
+  * server/timeline.py: unified candidate prepare/commit, manual diff protection, agent protection conflicts + authorization verification/consumption ledger, undo/redo snapshot stacks/history, context validation, waiting-proposal invalidation.
+  * server/agent.py + app.py/worker.py: persistent agent_edit Job, Settings Qwen-compatible HTTP outside write lock, strict proposal/scope validation, dry-run/waiting_approval/atomic commit, POST/GET authorizations, GET timeline/history, error details.
+  * Frontend: client/contracts/generated.ts, AgentAssistant component, TimelineEditor undo/redo/history/dirty-draft preservation/effective timeline sync, TimelinePreview playhead callback, WorkspacePage wiring, CSS.
+  * Version/OpenAPI/TS/API caller sync: 3.0.0-du05 / DU-05 / 26 paths; updated exact assertions in test_du01/test_du02/App.test/WorkspacePage.test/e2e du01/package files/playwright build commit.
+  * Added tests/p3/test_du05.py, test_du05_boundaries.py, test_du05_contract.py; web AgentAssistant/TimelineEditor.du05/WorkspacePage.du05/client.du05 tests; web/e2e/du05.spec.ts + provider.mjs agent endpoints.
+- 2026-12-16T00:28-00:55+08:00 D2/D3 verification and fixes with first failures preserved in raw/first-failures.md:
+  * DU-05 targeted backend 14 passed (37.71s); full root pytest 228 passed/1 warning/9 subtests passed (439.33s).
+  * Frontend typecheck + 10 files 76 tests + build passed; full Playwright E2E 19 passed (2.5m, du05 body 13.5s).
+  * OpenAPI check paths=26; docs check 54 blob/62 mappings/14 DU/863 links passed.
+  * Real FFmpeg/FFprobe/decode/frame/audio-signal verification in test_du05 vertical and E2E; values recorded in media-evidence.md (amplitude ratio 0.3999 for preserved 0.4 gain).
+  * Preserved failures: initial backend unit/authorization replay issues; boundary test expectation mistakes; property-level duration_us over-protection fixed; E2E first UI timing failure then hardened; wrong `pytest tests/p3` run first DU-04 protected order failure fixed without weakening assertions; main session b136614 baseline first provider_timeout failure and 3/3 targeted repeats recorded in ../b136614.
+- 2026-12-16T00:56+08:00 Docs/evidence synchronization: README, ARCHITECTURE, RTM, ROADMAP, tasks/DU-05.md, DECISIONS, b136614 summary/commands, implementation summary/contract/commands/activity/media-evidence/first-failures; explicit scoped local commit next. No push/PR/merge/deploy; no paid Qwen/ASR calls; old .env/keys not read; DU-04/DU-09/history/Tag untouched.
+- 2026-12-16T00:56+08:00 STATUS: Developer D1-D3 local implementation/verification complete for independent review; R-05 and HC-05 NOT executed; HC-04 remains deferred/not passed; DU-05 NOT accepted/complete. Real Qwen/ASR acceptance blocked by no new paid Provider/key authorization.

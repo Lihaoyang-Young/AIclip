@@ -200,9 +200,9 @@ def test_meta_reports_app_name_and_current_du04_build() -> None:
     meta = asgi_request(app, "GET", "/api/meta").json
     assert meta["app_name"] == "AIclip"
     assert meta["phase"] == "phase3"
-    assert meta["du"] == "DU-04"
+    assert meta["du"] == "DU-05"
     assert meta["release_stage"] == "skeleton"
-    assert meta["version"] == "3.0.0-du04"
+    assert meta["version"] == "3.0.0-du05"
 
 
 def test_meta_lists_four_stages_with_chinese_labels() -> None:
@@ -319,7 +319,7 @@ def test_openapi_documents_real_contract() -> None:
         app = create_app(web_dist=Path(tempfile.gettempdir()) / "aclip-absent-dist")
     schema: dict[str, Any] = app.openapi()
     assert schema["info"]["title"], "OpenAPI title 不能为空"
-    assert schema["info"]["version"] == "3.0.0-du04"
+    assert schema["info"]["version"] == "3.0.0-du05"
     assert "/api/health" in schema["paths"] and "/api/meta" in schema["paths"]
     meta_schema = json.dumps(schema, ensure_ascii=False)
     for field_name in ("baseline_commit", "build_commit", "stages", "release_stage"):

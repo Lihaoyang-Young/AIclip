@@ -928,7 +928,7 @@ def test_import_openapi_has_no_database_side_effect(tmp_path: Path) -> None:
     environment["AICLIP_DATA_DIR"] = str(data_dir)
     environment["AICLIP_SECURE_COOKIES"] = "0"
     root = Path(__file__).resolve().parents[2]
-    code = "import server.app; assert server.app.app.openapi()['info']['version'] == '3.0.0-du04'"
+    code = "import server.app; assert server.app.app.openapi()['info']['version'] == '3.0.0-du05'"
     subprocess.run(
         [sys.executable, "-c", code], cwd=root, env=environment, check=True, timeout=30
     )
@@ -1108,9 +1108,9 @@ def test_consistent_backup_atomic_write_and_immutable_publication(tmp_path: Path
     assert not list((tmp_path / "store").rglob("*.pending-*"))
 
 
-def test_openapi_exposes_du04_routes_and_unknown_api_error_shape(app: Any) -> None:
+def test_openapi_exposes_du05_routes_and_unknown_api_error_shape(app: Any) -> None:
     schema = app.openapi()
-    assert schema["info"]["version"] == "3.0.0-du04"
+    assert schema["info"]["version"] == "3.0.0-du05"
     expected = {
         "/api/health",
         "/api/meta",
@@ -1124,7 +1124,10 @@ def test_openapi_exposes_du04_routes_and_unknown_api_error_shape(app: Any) -> No
         "/api/projects/{project_id}/assets/{asset_id}/media",
         "/api/projects/{project_id}/workspace",
         "/api/projects/{project_id}/timeline",
+        "/api/projects/{project_id}/timeline/history",
         "/api/projects/{project_id}/commands",
+        "/api/projects/{project_id}/agent-tasks",
+        "/api/projects/{project_id}/authorizations",
         "/api/projects/{project_id}/export-jobs",
         "/api/projects/{project_id}/subtitle-recovery-jobs",
         "/api/projects/{project_id}/assessment-jobs",

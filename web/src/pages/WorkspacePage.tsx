@@ -27,10 +27,11 @@ import {
   type StageId,
   type Workspace,
 } from "../api/client";
+import { AgentAssistant } from "../components/AgentAssistant";
 import { AssetPanel } from "../components/AssetPanel";
 import { WorkflowPanel } from "../components/WorkflowPanel";
 import { ConnectionError, ServiceBadge } from "../components/ServiceStatus";
-import { TimelineEditor } from "../components/TimelineEditor";
+import { TimelineEditor, type TimelineSelection } from "../components/TimelineEditor";
 import { TimelinePreview } from "../components/TimelinePreview";
 import { UserMenu } from "../components/UserMenu";
 import type { MetaState } from "../useAppMeta";
@@ -89,6 +90,8 @@ export function WorkspacePage({ meta }: Props) {
   const [workflow, setWorkflow] = useState<Workspace | null>(null);
   const [workflowError, setWorkflowError] = useState<string | null>(null);
   const [workflowBusy, setWorkflowBusy] = useState(false);
+  const [selectedTimelineClip, setSelectedTimelineClip] = useState<TimelineSelection | null>(null);
+  const [playheadUs, setPlayheadUs] = useState(0);
   const saveLock = useRef(false);
   const activeProjectIdRef = useRef<string | undefined>(projectId);
   activeProjectIdRef.current = projectId;
@@ -105,6 +108,8 @@ export function WorkspacePage({ meta }: Props) {
     setWorkflow(null);
     setWorkflowError(null);
     setWorkflowBusy(false);
+    setSelectedTimelineClip(null);
+    setPlayheadUs(0);
   }, [projectId]);
 
   useEffect(() => {
@@ -413,7 +418,7 @@ export function WorkspacePage({ meta }: Props) {
           )}
           <div className={`video-canvas ${selectedAsset || showTimeline ? "has-media" : ""}`}>
             {showTimeline && workflow?.timeline ? (
-              <TimelinePreview timeline={workflow.timeline} assets={workflow.assets} />
+              <TimelinePreview timeline={workflow.timeline} assets={workflow.assets} onPlayheadChange={setPlayheadUs} />
             ) : selectedAsset ? (
               <>
                 {selectedAsset.media_type === "audio" ? (
@@ -468,15 +473,22 @@ export function WorkspacePage({ meta }: Props) {
 
         {assistantOpen && (
           <aside id="assistant-panel" className="assistant-panel" aria-label="AI 剪辑助手">
-            <div className="panel-heading"><div><Sparkles size={18} /><h2>AI 剪辑助手</h2></div><span className="assistant-status">尚未接入</span></div>
-            <div className="assistant-context"><span>当前上下文</span><span className="context-chip">{stage.label} · revision {project.project_revision}</span></div>
-            <div className="assistant-empty">
-              <div className="assistant-orb"><Sparkles size={25} /></div>
-              <h3>一起把故事剪清楚</h3>
-              <p>素材或片段准备好后，可以用自然语言告诉 AI 你想怎么改。</p>
-              <ul><li>“开场缩短到 3 秒”</li><li>“让这句话说完再切换”</li><li>“只调整选中的片段”</li></ul>
-            </div>
-            <div className="assistant-notice"><AlertCircle size={16} /><span>AI 对话与编辑将在后续开发单元接入；当前不会发送内容或修改项目。</span></div>
+            {workflow ? (
+              <AgentAssistant
+                workspace={workflow}
+                stageLabel={STAGES.find((item) => item.id === workflow.project.active_stage)?.label ?? workflow.project.active_stage}
+                timeline={workflow.timeline ?? null}
+                selection={selectedTimelineClip}
+                playheadUs={playheadUs}
+                disabled={controlsDisabled}
+                onRefresh={refreshWorkflow}
+              />
+            ) : (
+              <>
+                <div className="panel-heading"><div><Sparkles size={18} /><h2>AI 剪辑助手</h2></div><span className="assistant-status">等待工作流</span></div>
+                <div className="assistant-notice"><AlertCircle size={16} /><span>正在读取真实项目与 Timeline 上下文；加载完成前不会发送内容或修改项目。</span></div>
+              </>
+            )}
           </aside>
         )}
 
@@ -487,6 +499,7 @@ export function WorkspacePage({ meta }: Props) {
             onRefresh={refreshWorkflow}
             onBusyChange={setWorkflowBusy}
             onPreview={() => setSelectedAsset(null)}
+            onSelectionChange={setSelectedTimelineClip}
           />
         ) : (
           <section className="timeline-panel" aria-label="多轨时间轴只读状态">
