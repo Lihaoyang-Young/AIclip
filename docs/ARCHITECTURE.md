@@ -64,13 +64,15 @@ Asset包含稳定asset_id、project_id、media_type(video/audio/image)、origin(
 - 独立 `python -m server.worker` 使用SQLite原子租约和信号量限制资源；删除项目先取消，非运行任务可直接完成，最后的running生产者退出后finalize并回收目标文件。晚回包和旧租约不得复活资源。
 - Workspace公开CreationPlan/EditPlan的受控 `source_id→asset_id/content_hash`绑定，不暴露内部路径。缺口不得携带虚构已拍证据；补拍后的素材关联可由UI和API核对。
 - Renderer从原片执行真实FFmpeg，保存warnings、effects和映射后的WebVTT到Job结果；Artifact经规格校验、完整解码、不可变发布后才可下载。ready文件与pending/孤儿对账分离。
-- 分析缓存包含语义媒体/模型/prompt/Skill/target；selection使用去除revision/ref簿记的CreationPlan语义摘要，且cache material与实际Analyzer prompt一致。纯RenderOptions、协作模式和项目元信息仍冻结在Job输入，但不造成无谓的Provider重分析。上传孤儿只对超过宽限期的未引用文件对账，避免误删活跃上传。真实Qwen/ASR调用计数、S1/S2创作质量和HC-03仍未因此通过。
+- 分析缓存包含语义媒体/模型/prompt/Skill/target；selection使用去除revision/ref簿记的CreationPlan语义摘要，且cache material与实际Analyzer prompt一致。纯RenderOptions、协作模式和项目元信息仍冻结在Job输入，但不造成无谓的Provider重分析。上传孤儿只对超过宽限期的未引用文件对账，避免误删活跃上传。真实Qwen/ASR调用计数、S1/S2技术审查和HC-03已通过；S2低严重度精度残留、用户收尾节奏反馈及审核机新版媒体边界见RTM与HC-03记录，不因架构实现而自动消失。
 
 ## C-03 ShootingPlan与CreationPlan
 
 ShootingPlan具有version、goal、script、storyboard_shots、checklist和progress。Shot有稳定ID、叙事用途、台词/动作、景别/机位/运镜、必拍标记、状态、参考图及其版本。引用一致性由服务端检查。
 CreationPlan复用当前叙事节点结构，扩充shot_id→asset/interval的匹配依据、缺口、补拍动作、用途、fallback、人工修正来源。拍摄计划只是参考；未匹配镜头不能阻断已有素材开剪。
 局部再生成必须指明目标集合和expected_revision，按编辑事务应用，未选产物与用户保护属性不被覆盖。
+
+2026-12-15起DU-09与DU-04并行：ShootingPlan使用自身version作为规划命令的expected_revision，在规划域提供同一写入口、独立候选快照、短数据库事务CAS、原子提交、属性保护和审计，不依赖尚未落地的Timeline IR或DU-05 undo/redo。规划revision与Timeline revision不得混用；后续统一命令服务通过明确适配收敛写路径，并回归R037，不能把规划保存退回last-write-wins。
 
 ## C-04 Timeline IR v1
 
