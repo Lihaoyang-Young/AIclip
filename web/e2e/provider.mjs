@@ -24,9 +24,21 @@ const server = http.createServer((request, response) => {
     } else {
       const raw = Buffer.concat(chunks).toString("utf-8");
       // Analyzer uses JSON escaping; parse before matching Chinese prompt text.
-      const text = JSON.stringify(JSON.parse(raw));
+      const payload = JSON.parse(raw);
+      const text = JSON.stringify(payload);
+      let planningTask;
+      try { planningTask = JSON.parse(payload.messages?.find((message) => message.role === 'user')?.content); } catch { /* Media prompts are not structured planning tasks. */ }
       const selection = text.includes("只根据已确认的创作计划");
-      const content = selection ? {
+      const planning = text.includes('storyboard_shots');
+      const localPlanning = planningTask?.action === 'regenerate';
+      const content = localPlanning ? {
+        patches: planningTask.selected_objects.map(({ target }) => ({ ...target, changes: target.kind === 'shot' ? { movement: '缓慢横移' } : target.kind === 'plan' ? { narrative: '突出团队合作的叙事' } : { text: '选中内容的局部补充' } })),
+      } : planning ? {
+        schema_version: 1, version: 1, goal: '校园篮球赛', narrative: '准备、比赛、收尾', protected_properties: {},
+        script: [1, 2, 3].map((i) => ({ id: `b${i}`, text: `脚本${i}`, shot_ids: [`s${i}`] })),
+        storyboard_shots: [1, 2, 3].map((i) => ({ id: `s${i}`, purpose: '交代现场', action: '记录现场动作', dialogue: '', framing: '全景', camera_position: '平视', movement: '固定', required: true, status: 'planned' })),
+        checklist: [1, 2, 3].map((i) => ({ id: `c${i}`, shot_id: `s${i}`, text: `拍摄任务${i}`, notes: '', completed: false })),
+      } : selection ? {
         tool: "assemble",
         workflow_id: "campus_vlog_v1",
         clips: [{

@@ -31,6 +31,8 @@ from server.config import Settings
 from server.database import Database
 from server.jobs import JobService
 from server.plans import PlanService
+from server.shooting import ShootingService
+from server.shooting_models import PlanCommand, PlanningResponse, PlanningCommandResponse, PlanningConflictResponse
 from server.models import (
     API_VERSION,
     APP_NAME,
@@ -78,7 +80,7 @@ _ERROR_RESPONSES = {
     403: {"model": ErrorResponse},
     404: {"model": ErrorResponse},
     409: {"model": ErrorResponse},
-    422: {"model": ErrorResponse},
+    422: {"model": ErrorResponse, "description": "Unprocessable Content"},
     429: {"model": ErrorResponse},
 }
 
@@ -215,6 +217,7 @@ def create_app(
     assets = AssetService(database, settings, projects)
     jobs = JobService(database, projects)
     plans = PlanService(database, projects, jobs)
+    shooting = ShootingService(database, projects, settings)
     artifacts = ArtifactService(database, settings, projects, jobs)
     analysis = AnalysisService(
         settings, database, projects, assets, jobs, plans, artifacts,
@@ -246,6 +249,7 @@ def create_app(
     app.state.asset_service = assets
     app.state.job_service = jobs
     app.state.plan_service = plans
+    app.state.shooting_service = shooting
     app.state.artifact_service = artifacts
     app.state.analysis_service = analysis
     app.state.auth_throttler = throttler
@@ -612,6 +616,18 @@ def create_app(
             artifacts=artifacts.list(principal.user_id, project_id).artifacts,
             **plans.current_workspace(principal.user_id, project_id),
         )
+
+    @app.get('/api/projects/{project_id}/plans', response_model=PlanningResponse,
+             responses=_ERROR_RESPONSES, tags=['shooting'])
+    def api_shooting_plan(project_id: str, principal: SessionPrincipal = Depends(require_session)):
+        return shooting.get(principal.user_id, project_id)
+
+    @app.post('/api/projects/{project_id}/plan-commands', response_model=PlanningCommandResponse,
+              responses={**_ERROR_RESPONSES, 409: {'model': PlanningConflictResponse}}, tags=['shooting'],
+              max_body_size=128 * 1024)
+    def api_shooting_command(project_id: str, payload: PlanCommand,
+                             principal: SessionPrincipal = Depends(require_csrf)):
+        return shooting.execute(principal.user_id, project_id, payload)
 
     @app.post(
         "/api/projects/{project_id}/assessment-jobs",

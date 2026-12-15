@@ -134,7 +134,17 @@ export function readCsrfCookie(cookieHeader = document.cookie): string | null {
   return null;
 }
 
-async function request(
+export function request<T>(
+  path: string,
+  options: RequestOptions,
+  validate: (value: unknown) => value is T,
+): Promise<T>;
+export function request(
+  path: string,
+  options: RequestOptions,
+  validate: (value: unknown) => boolean,
+): Promise<unknown>;
+export async function request(
   path: string,
   options: RequestOptions,
   validate: (value: unknown) => boolean,
