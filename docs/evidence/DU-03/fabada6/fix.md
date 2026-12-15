@@ -8,4 +8,4 @@
 
 新增断言在v2代码实际失败于缺少“混合节点”，见 `raw/prompt-v3-before.txt`。v3后默认/自定义/缓存/原子竞态定向4项通过；全量后端159项+9子测试、0 skip，161.06秒；前端28项/typecheck/build通过。当前E2E见raw。
 
-prompt约束不是输出质量保证。真实v3尚未运行；须独立预审、重启API/Worker后再完整重跑两轮。
+prompt约束不是输出质量保证。独立预审已通过，见 `review.md`；真实v3尚未运行，须重启API/Worker后再完整重跑两轮。
