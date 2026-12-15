@@ -475,6 +475,7 @@ def test_default_assessment_prompt_grounding_and_preset_metadata(
             )
             for phrase in (
                 "证据纪律", "颜色和形状", "无法确认具体操作", "时间区间", "时长算式",
+                "混合节点", "补拍动作", "补拍用途", "镜头切换",
             ):
                 assert phrase in sent_text
             metadata_path = next((tmp_path / "workflow-data" / "work").glob(
