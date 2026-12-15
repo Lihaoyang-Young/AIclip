@@ -1,0 +1,47 @@
+F                                                                        [100%]
+================================== FAILURES ===================================
+________ test_default_assessment_prompt_grounding_and_preset_metadata _________
+
+tmp_path = WindowsPath('C:/Users/lpp/AppData/Local/Temp/pytest-of-lpp/pytest-223/test_default_assessment_prompt0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x000002366F9963F0>
+
+    def test_default_assessment_prompt_grounding_and_preset_metadata(
+        tmp_path: Path, monkeypatch: pytest.MonkeyPatch,
+    ) -> None:
+        video = _make_video(tmp_path / "default-assessment-grounding.mp4")
+        with Provider() as provider:
+            app = _stack(tmp_path, monkeypatch, provider)
+            worker = _worker(app)
+            with _client(app) as client:
+                _register(client, "DefaultAssessmentGrounding")
+                project = _create_project(client, "DefaultAssessmentGrounding")
+                asset = _upload(client, project["project_id"], video)
+                created = _create_assessment(
+                    client, project["project_id"], asset["asset_id"],
+                    key="default-assessment-grounding", mode="collaborative",
+                    goal="30绉掍氦浠ｉ噰璁裤€佸満棣嗗拰鐪熷疄鎿嶄綔锛岀己澶卞唴瀹逛笉寰楄櫄鏋?, prompt=None,
+                )
+                assert worker.run_once() is True
+                content = provider.analysis_payloads[0]["messages"][1]["content"]
+                sent_text = "\n".join(
+                    item["text"] for item in content if item.get("type") == "text"
+                )
+                for phrase in (
+                    "璇佹嵁绾緥", "棰滆壊鍜屽舰鐘?, "鏃犳硶纭鍏蜂綋鎿嶄綔", "鏃堕棿鍖洪棿", "鏃堕暱绠楀紡",
+                    "娣峰悎鑺傜偣", "琛ユ媿鍔ㄤ綔", "琛ユ媿鐢ㄩ€?, "闀滃ご鍒囨崲",
+                    "榛勮壊鍏竟褰㈠簳搴?, "绔嬫煴/绠ご鏌?, "涓嶅緱绉颁负榛勮壊閿ョ姸鏍囪鎴栭敟浣?, "纭垏", "浜虹兢鎴栦汉鍛?,
+                    "姣忎竴杞?, "鏃堕暱绠楀紡锛?, "浠讳綍棰滆壊", "姗欒壊閿ヤ綋", "鍦嗛敟褰?, "0鈥?", "涓嶅緱鍐欒鐪?,
+                ):
+>                   assert phrase in sent_text
+E                   AssertionError: assert '姣忎竴杞? in '绱犳潗 video_01锛氬彲鍓棰戝尯闂?0.000鈥?.000 绉掋€備笅闈㈡槸瀹冪殑浠ｇ悊瑙嗛锛屾湭瑁佸垏銆佹湭鍙橀€燂紝鏃堕棿涓庡師鐗囧悓璧风偣銆俓n浠庡悓涓€鏍″洯浜嬩欢鐨勯暅澶翠腑缁勭粐璧峰洜銆佺粡杩囧拰缁撴灉锛屼繚鐣欏叧閿姩浣滃強鐜板満澹般€俓n浼樺厛淇濈暀鑳戒氦浠ｅ湴鐐圭殑寮€鍦哄拰瀹屾暣娲诲姩鐗囨锛?..椤哄簭鍒楀嚭鎵€鏈夋寚瀹氳妭鐐癸紝姣忎釜鎭板ソ涓€娆°€傛湁渚濇嵁鏃跺～宸茬櫥璁扮礌鏉愮紪鍙峰拰鍏蜂綋鐢婚潰鎴栧鐧姐€傜己绱犳潗鏃?source_ids 涓虹┖锛屽～瑕佹媿鐨勫姩浣?action銆佺敤閫?purpose 浠ュ強鐜版湁绱犳潗鐨勯檷绾х敤娉?fallback銆傘€備笉瑕佽緭鍑鸿В閲婃垨浠ｇ爜鍧楁爣璁般€?
+
+tests\p3\test_du03_workflow.py:482: AssertionError
+============================== warnings summary ===============================
+.venv\Lib\site-packages\fastapi\testclient.py:1
+  C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-phase3-du02\.venv\Lib\site-packages\fastapi\testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.
+    from starlette.testclient import TestClient as TestClient  # noqa
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ===========================
+FAILED tests/p3/test_du03_workflow.py::test_default_assessment_prompt_grounding_and_preset_metadata
+1 failed, 1 warning in 2.72s
