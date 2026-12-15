@@ -1,8 +1,8 @@
 # AIclip · 新手视频创作工作台
 
-第三阶段使用 **React + TypeScript + FastAPI + SQLite**。DU-01 的真实骨架与 DU-02 的账号、权限和持久项目已通过各自关卡；当前处于 **DU-03：真实粗剪与持久任务** 的边界补验阶段。
+第三阶段使用 **React + TypeScript + FastAPI + SQLite**。DU-01 的真实骨架与 DU-02 的账号、权限和持久项目已通过各自关卡；当前处于 **DU-03：真实粗剪与持久任务** 的 HC-03 待人类验收阶段。
 
-DU-03 已接通流式视频/音频上传、FFprobe、稳定 Asset、持久 Job/Worker、三模式批准、FFmpeg 粗剪、字幕/配乐/淡黑、失败保留和 Range 下载；本地受控 Provider 的工程回归不等于真实 Qwen/ASR 验收。离线工程独立 Reviewer 已通过；真实 S1/S2、真实模型计数和 HC-03 仍未完成。完整范围见[产品需求](docs/PRD.md)，实际进度见[路线图](docs/ROADMAP.md)，第二阶段原文保存在[历史快照](history/phase2/README.md)。
+DU-03 已接通流式视频/音频上传、FFprobe、稳定 Asset、持久 Job/Worker、三模式批准、FFmpeg 粗剪、字幕/配乐/淡黑、失败保留和 Range 下载。真实 S1/S2、模型计数、累计回归和独立 AI Review 已完成；S1 的真实 ASR 为 2 段成功、1 段失败并明确提示，音画与创作质量仍由 HC-03 判断。完整范围见[产品需求](docs/PRD.md)，实际进度见[路线图](docs/ROADMAP.md)，文档来源与归档边界见[文档索引](docs/README.md)，第二阶段原文保存在[历史快照](history/phase2/README.md)。
 
 ## 环境准备
 
@@ -103,7 +103,7 @@ $env:AICLIP_SECURE_COOKIES = '0'
 
 FastAPI 会为非 API 的 React 路径返回入口。登录并创建项目后，可直接刷新 `/projects/<项目ID>/workspace/editing`，不会空白或隐式选择其他项目。
 
-正式公网部署、真实 Qwen/ASR 验收和 Timeline 手动编辑尚未交付；本地 Provider 的 FFmpeg 成片只作工程证据。本 DU 不作为生产发布完成证明。DU-03 正在累计补验 AT-004～006 的真实资源 API、运行任务删除和分析缓存；真实模型调用计数与 S1/S2 正在验收，详见[验收契约](docs/ACCEPTANCE.md#du-02--du-03-累计补验安排)和[RTM](docs/RTM.md)。
+正式公网部署和 Timeline 手动编辑尚未交付；本地 Provider 的 FFmpeg 成片只作工程证据，真实 Qwen/ASR 技术结果也不替代人工音画与创作质量验收。本 DU 不作为生产发布完成证明。AT-004～006 的真实资源 API、运行任务删除、分析缓存、真实模型调用计数与 S1/S2 已完成技术补验，HC-03 尚未通过；详见[验收契约](docs/ACCEPTANCE.md#du-02--du-03-累计补验安排)和[RTM](docs/RTM.md)。
 
 ## 开发治理
 
