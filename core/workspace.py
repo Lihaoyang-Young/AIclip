@@ -12,6 +12,7 @@ from threading import RLock
 from typing import Literal
 
 from .analyzer import analyze
+from .filesystem import comparison_path, io_path
 from .creation import ASSESSMENT_CONTRACT, CreationPlan, parse_creation
 from .pipeline import probe_uploads, publish_plan
 from .scene import SceneSkill
@@ -90,7 +91,7 @@ class Workspace:
 
     def _event(self, action: str, status: str, **details: object) -> None:
         entry = {"stage": self.stage, "action": action, "status": status, "revision": self._revision, **details}
-        with (self.directory / "tool_events.jsonl").open("a", encoding="utf-8") as log:
+        with io_path(self.directory / "tool_events.jsonl").open("a", encoding="utf-8") as log:
             log.write(json.dumps(entry, ensure_ascii=False) + "\n")
         self.events.append(entry)
 
@@ -153,8 +154,8 @@ class Workspace:
             self.creation = self.validation = None
             self._revision += 1
             self.skill, self.options = skill, options
-            folder = Path(mkdtemp(prefix=f"assessment-{self._revision}-", dir=self.directory))
-            (folder / "skill.json").write_text(json.dumps(asdict(skill), ensure_ascii=False, indent=2), encoding="utf-8")
+            folder = Path(mkdtemp(prefix=f"assessment-{self._revision}-", dir=io_path(self.directory, force_extended=True)))
+            io_path(folder / "skill.json").write_text(json.dumps(asdict(skill), ensure_ascii=False, indent=2), encoding="utf-8")
             self.sources = []
             self.sources = self._tool("probe", lambda: probe_uploads(uploads))
             self._source_paths = uploads
@@ -171,7 +172,7 @@ class Workspace:
             except ValueError:
                 self._event("evaluate", "rejected", code="INVALID_ASSESSMENT")
                 raise
-            (folder / "creation.json").write_text(
+            io_path(folder / "creation.json").write_text(
                 json.dumps(asdict(self.creation), ensure_ascii=False, indent=2), encoding="utf-8",
             )
             self.stage = "creation_review"
@@ -265,7 +266,7 @@ class Workspace:
             )
             self._revision += 1
             self.validation = None
-            self._edit_dir = Path(mkdtemp(prefix=f"edit-{self._revision}-", dir=self.directory))
+            self._edit_dir = Path(mkdtemp(prefix=f"edit-{self._revision}-", dir=io_path(self.directory, force_extended=True)))
             prompt = prompt_override if prompt_override is not None else (
                 f"{skill.prompt}\n只根据已确认的创作计划安排片段，优先覆盖已有素材的节点。"
                 "按播放顺序列出 clips，理由说明对应内容。不得把缺失内容写成已拍摄事实。\n"
@@ -279,8 +280,8 @@ class Workspace:
                 validation = self._tool("validate", lambda: self._review(self._revision))
                 self._revision = validation.revision
                 self.validation = validation
-                folder.mkdir(parents=True, exist_ok=True)
-                (folder / "validation.json").write_text(
+                io_path(folder).mkdir(parents=True, exist_ok=True)
+                io_path(folder / "validation.json").write_text(
                     json.dumps(asdict(validation), ensure_ascii=False, indent=2), encoding="utf-8",
                 )
                 for issue in validation.repairs + validation.preferences:
@@ -329,7 +330,7 @@ class Workspace:
                 _validation_key(checked) == _validation_key(validation),
                 "render", "校验结果与已批准的剪辑方案不一致",
             )
-            render_dir = Path(mkdtemp(prefix="render-", dir=self._edit_dir))
+            render_dir = Path(mkdtemp(prefix="render-", dir=io_path(self._edit_dir, force_extended=True)))
             result = self._tool("render", lambda: publish_plan(
                 validation.plan, self.sources, render_dir, self.options,
                 transcribe=self.options.subtitles, cancel_event=cancel_event,
@@ -338,7 +339,9 @@ class Workspace:
             self.last_success = result
             self.artifact_revision = validation.revision
             self.stage = "complete"
-            self._event("publish", "completed", artifact=str(result.output_path.relative_to(self.directory)))
+            self._event("publish", "completed", artifact=str(
+                comparison_path(result.output_path).relative_to(comparison_path(self.directory))
+            ))
             return result
 
     def advance(self) -> None:

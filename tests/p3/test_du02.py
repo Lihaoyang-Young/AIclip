@@ -43,6 +43,7 @@ from server.database import (
 )
 from server.services import ResourceNotFound
 from server.storage import AtomicFileStore, atomic_write_bytes
+from core.filesystem import io_path
 
 PASSWORD = "Correct-horse-12345"
 ORIGIN = "http://testserver"
@@ -1007,7 +1008,7 @@ def test_migration_checksum_future_version_partial_rollback_and_backup_failure(t
             "SELECT COUNT(*) FROM sqlite_master WHERE name='users'"
         ).fetchone()[0] == 0
     backup_db.initialize()
-    backups = list(backup_settings.backups_dir.glob("*.sqlite3"))
+    backups = list(io_path(backup_settings.backups_dir, force_extended=True).glob("*.sqlite3"))
     assert len(backups) == 1
     with sqlite3.connect(backups[0]) as connection:
         assert connection.execute("PRAGMA integrity_check").fetchone()[0] == "ok"
@@ -1056,7 +1057,7 @@ def test_consistent_backup_atomic_write_and_immutable_publication(tmp_path: Path
             "VALUES ('u1', 'Backup', 'backup', '$argon2id$test', 'argon2id', '{}', ?, ?)",
             (now, now),
         )
-    backup = database.create_backup()
+    backup = io_path(database.create_backup())
     with sqlite3.connect(backup) as connection:
         assert connection.execute("SELECT COUNT(*) FROM users").fetchone()[0] == 1
         assert connection.execute("PRAGMA integrity_check").fetchone()[0] == "ok"

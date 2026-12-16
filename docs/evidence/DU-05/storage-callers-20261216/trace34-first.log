@@ -1,0 +1,1740 @@
+DIAGNOSTIC_ARGV ["tests/p3/test_du02.py::test_migration_checksum_future_version_partial_rollback_and_backup_failure", "tests/p3/test_du02.py::test_consistent_backup_atomic_write_and_immutable_publication", "tests/p3/test_du03.py::test_v1_to_v2_preserves_related_data_backup_and_failed_upgrade_rolls_back", "tests/p3/test_du03_workflow.py::test_collaborative_real_api_local_provider_ffmpeg_cache_and_failure_recovery", "tests/p3/test_du03_workflow.py::test_auto_mode_uses_server_side_approvals_without_waiting", "tests/p3/test_du03_workflow.py::test_fine_mode_requires_preference_before_cut_and_render", "tests/p3/test_du03_workflow.py::test_server_subtitles_persist_mapped_vtt_and_are_burned_into_real_frames", "tests/p3/test_du03_workflow.py::test_server_silent_input_skips_asr_and_exports_legal_silent_audio", "tests/p3/test_du03_workflow.py::test_server_asr_failure_warns_and_preserves_decodable_original_audio", "tests/p3/test_du03_workflow.py::test_short_music_loops_and_muting_original_removes_its_tone", "tests/p3/test_du03_workflow.py::test_complete_workspace_restart_preserves_current_artifact_and_download", "tests/p3/test_du03_workflow.py::test_selection_cache_uses_semantic_plan_and_supersedes_old_waiting_job[same-second_options0]", "tests/p3/test_du03_workflow.py::test_selection_cache_uses_semantic_plan_and_supersedes_old_waiting_job[fade-second_options1]", "tests/p3/test_du03_workflow.py::test_selection_cache_uses_semantic_plan_and_supersedes_old_waiting_job[mode-second_options2]", "tests/p3/test_du03_workflow.py::test_server_validator_boundary_rounding_is_repaired_reviewed_and_rendered", "tests/p3/test_du03_workflow.py::test_server_validator_submicrosecond_boundary_round_trip_renders", "tests/p3/test_du03_workflow.py::test_server_validator_exhaustion_preserves_previous_artifact_and_events[unknown-invalid_clip0-SOURCE_UNKNOWN]", "tests/p3/test_du03_workflow.py::test_server_validator_exhaustion_preserves_previous_artifact_and_events[nan-invalid_clip1-TIME_FINITE]", "tests/p3/test_du03_workflow.py::test_server_validator_exhaustion_preserves_previous_artifact_and_events[range-invalid_clip2-TIME_RANGE]", "tests/p3/test_du03_workflow.py::test_server_selection_cannot_invoke_render_tool_outside_stage", "tests/p3/test_du03_workflow.py::test_retry_of_waiting_analysis_job_is_completed_by_current_approval[selection]", "tests/p3/test_du03_workflow.py::test_new_assessment_immediately_fences_old_selection_and_render[render]", "tests/p3/test_du03_workflow.py::test_running_old_render_can_only_be_historical_after_goal_change", "tests/p3/test_du03_workflow.py::test_delete_completed_project_removes_approvals_artifact_and_media", "tests/p3/test_du03_workflow.py::test_fade_single_or_too_short_clips_have_visible_safe_fallback[single-clips0-\\u53ea\\u6709\\u4e00\\u4e2a\\u7247\\u6bb5]", "tests/p3/test_du03_workflow.py::test_fade_single_or_too_short_clips_have_visible_safe_fallback[short-clips1-\\u592a\\u77ed]", "tests/p3/test_du03_workflow.py::test_music_mix_fade_and_missing_or_corrupt_music_fallback[missing]", "tests/p3/test_du03_workflow.py::test_music_mix_fade_and_missing_or_corrupt_music_fallback[corrupt]", "tests/p3/test_du04.py::test_real_proxy_fallback_is_decodable_cached_and_owner_scoped", "tests/p3/test_du04_boundaries.py::test_two_user_permissions_media_ranges_and_idempotency_scope", "tests/p3/test_du04_proxy_recovery.py::test_corrupt_and_zero_byte_proxy_caches_are_repaired_with_real_media", "tests/p3/test_du04_proxy_recovery.py::test_proxy_concurrent_cold_and_corrupt_cache_requests_are_consistent", "tests/p3/test_du04_proxy_recovery.py::test_proxy_staging_recovery_preserves_live_staging_active_producer_and_artifacts", "tests/p3/test_du04_proxy_recovery.py::test_project_delete_reclaims_project_proxy_staging_and_cache_only", "-q", "-s", "--tb=short", "-rA", "--basetemp=C:\\Users\\lpp\\AppData\\Local\\Temp\\opencode\\AIclip-recovery-diagnostics-20261216\\runtime\\du05-review-r2\\length-ffc6db66", "--junitxml=C:\\Users\\lpp\\AppData\\Local\\Temp\\opencode\\AIclip-recovery-diagnostics-20261216\\docs\\evidence\\DU-05\\storage-callers-20261216\\trace34-20261216-104617-c3966f.xml"]
+
+ORIGINAL_EXCEPTION_BEGIN sqlite-backup
+Traceback (most recent call last):
+  File "C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-recovery-diagnostics-20261216\server\database.py", line 532, in _backup_locked
+    destination = sqlite3.connect(temporary, isolation_level=None)
+sqlite3.OperationalError: unable to open database file
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-recovery-diagnostics-20261216\docs\evidence\DU-05\storage-callers-20261216\trace_failures.py", line 35, in wrapped
+    return function(*args, **kwargs)
+  File "C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-recovery-diagnostics-20261216\server\database.py", line 557, in _backup_locked
+    raise MigrationError("Consistent pre-migration backup failed") from exc
+server.database.MigrationError: Consistent pre-migration backup failed
+ORIGINAL_EXCEPTION_END sqlite-backup
+
+
+ORIGINAL_EXCEPTION_BEGIN sqlite-backup
+Traceback (most recent call last):
+  File "C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-recovery-diagnostics-20261216\server\database.py", line 532, in _backup_locked
+    destination = sqlite3.connect(temporary, isolation_level=None)
+sqlite3.OperationalError: unable to open database file
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-recovery-diagnostics-20261216\docs\evidence\DU-05\storage-callers-20261216\trace_failures.py", line 35, in wrapped
+    return function(*args, **kwargs)
+  File "C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-recovery-diagnostics-20261216\server\database.py", line 557, in _backup_locked
+    raise MigrationError("Consistent pre-migration backup failed") from exc
+server.database.MigrationError: Consistent pre-migration backup failed
+ORIGINAL_EXCEPTION_END sqlite-backup
+
+
+ORIGINAL_EXCEPTION_BEGIN sqlite-backup
+Traceback (most recent call last):
+  File "C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-recovery-diagnostics-20261216\server\database.py", line 532, in _backup_locked
+    destination = sqlite3.connect(temporary, isolation_level=None)
+sqlite3.OperationalError: unable to open database file
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-recovery-diagnostics-20261216\docs\evidence\DU-05\storage-callers-20261216\trace_failures.py", line 35, in wrapped
+    return function(*args, **kwargs)
+  File "C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-recovery-diagnostics-20261216\server\database.py", line 557, in _backup_locked
+    raise MigrationError("Consistent pre-migration backup failed") from exc
+server.database.MigrationError: Consistent pre-migration backup failed
+ORIGINAL_EXCEPTION_END sqlite-backup
+
+
+ORIGINAL_EXCEPTION_BEGIN worker:selection
+Traceback (most recent call last):
+  File "C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-recovery-diagnostics-20261216\docs\evidence\DU-05\storage-callers-20261216\trace_failures.py", line 35, in wrapped
+    return function(*args, **kwargs)
+  File "C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-recovery-diagnostics-20261216\server\analysis.py", line 689, in select
+    workspace.prepare_edit(selector=selector, prompt_override=prompt)
+    ~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-recovery-diagnostics-20261216\core\workspace.py", line 278, in prepare_edit
+    self._raw = self._select(selector or analyze, workflow, folder, request, skill.target_s)
+                ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-recovery-diagnostics-20261216\core\workspace.py", line 243, in _select
+    proposal = self._tool("select_segments", lambda: selector(
+        self.sources, workflow, folder / f"turn-{turn + 1}", prompt_override=prompt,
+        allow_reorder=True, target_total_s=target, response_contract=_EDIT_CONTRACT,
+    ))
+  File "C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-recovery-diagnostics-20261216\core\workspace.py", line 106, in _tool
+    result = operation()
+  File "C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-recovery-diagnostics-20261216\core\workspace.py", line 243, in <lambda>
+    proposal = self._tool("select_segments", lambda: selector(
+                                                     ~~~~~~~~^
+        self.sources, workflow, folder / f"turn-{turn + 1}", prompt_override=prompt,
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+        allow_reorder=True, target_total_s=target, response_contract=_EDIT_CONTRACT,
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    ))
+    ^
+  File "C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-recovery-diagnostics-20261216\server\analysis.py", line 686, in selector
+    return self._analyze(claimed, context, source_rows, workflow, folder, kwargs)
+           ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-recovery-diagnostics-20261216\server\analysis.py", line 434, in _analyze
+    raw = analyze(
+        sources,
+    ...<7 lines>...
+        allow_dotenv=False,
+    )
+  File "C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-recovery-diagnostics-20261216\core\analyzer.py", line 375, in analyze
+    proxies = [build_proxy(source, job_dir) for source in sources]
+               ~~~~~~~~~~~^^^^^^^^^^^^^^^^^
+  File "C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-recovery-diagnostics-20261216\core\analyzer.py", line 133, in build_proxy
+    raise RuntimeError(f"{label} 鐨勪唬鐞嗙敓鎴愬け璐ワ細娌℃湁杈撳嚭鏂囦欢")
+RuntimeError: 绱犳潗 video_01 鐨勪唬鐞嗙敓鎴愬け璐ワ細娌℃湁杈撳嚭鏂囦欢
+ORIGINAL_EXCEPTION_END worker:selection
+
+
+ORIGINAL_EXCEPTION_BEGIN worker:selection
+Traceback (most recent call last):
+  File "C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-recovery-diagnostics-20261216\docs\evidence\DU-05\storage-callers-20261216\trace_failures.py", line 35, in wrapped
+    return function(*args, **kwargs)
+  File "C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-recovery-diagnostics-20261216\server\analysis.py", line 689, in select
+    workspace.prepare_edit(selector=selector, prompt_override=prompt)
+    ~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-recovery-diagnostics-20261216\core\workspace.py", line 278, in prepare_edit
+    self._raw = self._select(selector or analyze, workflow, folder, request, skill.target_s)
+                ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-recovery-diagnostics-20261216\core\workspace.py", line 243, in _select
+    proposal = self._tool("select_segments", lambda: selector(
+        self.sources, workflow, folder / f"turn-{turn + 1}", prompt_override=prompt,
+        allow_reorder=True, target_total_s=target, response_contract=_EDIT_CONTRACT,
+    ))
+  File "C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-recovery-diagnostics-20261216\core\workspace.py", line 106, in _tool
+    result = operation()
+  File "C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-recovery-diagnostics-20261216\core\workspace.py", line 243, in <lambda>
+    proposal = self._tool("select_segments", lambda: selector(
+                                                     ~~~~~~~~^
+        self.sources, workflow, folder / f"turn-{turn + 1}", prompt_override=prompt,
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+        allow_reorder=True, target_total_s=target, response_contract=_EDIT_CONTRACT,
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    ))
+    ^
+  File "C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-recovery-diagnostics-20261216\server\analysis.py", line 686, in selector
+    return self._analyze(claimed, context, source_rows, workflow, folder, kwargs)
+           ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-recovery-diagnostics-20261216\server\analysis.py", line 434, in _analyze
+    raw = analyze(
+        sources,
+    ...<7 lines>...
+        allow_dotenv=False,
+    )
+  File "C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-recovery-diagnostics-20261216\core\analyzer.py", line 375, in analyze
+    proxies = [build_proxy(source, job_dir) for source in sources]
+               ~~~~~~~~~~~^^^^^^^^^^^^^^^^^
+  File "C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-recovery-diagnostics-20261216\core\analyzer.py", line 133, in build_proxy
+    raise RuntimeError(f"{label} 鐨勪唬鐞嗙敓鎴愬け璐ワ細娌℃湁杈撳嚭鏂囦欢")
+RuntimeError: 绱犳潗 video_01 鐨勪唬鐞嗙敓鎴愬け璐ワ細娌℃湁杈撳嚭鏂囦欢
+ORIGINAL_EXCEPTION_END worker:selection
+
+
+ORIGINAL_EXCEPTION_BEGIN worker:selection
+Traceback (most recent call last):
+  File "C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-recovery-diagnostics-20261216\docs\evidence\DU-05\storage-callers-20261216\trace_failures.py", line 35, in wrapped
+    return function(*args, **kwargs)
+  File "C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-recovery-diagnostics-20261216\server\analysis.py", line 689, in select
+    workspace.prepare_edit(selector=selector, prompt_override=prompt)
+    ~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-recovery-diagnostics-20261216\core\workspace.py", line 278, in prepare_edit
+    self._raw = self._select(selector or analyze, workflow, folder, request, skill.target_s)
+                ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-recovery-diagnostics-20261216\core\workspace.py", line 243, in _select
+    proposal = self._tool("select_segments", lambda: selector(
+        self.sources, workflow, folder / f"turn-{turn + 1}", prompt_override=prompt,
+        allow_reorder=True, target_total_s=target, response_contract=_EDIT_CONTRACT,
+    ))
+  File "C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-recovery-diagnostics-20261216\core\workspace.py", line 106, in _tool
+    result = operation()
+  File "C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-recovery-diagnostics-20261216\core\workspace.py", line 243, in <lambda>
+    proposal = self._tool("select_segments", lambda: selector(
+                                                     ~~~~~~~~^
+        self.sources, workflow, folder / f"turn-{turn + 1}", prompt_override=prompt,
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+        allow_reorder=True, target_total_s=target, response_contract=_EDIT_CONTRACT,
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    ))
+    ^
+  File "C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-recovery-diagnostics-20261216\server\analysis.py", line 686, in selector
+    return self._analyze(claimed, context, source_rows, workflow, folder, kwargs)
+           ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-recovery-diagnostics-20261216\server\analysis.py", line 434, in _analyze
+    raw = analyze(
+        sources,
+    ...<7 lines>...
+        allow_dotenv=False,
+    )
+  File "C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-recovery-diagnostics-20261216\core\analyzer.py", line 375, in analyze
+    proxies = [build_proxy(source, job_dir) for source in sources]
+               ~~~~~~~~~~~^^^^^^^^^^^^^^^^^
+  File "C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-recovery-diagnostics-20261216\core\analyzer.py", line 133, in build_proxy
+    raise RuntimeError(f"{label} 鐨勪唬鐞嗙敓鎴愬け璐ワ細娌℃湁杈撳嚭鏂囦欢")
+RuntimeError: 绱犳潗 video_01 鐨勪唬鐞嗙敓鎴愬け璐ワ細娌℃湁杈撳嚭鏂囦欢
+ORIGINAL_EXCEPTION_END worker:selection
+
+
+ORIGINAL_EXCEPTION_BEGIN worker:selection
+Traceback (most recent call last):
+  File "C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-recovery-diagnostics-20261216\docs\evidence\DU-05\storage-callers-20261216\trace_failures.py", line 35, in wrapped
+    return function(*args, **kwargs)
+  File "C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-recovery-diagnostics-20261216\server\analysis.py", line 689, in select
+    workspace.prepare_edit(selector=selector, prompt_override=prompt)
+    ~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-recovery-diagnostics-20261216\core\workspace.py", line 278, in prepare_edit
+    self._raw = self._select(selector or analyze, workflow, folder, request, skill.target_s)
+                ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-recovery-diagnostics-20261216\core\workspace.py", line 243, in _select
+    proposal = self._tool("select_segments", lambda: selector(
+        self.sources, workflow, folder / f"turn-{turn + 1}", prompt_override=prompt,
+        allow_reorder=True, target_total_s=target, response_contract=_EDIT_CONTRACT,
+    ))
+  File "C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-recovery-diagnostics-20261216\core\workspace.py", line 106, in _tool
+    result = operation()
+  File "C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-recovery-diagnostics-20261216\core\workspace.py", line 243, in <lambda>
+    proposal = self._tool("select_segments", lambda: selector(
+                                                     ~~~~~~~~^
+        self.sources, workflow, folder / f"turn-{turn + 1}", prompt_override=prompt,
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+        allow_reorder=True, target_total_s=target, response_contract=_EDIT_CONTRACT,
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    ))
+    ^
+  File "C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-recovery-diagnostics-20261216\server\analysis.py", line 686, in selector
+    return self._analyze(claimed, context, source_rows, workflow, folder, kwargs)
+           ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-recovery-diagnostics-20261216\server\analysis.py", line 434, in _analyze
+    raw = analyze(
+        sources,
+    ...<7 lines>...
+        allow_dotenv=False,
+    )
+  File "C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-recovery-diagnostics-20261216\core\analyzer.py", line 375, in analyze
+    proxies = [build_proxy(source, job_dir) for source in sources]
+               ~~~~~~~~~~~^^^^^^^^^^^^^^^^^
+  File "C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-recovery-diagnostics-20261216\core\analyzer.py", line 133, in build_proxy
+    raise RuntimeError(f"{label} 鐨勪唬鐞嗙敓鎴愬け璐ワ細娌℃湁杈撳嚭鏂囦欢")
+RuntimeError: 绱犳潗 video_01 鐨勪唬鐞嗙敓鎴愬け璐ワ細娌℃湁杈撳嚭鏂囦欢
+ORIGINAL_EXCEPTION_END worker:selection
+
+
+ORIGINAL_EXCEPTION_BEGIN worker:selection
+Traceback (most recent call last):
+  File "C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-recovery-diagnostics-20261216\docs\evidence\DU-05\storage-callers-20261216\trace_failures.py", line 35, in wrapped
+    return function(*args, **kwargs)
+  File "C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-recovery-diagnostics-20261216\server\analysis.py", line 689, in select
+    workspace.prepare_edit(selector=selector, prompt_override=prompt)
+    ~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-recovery-diagnostics-20261216\core\workspace.py", line 278, in prepare_edit
+    self._raw = self._select(selector or analyze, workflow, folder, request, skill.target_s)
+                ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-recovery-diagnostics-20261216\core\workspace.py", line 243, in _select
+    proposal = self._tool("select_segments", lambda: selector(
+        self.sources, workflow, folder / f"turn-{turn + 1}", prompt_override=prompt,
+        allow_reorder=True, target_total_s=target, response_contract=_EDIT_CONTRACT,
+    ))
+  File "C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-recovery-diagnostics-20261216\core\workspace.py", line 106, in _tool
+    result = operation()
+  File "C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-recovery-diagnostics-20261216\core\workspace.py", line 243, in <lambda>
+    proposal = self._tool("select_segments", lambda: selector(
+                                                     ~~~~~~~~^
+        self.sources, workflow, folder / f"turn-{turn + 1}", prompt_override=prompt,
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+        allow_reorder=True, target_total_s=target, response_contract=_EDIT_CONTRACT,
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    ))
+    ^
+  File "C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-recovery-diagnostics-20261216\server\analysis.py", line 686, in selector
+    return self._analyze(claimed, context, source_rows, workflow, folder, kwargs)
+           ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-recovery-diagnostics-20261216\server\analysis.py", line 434, in _analyze
+    raw = analyze(
+        sources,
+    ...<7 lines>...
+        allow_dotenv=False,
+    )
+  File "C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-recovery-diagnostics-20261216\core\analyzer.py", line 375, in analyze
+    proxies = [build_proxy(source, job_dir) for source in sources]
+               ~~~~~~~~~~~^^^^^^^^^^^^^^^^^
+  File "C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-recovery-diagnostics-20261216\core\analyzer.py", line 133, in build_proxy
+    raise RuntimeError(f"{label} 鐨勪唬鐞嗙敓鎴愬け璐ワ細娌℃湁杈撳嚭鏂囦欢")
+RuntimeError: 绱犳潗 video_01 鐨勪唬鐞嗙敓鎴愬け璐ワ細娌℃湁杈撳嚭鏂囦欢
+ORIGINAL_EXCEPTION_END worker:selection
+
+
+ORIGINAL_EXCEPTION_BEGIN worker:selection
+Traceback (most recent call last):
+  File "C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-recovery-diagnostics-20261216\docs\evidence\DU-05\storage-callers-20261216\trace_failures.py", line 35, in wrapped
+    return function(*args, **kwargs)
+  File "C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-recovery-diagnostics-20261216\server\analysis.py", line 689, in select
+    workspace.prepare_edit(selector=selector, prompt_override=prompt)
+    ~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-recovery-diagnostics-20261216\core\workspace.py", line 278, in prepare_edit
+    self._raw = self._select(selector or analyze, workflow, folder, request, skill.target_s)
+                ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-recovery-diagnostics-20261216\core\workspace.py", line 243, in _select
+    proposal = self._tool("select_segments", lambda: selector(
+        self.sources, workflow, folder / f"turn-{turn + 1}", prompt_override=prompt,
+        allow_reorder=True, target_total_s=target, response_contract=_EDIT_CONTRACT,
+    ))
+  File "C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-recovery-diagnostics-20261216\core\workspace.py", line 106, in _tool
+    result = operation()
+  File "C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-recovery-diagnostics-20261216\core\workspace.py", line 243, in <lambda>
+    proposal = self._tool("select_segments", lambda: selector(
+                                                     ~~~~~~~~^
+        self.sources, workflow, folder / f"turn-{turn + 1}", prompt_override=prompt,
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+        allow_reorder=True, target_total_s=target, response_contract=_EDIT_CONTRACT,
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    ))
+    ^
+  File "C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-recovery-diagnostics-20261216\server\analysis.py", line 686, in selector
+    return self._analyze(claimed, context, source_rows, workflow, folder, kwargs)
+           ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-recovery-diagnostics-20261216\server\analysis.py", line 434, in _analyze
+    raw = analyze(
+        sources,
+    ...<7 lines>...
+        allow_dotenv=False,
+    )
+  File "C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-recovery-diagnostics-20261216\core\analyzer.py", line 375, in analyze
+    proxies = [build_proxy(source, job_dir) for source in sources]
+               ~~~~~~~~~~~^^^^^^^^^^^^^^^^^
+  File "C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-recovery-diagnostics-20261216\core\analyzer.py", line 133, in build_proxy
+    raise RuntimeError(f"{label} 鐨勪唬鐞嗙敓鎴愬け璐ワ細娌℃湁杈撳嚭鏂囦欢")
+RuntimeError: 绱犳潗 video_01 鐨勪唬鐞嗙敓鎴愬け璐ワ細娌℃湁杈撳嚭鏂囦欢
+ORIGINAL_EXCEPTION_END worker:selection
+
+
+ORIGINAL_EXCEPTION_BEGIN worker:selection
+Traceback (most recent call last):
+  File "C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-recovery-diagnostics-20261216\docs\evidence\DU-05\storage-callers-20261216\trace_failures.py", line 35, in wrapped
+    return function(*args, **kwargs)
+  File "C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-recovery-diagnostics-20261216\server\analysis.py", line 689, in select
+    workspace.prepare_edit(selector=selector, prompt_override=prompt)
+    ~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-recovery-diagnostics-20261216\core\workspace.py", line 278, in prepare_edit
+    self._raw = self._select(selector or analyze, workflow, folder, request, skill.target_s)
+                ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-recovery-diagnostics-20261216\core\workspace.py", line 243, in _select
+    proposal = self._tool("select_segments", lambda: selector(
+        self.sources, workflow, folder / f"turn-{turn + 1}", prompt_override=prompt,
+        allow_reorder=True, target_total_s=target, response_contract=_EDIT_CONTRACT,
+    ))
+  File "C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-recovery-diagnostics-20261216\core\workspace.py", line 106, in _tool
+    result = operation()
+  File "C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-recovery-diagnostics-20261216\core\workspace.py", line 243, in <lambda>
+    proposal = self._tool("select_segments", lambda: selector(
+                                                     ~~~~~~~~^
+        self.sources, workflow, folder / f"turn-{turn + 1}", prompt_override=prompt,
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+        allow_reorder=True, target_total_s=target, response_contract=_EDIT_CONTRACT,
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    ))
+    ^
+  File "C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-recovery-diagnostics-20261216\server\analysis.py", line 686, in selector
+    return self._analyze(claimed, context, source_rows, workflow, folder, kwargs)
+           ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-recovery-diagnostics-20261216\server\analysis.py", line 434, in _analyze
+    raw = analyze(
+        sources,
+    ...<7 lines>...
+        allow_dotenv=False,
+    )
+  File "C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-recovery-diagnostics-20261216\core\analyzer.py", line 375, in analyze
+    proxies = [build_proxy(source, job_dir) for source in sources]
+               ~~~~~~~~~~~^^^^^^^^^^^^^^^^^
+  File "C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-recovery-diagnostics-20261216\core\analyzer.py", line 133, in build_proxy
+    raise RuntimeError(f"{label} 鐨勪唬鐞嗙敓鎴愬け璐ワ細娌℃湁杈撳嚭鏂囦欢")
+RuntimeError: 绱犳潗 video_01 鐨勪唬鐞嗙敓鎴愬け璐ワ細娌℃湁杈撳嚭鏂囦欢
+ORIGINAL_EXCEPTION_END worker:selection
+
+
+ORIGINAL_EXCEPTION_BEGIN worker:selection
+Traceback (most recent call last):
+  File "C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-recovery-diagnostics-20261216\docs\evidence\DU-05\storage-callers-20261216\trace_failures.py", line 35, in wrapped
+    return function(*args, **kwargs)
+  File "C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-recovery-diagnostics-20261216\server\analysis.py", line 689, in select
+    workspace.prepare_edit(selector=selector, prompt_override=prompt)
+    ~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-recovery-diagnostics-20261216\core\workspace.py", line 278, in prepare_edit
+    self._raw = self._select(selector or analyze, workflow, folder, request, skill.target_s)
+                ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-recovery-diagnostics-20261216\core\workspace.py", line 243, in _select
+    proposal = self._tool("select_segments", lambda: selector(
+        self.sources, workflow, folder / f"turn-{turn + 1}", prompt_override=prompt,
+        allow_reorder=True, target_total_s=target, response_contract=_EDIT_CONTRACT,
+    ))
+  File "C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-recovery-diagnostics-20261216\core\workspace.py", line 106, in _tool
+    result = operation()
+  File "C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-recovery-diagnostics-20261216\core\workspace.py", line 243, in <lambda>
+    proposal = self._tool("select_segments", lambda: selector(
+                                                     ~~~~~~~~^
+        self.sources, workflow, folder / f"turn-{turn + 1}", prompt_override=prompt,
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+        allow_reorder=True, target_total_s=target, response_contract=_EDIT_CONTRACT,
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    ))
+    ^
+  File "C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-recovery-diagnostics-20261216\server\analysis.py", line 686, in selector
+    return self._analyze(claimed, context, source_rows, workflow, folder, kwargs)
+           ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-recovery-diagnostics-20261216\server\analysis.py", line 434, in _analyze
+    raw = analyze(
+        sources,
+    ...<7 lines>...
+        allow_dotenv=False,
+    )
+  File "C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-recovery-diagnostics-20261216\core\analyzer.py", line 375, in analyze
+    proxies = [build_proxy(source, job_dir) for source in sources]
+               ~~~~~~~~~~~^^^^^^^^^^^^^^^^^
+  File "C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-recovery-diagnostics-20261216\core\analyzer.py", line 133, in build_proxy
+    raise RuntimeError(f"{label} 鐨勪唬鐞嗙敓鎴愬け璐ワ細娌℃湁杈撳嚭鏂囦欢")
+RuntimeError: 绱犳潗 video_01 鐨勪唬鐞嗙敓鎴愬け璐ワ細娌℃湁杈撳嚭鏂囦欢
+ORIGINAL_EXCEPTION_END worker:selection
+
+
+ORIGINAL_EXCEPTION_BEGIN worker:selection
+Traceback (most recent call last):
+  File "C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-recovery-diagnostics-20261216\docs\evidence\DU-05\storage-callers-20261216\trace_failures.py", line 35, in wrapped
+    return function(*args, **kwargs)
+  File "C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-recovery-diagnostics-20261216\server\analysis.py", line 689, in select
+    workspace.prepare_edit(selector=selector, prompt_override=prompt)
+    ~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-recovery-diagnostics-20261216\core\workspace.py", line 278, in prepare_edit
+    self._raw = self._select(selector or analyze, workflow, folder, request, skill.target_s)
+                ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-recovery-diagnostics-20261216\core\workspace.py", line 243, in _select
+    proposal = self._tool("select_segments", lambda: selector(
+        self.sources, workflow, folder / f"turn-{turn + 1}", prompt_override=prompt,
+        allow_reorder=True, target_total_s=target, response_contract=_EDIT_CONTRACT,
+    ))
+  File "C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-recovery-diagnostics-20261216\core\workspace.py", line 106, in _tool
+    result = operation()
+  File "C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-recovery-diagnostics-20261216\core\workspace.py", line 243, in <lambda>
+    proposal = self._tool("select_segments", lambda: selector(
+                                                     ~~~~~~~~^
+        self.sources, workflow, folder / f"turn-{turn + 1}", prompt_override=prompt,
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+        allow_reorder=True, target_total_s=target, response_contract=_EDIT_CONTRACT,
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    ))
+    ^
+  File "C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-recovery-diagnostics-20261216\server\analysis.py", line 686, in selector
+    return self._analyze(claimed, context, source_rows, workflow, folder, kwargs)
+           ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-recovery-diagnostics-20261216\server\analysis.py", line 434, in _analyze
+    raw = analyze(
+        sources,
+    ...<7 lines>...
+        allow_dotenv=False,
+    )
+  File "C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-recovery-diagnostics-20261216\core\analyzer.py", line 375, in analyze
+    proxies = [build_proxy(source, job_dir) for source in sources]
+               ~~~~~~~~~~~^^^^^^^^^^^^^^^^^
+  File "C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-recovery-diagnostics-20261216\core\analyzer.py", line 133, in build_proxy
+    raise RuntimeError(f"{label} 鐨勪唬鐞嗙敓鎴愬け璐ワ細娌℃湁杈撳嚭鏂囦欢")
+RuntimeError: 绱犳潗 video_01 鐨勪唬鐞嗙敓鎴愬け璐ワ細娌℃湁杈撳嚭鏂囦欢
+ORIGINAL_EXCEPTION_END worker:selection
+
+
+ORIGINAL_EXCEPTION_BEGIN worker:selection
+Traceback (most recent call last):
+  File "C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-recovery-diagnostics-20261216\docs\evidence\DU-05\storage-callers-20261216\trace_failures.py", line 35, in wrapped
+    return function(*args, **kwargs)
+  File "C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-recovery-diagnostics-20261216\server\analysis.py", line 689, in select
+    workspace.prepare_edit(selector=selector, prompt_override=prompt)
+    ~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-recovery-diagnostics-20261216\core\workspace.py", line 278, in prepare_edit
+    self._raw = self._select(selector or analyze, workflow, folder, request, skill.target_s)
+                ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-recovery-diagnostics-20261216\core\workspace.py", line 243, in _select
+    proposal = self._tool("select_segments", lambda: selector(
+        self.sources, workflow, folder / f"turn-{turn + 1}", prompt_override=prompt,
+        allow_reorder=True, target_total_s=target, response_contract=_EDIT_CONTRACT,
+    ))
+  File "C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-recovery-diagnostics-20261216\core\workspace.py", line 106, in _tool
+    result = operation()
+  File "C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-recovery-diagnostics-20261216\core\workspace.py", line 243, in <lambda>
+    proposal = self._tool("select_segments", lambda: selector(
+                                                     ~~~~~~~~^
+        self.sources, workflow, folder / f"turn-{turn + 1}", prompt_override=prompt,
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+        allow_reorder=True, target_total_s=target, response_contract=_EDIT_CONTRACT,
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    ))
+    ^
+  File "C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-recovery-diagnostics-20261216\server\analysis.py", line 686, in selector
+    return self._analyze(claimed, context, source_rows, workflow, folder, kwargs)
+           ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-recovery-diagnostics-20261216\server\analysis.py", line 434, in _analyze
+    raw = analyze(
+        sources,
+    ...<7 lines>...
+        allow_dotenv=False,
+    )
+  File "C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-recovery-diagnostics-20261216\core\analyzer.py", line 375, in analyze
+    proxies = [build_proxy(source, job_dir) for source in sources]
+               ~~~~~~~~~~~^^^^^^^^^^^^^^^^^
+  File "C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-recovery-diagnostics-20261216\core\analyzer.py", line 133, in build_proxy
+    raise RuntimeError(f"{label} 鐨勪唬鐞嗙敓鎴愬け璐ワ細娌℃湁杈撳嚭鏂囦欢")
+RuntimeError: 绱犳潗 video_01 鐨勪唬鐞嗙敓鎴愬け璐ワ細娌℃湁杈撳嚭鏂囦欢
+ORIGINAL_EXCEPTION_END worker:selection
+
+
+ORIGINAL_EXCEPTION_BEGIN worker:selection
+Traceback (most recent call last):
+  File "C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-recovery-diagnostics-20261216\docs\evidence\DU-05\storage-callers-20261216\trace_failures.py", line 35, in wrapped
+    return function(*args, **kwargs)
+  File "C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-recovery-diagnostics-20261216\server\analysis.py", line 689, in select
+    workspace.prepare_edit(selector=selector, prompt_override=prompt)
+    ~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-recovery-diagnostics-20261216\core\workspace.py", line 278, in prepare_edit
+    self._raw = self._select(selector or analyze, workflow, folder, request, skill.target_s)
+                ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-recovery-diagnostics-20261216\core\workspace.py", line 243, in _select
+    proposal = self._tool("select_segments", lambda: selector(
+        self.sources, workflow, folder / f"turn-{turn + 1}", prompt_override=prompt,
+        allow_reorder=True, target_total_s=target, response_contract=_EDIT_CONTRACT,
+    ))
+  File "C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-recovery-diagnostics-20261216\core\workspace.py", line 106, in _tool
+    result = operation()
+  File "C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-recovery-diagnostics-20261216\core\workspace.py", line 243, in <lambda>
+    proposal = self._tool("select_segments", lambda: selector(
+                                                     ~~~~~~~~^
+        self.sources, workflow, folder / f"turn-{turn + 1}", prompt_override=prompt,
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+        allow_reorder=True, target_total_s=target, response_contract=_EDIT_CONTRACT,
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    ))
+    ^
+  File "C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-recovery-diagnostics-20261216\server\analysis.py", line 686, in selector
+    return self._analyze(claimed, context, source_rows, workflow, folder, kwargs)
+           ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-recovery-diagnostics-20261216\server\analysis.py", line 434, in _analyze
+    raw = analyze(
+        sources,
+    ...<7 lines>...
+        allow_dotenv=False,
+    )
+  File "C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-recovery-diagnostics-20261216\core\analyzer.py", line 375, in analyze
+    proxies = [build_proxy(source, job_dir) for source in sources]
+               ~~~~~~~~~~~^^^^^^^^^^^^^^^^^
+  File "C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-recovery-diagnostics-20261216\core\analyzer.py", line 133, in build_proxy
+    raise RuntimeError(f"{label} 鐨勪唬鐞嗙敓鎴愬け璐ワ細娌℃湁杈撳嚭鏂囦欢")
+RuntimeError: 绱犳潗 video_01 鐨勪唬鐞嗙敓鎴愬け璐ワ細娌℃湁杈撳嚭鏂囦欢
+ORIGINAL_EXCEPTION_END worker:selection
+
+
+ORIGINAL_EXCEPTION_BEGIN worker:selection
+Traceback (most recent call last):
+  File "C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-recovery-diagnostics-20261216\docs\evidence\DU-05\storage-callers-20261216\trace_failures.py", line 35, in wrapped
+    return function(*args, **kwargs)
+  File "C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-recovery-diagnostics-20261216\server\analysis.py", line 689, in select
+    workspace.prepare_edit(selector=selector, prompt_override=prompt)
+    ~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-recovery-diagnostics-20261216\core\workspace.py", line 278, in prepare_edit
+    self._raw = self._select(selector or analyze, workflow, folder, request, skill.target_s)
+                ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-recovery-diagnostics-20261216\core\workspace.py", line 243, in _select
+    proposal = self._tool("select_segments", lambda: selector(
+        self.sources, workflow, folder / f"turn-{turn + 1}", prompt_override=prompt,
+        allow_reorder=True, target_total_s=target, response_contract=_EDIT_CONTRACT,
+    ))
+  File "C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-recovery-diagnostics-20261216\core\workspace.py", line 106, in _tool
+    result = operation()
+  File "C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-recovery-diagnostics-20261216\core\workspace.py", line 243, in <lambda>
+    proposal = self._tool("select_segments", lambda: selector(
+                                                     ~~~~~~~~^
+        self.sources, workflow, folder / f"turn-{turn + 1}", prompt_override=prompt,
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+        allow_reorder=True, target_total_s=target, response_contract=_EDIT_CONTRACT,
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    ))
+    ^
+  File "C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-recovery-diagnostics-20261216\server\analysis.py", line 686, in selector
+    return self._analyze(claimed, context, source_rows, workflow, folder, kwargs)
+           ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-recovery-diagnostics-20261216\server\analysis.py", line 434, in _analyze
+    raw = analyze(
+        sources,
+    ...<7 lines>...
+        allow_dotenv=False,
+    )
+  File "C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-recovery-diagnostics-20261216\core\analyzer.py", line 375, in analyze
+    proxies = [build_proxy(source, job_dir) for source in sources]
+               ~~~~~~~~~~~^^^^^^^^^^^^^^^^^
+  File "C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-recovery-diagnostics-20261216\core\analyzer.py", line 133, in build_proxy
+    raise RuntimeError(f"{label} 鐨勪唬鐞嗙敓鎴愬け璐ワ細娌℃湁杈撳嚭鏂囦欢")
+RuntimeError: 绱犳潗 video_01 鐨勪唬鐞嗙敓鎴愬け璐ワ細娌℃湁杈撳嚭鏂囦欢
+ORIGINAL_EXCEPTION_END worker:selection
+
+
+ORIGINAL_EXCEPTION_BEGIN worker:selection
+Traceback (most recent call last):
+  File "C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-recovery-diagnostics-20261216\docs\evidence\DU-05\storage-callers-20261216\trace_failures.py", line 35, in wrapped
+    return function(*args, **kwargs)
+  File "C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-recovery-diagnostics-20261216\server\analysis.py", line 689, in select
+    workspace.prepare_edit(selector=selector, prompt_override=prompt)
+    ~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-recovery-diagnostics-20261216\core\workspace.py", line 278, in prepare_edit
+    self._raw = self._select(selector or analyze, workflow, folder, request, skill.target_s)
+                ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-recovery-diagnostics-20261216\core\workspace.py", line 243, in _select
+    proposal = self._tool("select_segments", lambda: selector(
+        self.sources, workflow, folder / f"turn-{turn + 1}", prompt_override=prompt,
+        allow_reorder=True, target_total_s=target, response_contract=_EDIT_CONTRACT,
+    ))
+  File "C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-recovery-diagnostics-20261216\core\workspace.py", line 106, in _tool
+    result = operation()
+  File "C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-recovery-diagnostics-20261216\core\workspace.py", line 243, in <lambda>
+    proposal = self._tool("select_segments", lambda: selector(
+                                                     ~~~~~~~~^
+        self.sources, workflow, folder / f"turn-{turn + 1}", prompt_override=prompt,
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+        allow_reorder=True, target_total_s=target, response_contract=_EDIT_CONTRACT,
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    ))
+    ^
+  File "C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-recovery-diagnostics-20261216\server\analysis.py", line 686, in selector
+    return self._analyze(claimed, context, source_rows, workflow, folder, kwargs)
+           ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-recovery-diagnostics-20261216\server\analysis.py", line 434, in _analyze
+    raw = analyze(
+        sources,
+    ...<7 lines>...
+        allow_dotenv=False,
+    )
+  File "C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-recovery-diagnostics-20261216\core\analyzer.py", line 375, in analyze
+    proxies = [build_proxy(source, job_dir) for source in sources]
+               ~~~~~~~~~~~^^^^^^^^^^^^^^^^^
+  File "C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-recovery-diagnostics-20261216\core\analyzer.py", line 133, in build_proxy
+    raise RuntimeError(f"{label} 鐨勪唬鐞嗙敓鎴愬け璐ワ細娌℃湁杈撳嚭鏂囦欢")
+RuntimeError: 绱犳潗 video_01 鐨勪唬鐞嗙敓鎴愬け璐ワ細娌℃湁杈撳嚭鏂囦欢
+ORIGINAL_EXCEPTION_END worker:selection
+
+
+ORIGINAL_EXCEPTION_BEGIN worker:selection
+Traceback (most recent call last):
+  File "C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-recovery-diagnostics-20261216\docs\evidence\DU-05\storage-callers-20261216\trace_failures.py", line 35, in wrapped
+    return function(*args, **kwargs)
+  File "C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-recovery-diagnostics-20261216\server\analysis.py", line 689, in select
+    workspace.prepare_edit(selector=selector, prompt_override=prompt)
+    ~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-recovery-diagnostics-20261216\core\workspace.py", line 278, in prepare_edit
+    self._raw = self._select(selector or analyze, workflow, folder, request, skill.target_s)
+                ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-recovery-diagnostics-20261216\core\workspace.py", line 243, in _select
+    proposal = self._tool("select_segments", lambda: selector(
+        self.sources, workflow, folder / f"turn-{turn + 1}", prompt_override=prompt,
+        allow_reorder=True, target_total_s=target, response_contract=_EDIT_CONTRACT,
+    ))
+  File "C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-recovery-diagnostics-20261216\core\workspace.py", line 106, in _tool
+    result = operation()
+  File "C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-recovery-diagnostics-20261216\core\workspace.py", line 243, in <lambda>
+    proposal = self._tool("select_segments", lambda: selector(
+                                                     ~~~~~~~~^
+        self.sources, workflow, folder / f"turn-{turn + 1}", prompt_override=prompt,
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+        allow_reorder=True, target_total_s=target, response_contract=_EDIT_CONTRACT,
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    ))
+    ^
+  File "C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-recovery-diagnostics-20261216\server\analysis.py", line 686, in selector
+    return self._analyze(claimed, context, source_rows, workflow, folder, kwargs)
+           ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-recovery-diagnostics-20261216\server\analysis.py", line 434, in _analyze
+    raw = analyze(
+        sources,
+    ...<7 lines>...
+        allow_dotenv=False,
+    )
+  File "C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-recovery-diagnostics-20261216\core\analyzer.py", line 375, in analyze
+    proxies = [build_proxy(source, job_dir) for source in sources]
+               ~~~~~~~~~~~^^^^^^^^^^^^^^^^^
+  File "C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-recovery-diagnostics-20261216\core\analyzer.py", line 133, in build_proxy
+    raise RuntimeError(f"{label} 鐨勪唬鐞嗙敓鎴愬け璐ワ細娌℃湁杈撳嚭鏂囦欢")
+RuntimeError: 绱犳潗 video_01 鐨勪唬鐞嗙敓鎴愬け璐ワ細娌℃湁杈撳嚭鏂囦欢
+ORIGINAL_EXCEPTION_END worker:selection
+
+
+ORIGINAL_EXCEPTION_BEGIN worker:selection
+Traceback (most recent call last):
+  File "C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-recovery-diagnostics-20261216\docs\evidence\DU-05\storage-callers-20261216\trace_failures.py", line 35, in wrapped
+    return function(*args, **kwargs)
+  File "C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-recovery-diagnostics-20261216\server\analysis.py", line 689, in select
+    workspace.prepare_edit(selector=selector, prompt_override=prompt)
+    ~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-recovery-diagnostics-20261216\core\workspace.py", line 278, in prepare_edit
+    self._raw = self._select(selector or analyze, workflow, folder, request, skill.target_s)
+                ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-recovery-diagnostics-20261216\core\workspace.py", line 243, in _select
+    proposal = self._tool("select_segments", lambda: selector(
+        self.sources, workflow, folder / f"turn-{turn + 1}", prompt_override=prompt,
+        allow_reorder=True, target_total_s=target, response_contract=_EDIT_CONTRACT,
+    ))
+  File "C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-recovery-diagnostics-20261216\core\workspace.py", line 106, in _tool
+    result = operation()
+  File "C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-recovery-diagnostics-20261216\core\workspace.py", line 243, in <lambda>
+    proposal = self._tool("select_segments", lambda: selector(
+                                                     ~~~~~~~~^
+        self.sources, workflow, folder / f"turn-{turn + 1}", prompt_override=prompt,
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+        allow_reorder=True, target_total_s=target, response_contract=_EDIT_CONTRACT,
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    ))
+    ^
+  File "C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-recovery-diagnostics-20261216\server\analysis.py", line 686, in selector
+    return self._analyze(claimed, context, source_rows, workflow, folder, kwargs)
+           ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-recovery-diagnostics-20261216\server\analysis.py", line 434, in _analyze
+    raw = analyze(
+        sources,
+    ...<7 lines>...
+        allow_dotenv=False,
+    )
+  File "C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-recovery-diagnostics-20261216\core\analyzer.py", line 375, in analyze
+    proxies = [build_proxy(source, job_dir) for source in sources]
+               ~~~~~~~~~~~^^^^^^^^^^^^^^^^^
+  File "C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-recovery-diagnostics-20261216\core\analyzer.py", line 133, in build_proxy
+    raise RuntimeError(f"{label} 鐨勪唬鐞嗙敓鎴愬け璐ワ細娌℃湁杈撳嚭鏂囦欢")
+RuntimeError: 绱犳潗 video_01 鐨勪唬鐞嗙敓鎴愬け璐ワ細娌℃湁杈撳嚭鏂囦欢
+ORIGINAL_EXCEPTION_END worker:selection
+
+
+ORIGINAL_EXCEPTION_BEGIN worker:selection
+Traceback (most recent call last):
+  File "C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-recovery-diagnostics-20261216\docs\evidence\DU-05\storage-callers-20261216\trace_failures.py", line 35, in wrapped
+    return function(*args, **kwargs)
+  File "C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-recovery-diagnostics-20261216\server\analysis.py", line 689, in select
+    workspace.prepare_edit(selector=selector, prompt_override=prompt)
+    ~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-recovery-diagnostics-20261216\core\workspace.py", line 278, in prepare_edit
+    self._raw = self._select(selector or analyze, workflow, folder, request, skill.target_s)
+                ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-recovery-diagnostics-20261216\core\workspace.py", line 243, in _select
+    proposal = self._tool("select_segments", lambda: selector(
+        self.sources, workflow, folder / f"turn-{turn + 1}", prompt_override=prompt,
+        allow_reorder=True, target_total_s=target, response_contract=_EDIT_CONTRACT,
+    ))
+  File "C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-recovery-diagnostics-20261216\core\workspace.py", line 106, in _tool
+    result = operation()
+  File "C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-recovery-diagnostics-20261216\core\workspace.py", line 243, in <lambda>
+    proposal = self._tool("select_segments", lambda: selector(
+                                                     ~~~~~~~~^
+        self.sources, workflow, folder / f"turn-{turn + 1}", prompt_override=prompt,
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+        allow_reorder=True, target_total_s=target, response_contract=_EDIT_CONTRACT,
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    ))
+    ^
+  File "C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-recovery-diagnostics-20261216\server\analysis.py", line 686, in selector
+    return self._analyze(claimed, context, source_rows, workflow, folder, kwargs)
+           ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-recovery-diagnostics-20261216\server\analysis.py", line 434, in _analyze
+    raw = analyze(
+        sources,
+    ...<7 lines>...
+        allow_dotenv=False,
+    )
+  File "C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-recovery-diagnostics-20261216\core\analyzer.py", line 375, in analyze
+    proxies = [build_proxy(source, job_dir) for source in sources]
+               ~~~~~~~~~~~^^^^^^^^^^^^^^^^^
+  File "C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-recovery-diagnostics-20261216\core\analyzer.py", line 133, in build_proxy
+    raise RuntimeError(f"{label} 鐨勪唬鐞嗙敓鎴愬け璐ワ細娌℃湁杈撳嚭鏂囦欢")
+RuntimeError: 绱犳潗 video_01 鐨勪唬鐞嗙敓鎴愬け璐ワ細娌℃湁杈撳嚭鏂囦欢
+ORIGINAL_EXCEPTION_END worker:selection
+
+
+ORIGINAL_EXCEPTION_BEGIN worker:selection
+Traceback (most recent call last):
+  File "C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-recovery-diagnostics-20261216\docs\evidence\DU-05\storage-callers-20261216\trace_failures.py", line 35, in wrapped
+    return function(*args, **kwargs)
+  File "C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-recovery-diagnostics-20261216\server\analysis.py", line 689, in select
+    workspace.prepare_edit(selector=selector, prompt_override=prompt)
+    ~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-recovery-diagnostics-20261216\core\workspace.py", line 278, in prepare_edit
+    self._raw = self._select(selector or analyze, workflow, folder, request, skill.target_s)
+                ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-recovery-diagnostics-20261216\core\workspace.py", line 243, in _select
+    proposal = self._tool("select_segments", lambda: selector(
+        self.sources, workflow, folder / f"turn-{turn + 1}", prompt_override=prompt,
+        allow_reorder=True, target_total_s=target, response_contract=_EDIT_CONTRACT,
+    ))
+  File "C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-recovery-diagnostics-20261216\core\workspace.py", line 106, in _tool
+    result = operation()
+  File "C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-recovery-diagnostics-20261216\core\workspace.py", line 243, in <lambda>
+    proposal = self._tool("select_segments", lambda: selector(
+                                                     ~~~~~~~~^
+        self.sources, workflow, folder / f"turn-{turn + 1}", prompt_override=prompt,
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+        allow_reorder=True, target_total_s=target, response_contract=_EDIT_CONTRACT,
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    ))
+    ^
+  File "C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-recovery-diagnostics-20261216\server\analysis.py", line 686, in selector
+    return self._analyze(claimed, context, source_rows, workflow, folder, kwargs)
+           ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-recovery-diagnostics-20261216\server\analysis.py", line 434, in _analyze
+    raw = analyze(
+        sources,
+    ...<7 lines>...
+        allow_dotenv=False,
+    )
+  File "C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-recovery-diagnostics-20261216\core\analyzer.py", line 375, in analyze
+    proxies = [build_proxy(source, job_dir) for source in sources]
+               ~~~~~~~~~~~^^^^^^^^^^^^^^^^^
+  File "C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-recovery-diagnostics-20261216\core\analyzer.py", line 133, in build_proxy
+    raise RuntimeError(f"{label} 鐨勪唬鐞嗙敓鎴愬け璐ワ細娌℃湁杈撳嚭鏂囦欢")
+RuntimeError: 绱犳潗 video_01 鐨勪唬鐞嗙敓鎴愬け璐ワ細娌℃湁杈撳嚭鏂囦欢
+ORIGINAL_EXCEPTION_END worker:selection
+
+
+ORIGINAL_EXCEPTION_BEGIN worker:selection
+Traceback (most recent call last):
+  File "C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-recovery-diagnostics-20261216\docs\evidence\DU-05\storage-callers-20261216\trace_failures.py", line 35, in wrapped
+    return function(*args, **kwargs)
+  File "C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-recovery-diagnostics-20261216\server\analysis.py", line 689, in select
+    workspace.prepare_edit(selector=selector, prompt_override=prompt)
+    ~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-recovery-diagnostics-20261216\core\workspace.py", line 278, in prepare_edit
+    self._raw = self._select(selector or analyze, workflow, folder, request, skill.target_s)
+                ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-recovery-diagnostics-20261216\core\workspace.py", line 243, in _select
+    proposal = self._tool("select_segments", lambda: selector(
+        self.sources, workflow, folder / f"turn-{turn + 1}", prompt_override=prompt,
+        allow_reorder=True, target_total_s=target, response_contract=_EDIT_CONTRACT,
+    ))
+  File "C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-recovery-diagnostics-20261216\core\workspace.py", line 106, in _tool
+    result = operation()
+  File "C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-recovery-diagnostics-20261216\core\workspace.py", line 243, in <lambda>
+    proposal = self._tool("select_segments", lambda: selector(
+                                                     ~~~~~~~~^
+        self.sources, workflow, folder / f"turn-{turn + 1}", prompt_override=prompt,
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+        allow_reorder=True, target_total_s=target, response_contract=_EDIT_CONTRACT,
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    ))
+    ^
+  File "C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-recovery-diagnostics-20261216\server\analysis.py", line 686, in selector
+    return self._analyze(claimed, context, source_rows, workflow, folder, kwargs)
+           ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-recovery-diagnostics-20261216\server\analysis.py", line 434, in _analyze
+    raw = analyze(
+        sources,
+    ...<7 lines>...
+        allow_dotenv=False,
+    )
+  File "C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-recovery-diagnostics-20261216\core\analyzer.py", line 375, in analyze
+    proxies = [build_proxy(source, job_dir) for source in sources]
+               ~~~~~~~~~~~^^^^^^^^^^^^^^^^^
+  File "C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-recovery-diagnostics-20261216\core\analyzer.py", line 133, in build_proxy
+    raise RuntimeError(f"{label} 鐨勪唬鐞嗙敓鎴愬け璐ワ細娌℃湁杈撳嚭鏂囦欢")
+RuntimeError: 绱犳潗 video_01 鐨勪唬鐞嗙敓鎴愬け璐ワ細娌℃湁杈撳嚭鏂囦欢
+ORIGINAL_EXCEPTION_END worker:selection
+
+
+ORIGINAL_EXCEPTION_BEGIN worker:selection
+Traceback (most recent call last):
+  File "C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-recovery-diagnostics-20261216\docs\evidence\DU-05\storage-callers-20261216\trace_failures.py", line 35, in wrapped
+    return function(*args, **kwargs)
+  File "C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-recovery-diagnostics-20261216\server\analysis.py", line 689, in select
+    workspace.prepare_edit(selector=selector, prompt_override=prompt)
+    ~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-recovery-diagnostics-20261216\core\workspace.py", line 278, in prepare_edit
+    self._raw = self._select(selector or analyze, workflow, folder, request, skill.target_s)
+                ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-recovery-diagnostics-20261216\core\workspace.py", line 243, in _select
+    proposal = self._tool("select_segments", lambda: selector(
+        self.sources, workflow, folder / f"turn-{turn + 1}", prompt_override=prompt,
+        allow_reorder=True, target_total_s=target, response_contract=_EDIT_CONTRACT,
+    ))
+  File "C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-recovery-diagnostics-20261216\core\workspace.py", line 106, in _tool
+    result = operation()
+  File "C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-recovery-diagnostics-20261216\core\workspace.py", line 243, in <lambda>
+    proposal = self._tool("select_segments", lambda: selector(
+                                                     ~~~~~~~~^
+        self.sources, workflow, folder / f"turn-{turn + 1}", prompt_override=prompt,
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+        allow_reorder=True, target_total_s=target, response_contract=_EDIT_CONTRACT,
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    ))
+    ^
+  File "C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-recovery-diagnostics-20261216\server\analysis.py", line 686, in selector
+    return self._analyze(claimed, context, source_rows, workflow, folder, kwargs)
+           ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-recovery-diagnostics-20261216\server\analysis.py", line 434, in _analyze
+    raw = analyze(
+        sources,
+    ...<7 lines>...
+        allow_dotenv=False,
+    )
+  File "C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-recovery-diagnostics-20261216\core\analyzer.py", line 375, in analyze
+    proxies = [build_proxy(source, job_dir) for source in sources]
+               ~~~~~~~~~~~^^^^^^^^^^^^^^^^^
+  File "C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-recovery-diagnostics-20261216\core\analyzer.py", line 133, in build_proxy
+    raise RuntimeError(f"{label} 鐨勪唬鐞嗙敓鎴愬け璐ワ細娌℃湁杈撳嚭鏂囦欢")
+RuntimeError: 绱犳潗 video_01 鐨勪唬鐞嗙敓鎴愬け璐ワ細娌℃湁杈撳嚭鏂囦欢
+ORIGINAL_EXCEPTION_END worker:selection
+
+
+ORIGINAL_EXCEPTION_BEGIN worker:selection
+Traceback (most recent call last):
+  File "C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-recovery-diagnostics-20261216\docs\evidence\DU-05\storage-callers-20261216\trace_failures.py", line 35, in wrapped
+    return function(*args, **kwargs)
+  File "C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-recovery-diagnostics-20261216\server\analysis.py", line 689, in select
+    workspace.prepare_edit(selector=selector, prompt_override=prompt)
+    ~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-recovery-diagnostics-20261216\core\workspace.py", line 278, in prepare_edit
+    self._raw = self._select(selector or analyze, workflow, folder, request, skill.target_s)
+                ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-recovery-diagnostics-20261216\core\workspace.py", line 243, in _select
+    proposal = self._tool("select_segments", lambda: selector(
+        self.sources, workflow, folder / f"turn-{turn + 1}", prompt_override=prompt,
+        allow_reorder=True, target_total_s=target, response_contract=_EDIT_CONTRACT,
+    ))
+  File "C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-recovery-diagnostics-20261216\core\workspace.py", line 106, in _tool
+    result = operation()
+  File "C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-recovery-diagnostics-20261216\core\workspace.py", line 243, in <lambda>
+    proposal = self._tool("select_segments", lambda: selector(
+                                                     ~~~~~~~~^
+        self.sources, workflow, folder / f"turn-{turn + 1}", prompt_override=prompt,
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+        allow_reorder=True, target_total_s=target, response_contract=_EDIT_CONTRACT,
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    ))
+    ^
+  File "C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-recovery-diagnostics-20261216\server\analysis.py", line 686, in selector
+    return self._analyze(claimed, context, source_rows, workflow, folder, kwargs)
+           ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-recovery-diagnostics-20261216\server\analysis.py", line 434, in _analyze
+    raw = analyze(
+        sources,
+    ...<7 lines>...
+        allow_dotenv=False,
+    )
+  File "C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-recovery-diagnostics-20261216\core\analyzer.py", line 375, in analyze
+    proxies = [build_proxy(source, job_dir) for source in sources]
+               ~~~~~~~~~~~^^^^^^^^^^^^^^^^^
+  File "C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-recovery-diagnostics-20261216\core\analyzer.py", line 133, in build_proxy
+    raise RuntimeError(f"{label} 鐨勪唬鐞嗙敓鎴愬け璐ワ細娌℃湁杈撳嚭鏂囦欢")
+RuntimeError: 绱犳潗 video_01 鐨勪唬鐞嗙敓鎴愬け璐ワ細娌℃湁杈撳嚭鏂囦欢
+ORIGINAL_EXCEPTION_END worker:selection
+
+
+ORIGINAL_EXCEPTION_BEGIN worker:selection
+Traceback (most recent call last):
+  File "C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-recovery-diagnostics-20261216\docs\evidence\DU-05\storage-callers-20261216\trace_failures.py", line 35, in wrapped
+    return function(*args, **kwargs)
+  File "C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-recovery-diagnostics-20261216\server\analysis.py", line 689, in select
+    workspace.prepare_edit(selector=selector, prompt_override=prompt)
+    ~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-recovery-diagnostics-20261216\core\workspace.py", line 278, in prepare_edit
+    self._raw = self._select(selector or analyze, workflow, folder, request, skill.target_s)
+                ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-recovery-diagnostics-20261216\core\workspace.py", line 243, in _select
+    proposal = self._tool("select_segments", lambda: selector(
+        self.sources, workflow, folder / f"turn-{turn + 1}", prompt_override=prompt,
+        allow_reorder=True, target_total_s=target, response_contract=_EDIT_CONTRACT,
+    ))
+  File "C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-recovery-diagnostics-20261216\core\workspace.py", line 106, in _tool
+    result = operation()
+  File "C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-recovery-diagnostics-20261216\core\workspace.py", line 243, in <lambda>
+    proposal = self._tool("select_segments", lambda: selector(
+                                                     ~~~~~~~~^
+        self.sources, workflow, folder / f"turn-{turn + 1}", prompt_override=prompt,
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+        allow_reorder=True, target_total_s=target, response_contract=_EDIT_CONTRACT,
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    ))
+    ^
+  File "C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-recovery-diagnostics-20261216\server\analysis.py", line 686, in selector
+    return self._analyze(claimed, context, source_rows, workflow, folder, kwargs)
+           ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-recovery-diagnostics-20261216\server\analysis.py", line 434, in _analyze
+    raw = analyze(
+        sources,
+    ...<7 lines>...
+        allow_dotenv=False,
+    )
+  File "C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-recovery-diagnostics-20261216\core\analyzer.py", line 375, in analyze
+    proxies = [build_proxy(source, job_dir) for source in sources]
+               ~~~~~~~~~~~^^^^^^^^^^^^^^^^^
+  File "C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-recovery-diagnostics-20261216\core\analyzer.py", line 133, in build_proxy
+    raise RuntimeError(f"{label} 鐨勪唬鐞嗙敓鎴愬け璐ワ細娌℃湁杈撳嚭鏂囦欢")
+RuntimeError: 绱犳潗 video_01 鐨勪唬鐞嗙敓鎴愬け璐ワ細娌℃湁杈撳嚭鏂囦欢
+ORIGINAL_EXCEPTION_END worker:selection
+
+
+ORIGINAL_EXCEPTION_BEGIN worker:selection
+Traceback (most recent call last):
+  File "C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-recovery-diagnostics-20261216\docs\evidence\DU-05\storage-callers-20261216\trace_failures.py", line 35, in wrapped
+    return function(*args, **kwargs)
+  File "C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-recovery-diagnostics-20261216\server\analysis.py", line 689, in select
+    workspace.prepare_edit(selector=selector, prompt_override=prompt)
+    ~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-recovery-diagnostics-20261216\core\workspace.py", line 278, in prepare_edit
+    self._raw = self._select(selector or analyze, workflow, folder, request, skill.target_s)
+                ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-recovery-diagnostics-20261216\core\workspace.py", line 243, in _select
+    proposal = self._tool("select_segments", lambda: selector(
+        self.sources, workflow, folder / f"turn-{turn + 1}", prompt_override=prompt,
+        allow_reorder=True, target_total_s=target, response_contract=_EDIT_CONTRACT,
+    ))
+  File "C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-recovery-diagnostics-20261216\core\workspace.py", line 106, in _tool
+    result = operation()
+  File "C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-recovery-diagnostics-20261216\core\workspace.py", line 243, in <lambda>
+    proposal = self._tool("select_segments", lambda: selector(
+                                                     ~~~~~~~~^
+        self.sources, workflow, folder / f"turn-{turn + 1}", prompt_override=prompt,
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+        allow_reorder=True, target_total_s=target, response_contract=_EDIT_CONTRACT,
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    ))
+    ^
+  File "C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-recovery-diagnostics-20261216\server\analysis.py", line 686, in selector
+    return self._analyze(claimed, context, source_rows, workflow, folder, kwargs)
+           ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-recovery-diagnostics-20261216\server\analysis.py", line 434, in _analyze
+    raw = analyze(
+        sources,
+    ...<7 lines>...
+        allow_dotenv=False,
+    )
+  File "C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-recovery-diagnostics-20261216\core\analyzer.py", line 375, in analyze
+    proxies = [build_proxy(source, job_dir) for source in sources]
+               ~~~~~~~~~~~^^^^^^^^^^^^^^^^^
+  File "C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-recovery-diagnostics-20261216\core\analyzer.py", line 133, in build_proxy
+    raise RuntimeError(f"{label} 鐨勪唬鐞嗙敓鎴愬け璐ワ細娌℃湁杈撳嚭鏂囦欢")
+RuntimeError: 绱犳潗 video_01 鐨勪唬鐞嗙敓鎴愬け璐ワ細娌℃湁杈撳嚭鏂囦欢
+ORIGINAL_EXCEPTION_END worker:selection
+
+
+ORIGINAL_EXCEPTION_BEGIN worker:selection
+Traceback (most recent call last):
+  File "C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-recovery-diagnostics-20261216\docs\evidence\DU-05\storage-callers-20261216\trace_failures.py", line 35, in wrapped
+    return function(*args, **kwargs)
+  File "C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-recovery-diagnostics-20261216\server\analysis.py", line 689, in select
+    workspace.prepare_edit(selector=selector, prompt_override=prompt)
+    ~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-recovery-diagnostics-20261216\core\workspace.py", line 278, in prepare_edit
+    self._raw = self._select(selector or analyze, workflow, folder, request, skill.target_s)
+                ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-recovery-diagnostics-20261216\core\workspace.py", line 243, in _select
+    proposal = self._tool("select_segments", lambda: selector(
+        self.sources, workflow, folder / f"turn-{turn + 1}", prompt_override=prompt,
+        allow_reorder=True, target_total_s=target, response_contract=_EDIT_CONTRACT,
+    ))
+  File "C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-recovery-diagnostics-20261216\core\workspace.py", line 106, in _tool
+    result = operation()
+  File "C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-recovery-diagnostics-20261216\core\workspace.py", line 243, in <lambda>
+    proposal = self._tool("select_segments", lambda: selector(
+                                                     ~~~~~~~~^
+        self.sources, workflow, folder / f"turn-{turn + 1}", prompt_override=prompt,
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+        allow_reorder=True, target_total_s=target, response_contract=_EDIT_CONTRACT,
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    ))
+    ^
+  File "C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-recovery-diagnostics-20261216\server\analysis.py", line 686, in selector
+    return self._analyze(claimed, context, source_rows, workflow, folder, kwargs)
+           ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-recovery-diagnostics-20261216\server\analysis.py", line 434, in _analyze
+    raw = analyze(
+        sources,
+    ...<7 lines>...
+        allow_dotenv=False,
+    )
+  File "C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-recovery-diagnostics-20261216\core\analyzer.py", line 375, in analyze
+    proxies = [build_proxy(source, job_dir) for source in sources]
+               ~~~~~~~~~~~^^^^^^^^^^^^^^^^^
+  File "C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-recovery-diagnostics-20261216\core\analyzer.py", line 133, in build_proxy
+    raise RuntimeError(f"{label} 鐨勪唬鐞嗙敓鎴愬け璐ワ細娌℃湁杈撳嚭鏂囦欢")
+RuntimeError: 绱犳潗 video_01 鐨勪唬鐞嗙敓鎴愬け璐ワ細娌℃湁杈撳嚭鏂囦欢
+ORIGINAL_EXCEPTION_END worker:selection
+
+
+ORIGINAL_EXCEPTION_BEGIN worker:selection
+Traceback (most recent call last):
+  File "C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-recovery-diagnostics-20261216\docs\evidence\DU-05\storage-callers-20261216\trace_failures.py", line 35, in wrapped
+    return function(*args, **kwargs)
+  File "C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-recovery-diagnostics-20261216\server\analysis.py", line 689, in select
+    workspace.prepare_edit(selector=selector, prompt_override=prompt)
+    ~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-recovery-diagnostics-20261216\core\workspace.py", line 278, in prepare_edit
+    self._raw = self._select(selector or analyze, workflow, folder, request, skill.target_s)
+                ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-recovery-diagnostics-20261216\core\workspace.py", line 243, in _select
+    proposal = self._tool("select_segments", lambda: selector(
+        self.sources, workflow, folder / f"turn-{turn + 1}", prompt_override=prompt,
+        allow_reorder=True, target_total_s=target, response_contract=_EDIT_CONTRACT,
+    ))
+  File "C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-recovery-diagnostics-20261216\core\workspace.py", line 106, in _tool
+    result = operation()
+  File "C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-recovery-diagnostics-20261216\core\workspace.py", line 243, in <lambda>
+    proposal = self._tool("select_segments", lambda: selector(
+                                                     ~~~~~~~~^
+        self.sources, workflow, folder / f"turn-{turn + 1}", prompt_override=prompt,
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+        allow_reorder=True, target_total_s=target, response_contract=_EDIT_CONTRACT,
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    ))
+    ^
+  File "C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-recovery-diagnostics-20261216\server\analysis.py", line 686, in selector
+    return self._analyze(claimed, context, source_rows, workflow, folder, kwargs)
+           ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-recovery-diagnostics-20261216\server\analysis.py", line 434, in _analyze
+    raw = analyze(
+        sources,
+    ...<7 lines>...
+        allow_dotenv=False,
+    )
+  File "C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-recovery-diagnostics-20261216\core\analyzer.py", line 375, in analyze
+    proxies = [build_proxy(source, job_dir) for source in sources]
+               ~~~~~~~~~~~^^^^^^^^^^^^^^^^^
+  File "C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-recovery-diagnostics-20261216\core\analyzer.py", line 133, in build_proxy
+    raise RuntimeError(f"{label} 鐨勪唬鐞嗙敓鎴愬け璐ワ細娌℃湁杈撳嚭鏂囦欢")
+RuntimeError: 绱犳潗 video_01 鐨勪唬鐞嗙敓鎴愬け璐ワ細娌℃湁杈撳嚭鏂囦欢
+ORIGINAL_EXCEPTION_END worker:selection
+
+
+ORIGINAL_EXCEPTION_BEGIN worker:selection
+Traceback (most recent call last):
+  File "C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-recovery-diagnostics-20261216\docs\evidence\DU-05\storage-callers-20261216\trace_failures.py", line 35, in wrapped
+    return function(*args, **kwargs)
+  File "C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-recovery-diagnostics-20261216\server\analysis.py", line 689, in select
+    workspace.prepare_edit(selector=selector, prompt_override=prompt)
+    ~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-recovery-diagnostics-20261216\core\workspace.py", line 278, in prepare_edit
+    self._raw = self._select(selector or analyze, workflow, folder, request, skill.target_s)
+                ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-recovery-diagnostics-20261216\core\workspace.py", line 243, in _select
+    proposal = self._tool("select_segments", lambda: selector(
+        self.sources, workflow, folder / f"turn-{turn + 1}", prompt_override=prompt,
+        allow_reorder=True, target_total_s=target, response_contract=_EDIT_CONTRACT,
+    ))
+  File "C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-recovery-diagnostics-20261216\core\workspace.py", line 106, in _tool
+    result = operation()
+  File "C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-recovery-diagnostics-20261216\core\workspace.py", line 243, in <lambda>
+    proposal = self._tool("select_segments", lambda: selector(
+                                                     ~~~~~~~~^
+        self.sources, workflow, folder / f"turn-{turn + 1}", prompt_override=prompt,
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+        allow_reorder=True, target_total_s=target, response_contract=_EDIT_CONTRACT,
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    ))
+    ^
+  File "C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-recovery-diagnostics-20261216\server\analysis.py", line 686, in selector
+    return self._analyze(claimed, context, source_rows, workflow, folder, kwargs)
+           ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-recovery-diagnostics-20261216\server\analysis.py", line 434, in _analyze
+    raw = analyze(
+        sources,
+    ...<7 lines>...
+        allow_dotenv=False,
+    )
+  File "C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-recovery-diagnostics-20261216\core\analyzer.py", line 375, in analyze
+    proxies = [build_proxy(source, job_dir) for source in sources]
+               ~~~~~~~~~~~^^^^^^^^^^^^^^^^^
+  File "C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-recovery-diagnostics-20261216\core\analyzer.py", line 133, in build_proxy
+    raise RuntimeError(f"{label} 鐨勪唬鐞嗙敓鎴愬け璐ワ細娌℃湁杈撳嚭鏂囦欢")
+RuntimeError: 绱犳潗 video_01 鐨勪唬鐞嗙敓鎴愬け璐ワ細娌℃湁杈撳嚭鏂囦欢
+ORIGINAL_EXCEPTION_END worker:selection
+
+
+ORIGINAL_EXCEPTION_BEGIN worker:selection
+Traceback (most recent call last):
+  File "C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-recovery-diagnostics-20261216\docs\evidence\DU-05\storage-callers-20261216\trace_failures.py", line 35, in wrapped
+    return function(*args, **kwargs)
+  File "C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-recovery-diagnostics-20261216\server\analysis.py", line 689, in select
+    workspace.prepare_edit(selector=selector, prompt_override=prompt)
+    ~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-recovery-diagnostics-20261216\core\workspace.py", line 278, in prepare_edit
+    self._raw = self._select(selector or analyze, workflow, folder, request, skill.target_s)
+                ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-recovery-diagnostics-20261216\core\workspace.py", line 243, in _select
+    proposal = self._tool("select_segments", lambda: selector(
+        self.sources, workflow, folder / f"turn-{turn + 1}", prompt_override=prompt,
+        allow_reorder=True, target_total_s=target, response_contract=_EDIT_CONTRACT,
+    ))
+  File "C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-recovery-diagnostics-20261216\core\workspace.py", line 106, in _tool
+    result = operation()
+  File "C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-recovery-diagnostics-20261216\core\workspace.py", line 243, in <lambda>
+    proposal = self._tool("select_segments", lambda: selector(
+                                                     ~~~~~~~~^
+        self.sources, workflow, folder / f"turn-{turn + 1}", prompt_override=prompt,
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+        allow_reorder=True, target_total_s=target, response_contract=_EDIT_CONTRACT,
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    ))
+    ^
+  File "C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-recovery-diagnostics-20261216\server\analysis.py", line 686, in selector
+    return self._analyze(claimed, context, source_rows, workflow, folder, kwargs)
+           ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-recovery-diagnostics-20261216\server\analysis.py", line 434, in _analyze
+    raw = analyze(
+        sources,
+    ...<7 lines>...
+        allow_dotenv=False,
+    )
+  File "C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-recovery-diagnostics-20261216\core\analyzer.py", line 375, in analyze
+    proxies = [build_proxy(source, job_dir) for source in sources]
+               ~~~~~~~~~~~^^^^^^^^^^^^^^^^^
+  File "C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-recovery-diagnostics-20261216\core\analyzer.py", line 133, in build_proxy
+    raise RuntimeError(f"{label} 鐨勪唬鐞嗙敓鎴愬け璐ワ細娌℃湁杈撳嚭鏂囦欢")
+RuntimeError: 绱犳潗 video_01 鐨勪唬鐞嗙敓鎴愬け璐ワ細娌℃湁杈撳嚭鏂囦欢
+ORIGINAL_EXCEPTION_END worker:selection
+
+
+ORIGINAL_EXCEPTION_BEGIN proxy
+Traceback (most recent call last):
+  File "C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-recovery-diagnostics-20261216\server\assets.py", line 621, in proxy_path
+    raise RuntimeError("proxy staging empty")
+RuntimeError: proxy staging empty
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-recovery-diagnostics-20261216\docs\evidence\DU-05\storage-callers-20261216\trace_failures.py", line 35, in wrapped
+    return function(*args, **kwargs)
+  File "C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-recovery-diagnostics-20261216\server\assets.py", line 645, in proxy_path
+    raise ServiceError(
+        503, "proxy_failed", "娴忚鍣ㄤ唬鐞嗘殏鏃剁敓鎴愬け璐ワ紝璇烽噸璇?, retryable=True,
+    ) from exc
+server.services.ServiceError: 娴忚鍣ㄤ唬鐞嗘殏鏃剁敓鎴愬け璐ワ紝璇烽噸璇?
+ORIGINAL_EXCEPTION_END proxy
+
+
+ORIGINAL_EXCEPTION_BEGIN proxy
+Traceback (most recent call last):
+  File "C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-recovery-diagnostics-20261216\server\assets.py", line 621, in proxy_path
+    raise RuntimeError("proxy staging empty")
+RuntimeError: proxy staging empty
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-recovery-diagnostics-20261216\docs\evidence\DU-05\storage-callers-20261216\trace_failures.py", line 35, in wrapped
+    return function(*args, **kwargs)
+  File "C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-recovery-diagnostics-20261216\server\assets.py", line 645, in proxy_path
+    raise ServiceError(
+        503, "proxy_failed", "娴忚鍣ㄤ唬鐞嗘殏鏃剁敓鎴愬け璐ワ紝璇烽噸璇?, retryable=True,
+    ) from exc
+server.services.ServiceError: 娴忚鍣ㄤ唬鐞嗘殏鏃剁敓鎴愬け璐ワ紝璇烽噸璇?
+ORIGINAL_EXCEPTION_END proxy
+
+
+ORIGINAL_EXCEPTION_BEGIN proxy
+Traceback (most recent call last):
+  File "C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-recovery-diagnostics-20261216\server\assets.py", line 621, in proxy_path
+    raise RuntimeError("proxy staging empty")
+RuntimeError: proxy staging empty
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-recovery-diagnostics-20261216\docs\evidence\DU-05\storage-callers-20261216\trace_failures.py", line 35, in wrapped
+    return function(*args, **kwargs)
+  File "C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-recovery-diagnostics-20261216\server\assets.py", line 645, in proxy_path
+    raise ServiceError(
+        503, "proxy_failed", "娴忚鍣ㄤ唬鐞嗘殏鏃剁敓鎴愬け璐ワ紝璇烽噸璇?, retryable=True,
+    ) from exc
+server.services.ServiceError: 娴忚鍣ㄤ唬鐞嗘殏鏃剁敓鎴愬け璐ワ紝璇烽噸璇?
+ORIGINAL_EXCEPTION_END proxy
+
+
+ORIGINAL_EXCEPTION_BEGIN proxy
+Traceback (most recent call last):
+  File "C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-recovery-diagnostics-20261216\server\assets.py", line 621, in proxy_path
+    raise RuntimeError("proxy staging empty")
+RuntimeError: proxy staging empty
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-recovery-diagnostics-20261216\docs\evidence\DU-05\storage-callers-20261216\trace_failures.py", line 35, in wrapped
+    return function(*args, **kwargs)
+  File "C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-recovery-diagnostics-20261216\server\assets.py", line 645, in proxy_path
+    raise ServiceError(
+        503, "proxy_failed", "娴忚鍣ㄤ唬鐞嗘殏鏃剁敓鎴愬け璐ワ紝璇烽噸璇?, retryable=True,
+    ) from exc
+server.services.ServiceError: 娴忚鍣ㄤ唬鐞嗘殏鏃剁敓鎴愬け璐ワ紝璇烽噸璇?
+ORIGINAL_EXCEPTION_END proxy
+
+
+ORIGINAL_EXCEPTION_BEGIN proxy
+Traceback (most recent call last):
+  File "C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-recovery-diagnostics-20261216\server\assets.py", line 621, in proxy_path
+    raise RuntimeError("proxy staging empty")
+RuntimeError: proxy staging empty
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-recovery-diagnostics-20261216\docs\evidence\DU-05\storage-callers-20261216\trace_failures.py", line 35, in wrapped
+    return function(*args, **kwargs)
+  File "C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-recovery-diagnostics-20261216\server\assets.py", line 645, in proxy_path
+    raise ServiceError(
+        503, "proxy_failed", "娴忚鍣ㄤ唬鐞嗘殏鏃剁敓鎴愬け璐ワ紝璇烽噸璇?, retryable=True,
+    ) from exc
+server.services.ServiceError: 娴忚鍣ㄤ唬鐞嗘殏鏃剁敓鎴愬け璐ワ紝璇烽噸璇?
+ORIGINAL_EXCEPTION_END proxy
+
+
+ORIGINAL_EXCEPTION_BEGIN proxy
+Traceback (most recent call last):
+  File "C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-recovery-diagnostics-20261216\server\assets.py", line 621, in proxy_path
+    raise RuntimeError("proxy staging empty")
+RuntimeError: proxy staging empty
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-recovery-diagnostics-20261216\docs\evidence\DU-05\storage-callers-20261216\trace_failures.py", line 35, in wrapped
+    return function(*args, **kwargs)
+  File "C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-recovery-diagnostics-20261216\server\assets.py", line 645, in proxy_path
+    raise ServiceError(
+        503, "proxy_failed", "娴忚鍣ㄤ唬鐞嗘殏鏃剁敓鎴愬け璐ワ紝璇烽噸璇?, retryable=True,
+    ) from exc
+server.services.ServiceError: 娴忚鍣ㄤ唬鐞嗘殏鏃剁敓鎴愬け璐ワ紝璇烽噸璇?
+ORIGINAL_EXCEPTION_END proxy
+
+
+ORIGINAL_EXCEPTION_BEGIN proxy
+Traceback (most recent call last):
+  File "C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-recovery-diagnostics-20261216\server\assets.py", line 621, in proxy_path
+    raise RuntimeError("proxy staging empty")
+RuntimeError: proxy staging empty
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-recovery-diagnostics-20261216\docs\evidence\DU-05\storage-callers-20261216\trace_failures.py", line 35, in wrapped
+    return function(*args, **kwargs)
+  File "C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-recovery-diagnostics-20261216\server\assets.py", line 645, in proxy_path
+    raise ServiceError(
+        503, "proxy_failed", "娴忚鍣ㄤ唬鐞嗘殏鏃剁敓鎴愬け璐ワ紝璇烽噸璇?, retryable=True,
+    ) from exc
+server.services.ServiceError: 娴忚鍣ㄤ唬鐞嗘殏鏃剁敓鎴愬け璐ワ紝璇烽噸璇?
+ORIGINAL_EXCEPTION_END proxy
+
+
+ORIGINAL_EXCEPTION_BEGIN proxy
+Traceback (most recent call last):
+  File "C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-recovery-diagnostics-20261216\server\assets.py", line 621, in proxy_path
+    raise RuntimeError("proxy staging empty")
+RuntimeError: proxy staging empty
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-recovery-diagnostics-20261216\docs\evidence\DU-05\storage-callers-20261216\trace_failures.py", line 35, in wrapped
+    return function(*args, **kwargs)
+  File "C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-recovery-diagnostics-20261216\server\assets.py", line 645, in proxy_path
+    raise ServiceError(
+        503, "proxy_failed", "娴忚鍣ㄤ唬鐞嗘殏鏃剁敓鎴愬け璐ワ紝璇烽噸璇?, retryable=True,
+    ) from exc
+server.services.ServiceError: 娴忚鍣ㄤ唬鐞嗘殏鏃剁敓鎴愬け璐ワ紝璇烽噸璇?
+ORIGINAL_EXCEPTION_END proxy
+
+
+ORIGINAL_EXCEPTION_BEGIN proxy
+Traceback (most recent call last):
+  File "C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-recovery-diagnostics-20261216\server\assets.py", line 621, in proxy_path
+    raise RuntimeError("proxy staging empty")
+RuntimeError: proxy staging empty
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-recovery-diagnostics-20261216\docs\evidence\DU-05\storage-callers-20261216\trace_failures.py", line 35, in wrapped
+    return function(*args, **kwargs)
+  File "C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-recovery-diagnostics-20261216\server\assets.py", line 645, in proxy_path
+    raise ServiceError(
+        503, "proxy_failed", "娴忚鍣ㄤ唬鐞嗘殏鏃剁敓鎴愬け璐ワ紝璇烽噸璇?, retryable=True,
+    ) from exc
+server.services.ServiceError: 娴忚鍣ㄤ唬鐞嗘殏鏃剁敓鎴愬け璐ワ紝璇烽噸璇?
+ORIGINAL_EXCEPTION_END proxy
+
+
+ORIGINAL_EXCEPTION_BEGIN proxy
+Traceback (most recent call last):
+  File "C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-recovery-diagnostics-20261216\server\assets.py", line 621, in proxy_path
+    raise RuntimeError("proxy staging empty")
+RuntimeError: proxy staging empty
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-recovery-diagnostics-20261216\docs\evidence\DU-05\storage-callers-20261216\trace_failures.py", line 35, in wrapped
+    return function(*args, **kwargs)
+  File "C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-recovery-diagnostics-20261216\server\assets.py", line 645, in proxy_path
+    raise ServiceError(
+        503, "proxy_failed", "娴忚鍣ㄤ唬鐞嗘殏鏃剁敓鎴愬け璐ワ紝璇烽噸璇?, retryable=True,
+    ) from exc
+server.services.ServiceError: 娴忚鍣ㄤ唬鐞嗘殏鏃剁敓鎴愬け璐ワ紝璇烽噸璇?
+ORIGINAL_EXCEPTION_END proxy
+
+FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF
+================================== FAILURES ===================================
+_ test_migration_checksum_future_version_partial_rollback_and_backup_failure __
+server\database.py:532: in _backup_locked
+    destination = sqlite3.connect(temporary, isolation_level=None)
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   sqlite3.OperationalError: unable to open database file
+
+The above exception was the direct cause of the following exception:
+tests\p3\test_du02.py:1009: in test_migration_checksum_future_version_partial_rollback_and_backup_failure
+    backup_db.initialize()
+server\database.py:458: in initialize
+    self._migrate(
+server\database.py:491: in _migrate
+    backup_path = self._backup_locked(
+docs\evidence\DU-05\storage-callers-20261216\trace_failures.py:35: in wrapped
+    return function(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^
+server\database.py:557: in _backup_locked
+    raise MigrationError("Consistent pre-migration backup failed") from exc
+E   server.database.MigrationError: Consistent pre-migration backup failed
+________ test_consistent_backup_atomic_write_and_immutable_publication ________
+server\database.py:532: in _backup_locked
+    destination = sqlite3.connect(temporary, isolation_level=None)
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   sqlite3.OperationalError: unable to open database file
+
+The above exception was the direct cause of the following exception:
+tests\p3\test_du02.py:1059: in test_consistent_backup_atomic_write_and_immutable_publication
+    backup = database.create_backup()
+             ^^^^^^^^^^^^^^^^^^^^^^^^
+server\database.py:566: in create_backup
+    backup = self._backup_locked(connection, target_version=SCHEMA_VERSION + 1)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+docs\evidence\DU-05\storage-callers-20261216\trace_failures.py:35: in wrapped
+    return function(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^
+server\database.py:557: in _backup_locked
+    raise MigrationError("Consistent pre-migration backup failed") from exc
+E   server.database.MigrationError: Consistent pre-migration backup failed
+__ test_v1_to_v2_preserves_related_data_backup_and_failed_upgrade_rolls_back __
+server\database.py:532: in _backup_locked
+    destination = sqlite3.connect(temporary, isolation_level=None)
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   sqlite3.OperationalError: unable to open database file
+
+The above exception was the direct cause of the following exception:
+tests\p3\test_du03.py:138: in test_v1_to_v2_preserves_related_data_backup_and_failed_upgrade_rolls_back
+    database.initialize()
+server\database.py:458: in initialize
+    self._migrate(
+server\database.py:491: in _migrate
+    backup_path = self._backup_locked(
+docs\evidence\DU-05\storage-callers-20261216\trace_failures.py:35: in wrapped
+    return function(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^
+server\database.py:557: in _backup_locked
+    raise MigrationError("Consistent pre-migration backup failed") from exc
+E   server.database.MigrationError: Consistent pre-migration backup failed
+_ test_collaborative_real_api_local_provider_ffmpeg_cache_and_failure_recovery _
+tests\p3\test_du03_workflow.py:522: in test_collaborative_real_api_local_provider_ffmpeg_cache_and_failure_recovery
+    assert selection["status"] == "waiting_approval", (
+E   AssertionError: ('internal_error', '浠诲姟鎵ц澶辫触锛屽彲瀹夊叏閲嶈瘯')
+E   assert 'failed' == 'waiting_approval'
+E     
+E     - waiting_approval
+E     + failed
+__________ test_auto_mode_uses_server_side_approvals_without_waiting __________
+tests\p3\test_du03_workflow.py:723: in test_auto_mode_uses_server_side_approvals_without_waiting
+    assert worker.run_once() and worker.run_once() and worker.run_once()
+E   assert (True and True and False)
+E    +  where True = run_once()
+E    +    where run_once = <server.worker.Worker object at 0x000001C7FFFB3610>.run_once
+E    +  and   True = run_once()
+E    +    where run_once = <server.worker.Worker object at 0x000001C7FFFB3610>.run_once
+E    +  and   False = run_once()
+E    +    where run_once = <server.worker.Worker object at 0x000001C7FFFB3610>.run_once
+__________ test_fine_mode_requires_preference_before_cut_and_render ___________
+tests\p3\test_du03_workflow.py:756: in test_fine_mode_requires_preference_before_cut_and_render
+    assert workspace["workflow_stage"] == "preference_review", workspace["jobs"]
+E   AssertionError: [{'job_id': '55b216bf4a58463bb397f4b3dca31d52', 'project_id': 'afe0e1b5-2a8f-4966-9fb0-4a6d1f9b5884', 'type': 'assessm...918fe96cd9f8956c', 'project_id': 'afe0e1b5-2a8f-4966-9fb0-4a6d1f9b5884', 'type': 'selection', 'status': 'failed', ...}]
+E   assert 'prepare_edit' == 'preference_review'
+E     
+E     - preference_review
+E     + prepare_edit
+__ test_server_subtitles_persist_mapped_vtt_and_are_burned_into_real_frames ___
+tests\p3\test_du03_workflow.py:789: in test_server_subtitles_persist_mapped_vtt_and_are_burned_into_real_frames
+    workspace = _finish_collaborative_render(client, worker, project["project_id"])
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests\p3\test_du03_workflow.py:395: in _finish_collaborative_render
+    _approve(client, project_id, "cut")
+tests\p3\test_du03_workflow.py:330: in _approve
+    assert ref, json.dumps(workspace["jobs"], ensure_ascii=False)
+E   AssertionError: [{"job_id": "5e2680239ba44819b1dddc82116abed2", "project_id": "9ab9676f-3f5d-4405-93ae-88b3f9f6c6e3", "type": "assessment", "status": "succeeded", "input_revision": 4, "input_hash": "290343247f2d80db11841dbad591e270d15294364c490f499a53a1fef6b2a718", "attempt": 1, "progress": 1.0, "cancel_requested": false, "result": {"cached": false, "creation_plan_ref": {"hash": "03d66b9967d48b2e7766505db4a9db3a99ab9e13546eeeb6c2ba51d0df438f8b", "kind": "creation_plan", "revision": 1}, "provider_calls": 1}, "error_code": null, "error_message": null, "retry_of_job_id": null, "created_at": "2026-12-16T02:46:29.375461Z", "updated_at": "2026-12-16T02:46:30.419830Z", "finished_at": "2026-12-16T02:46:30.419830Z"}, {"job_id": "aa24d1db80ab42eaa40f9b3dcf6f4d32", "project_id": "9ab9676f-3f5d-4405-93ae-88b3f9f6c6e3", "type": "selection", "status": "failed", "input_revision": 7, "input_hash": "fe61656a34ffc401321f9743a12c96304561e209f754c98d2400859115024b88", "attempt": 1, "progress": 0.0, "cancel_requested": false, "result": null, "error_code": "internal_error", "error_message": "浠诲姟鎵ц澶辫触锛屽彲瀹夊叏閲嶈瘯", "retry_of_job_id": null, "created_at": "2026-12-16T02:46:30.468675Z", "updated_at": "2026-12-16T02:46:30.960827Z", "finished_at": "2026-12-16T02:46:30.960827Z"}]
+E   assert None
+______ test_server_silent_input_skips_asr_and_exports_legal_silent_audio ______
+tests\p3\test_du03_workflow.py:830: in test_server_silent_input_skips_asr_and_exports_legal_silent_audio
+    workspace = _finish_collaborative_render(client, worker, project["project_id"])
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests\p3\test_du03_workflow.py:395: in _finish_collaborative_render
+    _approve(client, project_id, "cut")
+tests\p3\test_du03_workflow.py:330: in _approve
+    assert ref, json.dumps(workspace["jobs"], ensure_ascii=False)
+E   AssertionError: [{"job_id": "1976efcf9d9e44ecac1041a0c0895ec2", "project_id": "ed2154df-b4f3-4734-91e3-29ae9d1bb133", "type": "assessment", "status": "succeeded", "input_revision": 4, "input_hash": "3c6a4e5d1f606accb27d9e61013d25b0c32935f970133200675822f20c31b668", "attempt": 1, "progress": 1.0, "cancel_requested": false, "result": {"cached": false, "creation_plan_ref": {"hash": "43d99f7db224cced3bd35112537de4a2f62c9b874a4b4778bd975b73228c39f7", "kind": "creation_plan", "revision": 1}, "provider_calls": 1}, "error_code": null, "error_message": null, "retry_of_job_id": null, "created_at": "2026-12-16T02:46:32.353087Z", "updated_at": "2026-12-16T02:46:33.070378Z", "finished_at": "2026-12-16T02:46:33.070378Z"}, {"job_id": "63618e8e88f14c63a287bff08d3a34d3", "project_id": "ed2154df-b4f3-4734-91e3-29ae9d1bb133", "type": "selection", "status": "failed", "input_revision": 7, "input_hash": "e37396706c938345555f23912d4c4d6f8cf13832a7f98ed4addbc9eff639656a", "attempt": 1, "progress": 0.0, "cancel_requested": false, "result": null, "error_code": "internal_error", "error_message": "浠诲姟鎵ц澶辫触锛屽彲瀹夊叏閲嶈瘯", "retry_of_job_id": null, "created_at": "2026-12-16T02:46:33.107639Z", "updated_at": "2026-12-16T02:46:33.621703Z", "finished_at": "2026-12-16T02:46:33.621703Z"}]
+E   assert None
+____ test_server_asr_failure_warns_and_preserves_decodable_original_audio _____
+tests\p3\test_du03_workflow.py:871: in test_server_asr_failure_warns_and_preserves_decodable_original_audio
+    workspace = _finish_collaborative_render(client, worker, project["project_id"])
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests\p3\test_du03_workflow.py:395: in _finish_collaborative_render
+    _approve(client, project_id, "cut")
+tests\p3\test_du03_workflow.py:330: in _approve
+    assert ref, json.dumps(workspace["jobs"], ensure_ascii=False)
+E   AssertionError: [{"job_id": "ad6becf08e9f482c9b27bb4fbd9ea43d", "project_id": "114599ad-b856-4af9-9467-c424a7f78d85", "type": "assessment", "status": "succeeded", "input_revision": 4, "input_hash": "4e8e3a055b81717e67eb277961c3890f529368ab43ce089d6de328064e0d706a", "attempt": 1, "progress": 1.0, "cancel_requested": false, "result": {"cached": false, "creation_plan_ref": {"hash": "417a3c1a5d86038f2a8fc1283f67395eba568adbed1608f4f3204c0372158952", "kind": "creation_plan", "revision": 1}, "provider_calls": 1}, "error_code": null, "error_message": null, "retry_of_job_id": null, "created_at": "2026-12-16T02:46:35.066421Z", "updated_at": "2026-12-16T02:46:35.931070Z", "finished_at": "2026-12-16T02:46:35.931070Z"}, {"job_id": "ebc421de5cd543af9552fdfc7dacd408", "project_id": "114599ad-b856-4af9-9467-c424a7f78d85", "type": "selection", "status": "failed", "input_revision": 7, "input_hash": "325d6164d218cbfa42e402f23f9eba50ac90ca0f3c207a948defce5b005743ce", "attempt": 1, "progress": 0.0, "cancel_requested": false, "result": null, "error_code": "internal_error", "error_message": "浠诲姟鎵ц澶辫触锛屽彲瀹夊叏閲嶈瘯", "retry_of_job_id": null, "created_at": "2026-12-16T02:46:35.973571Z", "updated_at": "2026-12-16T02:46:36.592826Z", "finished_at": "2026-12-16T02:46:36.592826Z"}]
+E   assert None
+_________ test_short_music_loops_and_muting_original_removes_its_tone _________
+tests\p3\test_du03_workflow.py:924: in test_short_music_loops_and_muting_original_removes_its_tone
+    workspace = _finish_collaborative_render(client, worker, project["project_id"])
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests\p3\test_du03_workflow.py:395: in _finish_collaborative_render
+    _approve(client, project_id, "cut")
+tests\p3\test_du03_workflow.py:330: in _approve
+    assert ref, json.dumps(workspace["jobs"], ensure_ascii=False)
+E   AssertionError: [{"job_id": "106c5096d23740a8afc70fac3bf257f9", "project_id": "dc87e616-cec0-4b4b-9836-02293e2c7ec5", "type": "assessment", "status": "succeeded", "input_revision": 5, "input_hash": "cc3a74795e5bca6bbcb34ec7ac4cc8c3bddff53c49eb5388c62a6626e6205c20", "attempt": 1, "progress": 1.0, "cancel_requested": false, "result": {"cached": false, "creation_plan_ref": {"hash": "fe8aaa3e5b28f63a96a5de35c484a811383c1231c13d2d9b56be3ef5420238b3", "kind": "creation_plan", "revision": 1}, "provider_calls": 1}, "error_code": null, "error_message": null, "retry_of_job_id": null, "created_at": "2026-12-16T02:46:38.227252Z", "updated_at": "2026-12-16T02:46:39.039127Z", "finished_at": "2026-12-16T02:46:39.039127Z"}, {"job_id": "958b622d64024688a159b294835489b1", "project_id": "dc87e616-cec0-4b4b-9836-02293e2c7ec5", "type": "selection", "status": "failed", "input_revision": 8, "input_hash": "2b9ad42b833c50425a09398daab6b4d028208b35d7cea5e733307462fd7a55a0", "attempt": 1, "progress": 0.0, "cancel_requested": false, "result": null, "error_code": "internal_error", "error_message": "浠诲姟鎵ц澶辫触锛屽彲瀹夊叏閲嶈瘯", "retry_of_job_id": null, "created_at": "2026-12-16T02:46:39.083472Z", "updated_at": "2026-12-16T02:46:39.681050Z", "finished_at": "2026-12-16T02:46:39.681050Z"}]
+E   assert None
+___ test_complete_workspace_restart_preserves_current_artifact_and_download ___
+tests\p3\test_du03_workflow.py:1184: in test_complete_workspace_restart_preserves_current_artifact_and_download
+    before = _finish_collaborative_render(client, worker, project["project_id"])
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests\p3\test_du03_workflow.py:395: in _finish_collaborative_render
+    _approve(client, project_id, "cut")
+tests\p3\test_du03_workflow.py:330: in _approve
+    assert ref, json.dumps(workspace["jobs"], ensure_ascii=False)
+E   AssertionError: [{"job_id": "c85b59874ddb4c8caf8550ef181af9c9", "project_id": "a45db39d-df98-42df-9117-fa854078a7d6", "type": "assessment", "status": "succeeded", "input_revision": 4, "input_hash": "754776f4a7bf7352e59ce4f318efb003df1774284dabab411f6cd0424ea5c171", "attempt": 1, "progress": 1.0, "cancel_requested": false, "result": {"cached": false, "creation_plan_ref": {"hash": "a8c1b8a42d700a5562413a8c289143f1984b7916201106abd0a35737c8574a78", "kind": "creation_plan", "revision": 1}, "provider_calls": 1}, "error_code": null, "error_message": null, "retry_of_job_id": null, "created_at": "2026-12-16T02:46:41.078730Z", "updated_at": "2026-12-16T02:46:42.063973Z", "finished_at": "2026-12-16T02:46:42.063973Z"}, {"job_id": "b6c3c1b7829c45179b4615de06be5eec", "project_id": "a45db39d-df98-42df-9117-fa854078a7d6", "type": "selection", "status": "failed", "input_revision": 7, "input_hash": "3447fa442b3e69d679d53eb3c937e86d7e23ed39f3d2653240dce3395c2cdb6d", "attempt": 1, "progress": 0.0, "cancel_requested": false, "result": null, "error_code": "internal_error", "error_message": "浠诲姟鎵ц澶辫触锛屽彲瀹夊叏閲嶈瘯", "retry_of_job_id": null, "created_at": "2026-12-16T02:46:42.120278Z", "updated_at": "2026-12-16T02:46:42.607833Z", "finished_at": "2026-12-16T02:46:42.607833Z"}]
+E   assert None
+_ test_selection_cache_uses_semantic_plan_and_supersedes_old_waiting_job[same-second_options0] _
+tests\p3\test_du03_workflow.py:1232: in test_selection_cache_uses_semantic_plan_and_supersedes_old_waiting_job
+    assert old_selection["status"] == "waiting_approval"
+E   AssertionError: assert 'failed' == 'waiting_approval'
+E     
+E     - waiting_approval
+E     + failed
+_ test_selection_cache_uses_semantic_plan_and_supersedes_old_waiting_job[fade-second_options1] _
+tests\p3\test_du03_workflow.py:1232: in test_selection_cache_uses_semantic_plan_and_supersedes_old_waiting_job
+    assert old_selection["status"] == "waiting_approval"
+E   AssertionError: assert 'failed' == 'waiting_approval'
+E     
+E     - waiting_approval
+E     + failed
+_ test_selection_cache_uses_semantic_plan_and_supersedes_old_waiting_job[mode-second_options2] _
+tests\p3\test_du03_workflow.py:1232: in test_selection_cache_uses_semantic_plan_and_supersedes_old_waiting_job
+    assert old_selection["status"] == "waiting_approval"
+E   AssertionError: assert 'failed' == 'waiting_approval'
+E     
+E     - waiting_approval
+E     + failed
+__ test_server_validator_boundary_rounding_is_repaired_reviewed_and_rendered __
+tests\p3\test_du03_workflow.py:1508: in test_server_validator_boundary_rounding_is_repaired_reviewed_and_rendered
+    assert selection["status"] == "waiting_approval"
+E   AssertionError: assert 'failed' == 'waiting_approval'
+E     
+E     - waiting_approval
+E     + failed
+______ test_server_validator_submicrosecond_boundary_round_trip_renders _______
+tests\p3\test_du03_workflow.py:1567: in test_server_validator_submicrosecond_boundary_round_trip_renders
+    assert workspace["edit_plan"]["clips"][0]["end_us"] == 2_000_000
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   TypeError: 'NoneType' object is not subscriptable
+_ test_server_validator_exhaustion_preserves_previous_artifact_and_events[unknown-invalid_clip0-SOURCE_UNKNOWN] _
+tests\p3\test_du03_workflow.py:1604: in test_server_validator_exhaustion_preserves_previous_artifact_and_events
+    initial = _finish_collaborative_render(client, worker, project["project_id"])
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests\p3\test_du03_workflow.py:395: in _finish_collaborative_render
+    _approve(client, project_id, "cut")
+tests\p3\test_du03_workflow.py:330: in _approve
+    assert ref, json.dumps(workspace["jobs"], ensure_ascii=False)
+E   AssertionError: [{"job_id": "31dc30eef8e14d9cbc0986d74e93cfaf", "project_id": "59bd736f-a1d0-45ae-a13a-d9a5e84358ca", "type": "assessment", "status": "succeeded", "input_revision": 4, "input_hash": "f9a87a071c873a19ad8e730e8385895d183b9108c6a801619e10a0caa55c3bc5", "attempt": 1, "progress": 1.0, "cancel_requested": false, "result": {"cached": false, "creation_plan_ref": {"hash": "9731f2262b14be1481cc5b6999c0903e1f92529c1de5e10d0b4f44dbe774e5fa", "kind": "creation_plan", "revision": 1}, "provider_calls": 1}, "error_code": null, "error_message": null, "retry_of_job_id": null, "created_at": "2026-12-16T02:47:00.906550Z", "updated_at": "2026-12-16T02:47:01.682774Z", "finished_at": "2026-12-16T02:47:01.682774Z"}, {"job_id": "aa3d7ebf4bde45b7a1e8daf052708370", "project_id": "59bd736f-a1d0-45ae-a13a-d9a5e84358ca", "type": "selection", "status": "failed", "input_revision": 7, "input_hash": "f896425486850b6b7bda35c44845ff4478d158d824a643937e4f136d30285cd5", "attempt": 1, "progress": 0.0, "cancel_requested": false, "result": null, "error_code": "internal_error", "error_message": "浠诲姟鎵ц澶辫触锛屽彲瀹夊叏閲嶈瘯", "retry_of_job_id": null, "created_at": "2026-12-16T02:47:01.719723Z", "updated_at": "2026-12-16T02:47:02.291644Z", "finished_at": "2026-12-16T02:47:02.291644Z"}]
+E   assert None
+_ test_server_validator_exhaustion_preserves_previous_artifact_and_events[nan-invalid_clip1-TIME_FINITE] _
+tests\p3\test_du03_workflow.py:1604: in test_server_validator_exhaustion_preserves_previous_artifact_and_events
+    initial = _finish_collaborative_render(client, worker, project["project_id"])
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests\p3\test_du03_workflow.py:395: in _finish_collaborative_render
+    _approve(client, project_id, "cut")
+tests\p3\test_du03_workflow.py:330: in _approve
+    assert ref, json.dumps(workspace["jobs"], ensure_ascii=False)
+E   AssertionError: [{"job_id": "8d6b592530d743df8da27f3d2afadf90", "project_id": "8f9a5458-d618-435c-bf4a-4513ffbf739c", "type": "assessment", "status": "succeeded", "input_revision": 4, "input_hash": "6fd42346e8ad7b60c1cdcf234892692d9d4d436c8e95f9f90bf6be03be153509", "attempt": 1, "progress": 1.0, "cancel_requested": false, "result": {"cached": false, "creation_plan_ref": {"hash": "ca7bd51e701c7b588b9f72e068ad0ff0794a7a3afcfa73a41f5f02bec9b216d3", "kind": "creation_plan", "revision": 1}, "provider_calls": 1}, "error_code": null, "error_message": null, "retry_of_job_id": null, "created_at": "2026-12-16T02:47:03.676633Z", "updated_at": "2026-12-16T02:47:04.557049Z", "finished_at": "2026-12-16T02:47:04.557049Z"}, {"job_id": "fc457ac1e7ad454899bfe5fa13f2da04", "project_id": "8f9a5458-d618-435c-bf4a-4513ffbf739c", "type": "selection", "status": "failed", "input_revision": 7, "input_hash": "3993cd1a11b5b1a423ff365df4041ec50ee2372a16062507325faca9efcf4bcf", "attempt": 1, "progress": 0.0, "cancel_requested": false, "result": null, "error_code": "internal_error", "error_message": "浠诲姟鎵ц澶辫触锛屽彲瀹夊叏閲嶈瘯", "retry_of_job_id": null, "created_at": "2026-12-16T02:47:04.601403Z", "updated_at": "2026-12-16T02:47:05.209127Z", "finished_at": "2026-12-16T02:47:05.209127Z"}]
+E   assert None
+_ test_server_validator_exhaustion_preserves_previous_artifact_and_events[range-invalid_clip2-TIME_RANGE] _
+tests\p3\test_du03_workflow.py:1604: in test_server_validator_exhaustion_preserves_previous_artifact_and_events
+    initial = _finish_collaborative_render(client, worker, project["project_id"])
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests\p3\test_du03_workflow.py:395: in _finish_collaborative_render
+    _approve(client, project_id, "cut")
+tests\p3\test_du03_workflow.py:330: in _approve
+    assert ref, json.dumps(workspace["jobs"], ensure_ascii=False)
+E   AssertionError: [{"job_id": "79d78261947146f0bae457d50ec1bb94", "project_id": "c065757e-01db-4181-87f9-75632498e7d6", "type": "assessment", "status": "succeeded", "input_revision": 4, "input_hash": "6d9552fe367a7f7b9fc6f65e3b26ac2536a45a71a7061ac413277a9323fe49a3", "attempt": 1, "progress": 1.0, "cancel_requested": false, "result": {"cached": false, "creation_plan_ref": {"hash": "de883946f623f3cef49f3a5696ee53f90504b967299b3747596a1f18f6787324", "kind": "creation_plan", "revision": 1}, "provider_calls": 1}, "error_code": null, "error_message": null, "retry_of_job_id": null, "created_at": "2026-12-16T02:47:06.624873Z", "updated_at": "2026-12-16T02:47:07.542839Z", "finished_at": "2026-12-16T02:47:07.542839Z"}, {"job_id": "68884aa990e64a809681f60fc584fa4d", "project_id": "c065757e-01db-4181-87f9-75632498e7d6", "type": "selection", "status": "failed", "input_revision": 7, "input_hash": "ea8d5bc4dec7637907a0143bd72279ff377a2f13a47b90ef26f2cde8326b4c9f", "attempt": 1, "progress": 0.0, "cancel_requested": false, "result": null, "error_code": "internal_error", "error_message": "浠诲姟鎵ц澶辫触锛屽彲瀹夊叏閲嶈瘯", "retry_of_job_id": null, "created_at": "2026-12-16T02:47:07.579962Z", "updated_at": "2026-12-16T02:47:08.072736Z", "finished_at": "2026-12-16T02:47:08.072736Z"}]
+E   assert None
+________ test_server_selection_cannot_invoke_render_tool_outside_stage ________
+tests\p3\test_du03_workflow.py:1668: in test_server_selection_cannot_invoke_render_tool_outside_stage
+    assert selection["status"] == "failed" and selection["error_code"] == "invalid_edit_plan"
+E   AssertionError: assert ('failed' == 'failed'
+E     
+E       failed and 'internal_error' == 'invalid_edit_plan'
+E     
+E     - invalid_edit_plan
+E     + internal_error)
+_ test_retry_of_waiting_analysis_job_is_completed_by_current_approval[selection] _
+tests\p3\test_du03_workflow.py:1954: in test_retry_of_waiting_analysis_job_is_completed_by_current_approval
+    assert waiting["status"] == "waiting_approval", json.dumps(waiting)
+E   AssertionError: {"job_id": "71355c9ff69b4d859e510583655883b1", "project_id": "63e8cff7-a4a7-4b21-81eb-f0f55042d988", "type": "selection", "status": "failed", "input_revision": 8, "input_hash": "2524344d66a513470f60211aa87af73a07f1a6cf3380aa1466426bd745cc3224", "attempt": 2, "progress": 0.0, "cancel_requested": false, "result": null, "error_code": "internal_error", "error_message": "\u4efb\u52a1\u6267\u884c\u5931\u8d25\uff0c\u53ef\u5b89\u5168\u91cd\u8bd5", "retry_of_job_id": "2bea2e70335e44029efa87c743c73e7d", "created_at": "2026-12-16T02:47:14.645230Z", "updated_at": "2026-12-16T02:47:15.123759Z", "finished_at": "2026-12-16T02:47:15.123759Z"}
+E   assert 'failed' == 'waiting_approval'
+E     
+E     - waiting_approval
+E     + failed
+___ test_new_assessment_immediately_fences_old_selection_and_render[render] ___
+tests\p3\test_du03_workflow.py:1991: in test_new_assessment_immediately_fences_old_selection_and_render
+    _approve(client, project["project_id"], "cut")
+tests\p3\test_du03_workflow.py:330: in _approve
+    assert ref, json.dumps(workspace["jobs"], ensure_ascii=False)
+E   AssertionError: [{"job_id": "0055308767234321815b8905b46e31a9", "project_id": "90a2759f-77dc-48b3-b3c5-c65a85431a06", "type": "assessment", "status": "succeeded", "input_revision": 4, "input_hash": "69ead15f91624b3073f52ae5a409ed16355adb55974940f1cf43053829f992a8", "attempt": 1, "progress": 1.0, "cancel_requested": false, "result": {"cached": false, "creation_plan_ref": {"hash": "7f1c2af8a471f8d501e7180b5cea94a7259a982ad1e88ed78b3cddf1f8e1f6df", "kind": "creation_plan", "revision": 1}, "provider_calls": 1}, "error_code": null, "error_message": null, "retry_of_job_id": null, "created_at": "2026-12-16T02:47:16.801535Z", "updated_at": "2026-12-16T02:47:17.486893Z", "finished_at": "2026-12-16T02:47:17.486893Z"}, {"job_id": "b033dcd7320d4c17854bdf53957d0384", "project_id": "90a2759f-77dc-48b3-b3c5-c65a85431a06", "type": "selection", "status": "failed", "input_revision": 7, "input_hash": "b4d8b6d31b0ae6eb99e144ce17567e430839ca9cf23c2626f466a15105883cba", "attempt": 1, "progress": 0.0, "cancel_requested": false, "result": null, "error_code": "internal_error", "error_message": "浠诲姟鎵ц澶辫触锛屽彲瀹夊叏閲嶈瘯", "retry_of_job_id": null, "created_at": "2026-12-16T02:47:17.522051Z", "updated_at": "2026-12-16T02:47:17.988293Z", "finished_at": "2026-12-16T02:47:17.988293Z"}]
+E   assert None
+______ test_running_old_render_can_only_be_historical_after_goal_change _______
+tests\p3\test_du03_workflow.py:2047: in test_running_old_render_can_only_be_historical_after_goal_change
+    _approve(client, project["project_id"], "cut")
+tests\p3\test_du03_workflow.py:330: in _approve
+    assert ref, json.dumps(workspace["jobs"], ensure_ascii=False)
+E   AssertionError: [{"job_id": "2938361a699c4093b14f536c8a07eb36", "project_id": "55ce4590-c35a-48c1-9134-7ecc23deadf0", "type": "assessment", "status": "succeeded", "input_revision": 4, "input_hash": "46b2392e47f9f88c5ece6401e79440ddde223baaa2d33e2d482424d2000fdace", "attempt": 1, "progress": 1.0, "cancel_requested": false, "result": {"cached": false, "creation_plan_ref": {"hash": "e33384fde494c81068962e47f2e795e93aff36a98de91da9fc13aa12bed29638", "kind": "creation_plan", "revision": 1}, "provider_calls": 1}, "error_code": null, "error_message": null, "retry_of_job_id": null, "created_at": "2026-12-16T02:47:19.538219Z", "updated_at": "2026-12-16T02:47:20.412966Z", "finished_at": "2026-12-16T02:47:20.412966Z"}, {"job_id": "b5ec6187461643c1acb503981ffe2cb5", "project_id": "55ce4590-c35a-48c1-9134-7ecc23deadf0", "type": "selection", "status": "failed", "input_revision": 7, "input_hash": "f4fd6900b75d0336a4dbfbf15207952ad58eac62ab344f21bdaab360d1a826ec", "attempt": 1, "progress": 0.0, "cancel_requested": false, "result": null, "error_code": "internal_error", "error_message": "浠诲姟鎵ц澶辫触锛屽彲瀹夊叏閲嶈瘯", "retry_of_job_id": null, "created_at": "2026-12-16T02:47:20.451074Z", "updated_at": "2026-12-16T02:47:20.909574Z", "finished_at": "2026-12-16T02:47:20.909574Z"}]
+E   assert None
+_____ test_delete_completed_project_removes_approvals_artifact_and_media ______
+tests\p3\test_du03_workflow.py:2220: in test_delete_completed_project_removes_approvals_artifact_and_media
+    workspace = _finish_collaborative_render(client, worker, project["project_id"])
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests\p3\test_du03_workflow.py:395: in _finish_collaborative_render
+    _approve(client, project_id, "cut")
+tests\p3\test_du03_workflow.py:330: in _approve
+    assert ref, json.dumps(workspace["jobs"], ensure_ascii=False)
+E   AssertionError: [{"job_id": "d423f431e46b49b5b90dd61df56c5ecf", "project_id": "2865d26a-b24b-4fc8-ac1b-8bbc262cc705", "type": "assessment", "status": "succeeded", "input_revision": 4, "input_hash": "17185acbf67530a7834db56b123bf2e2d17c8cd25de5b90080ba2b3f6bc3e5ed", "attempt": 1, "progress": 1.0, "cancel_requested": false, "result": {"cached": false, "creation_plan_ref": {"hash": "887e32974363add33ad7a50209f5e85b2ce7361c92c83e427f2609062e078306", "kind": "creation_plan", "revision": 1}, "provider_calls": 1}, "error_code": null, "error_message": null, "retry_of_job_id": null, "created_at": "2026-12-16T02:47:22.358068Z", "updated_at": "2026-12-16T02:47:23.167667Z", "finished_at": "2026-12-16T02:47:23.167667Z"}, {"job_id": "22b217ed48f94a41a817205af95f53df", "project_id": "2865d26a-b24b-4fc8-ac1b-8bbc262cc705", "type": "selection", "status": "failed", "input_revision": 7, "input_hash": "30694598787c2cae6f34b60863f521df85735f07f15b86489b67514e0e7c1f10", "attempt": 1, "progress": 0.0, "cancel_requested": false, "result": null, "error_code": "internal_error", "error_message": "浠诲姟鎵ц澶辫触锛屽彲瀹夊叏閲嶈瘯", "retry_of_job_id": null, "created_at": "2026-12-16T02:47:23.206961Z", "updated_at": "2026-12-16T02:47:23.635281Z", "finished_at": "2026-12-16T02:47:23.635281Z"}]
+E   assert None
+_ test_fade_single_or_too_short_clips_have_visible_safe_fallback[single-clips0-\u53ea\u6709\u4e00\u4e2a\u7247\u6bb5] _
+tests\p3\test_du03_workflow.py:2280: in test_fade_single_or_too_short_clips_have_visible_safe_fallback
+    workspace = _finish_collaborative_render(client, worker, project["project_id"])
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests\p3\test_du03_workflow.py:395: in _finish_collaborative_render
+    _approve(client, project_id, "cut")
+tests\p3\test_du03_workflow.py:330: in _approve
+    assert ref, json.dumps(workspace["jobs"], ensure_ascii=False)
+E   AssertionError: [{"job_id": "c3f3d70067504789a3240fcee042980f", "project_id": "d88d07cd-b571-4ffc-a094-9ce5f947a38f", "type": "assessment", "status": "succeeded", "input_revision": 4, "input_hash": "12f4fa2003a08c2424420759c9a16a553dcc0fad0496258217e70e180cb9fab6", "attempt": 1, "progress": 1.0, "cancel_requested": false, "result": {"cached": false, "creation_plan_ref": {"hash": "c3e64f38b831e50a58d91b1f445f8efb7429f4a203dd41e4bfcf80663a256453", "kind": "creation_plan", "revision": 1}, "provider_calls": 1}, "error_code": null, "error_message": null, "retry_of_job_id": null, "created_at": "2026-12-16T02:47:25.078937Z", "updated_at": "2026-12-16T02:47:25.798030Z", "finished_at": "2026-12-16T02:47:25.798030Z"}, {"job_id": "20760948114c4b2abb79de1cc3faea0a", "project_id": "d88d07cd-b571-4ffc-a094-9ce5f947a38f", "type": "selection", "status": "failed", "input_revision": 7, "input_hash": "409d0bdf697c32efb43cee15b1990d23540b823690398a4ab19efd4d620d5ba3", "attempt": 1, "progress": 0.0, "cancel_requested": false, "result": null, "error_code": "internal_error", "error_message": "浠诲姟鎵ц澶辫触锛屽彲瀹夊叏閲嶈瘯", "retry_of_job_id": null, "created_at": "2026-12-16T02:47:25.832904Z", "updated_at": "2026-12-16T02:47:26.291316Z", "finished_at": "2026-12-16T02:47:26.291316Z"}]
+E   assert None
+_ test_fade_single_or_too_short_clips_have_visible_safe_fallback[short-clips1-\u592a\u77ed] _
+tests\p3\test_du03_workflow.py:2280: in test_fade_single_or_too_short_clips_have_visible_safe_fallback
+    workspace = _finish_collaborative_render(client, worker, project["project_id"])
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests\p3\test_du03_workflow.py:395: in _finish_collaborative_render
+    _approve(client, project_id, "cut")
+tests\p3\test_du03_workflow.py:330: in _approve
+    assert ref, json.dumps(workspace["jobs"], ensure_ascii=False)
+E   AssertionError: [{"job_id": "b84f470b353b4a338325f72af8569efe", "project_id": "4efd23b2-62fe-4c22-a938-0f046caa0be0", "type": "assessment", "status": "succeeded", "input_revision": 4, "input_hash": "fa22347d67af131c147b0b238913b667588c7bbc1199023dce1f30d978979e2b", "attempt": 1, "progress": 1.0, "cancel_requested": false, "result": {"cached": false, "creation_plan_ref": {"hash": "ff158dbf9851616090947464602a96279100af4a901de151f55160575b672007", "kind": "creation_plan", "revision": 1}, "provider_calls": 1}, "error_code": null, "error_message": null, "retry_of_job_id": null, "created_at": "2026-12-16T02:47:27.698357Z", "updated_at": "2026-12-16T02:47:28.413297Z", "finished_at": "2026-12-16T02:47:28.413297Z"}, {"job_id": "f9e7416eab1d48808e282bca8728b4a4", "project_id": "4efd23b2-62fe-4c22-a938-0f046caa0be0", "type": "selection", "status": "failed", "input_revision": 7, "input_hash": "e9b81b63e40dd444bdabb20231f1af434651d0e02d711ae119b8583aedb1d934", "attempt": 1, "progress": 0.0, "cancel_requested": false, "result": null, "error_code": "internal_error", "error_message": "浠诲姟鎵ц澶辫触锛屽彲瀹夊叏閲嶈瘯", "retry_of_job_id": null, "created_at": "2026-12-16T02:47:28.453863Z", "updated_at": "2026-12-16T02:47:28.965411Z", "finished_at": "2026-12-16T02:47:28.965411Z"}]
+E   assert None
+_____ test_music_mix_fade_and_missing_or_corrupt_music_fallback[missing] ______
+tests\p3\test_du03_workflow.py:2330: in test_music_mix_fade_and_missing_or_corrupt_music_fallback
+    _approve(client, project["project_id"], "cut")
+tests\p3\test_du03_workflow.py:330: in _approve
+    assert ref, json.dumps(workspace["jobs"], ensure_ascii=False)
+E   AssertionError: [{"job_id": "b34c1441874d4b12be04419ae3a11d90", "project_id": "fee046b2-3e5b-476e-8590-8b02e64affa7", "type": "assessment", "status": "succeeded", "input_revision": 5, "input_hash": "cb03931ed0613de639f7c59d249732af869392b03b13f486ec48d42702ba99cf", "attempt": 1, "progress": 1.0, "cancel_requested": false, "result": {"cached": false, "creation_plan_ref": {"hash": "117ee6cec00c5c43eb3b346c82c16466df8849b67c620770132a363a03a8f502", "kind": "creation_plan", "revision": 1}, "provider_calls": 1}, "error_code": null, "error_message": null, "retry_of_job_id": null, "created_at": "2026-12-16T02:47:30.699457Z", "updated_at": "2026-12-16T02:47:31.586558Z", "finished_at": "2026-12-16T02:47:31.586558Z"}, {"job_id": "e99fa6d149984a18838ef4a45f3ed5e2", "project_id": "fee046b2-3e5b-476e-8590-8b02e64affa7", "type": "selection", "status": "failed", "input_revision": 8, "input_hash": "2b8aa09982a5cb363888dc00da2b4952a5e9e39efc81d82ae75cf0461a1b4533", "attempt": 1, "progress": 0.0, "cancel_requested": false, "result": null, "error_code": "internal_error", "error_message": "浠诲姟鎵ц澶辫触锛屽彲瀹夊叏閲嶈瘯", "retry_of_job_id": null, "created_at": "2026-12-16T02:47:31.623159Z", "updated_at": "2026-12-16T02:47:32.123813Z", "finished_at": "2026-12-16T02:47:32.123813Z"}]
+E   assert None
+_____ test_music_mix_fade_and_missing_or_corrupt_music_fallback[corrupt] ______
+tests\p3\test_du03_workflow.py:2330: in test_music_mix_fade_and_missing_or_corrupt_music_fallback
+    _approve(client, project["project_id"], "cut")
+tests\p3\test_du03_workflow.py:330: in _approve
+    assert ref, json.dumps(workspace["jobs"], ensure_ascii=False)
+E   AssertionError: [{"job_id": "903deccf332f4c07a7cb7b015854897c", "project_id": "1a8f5926-6ae8-430b-945a-c38e2d4b32d5", "type": "assessment", "status": "succeeded", "input_revision": 5, "input_hash": "9df15514a5e66b534fc8c546fb8e4ccc82a1de661458f38e0d36409b25558924", "attempt": 1, "progress": 1.0, "cancel_requested": false, "result": {"cached": false, "creation_plan_ref": {"hash": "a1d40920f5e33c61297b4c03e840c16754d8e3711e2a4bb8086d8a5edf4c32a7", "kind": "creation_plan", "revision": 1}, "provider_calls": 1}, "error_code": null, "error_message": null, "retry_of_job_id": null, "created_at": "2026-12-16T02:47:33.904661Z", "updated_at": "2026-12-16T02:47:34.670732Z", "finished_at": "2026-12-16T02:47:34.670732Z"}, {"job_id": "acd7cacd54654ba0829eff1a84aaa78a", "project_id": "1a8f5926-6ae8-430b-945a-c38e2d4b32d5", "type": "selection", "status": "failed", "input_revision": 8, "input_hash": "14bb3a024964c52e74f2246c2c9913044e0727f55acd0a36240bb6db5b08ab00", "attempt": 1, "progress": 0.0, "cancel_requested": false, "result": null, "error_code": "internal_error", "error_message": "浠诲姟鎵ц澶辫触锛屽彲瀹夊叏閲嶈瘯", "retry_of_job_id": null, "created_at": "2026-12-16T02:47:34.706520Z", "updated_at": "2026-12-16T02:47:35.177945Z", "finished_at": "2026-12-16T02:47:35.177945Z"}]
+E   assert None
+________ test_real_proxy_fallback_is_decodable_cached_and_owner_scoped ________
+tests\p3\test_du04.py:545: in test_real_proxy_fallback_is_decodable_cached_and_owner_scoped
+    assert response.status_code == 200, response.text
+E   AssertionError: {"code":"proxy_failed","message":"娴忚鍣ㄤ唬鐞嗘殏鏃剁敓鎴愬け璐ワ紝璇烽噸璇?,"retryable":true,"trace_id":"8121f113055141f5a3849c60f15d96fd"}
+E   assert 503 == 200
+E    +  where 503 = <Response [503 Service Unavailable]>.status_code
+________ test_two_user_permissions_media_ranges_and_idempotency_scope _________
+tests\p3\test_du04_boundaries.py:529: in test_two_user_permissions_media_ranges_and_idempotency_scope
+    assert proxy.status_code == 200, proxy.text
+E   AssertionError: {"code":"proxy_failed","message":"娴忚鍣ㄤ唬鐞嗘殏鏃剁敓鎴愬け璐ワ紝璇烽噸璇?,"retryable":true,"trace_id":"b3f45a7a147b41e084aa53fca7947c08"}
+E   assert 503 == 200
+E    +  where 503 = <Response [503 Service Unavailable]>.status_code
+____ test_corrupt_and_zero_byte_proxy_caches_are_repaired_with_real_media _____
+tests\p3\test_du04_proxy_recovery.py:228: in test_corrupt_and_zero_byte_proxy_caches_are_repaired_with_real_media
+    assert first.status_code == 200, first.text
+E   AssertionError: {"code":"proxy_failed","message":"娴忚鍣ㄤ唬鐞嗘殏鏃剁敓鎴愬け璐ワ紝璇烽噸璇?,"retryable":true,"trace_id":"8a24e57761824ce189c3f63771b65322"}
+E   assert 503 == 200
+E    +  where 503 = <Response [503 Service Unavailable]>.status_code
+____ test_proxy_concurrent_cold_and_corrupt_cache_requests_are_consistent _____
+tests\p3\test_du04_proxy_recovery.py:310: in test_proxy_concurrent_cold_and_corrupt_cache_requests_are_consistent
+    assert all(item[0] == 200 for item in results), results
+E   AssertionError: [(503, 144, '0bf06494ef7dbb0daefd2c2369ce26650ef3879de1ef15294c207e52bdc0bfa7', '{"code":"proxy_failed","message":"娴忚鍣?.. '{"code":"proxy_failed","message":"娴忚鍣ㄤ唬鐞嗘殏鏃剁敓鎴愬け璐ワ紝璇烽噸璇?,"retryable":true,"trace_id":"58517df5da554de19a45e2319c307ed1"}')]
+E   assert False
+E    +  where False = all(<generator object test_proxy_concurrent_cold_and_corrupt_cache_requests_are_consistent.<locals>.<genexpr> at 0x000001C801A13370>)
+_ test_proxy_staging_recovery_preserves_live_staging_active_producer_and_artifacts _
+tests\p3\test_du04_proxy_recovery.py:374: in test_proxy_staging_recovery_preserves_live_staging_active_producer_and_artifacts
+    assert proxy.status_code == 200, proxy.text
+E   AssertionError: {"code":"proxy_failed","message":"娴忚鍣ㄤ唬鐞嗘殏鏃剁敓鎴愬け璐ワ紝璇烽噸璇?,"retryable":true,"trace_id":"01aa7eb944fb4cdf9e490b49193e5a01"}
+E   assert 503 == 200
+E    +  where 503 = <Response [503 Service Unavailable]>.status_code
+______ test_project_delete_reclaims_project_proxy_staging_and_cache_only ______
+tests\p3\test_du04_proxy_recovery.py:491: in test_project_delete_reclaims_project_proxy_staging_and_cache_only
+    assert proxy_a.status_code == 200 and proxy_b.status_code == 200
+E   assert (503 == 200)
+E    +  where 503 = <Response [503 Service Unavailable]>.status_code
+============================== warnings summary ===============================
+..\AIclip-phase3-du05\.venv\Lib\site-packages\_pytest\config\__init__.py:1507
+  C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-phase3-du05\.venv\Lib\site-packages\_pytest\config\__init__.py:1507: PytestAssertRewriteWarning: Module already imported so cannot be rewritten; anyio
+    self._mark_plugins_for_rewrite(hook, disable_autoload)
+
+..\AIclip-phase3-du05\.venv\Lib\site-packages\fastapi\testclient.py:1
+  C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-phase3-du05\.venv\Lib\site-packages\fastapi\testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.
+    from starlette.testclient import TestClient as TestClient  # noqa
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ===========================
+FAILED tests/p3/test_du02.py::test_migration_checksum_future_version_partial_rollback_and_backup_failure
+FAILED tests/p3/test_du02.py::test_consistent_backup_atomic_write_and_immutable_publication
+FAILED tests/p3/test_du03.py::test_v1_to_v2_preserves_related_data_backup_and_failed_upgrade_rolls_back
+FAILED tests/p3/test_du03_workflow.py::test_collaborative_real_api_local_provider_ffmpeg_cache_and_failure_recovery
+FAILED tests/p3/test_du03_workflow.py::test_auto_mode_uses_server_side_approvals_without_waiting
+FAILED tests/p3/test_du03_workflow.py::test_fine_mode_requires_preference_before_cut_and_render
+FAILED tests/p3/test_du03_workflow.py::test_server_subtitles_persist_mapped_vtt_and_are_burned_into_real_frames
+FAILED tests/p3/test_du03_workflow.py::test_server_silent_input_skips_asr_and_exports_legal_silent_audio
+FAILED tests/p3/test_du03_workflow.py::test_server_asr_failure_warns_and_preserves_decodable_original_audio
+FAILED tests/p3/test_du03_workflow.py::test_short_music_loops_and_muting_original_removes_its_tone
+FAILED tests/p3/test_du03_workflow.py::test_complete_workspace_restart_preserves_current_artifact_and_download
+FAILED tests/p3/test_du03_workflow.py::test_selection_cache_uses_semantic_plan_and_supersedes_old_waiting_job[same-second_options0]
+FAILED tests/p3/test_du03_workflow.py::test_selection_cache_uses_semantic_plan_and_supersedes_old_waiting_job[fade-second_options1]
+FAILED tests/p3/test_du03_workflow.py::test_selection_cache_uses_semantic_plan_and_supersedes_old_waiting_job[mode-second_options2]
+FAILED tests/p3/test_du03_workflow.py::test_server_validator_boundary_rounding_is_repaired_reviewed_and_rendered
+FAILED tests/p3/test_du03_workflow.py::test_server_validator_submicrosecond_boundary_round_trip_renders
+FAILED tests/p3/test_du03_workflow.py::test_server_validator_exhaustion_preserves_previous_artifact_and_events[unknown-invalid_clip0-SOURCE_UNKNOWN]
+FAILED tests/p3/test_du03_workflow.py::test_server_validator_exhaustion_preserves_previous_artifact_and_events[nan-invalid_clip1-TIME_FINITE]
+FAILED tests/p3/test_du03_workflow.py::test_server_validator_exhaustion_preserves_previous_artifact_and_events[range-invalid_clip2-TIME_RANGE]
+FAILED tests/p3/test_du03_workflow.py::test_server_selection_cannot_invoke_render_tool_outside_stage
+FAILED tests/p3/test_du03_workflow.py::test_retry_of_waiting_analysis_job_is_completed_by_current_approval[selection]
+FAILED tests/p3/test_du03_workflow.py::test_new_assessment_immediately_fences_old_selection_and_render[render]
+FAILED tests/p3/test_du03_workflow.py::test_running_old_render_can_only_be_historical_after_goal_change
+FAILED tests/p3/test_du03_workflow.py::test_delete_completed_project_removes_approvals_artifact_and_media
+FAILED tests/p3/test_du03_workflow.py::test_fade_single_or_too_short_clips_have_visible_safe_fallback[single-clips0-\u53ea\u6709\u4e00\u4e2a\u7247\u6bb5]
+FAILED tests/p3/test_du03_workflow.py::test_fade_single_or_too_short_clips_have_visible_safe_fallback[short-clips1-\u592a\u77ed]
+FAILED tests/p3/test_du03_workflow.py::test_music_mix_fade_and_missing_or_corrupt_music_fallback[missing]
+FAILED tests/p3/test_du03_workflow.py::test_music_mix_fade_and_missing_or_corrupt_music_fallback[corrupt]
+FAILED tests/p3/test_du04.py::test_real_proxy_fallback_is_decodable_cached_and_owner_scoped
+FAILED tests/p3/test_du04_boundaries.py::test_two_user_permissions_media_ranges_and_idempotency_scope
+FAILED tests/p3/test_du04_proxy_recovery.py::test_corrupt_and_zero_byte_proxy_caches_are_repaired_with_real_media
+FAILED tests/p3/test_du04_proxy_recovery.py::test_proxy_concurrent_cold_and_corrupt_cache_requests_are_consistent
+FAILED tests/p3/test_du04_proxy_recovery.py::test_proxy_staging_recovery_preserves_live_staging_active_producer_and_artifacts
+FAILED tests/p3/test_du04_proxy_recovery.py::test_project_delete_reclaims_project_proxy_staging_and_cache_only
+34 failed, 2 warnings in 92.33s (0:01:32)

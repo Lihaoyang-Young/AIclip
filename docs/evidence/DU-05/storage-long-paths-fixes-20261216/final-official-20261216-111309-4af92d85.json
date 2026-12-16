@@ -1,0 +1,48 @@
+{
+  "command": [
+    "C:\\Users\\lpp\\AppData\\Local\\Temp\\opencode\\AIclip-phase3-du05\\.venv\\Scripts\\python.exe",
+    "-m",
+    "pytest",
+    "tests/p3/test_du03.py::test_audio_asset_upload_probe_and_media_download",
+    "tests/p3/test_du03_workflow.py::test_custom_assessment_prompt_keeps_goal_and_exact_skill_nodes",
+    "-q",
+    "-s",
+    "--tb=short",
+    "-rA",
+    "-p",
+    "no:cacheprovider",
+    "--rootdir=C:\\Users\\lpp\\AppData\\Local\\Temp\\opencode\\AIclip-recovery-storage-fixes-20261216",
+    "--basetemp=C:\\Users\\lpp\\AppData\\Local\\Temp\\opencode\\AIclip-recovery-storage-fixes-20261216\\runtime\\7ccf45ae\\xxxxxxxxxxxxxxxxxxx",
+    "--junitxml=C:\\Users\\lpp\\AppData\\Local\\Temp\\opencode\\AIclip-recovery-storage-fixes-20261216\\docs\\evidence\\DU-05\\storage-long-paths-fixes-20261216\\final-official-20261216-111309-4af92d85.xml"
+  ],
+  "cwd": "C:\\Users\\lpp\\AppData\\Local\\Temp\\opencode\\AIclip-recovery-storage-fixes-20261216",
+  "basetemp": "C:\\Users\\lpp\\AppData\\Local\\Temp\\opencode\\AIclip-recovery-storage-fixes-20261216\\runtime\\7ccf45ae\\xxxxxxxxxxxxxxxxxxx",
+  "basetemp_python_characters": 116,
+  "basetemp_utf16_units": 116,
+  "head": "710d8b0da12f1f4a7d04d9489d38a568830fec39",
+  "working_tree": "",
+  "files_sha256": {
+    "server/storage.py": "a6149b575d63587e68cf0540c8a4e5558bb930d5ebe2ebf8a5efd2b01050f559",
+    "tests/p3/test_storage_long_paths.py": "bad4461e4a2105c7508bdc9d0303da7a3e2490e536e5e618b899e7250e5a5d36",
+    "tests/p3/test_storage_unicode_paths.py": "07154784902b7fbfe7a257ea4cba914841e82b083afde8f1c88bdbbc88c7c3eb"
+  },
+  "python": "3.13.14 (tags/v3.13.14:fd17997, Jun 10 2026, 13:03:48) [MSC v.1944 64 bit (AMD64)]",
+  "platform": "Windows-11-10.0.26300-SP0",
+  "phase": "final",
+  "returncode": 0,
+  "elapsed_seconds": 8.722,
+  "suites": [
+    {
+      "name": "pytest",
+      "errors": "0",
+      "failures": "0",
+      "skipped": "0",
+      "tests": "2",
+      "time": "6.560",
+      "timestamp": "2026-12-16T11:13:11.306395+08:00",
+      "hostname": "RedmiBook14pro2026"
+    }
+  ],
+  "log_sha256": "cec421b626684eee2edc274a7d774238ff28f720a468643f1eaa8418a50c04e8",
+  "junit_sha256": "af4656c35a473fb2294e835584146697f6a0d8d525a6ac32f3ab8632e0971f36"
+}

@@ -12,6 +12,7 @@ from urllib.parse import urlsplit, urlunsplit
 
 from .analyzer import DEFAULT_API_URL, _api_key, _is_secure_url, _request_model
 from .editor import _run
+from .filesystem import io_path
 from .schemas import EditPlan, Source
 
 
@@ -51,10 +52,10 @@ def _transcribe(
         "-t", f"{end-start:.9f}", "-af", "aresample=16000:async=1:first_pts=0",
         "-ac", "1", "-c:a", "pcm_s16le", str(audio),
     ], cancel_event=cancel_event)
-    with wave.open(str(audio)) as recording:
+    with wave.open(str(io_path(audio))) as recording:
         if recording.getnframes() == 0:
             return [], {}
-    data = "data:audio/wav;base64," + base64.b64encode(audio.read_bytes()).decode("ascii")
+    data = "data:audio/wav;base64," + base64.b64encode(io_path(audio).read_bytes()).decode("ascii")
     payload = {
         "model": _MODEL,
         "input": {"messages": [{"role": "user", "content": [
@@ -108,7 +109,7 @@ def transcribe_selected(
     if not allow_dotenv and not api_key:
         return [], ("语音识别服务未配置，已跳过字幕；不会读取仓库旧配置。",)
     rows, calls, failed = [], [], set()
-    with TemporaryDirectory(prefix=".asr-", dir=job_dir) as directory:
+    with TemporaryDirectory(prefix=".asr-", dir=io_path(job_dir, force_extended=True)) as directory:
         audio = Path(directory) / "selected.wav"
         for source, intervals in selected:
             for start, finish in intervals:
@@ -133,7 +134,7 @@ def transcribe_selected(
                         record.update(meta, status="success")
                     calls.append(record)
                     start = end
-    (job_dir / "transcription_meta.json").write_text(
+    io_path(job_dir / "transcription_meta.json").write_text(
         json.dumps({"model": _MODEL, "calls": calls}, ensure_ascii=False, indent=2),
         encoding="utf-8",
     )

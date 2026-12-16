@@ -12,6 +12,7 @@ import subprocess
 import threading
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
+from core.filesystem import io_path
 from typing import Any
 
 import pytest
@@ -265,7 +266,7 @@ def _stored_media_path(app: Any, asset_id: str) -> Path:
             "SELECT storage_key FROM assets WHERE asset_id = ?", (asset_id,),
         ).fetchone()
     assert row is not None
-    return app.state.asset_service.store.resolve(row["storage_key"])
+    return io_path(app.state.asset_service.store.resolve(row["storage_key"]))
 
 
 def _set_asset_hash(app: Any, asset_id: str, content_hash: str) -> None:

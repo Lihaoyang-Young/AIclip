@@ -5,6 +5,8 @@ import json
 import sqlite3
 from html import escape
 from pathlib import Path
+from core.filesystem import io_path
+from core.editor import _ffmpeg_path, _subtitles_filter
 from tempfile import TemporaryDirectory
 from typing import Any
 
@@ -106,7 +108,7 @@ class TimelineRenderer:
             raise ServiceError(422, "empty_timeline", "Timeline没有可渲染的视频片段")
         context.check(progress=0.05)
         workdir = self.settings.work_root / f"{claimed.job_id}-{claimed.attempt}" / "timeline-render"
-        workdir.mkdir(parents=True, exist_ok=True)
+        io_path(workdir).mkdir(parents=True, exist_ok=True)
         result = self._render(timeline, workdir, context)
         expected_us = quantized_duration_us(timeline)
         artifact = self.artifacts.publish(
@@ -149,7 +151,7 @@ class TimelineRenderer:
             effects.append("已静音原声")
         if any(clip for track in timeline.tracks if track.role == "music" for clip in track.clips if not clip.muted):
             effects.append("已加入背景配乐")
-        with TemporaryDirectory(prefix=".timeline-", dir=workdir.resolve()) as directory:
+        with TemporaryDirectory(prefix=".timeline-", dir=io_path(workdir.resolve(), force_extended=True)) as directory:
             temp = Path(directory)
             context.check(progress=0.1)
             base, fade_map, fade_count, fade_warning = self._video(timeline, temp, context)
@@ -162,13 +164,13 @@ class TimelineRenderer:
             vtt_path = None
             if subtitles:
                 vtt_path = temp / "captions.vtt"
-                vtt_path.write_text(subtitles, encoding="utf-8")
+                io_path(vtt_path).write_text(subtitles, encoding="utf-8")
             pending = temp / "pending.mp4"
             self._mux(timeline, base, audio_files, vtt_path, pending, temp, context)
             context.check(progress=0.9)
-            if output.exists():
+            if io_path(output).exists():
                 raise ServiceError(409, "render_output_exists", "当前attempt已有输出，未覆盖")
-            pending.replace(output)
+            io_path(pending).replace(io_path(output))
         return {"output": output, "warnings": warnings, "effects": effects, "subtitles_vtt": subtitles}
 
     def _video(
@@ -219,12 +221,12 @@ class TimelineRenderer:
             self._black(timeline, total_frames - previous_end, temp / name, context)
             files.append(name)
         manifest = temp / "video.ffconcat"
-        manifest.write_text("\n".join(f"file '{name}'" for name in files) + "\n", encoding="ascii")
+        io_path(manifest).write_text("\n".join(f"file '{name}'" for name in files) + "\n", encoding="ascii")
         base = temp / "base.mov"
         _run("ffmpeg", "合成Timeline画面", [
             "-hide_banner", "-loglevel", "error", "-xerror", "-f", "concat", "-safe", "0",
-            "-i", manifest.name, "-map", "0:v:0", "-c", "copy", str(base),
-        ], cwd=temp, cancel_event=context.cancel_event)
+            "-i", _ffmpeg_path(manifest), "-map", "0:v:0", "-c", "copy", str(base),
+        ], cancel_event=context.cancel_event)
         fade_warning = None
         if timeline.metadata.get("fade"):
             if len(clips) > 1 and any(value == 0 for value in fades):
@@ -395,7 +397,7 @@ class TimelineRenderer:
             args.extend(["-f", "lavfi", "-i", f"anullsrc=r={sample_rate}:cl=stereo", "-map", "1:a:0"])
         args.extend(["-map", "0:v:0"])
         if vtt is not None:
-            args.extend(["-vf", f"subtitles={vtt.name}", "-c:v", "libx264", "-preset", "veryfast", "-crf", "20"])
+            args.extend(["-vf", _subtitles_filter(vtt), "-c:v", "libx264", "-preset", "veryfast", "-crf", "20"])
         else:
             args.extend(["-c:v", "copy"])
         args.extend([
@@ -403,4 +405,4 @@ class TimelineRenderer:
             "-t", _seconds(quantized_duration_us(timeline)), "-movflags", "+faststart",
             "-video_track_timescale", str(timeline.fps.num * 1000), str(output),
         ])
-        _run("ffmpeg", "封装Timeline成片", args, cwd=cwd, cancel_event=context.cancel_event)
+        _run("ffmpeg", "封装Timeline成片", args, cancel_event=context.cancel_event)

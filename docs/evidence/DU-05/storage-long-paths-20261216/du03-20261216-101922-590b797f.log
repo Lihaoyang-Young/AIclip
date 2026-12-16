@@ -1,0 +1,318 @@
+F........FFFFFFF...FFFF...FFFFFF.....F.FF...FFFFF                        [100%]
+================================== FAILURES ===================================
+__ test_v1_to_v2_preserves_related_data_backup_and_failed_upgrade_rolls_back __
+server\database.py:532: in _backup_locked
+    destination = sqlite3.connect(temporary, isolation_level=None)
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   sqlite3.OperationalError: unable to open database file
+
+The above exception was the direct cause of the following exception:
+tests\p3\test_du03.py:138: in test_v1_to_v2_preserves_related_data_backup_and_failed_upgrade_rolls_back
+    database.initialize()
+server\database.py:458: in initialize
+    self._migrate(
+server\database.py:491: in _migrate
+    backup_path = self._backup_locked(
+server\database.py:557: in _backup_locked
+    raise MigrationError("Consistent pre-migration backup failed") from exc
+E   server.database.MigrationError: Consistent pre-migration backup failed
+_ test_collaborative_real_api_local_provider_ffmpeg_cache_and_failure_recovery _
+tests\p3\test_du03_workflow.py:522: in test_collaborative_real_api_local_provider_ffmpeg_cache_and_failure_recovery
+    assert selection["status"] == "waiting_approval", (
+E   AssertionError: ('internal_error', '任务执行失败，可安全重试')
+E   assert 'failed' == 'waiting_approval'
+E     
+E     - waiting_approval
+E     + failed
+__________ test_auto_mode_uses_server_side_approvals_without_waiting __________
+tests\p3\test_du03_workflow.py:723: in test_auto_mode_uses_server_side_approvals_without_waiting
+    assert worker.run_once() and worker.run_once() and worker.run_once()
+E   assert (True and True and False)
+E    +  where True = run_once()
+E    +    where run_once = <server.worker.Worker object at 0x0000021B46B6BE10>.run_once
+E    +  and   True = run_once()
+E    +    where run_once = <server.worker.Worker object at 0x0000021B46B6BE10>.run_once
+E    +  and   False = run_once()
+E    +    where run_once = <server.worker.Worker object at 0x0000021B46B6BE10>.run_once
+__________ test_fine_mode_requires_preference_before_cut_and_render ___________
+tests\p3\test_du03_workflow.py:756: in test_fine_mode_requires_preference_before_cut_and_render
+    assert workspace["workflow_stage"] == "preference_review", workspace["jobs"]
+E   AssertionError: [{'job_id': '3f7cb1cb0fbc4d2492f8b16c31ab46ee', 'project_id': 'da2ba899-05c1-49ab-9e33-8e68081dcc1f', 'type': 'assessm...bd84f3c19a196b8b', 'project_id': 'da2ba899-05c1-49ab-9e33-8e68081dcc1f', 'type': 'selection', 'status': 'failed', ...}]
+E   assert 'prepare_edit' == 'preference_review'
+E     
+E     - preference_review
+E     + prepare_edit
+__ test_server_subtitles_persist_mapped_vtt_and_are_burned_into_real_frames ___
+tests\p3\test_du03_workflow.py:789: in test_server_subtitles_persist_mapped_vtt_and_are_burned_into_real_frames
+    workspace = _finish_collaborative_render(client, worker, project["project_id"])
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests\p3\test_du03_workflow.py:395: in _finish_collaborative_render
+    _approve(client, project_id, "cut")
+tests\p3\test_du03_workflow.py:330: in _approve
+    assert ref, json.dumps(workspace["jobs"], ensure_ascii=False)
+E   AssertionError: [{"job_id": "eb1d1bee155f4cff8703b41506876b00", "project_id": "96c97332-e441-483a-8711-6d34c43fb70f", "type": "assessment", "status": "succeeded", "input_revision": 4, "input_hash": "1e237efb51336fda7d8d0486bbbb1f9f14b7420fce20e91e262e7b431481ac53", "attempt": 1, "progress": 1.0, "cancel_requested": false, "result": {"cached": false, "creation_plan_ref": {"hash": "902ed5d81014c47a392740b270d283631b74f209d9ea842b08edce15b7ccdede", "kind": "creation_plan", "revision": 1}, "provider_calls": 1}, "error_code": null, "error_message": null, "retry_of_job_id": null, "created_at": "2026-12-16T02:19:50.411703Z", "updated_at": "2026-12-16T02:19:51.249269Z", "finished_at": "2026-12-16T02:19:51.249269Z"}, {"job_id": "c212bedde42e47a5bd0c19635c9e5c2e", "project_id": "96c97332-e441-483a-8711-6d34c43fb70f", "type": "selection", "status": "failed", "input_revision": 7, "input_hash": "0a75525b9bbdfc8d58375d1a7f0a83719225ac0b9f9677179e43e673f1f9cb90", "attempt": 1, "progress": 0.0, "cancel_requested": false, "result": null, "error_code": "internal_error", "error_message": "任务执行失败，可安全重试", "retry_of_job_id": null, "created_at": "2026-12-16T02:19:51.292478Z", "updated_at": "2026-12-16T02:19:51.807721Z", "finished_at": "2026-12-16T02:19:51.807721Z"}]
+E   assert None
+______ test_server_silent_input_skips_asr_and_exports_legal_silent_audio ______
+tests\p3\test_du03_workflow.py:830: in test_server_silent_input_skips_asr_and_exports_legal_silent_audio
+    workspace = _finish_collaborative_render(client, worker, project["project_id"])
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests\p3\test_du03_workflow.py:395: in _finish_collaborative_render
+    _approve(client, project_id, "cut")
+tests\p3\test_du03_workflow.py:330: in _approve
+    assert ref, json.dumps(workspace["jobs"], ensure_ascii=False)
+E   AssertionError: [{"job_id": "3a83d86efc694ca3b431dd817bb2abe3", "project_id": "0c02c1b1-fb88-42e3-a505-8a05cf02c9b5", "type": "assessment", "status": "succeeded", "input_revision": 4, "input_hash": "d663a7a17d9af1ed44d573e22f1c02a3b42e6807df1537af50c248ce5106af9b", "attempt": 1, "progress": 1.0, "cancel_requested": false, "result": {"cached": false, "creation_plan_ref": {"hash": "027a7a161692af692bd45cbcc57e7d7b7c7879d17a5809ed7847a0a07f450f55", "kind": "creation_plan", "revision": 1}, "provider_calls": 1}, "error_code": null, "error_message": null, "retry_of_job_id": null, "created_at": "2026-12-16T02:19:53.273208Z", "updated_at": "2026-12-16T02:19:54.137476Z", "finished_at": "2026-12-16T02:19:54.137476Z"}, {"job_id": "02639ba1771e4530bc3b8fa7e4b3bfae", "project_id": "0c02c1b1-fb88-42e3-a505-8a05cf02c9b5", "type": "selection", "status": "failed", "input_revision": 7, "input_hash": "190ab1c17fdaef684a5c18354e04d4895aed61850702301b4f9e6d05f5add317", "attempt": 1, "progress": 0.0, "cancel_requested": false, "result": null, "error_code": "internal_error", "error_message": "任务执行失败，可安全重试", "retry_of_job_id": null, "created_at": "2026-12-16T02:19:54.166730Z", "updated_at": "2026-12-16T02:19:54.606579Z", "finished_at": "2026-12-16T02:19:54.606579Z"}]
+E   assert None
+____ test_server_asr_failure_warns_and_preserves_decodable_original_audio _____
+tests\p3\test_du03_workflow.py:871: in test_server_asr_failure_warns_and_preserves_decodable_original_audio
+    workspace = _finish_collaborative_render(client, worker, project["project_id"])
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests\p3\test_du03_workflow.py:395: in _finish_collaborative_render
+    _approve(client, project_id, "cut")
+tests\p3\test_du03_workflow.py:330: in _approve
+    assert ref, json.dumps(workspace["jobs"], ensure_ascii=False)
+E   AssertionError: [{"job_id": "e8a3602dc90b41f281e7ca9b9fe73a02", "project_id": "ddb97955-4d10-42d0-80ca-3f1f26c4e8f2", "type": "assessment", "status": "succeeded", "input_revision": 4, "input_hash": "4bdf00263e60d7dbe2a40b9ac3994c964c469bde8b879dca8f7e4d9c20cec715", "attempt": 1, "progress": 1.0, "cancel_requested": false, "result": {"cached": false, "creation_plan_ref": {"hash": "796c25520fef6d24eb5347584a3858167e074e1fa1c477fc9121a77dd6c4c1d8", "kind": "creation_plan", "revision": 1}, "provider_calls": 1}, "error_code": null, "error_message": null, "retry_of_job_id": null, "created_at": "2026-12-16T02:19:56.087127Z", "updated_at": "2026-12-16T02:19:56.934223Z", "finished_at": "2026-12-16T02:19:56.934223Z"}, {"job_id": "ea8f291c11d247fdb436580a61a28d97", "project_id": "ddb97955-4d10-42d0-80ca-3f1f26c4e8f2", "type": "selection", "status": "failed", "input_revision": 7, "input_hash": "07b62b3b51bbb3434914d02f2462d4e28c61f4e91b0d3f68cde0c76e4f94db0b", "attempt": 1, "progress": 0.0, "cancel_requested": false, "result": null, "error_code": "internal_error", "error_message": "任务执行失败，可安全重试", "retry_of_job_id": null, "created_at": "2026-12-16T02:19:56.973786Z", "updated_at": "2026-12-16T02:19:57.380219Z", "finished_at": "2026-12-16T02:19:57.380219Z"}]
+E   assert None
+_________ test_short_music_loops_and_muting_original_removes_its_tone _________
+tests\p3\test_du03_workflow.py:924: in test_short_music_loops_and_muting_original_removes_its_tone
+    workspace = _finish_collaborative_render(client, worker, project["project_id"])
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests\p3\test_du03_workflow.py:395: in _finish_collaborative_render
+    _approve(client, project_id, "cut")
+tests\p3\test_du03_workflow.py:330: in _approve
+    assert ref, json.dumps(workspace["jobs"], ensure_ascii=False)
+E   AssertionError: [{"job_id": "0fadcb9c224e428cb1bab487de94e559", "project_id": "98cde2b1-b3c9-4d02-a4ff-aa1a44de47a5", "type": "assessment", "status": "succeeded", "input_revision": 5, "input_hash": "6027f4ae2efff764ebf19aca76dd2a6818e3c60693fd8cdd1b8f911df3d6d8e3", "attempt": 1, "progress": 1.0, "cancel_requested": false, "result": {"cached": false, "creation_plan_ref": {"hash": "20a93c86202f39a4247b2584d3b1d07751667242cd763d48ba0478e106bcc5d6", "kind": "creation_plan", "revision": 1}, "provider_calls": 1}, "error_code": null, "error_message": null, "retry_of_job_id": null, "created_at": "2026-12-16T02:19:59.232547Z", "updated_at": "2026-12-16T02:20:00.179987Z", "finished_at": "2026-12-16T02:20:00.179987Z"}, {"job_id": "c74544705f874cba88802bb58e25d11d", "project_id": "98cde2b1-b3c9-4d02-a4ff-aa1a44de47a5", "type": "selection", "status": "failed", "input_revision": 8, "input_hash": "316b0fdcf824c4fbdba869273cd5b1cd78ccb65f931d667b87ba564157cdf9ea", "attempt": 1, "progress": 0.0, "cancel_requested": false, "result": null, "error_code": "internal_error", "error_message": "任务执行失败，可安全重试", "retry_of_job_id": null, "created_at": "2026-12-16T02:20:00.227226Z", "updated_at": "2026-12-16T02:20:00.755220Z", "finished_at": "2026-12-16T02:20:00.755220Z"}]
+E   assert None
+___ test_complete_workspace_restart_preserves_current_artifact_and_download ___
+tests\p3\test_du03_workflow.py:1184: in test_complete_workspace_restart_preserves_current_artifact_and_download
+    before = _finish_collaborative_render(client, worker, project["project_id"])
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests\p3\test_du03_workflow.py:395: in _finish_collaborative_render
+    _approve(client, project_id, "cut")
+tests\p3\test_du03_workflow.py:330: in _approve
+    assert ref, json.dumps(workspace["jobs"], ensure_ascii=False)
+E   AssertionError: [{"job_id": "1c11b62292814e3ba629b56c6b7e81d4", "project_id": "524fe713-d538-44ec-8ae9-7b35aa14e2f7", "type": "assessment", "status": "succeeded", "input_revision": 4, "input_hash": "c28821c9613cde0cf90d39e4255544637aa880552fc73101cd0d33631afb8600", "attempt": 1, "progress": 1.0, "cancel_requested": false, "result": {"cached": false, "creation_plan_ref": {"hash": "2e85306ac67c85bb735c78c7e991107eb8f7a38ef8b180fd17f9aff422b65c8e", "kind": "creation_plan", "revision": 1}, "provider_calls": 1}, "error_code": null, "error_message": null, "retry_of_job_id": null, "created_at": "2026-12-16T02:20:09.639851Z", "updated_at": "2026-12-16T02:20:10.501522Z", "finished_at": "2026-12-16T02:20:10.501522Z"}, {"job_id": "f1994aea4cec4b4da240a45bd8f3ffe5", "project_id": "524fe713-d538-44ec-8ae9-7b35aa14e2f7", "type": "selection", "status": "failed", "input_revision": 7, "input_hash": "40cd05072ee563668692be37393f048e0ba58c6f79d60e918164a0a00bbf57ae", "attempt": 1, "progress": 0.0, "cancel_requested": false, "result": null, "error_code": "internal_error", "error_message": "任务执行失败，可安全重试", "retry_of_job_id": null, "created_at": "2026-12-16T02:20:10.547020Z", "updated_at": "2026-12-16T02:20:11.030713Z", "finished_at": "2026-12-16T02:20:11.030713Z"}]
+E   assert None
+_ test_selection_cache_uses_semantic_plan_and_supersedes_old_waiting_job[same-second_options0] _
+tests\p3\test_du03_workflow.py:1232: in test_selection_cache_uses_semantic_plan_and_supersedes_old_waiting_job
+    assert old_selection["status"] == "waiting_approval"
+E   AssertionError: assert 'failed' == 'waiting_approval'
+E     
+E     - waiting_approval
+E     + failed
+_ test_selection_cache_uses_semantic_plan_and_supersedes_old_waiting_job[fade-second_options1] _
+tests\p3\test_du03_workflow.py:1232: in test_selection_cache_uses_semantic_plan_and_supersedes_old_waiting_job
+    assert old_selection["status"] == "waiting_approval"
+E   AssertionError: assert 'failed' == 'waiting_approval'
+E     
+E     - waiting_approval
+E     + failed
+_ test_selection_cache_uses_semantic_plan_and_supersedes_old_waiting_job[mode-second_options2] _
+tests\p3\test_du03_workflow.py:1232: in test_selection_cache_uses_semantic_plan_and_supersedes_old_waiting_job
+    assert old_selection["status"] == "waiting_approval"
+E   AssertionError: assert 'failed' == 'waiting_approval'
+E     
+E     - waiting_approval
+E     + failed
+__ test_server_validator_boundary_rounding_is_repaired_reviewed_and_rendered __
+tests\p3\test_du03_workflow.py:1508: in test_server_validator_boundary_rounding_is_repaired_reviewed_and_rendered
+    assert selection["status"] == "waiting_approval"
+E   AssertionError: assert 'failed' == 'waiting_approval'
+E     
+E     - waiting_approval
+E     + failed
+______ test_server_validator_submicrosecond_boundary_round_trip_renders _______
+tests\p3\test_du03_workflow.py:1567: in test_server_validator_submicrosecond_boundary_round_trip_renders
+    assert workspace["edit_plan"]["clips"][0]["end_us"] == 2_000_000
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   TypeError: 'NoneType' object is not subscriptable
+_ test_server_validator_exhaustion_preserves_previous_artifact_and_events[unknown-invalid_clip0-SOURCE_UNKNOWN] _
+tests\p3\test_du03_workflow.py:1604: in test_server_validator_exhaustion_preserves_previous_artifact_and_events
+    initial = _finish_collaborative_render(client, worker, project["project_id"])
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests\p3\test_du03_workflow.py:395: in _finish_collaborative_render
+    _approve(client, project_id, "cut")
+tests\p3\test_du03_workflow.py:330: in _approve
+    assert ref, json.dumps(workspace["jobs"], ensure_ascii=False)
+E   AssertionError: [{"job_id": "2357832c8c0c408d8b295de698ae28d1", "project_id": "b72ec03a-905f-47ec-9561-d1ade7efd1f2", "type": "assessment", "status": "succeeded", "input_revision": 4, "input_hash": "69267934c35a84ceae1279d132228abcdf3a256d82b0e1feb360ef5f0ef980d1", "attempt": 1, "progress": 1.0, "cancel_requested": false, "result": {"cached": false, "creation_plan_ref": {"hash": "ca8e13fdc39dd4ff64135bc7a20552834426852757fbc1269d6b52b41b63ea7a", "kind": "creation_plan", "revision": 1}, "provider_calls": 1}, "error_code": null, "error_message": null, "retry_of_job_id": null, "created_at": "2026-12-16T02:20:48.447641Z", "updated_at": "2026-12-16T02:20:49.259272Z", "finished_at": "2026-12-16T02:20:49.259272Z"}, {"job_id": "bf4e1f1130a54ddbaebac0e95723ed64", "project_id": "b72ec03a-905f-47ec-9561-d1ade7efd1f2", "type": "selection", "status": "failed", "input_revision": 7, "input_hash": "7ac0d4e3f0a66d4d2d30c76e53c73a8a90ca2ac09d318775d062b045ef28514d", "attempt": 1, "progress": 0.0, "cancel_requested": false, "result": null, "error_code": "internal_error", "error_message": "任务执行失败，可安全重试", "retry_of_job_id": null, "created_at": "2026-12-16T02:20:49.314263Z", "updated_at": "2026-12-16T02:20:49.858287Z", "finished_at": "2026-12-16T02:20:49.858287Z"}]
+E   assert None
+_ test_server_validator_exhaustion_preserves_previous_artifact_and_events[nan-invalid_clip1-TIME_FINITE] _
+tests\p3\test_du03_workflow.py:1604: in test_server_validator_exhaustion_preserves_previous_artifact_and_events
+    initial = _finish_collaborative_render(client, worker, project["project_id"])
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests\p3\test_du03_workflow.py:395: in _finish_collaborative_render
+    _approve(client, project_id, "cut")
+tests\p3\test_du03_workflow.py:330: in _approve
+    assert ref, json.dumps(workspace["jobs"], ensure_ascii=False)
+E   AssertionError: [{"job_id": "22a4ebcd09a546efa34c1bc4ce852341", "project_id": "e14384ba-e017-41c6-bfb5-8cb3b4dce9f5", "type": "assessment", "status": "succeeded", "input_revision": 4, "input_hash": "ba8118556c2bef4994c8f4db0d4a79e2930eee9e1e6c9f958a2a409bc2ce58dd", "attempt": 1, "progress": 1.0, "cancel_requested": false, "result": {"cached": false, "creation_plan_ref": {"hash": "d29ad428000f85e50784262aee20f0fb4da3723050a6e67e4a0732164a797283", "kind": "creation_plan", "revision": 1}, "provider_calls": 1}, "error_code": null, "error_message": null, "retry_of_job_id": null, "created_at": "2026-12-16T02:20:51.210615Z", "updated_at": "2026-12-16T02:20:52.139919Z", "finished_at": "2026-12-16T02:20:52.139919Z"}, {"job_id": "add0307bc622421b9f20cc51cc928ec4", "project_id": "e14384ba-e017-41c6-bfb5-8cb3b4dce9f5", "type": "selection", "status": "failed", "input_revision": 7, "input_hash": "5aaaa3b2b09b82c86f3bad0e48c3d06daf1b43ffa854d8511fb1624e7ada6784", "attempt": 1, "progress": 0.0, "cancel_requested": false, "result": null, "error_code": "internal_error", "error_message": "任务执行失败，可安全重试", "retry_of_job_id": null, "created_at": "2026-12-16T02:20:52.186579Z", "updated_at": "2026-12-16T02:20:52.738705Z", "finished_at": "2026-12-16T02:20:52.738705Z"}]
+E   assert None
+_ test_server_validator_exhaustion_preserves_previous_artifact_and_events[range-invalid_clip2-TIME_RANGE] _
+tests\p3\test_du03_workflow.py:1604: in test_server_validator_exhaustion_preserves_previous_artifact_and_events
+    initial = _finish_collaborative_render(client, worker, project["project_id"])
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests\p3\test_du03_workflow.py:395: in _finish_collaborative_render
+    _approve(client, project_id, "cut")
+tests\p3\test_du03_workflow.py:330: in _approve
+    assert ref, json.dumps(workspace["jobs"], ensure_ascii=False)
+E   AssertionError: [{"job_id": "a99cb06e98964dedbe688d5cad33c446", "project_id": "812ba0a9-8043-4e05-8b32-148938422314", "type": "assessment", "status": "succeeded", "input_revision": 4, "input_hash": "fc8148092862e784570c003c7ef529c0976266f9e1b03ad9011c332f11b3baea", "attempt": 1, "progress": 1.0, "cancel_requested": false, "result": {"cached": false, "creation_plan_ref": {"hash": "e35647041dca8f0f9bd21d9f35e18f365d456aca5c2488f2c9c2942ff38058e3", "kind": "creation_plan", "revision": 1}, "provider_calls": 1}, "error_code": null, "error_message": null, "retry_of_job_id": null, "created_at": "2026-12-16T02:20:54.046461Z", "updated_at": "2026-12-16T02:20:55.046734Z", "finished_at": "2026-12-16T02:20:55.046734Z"}, {"job_id": "a1a4ef06501e434fa71d06d76ee25f5d", "project_id": "812ba0a9-8043-4e05-8b32-148938422314", "type": "selection", "status": "failed", "input_revision": 7, "input_hash": "1682887fbd0444c39b0859c9662f1d4fde95870e2955eab326a672fcad42ea02", "attempt": 1, "progress": 0.0, "cancel_requested": false, "result": null, "error_code": "internal_error", "error_message": "任务执行失败，可安全重试", "retry_of_job_id": null, "created_at": "2026-12-16T02:20:55.104511Z", "updated_at": "2026-12-16T02:20:55.623761Z", "finished_at": "2026-12-16T02:20:55.623761Z"}]
+E   assert None
+________ test_server_selection_cannot_invoke_render_tool_outside_stage ________
+tests\p3\test_du03_workflow.py:1668: in test_server_selection_cannot_invoke_render_tool_outside_stage
+    assert selection["status"] == "failed" and selection["error_code"] == "invalid_edit_plan"
+E   AssertionError: assert ('failed' == 'failed'
+E     
+E       failed and 'internal_error' == 'invalid_edit_plan'
+E     
+E     - invalid_edit_plan
+E     + internal_error)
+_ test_retry_of_waiting_analysis_job_is_completed_by_current_approval[selection] _
+tests\p3\test_du03_workflow.py:1954: in test_retry_of_waiting_analysis_job_is_completed_by_current_approval
+    assert waiting["status"] == "waiting_approval", json.dumps(waiting)
+E   AssertionError: {"job_id": "99c7f4984edd4cc892d50fefd65711af", "project_id": "2313c2a3-77d2-4eec-a48a-89d05d8fbaf2", "type": "selection", "status": "failed", "input_revision": 8, "input_hash": "5a548f526acafa6601f977909ff4017245e60fbd8b6512a06e4414799454b829", "attempt": 2, "progress": 0.0, "cancel_requested": false, "result": null, "error_code": "internal_error", "error_message": "\u4efb\u52a1\u6267\u884c\u5931\u8d25\uff0c\u53ef\u5b89\u5168\u91cd\u8bd5", "retry_of_job_id": "2b6a7854bc524234aed0dc58a222ee8a", "created_at": "2026-12-16T02:21:17.553701Z", "updated_at": "2026-12-16T02:21:18.263490Z", "finished_at": "2026-12-16T02:21:18.263490Z"}
+E   assert 'failed' == 'waiting_approval'
+E     
+E     - waiting_approval
+E     + failed
+___ test_new_assessment_immediately_fences_old_selection_and_render[render] ___
+tests\p3\test_du03_workflow.py:1991: in test_new_assessment_immediately_fences_old_selection_and_render
+    _approve(client, project["project_id"], "cut")
+tests\p3\test_du03_workflow.py:330: in _approve
+    assert ref, json.dumps(workspace["jobs"], ensure_ascii=False)
+E   AssertionError: [{"job_id": "0333720e3f8542a1b10d48f0263b6df5", "project_id": "698506be-ba4f-4625-96de-78b08f614287", "type": "assessment", "status": "succeeded", "input_revision": 4, "input_hash": "76daad2203a133586aec79f0b0ecf1af63e18368e33590d01b92ab4242b385c1", "attempt": 1, "progress": 1.0, "cancel_requested": false, "result": {"cached": false, "creation_plan_ref": {"hash": "dc90cb567d014b3fdc524f756a295d9bcb7ff448e74308ce894d5663030288c7", "kind": "creation_plan", "revision": 1}, "provider_calls": 1}, "error_code": null, "error_message": null, "retry_of_job_id": null, "created_at": "2026-12-16T02:21:23.225990Z", "updated_at": "2026-12-16T02:21:24.023300Z", "finished_at": "2026-12-16T02:21:24.023300Z"}, {"job_id": "2b6f830b50d047fdbab5f870bc5c4c68", "project_id": "698506be-ba4f-4625-96de-78b08f614287", "type": "selection", "status": "failed", "input_revision": 7, "input_hash": "7cff6a3fb00d62fbf9b9b32a38ef710e2d99d429f369fde8ca3cb66e6d851a77", "attempt": 1, "progress": 0.0, "cancel_requested": false, "result": null, "error_code": "internal_error", "error_message": "任务执行失败，可安全重试", "retry_of_job_id": null, "created_at": "2026-12-16T02:21:24.059183Z", "updated_at": "2026-12-16T02:21:24.585051Z", "finished_at": "2026-12-16T02:21:24.585051Z"}]
+E   assert None
+______ test_running_old_render_can_only_be_historical_after_goal_change _______
+tests\p3\test_du03_workflow.py:2047: in test_running_old_render_can_only_be_historical_after_goal_change
+    _approve(client, project["project_id"], "cut")
+tests\p3\test_du03_workflow.py:330: in _approve
+    assert ref, json.dumps(workspace["jobs"], ensure_ascii=False)
+E   AssertionError: [{"job_id": "87f5f0b8aee9431e974cf9b85e9d4a6c", "project_id": "8d0de84f-73a9-4a3b-996d-45c4a0b91fe2", "type": "assessment", "status": "succeeded", "input_revision": 4, "input_hash": "04a003bb2147c4e5e7fd5a4ffdfd491b3efb9640007863271ae108a2414eb94a", "attempt": 1, "progress": 1.0, "cancel_requested": false, "result": {"cached": false, "creation_plan_ref": {"hash": "cdb05ad7433e2a4273c65409db61e4a8428db7821e99f297631aa4ac0beccb26", "kind": "creation_plan", "revision": 1}, "provider_calls": 1}, "error_code": null, "error_message": null, "retry_of_job_id": null, "created_at": "2026-12-16T02:21:26.171094Z", "updated_at": "2026-12-16T02:21:27.043370Z", "finished_at": "2026-12-16T02:21:27.043370Z"}, {"job_id": "030a33ad67de470db097e3bcb0f03947", "project_id": "8d0de84f-73a9-4a3b-996d-45c4a0b91fe2", "type": "selection", "status": "failed", "input_revision": 7, "input_hash": "9af6707708b0922633012278fe4444a4f364a3649aa204694bb903b474eacf03", "attempt": 1, "progress": 0.0, "cancel_requested": false, "result": null, "error_code": "internal_error", "error_message": "任务执行失败，可安全重试", "retry_of_job_id": null, "created_at": "2026-12-16T02:21:27.098314Z", "updated_at": "2026-12-16T02:21:27.658041Z", "finished_at": "2026-12-16T02:21:27.658041Z"}]
+E   assert None
+_____ test_delete_completed_project_removes_approvals_artifact_and_media ______
+tests\p3\test_du03_workflow.py:2220: in test_delete_completed_project_removes_approvals_artifact_and_media
+    workspace = _finish_collaborative_render(client, worker, project["project_id"])
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests\p3\test_du03_workflow.py:395: in _finish_collaborative_render
+    _approve(client, project_id, "cut")
+tests\p3\test_du03_workflow.py:330: in _approve
+    assert ref, json.dumps(workspace["jobs"], ensure_ascii=False)
+E   AssertionError: [{"job_id": "7104acb3fce648afabf8123993bb0a8e", "project_id": "95420331-4949-4bf7-bee4-3e685b8a3fe2", "type": "assessment", "status": "succeeded", "input_revision": 4, "input_hash": "be8532834890863bfa656a03f4301555820734efc1ae9810a0c18938bf97d96d", "attempt": 1, "progress": 1.0, "cancel_requested": false, "result": {"cached": false, "creation_plan_ref": {"hash": "66764be7936ab429fe56252ff758372de0fe55b1bca7a83c39d46ea04aa78f5f", "kind": "creation_plan", "revision": 1}, "provider_calls": 1}, "error_code": null, "error_message": null, "retry_of_job_id": null, "created_at": "2026-12-16T02:21:35.957292Z", "updated_at": "2026-12-16T02:21:36.787654Z", "finished_at": "2026-12-16T02:21:36.787654Z"}, {"job_id": "98c6015352514054916560c3f4c9720c", "project_id": "95420331-4949-4bf7-bee4-3e685b8a3fe2", "type": "selection", "status": "failed", "input_revision": 7, "input_hash": "86ec8697036d66f63bdbf940626d707942a2fb85dc3b70b87b81f35ffbd43926", "attempt": 1, "progress": 0.0, "cancel_requested": false, "result": null, "error_code": "internal_error", "error_message": "任务执行失败，可安全重试", "retry_of_job_id": null, "created_at": "2026-12-16T02:21:36.835824Z", "updated_at": "2026-12-16T02:21:37.330454Z", "finished_at": "2026-12-16T02:21:37.330454Z"}]
+E   assert None
+_ test_fade_single_or_too_short_clips_have_visible_safe_fallback[single-clips0-\u53ea\u6709\u4e00\u4e2a\u7247\u6bb5] _
+tests\p3\test_du03_workflow.py:2280: in test_fade_single_or_too_short_clips_have_visible_safe_fallback
+    workspace = _finish_collaborative_render(client, worker, project["project_id"])
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests\p3\test_du03_workflow.py:395: in _finish_collaborative_render
+    _approve(client, project_id, "cut")
+tests\p3\test_du03_workflow.py:330: in _approve
+    assert ref, json.dumps(workspace["jobs"], ensure_ascii=False)
+E   AssertionError: [{"job_id": "ec66a09184924f25bfd7cf603ebebbb8", "project_id": "75993aa1-f989-433a-8440-3a98270f6d1c", "type": "assessment", "status": "succeeded", "input_revision": 4, "input_hash": "e619c3db9e3518dedaa489b7366f5229a9fb951aa7e32b631e3b1ed270573c9d", "attempt": 1, "progress": 1.0, "cancel_requested": false, "result": {"cached": false, "creation_plan_ref": {"hash": "7bcb7655f0c110323c433255aa95ba3d1755e46c9fa185d3b045855ad047512b", "kind": "creation_plan", "revision": 1}, "provider_calls": 1}, "error_code": null, "error_message": null, "retry_of_job_id": null, "created_at": "2026-12-16T02:21:38.733161Z", "updated_at": "2026-12-16T02:21:39.604179Z", "finished_at": "2026-12-16T02:21:39.604179Z"}, {"job_id": "f85883815f1d4e998c2b4fa6ba082a65", "project_id": "75993aa1-f989-433a-8440-3a98270f6d1c", "type": "selection", "status": "failed", "input_revision": 7, "input_hash": "cea3b6634197d8c422f33d96727770bec62b31cbcd334f0049ce3adb5f3a1562", "attempt": 1, "progress": 0.0, "cancel_requested": false, "result": null, "error_code": "internal_error", "error_message": "任务执行失败，可安全重试", "retry_of_job_id": null, "created_at": "2026-12-16T02:21:39.644779Z", "updated_at": "2026-12-16T02:21:40.106173Z", "finished_at": "2026-12-16T02:21:40.106173Z"}]
+E   assert None
+_ test_fade_single_or_too_short_clips_have_visible_safe_fallback[short-clips1-\u592a\u77ed] _
+tests\p3\test_du03_workflow.py:2280: in test_fade_single_or_too_short_clips_have_visible_safe_fallback
+    workspace = _finish_collaborative_render(client, worker, project["project_id"])
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests\p3\test_du03_workflow.py:395: in _finish_collaborative_render
+    _approve(client, project_id, "cut")
+tests\p3\test_du03_workflow.py:330: in _approve
+    assert ref, json.dumps(workspace["jobs"], ensure_ascii=False)
+E   AssertionError: [{"job_id": "b7263efbd0db4d6b94f069410cb10411", "project_id": "65d4d090-52a6-4e04-a81f-9f7c772ace9a", "type": "assessment", "status": "succeeded", "input_revision": 4, "input_hash": "3dbd0ff38758682fe727a25672211f17d0b44ba98d4f1b18907f9fd890977c3d", "attempt": 1, "progress": 1.0, "cancel_requested": false, "result": {"cached": false, "creation_plan_ref": {"hash": "6fe535cd4e8bfb70013f0754b17224b01168d2260e032e340a50983c1f03c6f1", "kind": "creation_plan", "revision": 1}, "provider_calls": 1}, "error_code": null, "error_message": null, "retry_of_job_id": null, "created_at": "2026-12-16T02:21:41.488691Z", "updated_at": "2026-12-16T02:21:42.386245Z", "finished_at": "2026-12-16T02:21:42.386245Z"}, {"job_id": "dc7adc6effd44de4af98f0d4786685f6", "project_id": "65d4d090-52a6-4e04-a81f-9f7c772ace9a", "type": "selection", "status": "failed", "input_revision": 7, "input_hash": "958be8834e9bab8dccd90c405e2b0f1061fb5e02bd049fd3ba719d56202f13bc", "attempt": 1, "progress": 0.0, "cancel_requested": false, "result": null, "error_code": "internal_error", "error_message": "任务执行失败，可安全重试", "retry_of_job_id": null, "created_at": "2026-12-16T02:21:42.438051Z", "updated_at": "2026-12-16T02:21:42.970769Z", "finished_at": "2026-12-16T02:21:42.970769Z"}]
+E   assert None
+_____ test_music_mix_fade_and_missing_or_corrupt_music_fallback[missing] ______
+tests\p3\test_du03_workflow.py:2330: in test_music_mix_fade_and_missing_or_corrupt_music_fallback
+    _approve(client, project["project_id"], "cut")
+tests\p3\test_du03_workflow.py:330: in _approve
+    assert ref, json.dumps(workspace["jobs"], ensure_ascii=False)
+E   AssertionError: [{"job_id": "69115cdc04fb4535a81114cdc400ab65", "project_id": "7a738c53-a4c6-44df-bb5e-6353faab6f42", "type": "assessment", "status": "succeeded", "input_revision": 5, "input_hash": "3c987114ed19b437135640ffd71e0b41c92bfd863065aa8f2cb059dfaa9e63e1", "attempt": 1, "progress": 1.0, "cancel_requested": false, "result": {"cached": false, "creation_plan_ref": {"hash": "aced4d8271526c8ebe296dec0b7f16189f45eacc6e0936ff1142b77c3e374d1a", "kind": "creation_plan", "revision": 1}, "provider_calls": 1}, "error_code": null, "error_message": null, "retry_of_job_id": null, "created_at": "2026-12-16T02:21:45.383801Z", "updated_at": "2026-12-16T02:21:46.174635Z", "finished_at": "2026-12-16T02:21:46.174635Z"}, {"job_id": "f55487c1efbf4898925104053b15c9bd", "project_id": "7a738c53-a4c6-44df-bb5e-6353faab6f42", "type": "selection", "status": "failed", "input_revision": 8, "input_hash": "26a5154f79dfef1139bb56ebf356ef6adddfae89470e63f4da175569ff088b14", "attempt": 1, "progress": 0.0, "cancel_requested": false, "result": null, "error_code": "internal_error", "error_message": "任务执行失败，可安全重试", "retry_of_job_id": null, "created_at": "2026-12-16T02:21:46.214302Z", "updated_at": "2026-12-16T02:21:46.757101Z", "finished_at": "2026-12-16T02:21:46.757101Z"}]
+E   assert None
+_____ test_music_mix_fade_and_missing_or_corrupt_music_fallback[corrupt] ______
+tests\p3\test_du03_workflow.py:2330: in test_music_mix_fade_and_missing_or_corrupt_music_fallback
+    _approve(client, project["project_id"], "cut")
+tests\p3\test_du03_workflow.py:330: in _approve
+    assert ref, json.dumps(workspace["jobs"], ensure_ascii=False)
+E   AssertionError: [{"job_id": "602183f9e0d24d769fd2e0003e3e9e87", "project_id": "dc0a0aa1-7c0d-4493-b454-0a78c61c3c96", "type": "assessment", "status": "succeeded", "input_revision": 5, "input_hash": "46bdd0d1065fc0503a92c909f0cab5468d9f5c527547eaa0df291a2332c90aa8", "attempt": 1, "progress": 1.0, "cancel_requested": false, "result": {"cached": false, "creation_plan_ref": {"hash": "0a38fc2ca15836204babf76094e124664f121c98de538ecf96dd944f8a7aac98", "kind": "creation_plan", "revision": 1}, "provider_calls": 1}, "error_code": null, "error_message": null, "retry_of_job_id": null, "created_at": "2026-12-16T02:21:48.414236Z", "updated_at": "2026-12-16T02:21:49.186256Z", "finished_at": "2026-12-16T02:21:49.186256Z"}, {"job_id": "c50a07d27d124b8a9adabc1cc648a0d6", "project_id": "dc0a0aa1-7c0d-4493-b454-0a78c61c3c96", "type": "selection", "status": "failed", "input_revision": 8, "input_hash": "607a9f74b2a275ef18ea88b3bf8ee85936631da9311e85cbd18208a8bbc7552c", "attempt": 1, "progress": 0.0, "cancel_requested": false, "result": null, "error_code": "internal_error", "error_message": "任务执行失败，可安全重试", "retry_of_job_id": null, "created_at": "2026-12-16T02:21:49.221349Z", "updated_at": "2026-12-16T02:21:49.652093Z", "finished_at": "2026-12-16T02:21:49.652093Z"}]
+E   assert None
+============================== warnings summary ===============================
+..\AIclip-phase3-du05\.venv\Lib\site-packages\fastapi\testclient.py:1
+  C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-phase3-du05\.venv\Lib\site-packages\fastapi\testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.
+    from starlette.testclient import TestClient as TestClient  # noqa
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=================================== PASSES ====================================
+__ test_analysis_timeout_is_visible_and_retry_succeeds_without_stale_pointer __
+---------------------------- Captured stderr call -----------------------------
+----------------------------------------
+Exception occurred during processing of request from ('127.0.0.1', 52377)
+Traceback (most recent call last):
+  File "C:\Program Files\WindowsApps\PythonSoftwareFoundation.Python.3.13_3.13.3824.0_x64__qbz5n2kfra8p0\Lib\socketserver.py", line 697, in process_request_thread
+    self.finish_request(request, client_address)
+    ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Program Files\WindowsApps\PythonSoftwareFoundation.Python.3.13_3.13.3824.0_x64__qbz5n2kfra8p0\Lib\socketserver.py", line 362, in finish_request
+    self.RequestHandlerClass(request, client_address, self)
+    ~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Program Files\WindowsApps\PythonSoftwareFoundation.Python.3.13_3.13.3824.0_x64__qbz5n2kfra8p0\Lib\socketserver.py", line 766, in __init__
+    self.handle()
+    ~~~~~~~~~~~^^
+  File "C:\Program Files\WindowsApps\PythonSoftwareFoundation.Python.3.13_3.13.3824.0_x64__qbz5n2kfra8p0\Lib\http\server.py", line 447, in handle
+    self.handle_one_request()
+    ~~~~~~~~~~~~~~~~~~~~~~~^^
+  File "C:\Program Files\WindowsApps\PythonSoftwareFoundation.Python.3.13_3.13.3824.0_x64__qbz5n2kfra8p0\Lib\http\server.py", line 435, in handle_one_request
+    method()
+    ~~~~~~^^
+  File "C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-recovery-diagnostics-20261216\tests\p3\test_du03_workflow.py", line 139, in do_POST
+    self.wfile.write(body)
+    ~~~~~~~~~~~~~~~~^^^^^^
+  File "C:\Program Files\WindowsApps\PythonSoftwareFoundation.Python.3.13_3.13.3824.0_x64__qbz5n2kfra8p0\Lib\socketserver.py", line 845, in write
+    self._sock.sendall(b)
+    ~~~~~~~~~~~~~~~~~~^^^
+ConnectionAbortedError: [WinError 10053] 你的主机中的软件中止了一个已建立的连接。
+----------------------------------------
+=========================== short test summary info ===========================
+PASSED tests/p3/test_du03.py::test_asset_upload_idempotency_stable_append_range_and_permissions
+PASSED tests/p3/test_du03.py::test_asset_upload_rejects_bad_input_and_rolls_back_orphan_file
+PASSED tests/p3/test_du03.py::test_asset_probe_preserves_short_video_dual_stream_and_no_audio
+PASSED tests/p3/test_du03.py::test_asset_upload_concurrent_idempotency_and_cas_retry
+PASSED tests/p3/test_du03.py::test_audio_asset_upload_probe_and_media_download
+PASSED tests/p3/test_du03.py::test_worker_recovers_stale_upload_and_media_orphans_with_live_grace
+PASSED tests/p3/test_du03_workflow.py::test_custom_assessment_prompt_keeps_goal_and_exact_skill_nodes
+PASSED tests/p3/test_du03_workflow.py::test_default_assessment_prompt_grounding_and_preset_metadata
+PASSED tests/p3/test_du03_workflow.py::test_concurrent_identical_assessment_submission_creates_one_job_and_conversation
+PASSED tests/p3/test_du03_workflow.py::test_simultaneous_fresh_key_assessments_share_one_atomic_job
+PASSED tests/p3/test_du03_workflow.py::test_analysis_timeout_is_visible_and_retry_succeeds_without_stale_pointer
+PASSED tests/p3/test_du03_workflow.py::test_new_assessment_supersedes_old_waiting_and_goal_aba_stays_consistent
+PASSED tests/p3/test_du03_workflow.py::test_analysis_cache_restart_and_semantic_invalidation_matrix
+PASSED tests/p3/test_du03_workflow.py::test_analysis_cache_does_not_reanalyze_render_only_or_project_metadata_changes
+PASSED tests/p3/test_du03_workflow.py::test_existing_but_stale_approval_is_rejected_before_job_queue[False]
+PASSED tests/p3/test_du03_workflow.py::test_existing_but_stale_approval_is_rejected_before_job_queue[True]
+PASSED tests/p3/test_du03_workflow.py::test_s2_gap_pickup_traceability_and_scoped_cache_invalidation
+PASSED tests/p3/test_du03_workflow.py::test_s2_assessment_rejects_fabricated_evidence_for_missing_footage
+PASSED tests/p3/test_du03_workflow.py::test_retry_of_waiting_analysis_job_is_completed_by_current_approval[assessment]
+PASSED tests/p3/test_du03_workflow.py::test_new_assessment_immediately_fences_old_selection_and_render[selection]
+PASSED tests/p3/test_du03_workflow.py::test_delete_cancels_queued_or_waiting_job_and_reclaims_only_target_project[False]
+PASSED tests/p3/test_du03_workflow.py::test_delete_cancels_queued_or_waiting_job_and_reclaims_only_target_project[True]
+PASSED tests/p3/test_du03_workflow.py::test_running_worker_delete_waits_for_cancellation_and_late_reply_cannot_resurrect
+FAILED tests/p3/test_du03.py::test_v1_to_v2_preserves_related_data_backup_and_failed_upgrade_rolls_back
+FAILED tests/p3/test_du03_workflow.py::test_collaborative_real_api_local_provider_ffmpeg_cache_and_failure_recovery
+FAILED tests/p3/test_du03_workflow.py::test_auto_mode_uses_server_side_approvals_without_waiting
+FAILED tests/p3/test_du03_workflow.py::test_fine_mode_requires_preference_before_cut_and_render
+FAILED tests/p3/test_du03_workflow.py::test_server_subtitles_persist_mapped_vtt_and_are_burned_into_real_frames
+FAILED tests/p3/test_du03_workflow.py::test_server_silent_input_skips_asr_and_exports_legal_silent_audio
+FAILED tests/p3/test_du03_workflow.py::test_server_asr_failure_warns_and_preserves_decodable_original_audio
+FAILED tests/p3/test_du03_workflow.py::test_short_music_loops_and_muting_original_removes_its_tone
+FAILED tests/p3/test_du03_workflow.py::test_complete_workspace_restart_preserves_current_artifact_and_download
+FAILED tests/p3/test_du03_workflow.py::test_selection_cache_uses_semantic_plan_and_supersedes_old_waiting_job[same-second_options0]
+FAILED tests/p3/test_du03_workflow.py::test_selection_cache_uses_semantic_plan_and_supersedes_old_waiting_job[fade-second_options1]
+FAILED tests/p3/test_du03_workflow.py::test_selection_cache_uses_semantic_plan_and_supersedes_old_waiting_job[mode-second_options2]
+FAILED tests/p3/test_du03_workflow.py::test_server_validator_boundary_rounding_is_repaired_reviewed_and_rendered
+FAILED tests/p3/test_du03_workflow.py::test_server_validator_submicrosecond_boundary_round_trip_renders
+FAILED tests/p3/test_du03_workflow.py::test_server_validator_exhaustion_preserves_previous_artifact_and_events[unknown-invalid_clip0-SOURCE_UNKNOWN]
+FAILED tests/p3/test_du03_workflow.py::test_server_validator_exhaustion_preserves_previous_artifact_and_events[nan-invalid_clip1-TIME_FINITE]
+FAILED tests/p3/test_du03_workflow.py::test_server_validator_exhaustion_preserves_previous_artifact_and_events[range-invalid_clip2-TIME_RANGE]
+FAILED tests/p3/test_du03_workflow.py::test_server_selection_cannot_invoke_render_tool_outside_stage
+FAILED tests/p3/test_du03_workflow.py::test_retry_of_waiting_analysis_job_is_completed_by_current_approval[selection]
+FAILED tests/p3/test_du03_workflow.py::test_new_assessment_immediately_fences_old_selection_and_render[render]
+FAILED tests/p3/test_du03_workflow.py::test_running_old_render_can_only_be_historical_after_goal_change
+FAILED tests/p3/test_du03_workflow.py::test_delete_completed_project_removes_approvals_artifact_and_media
+FAILED tests/p3/test_du03_workflow.py::test_fade_single_or_too_short_clips_have_visible_safe_fallback[single-clips0-\u53ea\u6709\u4e00\u4e2a\u7247\u6bb5]
+FAILED tests/p3/test_du03_workflow.py::test_fade_single_or_too_short_clips_have_visible_safe_fallback[short-clips1-\u592a\u77ed]
+FAILED tests/p3/test_du03_workflow.py::test_music_mix_fade_and_missing_or_corrupt_music_fallback[missing]
+FAILED tests/p3/test_du03_workflow.py::test_music_mix_fade_and_missing_or_corrupt_music_fallback[corrupt]
+26 failed, 23 passed, 1 warning in 146.31s (0:02:26)

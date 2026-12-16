@@ -1,0 +1,3352 @@
+C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-phase3-du05\.venv\Lib\site-packages\fastapi\testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.
+  from starlette.testclient import TestClient as TestClient  # noqa
+============================= test session starts =============================
+platform win32 -- Python 3.13.14, pytest-9.2.0, pluggy-1.7.0 -- C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-phase3-du05\.venv\Scripts\python.exe
+cachedir: .pytest_cache
+rootdir: C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-recovery-diagnostics-20261216
+configfile: pytest.ini
+plugins: anyio-4.16.0
+collecting ... collected 2 items
+
+tests/p3/test_du03.py::test_audio_asset_upload_probe_and_media_download FAILED [ 50%]
+tests/p3/test_du03_workflow.py::test_custom_assessment_prompt_keeps_goal_and_exact_skill_nodes FAILED [100%]
+
+================================== FAILURES ===================================
+______________ test_audio_asset_upload_probe_and_media_download _______________
+
+media_app = <fastapi.applications.FastAPI object at 0x000001426ACF3750>
+tmp_path = WindowsPath('C:/Users/lpp/AppData/Local/Temp/opencode/AIclip-recovery-diagnostics-20261216/runtime/du05-review-r2/length-check-02/test_audio_asset_upload_probe_0')
+
+    def test_audio_asset_upload_probe_and_media_download(media_app: Any, tmp_path: Path) -> None:
+        music = tmp_path / "music.wav"
+        subprocess.run([
+            "ffmpeg", "-nostdin", "-v", "error", "-xerror", "-y",
+            "-f", "lavfi", "-i", "sine=frequency=330:sample_rate=48000:duration=1",
+            str(music),
+        ], check=True, capture_output=True, timeout=60)
+        with _client(media_app) as client:
+            _register(client, "AudioOwner")
+            project = _create_project(client, "AudioProject")
+>           response = client.post(
+                f"/api/projects/{project['project_id']}/assets",
+                data={
+                    "expected_revision": "1",
+                    "idempotency_key": "music-1",
+                    "media_type": "audio",
+                },
+                files={"file": ("music.wav", music.read_bytes(), "audio/wav")},
+                headers=_csrf(client),
+            )
+
+tests\p3\test_du03.py:605: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = <starlette.testclient.TestClient object at 0x00000142541BE3C0>
+url = '/api/projects/1fb99e6a-8535-4981-9b14-37bb8413a7b5/assets'
+content = None
+data = {'expected_revision': '1', 'idempotency_key': 'music-1', 'media_type': 'audio'}
+files = {'file': ('music.wav', b'RIFFFw\x01\x00WAVEfmt \x10\x00\x00\x00\x01\x00\x01\x00\x80\xbb\x00\x00\x00w\x01\x00\x02\x00\x...5X\xf6\xe8\xf6{\xf7\x13\xf8\xae\xf8N\xf9\xef\xf9\x94\xfa<\xfb\xe6\xfb\x92\xfc?\xfd\xef\xfd\x9e\xfeO\xff', 'audio/wav')}
+json = None, params = None
+headers = {'Origin': 'http://testserver', 'X-CSRF-Token': 'V24V_9kQsYcY8ysrIIpv4E850_KW_L9N_-kijISjO-I'}
+cookies = None
+auth = <httpx._client.UseClientDefault object at 0x0000014251C6A270>
+follow_redirects = <httpx._client.UseClientDefault object at 0x0000014251C6A270>
+timeout = <httpx._client.UseClientDefault object at 0x0000014251C6A270>
+extensions = None
+
+    def post(
+        self,
+        url: URL | str,
+        *,
+        content: RequestContent | None = None,
+        data: RequestData | None = None,
+        files: RequestFiles | None = None,
+        json: typing.Any | None = None,
+        params: QueryParamTypes | None = None,
+        headers: HeaderTypes | None = None,
+        cookies: CookieTypes | None = None,
+        auth: AuthTypes | UseClientDefault = USE_CLIENT_DEFAULT,
+        follow_redirects: bool | UseClientDefault = USE_CLIENT_DEFAULT,
+        timeout: TimeoutTypes | UseClientDefault = USE_CLIENT_DEFAULT,
+        extensions: RequestExtensions | None = None,
+    ) -> Response:
+        """
+        Send a `POST` request.
+    
+        **Parameters**: See `httpx.request`.
+        """
+>       return self.request(
+            "POST",
+            url,
+            content=content,
+            data=data,
+            files=files,
+            json=json,
+            params=params,
+            headers=headers,
+            cookies=cookies,
+            auth=auth,
+            follow_redirects=follow_redirects,
+            timeout=timeout,
+            extensions=extensions,
+        )
+
+..\AIclip-phase3-du05\.venv\Lib\site-packages\httpx\_client.py:1144: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = <starlette.testclient.TestClient object at 0x00000142541BE3C0>
+method = 'POST'
+url = URL('http://testserver/api/projects/1fb99e6a-8535-4981-9b14-37bb8413a7b5/assets')
+content = None
+data = {'expected_revision': '1', 'idempotency_key': 'music-1', 'media_type': 'audio'}
+files = {'file': ('music.wav', b'RIFFFw\x01\x00WAVEfmt \x10\x00\x00\x00\x01\x00\x01\x00\x80\xbb\x00\x00\x00w\x01\x00\x02\x00\x...5X\xf6\xe8\xf6{\xf7\x13\xf8\xae\xf8N\xf9\xef\xf9\x94\xfa<\xfb\xe6\xfb\x92\xfc?\xfd\xef\xfd\x9e\xfeO\xff', 'audio/wav')}
+json = None, params = None
+headers = {'Origin': 'http://testserver', 'X-CSRF-Token': 'V24V_9kQsYcY8ysrIIpv4E850_KW_L9N_-kijISjO-I'}
+cookies = None
+auth = <httpx._client.UseClientDefault object at 0x0000014251C6A270>
+follow_redirects = <httpx._client.UseClientDefault object at 0x0000014251C6A270>
+timeout = <httpx._client.UseClientDefault object at 0x0000014251C6A270>
+extensions = None
+
+    def request(  # type: ignore[override]
+        self,
+        method: str,
+        url: httpx._types.URLTypes,
+        *,
+        content: httpx._types.RequestContent | None = None,
+        data: _RequestData | None = None,
+        files: httpx._types.RequestFiles | None = None,
+        json: Any = None,
+        params: httpx._types.QueryParamTypes | None = None,
+        headers: httpx._types.HeaderTypes | None = None,
+        cookies: httpx._types.CookieTypes | None = None,
+        auth: httpx._types.AuthTypes | httpx._client.UseClientDefault = httpx._client.USE_CLIENT_DEFAULT,
+        follow_redirects: bool | httpx._client.UseClientDefault = httpx._client.USE_CLIENT_DEFAULT,
+        timeout: httpx._types.TimeoutTypes | httpx._client.UseClientDefault = httpx._client.USE_CLIENT_DEFAULT,
+        extensions: dict[str, Any] | None = None,
+    ) -> httpx.Response:
+        if timeout is not httpx.USE_CLIENT_DEFAULT:
+            warnings.warn(
+                "You should not use the 'timeout' argument with the TestClient. "
+                "See https://github.com/Kludex/starlette/issues/1108 for more information.",
+                StarletteDeprecationWarning,
+                stacklevel=2,
+            )
+        url = self._merge_url(url)
+>       return super().request(
+            method,
+            url,
+            content=content,
+            data=data,
+            files=files,
+            json=json,
+            params=params,
+            headers=headers,
+            cookies=cookies,
+            auth=auth,
+            follow_redirects=follow_redirects,
+            timeout=timeout,
+            extensions=extensions,
+        )
+
+..\AIclip-phase3-du05\.venv\Lib\site-packages\starlette\testclient.py:518: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = <starlette.testclient.TestClient object at 0x00000142541BE3C0>
+method = 'POST'
+url = URL('http://testserver/api/projects/1fb99e6a-8535-4981-9b14-37bb8413a7b5/assets')
+content = None
+data = {'expected_revision': '1', 'idempotency_key': 'music-1', 'media_type': 'audio'}
+files = {'file': ('music.wav', b'RIFFFw\x01\x00WAVEfmt \x10\x00\x00\x00\x01\x00\x01\x00\x80\xbb\x00\x00\x00w\x01\x00\x02\x00\x...5X\xf6\xe8\xf6{\xf7\x13\xf8\xae\xf8N\xf9\xef\xf9\x94\xfa<\xfb\xe6\xfb\x92\xfc?\xfd\xef\xfd\x9e\xfeO\xff', 'audio/wav')}
+json = None, params = None
+headers = {'Origin': 'http://testserver', 'X-CSRF-Token': 'V24V_9kQsYcY8ysrIIpv4E850_KW_L9N_-kijISjO-I'}
+cookies = None
+auth = <httpx._client.UseClientDefault object at 0x0000014251C6A270>
+follow_redirects = <httpx._client.UseClientDefault object at 0x0000014251C6A270>
+timeout = <httpx._client.UseClientDefault object at 0x0000014251C6A270>
+extensions = None
+
+    def request(
+        self,
+        method: str,
+        url: URL | str,
+        *,
+        content: RequestContent | None = None,
+        data: RequestData | None = None,
+        files: RequestFiles | None = None,
+        json: typing.Any | None = None,
+        params: QueryParamTypes | None = None,
+        headers: HeaderTypes | None = None,
+        cookies: CookieTypes | None = None,
+        auth: AuthTypes | UseClientDefault | None = USE_CLIENT_DEFAULT,
+        follow_redirects: bool | UseClientDefault = USE_CLIENT_DEFAULT,
+        timeout: TimeoutTypes | UseClientDefault = USE_CLIENT_DEFAULT,
+        extensions: RequestExtensions | None = None,
+    ) -> Response:
+        """
+        Build and send a request.
+    
+        Equivalent to:
+    
+        ```python
+        request = client.build_request(...)
+        response = client.send(request, ...)
+        ```
+    
+        See `Client.build_request()`, `Client.send()` and
+        [Merging of configuration][0] for how the various parameters
+        are merged with client-level configuration.
+    
+        [0]: /advanced/clients/#merging-of-configuration
+        """
+        if cookies is not None:
+            message = (
+                "Setting per-request cookies=<...> is being deprecated, because "
+                "the expected behaviour on cookie persistence is ambiguous. Set "
+                "cookies directly on the client instance instead."
+            )
+            warnings.warn(message, DeprecationWarning, stacklevel=2)
+    
+        request = self.build_request(
+            method=method,
+            url=url,
+            content=content,
+            data=data,
+            files=files,
+            json=json,
+            params=params,
+            headers=headers,
+            cookies=cookies,
+            timeout=timeout,
+            extensions=extensions,
+        )
+>       return self.send(request, auth=auth, follow_redirects=follow_redirects)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+..\AIclip-phase3-du05\.venv\Lib\site-packages\httpx\_client.py:825: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = <starlette.testclient.TestClient object at 0x00000142541BE3C0>
+request = <Request('POST', 'http://testserver/api/projects/1fb99e6a-8535-4981-9b14-37bb8413a7b5/assets')>
+stream = False, auth = <httpx.Auth object at 0x000001426AEB8A50>
+follow_redirects = True
+
+    def send(
+        self,
+        request: Request,
+        *,
+        stream: bool = False,
+        auth: AuthTypes | UseClientDefault | None = USE_CLIENT_DEFAULT,
+        follow_redirects: bool | UseClientDefault = USE_CLIENT_DEFAULT,
+    ) -> Response:
+        """
+        Send a request.
+    
+        The request is sent as-is, unmodified.
+    
+        Typically you'll want to build one with `Client.build_request()`
+        so that any client-level configuration is merged into the request,
+        but passing an explicit `httpx.Request()` is supported as well.
+    
+        See also: [Request instances][0]
+    
+        [0]: /advanced/clients/#request-instances
+        """
+        if self._state == ClientState.CLOSED:
+            raise RuntimeError("Cannot send a request, as the client has been closed.")
+    
+        self._state = ClientState.OPENED
+        follow_redirects = (
+            self.follow_redirects
+            if isinstance(follow_redirects, UseClientDefault)
+            else follow_redirects
+        )
+    
+        self._set_timeout(request)
+    
+        auth = self._build_request_auth(request, auth)
+    
+        response = self._send_handling_auth(
+            request,
+            auth=auth,
+            follow_redirects=follow_redirects,
+            history=[],
+        )
+        try:
+            if not stream:
+                response.read()
+    
+            return response
+    
+        except BaseException as exc:
+            response.close()
+>           raise exc
+
+..\AIclip-phase3-du05\.venv\Lib\site-packages\httpx\_client.py:928: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = <starlette.testclient.TestClient object at 0x00000142541BE3C0>
+request = <Request('POST', 'http://testserver/api/projects/1fb99e6a-8535-4981-9b14-37bb8413a7b5/assets')>
+stream = False, auth = <httpx.Auth object at 0x000001426AEB8A50>
+follow_redirects = True
+
+    def send(
+        self,
+        request: Request,
+        *,
+        stream: bool = False,
+        auth: AuthTypes | UseClientDefault | None = USE_CLIENT_DEFAULT,
+        follow_redirects: bool | UseClientDefault = USE_CLIENT_DEFAULT,
+    ) -> Response:
+        """
+        Send a request.
+    
+        The request is sent as-is, unmodified.
+    
+        Typically you'll want to build one with `Client.build_request()`
+        so that any client-level configuration is merged into the request,
+        but passing an explicit `httpx.Request()` is supported as well.
+    
+        See also: [Request instances][0]
+    
+        [0]: /advanced/clients/#request-instances
+        """
+        if self._state == ClientState.CLOSED:
+            raise RuntimeError("Cannot send a request, as the client has been closed.")
+    
+        self._state = ClientState.OPENED
+        follow_redirects = (
+            self.follow_redirects
+            if isinstance(follow_redirects, UseClientDefault)
+            else follow_redirects
+        )
+    
+        self._set_timeout(request)
+    
+        auth = self._build_request_auth(request, auth)
+    
+        response = self._send_handling_auth(
+            request,
+            auth=auth,
+            follow_redirects=follow_redirects,
+            history=[],
+        )
+        try:
+            if not stream:
+>               response.read()
+
+..\AIclip-phase3-du05\.venv\Lib\site-packages\httpx\_client.py:922: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = <Response [500 Internal Server Error]>
+
+    def read(self) -> bytes:
+        """
+        Read and return the response content.
+        """
+        if not hasattr(self, "_content"):
+>           self._content = b"".join(self.iter_bytes())
+                            ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+..\AIclip-phase3-du05\.venv\Lib\site-packages\httpx\_models.py:881: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = <Response [500 Internal Server Error]>, chunk_size = None
+
+    def iter_bytes(self, chunk_size: int | None = None) -> typing.Iterator[bytes]:
+        """
+        A byte-iterator over the decoded response content.
+        This allows us to handle gzip, deflate, brotli, and zstd encoded responses.
+        """
+        if hasattr(self, "_content"):
+            chunk_size = len(self._content) if chunk_size is None else chunk_size
+            for i in range(0, len(self._content), max(chunk_size, 1)):
+                yield self._content[i : i + chunk_size]
+        else:
+            decoder = self._get_content_decoder()
+            chunker = ByteChunker(chunk_size=chunk_size)
+            with request_context(request=self._request):
+>               for raw_bytes in self.iter_raw():
+                                 ^^^^^^^^^^^^^^^
+
+..\AIclip-phase3-du05\.venv\Lib\site-packages\httpx\_models.py:897: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = <Response [500 Internal Server Error]>, chunk_size = None
+
+    def iter_raw(self, chunk_size: int | None = None) -> typing.Iterator[bytes]:
+        """
+        A byte-iterator over the raw response content.
+        """
+        if self.is_stream_consumed:
+            raise StreamConsumed()
+        if self.is_closed:
+            raise StreamClosed()
+        if not isinstance(self.stream, SyncByteStream):
+            raise RuntimeError("Attempted to call a sync iterator on an async stream.")
+    
+        self.is_stream_consumed = True
+        self._num_bytes_downloaded = 0
+        chunker = ByteChunker(chunk_size=chunk_size)
+    
+        with request_context(request=self._request):
+>           for raw_stream_bytes in self.stream:
+                                    ^^^^^^^^^^^
+
+..\AIclip-phase3-du05\.venv\Lib\site-packages\httpx\_models.py:951: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = <httpx._client.BoundSyncStream object at 0x000001426AEB91D0>
+
+    def __iter__(self) -> typing.Iterator[bytes]:
+>       for chunk in self._stream:
+                     ^^^^^^^^^^^^
+
+..\AIclip-phase3-du05\.venv\Lib\site-packages\httpx\_client.py:153: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+    def iter_body() -> Generator[bytes, None, None]:
+        while True:
+            try:
+                body = portal.call(receive_body)
+            except anyio.EndOfStream:
+                break
+            if request.method != "HEAD" and body:
+                yield body
+>       exit_stack.close()
+
+..\AIclip-phase3-du05\.venv\Lib\site-packages\starlette\testclient.py:384: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = <contextlib.ExitStack object at 0x000001426AEA3070>
+
+    def close(self):
+        """Immediately unwind the context stack."""
+>       self.__exit__(None, None, None)
+
+C:\Program Files\WindowsApps\PythonSoftwareFoundation.Python.3.13_3.13.3824.0_x64__qbz5n2kfra8p0\Lib\contextlib.py:627: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = <contextlib.ExitStack object at 0x000001426AEA3070>
+exc_details = (<class 'FileNotFoundError'>, FileNotFoundError(2, 'No such file or directory'), <traceback object at 0x000001426AECEDC0>)
+
+    def __exit__(self, *exc_details):
+        exc = exc_details[1]
+        received_exc = exc is not None
+    
+        # We manipulate the exception state so it behaves as though
+        # we were actually nesting multiple with statements
+        frame_exc = sys.exception()
+        def _fix_exception_context(new_exc, old_exc):
+            # Context may not be correct, so find the end of the chain
+            while 1:
+                exc_context = new_exc.__context__
+                if exc_context is None or exc_context is old_exc:
+                    # Context is already set correctly (see issue 20317)
+                    return
+                if exc_context is frame_exc:
+                    break
+                new_exc = exc_context
+            # Change the end of the chain to point to the exception
+            # we expect it to reference
+            new_exc.__context__ = old_exc
+    
+        # Callbacks are invoked in LIFO order to match the behaviour of
+        # nested context managers
+        suppressed_exc = False
+        pending_raise = False
+        while self._exit_callbacks:
+            is_sync, cb = self._exit_callbacks.pop()
+            assert is_sync
+            try:
+                if exc is None:
+                    exc_details = None, None, None
+                else:
+                    exc_details = type(exc), exc, exc.__traceback__
+                if cb(*exc_details):
+                    suppressed_exc = True
+                    pending_raise = False
+                    exc = None
+            except BaseException as new_exc:
+                # simulate the stack of exceptions by setting the context
+                _fix_exception_context(new_exc, exc)
+                pending_raise = True
+                exc = new_exc
+    
+        if pending_raise:
+            try:
+                # bare "raise exc" replaces our carefully
+                # set-up context
+                fixed_ctx = exc.__context__
+>               raise exc
+
+C:\Program Files\WindowsApps\PythonSoftwareFoundation.Python.3.13_3.13.3824.0_x64__qbz5n2kfra8p0\Lib\contextlib.py:619: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = <contextlib.ExitStack object at 0x000001426AEA3070>
+exc_details = (<class 'FileNotFoundError'>, FileNotFoundError(2, 'No such file or directory'), <traceback object at 0x000001426AECEDC0>)
+
+    def __exit__(self, *exc_details):
+        exc = exc_details[1]
+        received_exc = exc is not None
+    
+        # We manipulate the exception state so it behaves as though
+        # we were actually nesting multiple with statements
+        frame_exc = sys.exception()
+        def _fix_exception_context(new_exc, old_exc):
+            # Context may not be correct, so find the end of the chain
+            while 1:
+                exc_context = new_exc.__context__
+                if exc_context is None or exc_context is old_exc:
+                    # Context is already set correctly (see issue 20317)
+                    return
+                if exc_context is frame_exc:
+                    break
+                new_exc = exc_context
+            # Change the end of the chain to point to the exception
+            # we expect it to reference
+            new_exc.__context__ = old_exc
+    
+        # Callbacks are invoked in LIFO order to match the behaviour of
+        # nested context managers
+        suppressed_exc = False
+        pending_raise = False
+        while self._exit_callbacks:
+            is_sync, cb = self._exit_callbacks.pop()
+            assert is_sync
+            try:
+                if exc is None:
+                    exc_details = None, None, None
+                else:
+                    exc_details = type(exc), exc, exc.__traceback__
+>               if cb(*exc_details):
+                   ^^^^^^^^^^^^^^^^
+
+C:\Program Files\WindowsApps\PythonSoftwareFoundation.Python.3.13_3.13.3824.0_x64__qbz5n2kfra8p0\Lib\contextlib.py:604: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+exc_type = None, _ = (None, None)
+
+    def close_app(exc_type: type[BaseException] | None, *_: Any) -> None:
+        if app_task is None:  # pragma: no cover - only if a signal interrupts start_task_soon()
+            portal.call(cancel_scope.cancel)
+            return
+        if not app_task.done():
+            portal.call(cancel_if_incomplete)
+        wait_futures([app_task])
+        self._open_requests.discard(abort)
+        if exc_type is None and self.raise_server_exceptions and (exception := app_task.exception()):
+>           raise exception
+
+..\AIclip-phase3-du05\.venv\Lib\site-packages\starlette\testclient.py:399: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = <anyio.from_thread.BlockingPortal object at 0x000001426ADA5010>
+func = <function _TestClientTransport.handle_request.<locals>.run_app at 0x000001426AEA9760>
+args = (), kwargs = {}
+future = <Future at 0x1426aed8550 state=finished raised FileNotFoundError>
+
+    async def _call_func(
+        self,
+        func: Callable[[Unpack[PosArgsT]], Awaitable[T_Retval] | T_Retval],
+        args: tuple[Unpack[PosArgsT]],
+        kwargs: dict[str, Any],
+        future: Future[T_Retval],
+    ) -> None:
+        event_loop_thread_id = self._event_loop_thread_id
+    
+        def callback(f: Future[T_Retval]) -> None:
+            if f.cancelled():
+                if event_loop_thread_id == get_ident():
+                    scope.cancel("the future was cancelled")
+                elif event_loop_thread_id is not None:
+                    try:
+                        self._token.backend_class.run_sync_soon(
+                            scope.cancel,
+                            ("the future was cancelled",),
+                            self._token.native_token,
+                        )
+                    except RunFinishedError:
+                        # The target event loop is gone, so there's nothing left to
+                        # cancel or notify
+                        pass
+    
+        try:
+            retval_or_awaitable = func(*args, **kwargs)
+            if isawaitable(retval_or_awaitable):
+                with CancelScope() as scope:
+                    future.add_done_callback(callback)
+>                   retval = await retval_or_awaitable
+                             ^^^^^^^^^^^^^^^^^^^^^^^^^
+
+..\AIclip-phase3-du05\.venv\Lib\site-packages\anyio\from_thread.py:272: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+    async def run_app() -> None:
+        try:
+            with cancel_scope:
+                async with body_tx:
+>                   await self.app(scope, receive, send)
+
+..\AIclip-phase3-du05\.venv\Lib\site-packages\starlette\testclient.py:366: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = <fastapi.applications.FastAPI object at 0x000001426ACF3750>
+scope = {'type': 'http', 'http_version': '1.1', 'method': 'POST', 'path': '/api/projects/1fb99e6a-8535-4981-9b14-37bb8413a7b5/assets', ...}
+receive = <function _TestClientTransport.handle_request.<locals>.receive at 0x000001426AEA8E00>
+send = <function _TestClientTransport.handle_request.<locals>.send at 0x000001426AEA9300>
+
+    async def __call__(self, scope: Scope, receive: Receive, send: Send) -> None:
+        if self.root_path:
+            scope["root_path"] = self.root_path
+        if scope["type"] == "lifespan":
+            from fastapi.telemetry._runtime import lifespan
+    
+            await lifespan(
+                config=self._telemetry,
+                app=super().__call__,
+                scope=scope,
+                receive=receive,
+                send=send,
+            )
+            return
+        if (
+            scope["type"] not in ("http", "websocket")
+            or "fastapi.telemetry" in scope
+            or not self._native_telemetry.enabled()
+        ):
+>           await super().__call__(scope, receive, send)
+
+..\AIclip-phase3-du05\.venv\Lib\site-packages\fastapi\applications.py:1222: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = <fastapi.applications.FastAPI object at 0x000001426ACF3750>
+scope = {'type': 'http', 'http_version': '1.1', 'method': 'POST', 'path': '/api/projects/1fb99e6a-8535-4981-9b14-37bb8413a7b5/assets', ...}
+receive = <function _TestClientTransport.handle_request.<locals>.receive at 0x000001426AEA8E00>
+send = <function _TestClientTransport.handle_request.<locals>.send at 0x000001426AEA9300>
+
+    async def __call__(self, scope: Scope, receive: Receive, send: Send) -> None:
+        scope["app"] = self
+        if self.middleware_stack is None:
+            self.middleware_stack = self.build_middleware_stack()
+>       await self.middleware_stack(scope, receive, send)
+
+..\AIclip-phase3-du05\.venv\Lib\site-packages\starlette\applications.py:96: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = <starlette.middleware.errors.ServerErrorMiddleware object at 0x000001426ADA5FD0>
+scope = {'type': 'http', 'http_version': '1.1', 'method': 'POST', 'path': '/api/projects/1fb99e6a-8535-4981-9b14-37bb8413a7b5/assets', ...}
+receive = <function _TestClientTransport.handle_request.<locals>.receive at 0x000001426AEA8E00>
+send = <function _TestClientTransport.handle_request.<locals>.send at 0x000001426AEA9300>
+
+    async def __call__(self, scope: Scope, receive: Receive, send: Send) -> None:
+        if scope["type"] != "http":
+            await self.app(scope, receive, send)
+            return
+    
+        response_started = False
+    
+        async def _send(message: Message) -> None:
+            nonlocal response_started, send
+    
+            if message["type"] == "http.response.start":
+                response_started = True
+            await send(message)
+    
+        try:
+            await self.app(scope, receive, _send)
+        except Exception as exc:
+            request = Request(scope)
+            if self.debug:
+                # In debug mode, return traceback responses.
+                response = await run_in_threadpool(self.debug_response, request, exc)
+            elif self.handler is None:
+                # Use our default 500 error handler.
+                response = self.error_response(request, exc)
+            else:
+                # Use an installed 500 error handler.
+                if is_async_callable(self.handler):
+                    response = await self.handler(request, exc)  # type: ignore[assignment, arg-type]
+                else:
+                    response = await run_in_threadpool(self.handler, request, exc)  # type: ignore[arg-type]
+    
+            if not response_started:
+                await response(scope, receive, send)
+    
+            # We always continue to raise the exception.
+            # This allows servers to log the error, or allows test clients
+            # to optionally raise the error within the test case.
+>           raise exc
+
+..\AIclip-phase3-du05\.venv\Lib\site-packages\starlette\middleware\errors.py:186: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = <starlette.middleware.errors.ServerErrorMiddleware object at 0x000001426ADA5FD0>
+scope = {'type': 'http', 'http_version': '1.1', 'method': 'POST', 'path': '/api/projects/1fb99e6a-8535-4981-9b14-37bb8413a7b5/assets', ...}
+receive = <function _TestClientTransport.handle_request.<locals>.receive at 0x000001426AEA8E00>
+send = <function _TestClientTransport.handle_request.<locals>.send at 0x000001426AEA9300>
+
+    async def __call__(self, scope: Scope, receive: Receive, send: Send) -> None:
+        if scope["type"] != "http":
+            await self.app(scope, receive, send)
+            return
+    
+        response_started = False
+    
+        async def _send(message: Message) -> None:
+            nonlocal response_started, send
+    
+            if message["type"] == "http.response.start":
+                response_started = True
+            await send(message)
+    
+        try:
+>           await self.app(scope, receive, _send)
+
+..\AIclip-phase3-du05\.venv\Lib\site-packages\starlette\middleware\errors.py:164: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = <fastapi.telemetry._asgi.ExceptionTelemetryMiddleware object at 0x000001426ADA5E80>
+scope = {'type': 'http', 'http_version': '1.1', 'method': 'POST', 'path': '/api/projects/1fb99e6a-8535-4981-9b14-37bb8413a7b5/assets', ...}
+receive = <function _TestClientTransport.handle_request.<locals>.receive at 0x000001426AEA8E00>
+send = <function ServerErrorMiddleware.__call__.<locals>._send at 0x000001426AEA96C0>
+
+    async def __call__(self, scope: Scope, receive: Receive, send: Send) -> None:
+        try:
+>           await self.app(scope, receive, send)
+
+..\AIclip-phase3-du05\.venv\Lib\site-packages\fastapi\telemetry\_asgi.py:164: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = <fastapi._body_limit.AppBodyLimitMiddleware object at 0x000001426ADA5D30>
+scope = {'type': 'http', 'http_version': '1.1', 'method': 'POST', 'path': '/api/projects/1fb99e6a-8535-4981-9b14-37bb8413a7b5/assets', ...}
+receive = <function _TestClientTransport.handle_request.<locals>.receive at 0x000001426AEA8E00>
+send = <function ServerErrorMiddleware.__call__.<locals>._send at 0x000001426AEA96C0>
+
+    async def __call__(self, scope: Scope, receive: Receive, send: Send) -> None:
+        if MAX_BODY_SIZE_SCOPE_KEY not in scope:
+>           await self.app(scope, receive, send)
+
+..\AIclip-phase3-du05\.venv\Lib\site-packages\fastapi\_body_limit.py:80: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = <starlette.middleware.exceptions.ExceptionMiddleware object at 0x000001426ADA5BE0>
+scope = {'type': 'http', 'http_version': '1.1', 'method': 'POST', 'path': '/api/projects/1fb99e6a-8535-4981-9b14-37bb8413a7b5/assets', ...}
+receive = <function _TestClientTransport.handle_request.<locals>.receive at 0x000001426AEA8E00>
+send = <function ServerErrorMiddleware.__call__.<locals>._send at 0x000001426AEA96C0>
+
+    async def __call__(self, scope: Scope, receive: Receive, send: Send) -> None:
+        if scope["type"] not in ("http", "websocket"):
+            await self.app(scope, receive, send)
+            return
+    
+        scope["starlette.exception_handlers"] = (
+            self._exception_handlers,
+            self._status_handlers,
+        )
+    
+        conn: Request | WebSocket
+        if scope["type"] == "http":
+            conn = Request(scope, receive, send)
+        else:
+            conn = WebSocket(scope, receive, send)
+    
+>       await wrap_app_handling_exceptions(self.app, conn)(scope, receive, send)
+
+..\AIclip-phase3-du05\.venv\Lib\site-packages\starlette\middleware\exceptions.py:63: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+scope = {'type': 'http', 'http_version': '1.1', 'method': 'POST', 'path': '/api/projects/1fb99e6a-8535-4981-9b14-37bb8413a7b5/assets', ...}
+receive = <function _TestClientTransport.handle_request.<locals>.receive at 0x000001426AEA8E00>
+send = <function ServerErrorMiddleware.__call__.<locals>._send at 0x000001426AEA96C0>
+
+    async def wrapped_app(scope: Scope, receive: Receive, send: Send) -> None:
+        response_started = False
+    
+        async def sender(message: Message) -> None:
+            nonlocal response_started
+    
+            if message["type"] == "http.response.start":
+                response_started = True
+            await send(message)
+    
+        try:
+            await app(scope, receive, sender)
+        except Exception as exc:
+            handler = None
+    
+            if isinstance(exc, HTTPException):
+                handler = status_handlers.get(exc.status_code)
+    
+            if handler is None:
+                handler = _lookup_exception_handler(exception_handlers, exc)
+    
+            if handler is None:
+>               raise exc
+
+..\AIclip-phase3-du05\.venv\Lib\site-packages\starlette\_exception_handler.py:53: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+scope = {'type': 'http', 'http_version': '1.1', 'method': 'POST', 'path': '/api/projects/1fb99e6a-8535-4981-9b14-37bb8413a7b5/assets', ...}
+receive = <function _TestClientTransport.handle_request.<locals>.receive at 0x000001426AEA8E00>
+send = <function ServerErrorMiddleware.__call__.<locals>._send at 0x000001426AEA96C0>
+
+    async def wrapped_app(scope: Scope, receive: Receive, send: Send) -> None:
+        response_started = False
+    
+        async def sender(message: Message) -> None:
+            nonlocal response_started
+    
+            if message["type"] == "http.response.start":
+                response_started = True
+            await send(message)
+    
+        try:
+>           await app(scope, receive, sender)
+
+..\AIclip-phase3-du05\.venv\Lib\site-packages\starlette\_exception_handler.py:42: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = <fastapi.middleware.asyncexitstack.AsyncExitStackMiddleware object at 0x000001426ADA5A90>
+scope = {'type': 'http', 'http_version': '1.1', 'method': 'POST', 'path': '/api/projects/1fb99e6a-8535-4981-9b14-37bb8413a7b5/assets', ...}
+receive = <function _TestClientTransport.handle_request.<locals>.receive at 0x000001426AEA8E00>
+send = <function wrap_app_handling_exceptions.<locals>.wrapped_app.<locals>.sender at 0x000001426AEA9580>
+
+    async def __call__(self, scope: Scope, receive: Receive, send: Send) -> None:
+        async with AsyncExitStack() as stack:
+            scope[self.context_name] = stack
+>           await self.app(scope, receive, send)
+
+..\AIclip-phase3-du05\.venv\Lib\site-packages\fastapi\middleware\asyncexitstack.py:18: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = <fastapi.routing.APIRouter object at 0x000001426ACAF5C0>
+scope = {'type': 'http', 'http_version': '1.1', 'method': 'POST', 'path': '/api/projects/1fb99e6a-8535-4981-9b14-37bb8413a7b5/assets', ...}
+receive = <function _TestClientTransport.handle_request.<locals>.receive at 0x000001426AEA8E00>
+send = <function wrap_app_handling_exceptions.<locals>.wrapped_app.<locals>.sender at 0x000001426AEA9580>
+
+    async def __call__(self, scope: Scope, receive: Receive, send: Send) -> None:
+        """
+        The main entry point to the Router class.
+        """
+>       await self.middleware_stack(scope, receive, send)
+
+..\AIclip-phase3-du05\.venv\Lib\site-packages\starlette\routing.py:683: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = <fastapi.routing.APIRouter object at 0x000001426ACAF5C0>
+scope = {'type': 'http', 'http_version': '1.1', 'method': 'POST', 'path': '/api/projects/1fb99e6a-8535-4981-9b14-37bb8413a7b5/assets', ...}
+receive = <function _TestClientTransport.handle_request.<locals>.receive at 0x000001426AEA8E00>
+send = <function wrap_app_handling_exceptions.<locals>.wrapped_app.<locals>.sender at 0x000001426AEA9580>
+
+    async def app(self, scope: Scope, receive: Receive, send: Send) -> None:
+        assert scope["type"] in ("http", "websocket", "lifespan")
+    
+        _apply_router_form_limits(scope, self.form_limits)
+        if "router" not in scope:
+            scope["router"] = self
+    
+        if scope["type"] == "lifespan":
+            await self.lifespan(scope, receive, send)
+            return
+    
+        partial: tuple[BaseRoute, Scope] | None = None
+        for route in self.routes:
+            match, child_scope = route.matches(scope)
+            if match == Match.FULL:
+                _update_scope(scope, child_scope)
+                _route_selected(
+                    scope=scope,
+                    path=getattr(route, "path_format", None),
+                    mount=isinstance(route, routing.Mount),
+                )
+>               await route.handle(scope, receive, send)
+
+..\AIclip-phase3-du05\.venv\Lib\site-packages\fastapi\routing.py:2965: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = APIRoute(path='/api/projects/{project_id}/assets', name='api_upload_asset', methods=['POST'])
+scope = {'type': 'http', 'http_version': '1.1', 'method': 'POST', 'path': '/api/projects/1fb99e6a-8535-4981-9b14-37bb8413a7b5/assets', ...}
+receive = <function _TestClientTransport.handle_request.<locals>.receive at 0x000001426AEA8E00>
+send = <function wrap_app_handling_exceptions.<locals>.wrapped_app.<locals>.sender at 0x000001426AEA9580>
+
+    async def handle(self, scope: Scope, receive: Receive, send: Send) -> None:
+        effective_context = _get_scope_effective_route_context(scope)
+        if effective_context is not None and effective_context.original_route is self:
+            methods = effective_context.methods
+            if methods and scope["method"] not in methods:
+                headers = {"Allow": ", ".join(methods)}
+                if "app" in scope:
+                    raise HTTPException(status_code=405, headers=headers)
+                response = PlainTextResponse(
+                    "Method Not Allowed", status_code=405, headers=headers
+                )
+                await response(scope, receive, send)
+                return
+            assert effective_context.app is not None
+            await effective_context.app(scope, receive, send)
+            return
+>       await super().handle(scope, receive, send)
+
+..\AIclip-phase3-du05\.venv\Lib\site-packages\fastapi\routing.py:1381: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = APIRoute(path='/api/projects/{project_id}/assets', name='api_upload_asset', methods=['POST'])
+scope = {'type': 'http', 'http_version': '1.1', 'method': 'POST', 'path': '/api/projects/1fb99e6a-8535-4981-9b14-37bb8413a7b5/assets', ...}
+receive = <function _TestClientTransport.handle_request.<locals>.receive at 0x000001426AEA8E00>
+send = <function wrap_app_handling_exceptions.<locals>.wrapped_app.<locals>.sender at 0x000001426AEA9580>
+
+    async def handle(self, scope: Scope, receive: Receive, send: Send) -> None:
+        if self.methods and scope["method"] not in self.methods:
+            headers = {"Allow": ", ".join(self.methods)}
+            if "app" in scope:
+                raise HTTPException(status_code=405, headers=headers)
+            else:
+                response = PlainTextResponse("Method Not Allowed", status_code=405, headers=headers)
+            await response(scope, receive, send)
+        else:
+>           await self.app(scope, receive, send)
+
+..\AIclip-phase3-du05\.venv\Lib\site-packages\starlette\routing.py:289: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = <starlette.middleware.body_limit.RequestBodyLimitMiddleware object at 0x000001426ADCC910>
+scope = {'type': 'http', 'http_version': '1.1', 'method': 'POST', 'path': '/api/projects/1fb99e6a-8535-4981-9b14-37bb8413a7b5/assets', ...}
+receive = <function _TestClientTransport.handle_request.<locals>.receive at 0x000001426AEA8E00>
+send = <function wrap_app_handling_exceptions.<locals>.wrapped_app.<locals>.sender at 0x000001426AEA9580>
+
+    async def __call__(self, scope: Scope, receive: Receive, send: Send) -> None:
+        if scope["type"] != "http":
+            return await self.app(scope, receive, send)
+    
+        responder = RequestBodyLimitResponder(self.app, self.max_body_size)
+>       await responder(scope, receive, send)
+
+..\AIclip-phase3-du05\.venv\Lib\site-packages\starlette\middleware\body_limit.py:42: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = <starlette.middleware.body_limit.RequestBodyLimitResponder object at 0x000001426ADA6CF0>
+scope = {'type': 'http', 'http_version': '1.1', 'method': 'POST', 'path': '/api/projects/1fb99e6a-8535-4981-9b14-37bb8413a7b5/assets', ...}
+receive = <function _TestClientTransport.handle_request.<locals>.receive at 0x000001426AEA8E00>
+send = <function wrap_app_handling_exceptions.<locals>.wrapped_app.<locals>.sender at 0x000001426AEA9580>
+
+    async def __call__(self, scope: Scope, receive: Receive, send: Send) -> None:
+        previous_scope_limit = cast(int | _Missing, scope.get(MAX_BODY_SIZE_SCOPE_KEY, _MISSING))
+        scope[MAX_BODY_SIZE_SCOPE_KEY] = self.max_body_size
+    
+        active_responder = cast(RequestBodyLimitResponder | None, scope.get(_BODY_LIMIT_RESPONDER_SCOPE_KEY))
+        if active_responder is not None:
+            active_responder.max_body_size = self.max_body_size
+            if active_responder.total_size > active_responder.max_body_size:
+                raise _RequestBodyTooLarge
+            return await self.app(scope, receive, send)
+    
+        self._scope = scope
+        self._receive = receive
+        self._send = send
+        self.content_length = _get_content_length(scope)
+        scope[_BODY_LIMIT_RESPONDER_SCOPE_KEY] = self
+    
+        try:
+>           await self.app(scope, self.receive_with_limit, self.send_with_limit)
+
+..\AIclip-phase3-du05\.venv\Lib\site-packages\starlette\middleware\body_limit.py:89: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = <fastapi._body_limit._BodyLimitExceptionMiddleware object at 0x000001426ADCC7D0>
+scope = {'type': 'http', 'http_version': '1.1', 'method': 'POST', 'path': '/api/projects/1fb99e6a-8535-4981-9b14-37bb8413a7b5/assets', ...}
+receive = <bound method RequestBodyLimitResponder.receive_with_limit of <starlette.middleware.body_limit.RequestBodyLimitResponder object at 0x000001426ADA6CF0>>
+send = <bound method RequestBodyLimitResponder.send_with_limit of <starlette.middleware.body_limit.RequestBodyLimitResponder object at 0x000001426ADA6CF0>>
+
+    async def __call__(self, scope: Scope, receive: Receive, send: Send) -> None:
+        try:
+>           await self.app(scope, receive, send)
+
+..\AIclip-phase3-du05\.venv\Lib\site-packages\fastapi\_body_limit.py:67: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+scope = {'type': 'http', 'http_version': '1.1', 'method': 'POST', 'path': '/api/projects/1fb99e6a-8535-4981-9b14-37bb8413a7b5/assets', ...}
+receive = <bound method RequestBodyLimitResponder.receive_with_limit of <starlette.middleware.body_limit.RequestBodyLimitResponder object at 0x000001426ADA6CF0>>
+send = <bound method RequestBodyLimitResponder.send_with_limit of <starlette.middleware.body_limit.RequestBodyLimitResponder object at 0x000001426ADA6CF0>>
+
+    async def app(scope: Scope, receive: Receive, send: Send) -> None:
+        request = Request(scope, receive, send)
+    
+        async def app(scope: Scope, receive: Receive, send: Send) -> None:
+            # Starts customization
+            response_awaited = False
+            async with AsyncExitStack() as request_stack:
+                scope["fastapi_inner_astack"] = request_stack
+                async with AsyncExitStack() as function_stack:
+                    scope["fastapi_function_astack"] = function_stack
+                    response = await f(request)
+                await response(scope, receive, send)
+                # Continues customization
+                response_awaited = True
+            if not response_awaited:
+                raise FastAPIError(
+                    "Response not awaited. There's a high chance that the "
+                    "application code is raising an exception and a dependency with yield "
+                    "has a block with a bare except, or a block with except Exception, "
+                    "and is not raising the exception again. Read more about it in the "
+                    "docs: https://fastapi.tiangolo.com/tutorial/dependencies/dependencies-with-yield/#dependencies-with-yield-and-except"
+                )
+    
+        # Same as in Starlette
+>       await wrap_app_handling_exceptions(app, request)(scope, receive, send)
+
+..\AIclip-phase3-du05\.venv\Lib\site-packages\fastapi\routing.py:179: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+scope = {'type': 'http', 'http_version': '1.1', 'method': 'POST', 'path': '/api/projects/1fb99e6a-8535-4981-9b14-37bb8413a7b5/assets', ...}
+receive = <bound method RequestBodyLimitResponder.receive_with_limit of <starlette.middleware.body_limit.RequestBodyLimitResponder object at 0x000001426ADA6CF0>>
+send = <bound method RequestBodyLimitResponder.send_with_limit of <starlette.middleware.body_limit.RequestBodyLimitResponder object at 0x000001426ADA6CF0>>
+
+    async def wrapped_app(scope: Scope, receive: Receive, send: Send) -> None:
+        response_started = False
+    
+        async def sender(message: Message) -> None:
+            nonlocal response_started
+    
+            if message["type"] == "http.response.start":
+                response_started = True
+            await send(message)
+    
+        try:
+            await app(scope, receive, sender)
+        except Exception as exc:
+            handler = None
+    
+            if isinstance(exc, HTTPException):
+                handler = status_handlers.get(exc.status_code)
+    
+            if handler is None:
+                handler = _lookup_exception_handler(exception_handlers, exc)
+    
+            if handler is None:
+>               raise exc
+
+..\AIclip-phase3-du05\.venv\Lib\site-packages\starlette\_exception_handler.py:53: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+scope = {'type': 'http', 'http_version': '1.1', 'method': 'POST', 'path': '/api/projects/1fb99e6a-8535-4981-9b14-37bb8413a7b5/assets', ...}
+receive = <bound method RequestBodyLimitResponder.receive_with_limit of <starlette.middleware.body_limit.RequestBodyLimitResponder object at 0x000001426ADA6CF0>>
+send = <bound method RequestBodyLimitResponder.send_with_limit of <starlette.middleware.body_limit.RequestBodyLimitResponder object at 0x000001426ADA6CF0>>
+
+    async def wrapped_app(scope: Scope, receive: Receive, send: Send) -> None:
+        response_started = False
+    
+        async def sender(message: Message) -> None:
+            nonlocal response_started
+    
+            if message["type"] == "http.response.start":
+                response_started = True
+            await send(message)
+    
+        try:
+>           await app(scope, receive, sender)
+
+..\AIclip-phase3-du05\.venv\Lib\site-packages\starlette\_exception_handler.py:42: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+scope = {'type': 'http', 'http_version': '1.1', 'method': 'POST', 'path': '/api/projects/1fb99e6a-8535-4981-9b14-37bb8413a7b5/assets', ...}
+receive = <bound method RequestBodyLimitResponder.receive_with_limit of <starlette.middleware.body_limit.RequestBodyLimitResponder object at 0x000001426ADA6CF0>>
+send = <function wrap_app_handling_exceptions.<locals>.wrapped_app.<locals>.sender at 0x000001426AEAA5C0>
+
+    async def app(scope: Scope, receive: Receive, send: Send) -> None:
+        # Starts customization
+        response_awaited = False
+        async with AsyncExitStack() as request_stack:
+            scope["fastapi_inner_astack"] = request_stack
+            async with AsyncExitStack() as function_stack:
+                scope["fastapi_function_astack"] = function_stack
+>               response = await f(request)
+                           ^^^^^^^^^^^^^^^^
+
+..\AIclip-phase3-du05\.venv\Lib\site-packages\fastapi\routing.py:165: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+request = <starlette.requests.Request object at 0x000001426AEA4B90>
+
+    async def app(request: Request) -> Response:
+        telemetry_data = get_telemetry_data()
+        if telemetry_data is not None:
+            telemetry_data.request = request
+        response: Response | None = None
+        file_stack = request.scope.get("fastapi_middleware_astack")
+        assert isinstance(file_stack, AsyncExitStack), (
+            "fastapi_middleware_astack not found in request scope"
+        )
+    
+        # Extract endpoint context for error messages
+        endpoint_ctx = (
+            _extract_endpoint_context(dependant.call)
+            if dependant.call
+            else EndpointContext()
+        )
+    
+        if dependant.path:
+            # For mounted sub-apps, include the mount path prefix
+            mount_path = request.scope.get("root_path", "").rstrip("/")
+            endpoint_ctx["path"] = f"{request.method} {mount_path}{dependant.path}"
+    
+        # Read body and auto-close files
+        try:
+            body: Any = Undefined
+            if body_field:
+                if is_body_form:
+                    limits = _resolve_form_limits(
+                        request.scope.get(_FASTAPI_SCOPE_KEY, {}), form_limits
+                    )
+                    body = await request.form(**limits)
+                    file_stack.push_async_callback(body.close)
+                else:
+                    body_bytes = await request.body()
+                    if body_bytes:
+                        json_body: Any = Undefined
+                        content_type_value = request.headers.get("content-type")
+                        if not content_type_value:
+                            if not actual_strict_content_type:
+                                json_body = await request.json()
+                        else:
+                            message = email.message.Message()
+                            message["content-type"] = content_type_value
+                            if message.get_content_maintype() == "application":
+                                subtype = message.get_content_subtype()
+                                if subtype == "json" or subtype.endswith("+json"):
+                                    json_body = await request.json()
+                        if json_body is not Undefined:
+                            body = json_body
+                        else:
+                            body = body_bytes
+        except json.JSONDecodeError as e:
+            validation_error = RequestValidationError(
+                [
+                    {
+                        "type": "json_invalid",
+                        "loc": ("body", e.pos),
+                        "msg": "JSON decode error",
+                        "input": {},
+                        "ctx": {"error": e.msg},
+                    }
+                ],
+                body=e.doc,
+                endpoint_ctx=endpoint_ctx,
+            )
+            _validation_failed(validation_error)
+            raise validation_error from e
+        except HTTPException:
+            # If a middleware raises an HTTPException, it should be raised again
+            raise
+        except Exception as e:
+            if MAX_BODY_SIZE_SCOPE_KEY in request.scope and (
+                error := get_body_limit_error(e)
+            ):
+                raise error from e
+            http_error = HTTPException(
+                status_code=400, detail="There was an error parsing the body"
+            )
+            raise http_error from e
+    
+        if telemetry_data is not None:
+            telemetry_data.body = None if body is Undefined else body
+    
+        # Solve dependencies and run path operation function, auto-closing dependencies
+        errors: list[Any] = []
+        async_exit_stack = request.scope.get("fastapi_inner_astack")
+        assert isinstance(async_exit_stack, AsyncExitStack), (
+            "fastapi_inner_astack not found in request scope"
+        )
+        with _operation(name="dependencies", function=dependant.call):
+            solved_result = await solve_dependencies(
+                request=request,
+                dependant=dependant,
+                body=body,
+                dependency_overrides_provider=dependency_overrides_provider,
+                async_exit_stack=async_exit_stack,
+                embed_body_fields=embed_body_fields,
+            )
+            if telemetry_data is not None:
+                telemetry_data.values = solved_result.values
+                telemetry_data.errors = solved_result.errors
+        errors = solved_result.errors
+        assert dependant.call  # For types
+        if not errors:
+            # Shared serializer for stream items (JSONL and SSE).
+            # Validates against stream_item_field when set, then
+            # serializes to JSON bytes.
+            def _serialize_data(data: Any) -> bytes:
+                if stream_item_field:
+                    value, errors_ = stream_item_field.validate(
+                        data, {}, loc=("response",)
+                    )
+                    if errors_:
+                        ctx = endpoint_ctx or EndpointContext()
+                        raise ResponseValidationError(
+                            errors=errors_,
+                            body=data,
+                            endpoint_ctx=ctx,
+                        )
+                    return stream_item_field.serialize_json(
+                        value,
+                        include=response_model_include,
+                        exclude=response_model_exclude,
+                        by_alias=response_model_by_alias,
+                        exclude_unset=response_model_exclude_unset,
+                        exclude_defaults=response_model_exclude_defaults,
+                        exclude_none=response_model_exclude_none,
+                    )
+                else:
+                    data = jsonable_encoder(data)
+                    return json.dumps(_normalize_non_finite_floats(data)).encode(
+                        "utf-8"
+                    )
+    
+            if is_sse_stream:
+                # Generator endpoint: stream as Server-Sent Events
+                gen = dependant.call(**solved_result.values)
+    
+                def _serialize_sse_item(item: Any) -> bytes:
+                    if isinstance(item, ServerSentEvent):
+                        # User controls the event structure.
+                        # Serialize the data payload if present.
+                        # For ServerSentEvent items we skip stream_item_field
+                        # validation (the user may mix types intentionally).
+                        if item.raw_data is not None:
+                            data_str: str | None = item.raw_data
+                        elif item.data is not None:
+                            if hasattr(item.data, "model_dump_json"):
+                                data_str = item.data.model_dump_json()
+                            else:
+                                data_str = json.dumps(
+                                    _normalize_non_finite_floats(
+                                        jsonable_encoder(item.data)
+                                    )
+                                )
+                        else:
+                            data_str = None
+                        return format_sse_event(
+                            data_str=data_str,
+                            event=item.event,
+                            id=item.id,
+                            retry=item.retry,
+                            comment=item.comment,
+                        )
+                    else:
+                        # Plain object: validate + serialize via
+                        # stream_item_field (if set) and wrap in data field
+                        return format_sse_event(
+                            data_str=_serialize_data(item).decode("utf-8")
+                        )
+    
+                if _is_async_gen_callable(dependant.call):
+                    sse_aiter: AsyncIterator[Any] = gen.__aiter__()
+                else:
+                    sse_aiter = iterate_in_threadpool(gen)
+    
+                @asynccontextmanager
+                async def _sse_producer_cm() -> AsyncGenerator[
+                    ObjectReceiveStream[bytes]
+                ]:
+                    # Use a memory stream to decouple generator iteration
+                    # from the keepalive timer. A producer task pulls items
+                    # from the generator independently, so
+                    # `anyio.fail_after` never wraps the generator's
+                    # `__anext__` directly - avoiding CancelledError that
+                    # would finalize the generator and also working for sync
+                    # generators running in a thread pool.
+                    #
+                    # This context manager is entered on the request-scoped
+                    # AsyncExitStack so its __aexit__ (which cancels the
+                    # task group) is called by the exit stack after the
+                    # streaming response completes — not by async generator
+                    # finalization via GeneratorExit.
+                    # Ref: https://peps.python.org/pep-0789/
+                    send_stream, receive_stream = anyio.create_memory_object_stream[
+                        bytes
+                    ](max_buffer_size=1)
+    
+                    async def _producer() -> None:
+                        async with send_stream:
+                            async for raw_item in sse_aiter:
+                                await send_stream.send(_serialize_sse_item(raw_item))
+    
+                    send_keepalive, receive_keepalive = (
+                        anyio.create_memory_object_stream[bytes](max_buffer_size=1)
+                    )
+    
+                    async def _keepalive_inserter() -> None:
+                        """Read from the producer and forward to the output,
+                        inserting keepalive comments on timeout."""
+                        async with send_keepalive, receive_stream:
+                            try:
+                                while True:
+                                    try:
+                                        with anyio.fail_after(_PING_INTERVAL):
+                                            data = await receive_stream.receive()
+                                        await send_keepalive.send(data)
+                                    except TimeoutError:
+                                        await send_keepalive.send(KEEPALIVE_COMMENT)
+                            except anyio.EndOfStream:
+                                pass
+    
+                    async with anyio.create_task_group() as tg:
+                        tg.start_soon(_producer)
+                        tg.start_soon(_keepalive_inserter)
+                        yield receive_keepalive
+                        tg.cancel_scope.cancel()
+    
+                # Enter the SSE context manager on the request-scoped
+                # exit stack. The stack outlives the streaming response,
+                # so __aexit__ runs via proper structured teardown, not
+                # via GeneratorExit thrown into an async generator.
+                sse_receive_stream = await async_exit_stack.enter_async_context(
+                    _sse_producer_cm()
+                )
+                # Ensure the receive stream is closed when the exit stack
+                # unwinds, preventing ResourceWarning from __del__.
+                async_exit_stack.push_async_callback(sse_receive_stream.aclose)
+    
+                async def _sse_with_checkpoints(
+                    stream: ObjectReceiveStream[bytes],
+                ) -> AsyncIterator[bytes]:
+                    async for data in stream:
+                        yield data
+                        # Guarantee a checkpoint so cancellation can be
+                        # delivered even when the producer is faster than
+                        # the consumer and receive() never suspends.
+                        await anyio.sleep(0)
+    
+                sse_stream_content: AsyncIterator[bytes] | Iterator[bytes] = (
+                    _sse_with_checkpoints(sse_receive_stream)
+                )
+    
+                response_args = _build_response_args(
+                    status_code=status_code, solved_result=solved_result
+                )
+                response = StreamingResponse(
+                    sse_stream_content,
+                    media_type="text/event-stream",
+                    **response_args,
+                )
+                response.headers["Cache-Control"] = "no-cache"
+                # For Nginx proxies to not buffer server sent events
+                response.headers["X-Accel-Buffering"] = "no"
+                response.headers.raw.extend(solved_result.response.headers.raw)
+            elif is_json_stream:
+                # Generator endpoint: stream as JSONL
+                gen = dependant.call(**solved_result.values)
+    
+                def _serialize_item(item: Any) -> bytes:
+                    return _serialize_data(item) + b"\n"
+    
+                if _is_async_gen_callable(dependant.call):
+    
+                    async def _async_stream_jsonl() -> AsyncIterator[bytes]:
+                        async for item in gen:
+                            yield _serialize_item(item)
+                            # To allow for cancellation to trigger
+                            # Ref: https://github.com/fastapi/fastapi/issues/14680
+                            await anyio.sleep(0)
+    
+                    jsonl_stream_content: AsyncIterator[bytes] | Iterator[bytes] = (
+                        _async_stream_jsonl()
+                    )
+                else:
+    
+                    def _sync_stream_jsonl() -> Iterator[bytes]:
+                        for item in gen:  # ty: ignore[not-iterable]
+                            yield _serialize_item(item)
+    
+                    jsonl_stream_content = _sync_stream_jsonl()
+    
+                response_args = _build_response_args(
+                    status_code=status_code, solved_result=solved_result
+                )
+                response = StreamingResponse(
+                    jsonl_stream_content,
+                    media_type="application/jsonl",
+                    **response_args,
+                )
+                response.headers.raw.extend(solved_result.response.headers.raw)
+            elif _is_async_gen_callable(dependant.call) or _is_gen_callable(
+                dependant.call
+            ):
+                # Raw streaming with explicit response_class (e.g. StreamingResponse)
+                gen = dependant.call(**solved_result.values)
+                if _is_async_gen_callable(dependant.call):
+    
+                    async def _async_stream_raw(
+                        async_gen: AsyncIterator[Any],
+                    ) -> AsyncIterator[Any]:
+                        async for chunk in async_gen:
+                            yield chunk
+                            # To allow for cancellation to trigger
+                            # Ref: https://github.com/fastapi/fastapi/issues/14680
+                            await anyio.sleep(0)
+    
+                    gen = _async_stream_raw(gen)
+                response_args = _build_response_args(
+                    status_code=status_code, solved_result=solved_result
+                )
+                response = actual_response_class(content=gen, **response_args)
+                response.headers.raw.extend(solved_result.response.headers.raw)
+            else:
+>               raw_response = await run_endpoint_function(
+                    dependant=dependant,
+                    values=solved_result.values,
+                    is_coroutine=is_coroutine,
+                )
+
+..\AIclip-phase3-du05\.venv\Lib\site-packages\fastapi\routing.py:769: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+dependant = Dependant(path_params=[ModelField(field_info=Path(PydanticUndefined), name='project_id', mode='validation', config=Non...parent_oauth_scopes=None, use_cache=True, path='/api/projects/{project_id}/assets', scope='function', concurrency=None)
+values = {'principal': SessionPrincipal(session_id='53bbdb32-5c6d-4ef0-b0f6-b12a16e6804b', user_id='1a777096-90ef-43e8-bc63-f60...ject_id': '1fb99e6a-8535-4981-9b14-37bb8413a7b5', 'request': <starlette.requests.Request object at 0x000001426AEA4B90>}
+is_coroutine = True
+
+    async def run_endpoint_function(
+        *, dependant: Dependant, values: dict[str, Any], is_coroutine: bool
+    ) -> Any:
+        # Only called by get_request_handler. Has been split into its own function to
+        # facilitate profiling endpoints, since inner functions are harder to profile.
+        assert dependant.call is not None, "dependant.call must be a function"
+    
+        if is_coroutine:
+            with _operation(name="endpoint", function=dependant.call):
+>               return await dependant.call(**values)
+                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+..\AIclip-phase3-du05\.venv\Lib\site-packages\fastapi\routing.py:388: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+project_id = '1fb99e6a-8535-4981-9b14-37bb8413a7b5'
+request = <starlette.requests.Request object at 0x000001426AEA4B90>
+principal = SessionPrincipal(session_id='53bbdb32-5c6d-4ef0-b0f6-b12a16e6804b', user_id='1a777096-90ef-43e8-bc63-f60c3e0c2c74', username='AudioOwner', csrf_hash='150495d7a923cb672f568fc03a8a4cb77daa49568724ee6f42a420554c5f9593', expires_at=1797991766)
+
+    @app.post(
+        "/api/projects/{project_id}/assets",
+        response_model=AssetResponse,
+        status_code=201,
+        responses={200: {"model": AssetResponse}, **_ERROR_RESPONSES},
+        tags=["assets"],
+        # Bound the raw multipart body before parsing, including up to 1 MiB of
+        # form overhead; AssetService separately enforces the exact file bytes.
+        max_body_size=settings.max_upload_bytes + 1024 * 1024,
+        openapi_extra={
+            "requestBody": {
+                "required": True,
+                "content": {
+                    "multipart/form-data": {
+                        "schema": {
+                            "type": "object",
+                            "required": ["file", "expected_revision"],
+                            "properties": {
+                                "file": {"type": "string", "format": "binary"},
+                                "expected_revision": {"type": "integer", "minimum": 1},
+                                "idempotency_key": {"type": "string", "minLength": 1, "maxLength": 128},
+                                "media_type": {"type": "string", "enum": ["video", "audio"], "default": "video"},
+                            },
+                        }
+                    }
+                },
+            }
+        },
+    )
+    async def api_upload_asset(
+        project_id: str,
+        request: Request,
+        principal: SessionPrincipal = Depends(require_csrf),
+    ) -> JSONResponse:
+        upload: UploadFile | None = None
+        try:
+            try:
+                form = await request.form()
+            except Exception as exc:
+                raise ServiceError(
+                    422, "invalid_multipart", "上传表单格式不正确，请重新选择文件",
+                ) from exc
+            candidates = form.getlist("file")
+            if len(candidates) != 1 or not isinstance(candidates[0], UploadFile):
+                raise ServiceError(
+                    422, "validation_failed", "每次上传必须且只能选择一个文件",
+                )
+            upload = candidates[0]
+            raw_revision = form.get("expected_revision")
+            try:
+                expected_revision = int(raw_revision) if isinstance(raw_revision, str) else 0
+            except ValueError:
+                expected_revision = 0
+            if expected_revision < 1:
+                raise ServiceError(
+                    422, "validation_failed", "expected_revision必须为正整数",
+                )
+            raw_key = form.get("idempotency_key")
+            if raw_key is not None and not isinstance(raw_key, str):
+                raise ServiceError(422, "validation_failed", "幂等键必须是字符串")
+            raw_media_type = form.get("media_type", "video")
+            if not isinstance(raw_media_type, str):
+                raise ServiceError(422, "validation_failed", "素材类型必须是字符串")
+>           asset, created = await assets.upload(
+                owner_id=principal.user_id,
+                project_id=project_id,
+                upload=upload,
+                expected_revision=expected_revision,
+                idempotency_key=raw_key,
+                media_type=raw_media_type,
+            )
+
+server\app.py:580: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = <server.assets.AssetService object at 0x000001426ACF2AD0>
+owner_id = '1a777096-90ef-43e8-bc63-f60c3e0c2c74'
+project_id = '1fb99e6a-8535-4981-9b14-37bb8413a7b5'
+upload = UploadFile(filename='music.wav', size=96078, headers=Headers({'content-disposition': 'form-data; name="file"; filename="music.wav"', 'content-type': 'audio/wav'}))
+expected_revision = 1, idempotency_key = 'music-1', media_type = 'audio'
+
+    async def upload(
+        self,
+        *,
+        owner_id: str,
+        project_id: str,
+        upload: UploadFile,
+        expected_revision: int,
+        idempotency_key: str | None,
+        media_type: str = "video",
+    ) -> tuple[AssetResponse, bool]:
+        """Upload one file with early/final CAS and immutable content storage."""
+        if type(expected_revision) is not int or expected_revision < 1:
+            raise ServiceError(422, "validation_failed", "expected_revision必须为正整数")
+        key = _idempotency_key(idempotency_key)
+        if media_type not in {"video", "audio"}:
+            raise ServiceError(422, "validation_failed", "素材类型只能是video或audio")
+        current = self.projects.get(owner_id, project_id)
+        if current.status != "active":
+            raise ServiceError(409, "project_deleting", "项目正在删除，不能上传素材")
+        if current.project_revision != expected_revision and key is None:
+            raise ServiceError(
+                409, "revision_conflict", "项目版本已变化，请重新加载后上传",
+                current_revision=current.project_revision,
+            )
+        display_name = _display_name(upload.filename)
+        staging_dir = self.settings.work_root / "uploads"
+        staging_dir.mkdir(parents=True, exist_ok=True)
+        staging = staging_dir / f"{uuid.uuid4().hex}.upload"
+        digest = hashlib.sha256()
+        size = 0
+        published: Path | None = None
+        published_created = False
+        keep_published = False
+        try:
+            try:
+                with staging.open("xb") as output:
+                    while True:
+                        chunk = await upload.read(_UPLOAD_CHUNK)
+                        if not chunk:
+                            break
+                        size += len(chunk)
+                        if size > self.settings.max_upload_bytes:
+                            raise ServiceError(
+                                413, "upload_too_large", "素材超过单文件大小限制",
+                            )
+                        digest.update(chunk)
+                        output.write(chunk)
+                    output.flush()
+                    os.fsync(output.fileno())
+            except ServiceError:
+                raise
+            except OSError as exc:
+                raise ServiceError(
+                    422, "upload_interrupted", "上传没有完整保存，请重新上传",
+                ) from exc
+            if size == 0:
+                raise ServiceError(422, "invalid_media", "不能上传空文件")
+            content_hash = digest.hexdigest()
+            request_hash = hashlib.sha256(
+                _json_dumps({
+                    "display_name": display_name,
+                    "content_hash": content_hash,
+                    "size_bytes": size,
+                    "media_type": media_type,
+                }).encode("utf-8")
+            ).hexdigest()
+    
+            # A replay can return after the bytes prove identity, without probing
+            # or advancing project revision again.  The final transaction rechecks.
+            with self.database.read() as connection:
+                replay = self._idempotent_replay(
+                    connection,
+                    owner_id=owner_id,
+                    project_id=project_id,
+                    key=key,
+                    request_hash=request_hash,
+                )
+            if replay is not None:
+                return self._response(replay), False
+    
+            asset_id = uuid.uuid4().hex
+            if media_type == "audio":
+                probe, source_range, mime_type = self._probe_audio(staging, asset_id)
+            else:
+                probe, source_range = self._probe(staging, asset_id)
+                mime_type = "video/mp4"
+            storage_key = (
+                f"{project_id}/{asset_id}.mp4" if media_type == "video"
+                else f"{project_id}/{asset_id}.audio"
+            )
+            with staging.open("rb") as source:
+>               published, published_created = self.store.publish(
+                    storage_key,
+                    source,
+                    expected_sha256=content_hash,
+                    expected_size=size,
+                )
+
+server\assets.py:386: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = <server.storage.AtomicFileStore object at 0x0000014254900770>
+storage_key = '1fb99e6a-8535-4981-9b14-37bb8413a7b5/fd2f2162c16c47fcae33a5f68cacbeb0.audio'
+source = <_io.BufferedReader name='C:\\Users\\lpp\\AppData\\Local\\Temp\\opencode\\AIclip-recovery-diagnostics-20261216\\runtim...\length-check-02\\test_audio_asset_upload_probe_0\\asset-data\\work\\uploads\\316a181be0194a01a323d36e02224adb.upload'>
+expected_sha256 = 'c242183f46fef8812e093b49a0c9e881c91af2a6b1138e321cd464c89c6f7555'
+expected_size = 96078, chunk_size = 1048576
+
+    def publish(
+        self,
+        storage_key: str,
+        source: BinaryIO,
+        *,
+        expected_sha256: str,
+        expected_size: int,
+        chunk_size: int = 1024 * 1024,
+    ) -> tuple[Path, bool]:
+        """Stream to a temporary file, validate, then hard-link atomically.
+    
+        Returns ``(path, published)``.  If the immutable target already exists it
+        must have exactly the declared hash/size; no existing artifact is ever
+        overwritten.  Hard-link publication avoids ``os.replace`` overwriting a
+        racer's different artifact.
+        """
+        if len(expected_sha256) != 64 or any(
+            character not in "0123456789abcdef" for character in expected_sha256.lower()
+        ):
+            raise ValueError("expected_sha256 must be complete SHA-256")
+        if expected_size < 0 or chunk_size <= 0:
+            raise ValueError("invalid size/chunk_size")
+        target = self.resolve(storage_key)
+        target.parent.mkdir(parents=True, exist_ok=True)
+        temporary = target.with_name(f".{target.name}.pending-{uuid.uuid4().hex}")
+        digest = hashlib.sha256()
+        size = 0
+        try:
+>           with temporary.open("xb") as output:
+                 ^^^^^^^^^^^^^^^^^^^^
+
+server\storage.py:114: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = WindowsPath('C:/Users/lpp/AppData/Local/Temp/opencode/AIclip-recovery-diagnostics-20261216/runtime/du05-review-r2/leng...1fb99e6a-8535-4981-9b14-37bb8413a7b5/.fd2f2162c16c47fcae33a5f68cacbeb0.audio.pending-0f7c98ca41d643c9beef27faba252a15')
+mode = 'xb', buffering = -1, encoding = None, errors = None, newline = None
+
+    def open(self, mode='r', buffering=-1, encoding=None,
+             errors=None, newline=None):
+        """
+        Open the file pointed to by this path and return a file object, as
+        the built-in open() function does.
+        """
+        if "b" not in mode:
+            encoding = io.text_encoding(encoding)
+>       return io.open(self, mode, buffering, encoding, errors, newline)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       FileNotFoundError: [Errno 2] No such file or directory: 'C:\\Users\\lpp\\AppData\\Local\\Temp\\opencode\\AIclip-recovery-diagnostics-20261216\\runtime\\du05-review-r2\\length-check-02\\test_audio_asset_upload_probe_0\\asset-data\\media\\1fb99e6a-8535-4981-9b14-37bb8413a7b5\\.fd2f2162c16c47fcae33a5f68cacbeb0.audio.pending-0f7c98ca41d643c9beef27faba252a15'
+
+C:\Program Files\WindowsApps\PythonSoftwareFoundation.Python.3.13_3.13.3824.0_x64__qbz5n2kfra8p0\Lib\pathlib\_local.py:537: FileNotFoundError
+_______ test_custom_assessment_prompt_keeps_goal_and_exact_skill_nodes ________
+
+tmp_path = WindowsPath('C:/Users/lpp/AppData/Local/Temp/opencode/AIclip-recovery-diagnostics-20261216/runtime/du05-review-r2/length-check-02/test_custom_assessment_prompt_0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x000001426AEAC770>
+
+    def test_custom_assessment_prompt_keeps_goal_and_exact_skill_nodes(
+        tmp_path: Path, monkeypatch: pytest.MonkeyPatch,
+    ) -> None:
+        video = _make_video(tmp_path / "custom-assessment-contract.mp4")
+        prompt = (
+            "Use video_01 from 19 seconds onward as venue setup, then video_02 for the match "
+            "and video_03 for the result. Keep original audio and exclude the earlier award."
+        )
+        with Provider() as provider:
+            app = _stack(tmp_path, monkeypatch, provider)
+            worker = _worker(app)
+            with _client(app) as client:
+                _register(client, "CustomAssessmentContract")
+                project = _create_project(client, "CustomAssessmentContract")
+>               asset = _upload(client, project["project_id"], video)
+                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests\p3\test_du03_workflow.py:429: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+client = <starlette.testclient.TestClient object at 0x000001426C7096D0>
+project_id = '002c03c0-8912-48a3-a7ac-4ccbdd755e5d'
+video = WindowsPath('C:/Users/lpp/AppData/Local/Temp/opencode/AIclip-recovery-diagnostics-20261216/runtime/du05-review-r2/length-check-02/test_custom_assessment_prompt_0/custom-assessment-contract.mp4')
+expected_revision = 1, media_type = 'video', key = 'video-1'
+
+    def _upload(
+        client: TestClient,
+        project_id: str,
+        video: Path,
+        *,
+        expected_revision: int = 1,
+        media_type: str = "video",
+        key: str = "video-1",
+    ) -> dict[str, Any]:
+>       response = client.post(
+            f"/api/projects/{project_id}/assets",
+            data={
+                "expected_revision": str(expected_revision),
+                "idempotency_key": key,
+                "media_type": media_type,
+            },
+            files={"file": (
+                video.name,
+                video.read_bytes(),
+                "audio/wav" if media_type == "audio" else "video/mp4",
+            )},
+            headers=_csrf(client),
+        )
+
+tests\p3\test_du03_workflow.py:256: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = <starlette.testclient.TestClient object at 0x000001426C7096D0>
+url = '/api/projects/002c03c0-8912-48a3-a7ac-4ccbdd755e5d/assets'
+content = None
+data = {'expected_revision': '1', 'idempotency_key': 'video-1', 'media_type': 'video'}
+files = {'file': ('custom-assessment-contract.mp4', b'\x00\x00\x00 ftypisom\x00\x00\x02\x00isomiso2avc1mp41\x00\x00\x00\x08fre...0\x00\x00\x00-ilst\x00\x00\x00%\xa9too\x00\x00\x00\x1ddata\x00\x00\x00\x01\x00\x00\x00\x00Lavf63.11.101', 'video/mp4')}
+json = None, params = None
+headers = {'Origin': 'http://testserver', 'X-CSRF-Token': 'CVuh6k1_i45cGwPfLPZglW_vo8Ch7STgkatkRiG0y8k'}
+cookies = None
+auth = <httpx._client.UseClientDefault object at 0x0000014251C6A270>
+follow_redirects = <httpx._client.UseClientDefault object at 0x0000014251C6A270>
+timeout = <httpx._client.UseClientDefault object at 0x0000014251C6A270>
+extensions = None
+
+    def post(
+        self,
+        url: URL | str,
+        *,
+        content: RequestContent | None = None,
+        data: RequestData | None = None,
+        files: RequestFiles | None = None,
+        json: typing.Any | None = None,
+        params: QueryParamTypes | None = None,
+        headers: HeaderTypes | None = None,
+        cookies: CookieTypes | None = None,
+        auth: AuthTypes | UseClientDefault = USE_CLIENT_DEFAULT,
+        follow_redirects: bool | UseClientDefault = USE_CLIENT_DEFAULT,
+        timeout: TimeoutTypes | UseClientDefault = USE_CLIENT_DEFAULT,
+        extensions: RequestExtensions | None = None,
+    ) -> Response:
+        """
+        Send a `POST` request.
+    
+        **Parameters**: See `httpx.request`.
+        """
+>       return self.request(
+            "POST",
+            url,
+            content=content,
+            data=data,
+            files=files,
+            json=json,
+            params=params,
+            headers=headers,
+            cookies=cookies,
+            auth=auth,
+            follow_redirects=follow_redirects,
+            timeout=timeout,
+            extensions=extensions,
+        )
+
+..\AIclip-phase3-du05\.venv\Lib\site-packages\httpx\_client.py:1144: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = <starlette.testclient.TestClient object at 0x000001426C7096D0>
+method = 'POST'
+url = URL('http://testserver/api/projects/002c03c0-8912-48a3-a7ac-4ccbdd755e5d/assets')
+content = None
+data = {'expected_revision': '1', 'idempotency_key': 'video-1', 'media_type': 'video'}
+files = {'file': ('custom-assessment-contract.mp4', b'\x00\x00\x00 ftypisom\x00\x00\x02\x00isomiso2avc1mp41\x00\x00\x00\x08fre...0\x00\x00\x00-ilst\x00\x00\x00%\xa9too\x00\x00\x00\x1ddata\x00\x00\x00\x01\x00\x00\x00\x00Lavf63.11.101', 'video/mp4')}
+json = None, params = None
+headers = {'Origin': 'http://testserver', 'X-CSRF-Token': 'CVuh6k1_i45cGwPfLPZglW_vo8Ch7STgkatkRiG0y8k'}
+cookies = None
+auth = <httpx._client.UseClientDefault object at 0x0000014251C6A270>
+follow_redirects = <httpx._client.UseClientDefault object at 0x0000014251C6A270>
+timeout = <httpx._client.UseClientDefault object at 0x0000014251C6A270>
+extensions = None
+
+    def request(  # type: ignore[override]
+        self,
+        method: str,
+        url: httpx._types.URLTypes,
+        *,
+        content: httpx._types.RequestContent | None = None,
+        data: _RequestData | None = None,
+        files: httpx._types.RequestFiles | None = None,
+        json: Any = None,
+        params: httpx._types.QueryParamTypes | None = None,
+        headers: httpx._types.HeaderTypes | None = None,
+        cookies: httpx._types.CookieTypes | None = None,
+        auth: httpx._types.AuthTypes | httpx._client.UseClientDefault = httpx._client.USE_CLIENT_DEFAULT,
+        follow_redirects: bool | httpx._client.UseClientDefault = httpx._client.USE_CLIENT_DEFAULT,
+        timeout: httpx._types.TimeoutTypes | httpx._client.UseClientDefault = httpx._client.USE_CLIENT_DEFAULT,
+        extensions: dict[str, Any] | None = None,
+    ) -> httpx.Response:
+        if timeout is not httpx.USE_CLIENT_DEFAULT:
+            warnings.warn(
+                "You should not use the 'timeout' argument with the TestClient. "
+                "See https://github.com/Kludex/starlette/issues/1108 for more information.",
+                StarletteDeprecationWarning,
+                stacklevel=2,
+            )
+        url = self._merge_url(url)
+>       return super().request(
+            method,
+            url,
+            content=content,
+            data=data,
+            files=files,
+            json=json,
+            params=params,
+            headers=headers,
+            cookies=cookies,
+            auth=auth,
+            follow_redirects=follow_redirects,
+            timeout=timeout,
+            extensions=extensions,
+        )
+
+..\AIclip-phase3-du05\.venv\Lib\site-packages\starlette\testclient.py:518: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = <starlette.testclient.TestClient object at 0x000001426C7096D0>
+method = 'POST'
+url = URL('http://testserver/api/projects/002c03c0-8912-48a3-a7ac-4ccbdd755e5d/assets')
+content = None
+data = {'expected_revision': '1', 'idempotency_key': 'video-1', 'media_type': 'video'}
+files = {'file': ('custom-assessment-contract.mp4', b'\x00\x00\x00 ftypisom\x00\x00\x02\x00isomiso2avc1mp41\x00\x00\x00\x08fre...0\x00\x00\x00-ilst\x00\x00\x00%\xa9too\x00\x00\x00\x1ddata\x00\x00\x00\x01\x00\x00\x00\x00Lavf63.11.101', 'video/mp4')}
+json = None, params = None
+headers = {'Origin': 'http://testserver', 'X-CSRF-Token': 'CVuh6k1_i45cGwPfLPZglW_vo8Ch7STgkatkRiG0y8k'}
+cookies = None
+auth = <httpx._client.UseClientDefault object at 0x0000014251C6A270>
+follow_redirects = <httpx._client.UseClientDefault object at 0x0000014251C6A270>
+timeout = <httpx._client.UseClientDefault object at 0x0000014251C6A270>
+extensions = None
+
+    def request(
+        self,
+        method: str,
+        url: URL | str,
+        *,
+        content: RequestContent | None = None,
+        data: RequestData | None = None,
+        files: RequestFiles | None = None,
+        json: typing.Any | None = None,
+        params: QueryParamTypes | None = None,
+        headers: HeaderTypes | None = None,
+        cookies: CookieTypes | None = None,
+        auth: AuthTypes | UseClientDefault | None = USE_CLIENT_DEFAULT,
+        follow_redirects: bool | UseClientDefault = USE_CLIENT_DEFAULT,
+        timeout: TimeoutTypes | UseClientDefault = USE_CLIENT_DEFAULT,
+        extensions: RequestExtensions | None = None,
+    ) -> Response:
+        """
+        Build and send a request.
+    
+        Equivalent to:
+    
+        ```python
+        request = client.build_request(...)
+        response = client.send(request, ...)
+        ```
+    
+        See `Client.build_request()`, `Client.send()` and
+        [Merging of configuration][0] for how the various parameters
+        are merged with client-level configuration.
+    
+        [0]: /advanced/clients/#merging-of-configuration
+        """
+        if cookies is not None:
+            message = (
+                "Setting per-request cookies=<...> is being deprecated, because "
+                "the expected behaviour on cookie persistence is ambiguous. Set "
+                "cookies directly on the client instance instead."
+            )
+            warnings.warn(message, DeprecationWarning, stacklevel=2)
+    
+        request = self.build_request(
+            method=method,
+            url=url,
+            content=content,
+            data=data,
+            files=files,
+            json=json,
+            params=params,
+            headers=headers,
+            cookies=cookies,
+            timeout=timeout,
+            extensions=extensions,
+        )
+>       return self.send(request, auth=auth, follow_redirects=follow_redirects)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+..\AIclip-phase3-du05\.venv\Lib\site-packages\httpx\_client.py:825: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = <starlette.testclient.TestClient object at 0x000001426C7096D0>
+request = <Request('POST', 'http://testserver/api/projects/002c03c0-8912-48a3-a7ac-4ccbdd755e5d/assets')>
+stream = False, auth = <httpx.Auth object at 0x000001426CC0EE70>
+follow_redirects = True
+
+    def send(
+        self,
+        request: Request,
+        *,
+        stream: bool = False,
+        auth: AuthTypes | UseClientDefault | None = USE_CLIENT_DEFAULT,
+        follow_redirects: bool | UseClientDefault = USE_CLIENT_DEFAULT,
+    ) -> Response:
+        """
+        Send a request.
+    
+        The request is sent as-is, unmodified.
+    
+        Typically you'll want to build one with `Client.build_request()`
+        so that any client-level configuration is merged into the request,
+        but passing an explicit `httpx.Request()` is supported as well.
+    
+        See also: [Request instances][0]
+    
+        [0]: /advanced/clients/#request-instances
+        """
+        if self._state == ClientState.CLOSED:
+            raise RuntimeError("Cannot send a request, as the client has been closed.")
+    
+        self._state = ClientState.OPENED
+        follow_redirects = (
+            self.follow_redirects
+            if isinstance(follow_redirects, UseClientDefault)
+            else follow_redirects
+        )
+    
+        self._set_timeout(request)
+    
+        auth = self._build_request_auth(request, auth)
+    
+        response = self._send_handling_auth(
+            request,
+            auth=auth,
+            follow_redirects=follow_redirects,
+            history=[],
+        )
+        try:
+            if not stream:
+                response.read()
+    
+            return response
+    
+        except BaseException as exc:
+            response.close()
+>           raise exc
+
+..\AIclip-phase3-du05\.venv\Lib\site-packages\httpx\_client.py:928: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = <starlette.testclient.TestClient object at 0x000001426C7096D0>
+request = <Request('POST', 'http://testserver/api/projects/002c03c0-8912-48a3-a7ac-4ccbdd755e5d/assets')>
+stream = False, auth = <httpx.Auth object at 0x000001426CC0EE70>
+follow_redirects = True
+
+    def send(
+        self,
+        request: Request,
+        *,
+        stream: bool = False,
+        auth: AuthTypes | UseClientDefault | None = USE_CLIENT_DEFAULT,
+        follow_redirects: bool | UseClientDefault = USE_CLIENT_DEFAULT,
+    ) -> Response:
+        """
+        Send a request.
+    
+        The request is sent as-is, unmodified.
+    
+        Typically you'll want to build one with `Client.build_request()`
+        so that any client-level configuration is merged into the request,
+        but passing an explicit `httpx.Request()` is supported as well.
+    
+        See also: [Request instances][0]
+    
+        [0]: /advanced/clients/#request-instances
+        """
+        if self._state == ClientState.CLOSED:
+            raise RuntimeError("Cannot send a request, as the client has been closed.")
+    
+        self._state = ClientState.OPENED
+        follow_redirects = (
+            self.follow_redirects
+            if isinstance(follow_redirects, UseClientDefault)
+            else follow_redirects
+        )
+    
+        self._set_timeout(request)
+    
+        auth = self._build_request_auth(request, auth)
+    
+        response = self._send_handling_auth(
+            request,
+            auth=auth,
+            follow_redirects=follow_redirects,
+            history=[],
+        )
+        try:
+            if not stream:
+>               response.read()
+
+..\AIclip-phase3-du05\.venv\Lib\site-packages\httpx\_client.py:922: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = <Response [500 Internal Server Error]>
+
+    def read(self) -> bytes:
+        """
+        Read and return the response content.
+        """
+        if not hasattr(self, "_content"):
+>           self._content = b"".join(self.iter_bytes())
+                            ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+..\AIclip-phase3-du05\.venv\Lib\site-packages\httpx\_models.py:881: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = <Response [500 Internal Server Error]>, chunk_size = None
+
+    def iter_bytes(self, chunk_size: int | None = None) -> typing.Iterator[bytes]:
+        """
+        A byte-iterator over the decoded response content.
+        This allows us to handle gzip, deflate, brotli, and zstd encoded responses.
+        """
+        if hasattr(self, "_content"):
+            chunk_size = len(self._content) if chunk_size is None else chunk_size
+            for i in range(0, len(self._content), max(chunk_size, 1)):
+                yield self._content[i : i + chunk_size]
+        else:
+            decoder = self._get_content_decoder()
+            chunker = ByteChunker(chunk_size=chunk_size)
+            with request_context(request=self._request):
+>               for raw_bytes in self.iter_raw():
+                                 ^^^^^^^^^^^^^^^
+
+..\AIclip-phase3-du05\.venv\Lib\site-packages\httpx\_models.py:897: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = <Response [500 Internal Server Error]>, chunk_size = None
+
+    def iter_raw(self, chunk_size: int | None = None) -> typing.Iterator[bytes]:
+        """
+        A byte-iterator over the raw response content.
+        """
+        if self.is_stream_consumed:
+            raise StreamConsumed()
+        if self.is_closed:
+            raise StreamClosed()
+        if not isinstance(self.stream, SyncByteStream):
+            raise RuntimeError("Attempted to call a sync iterator on an async stream.")
+    
+        self.is_stream_consumed = True
+        self._num_bytes_downloaded = 0
+        chunker = ByteChunker(chunk_size=chunk_size)
+    
+        with request_context(request=self._request):
+>           for raw_stream_bytes in self.stream:
+                                    ^^^^^^^^^^^
+
+..\AIclip-phase3-du05\.venv\Lib\site-packages\httpx\_models.py:951: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = <httpx._client.BoundSyncStream object at 0x000001426CC50290>
+
+    def __iter__(self) -> typing.Iterator[bytes]:
+>       for chunk in self._stream:
+                     ^^^^^^^^^^^^
+
+..\AIclip-phase3-du05\.venv\Lib\site-packages\httpx\_client.py:153: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+    def iter_body() -> Generator[bytes, None, None]:
+        while True:
+            try:
+                body = portal.call(receive_body)
+            except anyio.EndOfStream:
+                break
+            if request.method != "HEAD" and body:
+                yield body
+>       exit_stack.close()
+
+..\AIclip-phase3-du05\.venv\Lib\site-packages\starlette\testclient.py:384: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = <contextlib.ExitStack object at 0x000001426CC1E660>
+
+    def close(self):
+        """Immediately unwind the context stack."""
+>       self.__exit__(None, None, None)
+
+C:\Program Files\WindowsApps\PythonSoftwareFoundation.Python.3.13_3.13.3824.0_x64__qbz5n2kfra8p0\Lib\contextlib.py:627: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = <contextlib.ExitStack object at 0x000001426CC1E660>
+exc_details = (<class 'FileNotFoundError'>, FileNotFoundError(2, 'No such file or directory'), <traceback object at 0x000001426CE0B500>)
+
+    def __exit__(self, *exc_details):
+        exc = exc_details[1]
+        received_exc = exc is not None
+    
+        # We manipulate the exception state so it behaves as though
+        # we were actually nesting multiple with statements
+        frame_exc = sys.exception()
+        def _fix_exception_context(new_exc, old_exc):
+            # Context may not be correct, so find the end of the chain
+            while 1:
+                exc_context = new_exc.__context__
+                if exc_context is None or exc_context is old_exc:
+                    # Context is already set correctly (see issue 20317)
+                    return
+                if exc_context is frame_exc:
+                    break
+                new_exc = exc_context
+            # Change the end of the chain to point to the exception
+            # we expect it to reference
+            new_exc.__context__ = old_exc
+    
+        # Callbacks are invoked in LIFO order to match the behaviour of
+        # nested context managers
+        suppressed_exc = False
+        pending_raise = False
+        while self._exit_callbacks:
+            is_sync, cb = self._exit_callbacks.pop()
+            assert is_sync
+            try:
+                if exc is None:
+                    exc_details = None, None, None
+                else:
+                    exc_details = type(exc), exc, exc.__traceback__
+                if cb(*exc_details):
+                    suppressed_exc = True
+                    pending_raise = False
+                    exc = None
+            except BaseException as new_exc:
+                # simulate the stack of exceptions by setting the context
+                _fix_exception_context(new_exc, exc)
+                pending_raise = True
+                exc = new_exc
+    
+        if pending_raise:
+            try:
+                # bare "raise exc" replaces our carefully
+                # set-up context
+                fixed_ctx = exc.__context__
+>               raise exc
+
+C:\Program Files\WindowsApps\PythonSoftwareFoundation.Python.3.13_3.13.3824.0_x64__qbz5n2kfra8p0\Lib\contextlib.py:619: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = <contextlib.ExitStack object at 0x000001426CC1E660>
+exc_details = (<class 'FileNotFoundError'>, FileNotFoundError(2, 'No such file or directory'), <traceback object at 0x000001426CE0B500>)
+
+    def __exit__(self, *exc_details):
+        exc = exc_details[1]
+        received_exc = exc is not None
+    
+        # We manipulate the exception state so it behaves as though
+        # we were actually nesting multiple with statements
+        frame_exc = sys.exception()
+        def _fix_exception_context(new_exc, old_exc):
+            # Context may not be correct, so find the end of the chain
+            while 1:
+                exc_context = new_exc.__context__
+                if exc_context is None or exc_context is old_exc:
+                    # Context is already set correctly (see issue 20317)
+                    return
+                if exc_context is frame_exc:
+                    break
+                new_exc = exc_context
+            # Change the end of the chain to point to the exception
+            # we expect it to reference
+            new_exc.__context__ = old_exc
+    
+        # Callbacks are invoked in LIFO order to match the behaviour of
+        # nested context managers
+        suppressed_exc = False
+        pending_raise = False
+        while self._exit_callbacks:
+            is_sync, cb = self._exit_callbacks.pop()
+            assert is_sync
+            try:
+                if exc is None:
+                    exc_details = None, None, None
+                else:
+                    exc_details = type(exc), exc, exc.__traceback__
+>               if cb(*exc_details):
+                   ^^^^^^^^^^^^^^^^
+
+C:\Program Files\WindowsApps\PythonSoftwareFoundation.Python.3.13_3.13.3824.0_x64__qbz5n2kfra8p0\Lib\contextlib.py:604: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+exc_type = None, _ = (None, None)
+
+    def close_app(exc_type: type[BaseException] | None, *_: Any) -> None:
+        if app_task is None:  # pragma: no cover - only if a signal interrupts start_task_soon()
+            portal.call(cancel_scope.cancel)
+            return
+        if not app_task.done():
+            portal.call(cancel_if_incomplete)
+        wait_futures([app_task])
+        self._open_requests.discard(abort)
+        if exc_type is None and self.raise_server_exceptions and (exception := app_task.exception()):
+>           raise exception
+
+..\AIclip-phase3-du05\.venv\Lib\site-packages\starlette\testclient.py:399: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = <anyio.from_thread.BlockingPortal object at 0x000001426C709F90>
+func = <function _TestClientTransport.handle_request.<locals>.run_app at 0x000001426CC2DB20>
+args = (), kwargs = {}
+future = <Future at 0x1426c5e42d0 state=finished raised FileNotFoundError>
+
+    async def _call_func(
+        self,
+        func: Callable[[Unpack[PosArgsT]], Awaitable[T_Retval] | T_Retval],
+        args: tuple[Unpack[PosArgsT]],
+        kwargs: dict[str, Any],
+        future: Future[T_Retval],
+    ) -> None:
+        event_loop_thread_id = self._event_loop_thread_id
+    
+        def callback(f: Future[T_Retval]) -> None:
+            if f.cancelled():
+                if event_loop_thread_id == get_ident():
+                    scope.cancel("the future was cancelled")
+                elif event_loop_thread_id is not None:
+                    try:
+                        self._token.backend_class.run_sync_soon(
+                            scope.cancel,
+                            ("the future was cancelled",),
+                            self._token.native_token,
+                        )
+                    except RunFinishedError:
+                        # The target event loop is gone, so there's nothing left to
+                        # cancel or notify
+                        pass
+    
+        try:
+            retval_or_awaitable = func(*args, **kwargs)
+            if isawaitable(retval_or_awaitable):
+                with CancelScope() as scope:
+                    future.add_done_callback(callback)
+>                   retval = await retval_or_awaitable
+                             ^^^^^^^^^^^^^^^^^^^^^^^^^
+
+..\AIclip-phase3-du05\.venv\Lib\site-packages\anyio\from_thread.py:272: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+    async def run_app() -> None:
+        try:
+            with cancel_scope:
+                async with body_tx:
+>                   await self.app(scope, receive, send)
+
+..\AIclip-phase3-du05\.venv\Lib\site-packages\starlette\testclient.py:366: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = <fastapi.applications.FastAPI object at 0x000001426AEB96D0>
+scope = {'type': 'http', 'http_version': '1.1', 'method': 'POST', 'path': '/api/projects/002c03c0-8912-48a3-a7ac-4ccbdd755e5d/assets', ...}
+receive = <function _TestClientTransport.handle_request.<locals>.receive at 0x000001426CC2CAE0>
+send = <function _TestClientTransport.handle_request.<locals>.send at 0x000001426CC2CE00>
+
+    async def __call__(self, scope: Scope, receive: Receive, send: Send) -> None:
+        if self.root_path:
+            scope["root_path"] = self.root_path
+        if scope["type"] == "lifespan":
+            from fastapi.telemetry._runtime import lifespan
+    
+            await lifespan(
+                config=self._telemetry,
+                app=super().__call__,
+                scope=scope,
+                receive=receive,
+                send=send,
+            )
+            return
+        if (
+            scope["type"] not in ("http", "websocket")
+            or "fastapi.telemetry" in scope
+            or not self._native_telemetry.enabled()
+        ):
+>           await super().__call__(scope, receive, send)
+
+..\AIclip-phase3-du05\.venv\Lib\site-packages\fastapi\applications.py:1222: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = <fastapi.applications.FastAPI object at 0x000001426AEB96D0>
+scope = {'type': 'http', 'http_version': '1.1', 'method': 'POST', 'path': '/api/projects/002c03c0-8912-48a3-a7ac-4ccbdd755e5d/assets', ...}
+receive = <function _TestClientTransport.handle_request.<locals>.receive at 0x000001426CC2CAE0>
+send = <function _TestClientTransport.handle_request.<locals>.send at 0x000001426CC2CE00>
+
+    async def __call__(self, scope: Scope, receive: Receive, send: Send) -> None:
+        scope["app"] = self
+        if self.middleware_stack is None:
+            self.middleware_stack = self.build_middleware_stack()
+>       await self.middleware_stack(scope, receive, send)
+
+..\AIclip-phase3-du05\.venv\Lib\site-packages\starlette\applications.py:96: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = <starlette.middleware.errors.ServerErrorMiddleware object at 0x000001426C70A850>
+scope = {'type': 'http', 'http_version': '1.1', 'method': 'POST', 'path': '/api/projects/002c03c0-8912-48a3-a7ac-4ccbdd755e5d/assets', ...}
+receive = <function _TestClientTransport.handle_request.<locals>.receive at 0x000001426CC2CAE0>
+send = <function _TestClientTransport.handle_request.<locals>.send at 0x000001426CC2CE00>
+
+    async def __call__(self, scope: Scope, receive: Receive, send: Send) -> None:
+        if scope["type"] != "http":
+            await self.app(scope, receive, send)
+            return
+    
+        response_started = False
+    
+        async def _send(message: Message) -> None:
+            nonlocal response_started, send
+    
+            if message["type"] == "http.response.start":
+                response_started = True
+            await send(message)
+    
+        try:
+            await self.app(scope, receive, _send)
+        except Exception as exc:
+            request = Request(scope)
+            if self.debug:
+                # In debug mode, return traceback responses.
+                response = await run_in_threadpool(self.debug_response, request, exc)
+            elif self.handler is None:
+                # Use our default 500 error handler.
+                response = self.error_response(request, exc)
+            else:
+                # Use an installed 500 error handler.
+                if is_async_callable(self.handler):
+                    response = await self.handler(request, exc)  # type: ignore[assignment, arg-type]
+                else:
+                    response = await run_in_threadpool(self.handler, request, exc)  # type: ignore[arg-type]
+    
+            if not response_started:
+                await response(scope, receive, send)
+    
+            # We always continue to raise the exception.
+            # This allows servers to log the error, or allows test clients
+            # to optionally raise the error within the test case.
+>           raise exc
+
+..\AIclip-phase3-du05\.venv\Lib\site-packages\starlette\middleware\errors.py:186: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = <starlette.middleware.errors.ServerErrorMiddleware object at 0x000001426C70A850>
+scope = {'type': 'http', 'http_version': '1.1', 'method': 'POST', 'path': '/api/projects/002c03c0-8912-48a3-a7ac-4ccbdd755e5d/assets', ...}
+receive = <function _TestClientTransport.handle_request.<locals>.receive at 0x000001426CC2CAE0>
+send = <function _TestClientTransport.handle_request.<locals>.send at 0x000001426CC2CE00>
+
+    async def __call__(self, scope: Scope, receive: Receive, send: Send) -> None:
+        if scope["type"] != "http":
+            await self.app(scope, receive, send)
+            return
+    
+        response_started = False
+    
+        async def _send(message: Message) -> None:
+            nonlocal response_started, send
+    
+            if message["type"] == "http.response.start":
+                response_started = True
+            await send(message)
+    
+        try:
+>           await self.app(scope, receive, _send)
+
+..\AIclip-phase3-du05\.venv\Lib\site-packages\starlette\middleware\errors.py:164: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = <fastapi.telemetry._asgi.ExceptionTelemetryMiddleware object at 0x000001426C70A710>
+scope = {'type': 'http', 'http_version': '1.1', 'method': 'POST', 'path': '/api/projects/002c03c0-8912-48a3-a7ac-4ccbdd755e5d/assets', ...}
+receive = <function _TestClientTransport.handle_request.<locals>.receive at 0x000001426CC2CAE0>
+send = <function ServerErrorMiddleware.__call__.<locals>._send at 0x000001426CC2D940>
+
+    async def __call__(self, scope: Scope, receive: Receive, send: Send) -> None:
+        try:
+>           await self.app(scope, receive, send)
+
+..\AIclip-phase3-du05\.venv\Lib\site-packages\fastapi\telemetry\_asgi.py:164: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = <fastapi._body_limit.AppBodyLimitMiddleware object at 0x000001426C70A5D0>
+scope = {'type': 'http', 'http_version': '1.1', 'method': 'POST', 'path': '/api/projects/002c03c0-8912-48a3-a7ac-4ccbdd755e5d/assets', ...}
+receive = <function _TestClientTransport.handle_request.<locals>.receive at 0x000001426CC2CAE0>
+send = <function ServerErrorMiddleware.__call__.<locals>._send at 0x000001426CC2D940>
+
+    async def __call__(self, scope: Scope, receive: Receive, send: Send) -> None:
+        if MAX_BODY_SIZE_SCOPE_KEY not in scope:
+>           await self.app(scope, receive, send)
+
+..\AIclip-phase3-du05\.venv\Lib\site-packages\fastapi\_body_limit.py:80: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = <starlette.middleware.exceptions.ExceptionMiddleware object at 0x000001426C70A490>
+scope = {'type': 'http', 'http_version': '1.1', 'method': 'POST', 'path': '/api/projects/002c03c0-8912-48a3-a7ac-4ccbdd755e5d/assets', ...}
+receive = <function _TestClientTransport.handle_request.<locals>.receive at 0x000001426CC2CAE0>
+send = <function ServerErrorMiddleware.__call__.<locals>._send at 0x000001426CC2D940>
+
+    async def __call__(self, scope: Scope, receive: Receive, send: Send) -> None:
+        if scope["type"] not in ("http", "websocket"):
+            await self.app(scope, receive, send)
+            return
+    
+        scope["starlette.exception_handlers"] = (
+            self._exception_handlers,
+            self._status_handlers,
+        )
+    
+        conn: Request | WebSocket
+        if scope["type"] == "http":
+            conn = Request(scope, receive, send)
+        else:
+            conn = WebSocket(scope, receive, send)
+    
+>       await wrap_app_handling_exceptions(self.app, conn)(scope, receive, send)
+
+..\AIclip-phase3-du05\.venv\Lib\site-packages\starlette\middleware\exceptions.py:63: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+scope = {'type': 'http', 'http_version': '1.1', 'method': 'POST', 'path': '/api/projects/002c03c0-8912-48a3-a7ac-4ccbdd755e5d/assets', ...}
+receive = <function _TestClientTransport.handle_request.<locals>.receive at 0x000001426CC2CAE0>
+send = <function ServerErrorMiddleware.__call__.<locals>._send at 0x000001426CC2D940>
+
+    async def wrapped_app(scope: Scope, receive: Receive, send: Send) -> None:
+        response_started = False
+    
+        async def sender(message: Message) -> None:
+            nonlocal response_started
+    
+            if message["type"] == "http.response.start":
+                response_started = True
+            await send(message)
+    
+        try:
+            await app(scope, receive, sender)
+        except Exception as exc:
+            handler = None
+    
+            if isinstance(exc, HTTPException):
+                handler = status_handlers.get(exc.status_code)
+    
+            if handler is None:
+                handler = _lookup_exception_handler(exception_handlers, exc)
+    
+            if handler is None:
+>               raise exc
+
+..\AIclip-phase3-du05\.venv\Lib\site-packages\starlette\_exception_handler.py:53: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+scope = {'type': 'http', 'http_version': '1.1', 'method': 'POST', 'path': '/api/projects/002c03c0-8912-48a3-a7ac-4ccbdd755e5d/assets', ...}
+receive = <function _TestClientTransport.handle_request.<locals>.receive at 0x000001426CC2CAE0>
+send = <function ServerErrorMiddleware.__call__.<locals>._send at 0x000001426CC2D940>
+
+    async def wrapped_app(scope: Scope, receive: Receive, send: Send) -> None:
+        response_started = False
+    
+        async def sender(message: Message) -> None:
+            nonlocal response_started
+    
+            if message["type"] == "http.response.start":
+                response_started = True
+            await send(message)
+    
+        try:
+>           await app(scope, receive, sender)
+
+..\AIclip-phase3-du05\.venv\Lib\site-packages\starlette\_exception_handler.py:42: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = <fastapi.middleware.asyncexitstack.AsyncExitStackMiddleware object at 0x000001426C70A350>
+scope = {'type': 'http', 'http_version': '1.1', 'method': 'POST', 'path': '/api/projects/002c03c0-8912-48a3-a7ac-4ccbdd755e5d/assets', ...}
+receive = <function _TestClientTransport.handle_request.<locals>.receive at 0x000001426CC2CAE0>
+send = <function wrap_app_handling_exceptions.<locals>.wrapped_app.<locals>.sender at 0x000001426CC2DE40>
+
+    async def __call__(self, scope: Scope, receive: Receive, send: Send) -> None:
+        async with AsyncExitStack() as stack:
+            scope[self.context_name] = stack
+>           await self.app(scope, receive, send)
+
+..\AIclip-phase3-du05\.venv\Lib\site-packages\fastapi\middleware\asyncexitstack.py:18: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = <fastapi.routing.APIRouter object at 0x000001426AEA5D90>
+scope = {'type': 'http', 'http_version': '1.1', 'method': 'POST', 'path': '/api/projects/002c03c0-8912-48a3-a7ac-4ccbdd755e5d/assets', ...}
+receive = <function _TestClientTransport.handle_request.<locals>.receive at 0x000001426CC2CAE0>
+send = <function wrap_app_handling_exceptions.<locals>.wrapped_app.<locals>.sender at 0x000001426CC2DE40>
+
+    async def __call__(self, scope: Scope, receive: Receive, send: Send) -> None:
+        """
+        The main entry point to the Router class.
+        """
+>       await self.middleware_stack(scope, receive, send)
+
+..\AIclip-phase3-du05\.venv\Lib\site-packages\starlette\routing.py:683: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = <fastapi.routing.APIRouter object at 0x000001426AEA5D90>
+scope = {'type': 'http', 'http_version': '1.1', 'method': 'POST', 'path': '/api/projects/002c03c0-8912-48a3-a7ac-4ccbdd755e5d/assets', ...}
+receive = <function _TestClientTransport.handle_request.<locals>.receive at 0x000001426CC2CAE0>
+send = <function wrap_app_handling_exceptions.<locals>.wrapped_app.<locals>.sender at 0x000001426CC2DE40>
+
+    async def app(self, scope: Scope, receive: Receive, send: Send) -> None:
+        assert scope["type"] in ("http", "websocket", "lifespan")
+    
+        _apply_router_form_limits(scope, self.form_limits)
+        if "router" not in scope:
+            scope["router"] = self
+    
+        if scope["type"] == "lifespan":
+            await self.lifespan(scope, receive, send)
+            return
+    
+        partial: tuple[BaseRoute, Scope] | None = None
+        for route in self.routes:
+            match, child_scope = route.matches(scope)
+            if match == Match.FULL:
+                _update_scope(scope, child_scope)
+                _route_selected(
+                    scope=scope,
+                    path=getattr(route, "path_format", None),
+                    mount=isinstance(route, routing.Mount),
+                )
+>               await route.handle(scope, receive, send)
+
+..\AIclip-phase3-du05\.venv\Lib\site-packages\fastapi\routing.py:2965: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = APIRoute(path='/api/projects/{project_id}/assets', name='api_upload_asset', methods=['POST'])
+scope = {'type': 'http', 'http_version': '1.1', 'method': 'POST', 'path': '/api/projects/002c03c0-8912-48a3-a7ac-4ccbdd755e5d/assets', ...}
+receive = <function _TestClientTransport.handle_request.<locals>.receive at 0x000001426CC2CAE0>
+send = <function wrap_app_handling_exceptions.<locals>.wrapped_app.<locals>.sender at 0x000001426CC2DE40>
+
+    async def handle(self, scope: Scope, receive: Receive, send: Send) -> None:
+        effective_context = _get_scope_effective_route_context(scope)
+        if effective_context is not None and effective_context.original_route is self:
+            methods = effective_context.methods
+            if methods and scope["method"] not in methods:
+                headers = {"Allow": ", ".join(methods)}
+                if "app" in scope:
+                    raise HTTPException(status_code=405, headers=headers)
+                response = PlainTextResponse(
+                    "Method Not Allowed", status_code=405, headers=headers
+                )
+                await response(scope, receive, send)
+                return
+            assert effective_context.app is not None
+            await effective_context.app(scope, receive, send)
+            return
+>       await super().handle(scope, receive, send)
+
+..\AIclip-phase3-du05\.venv\Lib\site-packages\fastapi\routing.py:1381: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = APIRoute(path='/api/projects/{project_id}/assets', name='api_upload_asset', methods=['POST'])
+scope = {'type': 'http', 'http_version': '1.1', 'method': 'POST', 'path': '/api/projects/002c03c0-8912-48a3-a7ac-4ccbdd755e5d/assets', ...}
+receive = <function _TestClientTransport.handle_request.<locals>.receive at 0x000001426CC2CAE0>
+send = <function wrap_app_handling_exceptions.<locals>.wrapped_app.<locals>.sender at 0x000001426CC2DE40>
+
+    async def handle(self, scope: Scope, receive: Receive, send: Send) -> None:
+        if self.methods and scope["method"] not in self.methods:
+            headers = {"Allow": ", ".join(self.methods)}
+            if "app" in scope:
+                raise HTTPException(status_code=405, headers=headers)
+            else:
+                response = PlainTextResponse("Method Not Allowed", status_code=405, headers=headers)
+            await response(scope, receive, send)
+        else:
+>           await self.app(scope, receive, send)
+
+..\AIclip-phase3-du05\.venv\Lib\site-packages\starlette\routing.py:289: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = <starlette.middleware.body_limit.RequestBodyLimitMiddleware object at 0x000001426AEBB4D0>
+scope = {'type': 'http', 'http_version': '1.1', 'method': 'POST', 'path': '/api/projects/002c03c0-8912-48a3-a7ac-4ccbdd755e5d/assets', ...}
+receive = <function _TestClientTransport.handle_request.<locals>.receive at 0x000001426CC2CAE0>
+send = <function wrap_app_handling_exceptions.<locals>.wrapped_app.<locals>.sender at 0x000001426CC2DE40>
+
+    async def __call__(self, scope: Scope, receive: Receive, send: Send) -> None:
+        if scope["type"] != "http":
+            return await self.app(scope, receive, send)
+    
+        responder = RequestBodyLimitResponder(self.app, self.max_body_size)
+>       await responder(scope, receive, send)
+
+..\AIclip-phase3-du05\.venv\Lib\site-packages\starlette\middleware\body_limit.py:42: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = <starlette.middleware.body_limit.RequestBodyLimitResponder object at 0x000001426C70B110>
+scope = {'type': 'http', 'http_version': '1.1', 'method': 'POST', 'path': '/api/projects/002c03c0-8912-48a3-a7ac-4ccbdd755e5d/assets', ...}
+receive = <function _TestClientTransport.handle_request.<locals>.receive at 0x000001426CC2CAE0>
+send = <function wrap_app_handling_exceptions.<locals>.wrapped_app.<locals>.sender at 0x000001426CC2DE40>
+
+    async def __call__(self, scope: Scope, receive: Receive, send: Send) -> None:
+        previous_scope_limit = cast(int | _Missing, scope.get(MAX_BODY_SIZE_SCOPE_KEY, _MISSING))
+        scope[MAX_BODY_SIZE_SCOPE_KEY] = self.max_body_size
+    
+        active_responder = cast(RequestBodyLimitResponder | None, scope.get(_BODY_LIMIT_RESPONDER_SCOPE_KEY))
+        if active_responder is not None:
+            active_responder.max_body_size = self.max_body_size
+            if active_responder.total_size > active_responder.max_body_size:
+                raise _RequestBodyTooLarge
+            return await self.app(scope, receive, send)
+    
+        self._scope = scope
+        self._receive = receive
+        self._send = send
+        self.content_length = _get_content_length(scope)
+        scope[_BODY_LIMIT_RESPONDER_SCOPE_KEY] = self
+    
+        try:
+>           await self.app(scope, self.receive_with_limit, self.send_with_limit)
+
+..\AIclip-phase3-du05\.venv\Lib\site-packages\starlette\middleware\body_limit.py:89: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = <fastapi._body_limit._BodyLimitExceptionMiddleware object at 0x000001426AEBB390>
+scope = {'type': 'http', 'http_version': '1.1', 'method': 'POST', 'path': '/api/projects/002c03c0-8912-48a3-a7ac-4ccbdd755e5d/assets', ...}
+receive = <bound method RequestBodyLimitResponder.receive_with_limit of <starlette.middleware.body_limit.RequestBodyLimitResponder object at 0x000001426C70B110>>
+send = <bound method RequestBodyLimitResponder.send_with_limit of <starlette.middleware.body_limit.RequestBodyLimitResponder object at 0x000001426C70B110>>
+
+    async def __call__(self, scope: Scope, receive: Receive, send: Send) -> None:
+        try:
+>           await self.app(scope, receive, send)
+
+..\AIclip-phase3-du05\.venv\Lib\site-packages\fastapi\_body_limit.py:67: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+scope = {'type': 'http', 'http_version': '1.1', 'method': 'POST', 'path': '/api/projects/002c03c0-8912-48a3-a7ac-4ccbdd755e5d/assets', ...}
+receive = <bound method RequestBodyLimitResponder.receive_with_limit of <starlette.middleware.body_limit.RequestBodyLimitResponder object at 0x000001426C70B110>>
+send = <bound method RequestBodyLimitResponder.send_with_limit of <starlette.middleware.body_limit.RequestBodyLimitResponder object at 0x000001426C70B110>>
+
+    async def app(scope: Scope, receive: Receive, send: Send) -> None:
+        request = Request(scope, receive, send)
+    
+        async def app(scope: Scope, receive: Receive, send: Send) -> None:
+            # Starts customization
+            response_awaited = False
+            async with AsyncExitStack() as request_stack:
+                scope["fastapi_inner_astack"] = request_stack
+                async with AsyncExitStack() as function_stack:
+                    scope["fastapi_function_astack"] = function_stack
+                    response = await f(request)
+                await response(scope, receive, send)
+                # Continues customization
+                response_awaited = True
+            if not response_awaited:
+                raise FastAPIError(
+                    "Response not awaited. There's a high chance that the "
+                    "application code is raising an exception and a dependency with yield "
+                    "has a block with a bare except, or a block with except Exception, "
+                    "and is not raising the exception again. Read more about it in the "
+                    "docs: https://fastapi.tiangolo.com/tutorial/dependencies/dependencies-with-yield/#dependencies-with-yield-and-except"
+                )
+    
+        # Same as in Starlette
+>       await wrap_app_handling_exceptions(app, request)(scope, receive, send)
+
+..\AIclip-phase3-du05\.venv\Lib\site-packages\fastapi\routing.py:179: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+scope = {'type': 'http', 'http_version': '1.1', 'method': 'POST', 'path': '/api/projects/002c03c0-8912-48a3-a7ac-4ccbdd755e5d/assets', ...}
+receive = <bound method RequestBodyLimitResponder.receive_with_limit of <starlette.middleware.body_limit.RequestBodyLimitResponder object at 0x000001426C70B110>>
+send = <bound method RequestBodyLimitResponder.send_with_limit of <starlette.middleware.body_limit.RequestBodyLimitResponder object at 0x000001426C70B110>>
+
+    async def wrapped_app(scope: Scope, receive: Receive, send: Send) -> None:
+        response_started = False
+    
+        async def sender(message: Message) -> None:
+            nonlocal response_started
+    
+            if message["type"] == "http.response.start":
+                response_started = True
+            await send(message)
+    
+        try:
+            await app(scope, receive, sender)
+        except Exception as exc:
+            handler = None
+    
+            if isinstance(exc, HTTPException):
+                handler = status_handlers.get(exc.status_code)
+    
+            if handler is None:
+                handler = _lookup_exception_handler(exception_handlers, exc)
+    
+            if handler is None:
+>               raise exc
+
+..\AIclip-phase3-du05\.venv\Lib\site-packages\starlette\_exception_handler.py:53: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+scope = {'type': 'http', 'http_version': '1.1', 'method': 'POST', 'path': '/api/projects/002c03c0-8912-48a3-a7ac-4ccbdd755e5d/assets', ...}
+receive = <bound method RequestBodyLimitResponder.receive_with_limit of <starlette.middleware.body_limit.RequestBodyLimitResponder object at 0x000001426C70B110>>
+send = <bound method RequestBodyLimitResponder.send_with_limit of <starlette.middleware.body_limit.RequestBodyLimitResponder object at 0x000001426C70B110>>
+
+    async def wrapped_app(scope: Scope, receive: Receive, send: Send) -> None:
+        response_started = False
+    
+        async def sender(message: Message) -> None:
+            nonlocal response_started
+    
+            if message["type"] == "http.response.start":
+                response_started = True
+            await send(message)
+    
+        try:
+>           await app(scope, receive, sender)
+
+..\AIclip-phase3-du05\.venv\Lib\site-packages\starlette\_exception_handler.py:42: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+scope = {'type': 'http', 'http_version': '1.1', 'method': 'POST', 'path': '/api/projects/002c03c0-8912-48a3-a7ac-4ccbdd755e5d/assets', ...}
+receive = <bound method RequestBodyLimitResponder.receive_with_limit of <starlette.middleware.body_limit.RequestBodyLimitResponder object at 0x000001426C70B110>>
+send = <function wrap_app_handling_exceptions.<locals>.wrapped_app.<locals>.sender at 0x000001426CC2E200>
+
+    async def app(scope: Scope, receive: Receive, send: Send) -> None:
+        # Starts customization
+        response_awaited = False
+        async with AsyncExitStack() as request_stack:
+            scope["fastapi_inner_astack"] = request_stack
+            async with AsyncExitStack() as function_stack:
+                scope["fastapi_function_astack"] = function_stack
+>               response = await f(request)
+                           ^^^^^^^^^^^^^^^^
+
+..\AIclip-phase3-du05\.venv\Lib\site-packages\fastapi\routing.py:165: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+request = <starlette.requests.Request object at 0x000001426CC366D0>
+
+    async def app(request: Request) -> Response:
+        telemetry_data = get_telemetry_data()
+        if telemetry_data is not None:
+            telemetry_data.request = request
+        response: Response | None = None
+        file_stack = request.scope.get("fastapi_middleware_astack")
+        assert isinstance(file_stack, AsyncExitStack), (
+            "fastapi_middleware_astack not found in request scope"
+        )
+    
+        # Extract endpoint context for error messages
+        endpoint_ctx = (
+            _extract_endpoint_context(dependant.call)
+            if dependant.call
+            else EndpointContext()
+        )
+    
+        if dependant.path:
+            # For mounted sub-apps, include the mount path prefix
+            mount_path = request.scope.get("root_path", "").rstrip("/")
+            endpoint_ctx["path"] = f"{request.method} {mount_path}{dependant.path}"
+    
+        # Read body and auto-close files
+        try:
+            body: Any = Undefined
+            if body_field:
+                if is_body_form:
+                    limits = _resolve_form_limits(
+                        request.scope.get(_FASTAPI_SCOPE_KEY, {}), form_limits
+                    )
+                    body = await request.form(**limits)
+                    file_stack.push_async_callback(body.close)
+                else:
+                    body_bytes = await request.body()
+                    if body_bytes:
+                        json_body: Any = Undefined
+                        content_type_value = request.headers.get("content-type")
+                        if not content_type_value:
+                            if not actual_strict_content_type:
+                                json_body = await request.json()
+                        else:
+                            message = email.message.Message()
+                            message["content-type"] = content_type_value
+                            if message.get_content_maintype() == "application":
+                                subtype = message.get_content_subtype()
+                                if subtype == "json" or subtype.endswith("+json"):
+                                    json_body = await request.json()
+                        if json_body is not Undefined:
+                            body = json_body
+                        else:
+                            body = body_bytes
+        except json.JSONDecodeError as e:
+            validation_error = RequestValidationError(
+                [
+                    {
+                        "type": "json_invalid",
+                        "loc": ("body", e.pos),
+                        "msg": "JSON decode error",
+                        "input": {},
+                        "ctx": {"error": e.msg},
+                    }
+                ],
+                body=e.doc,
+                endpoint_ctx=endpoint_ctx,
+            )
+            _validation_failed(validation_error)
+            raise validation_error from e
+        except HTTPException:
+            # If a middleware raises an HTTPException, it should be raised again
+            raise
+        except Exception as e:
+            if MAX_BODY_SIZE_SCOPE_KEY in request.scope and (
+                error := get_body_limit_error(e)
+            ):
+                raise error from e
+            http_error = HTTPException(
+                status_code=400, detail="There was an error parsing the body"
+            )
+            raise http_error from e
+    
+        if telemetry_data is not None:
+            telemetry_data.body = None if body is Undefined else body
+    
+        # Solve dependencies and run path operation function, auto-closing dependencies
+        errors: list[Any] = []
+        async_exit_stack = request.scope.get("fastapi_inner_astack")
+        assert isinstance(async_exit_stack, AsyncExitStack), (
+            "fastapi_inner_astack not found in request scope"
+        )
+        with _operation(name="dependencies", function=dependant.call):
+            solved_result = await solve_dependencies(
+                request=request,
+                dependant=dependant,
+                body=body,
+                dependency_overrides_provider=dependency_overrides_provider,
+                async_exit_stack=async_exit_stack,
+                embed_body_fields=embed_body_fields,
+            )
+            if telemetry_data is not None:
+                telemetry_data.values = solved_result.values
+                telemetry_data.errors = solved_result.errors
+        errors = solved_result.errors
+        assert dependant.call  # For types
+        if not errors:
+            # Shared serializer for stream items (JSONL and SSE).
+            # Validates against stream_item_field when set, then
+            # serializes to JSON bytes.
+            def _serialize_data(data: Any) -> bytes:
+                if stream_item_field:
+                    value, errors_ = stream_item_field.validate(
+                        data, {}, loc=("response",)
+                    )
+                    if errors_:
+                        ctx = endpoint_ctx or EndpointContext()
+                        raise ResponseValidationError(
+                            errors=errors_,
+                            body=data,
+                            endpoint_ctx=ctx,
+                        )
+                    return stream_item_field.serialize_json(
+                        value,
+                        include=response_model_include,
+                        exclude=response_model_exclude,
+                        by_alias=response_model_by_alias,
+                        exclude_unset=response_model_exclude_unset,
+                        exclude_defaults=response_model_exclude_defaults,
+                        exclude_none=response_model_exclude_none,
+                    )
+                else:
+                    data = jsonable_encoder(data)
+                    return json.dumps(_normalize_non_finite_floats(data)).encode(
+                        "utf-8"
+                    )
+    
+            if is_sse_stream:
+                # Generator endpoint: stream as Server-Sent Events
+                gen = dependant.call(**solved_result.values)
+    
+                def _serialize_sse_item(item: Any) -> bytes:
+                    if isinstance(item, ServerSentEvent):
+                        # User controls the event structure.
+                        # Serialize the data payload if present.
+                        # For ServerSentEvent items we skip stream_item_field
+                        # validation (the user may mix types intentionally).
+                        if item.raw_data is not None:
+                            data_str: str | None = item.raw_data
+                        elif item.data is not None:
+                            if hasattr(item.data, "model_dump_json"):
+                                data_str = item.data.model_dump_json()
+                            else:
+                                data_str = json.dumps(
+                                    _normalize_non_finite_floats(
+                                        jsonable_encoder(item.data)
+                                    )
+                                )
+                        else:
+                            data_str = None
+                        return format_sse_event(
+                            data_str=data_str,
+                            event=item.event,
+                            id=item.id,
+                            retry=item.retry,
+                            comment=item.comment,
+                        )
+                    else:
+                        # Plain object: validate + serialize via
+                        # stream_item_field (if set) and wrap in data field
+                        return format_sse_event(
+                            data_str=_serialize_data(item).decode("utf-8")
+                        )
+    
+                if _is_async_gen_callable(dependant.call):
+                    sse_aiter: AsyncIterator[Any] = gen.__aiter__()
+                else:
+                    sse_aiter = iterate_in_threadpool(gen)
+    
+                @asynccontextmanager
+                async def _sse_producer_cm() -> AsyncGenerator[
+                    ObjectReceiveStream[bytes]
+                ]:
+                    # Use a memory stream to decouple generator iteration
+                    # from the keepalive timer. A producer task pulls items
+                    # from the generator independently, so
+                    # `anyio.fail_after` never wraps the generator's
+                    # `__anext__` directly - avoiding CancelledError that
+                    # would finalize the generator and also working for sync
+                    # generators running in a thread pool.
+                    #
+                    # This context manager is entered on the request-scoped
+                    # AsyncExitStack so its __aexit__ (which cancels the
+                    # task group) is called by the exit stack after the
+                    # streaming response completes — not by async generator
+                    # finalization via GeneratorExit.
+                    # Ref: https://peps.python.org/pep-0789/
+                    send_stream, receive_stream = anyio.create_memory_object_stream[
+                        bytes
+                    ](max_buffer_size=1)
+    
+                    async def _producer() -> None:
+                        async with send_stream:
+                            async for raw_item in sse_aiter:
+                                await send_stream.send(_serialize_sse_item(raw_item))
+    
+                    send_keepalive, receive_keepalive = (
+                        anyio.create_memory_object_stream[bytes](max_buffer_size=1)
+                    )
+    
+                    async def _keepalive_inserter() -> None:
+                        """Read from the producer and forward to the output,
+                        inserting keepalive comments on timeout."""
+                        async with send_keepalive, receive_stream:
+                            try:
+                                while True:
+                                    try:
+                                        with anyio.fail_after(_PING_INTERVAL):
+                                            data = await receive_stream.receive()
+                                        await send_keepalive.send(data)
+                                    except TimeoutError:
+                                        await send_keepalive.send(KEEPALIVE_COMMENT)
+                            except anyio.EndOfStream:
+                                pass
+    
+                    async with anyio.create_task_group() as tg:
+                        tg.start_soon(_producer)
+                        tg.start_soon(_keepalive_inserter)
+                        yield receive_keepalive
+                        tg.cancel_scope.cancel()
+    
+                # Enter the SSE context manager on the request-scoped
+                # exit stack. The stack outlives the streaming response,
+                # so __aexit__ runs via proper structured teardown, not
+                # via GeneratorExit thrown into an async generator.
+                sse_receive_stream = await async_exit_stack.enter_async_context(
+                    _sse_producer_cm()
+                )
+                # Ensure the receive stream is closed when the exit stack
+                # unwinds, preventing ResourceWarning from __del__.
+                async_exit_stack.push_async_callback(sse_receive_stream.aclose)
+    
+                async def _sse_with_checkpoints(
+                    stream: ObjectReceiveStream[bytes],
+                ) -> AsyncIterator[bytes]:
+                    async for data in stream:
+                        yield data
+                        # Guarantee a checkpoint so cancellation can be
+                        # delivered even when the producer is faster than
+                        # the consumer and receive() never suspends.
+                        await anyio.sleep(0)
+    
+                sse_stream_content: AsyncIterator[bytes] | Iterator[bytes] = (
+                    _sse_with_checkpoints(sse_receive_stream)
+                )
+    
+                response_args = _build_response_args(
+                    status_code=status_code, solved_result=solved_result
+                )
+                response = StreamingResponse(
+                    sse_stream_content,
+                    media_type="text/event-stream",
+                    **response_args,
+                )
+                response.headers["Cache-Control"] = "no-cache"
+                # For Nginx proxies to not buffer server sent events
+                response.headers["X-Accel-Buffering"] = "no"
+                response.headers.raw.extend(solved_result.response.headers.raw)
+            elif is_json_stream:
+                # Generator endpoint: stream as JSONL
+                gen = dependant.call(**solved_result.values)
+    
+                def _serialize_item(item: Any) -> bytes:
+                    return _serialize_data(item) + b"\n"
+    
+                if _is_async_gen_callable(dependant.call):
+    
+                    async def _async_stream_jsonl() -> AsyncIterator[bytes]:
+                        async for item in gen:
+                            yield _serialize_item(item)
+                            # To allow for cancellation to trigger
+                            # Ref: https://github.com/fastapi/fastapi/issues/14680
+                            await anyio.sleep(0)
+    
+                    jsonl_stream_content: AsyncIterator[bytes] | Iterator[bytes] = (
+                        _async_stream_jsonl()
+                    )
+                else:
+    
+                    def _sync_stream_jsonl() -> Iterator[bytes]:
+                        for item in gen:  # ty: ignore[not-iterable]
+                            yield _serialize_item(item)
+    
+                    jsonl_stream_content = _sync_stream_jsonl()
+    
+                response_args = _build_response_args(
+                    status_code=status_code, solved_result=solved_result
+                )
+                response = StreamingResponse(
+                    jsonl_stream_content,
+                    media_type="application/jsonl",
+                    **response_args,
+                )
+                response.headers.raw.extend(solved_result.response.headers.raw)
+            elif _is_async_gen_callable(dependant.call) or _is_gen_callable(
+                dependant.call
+            ):
+                # Raw streaming with explicit response_class (e.g. StreamingResponse)
+                gen = dependant.call(**solved_result.values)
+                if _is_async_gen_callable(dependant.call):
+    
+                    async def _async_stream_raw(
+                        async_gen: AsyncIterator[Any],
+                    ) -> AsyncIterator[Any]:
+                        async for chunk in async_gen:
+                            yield chunk
+                            # To allow for cancellation to trigger
+                            # Ref: https://github.com/fastapi/fastapi/issues/14680
+                            await anyio.sleep(0)
+    
+                    gen = _async_stream_raw(gen)
+                response_args = _build_response_args(
+                    status_code=status_code, solved_result=solved_result
+                )
+                response = actual_response_class(content=gen, **response_args)
+                response.headers.raw.extend(solved_result.response.headers.raw)
+            else:
+>               raw_response = await run_endpoint_function(
+                    dependant=dependant,
+                    values=solved_result.values,
+                    is_coroutine=is_coroutine,
+                )
+
+..\AIclip-phase3-du05\.venv\Lib\site-packages\fastapi\routing.py:769: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+dependant = Dependant(path_params=[ModelField(field_info=Path(PydanticUndefined), name='project_id', mode='validation', config=Non...parent_oauth_scopes=None, use_cache=True, path='/api/projects/{project_id}/assets', scope='function', concurrency=None)
+values = {'principal': SessionPrincipal(session_id='e15d4166-fa55-40db-8d5c-d3c40d9fd62c', user_id='e0a4c506-e6cb-49c1-96a4-dfa...ject_id': '002c03c0-8912-48a3-a7ac-4ccbdd755e5d', 'request': <starlette.requests.Request object at 0x000001426CC366D0>}
+is_coroutine = True
+
+    async def run_endpoint_function(
+        *, dependant: Dependant, values: dict[str, Any], is_coroutine: bool
+    ) -> Any:
+        # Only called by get_request_handler. Has been split into its own function to
+        # facilitate profiling endpoints, since inner functions are harder to profile.
+        assert dependant.call is not None, "dependant.call must be a function"
+    
+        if is_coroutine:
+            with _operation(name="endpoint", function=dependant.call):
+>               return await dependant.call(**values)
+                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+..\AIclip-phase3-du05\.venv\Lib\site-packages\fastapi\routing.py:388: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+project_id = '002c03c0-8912-48a3-a7ac-4ccbdd755e5d'
+request = <starlette.requests.Request object at 0x000001426CC366D0>
+principal = SessionPrincipal(session_id='e15d4166-fa55-40db-8d5c-d3c40d9fd62c', user_id='e0a4c506-e6cb-49c1-96a4-dfa5fd8a728d', us...sessmentContract', csrf_hash='a6b4005db77a116db64a1a361c0bc62c947e4001626708c0252f3cfc4a0ec140', expires_at=1797991769)
+
+    @app.post(
+        "/api/projects/{project_id}/assets",
+        response_model=AssetResponse,
+        status_code=201,
+        responses={200: {"model": AssetResponse}, **_ERROR_RESPONSES},
+        tags=["assets"],
+        # Bound the raw multipart body before parsing, including up to 1 MiB of
+        # form overhead; AssetService separately enforces the exact file bytes.
+        max_body_size=settings.max_upload_bytes + 1024 * 1024,
+        openapi_extra={
+            "requestBody": {
+                "required": True,
+                "content": {
+                    "multipart/form-data": {
+                        "schema": {
+                            "type": "object",
+                            "required": ["file", "expected_revision"],
+                            "properties": {
+                                "file": {"type": "string", "format": "binary"},
+                                "expected_revision": {"type": "integer", "minimum": 1},
+                                "idempotency_key": {"type": "string", "minLength": 1, "maxLength": 128},
+                                "media_type": {"type": "string", "enum": ["video", "audio"], "default": "video"},
+                            },
+                        }
+                    }
+                },
+            }
+        },
+    )
+    async def api_upload_asset(
+        project_id: str,
+        request: Request,
+        principal: SessionPrincipal = Depends(require_csrf),
+    ) -> JSONResponse:
+        upload: UploadFile | None = None
+        try:
+            try:
+                form = await request.form()
+            except Exception as exc:
+                raise ServiceError(
+                    422, "invalid_multipart", "上传表单格式不正确，请重新选择文件",
+                ) from exc
+            candidates = form.getlist("file")
+            if len(candidates) != 1 or not isinstance(candidates[0], UploadFile):
+                raise ServiceError(
+                    422, "validation_failed", "每次上传必须且只能选择一个文件",
+                )
+            upload = candidates[0]
+            raw_revision = form.get("expected_revision")
+            try:
+                expected_revision = int(raw_revision) if isinstance(raw_revision, str) else 0
+            except ValueError:
+                expected_revision = 0
+            if expected_revision < 1:
+                raise ServiceError(
+                    422, "validation_failed", "expected_revision必须为正整数",
+                )
+            raw_key = form.get("idempotency_key")
+            if raw_key is not None and not isinstance(raw_key, str):
+                raise ServiceError(422, "validation_failed", "幂等键必须是字符串")
+            raw_media_type = form.get("media_type", "video")
+            if not isinstance(raw_media_type, str):
+                raise ServiceError(422, "validation_failed", "素材类型必须是字符串")
+>           asset, created = await assets.upload(
+                owner_id=principal.user_id,
+                project_id=project_id,
+                upload=upload,
+                expected_revision=expected_revision,
+                idempotency_key=raw_key,
+                media_type=raw_media_type,
+            )
+
+server\app.py:580: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = <server.assets.AssetService object at 0x000001426AEBA210>
+owner_id = 'e0a4c506-e6cb-49c1-96a4-dfa5fd8a728d'
+project_id = '002c03c0-8912-48a3-a7ac-4ccbdd755e5d'
+upload = UploadFile(filename='custom-assessment-contract.mp4', size=12430, headers=Headers({'content-disposition': 'form-data; name="file"; filename="custom-assessment-contract.mp4"', 'content-type': 'video/mp4'}))
+expected_revision = 1, idempotency_key = 'video-1', media_type = 'video'
+
+    async def upload(
+        self,
+        *,
+        owner_id: str,
+        project_id: str,
+        upload: UploadFile,
+        expected_revision: int,
+        idempotency_key: str | None,
+        media_type: str = "video",
+    ) -> tuple[AssetResponse, bool]:
+        """Upload one file with early/final CAS and immutable content storage."""
+        if type(expected_revision) is not int or expected_revision < 1:
+            raise ServiceError(422, "validation_failed", "expected_revision必须为正整数")
+        key = _idempotency_key(idempotency_key)
+        if media_type not in {"video", "audio"}:
+            raise ServiceError(422, "validation_failed", "素材类型只能是video或audio")
+        current = self.projects.get(owner_id, project_id)
+        if current.status != "active":
+            raise ServiceError(409, "project_deleting", "项目正在删除，不能上传素材")
+        if current.project_revision != expected_revision and key is None:
+            raise ServiceError(
+                409, "revision_conflict", "项目版本已变化，请重新加载后上传",
+                current_revision=current.project_revision,
+            )
+        display_name = _display_name(upload.filename)
+        staging_dir = self.settings.work_root / "uploads"
+        staging_dir.mkdir(parents=True, exist_ok=True)
+        staging = staging_dir / f"{uuid.uuid4().hex}.upload"
+        digest = hashlib.sha256()
+        size = 0
+        published: Path | None = None
+        published_created = False
+        keep_published = False
+        try:
+            try:
+                with staging.open("xb") as output:
+                    while True:
+                        chunk = await upload.read(_UPLOAD_CHUNK)
+                        if not chunk:
+                            break
+                        size += len(chunk)
+                        if size > self.settings.max_upload_bytes:
+                            raise ServiceError(
+                                413, "upload_too_large", "素材超过单文件大小限制",
+                            )
+                        digest.update(chunk)
+                        output.write(chunk)
+                    output.flush()
+                    os.fsync(output.fileno())
+            except ServiceError:
+                raise
+            except OSError as exc:
+                raise ServiceError(
+                    422, "upload_interrupted", "上传没有完整保存，请重新上传",
+                ) from exc
+            if size == 0:
+                raise ServiceError(422, "invalid_media", "不能上传空文件")
+            content_hash = digest.hexdigest()
+            request_hash = hashlib.sha256(
+                _json_dumps({
+                    "display_name": display_name,
+                    "content_hash": content_hash,
+                    "size_bytes": size,
+                    "media_type": media_type,
+                }).encode("utf-8")
+            ).hexdigest()
+    
+            # A replay can return after the bytes prove identity, without probing
+            # or advancing project revision again.  The final transaction rechecks.
+            with self.database.read() as connection:
+                replay = self._idempotent_replay(
+                    connection,
+                    owner_id=owner_id,
+                    project_id=project_id,
+                    key=key,
+                    request_hash=request_hash,
+                )
+            if replay is not None:
+                return self._response(replay), False
+    
+            asset_id = uuid.uuid4().hex
+            if media_type == "audio":
+                probe, source_range, mime_type = self._probe_audio(staging, asset_id)
+            else:
+                probe, source_range = self._probe(staging, asset_id)
+                mime_type = "video/mp4"
+            storage_key = (
+                f"{project_id}/{asset_id}.mp4" if media_type == "video"
+                else f"{project_id}/{asset_id}.audio"
+            )
+            with staging.open("rb") as source:
+>               published, published_created = self.store.publish(
+                    storage_key,
+                    source,
+                    expected_sha256=content_hash,
+                    expected_size=size,
+                )
+
+server\assets.py:386: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = <server.storage.AtomicFileStore object at 0x000001426AE93680>
+storage_key = '002c03c0-8912-48a3-a7ac-4ccbdd755e5d/91cc5ce525954e0d8f3b2fbda97d919d.mp4'
+source = <_io.BufferedReader name='C:\\Users\\lpp\\AppData\\Local\\Temp\\opencode\\AIclip-recovery-diagnostics-20261216\\runtim...ngth-check-02\\test_custom_assessment_prompt_0\\workflow-data\\work\\uploads\\c0e234931598463fa7d1ef65ea3dfc45.upload'>
+expected_sha256 = 'ef0f04907982c50ca90d8888c12f7d505bf34c9b1cc475a27299fe44c9979b34'
+expected_size = 12430, chunk_size = 1048576
+
+    def publish(
+        self,
+        storage_key: str,
+        source: BinaryIO,
+        *,
+        expected_sha256: str,
+        expected_size: int,
+        chunk_size: int = 1024 * 1024,
+    ) -> tuple[Path, bool]:
+        """Stream to a temporary file, validate, then hard-link atomically.
+    
+        Returns ``(path, published)``.  If the immutable target already exists it
+        must have exactly the declared hash/size; no existing artifact is ever
+        overwritten.  Hard-link publication avoids ``os.replace`` overwriting a
+        racer's different artifact.
+        """
+        if len(expected_sha256) != 64 or any(
+            character not in "0123456789abcdef" for character in expected_sha256.lower()
+        ):
+            raise ValueError("expected_sha256 must be complete SHA-256")
+        if expected_size < 0 or chunk_size <= 0:
+            raise ValueError("invalid size/chunk_size")
+        target = self.resolve(storage_key)
+        target.parent.mkdir(parents=True, exist_ok=True)
+        temporary = target.with_name(f".{target.name}.pending-{uuid.uuid4().hex}")
+        digest = hashlib.sha256()
+        size = 0
+        try:
+>           with temporary.open("xb") as output:
+                 ^^^^^^^^^^^^^^^^^^^^
+
+server\storage.py:114: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = WindowsPath('C:/Users/lpp/AppData/Local/Temp/opencode/AIclip-recovery-diagnostics-20261216/runtime/du05-review-r2/leng...a/002c03c0-8912-48a3-a7ac-4ccbdd755e5d/.91cc5ce525954e0d8f3b2fbda97d919d.mp4.pending-6a8effb1015247fcbe7e6706f8c7e539')
+mode = 'xb', buffering = -1, encoding = None, errors = None, newline = None
+
+    def open(self, mode='r', buffering=-1, encoding=None,
+             errors=None, newline=None):
+        """
+        Open the file pointed to by this path and return a file object, as
+        the built-in open() function does.
+        """
+        if "b" not in mode:
+            encoding = io.text_encoding(encoding)
+>       return io.open(self, mode, buffering, encoding, errors, newline)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       FileNotFoundError: [Errno 2] No such file or directory: 'C:\\Users\\lpp\\AppData\\Local\\Temp\\opencode\\AIclip-recovery-diagnostics-20261216\\runtime\\du05-review-r2\\length-check-02\\test_custom_assessment_prompt_0\\workflow-data\\media\\002c03c0-8912-48a3-a7ac-4ccbdd755e5d\\.91cc5ce525954e0d8f3b2fbda97d919d.mp4.pending-6a8effb1015247fcbe7e6706f8c7e539'
+
+C:\Program Files\WindowsApps\PythonSoftwareFoundation.Python.3.13_3.13.3824.0_x64__qbz5n2kfra8p0\Lib\pathlib\_local.py:537: FileNotFoundError
+============================== warnings summary ===============================
+..\AIclip-phase3-du05\.venv\Lib\site-packages\_pytest\config\__init__.py:1507
+  C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-phase3-du05\.venv\Lib\site-packages\_pytest\config\__init__.py:1507: PytestAssertRewriteWarning: Module already imported so cannot be rewritten; anyio
+    self._mark_plugins_for_rewrite(hook, disable_autoload)
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ===========================
+FAILED tests/p3/test_du03.py::test_audio_asset_upload_probe_and_media_download - FileNotFoundError: [Errno 2] No such file or directory: 'C:\\Users\\lpp\\AppData\\Local\\Temp\\opencode\\AIclip-recovery-diagnostics-20261216\\runtime\\du05-review-r2\\length-check-02\\test_audio_asset_upload_probe_0\\asset-data\\media\\1fb99e6a-8535-4981-9b14-37bb8413a7b5\\.fd2f2162c16c47fcae33a5f68cacbeb0.audio.pending-0f7c98ca41d643c9beef27faba252a15'
+FAILED tests/p3/test_du03_workflow.py::test_custom_assessment_prompt_keeps_goal_and_exact_skill_nodes - FileNotFoundError: [Errno 2] No such file or directory: 'C:\\Users\\lpp\\AppData\\Local\\Temp\\opencode\\AIclip-recovery-diagnostics-20261216\\runtime\\du05-review-r2\\length-check-02\\test_custom_assessment_prompt_0\\workflow-data\\media\\002c03c0-8912-48a3-a7ac-4ccbdd755e5d\\.91cc5ce525954e0d8f3b2fbda97d919d.mp4.pending-6a8effb1015247fcbe7e6706f8c7e539'
+======================== 2 failed, 1 warning in 4.75s =========================
