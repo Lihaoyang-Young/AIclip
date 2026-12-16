@@ -1,8 +1,8 @@
 # AIclip · 新手视频创作工作台
 
-第三阶段使用 **React + TypeScript + FastAPI + SQLite**。DU-01～03已通过各自人类关卡；DU-04独立技术复审通过，但**HC-04已延期、未通过**。2026-12-16用户明确允许本开发线在隔离分支有条件提前推进DU-05，不代签验收或自动合并发布；DU-05独立R1不通过（2 High＋4 Medium，[正式R1报告](docs/evidence/DU-05/review-r1-resumed/review.md)），修复证据见[DU-05 R1修复](docs/evidence/DU-05/review-fixes/summary.md)，**R2与HC-05尚未执行、DU-05未通过**。DU-09仍由其他组员负责，进度以组员确认为准。
+第三阶段使用 **React + TypeScript + FastAPI + SQLite**。DU-01～04及DU-09已通过各自人类关卡，PR #23/#22已合并。此目录是审核机本地DU-05整合候选：PR #24 `4cde044`与main `2d94641`，不是远端已合入。DU-05历史独立R1退修及后续修复证据均保留；当前整合候选的累计回归和独立复核另行记录，**正式模型与HC-05未通过、DU-05未完成**。不自动推送、合并、发布或调用付费模型。
 
-DU-04在DU-03真实上传、持久Job/Worker和发布保护上新增：版本化多轨Timeline、旧EditPlan一次转换、稳定Clip/source hash、裁切/移动/排序/删除/替换、字幕与原声/音乐编辑、原片/代理即时预览、expected_revision CAS与整批幂等写入，以及从冻结IR执行的真实FFmpeg导出。删除保留黑色/静音空隙，排序只紧密重排联动组；正式成片经FFprobe和完整解码。[独立R2](docs/evidence/DU-04/flash-experiment/review-r2.md)对产品候选ad24d2f技术通过；人类HC-04尚未执行，不能把AI通过当作DU完成。
+DU-04在DU-03真实上传、持久Job/Worker和发布保护上新增：版本化多轨Timeline、旧EditPlan一次转换、稳定Clip/source hash、裁切/移动/排序/删除/替换、字幕与原声/音乐编辑、原片/代理即时预览、expected_revision CAS与整批幂等写入，以及从冻结IR执行的真实FFmpeg导出。删除保留黑色/静音空隙，排序只紧密重排联动组；正式成片经FFprobe和完整解码。[独立R2](docs/evidence/DU-04/flash-experiment/review-r2.md)保留原候选技术结论；最新[HC-04通过回执](https://github.com/Lihaoyang-Young/AIclip/pull/23#issuecomment-7760571543)对应后续审核机集成版，不要求重做已通过体验，保留非阻断建议。
 
 DU-05在DU-04基础上收敛GUI与Agent写路径：`POST /api/projects/{id}/commands`统一接受手动/undo/redo与同一命令Schema；`POST /api/projects/{id}/agent-tasks`把模型规划放到持久`agent_edit` Job（模型HTTP调用不在SQLite写事务内），先做幂等重放再按请求`expected_revision`做项目revision CAS，一次任务整批候选执行后单次CAS提交，成功批次在undo栈只占一步；`GET /api/projects/{id}/timeline/history`返回持久undo/redo栈与事务轨迹；手动编辑按实际改变字段自动写入`protected_properties`（普通Clip不重复保护派生时长；循环音乐独立输出时长`duration_us`任何改变均保护，与源区间同改/同批也不遗漏），Agent修改受保护属性时在单事务复核lease/取消位/active Timeline revision后原子进入`waiting_approval`并给出逐字段旧/新值与摘要（dry-run后Timeline已变则直接`cancelled/proposal_stale`且清空结果），`POST /api/projects/{id}/authorizations`绑定owner、项目、Timeline revision、对象、属性、旧/新摘要、候选指纹与Job后在同一事务创建并消费授权、整批提交，逐字段grants上限为`MAX_CLIPS×受保护属性全集=8000`（不扩大为任意授权、不削减Agent 50命令上限；超限Schema拒绝）；`GET /api/projects/{id}/authorizations`提供消费/失效审计。`GET /api/projects/{id}/workspace`在单个SQLite显式读事务快照中组装项目/Timeline/Job/Asset/Artifact/规划数据；前端对终态Agent结果revision与Timeline不一致的响应拒绝应用并立即有界重同步。旧字幕恢复是系统基线事务，写入`recovery`历史收据并rebase保留的undo/redo快照，使无关手动/Agent撤销重做保留已恢复字幕且导出不再409。AI栏显示项目、真实阶段、Timeline revision、选中片段/轨道/播放位置芯片（选中对象/轨道/播放位置可移除，移除后不进入后续请求与Provider提示），Agent运行期间不冻结手动编辑，迟到或陈旧任务返回409冲突而不覆盖。完整范围见[产品需求](docs/PRD.md)，实际进度见[路线图](docs/ROADMAP.md)，契约见[架构](docs/ARCHITECTURE.md)与[R1修复契约增量](docs/evidence/DU-05/review-fixes/contract-delta.md)，文档来源与归档边界见[文档索引](docs/README.md)，第二阶段原文保存在[历史快照](history/phase2/README.md)。
 
@@ -113,10 +113,20 @@ $env:AICLIP_SECURE_COOKIES = '0'
 
 FastAPI 会为非 API 的 React 路径返回入口。登录并创建项目后，可直接刷新 `/projects/<项目ID>/workspace/editing`，不会空白或隐式选择其他项目。
 
-正式公网部署、DU-04 HC与DU-05 R-05/HC-05仍未完成；独立技术Review与本地 Provider 的 FFmpeg/loopback 证据只作工程证据。本 DU 不作为生产发布完成证明。DU-03历史真实模型证据保持原提交来源；DU-04/05本地回归不发起真实付费Qwen/ASR调用，自动分析、ASR与Agent使用隔离本地Provider验证真实HTTP/任务/失败/调用计数，不冒充正式真实模型验收，正式Qwen验收仍待授权Provider环境。AT-004～006 的真实资源 API、运行任务删除、分析缓存、真实模型调用计数与 S1/S2 已完成技术补验，HC-03 已通过；审核机重建样例的字节差异和新版媒体未完整解码等限制保留在[人类验收记录](docs/evidence/DU-03/ddb0034/human.md)。详见[验收契约](docs/ACCEPTANCE.md)和[RTM](docs/RTM.md)。
+正式公网部署与DU-05当前整合候选的R-05/HC-05仍未完成；独立技术Review与本地 Provider 的 FFmpeg/loopback 证据只作工程证据。本 DU 不作为生产发布完成证明。DU-03历史真实模型证据保持原提交来源；DU-04/05本地回归不发起真实付费Qwen/ASR调用，自动分析、ASR与Agent使用隔离本地Provider验证真实HTTP/任务/失败/调用计数，不冒充正式真实模型验收，正式Qwen验收仍待授权Provider环境。AT-004～006 的真实资源 API、运行任务删除、分析缓存、真实模型调用计数与 S1/S2 已完成技术补验，HC-03 已通过；审核机重建样例的字节差异和新版媒体未完整解码等限制保留在[人类验收记录](docs/evidence/DU-03/ddb0034/human.md)。详见[验收契约](docs/ACCEPTANCE.md)和[RTM](docs/RTM.md)。
 
 ## 开发治理
 
-按[路线图](docs/ROADMAP.md)的声明前置推进。自2026-12-15起DU-04与DU-09并行；2026-12-16用户明确HC-04延期、允许本开发线在隔离分支提前开发DU-05，不把HC-04记为通过。DU-09仍由其他组员负责；独立Reviewer、各自Human Checkpoint、真实运行与累计回归不省略，DU-11仍须等待两线汇流。DU-01～03已通过人类验收，AT-004～006真实子项已在DU-03补验。此次例外不自动授权后续DU跳关或合并/发布。
+按[路线图](docs/ROADMAP.md)的声明前置推进。历史上DU-04与DU-09并行、DU-05～08有无人值守隔离开发例外；最新HC-04/09已通过，DU-05/06仍待整合复核与正式模型/人审，不因例外自动通过。独立Reviewer、各自Human Checkpoint、真实运行与累计回归不省略，DU-11仍须等待两线汇流。此次本地整合不授权远端推送、合并或发布。
+
+DU-09 已通过[人工复验](https://github.com/Lihaoyang-Young/AIclip/pull/22#issuecomment-7758487055)。详见[正式验证](docs/evidence/DU-09/formal-verified-20261215/summary.md)。依赖安装与前端构建完成后，从“创意项目”进入“拍摄规划”，可生成/编辑脚本、分镜、拍摄清单和进度；也可直接进入素材阶段。
+
+配置密钥时将 `.env.example` 复制为被 Git 忽略的 `.env`，只在私有文件中填写配置。使用本地HTTP时保留既有 `AICLIP_SECURE_COOKIES=0` 与工作区内 `AICLIP_DATA_DIR` 设置，并显式加载配置启动：
+
+```powershell
+.\.venv\Scripts\python.exe -m uvicorn server.app:app --env-file .env --host 127.0.0.1 --port 8000
+```
+
+真实规划 API 验证脚本：`python scripts/du09_real_acceptance.py --env-file .env --output outputs/du09-real`。该脚本不使用替身；失败会保留原计划并给出阻塞结果，不能以此跳过真实浏览器和 HC-09。
 
 第二阶段计划基线为 `7bdbd350568eac7f90bbe74253e5bc8818bc9aea`，本地注释 Tag 为 `phase2-final-20261208`。恢复代码时使用隔离检出，不覆盖当前工作；Tag 不等于数据库或媒体备份。

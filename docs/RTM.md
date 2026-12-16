@@ -1,5 +1,15 @@
 # 第三阶段需求追踪矩阵
 
+## 2026-12-16 审核机整合状态（优先于下方历史记录）
+
+- P3-R016～R019：HC04已通过，PR #23已合并；[人审回执](https://github.com/Lihaoyang-Young/AIclip/pull/23#issuecomment-7760571543)。保留代理回收Low及两项非阻断体验建议；本次DU05整合的累计回归另行记录，不继承旧通过。
+- P3-R035～R038：HC09已通过，PR #22已合并；[人审回执](https://github.com/Lihaoyang-Young/AIclip/pull/22#issuecomment-7758487055)。下表首次暂不通过是历史，不是当前结论。
+- P3-R020～R025：PR #24固定`4cde044`与main `2d94641`已在审核机独立目录整合。本机后端375项及9子测试通过、3项平台/权限skip；前端103项、类型检查、构建、Chromium26项、28路径OpenAPI一致性及历史/文档检查通过。当前整合独立静态复核未发现新增阻断，固定提交的独立关键路径复测待补；正式模型和HC05未通过。详见[本轮原始证据](evidence/DU-05/main-integration-20261216/summary.md)，不以历史修复报告或离线模型冒充全面完成。
+- P3-R026～R029：远端PR #25草稿已有交付及成功CI，但依赖#24，尚未整合main/正式模型/HC06；此本地DU05分支不包含DU06产品。
+- P3-R030～R034：DU07模块/冒烟和DU08 FFmpeg预检属于准备证据，不是完整产品验收；此分支未整合这些工作。
+
+以下旧恢复补充与行内Developer/Reviewer状态均保留对应时点含义；本次新增实测及独立复核将记录在当前整合证据中，不改写历史原始证据。
+
 2026-12-16最新补充：P3-R018/R022累计的新独立R2对4180285不通过（F02 High、L01）。
 原R1 E1/E2/E5/E7/E8已独立技术验证不代表整体验收；本轮Developer新候选6812971，
 新增9项、DU05/旧恢复60项、完整默认短目录根264项＋9子测试、web81、累计E2E20项通过，
@@ -44,10 +54,10 @@ PRD为需求权威、ACCEPTANCE为用例权威。本表维护关联与**实际�
 | [P3-R032](PRD.md#p3-r032) | [DU-08](../tasks/DU-08.md) | [P3-AT032](ACCEPTANCE.md#p3-at032) | tests/p3/test_du08.py；涉及GUI配e2e/du08.spec.ts | 待记录 | HC-08 未执行 | 未实现/未执行 |
 | [P3-R033](PRD.md#p3-r033) | [DU-08](../tasks/DU-08.md) | [P3-AT033](ACCEPTANCE.md#p3-at033) | tests/p3/test_du08.py；涉及GUI配e2e/du08.spec.ts | 待记录 | HC-08 未执行 | 未实现/未执行 |
 | [P3-R034](PRD.md#p3-r034) | [DU-08](../tasks/DU-08.md) | [P3-AT034](ACCEPTANCE.md#p3-at034) | tests/p3/test_du08.py；涉及GUI配e2e/du08.spec.ts | 待记录 | HC-08 未执行 | 未实现/未执行 |
-| [P3-R035](PRD.md#p3-r035) | [DU-09](../tasks/DU-09.md) | [P3-AT035](ACCEPTANCE.md#p3-at035) | tests/p3/test_du09.py；涉及GUI配e2e/du09.spec.ts | 待负责组员记录 | HC-09 未执行 | 其他组员负责；进度待确认 |
-| [P3-R036](PRD.md#p3-r036) | [DU-09](../tasks/DU-09.md) | [P3-AT036](ACCEPTANCE.md#p3-at036) | tests/p3/test_du09.py；涉及GUI配e2e/du09.spec.ts | 待负责组员记录 | HC-09 未执行 | 其他组员负责；进度待确认 |
-| [P3-R037](PRD.md#p3-r037) | [DU-09](../tasks/DU-09.md) | [P3-AT037](ACCEPTANCE.md#p3-at037) | tests/p3/test_du09.py；涉及GUI配e2e/du09.spec.ts | 待负责组员记录 | HC-09 未执行 | 其他组员负责；进度待确认 |
-| [P3-R038](PRD.md#p3-r038) | [DU-09](../tasks/DU-09.md) | [P3-AT038](ACCEPTANCE.md#p3-at038) | tests/p3/test_du09.py；涉及GUI配e2e/du09.spec.ts | 待负责组员记录 | HC-09 未执行 | 其他组员负责；进度待确认 |
+| [P3-R035](PRD.md#p3-r035) | [DU-09](../tasks/DU-09.md) | [P3-AT035](ACCEPTANCE.md#p3-at035) | tests/p3/test_du09.py；web/src/components/PlanningPanel.test.tsx；web/e2e/du09.spec.ts | [正式验证](evidence/DU-09/formal-verified-20261215/summary.md)；[独立复核](evidence/DU-09/formal-verified-20261215/review.md)；[联动修复](evidence/DU-09/hc09-progress-fix/summary.md) | [HC-09首次暂不通过](evidence/DU-09/formal-verified-20261215/human.md) | 旧技术检查保留；HC09进度联动修复后同关复验，未标DU通过 |
+| [P3-R036](PRD.md#p3-r036) | [DU-09](../tasks/DU-09.md) | [P3-AT036](ACCEPTANCE.md#p3-at036) | tests/p3/test_du09.py；web/src/components/PlanningPanel.test.tsx；web/e2e/du09.spec.ts | [正式验证](evidence/DU-09/formal-verified-20261215/summary.md)；[独立复核](evidence/DU-09/formal-verified-20261215/review.md)；[联动修复](evidence/DU-09/hc09-progress-fix/summary.md) | [HC-09首次暂不通过](evidence/DU-09/formal-verified-20261215/human.md) | 旧技术检查保留；HC09进度联动修复后同关复验，未标DU通过 |
+| [P3-R037](PRD.md#p3-r037) | [DU-09](../tasks/DU-09.md) | [P3-AT037](ACCEPTANCE.md#p3-at037) | tests/p3/test_du09.py；web/src/api/shooting.test.ts；web/src/components/PlanningPanel.test.tsx；web/e2e/du09.spec.ts | [正式验证](evidence/DU-09/formal-verified-20261215/summary.md)；[独立复核](evidence/DU-09/formal-verified-20261215/review.md)；[联动修复](evidence/DU-09/hc09-progress-fix/summary.md)；[版本续修](evidence/DU-09/hc09-progress-fix/continuation.txt) | [HC-09首次暂不通过](evidence/DU-09/formal-verified-20261215/human.md) | 工作区195后端/47前端/18浏览器通过，含真实409恢复；远端CI待核验，未标DU通过 |
+| [P3-R038](PRD.md#p3-r038) | [DU-09](../tasks/DU-09.md) | [P3-AT038](ACCEPTANCE.md#p3-at038) | tests/p3/test_du09.py；web/src/components/PlanningPanel.test.tsx；web/e2e/du09.spec.ts | [正式验证](evidence/DU-09/formal-verified-20261215/summary.md)；[独立复核](evidence/DU-09/formal-verified-20261215/review.md)；[联动修复](evidence/DU-09/hc09-progress-fix/summary.md) | [HC-09首次暂不通过](evidence/DU-09/formal-verified-20261215/human.md) | 旧技术检查保留；HC09进度联动修复后同关复验，未标DU通过 |
 | [P3-R039](PRD.md#p3-r039) | [DU-10](../tasks/DU-10.md) | [P3-AT039](ACCEPTANCE.md#p3-at039) | tests/p3/test_du10.py；涉及GUI配e2e/du10.spec.ts | 待记录 | HC-10 未执行 | 未实现/未执行 |
 | [P3-R040](PRD.md#p3-r040) | [DU-10](../tasks/DU-10.md) | [P3-AT040](ACCEPTANCE.md#p3-at040) | tests/p3/test_du10.py；涉及GUI配e2e/du10.spec.ts | 待记录 | HC-10 未执行 | 未实现/未执行 |
 | [P3-R041](PRD.md#p3-r041) | [DU-10](../tasks/DU-10.md) | [P3-AT041](ACCEPTANCE.md#p3-at041) | tests/p3/test_du10.py；涉及GUI配e2e/du10.spec.ts | 待记录 | HC-10 未执行 | 未实现/未执行 |

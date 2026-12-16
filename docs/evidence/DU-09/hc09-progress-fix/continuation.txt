@@ -1,0 +1,39 @@
+# HC09本地续修与交接
+
+日期：2026-12-15。目录：`D:\AIclip\du09`。HEAD：`0e90da593c1425e2437471463035ad150f790aab`。修复为该HEAD上的**未提交工作区**，没有commit、push或PR更新。保留续接时已有两份文档修改和两份未跟踪失败证据。
+
+## 上下文与远端限制
+
+本地最新持久人类反馈仍为HC09-PROGRESS-01，见[首次反馈](feedback.md)。通过便携GitHub CLI尝试`pr view 22`、`api repos/Lihaoyang-Young/AIclip/pulls/22/comments`与`run view 49565492196`，均返回需要认证；PR网页读取返回404。未取得最新评论，未确认先前重跑最终结论。没有提取凭证、改认证配置或向远端发布。
+
+## 修复与首次失败
+
+独立Reviewer复现：v1未提交草稿在另一客户端保存v2后刷新，会自动带v2提交，绕过预期版本冲突保护。此次草稿保存baseRevision，同版本正常恢复；旧格式或跨版本先逐字段对照并明确确认，确认不自动保存。409后reload保留原基准，目标不存在时可复制文字但不能直接换绑。有手工草稿时先保存或放弃，再解除保护。保留原进度联动、文字/备注和服务端原子422拒绝。
+
+新增4项组件用例及1项真实浏览器用例，覆盖同版本恢复、另一客户端更新后刷新/跨阶段返回、真实409、reload后重新核对和保存持久化；旧格式进度恢复先确认版本。Developer先将新断言运行于未修复产品代码，PlanningPanel共15项得到**6失败、9通过**（终端输出，未另行落盘）。修复后Developer实际得到47项前端通过、类型检查通过、生产构建成功。
+
+## 独立运行与证据
+
+| 检查 | 实际结果及原始来源 |
+| --- | --- |
+| 后端累计，无DU筛选 | **195 passed，149.27秒，无skip**；[日志](revision-review/backend-full.log)、[JUnit](revision-review/backend-full.xml) |
+| 前端累计 | **47 passed**、TypeScript exit 0、生产构建成功；[日志](revision-review/frontend-fixed.log)、[JUnit](revision-review/frontend.xml) |
+| 独立额外组件探针 | **9 passed**；[日志](revision-review/probes.log)；该次过滤跳过原15项，原用例已在47项累计执行 |
+| 首次完整浏览器 | **17 passed / 1 failed**；新增用例误用了idea阶段路由；[首次日志](revision-review/browser-full-esm.log)，不是旧DU03失败 |
+| 修正为planning路由后完整浏览器 | **18 passed，57.007634秒，零skip/flaky/retry**；[日志](revision-review/route-fixed/browser-full-route-fixed.log)、[JUnit](revision-review/route-fixed/browser-full-route-fixed.xml) |
+| 旧DU03真实Worker/FFmpeg及下载 | 最终完整浏览器内**通过，7.080秒**，90秒上限保持 |
+| 新增版本保护、真实409恢复 | 原始完整浏览器内**通过，2.943秒**，包括最终保存/刷新断言 |
+| OpenAPI只读契约检查 | **21条路径与app.openapi()一致**；[复验报告](revision-review/followup.md) |
+| 完整历史/文档检查 | **未通过**：缺本地历史Tag；需求映射无误但历史证据链接有缺口；[历史检查](revision-review/phase3-check-route-fixed.log)、[链接检查](revision-review/phase3-requirements-links-route-fixed.log) |
+
+本轮使用已有Chromium与FFmpeg，未下载浏览器、未重复被拒的遥测/会话读取请求；Provider使用明确离线fixture，不记作新真实模型验收。完整命令、临时配置差异和退出码见[首轮命令](revision-review/commands.jsonl)、[最终复验命令](revision-review/route-fixed/commands.jsonl)。独立结论见[初审](revision-review/review.md)、[修正后复验](revision-review/followup.md)。CI仅增加失败trace及报告保留，不改变超时、断言或重试。本地旧DU03成功不能解释远端首次超时根因。
+
+## 身份与边界
+
+最终技术运行前后20份检查源码hash一致。PlanningPanel.tsx SHA-256：`daf9104fe2c64da3d51af274c4d7ebef54918b9aaf66e64ad4e5e61e5c683a10`；du09.spec.ts SHA-256：`08834f1d78bf09b0decd9d0f014a3c9c25a325078d2fd6c12133441237fa49ec`。源码diff和manifest见独立复验报告。本交接在技术复验后补录，仅更新文档，不冒充新固定提交R2或远端CI。
+
+首次失败trace含合成测试口令和Cookie/CSRF轨迹，原始证据仅用于本地排障，不直接作为公开分享材料。未发现真实Provider/云密钥或私钥候选，没有删除已有文件。
+
+## 未决项
+
+用户环境恢复GitHub认证后，先核验PR #22最新评论和Run 49565492196重跑最终结果；若有新问题继续同DU修复。按明确授权提交发布后，再对固定修复SHA完成完整CI与独立R2。HC-09仍为首次暂不通过、修复后同关复验；技术证据闭环后按原交接步骤复验进度、刷新、跨阶段返回及指导质量，不代签人类通过。
