@@ -7,7 +7,8 @@ export function acceptWorkspace(current: Workspace | null, incoming: Workspace):
     && current.project.project_revision > incoming.project.project_revision ? current : incoming;
 }
 
-export async function refreshWorkspaceSnapshot(latest: () => Workspace | null, request: Promise<Workspace>): Promise<Workspace> {
-  const response = await request;
-  return acceptWorkspace(latest(), response);
+export function commitWorkspaceSnapshot(state: { current: Workspace | null }, response: Workspace): Workspace {
+  const accepted = acceptWorkspace(state.current, response);
+  state.current = accepted;
+  return accepted;
 }

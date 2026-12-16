@@ -1,18 +1,19 @@
 import { describe, expect, it } from 'vitest';
 import type { Workspace } from './api/client';
-import { acceptWorkspace, refreshWorkspaceSnapshot } from './workspaceSnapshot';
+import { acceptWorkspace, commitWorkspaceSnapshot } from './workspaceSnapshot';
 
 describe('out-of-order workspace snapshots', () => {
   const old = { project: { project_id: 'p1', project_revision: 1 }, assets: [], goal: '' } as unknown as Workspace;
   const uploaded = { ...old, project: { ...old.project, project_revision: 2 }, assets: [{ asset_id: 'video1', media_type: 'video' }], goal: 'keep goal' } as Workspace;
   it('reads the latest snapshot after the delayed network response resolves', async () => {
-    let current = old;
+    const state = { current: old };
     let resolve!: (value: Workspace) => void;
     const response = new Promise<Workspace>((done) => { resolve = done; });
-    const pending = refreshWorkspaceSnapshot(() => current, response);
-    current = uploaded;
+    const pending = (async () => { const value = await response; return commitWorkspaceSnapshot(state, value); })();
+    state.current = uploaded;
     resolve(old);
     expect(await pending).toBe(uploaded);
+    expect(state.current).toBe(uploaded);
   });
   it('retains uploaded assets, goal and returned command revision after a delayed empty GET', () => {
     let accepted = acceptWorkspace(null, old);

@@ -33,7 +33,7 @@ import {
 import { AssetPanel } from "../components/AssetPanel";
 import { WorkflowPanel } from "../components/WorkflowPanel";
 import { PlanningPanel } from "../components/PlanningPanel";
-import { acceptWorkspace, refreshWorkspaceSnapshot } from '../workspaceSnapshot';
+import { acceptWorkspace, commitWorkspaceSnapshot } from '../workspaceSnapshot';
 import { ConnectionError, ServiceBadge } from "../components/ServiceStatus";
 import { UserMenu } from "../components/UserMenu";
 import type { MetaState } from "../useAppMeta";
@@ -163,8 +163,8 @@ export function WorkspacePage({ meta }: Props) {
   async function refreshWorkflow(): Promise<Workspace> {
     if (!projectId) throw new Error("项目尚未加载，请稍后重试。");
     try {
-      const loaded = await refreshWorkspaceSnapshot(() => latestWorkspace.current, getWorkspace(projectId));
-      latestWorkspace.current = loaded;
+      const response = await getWorkspace(projectId);
+      const loaded = commitWorkspaceSnapshot(latestWorkspace, response);
       setWorkflow(loaded);
       setWorkflowError(null);
       setProject((current) => (
