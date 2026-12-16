@@ -10,6 +10,7 @@ import json
 import uuid
 from typing import Any
 
+from core.filesystem import io_path
 from core.schemas import Clip, EditPlan, Source, validate_captions
 from core.transcription import transcribe_selected
 from server.jobs import ClaimedJob
@@ -155,7 +156,7 @@ class LegacySubtitleRestorer:
                 for clip in videos
             ))
             directory = self.analysis.settings.work_root / f"{claimed.job_id}-{claimed.attempt}" / "restore-subtitles"
-            directory.mkdir(parents=True, exist_ok=True)
+            io_path(directory).mkdir(parents=True, exist_ok=True)
             context.check(progress=0.1)
             self.analysis._validate_provider_url(self.analysis.settings.asr_api_url)
             rows, warnings = transcribe_selected(
@@ -170,7 +171,7 @@ class LegacySubtitleRestorer:
             # Coverage comes from actual successful chunks, never from the
             # presence/absence of text or merely the requested selection.
             coverage: dict[str, list[list[int]]] = {}
-            meta_path = directory / "transcription_meta.json"
+            meta_path = io_path(directory / "transcription_meta.json")
             calls = json.loads(meta_path.read_text(encoding="utf-8"))["calls"] if meta_path.exists() else []
             for call in calls:
                 if call.get("status") == "success":
