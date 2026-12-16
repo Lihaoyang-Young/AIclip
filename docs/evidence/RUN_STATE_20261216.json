@@ -1,21 +1,19 @@
 {
-  "status": "r031_fixed_scope_independently_passed_local_du08_development",
-  "authority": "RESUME_SERIAL_20261216.md and user 2026-12-16 continue local DU07/DU08",
+  "status": "du08_fixed_candidate_independent_review",
+  "authority": "user 2026-12-16 continue local DU07/DU08 with one DeepSeek Flash",
   "max_active_subagents": 1,
   "main_development_during_child_review": true,
   "parallel_bulk_test_suites": false,
   "collaboration_model": "deepseek/deepseek-flash",
   "automation_restart_authorized": false,
   "queue": [
-    "HC04 and HC05 explicitly passed by teammate; PR24 open unmerged CI pending, HC06 Draft PR25 conflicting and not passed",
-    "R031 original R1 0da9f98 rejected PRE01 Medium/UI01 Low; fixed c09a311/8e1c059 independently passed R2 091067a",
-    "R2 independent22 R031+5 R030+web102+R031/R030 E2E2 plus original and six resource probes and media audits passed; scope limits retained",
-    "DU07 full cumulative regression, real listening and HC07 remain incomplete; DSP245/full roots/other E2E not rerun",
-    "DU08 local a9ca5fa implements five transitions speed/retime dynamic rotate/color/blur bounded four-layer PIP/audio choice/z-order and GUI",
-    "DU08 merge efa4392 incorporates reviewed R031 fixes; six backend and39 targeted web tests pass; full cumulative/independent review pending",
-    "No active subagent at checkpoint; next DU08 real E2E/cumulative review; no DU09/DU10 changes, main merge or deployment"
+    "R031 c09a311/8e1c059 independently passed fixed scope at091067a; full DU07/HC07 not passed",
+    "DU08 fixed product/tests46646c2 evidence31dbaa4, clean and no product diff after evidence",
+    "DU08 final Developer105 backend/378.78s,107 web+check/build,official DU08/R031/R030/DU06 E2E5 passed",
+    "Real0.5x/2x,five transitions,dynamic effects,transparent PIP/z-order,GUI row16px and zero-offset1us regressions fixed with first red retained",
+    "Single active DeepSeek Reviewer ses_d83645471ffeCuYhCV7dnhiPLQ independently reviews DU08 fixed candidate",
+    "No full root/DSP245/other E2E/real2h/server/latest-main/formal Provider/HC08 claim; no DU09/DU10/main merge/deployment"
   ],
-  "other_existing_workers": "remain_paused",
   "human_checkpoints": {
     "HC04": "passed_PR23_0fd0bae",
     "HC05": "passed_PR24_0cf8541_open_unmerged_CI_pending",
