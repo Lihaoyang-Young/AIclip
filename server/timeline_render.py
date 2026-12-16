@@ -32,6 +32,11 @@ def _seconds(value_us: int) -> str:
     return f"{value_us / 1_000_000:.9f}"
 
 
+def _sendcmd_filter(path: Path) -> str:
+    """Use the same filename/filtergraph escaping as subtitle file operands."""
+    return "sendcmd=f=" + _subtitles_filter(path).removeprefix("subtitles=filename=")
+
+
 def _timestamp(value_us: int) -> str:
     milliseconds = (value_us + 500) // 1000
     seconds, millis = divmod(milliseconds, 1000)
@@ -361,7 +366,7 @@ class TimelineRenderer:
                 from server.timeline_models import frame_index_to_us
                 crop_file = output.parent / f"crop-{clip.id}.cmd"
                 sides = ("crop_left", "crop_right", "crop_top", "crop_bottom")
-                with crop_file.open("w", encoding="ascii") as stream_file:
+                with io_path(crop_file).open("w", encoding="ascii") as stream_file:
                     for frame in range(frames):
                         time_us = frame_index_to_us(frame, timeline.fps)
                         for side in sides:
@@ -373,7 +378,7 @@ class TimelineRenderer:
                                    "h": max(1, n) if side in {"crop_top", "crop_bottom"} else height}
                             for field, value in box.items():
                                 stream_file.write(f"{max(0,frame/fps-0.0000001):.9f} drawbox@{side} {field} {value};\n")
-                video_filter += f",sendcmd=f={crop_file.name}"
+                video_filter += "," + _sendcmd_filter(crop_file)
                 for side in sides:
                     enabled = expression(transform, side, "t")
                     video_filter += f",drawbox@{side}=x=0:y=0:w=1:h=1:color=black:t=fill:enable='gt({enabled},0)'"
@@ -388,12 +393,12 @@ class TimelineRenderer:
             if transform.params.get("opacity", 1) != 1 or any(k.property == "opacity" for k in transform.keyframes):
                 from server.timeline_models import frame_index_to_us
                 commands_file = output.parent / f"opacity-{clip.id}.cmd"
-                commands_file.write_text("\n".join(
+                io_path(commands_file).write_text("\n".join(
                     f"{max(0, frame / fps - 0.0000001):.9f} blend@opacity all_opacity "
                     f"{value_at(transform, 'opacity', frame_index_to_us(frame, timeline.fps)):.12g};"
                     for frame in range(frames)
                 ), encoding="ascii")
-                graph.append(f"[placed]sendcmd=f={commands_file.name}[opacity-input]")
+                graph.append(f"[placed]{_sendcmd_filter(commands_file)}[opacity-input]")
                 graph.append(f"color=c=black:s={width}x{height}:r={fps}:d={seconds:.9f}[black]")
                 # Limited-range YUV needs the black offset retained; blend with
                 # actual black rather than multiplying code values by zero.
@@ -410,7 +415,7 @@ class TimelineRenderer:
             "-frames:v", str(frames), "-c:v", "libx264", "-preset", "veryfast", "-crf", "20",
             "-bf", "0", "-pix_fmt", "yuv420p", "-video_track_timescale", str(timeline.fps.num * 1000),
             str(output),
-        ], cwd=output.parent, cancel_event=context.cancel_event)
+        ], cancel_event=context.cancel_event)
 
     def _owner(self, project_id: str) -> str:
         with self.database.read() as connection:
