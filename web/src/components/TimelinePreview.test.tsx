@@ -3,7 +3,7 @@ import { act, fireEvent, render, screen, waitFor } from "@testing-library/react"
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { TimelinePreview } from "./TimelinePreview";
 import type { Asset, Timeline } from "../api/client";
-import type { TimelineClip } from "../api/contracts";
+import type { Effect, TimelineClip } from "../api/contracts";
 
 const asset: Asset = {
   asset_id: "a1", project_id: "p1", media_type: "video", origin: "upload", display_name: "source.mp4",
@@ -387,7 +387,7 @@ describe("R031 ducking and normalization preview labeling", () => {
         release_ms: 250, amount_db: 12,
       },
       keyframes: [],
-    } as unknown as TimelineClip["effects"][number];
+    } as unknown as Effect;
     ducked.tracks[2].clips = [audioClip({ id: "m1", volume: 0.5, effects: [effect] })];
     render(<TimelinePreview timeline={ducked} assets={[asset, music]} />);
     const status = document.querySelector(".preview-revision");
