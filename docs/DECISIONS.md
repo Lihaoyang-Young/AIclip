@@ -36,6 +36,8 @@
 
 ## 关键补充与替代关系
 
+2026-12-16 DSP独立模块R3 e7a6587通过只允许复用其内部能力，不自动启用产品归一化或扩大互斥范围（Local mutex仅同Windows登录会话实测）。DU07先在cfb3862基线复用现有统一命令/Clip/Registry实施R030最短纵向路径，R031后续仍需用户保护/授权/完整产品验证；不把模块245绿或冒烟8绿当AT/HC。
+
 2026-12-16 DU06最小修复收敛：先取消_video_clip深process cwd依赖，crop/opacity命令文件用原生I/O和转义绝对sendcmd路径；再仅适配持久preview mkdir。最终db0c88f独立R3关闭已知High，父累计与新定向来源分开，不重复全量矩阵，不新增功能。未归因OBS01/proxy观察及正式模型/main/HC不强签关闭。
 
 2026-12-16 DU05集成High INT-F01最小修复：仅将timeline_subtitles恢复目录创建与metadata读取接入既有io_path，逻辑directory与公开返回不变；新深普通根回归复用原真实媒体/PCM/历史断言，不通过缩短root或放宽assert制造通过。产品e2d3c65仍待独立复查，不扩展功能或借机修无关Low。
