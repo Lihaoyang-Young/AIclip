@@ -15,7 +15,7 @@ def windows_io_name(value: str, *, force_extended: bool = False) -> str:
     if not ntpath.isabs(value) or not ntpath.splitdrive(value)[0]:
         raise ValueError("an absolute Windows drive or UNC path is required")
     value = ntpath.normpath(value)
-    if len(value) < 248 and not force_extended:
+    if len(value.encode("utf-16-le", errors="surrogatepass")) // 2 < 248 and not force_extended:
         return value
     if value.startswith("\\\\"):
         return "\\\\?\\UNC\\" + value[2:]
@@ -23,7 +23,15 @@ def windows_io_name(value: str, *, force_extended: bool = False) -> str:
 
 
 def io_path(path: Path | str, *, force_extended: bool = False) -> Path:
-    """Prefix only Windows operands needing it; never resolve symlinks here."""
+    """Adapt Windows I/O operands, not logical/public return paths.
+
+    Threshold is directory-safe MAX_PATH (260-12), measured in UTF-16 units.
+    Short operands and POSIX operands retain their input form. Long relative
+    operands are absolutized internally for extended Windows I/O; callers
+    retain logical return paths. abspath is lexical, not symlink resolution.
+    force_extended is for temporary-directory/walk parents: generated children
+    can cross the boundary even when the parent does not.
+    """
     original = path if isinstance(path, Path) else Path(path)
     if os.name != "nt":
         return original
