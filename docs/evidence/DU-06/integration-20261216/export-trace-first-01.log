@@ -1,0 +1,134 @@
+Traceback (most recent call last):
+  File "C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-recovery-du06-integrated-20261216\core\editor.py", line 71, in _run
+    process = subprocess.Popen(
+        [program, *args], stdin=subprocess.DEVNULL,
+        stdout=subprocess.PIPE, stderr=subprocess.PIPE,
+        encoding="utf-8", errors="replace", cwd=cwd,
+    )
+  File "C:\Program Files\WindowsApps\PythonSoftwareFoundation.Python.3.13_3.13.3824.0_x64__qbz5n2kfra8p0\Lib\subprocess.py", line 1039, in __init__
+    self._execute_child(args, executable, preexec_fn, close_fds,
+    ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+                        pass_fds, cwd, env,
+                        ^^^^^^^^^^^^^^^^^^^
+    ...<5 lines>...
+                        gid, gids, uid, umask,
+                        ^^^^^^^^^^^^^^^^^^^^^^
+                        start_new_session, process_group)
+                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Program Files\WindowsApps\PythonSoftwareFoundation.Python.3.13_3.13.3824.0_x64__qbz5n2kfra8p0\Lib\subprocess.py", line 1554, in _execute_child
+    hp, ht, pid, tid = _winapi.CreateProcess(executable, args,
+                       ~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^
+                             # no special security
+                             ^^^^^^^^^^^^^^^^^^^^^
+    ...<4 lines>...
+                             cwd,
+                             ^^^^
+                             startupinfo)
+                             ^^^^^^^^^^^^
+NotADirectoryError: [WinError 267] 鐩綍鍚嶇О鏃犳晥銆?
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-recovery-du06-integrated-20261216\docs\evidence\DU-06\integration-20261216\trace_export.py", line 15, in render
+    return original(self, *args, **kwargs)
+  File "C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-recovery-du06-integrated-20261216\server\timeline_render.py", line 113, in render
+    result = self._render(timeline, workdir, context)
+  File "C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-recovery-du06-integrated-20261216\server\timeline_render.py", line 164, in _render
+    base, fade_map, fade_count, fade_warning = self._video(timeline, temp, context)
+                                               ~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-recovery-du06-integrated-20261216\server\timeline_render.py", line 223, in _video
+    self._video_clip(timeline, clip, end - start, fade_in, fade_out, temp / name, context)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-recovery-du06-integrated-20261216\server\timeline_render.py", line 406, in _video_clip
+    _run("ffmpeg", f"娓叉煋Timeline鐗囨 {clip.id}", [
+    ~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+        "-hide_banner", "-loglevel", "error", "-xerror", "-filter_threads", "1", "-abort_on", "empty_output_stream",
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    ...<4 lines>...
+        str(output),
+        ^^^^^^^^^^^^
+    ], cwd=output.parent, cancel_event=context.cancel_event)
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-recovery-du06-integrated-20261216\core\editor.py", line 96, in _run
+    raise RuntimeError(f"{stage}澶辫触锛屾棤娉曡繍琛?{program}锛坽exc}锛?) from exc
+RuntimeError: 娓叉煋Timeline鐗囨 clip-f3518a9502df4cd3b67e3f1c澶辫触锛屾棤娉曡繍琛?ffmpeg锛圼WinError 267] 鐩綍鍚嶇О鏃犳晥銆傦級
+F
+================================== FAILURES ===================================
+_________ test_long_timeline_export_and_download_are_fully_decodable __________
+
+tmp_path = WindowsPath('C:/Users/lpp/AppData/Local/Temp/pytest-of-lpp/pytest-398/test_long_timeline_export_and_0')
+
+    def test_long_timeline_export_and_download_are_fully_decodable(tmp_path: Path) -> None:
+        from tests.p3.test_du04_proxy_recovery import _add_clip_and_export, _worker
+        source = _make_video(tmp_path / "timeline-source.mp4")
+        app = create_app(web_dist=tmp_path / "no-dist", data_dir=padded(tmp_path / "data", 215), secure_cookies=False)
+        with TestClient(app, raise_server_exceptions=True) as owner:
+            _register(owner, "LongTimelineOwner")
+            project = _project(owner, "LongTimelineExport")
+            asset = _upload(owner, project["project_id"], source)
+>           _, content = _add_clip_and_export(owner, _worker(app), project["project_id"], asset)
+                         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests\p3\test_storage_callers_long_paths.py:225: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+client = <starlette.testclient.TestClient object at 0x0000016D46D41E80>
+worker = <server.worker.Worker object at 0x0000016D46E0FE00>
+project_id = 'a6a990c1-2fca-455e-9018-650080afe013'
+asset = {'asset_id': '0ace1db826de44859d9602fa3b3c306a', 'project_id': 'a6a990c1-2fca-455e-9018-650080afe013', 'media_type': 'video', 'origin': 'upload', ...}
+
+    def _add_clip_and_export(
+        client: TestClient, worker: Worker, project_id: str, asset: dict[str, Any],
+    ) -> tuple[dict[str, Any], bytes]:
+        timeline = _timeline(client, project_id)
+        added = client.post(
+            f"/api/projects/{project_id}/commands",
+            json={
+                "timeline_id": timeline["timeline"]["id"],
+                "expected_revision": timeline["timeline"]["revision"],
+                "idempotency_key": "proxy-recovery-artifact-clip",
+                "commands": [{
+                    "type": "add_clip", "track_id": "video-v1", "asset_id": asset["asset_id"],
+                }],
+            },
+            headers=_csrf(client),
+        )
+        assert added.status_code == 200, added.text
+        current = added.json()
+        export = client.post(
+            f"/api/projects/{project_id}/export-jobs",
+            json={
+                "timeline_id": current["timeline"]["id"],
+                "expected_revision": current["timeline"]["revision"],
+                "idempotency_key": "proxy-recovery-artifact-export",
+            },
+            headers=_csrf(client),
+        )
+        assert export.status_code == 202, export.text
+        assert worker.run_once() is True
+        workspace = _workspace(client, project_id)
+        job = next(
+            job for job in workspace["jobs"] if job["job_id"] == export.json()["job"]["job_id"]
+        )
+>       assert job["status"] == "succeeded", json.dumps(job, ensure_ascii=False)
+E       AssertionError: {"job_id": "aefd36e04f23454792ff541ee0790cc7", "project_id": "a6a990c1-2fca-455e-9018-650080afe013", "type": "timeline_export", "status": "failed", "input_revision": 5, "input_hash": "3c4c5daff1993bf1046384751ac7076dc976398995d84db5a8036c8bbc5155f3", "attempt": 1, "progress": 0.0, "cancel_requested": false, "result": null, "error_code": "internal_error", "error_message": "浠诲姟鎵ц澶辫触锛屽彲瀹夊叏閲嶈瘯", "retry_of_job_id": null, "created_at": "2026-12-16T09:02:51.368977Z", "updated_at": "2026-12-16T09:02:51.522226Z", "finished_at": "2026-12-16T09:02:51.522226Z"}
+E       assert 'failed' == 'succeeded'
+E         
+E         - succeeded
+E         + failed
+
+tests\p3\test_du04_proxy_recovery.py:131: AssertionError
+============================== warnings summary ===============================
+..\AIclip-phase3-du05\.venv\Lib\site-packages\_pytest\config\__init__.py:1507
+  C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-phase3-du05\.venv\Lib\site-packages\_pytest\config\__init__.py:1507: PytestAssertRewriteWarning: Module already imported so cannot be rewritten; anyio
+    self._mark_plugins_for_rewrite(hook, disable_autoload)
+
+..\AIclip-phase3-du05\.venv\Lib\site-packages\fastapi\testclient.py:1
+  C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-phase3-du05\.venv\Lib\site-packages\fastapi\testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.
+    from starlette.testclient import TestClient as TestClient  # noqa
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ===========================
+FAILED tests/p3/test_storage_callers_long_paths.py::test_long_timeline_export_and_download_are_fully_decodable
+1 failed, 2 warnings in 2.29s

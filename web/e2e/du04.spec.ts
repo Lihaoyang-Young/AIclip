@@ -210,7 +210,10 @@ test("Chromium edits each Timeline operation with immediate preview and real FFm
 
   await page.getByRole("button", { name: /原声 A1 edit-red\.mp4 0\.000秒/ }).click();
   await page.getByLabel("音量（0–4）").fill("0.25");
+  const beforeVolume = (await workspace(page)).timeline.revision;
   await page.getByRole("button", { name: "保存声音" }).click();
+  await expect(page.locator(".timeline-toolbar")).toContainText(`Timeline revision ${beforeVolume + 1} ·`);
+  expect((await workspace(page)).timeline.revision).toBe(beforeVolume + 1);
   await exportAndDecode(page, "07-original-volume", testInfo, outputDir);
 
   await page.getByRole("button", { name: /视频 V1 edit-red\.mp4 2\.000秒/ }).click();
@@ -233,6 +236,9 @@ test("Chromium edits each Timeline operation with immediate preview and real FFm
   await page.getByRole("button", { name: /视频 V1 edit-red\.mp4 0\.000秒/ }).click();
   await page.getByLabel("成片位置（秒）").fill("0.25");
   await page.getByRole("button", { name: "保存位置" }).click();
+  // Wait for the actual edit acknowledgement before freezing the export
+  // expectation; clicking export itself waits until the save lock releases.
+  await expect(page.getByRole("button", { name: /视频 V1 edit-red\.mp4 0\.250秒/ })).toBeVisible();
   const final = await exportAndDecode(page, "11-video-move", testInfo, outputDir);
   expect(exportRequests).toHaveLength(10);
   const finalWorkspace = await workspace(page);

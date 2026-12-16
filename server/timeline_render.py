@@ -25,10 +25,16 @@ from server.timeline_models import (
     quantized_duration_us,
 )
 from server.worker import JobContext, JobOutcome
+from server.effects import Effect, defaults, expression, value_at
 
 
 def _seconds(value_us: int) -> str:
     return f"{value_us / 1_000_000:.9f}"
+
+
+def _sendcmd_filter(path: Path) -> str:
+    """Use the same filename/filtergraph escaping as subtitle file operands."""
+    return "sendcmd=f=" + _subtitles_filter(path).removeprefix("subtitles=filename=")
 
 
 def _timestamp(value_us: int) -> str:
@@ -140,6 +146,12 @@ class TimelineRenderer:
         output = workdir / "output.mp4"
         warnings = list(timeline.metadata.get("warnings", []))
         effects: list[str] = []
+        if any(t.type == "cross_dissolve" for t in timeline.transitions):
+            effects.append(f"交叉溶解 {sum(t.type == 'cross_dissolve' for t in timeline.transitions)} 处（显式重叠）")
+        if any(c.effects for t in timeline.tracks if t.kind == "video" for c in t.clips):
+            effects.append("已应用正式 IR 画面效果/关键帧")
+        if any(c.effects for t in timeline.tracks if t.kind == "audio" for c in t.clips):
+            effects.append("已应用逐样本音量关键帧（左右声道独立）")
         subtitles = _vtt(timeline)
         if timeline.metadata.get("subtitles_requested"):
             if subtitles:
@@ -176,6 +188,8 @@ class TimelineRenderer:
     def _video(
         self, timeline: Timeline, temp: Path, context: JobContext,
     ) -> tuple[Path, dict[str, tuple[int, int]], int, str | None]:
+        if timeline.transitions or any(c.effects for t in timeline.tracks if t.kind == "video" for c in t.clips):
+            return self._effects_video(timeline, temp, context)
         populated = [track for track in timeline.tracks if track.kind == "video" and track.clips]
         if len(populated) != 1:
             raise ServiceError(422, "unsupported_timeline", "DU-04正式渲染支持一个基础视频轨；多层合成属于DU-08")
@@ -235,6 +249,67 @@ class TimelineRenderer:
                 fade_warning = "只有一个片段，无需转场。"
         return base, fade_map, sum(value > 0 for value in fades), fade_warning
 
+    def _effects_video(
+        self, timeline: Timeline, temp: Path, context: JobContext,
+    ) -> tuple[Path, dict[str, tuple[int, int]], int, str | None]:
+        from server.timeline_models import frame_index
+        tracks = [t for t in timeline.tracks if t.kind == "video" and t.clips]
+        if len(tracks) != 1:
+            raise ServiceError(422, "unsupported_timeline", "基础效果只支持一个顺序视频轨")
+        clips = sorted(tracks[0].clips, key=lambda c: (c.timeline_start, c.id))
+        transitions = {(t.from_clip_id, t.to_clip_id): t for t in timeline.transitions}
+        fade_map: dict[str, tuple[int, int]] = {}
+        args = ["-hide_banner", "-loglevel", "error", "-xerror", "-filter_complex_threads", "1"]
+        pieces: list[tuple[Path, int, int]] = []
+        previous_end = 0
+        for index, clip in enumerate(clips):
+            start, end = quantized_clip_frames(clip, timeline.fps)
+            if start > previous_end:
+                gap = temp / f"gap-{index}.mov"
+                self._black(timeline, start - previous_end, gap, context)
+                pieces.append((gap, start - previous_end, 0))
+            incoming = transitions.get((clips[index - 1].id, clip.id)) if index else None
+            outgoing = transitions.get((clip.id, clips[index + 1].id)) if index + 1 < len(clips) else None
+            fi = frame_index(incoming.duration_us, timeline.fps) if incoming and incoming.type != "hard_cut" else 0
+            fo = frame_index(outgoing.duration_us, timeline.fps) if outgoing and outgoing.type != "hard_cut" else 0
+            if clip.linked_group_id:
+                fade_map[clip.linked_group_id] = (fi, fo)
+            path = temp / f"effect-{index}.mov"
+            self._video_clip(timeline, clip, end - start,
+                             fi if incoming and incoming.type == "fade_black" else 0,
+                             fo if outgoing and outgoing.type == "fade_black" else 0, path, context,
+                             explicit_fades=True)
+            overlap = previous_end - start if incoming and incoming.type == "cross_dissolve" else 0
+            if start < previous_end and not overlap:
+                raise ServiceError(422, "frame_overlap", "重叠缺少交叉溶解声明")
+            pieces.append((path, end - start, overlap))
+            previous_end = end
+        total = frame_index(quantized_duration_us(timeline), timeline.fps)
+        if previous_end < total:
+            tail = temp / "tail.mov"
+            self._black(timeline, total - previous_end, tail, context)
+            pieces.append((tail, total - previous_end, 0))
+        filters = []
+        for index, (path, _, _) in enumerate(pieces):
+            args += ["-i", str(path)]
+            filters.append(f"[{index}:v]settb=AVTB,setpts=PTS-STARTPTS,format=yuv420p[v{index}]")
+        label, length = "v0", pieces[0][1]
+        fps = timeline.fps.num / timeline.fps.den
+        for index, (_, count, overlap) in enumerate(pieces[1:], 1):
+            result = f"chain{index}"
+            if overlap:
+                filters.append(f"[{label}][v{index}]xfade=transition=fade:duration={overlap/fps:.9f}:"
+                               f"offset={(length-overlap)/fps:.9f}[{result}]")
+            else:
+                filters.append(f"[{label}][v{index}]concat=n=2:v=1:a=0[{result}]")
+            label, length = result, length + count - overlap
+        output = temp / "base.mov"
+        args += ["-filter_complex", ";".join(filters), "-map", f"[{label}]", "-frames:v", str(total),
+                 "-an", "-c:v", "libx264", "-preset", "veryfast", "-crf", "20", "-bf", "0",
+                 "-pix_fmt", "yuv420p", str(output)]
+        _run("ffmpeg", "合成效果与显式转场", args, cancel_event=context.cancel_event)
+        return output, fade_map, sum(t.type == "fade_black" for t in timeline.transitions), None
+
     def _black(
         self, timeline: Timeline, frames: int, output: Path, context: JobContext,
     ) -> None:
@@ -250,6 +325,7 @@ class TimelineRenderer:
     def _video_clip(
         self, timeline: Timeline, clip: TimelineClip, frames: int,
         fade_in: int, fade_out: int, output: Path, context: JobContext,
+        *, explicit_fades: bool = False,
     ) -> None:
         path, asset = self._asset_path(timeline.project_id, self._owner(timeline.project_id), clip)
         probe = _json_loads(asset["probe_json"])
@@ -268,13 +344,74 @@ class TimelineRenderer:
             f":h='max(2,trunc(min({timeline.canvas.height},{timeline.canvas.width}/dar)/2)*2)',"
             f"setsar=1,pad={timeline.canvas.width}:{timeline.canvas.height}:(ow-iw)/2:(oh-ih)/2"
         )
-        for direction, first_frame, length in (("in", 0, fade_in), ("out", frames - fade_out - 1, fade_out)):
+        for direction, first_frame, length in (("in", 0, fade_in), ("out", frames - fade_out - (0 if explicit_fades else 1), fade_out)):
             if length:
                 video_filter += f",fade=t={direction}:s={first_frame}:n={length}"
+        transform = None
+        for effect in clip.effects:
+            if effect.registry_id in {"fade_in", "fade_out"}:
+                p = defaults(effect)
+                video_filter += f",fade=t={'in' if effect.registry_id == 'fade_in' else 'out'}:" \
+                                f"st={p['start_us']/1e6:.9f}:d={p['duration_us']/1e6:.9f}"
+            elif effect.registry_id == "transform":
+                transform = effect
+        filter_args = ["-vf", video_filter, "-map", f"0:{stream}"]
+        if transform:
+            # Evaluate curves once per target frame. Runtime commands avoid
+            # re-evaluating nested easing expressions for millions of pixels.
+            width, height = timeline.canvas.width, timeline.canvas.height
+            graph = []
+            if any(transform.params.get(p, 0) or any(k.property == p for k in transform.keyframes)
+                   for p in ("crop_left", "crop_right", "crop_top", "crop_bottom")):
+                from server.timeline_models import frame_index_to_us
+                crop_file = output.parent / f"crop-{clip.id}.cmd"
+                sides = ("crop_left", "crop_right", "crop_top", "crop_bottom")
+                with io_path(crop_file).open("w", encoding="ascii") as stream_file:
+                    for frame in range(frames):
+                        time_us = frame_index_to_us(frame, timeline.fps)
+                        for side in sides:
+                            n = round(value_at(transform, side, time_us) *
+                                      (width if side in {"crop_left", "crop_right"} else height))
+                            box = {"x": width - n if side == "crop_right" else 0,
+                                   "y": height - n if side == "crop_bottom" else 0,
+                                   "w": max(1, n) if side in {"crop_left", "crop_right"} else width,
+                                   "h": max(1, n) if side in {"crop_top", "crop_bottom"} else height}
+                            for field, value in box.items():
+                                stream_file.write(f"{max(0,frame/fps-0.0000001):.9f} drawbox@{side} {field} {value};\n")
+                video_filter += "," + _sendcmd_filter(crop_file)
+                for side in sides:
+                    enabled = expression(transform, side, "t")
+                    video_filter += f",drawbox@{side}=x=0:y=0:w=1:h=1:color=black:t=fill:enable='gt({enabled},0)'"
+            scale = expression(transform, "scale", "t")
+            graph.append(f"[0:{stream}]{video_filter},scale=w='max(2,trunc({width}*({scale})/2)*2)'"
+                         f":h='max(2,trunc({height}*({scale})/2)*2)':eval=frame[scaled]")
+            seconds = frames / fps
+            graph.append(f"color=c=black:s={width}x{height}:r={fps}:d={seconds:.9f}[bg]")
+            px, py = expression(transform, "position_x", "t"), expression(transform, "position_y", "t")
+            graph.append(f"[bg][scaled]overlay=x='(W-w)/2+W*({px})':"
+                         f"y='(H-h)/2+H*({py})':eval=frame:shortest=1[placed]")
+            if transform.params.get("opacity", 1) != 1 or any(k.property == "opacity" for k in transform.keyframes):
+                from server.timeline_models import frame_index_to_us
+                commands_file = output.parent / f"opacity-{clip.id}.cmd"
+                io_path(commands_file).write_text("\n".join(
+                    f"{max(0, frame / fps - 0.0000001):.9f} blend@opacity all_opacity "
+                    f"{value_at(transform, 'opacity', frame_index_to_us(frame, timeline.fps)):.12g};"
+                    for frame in range(frames)
+                ), encoding="ascii")
+                graph.append(f"[placed]{_sendcmd_filter(commands_file)}[opacity-input]")
+                graph.append(f"color=c=black:s={width}x{height}:r={fps}:d={seconds:.9f}[black]")
+                # Limited-range YUV needs the black offset retained; blend with
+                # actual black rather than multiplying code values by zero.
+                graph.append(f"[opacity-input][black]blend@opacity=all_mode=normal:all_opacity="
+                             f"{value_at(transform, 'opacity', 0):.12g}:shortest=1[out]")
+                label = "[out]"
+            else:
+                label = "[placed]"
+            filter_args = ["-filter_complex_threads", "1", "-filter_complex", ";".join(graph), "-map", label]
         _run("ffmpeg", f"渲染Timeline片段 {clip.id}", [
-            "-hide_banner", "-loglevel", "error", "-xerror", "-abort_on", "empty_output_stream",
-            "-ss", _seconds(seek_us), "-i", str(path.resolve()), "-map", f"0:{stream}", "-an",
-            "-map_metadata", "-1", "-map_chapters", "-1", "-vf", video_filter,
+            "-hide_banner", "-loglevel", "error", "-xerror", "-filter_threads", "1", "-abort_on", "empty_output_stream",
+            "-ss", _seconds(seek_us), "-i", str(path.resolve()), "-an",
+            "-map_metadata", "-1", "-map_chapters", "-1", *filter_args,
             "-frames:v", str(frames), "-c:v", "libx264", "-preset", "veryfast", "-crf", "20",
             "-bf", "0", "-pix_fmt", "yuv420p", "-video_track_timescale", str(timeline.fps.num * 1000),
             str(output),
@@ -323,16 +460,25 @@ class TimelineRenderer:
             samples = max(1, end_sample - start_sample)
             filters = [
                 f"aresample={sample_rate}:async=1:first_pts=0",
-                "aformat=sample_fmts=s16:channel_layouts=stereo",
-                _atempo(clip.playback_rate), f"volume={clip.volume:.9f}",
+                "pan=stereo|c0=c0|c1=c0" if int(probe.get("audio_channels", 2)) == 1 else
+                "aformat=sample_fmts=fltp:channel_layouts=stereo",
+                *([_atempo(clip.playback_rate)] if clip.playback_rate.num != clip.playback_rate.den else []),
+                f"volume={clip.volume:.9f}:precision=double",
                 f"apad=whole_len={samples}", f"atrim=end_sample={samples}",
             ]
+            volume_effect = next((e for e in clip.effects if e.registry_id == "volume"), None)
+            if volume_effect:
+                gain = expression(volume_effect, "gain", "t")
+                filters.append(f"aeval=exprs='val(0)*({gain})|val(1)*({gain})':c=stereo")
             fade_in, fade_out = fade_map.get(clip.linked_group_id or "", (0, 0))
             frame_samples = sample_rate * timeline.fps.den // timeline.fps.num
             for direction, first_frame, length in (("in", 0, fade_in), ("out", samples // frame_samples - fade_out - 1, fade_out)):
                 if length and frame_samples:
+                    first_sample = first_frame * frame_samples
+                    if direction == "out" and timeline.transitions:
+                        first_sample = samples - length * frame_samples
                     filters.append(
-                        f"afade=t={direction}:ss={first_frame * frame_samples}:ns={length * frame_samples}"
+                        f"afade=t={direction}:ss={first_sample}:ns={length * frame_samples}"
                     )
             output = temp / f"audio-{index:04d}.wav"
             args = ["-hide_banner", "-loglevel", "error", "-xerror"]
@@ -346,7 +492,9 @@ class TimelineRenderer:
                     "-ss", _seconds(clip.source_in), "-i", str(path.resolve()),
                     "-map", f"0:{stream}", "-af",
                     f"aresample={sample_rate}:async=1:first_pts=0,"
-                    "aformat=sample_fmts=s16:channel_layouts=stereo,"
+                    + ("pan=stereo|c0=c0|c1=c0," if int(probe.get("audio_channels", 2)) == 1 else
+                       "aformat=sample_fmts=fltp:channel_layouts=stereo,")
+                    +
                     f"apad=whole_len={source_samples},atrim=end_sample={source_samples},asetpts=PTS-STARTPTS",
                     "-c:a", "pcm_s16le", "-ar", str(sample_rate), "-ac", "2", str(loop_source),
                 ], cancel_event=context.cancel_event)

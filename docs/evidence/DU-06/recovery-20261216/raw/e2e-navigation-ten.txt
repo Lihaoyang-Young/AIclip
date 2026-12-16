@@ -1,0 +1,73 @@
+
+> aiclip-web@3.0.0-du06 test:e2e
+> playwright test du01.spec.ts --grep four-stage --repeat-each=10 --output=../docs/evidence/DU-06/recovery-20261216/e2e-navigation-ten
+
+[WebServer] INFO:     Started server process [28304]
+[WebServer] INFO:     Waiting for application startup.
+[WebServer] INFO:     Application startup complete.
+[WebServer] INFO:     Uvicorn running on http://127.0.0.1:18602 (Press CTRL+C to quit)
+
+Running 10 tests using 1 worker
+
+  ok  1 e2e\du01.spec.ts:21:1 › four-stage navigation and project deep-link refresh stay usable (3.6s)
+  ok  2 e2e\du01.spec.ts:21:1 › four-stage navigation and project deep-link refresh stay usable (3.2s)
+  x   3 e2e\du01.spec.ts:21:1 › four-stage navigation and project deep-link refresh stay usable (7.5s)
+[WebServer] Exception in callback _ProactorBasePipeTransport._call_connection_lost()
+[WebServer] handle: <Handle _ProactorBasePipeTransport._call_connection_lost()>
+[WebServer] Traceback (most recent call last):
+[WebServer]   File "C:\Program Files\WindowsApps\PythonSoftwareFoundation.Python.3.13_3.13.3824.0_x64__qbz5n2kfra8p0\Lib\asyncio\events.py", line 89, in _run
+[WebServer]     self._context.run(self._callback, *self._args)
+[WebServer]     ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[WebServer]   File "C:\Program Files\WindowsApps\PythonSoftwareFoundation.Python.3.13_3.13.3824.0_x64__qbz5n2kfra8p0\Lib\asyncio\proactor_events.py", line 165, in _call_connection_lost
+[WebServer]     self._sock.shutdown(socket.SHUT_RDWR)
+[WebServer]     ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^
+[WebServer] ConnectionResetError: [WinError 10054] 远程主机强迫关闭了一个现有的连接。
+  ok  4 e2e\du01.spec.ts:21:1 › four-stage navigation and project deep-link refresh stay usable (4.2s)
+  ok  5 e2e\du01.spec.ts:21:1 › four-stage navigation and project deep-link refresh stay usable (3.2s)
+  ok  6 e2e\du01.spec.ts:21:1 › four-stage navigation and project deep-link refresh stay usable (3.5s)
+  ok  7 e2e\du01.spec.ts:21:1 › four-stage navigation and project deep-link refresh stay usable (2.7s)
+  ok  8 e2e\du01.spec.ts:21:1 › four-stage navigation and project deep-link refresh stay usable (3.3s)
+  ok  9 e2e\du01.spec.ts:21:1 › four-stage navigation and project deep-link refresh stay usable (3.8s)
+  ok 10 e2e\du01.spec.ts:21:1 › four-stage navigation and project deep-link refresh stay usable (4.4s)
+
+
+  1) e2e\du01.spec.ts:21:1 › four-stage navigation and project deep-link refresh stay usable ───────
+
+    Error: expect(locator).toBeVisible() failed
+
+    Locator: getByRole('heading', { name: '拍摄规划', level: 1 })
+    Expected: visible
+    Timeout: 5000ms
+    Error: element(s) not found
+
+    Call log:
+      - Expect "toBeVisible" getByRole('heading', { name: '拍摄规划', level: 1 }) with timeout 5000ms
+      - waiting for getByRole('heading', { name: '拍摄规划', level: 1 })
+
+
+      29 |   for (const stage of ["拍摄规划", "素材准备", "智能剪辑", "成片交付"]) {
+      30 |     await page.getByRole("navigation", { name: "创作阶段" }).getByRole("button", { name: new RegExp(stage) }).click();
+    > 31 |     await expect(page.getByRole("heading", { level: 1, name: stage })).toBeVisible();
+         |                                                                        ^
+      32 |     await expect(page).toHaveURL(new RegExp(`/projects/${projectId}/workspace/`));
+      33 |   }
+      34 |   await page.getByRole("button", { name: "收起素材栏" }).click();
+        at C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-recovery-du06-20261216\web\e2e\du01.spec.ts:31:72
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    ..\docs\evidence\DU-06\recovery-20261216\e2e-navigation-ten\du01-four-stage-navigation-b06cc-ep-link-refresh-stay-usable-repeat2\test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: ..\docs\evidence\DU-06\recovery-20261216\e2e-navigation-ten\du01-four-stage-navigation-b06cc-ep-link-refresh-stay-usable-repeat2\error-context.md
+
+    attachment #3: trace (application/zip) ─────────────────────────────────────────────────────────
+    ..\docs\evidence\DU-06\recovery-20261216\e2e-navigation-ten\du01-four-stage-navigation-b06cc-ep-link-refresh-stay-usable-repeat2\trace.zip
+    Usage:
+
+        npx playwright show-trace ..\docs\evidence\DU-06\recovery-20261216\e2e-navigation-ten\du01-four-stage-navigation-b06cc-ep-link-refresh-stay-usable-repeat2\trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  1 failed
+    e2e\du01.spec.ts:21:1 › four-stage navigation and project deep-link refresh stay usable ────────
+  9 passed (1.2m)

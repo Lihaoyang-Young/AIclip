@@ -66,7 +66,10 @@ _AGENT_SYSTEM_PROMPT = (
     "move_clip(clip_id, timeline_start, link_mode), reorder_clip(clip_id, target_index), "
     "delete_clip(clip_id, link_mode), replace_clip(clip_id, asset_id, source_in?, source_out?, link_mode), "
     "add_clip(track_id, asset_id, source_in?, source_out?, timeline_start?, loop), "
-    "subtitle(clip_id?, text, timeline_start?, timeline_end?), set_audio(clip_id, volume?, muted?)。"
+    "subtitle(clip_id?, text, timeline_start?, timeline_end?), set_audio(clip_id, volume?, muted?), "
+    "set_effect(clip_id,effect:{registry_id,version:1,params,keyframes}), "
+    "remove_effect(clip_id,registry_id), set_keyframes(clip_id,registry_id,property,keyframes), "
+    "set_transition(clip_id,to_clip_id?,transition_type,duration_us,start_us?,ripple_mode)。"
     "时间为整数微秒，区间半开；不得输出任何工具名、代码、文件路径或FFmpeg命令；"
     "只能引用上下文中明确给出的对象ID；受保护的手动属性不得假装已获批准。"
 )
@@ -205,6 +208,9 @@ class AgentService:
                     "locked": clip.locked,
                     "protected_properties": list(clip.protected_properties),
                     "provenance": clip.provenance,
+                    "effects": [e.model_dump(mode="json") for e in clip.effects],
+                    "outgoing_transitions": [t.model_dump(mode="json") for t in timeline.transitions
+                                             if t.from_clip_id == clip.id],
                 }
         return None
 
@@ -227,6 +233,8 @@ class AgentService:
             "timeline_id": timeline.id,
             "timeline_revision": context["timeline_revision"],
         }
+        from server.effects import registry
+        payload["effect_registry"] = registry()
         if context.get("playhead_us", 0) > 0:
             payload["playhead_us"] = context["playhead_us"]
         if context.get("selected_track_id"):
@@ -368,6 +376,9 @@ class AgentService:
                     422, "outside_selected_scope", "AI提案修改了未选中的片段，已拒绝",
                     details={"clip_id": clip_id, "selected_clip_ids": sorted(selected)},
                 )
+            target = getattr(command, "to_clip_id", None)
+            if target is not None and target not in selected:
+                raise ServiceError(422, "outside_selected_scope", "转场两端必须都在选中范围")
 
     def _enter_waiting_approval(
         self, claimed: ClaimedJob, timeline: Timeline, result: dict[str, Any],

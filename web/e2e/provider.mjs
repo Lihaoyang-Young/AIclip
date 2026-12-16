@@ -46,7 +46,21 @@ const server = http.createServer((request, response) => {
       const instruction = prompt.includes("\n用户指令：\n") ? prompt.split("\n用户指令：\n")[1] : "";
       const clip = context && Array.isArray(context.selected_clips) ? context.selected_clips[0] : null;
       let commands = [];
-      if (instruction.includes("E2E_AGENT_AFTER_REMOVE")) {
+      if (instruction.includes("E2E_DU06_EFFECTS") && clip) {
+        commands = ["scale", "opacity"].map((property) => ({
+          type: "set_keyframes", clip_id: clip.id, registry_id: "transform", property,
+          keyframes: [
+            { time_us: 0, value: property === "scale" ? 1 : 0.2, interpolation: "smoothstep" },
+            { time_us: clip.duration_us / 2, value: property === "scale" ? 1.1 : 0.6, interpolation: "linear" },
+            { time_us: clip.duration_us, value: property === "scale" ? 1.2 : 1, interpolation: "linear" },
+          ],
+        }));
+        if (instruction.includes("WITH_TRANSITION") && context.selected_clips?.[1]) {
+          commands.unshift({ type: "set_transition", clip_id: clip.id,
+            to_clip_id: context.selected_clips[1].id, transition_type: "cross_dissolve",
+            duration_us: 1000000, ripple_mode: "linked" });
+        }
+      } else if (instruction.includes("E2E_AGENT_AFTER_REMOVE")) {
         commands = [{ type: "trim_clip", clip_id: "removed-clip-unknown", source_in: 0, source_out: 500000 }];
       } else if (instruction.includes("E2E_AGENT_VOLUME")) {
         if (clip) commands = [{ type: "set_audio", clip_id: clip.id, volume: 0.2, muted: false }];
@@ -129,5 +143,7 @@ const server = http.createServer((request, response) => {
   });
 });
 
-server.listen(19091, "127.0.0.1", () => console.log("Offline Playwright provider ready"));
+const providerPort = Number(process.env.AICLIP_E2E_PROVIDER_PORT ?? 19091);
+if (!Number.isInteger(providerPort) || providerPort < 1024 || providerPort > 65535) throw new Error("Invalid provider port");
+server.listen(providerPort, "127.0.0.1", () => console.log("Offline Playwright provider ready"));
 process.on("SIGTERM", () => server.close(() => process.exit(0)));

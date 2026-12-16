@@ -246,6 +246,57 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/effects": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Api Effect Registry */
+        get: operations["api_effect_registry_api_effects_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/projects/{project_id}/command-previews": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Api Command Preview */
+        post: operations["api_command_preview_api_projects__project_id__command_previews_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/projects/{project_id}/preview-jobs": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Api Create Preview */
+        post: operations["api_create_preview_api_projects__project_id__preview_jobs_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/projects/{project_id}/agent-tasks": {
         parameters: {
             query?: never;
@@ -738,7 +789,7 @@ export interface components {
             job_id: string;
             /**
              * Grants
-             * @description 逐字段精确授权；上限为 MAX_CLIPS × 受保护属性全集（8000），覆盖受支持Agent提案可能产生的全部冲突。
+             * @description 逐字段精确授权；上限为 MAX_CLIPS × 受保护属性全集（41000），覆盖受支持Agent提案可能产生的全部冲突。
              */
             grants: components["schemas"]["AuthorizationGrantRequest"][];
             /** Idempotency Key */
@@ -752,7 +803,7 @@ export interface components {
              * Property
              * @enum {string}
              */
-            property: "asset_id" | "source_in" | "source_out" | "timeline_start" | "duration_us" | "volume" | "muted" | "text";
+            property: "asset_id" | "source_in" | "source_out" | "timeline_start" | "duration_us" | "volume" | "muted" | "text" | "effects.transform.scale" | "keyframes.transform.scale" | "effects.transform.position_x" | "keyframes.transform.position_x" | "effects.transform.position_y" | "keyframes.transform.position_y" | "effects.transform.opacity" | "keyframes.transform.opacity" | "effects.transform.crop_left" | "keyframes.transform.crop_left" | "effects.transform.crop_right" | "keyframes.transform.crop_right" | "effects.transform.crop_top" | "keyframes.transform.crop_top" | "effects.transform.crop_bottom" | "keyframes.transform.crop_bottom" | "effects.volume.gain" | "keyframes.volume.gain" | "effects.fade_in.start_us" | "effects.fade_in.duration_us" | "effects.fade_out.start_us" | "effects.fade_out.duration_us" | "transition" | "audio_gain_policy" | "visual_opacity_policy" | "effective.transform.scale" | "effective.transform.position_x" | "effective.transform.position_y" | "effective.transform.opacity" | "effective.transform.crop_left" | "effective.transform.crop_right" | "effective.transform.crop_top" | "effective.transform.crop_bottom";
         };
         /** AuthorizationListResponse */
         AuthorizationListResponse: {
@@ -777,7 +828,7 @@ export interface components {
              * Property
              * @enum {string}
              */
-            property: "asset_id" | "source_in" | "source_out" | "timeline_start" | "duration_us" | "volume" | "muted" | "text";
+            property: "asset_id" | "source_in" | "source_out" | "timeline_start" | "duration_us" | "volume" | "muted" | "text" | "effects.transform.scale" | "keyframes.transform.scale" | "effects.transform.position_x" | "keyframes.transform.position_x" | "effects.transform.position_y" | "keyframes.transform.position_y" | "effects.transform.opacity" | "keyframes.transform.opacity" | "effects.transform.crop_left" | "keyframes.transform.crop_left" | "effects.transform.crop_right" | "keyframes.transform.crop_right" | "effects.transform.crop_top" | "keyframes.transform.crop_top" | "effects.transform.crop_bottom" | "keyframes.transform.crop_bottom" | "effects.volume.gain" | "keyframes.volume.gain" | "effects.fade_in.start_us" | "effects.fade_in.duration_us" | "effects.fade_out.start_us" | "effects.fade_out.duration_us" | "transition" | "audio_gain_policy" | "visual_opacity_policy" | "effective.transform.scale" | "effective.transform.position_x" | "effective.transform.position_y" | "effective.transform.opacity" | "effective.transform.crop_left" | "effective.transform.crop_right" | "effective.transform.crop_top" | "effective.transform.crop_bottom";
             /** Old Value */
             old_value: unknown;
             /** New Value */
@@ -912,6 +963,29 @@ export interface components {
             /** Fallback */
             fallback: string;
         };
+        /** CurvePoint */
+        CurvePoint: {
+            /** Time Us */
+            time_us: number;
+            /** Value */
+            value: number;
+            /**
+             * Interpolation
+             * @default linear
+             * @enum {string}
+             */
+            interpolation: "linear" | "hold" | "smoothstep";
+            /**
+             * Curve Start
+             * @default 0
+             */
+            curve_start: number;
+            /**
+             * Curve End
+             * @default 1
+             */
+            curve_end: number;
+        };
         /** DeleteClipCommand */
         DeleteClipCommand: {
             /**
@@ -956,23 +1030,97 @@ export interface components {
             /** Asset Bindings */
             asset_bindings: components["schemas"]["AssetBindingResponse"][];
         };
-        /**
-         * Effect
-         * @description IR extension point only; DU-04 exposes no effect commands or claims.
-         */
+        /** Effect */
         Effect: {
-            /** Registry Id */
-            registry_id: string;
-            /** Version */
-            version: number;
-            /** Params */
+            /**
+             * Registry Id
+             * @enum {string}
+             */
+            registry_id: "transform" | "volume" | "fade_in" | "fade_out";
+            /**
+             * Version
+             * @default 1
+             * @constant
+             */
+            version: 1;
+            /**
+             * Params
+             * @description Validated against the Registry schema selected by registry_id; unknown keys forbidden.
+             */
             params?: {
                 [key: string]: unknown;
+            } | {
+                /**
+                 * Scale
+                 * @default 1
+                 */
+                scale: number;
+                /**
+                 * Position X
+                 * @default 0
+                 */
+                position_x: number;
+                /**
+                 * Position Y
+                 * @default 0
+                 */
+                position_y: number;
+                /**
+                 * Opacity
+                 * @default 1
+                 */
+                opacity: number;
+                /**
+                 * Crop Left
+                 * @default 0
+                 */
+                crop_left: number;
+                /**
+                 * Crop Right
+                 * @default 0
+                 */
+                crop_right: number;
+                /**
+                 * Crop Top
+                 * @default 0
+                 */
+                crop_top: number;
+                /**
+                 * Crop Bottom
+                 * @default 0
+                 */
+                crop_bottom: number;
+            } | {
+                /**
+                 * Gain
+                 * @default 1
+                 */
+                gain: number;
+            } | {
+                /**
+                 * Start Us
+                 * @default 0
+                 */
+                start_us: number;
+                /**
+                 * Duration Us
+                 * @default 1000000
+                 */
+                duration_us: number;
+            } | {
+                /**
+                 * Start Us
+                 * @default 0
+                 */
+                start_us: number;
+                /**
+                 * Duration Us
+                 * @default 1000000
+                 */
+                duration_us: number;
             };
             /** Keyframes */
-            keyframes?: {
-                [key: string]: unknown;
-            }[];
+            keyframes?: components["schemas"]["Keyframe"][];
         };
         /** ErrorResponse */
         ErrorResponse: {
@@ -1068,6 +1216,31 @@ export interface components {
             expected_revision: number;
             /** Idempotency Key */
             idempotency_key: string;
+        };
+        /** Keyframe */
+        Keyframe: {
+            /** Time Us */
+            time_us: number;
+            /** Value */
+            value: number;
+            /**
+             * Interpolation
+             * @default linear
+             * @enum {string}
+             */
+            interpolation: "linear" | "hold" | "smoothstep";
+            /**
+             * Curve Start
+             * @default 0
+             */
+            curve_start: number;
+            /**
+             * Curve End
+             * @default 1
+             */
+            curve_end: number;
+            /** Property */
+            property: string;
         };
         /** LoginRequest */
         LoginRequest: {
@@ -1320,6 +1493,39 @@ export interface components {
             /** Password */
             password: string;
         };
+        /**
+         * RegistryResponse
+         * @description Registry payload carries complete JSON Schemas, not a parallel UI list.
+         */
+        RegistryResponse: {
+            /** Version */
+            version: string;
+            /** Effects */
+            effects: {
+                [key: string]: unknown;
+            }[];
+            /** Transitions */
+            transitions: {
+                [key: string]: unknown;
+            }[];
+            /** Interpolations */
+            interpolations: ("linear" | "hold" | "smoothstep")[];
+        };
+        /** RemoveEffectCommand */
+        RemoveEffectCommand: {
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            type: "remove_effect";
+            /** Clip Id */
+            clip_id: string;
+            /**
+             * Registry Id
+             * @enum {string}
+             */
+            registry_id: "transform" | "volume" | "fade_in" | "fade_out";
+        };
         /** RenderOptionsRequest */
         RenderOptionsRequest: {
             /**
@@ -1396,6 +1602,63 @@ export interface components {
             volume?: number | null;
             /** Muted */
             muted?: boolean | null;
+        };
+        /** SetEffectCommand */
+        SetEffectCommand: {
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            type: "set_effect";
+            /** Clip Id */
+            clip_id: string;
+            effect: components["schemas"]["Effect"];
+        };
+        /** SetKeyframesCommand */
+        SetKeyframesCommand: {
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            type: "set_keyframes";
+            /** Clip Id */
+            clip_id: string;
+            /**
+             * Registry Id
+             * @enum {string}
+             */
+            registry_id: "transform" | "volume";
+            /** Property */
+            property: string;
+            /** Keyframes */
+            keyframes: components["schemas"]["CurvePoint"][];
+        };
+        /** SetTransitionCommand */
+        SetTransitionCommand: {
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            type: "set_transition";
+            /** Clip Id */
+            clip_id: string;
+            /** To Clip Id */
+            to_clip_id?: string | null;
+            /**
+             * Transition Type
+             * @enum {string}
+             */
+            transition_type: "hard_cut" | "fade_in" | "fade_out" | "fade_black" | "cross_dissolve";
+            /** Duration Us */
+            duration_us: number;
+            /** Start Us */
+            start_us?: number | null;
+            /**
+             * Ripple Mode
+             * @default linked
+             * @enum {string}
+             */
+            ripple_mode: "linked" | "all_downstream";
         };
         /** ShootingPlan */
         ShootingPlan: {
@@ -1572,6 +1835,14 @@ export interface components {
             clip_ids: string[];
             /** Summary */
             summary: string;
+            /** Time Changes */
+            time_changes?: {
+                [key: string]: unknown;
+            }[];
+            /** Property Changes */
+            property_changes?: {
+                [key: string]: unknown;
+            }[];
         };
         /** TimelineClip */
         TimelineClip: {
@@ -1631,6 +1902,14 @@ export interface components {
              */
             loop: boolean;
         };
+        /** TimelineCommandPreview */
+        TimelineCommandPreview: {
+            /** Base Revision */
+            base_revision: number;
+            timeline: components["schemas"]["Timeline"];
+            /** Changes */
+            changes: components["schemas"]["TimelineChange"][];
+        };
         /** TimelineCommandRequest */
         TimelineCommandRequest: {
             /** Timeline Id */
@@ -1640,7 +1919,7 @@ export interface components {
             /** Idempotency Key */
             idempotency_key: string;
             /** Commands */
-            commands: (components["schemas"]["TrimClipCommand"] | components["schemas"]["MoveClipCommand"] | components["schemas"]["ReorderClipCommand"] | components["schemas"]["DeleteClipCommand"] | components["schemas"]["ReplaceClipCommand"] | components["schemas"]["AddClipCommand"] | components["schemas"]["SubtitleCommand"] | components["schemas"]["SetAudioCommand"] | components["schemas"]["UndoCommand"] | components["schemas"]["RedoCommand"])[];
+            commands: (components["schemas"]["TrimClipCommand"] | components["schemas"]["MoveClipCommand"] | components["schemas"]["ReorderClipCommand"] | components["schemas"]["DeleteClipCommand"] | components["schemas"]["ReplaceClipCommand"] | components["schemas"]["AddClipCommand"] | components["schemas"]["SubtitleCommand"] | components["schemas"]["SetAudioCommand"] | components["schemas"]["SetEffectCommand"] | components["schemas"]["RemoveEffectCommand"] | components["schemas"]["SetKeyframesCommand"] | components["schemas"]["SetTransitionCommand"] | components["schemas"]["UndoCommand"] | components["schemas"]["RedoCommand"])[];
             context?: components["schemas"]["AgentContext"] | null;
             /** Authorization Refs */
             authorization_refs?: string[];
@@ -1772,10 +2051,7 @@ export interface components {
             /** Clips */
             clips?: components["schemas"]["TimelineClip"][];
         };
-        /**
-         * Transition
-         * @description Serialized v1 shape; transitions are not editable/rendered in DU-04.
-         */
+        /** Transition */
         Transition: {
             /** Id */
             id: string;
@@ -1783,8 +2059,11 @@ export interface components {
             from_clip_id: string;
             /** To Clip Id */
             to_clip_id: string;
-            /** Type */
-            type: string;
+            /**
+             * Type
+             * @enum {string}
+             */
+            type: "hard_cut" | "fade_black" | "cross_dissolve";
             /** Duration Us */
             duration_us: number;
             /** Parameters */
@@ -1881,6 +2160,9 @@ export interface components {
             timeline_ref?: components["schemas"]["PlanRefResponse"] | null;
             /** Last Success Artifact Id */
             last_success_artifact_id?: string | null;
+            effect_registry?: components["schemas"]["RegistryResponse"];
+            /** Preview Artifacts */
+            preview_artifacts?: components["schemas"]["ArtifactResponse"][];
         };
     };
     responses: never;
@@ -3158,6 +3440,213 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["TimelineCommandResponse"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TimelineErrorResponse"];
+                };
+            };
+            /** @description Content Too Large */
+            413: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unprocessable Content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Too Many Requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    api_effect_registry_api_effects_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RegistryResponse"];
+                };
+            };
+        };
+    };
+    api_command_preview_api_projects__project_id__command_previews_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                project_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TimelineCommandRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TimelineCommandPreview"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TimelineErrorResponse"];
+                };
+            };
+            /** @description Content Too Large */
+            413: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unprocessable Content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Too Many Requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    api_create_preview_api_projects__project_id__preview_jobs_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                project_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TimelineExportRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["JobCreateResponse"];
+                };
+            };
+            /** @description Successful Response */
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["JobCreateResponse"];
                 };
             };
             /** @description Unauthorized */

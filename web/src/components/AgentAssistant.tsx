@@ -7,15 +7,14 @@ import {
   createAuthorization,
   retryJob,
   type AgentContext,
+  type AuthorizationCreateRequest,
   type Job,
   type Workspace,
 } from "../api/client";
 import type { Timeline } from "../api/contracts";
 import type { TimelineSelection } from "./TimelineEditor";
 
-type ProtectedProperty =
-  | "asset_id" | "source_in" | "source_out" | "timeline_start"
-  | "duration_us" | "volume" | "muted" | "text";
+type ProtectedProperty = AuthorizationCreateRequest["grants"][number]["property"];
 
 type ProposalConflict = {
   clip_id: string;
@@ -62,6 +61,9 @@ const PROPERTY_LABELS: Record<string, string> = {
   volume: "音量",
   muted: "静音",
   text: "文字",
+  transition: "镜头转场",
+  audio_gain_policy: "实际音量策略（含音量曲线与关联转场）",
+  visual_opacity_policy: "实际透明度策略（含曲线、渐变与转场）",
 };
 
 function clock(value: number): string {
@@ -77,6 +79,7 @@ function formatValue(property: string, value: unknown): string {
   }
   if (typeof value === "boolean") return value ? "是" : "否";
   if (value === null || value === undefined) return "无";
+  if (typeof value === "object") return JSON.stringify(value);
   return String(value);
 }
 
@@ -102,6 +105,7 @@ export function AgentAssistant({
   const [error, setError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
   const [selectedGrants, setSelectedGrants] = useState<Set<string>>(new Set());
+  const [adjacentFor, setAdjacentFor] = useState<string | null>(null);
 
   const projectId = workspace.project.project_id;
   const expectedProjectRevision = projectRevision ?? workspace.project.project_revision;
@@ -132,6 +136,13 @@ export function AgentAssistant({
   const clipIncluded = Boolean(selection && !removedChips.has(clipKey));
   const trackIncluded = Boolean(selection && !removedChips.has(trackKey));
   const playheadIncluded = !removedChips.has("playhead");
+  const nextClip = useMemo(() => {
+    if (!timeline || !selection) return null;
+    const track = timeline.tracks.find((t) => t.id === selection.trackId && t.kind === "video");
+    const ordered = [...(track?.clips ?? [])].sort((a, b) => a.timeline_start - b.timeline_start);
+    return ordered[ordered.findIndex((c) => c.id === selection.clipId) + 1] ?? null;
+  }, [timeline, selection, adjacentFor]);
+  const nextIncluded = Boolean(nextClip && adjacentFor === selection?.clipId && !removedChips.has(`clip:${nextClip.id}`));
 
   const context: AgentContext | null = useMemo(() => {
     if (!timeline) return null;
@@ -140,12 +151,13 @@ export function AgentAssistant({
       active_stage: workspace.project.active_stage,
       timeline_revision: timeline.revision,
       playhead_us: playheadIncluded ? playheadUs : 0,
-      selected_clip_ids: clipIncluded && selection ? [selection.clipId] : [],
+      selected_clip_ids: [...(clipIncluded && selection ? [selection.clipId] : []),
+        ...(nextIncluded && nextClip ? [nextClip.id] : [])],
       selected_track_id: trackIncluded && selection ? selection.trackId : null,
     };
   }, [
     timeline, projectId, workspace.project.active_stage, playheadIncluded, playheadUs,
-    clipIncluded, selection, trackIncluded,
+    clipIncluded, selection, trackIncluded, nextIncluded, nextClip,
   ]);
 
   async function submitTask() {
@@ -247,7 +259,7 @@ export function AgentAssistant({
     <div className="agent-assistant">
       <div className="panel-heading">
         <div><Sparkles size={18} /><h2>AI 剪辑助手</h2></div>
-        <span className="assistant-status">{jobRunning ? "规划中" : waitingApproval ? "待批准" : "DU-05"}</span>
+        <span className="assistant-status">{jobRunning ? "规划中" : waitingApproval ? "待批准" : "DU-06"}</span>
       </div>
       <div className="assistant-context" aria-label="AI 上下文芯片">
         <span>当前上下文</span>
@@ -263,6 +275,14 @@ export function AgentAssistant({
               <button type="button" className="chip-remove" aria-label={`移除上下文：片段 ${clipName}`} onClick={() => removeChip(clipKey)}><X size={12} /></button>
             </span>
           )}
+          {nextClip && nextIncluded && <span className="context-chip" data-chip="next-clip">
+            下一镜 {workspace.assets.find((asset) => asset.asset_id === nextClip.asset_id)?.display_name ?? nextClip.id}
+            <button type="button" className="chip-remove" aria-label="移除上下文：下一镜"
+              onClick={() => removeChip(`clip:${nextClip.id}`)}><X size={12} /></button>
+          </span>}
+          {selection && nextClip
+            && adjacentFor !== selection.clipId && <button type="button" className="button button-quiet"
+              onClick={() => setAdjacentFor(selection.clipId)}>附加下一镜上下文（两镜头转场）</button>}
           {selection && trackIncluded && (
             <span className="context-chip" data-chip="track">
               轨道 {selection.trackName}

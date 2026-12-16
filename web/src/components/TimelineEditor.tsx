@@ -6,11 +6,14 @@ import {
   editTimeline,
   getTimeline,
   getTimelineHistory,
+  previewTimelineCommands,
+  workspaceEffectRegistry,
   recoverTimelineSubtitles,
   type Asset,
   type Workspace,
 } from "../api/client";
 import type { Timeline, TimelineCommand, TimelineEnvelope, TimelineHistoryResponse } from "../api/contracts";
+import { EffectsInspector } from "./EffectsInspector";
 
 const MICROS = 1_000_000;
 type Clip = Timeline["tracks"][number]["clips"][number];
@@ -273,6 +276,17 @@ export function TimelineEditor({ workspace, disabled, onRefresh, onBusyChange, o
     setError(null);
     setNotice(null);
     try {
+      if (commands.some((command) => ["trim_clip", "replace_clip"].includes(command.type)
+        && "clip_id" in command && timeline.tracks.some((track) => track.clips.some((clip) => (
+          clip.id === command.clip_id && Boolean(clip.effects?.length)
+        ))))) {
+        const preview = await previewTimelineCommands(projectId, {
+          timeline_id: timeline.id, expected_revision: timeline.revision,
+          idempotency_key: `trim-preflight-${crypto.randomUUID()}`, commands,
+        });
+        const effects = preview.changes.flatMap((change) => change.property_changes ?? []);
+        if (!window.confirm(`裁切/替换将按片段局部播放时间重映射效果和关键帧。总长 ${(timeline.duration_us / MICROS).toFixed(3)}s → ${(preview.timeline.duration_us / MICROS).toFixed(3)}s。\n${JSON.stringify(effects, null, 2)}\n确认应用？`)) return false;
+      }
       const result = await editTimeline(projectId, {
         timeline_id: timeline.id,
         expected_revision: timeline.revision,
@@ -476,6 +490,9 @@ export function TimelineEditor({ workspace, disabled, onRefresh, onBusyChange, o
           {selected && (
             <div className="clip-inspector" onChange={() => { inspectorDirtyRef.current = true; }}>
               <div className="inspector-heading"><Scissors size={16} /><strong>{selected.track.name} · {selected.clip.text ?? assetName(workspace.assets, selected.clip.asset_id)}</strong><code>{selected.clip.id}</code></div>
+              {selected.track.kind !== "subtitle" && <EffectsInspector key={selected.clip.id}
+                workspaceRegistry={workspaceEffectRegistry(workspace)}
+                timeline={timeline} clip={selected.clip} kind={selected.track.kind} disabled={controlsDisabled} run={run} />}
               {selected.track.kind !== "subtitle" && (
                 <div className="inspector-grid">
                   <label>保留原片从（秒）<input aria-label="保留原片从（秒）" type="number" min={0} step={0.001} value={sourceIn} disabled={controlsDisabled} onChange={(event) => setSourceIn(event.target.value)} /></label>

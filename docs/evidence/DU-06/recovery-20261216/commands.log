@@ -1,0 +1,201 @@
+DU06 recovery: completed command records only; raw outputs remain immutable.
+E2E overrides: WEB=15673 API=18602 PROVIDER=19691; reuseExistingServer=false; default ports unchanged.
+Python: original locked AIclip-phase3-du06/.venv/Scripts/python.exe; PYTHONDONTWRITEBYTECODE=1.
+Snapshot/merge commands and exact source states: raw/head*.raw, raw/status*.raw, raw/index*.raw, raw/diff*.raw, raw/worktree-add.log, raw/merge.log, raw/merge-f01-candidate.txt.
+All times below UTC. Missing SHA means an explicitly non-frozen intermediate working tree, not a final fixed-SHA result.
+
+targeted-second.meta.json
+SHA=working-tree-in-progress cwd=C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-recovery-du06-20261216
+start=2026-12-16T02:16:32.864549+00:00 end=2026-12-16T02:19:01.413106+00:00 exit=1
+C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-phase3-du06\.venv\Scripts\python.exe -u -m pytest tests/p3/test_du05_review_contract.py tests/p3/test_du05_review_findings.py tests/p3/test_du06.py tests/p3/test_du06_contract.py tests/p3/test_du06_boundaries.py tests/p3/test_du06_media.py tests/p3/test_du06_recovery.py -q --junitxml=C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-recovery-du06-20261216\docs\evidence\DU-06\recovery-20261216\raw\targeted-second.xml
+
+web-check-first.meta.json
+SHA=working-tree-in-progress cwd=C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-recovery-du06-20261216\web
+start=2026-12-16T02:16:32.865182+00:00 end=2026-12-16T02:17:15.685884+00:00 exit=0
+cmd /d /c npm run check
+
+openapi-check-first.meta.json
+SHA=working-tree-in-progress cwd=C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-recovery-du06-20261216
+start=2026-12-16T02:17:15.687087+00:00 end=2026-12-16T02:17:19.450048+00:00 exit=0
+C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-phase3-du06\.venv\Scripts\python.exe scripts/export_openapi.py --check
+
+docs-check-first.meta.json
+SHA=working-tree-in-progress cwd=C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-recovery-du06-20261216
+start=2026-12-16T02:17:19.479385+00:00 end=2026-12-16T02:17:28.501250+00:00 exit=0
+C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-phase3-du06\.venv\Scripts\python.exe scripts/check_phase3.py
+
+e2e-full-first.meta.json
+SHA=working-tree-in-progress cwd=C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-recovery-du06-20261216\web
+start=2026-12-16T02:17:34.580401+00:00 end=2026-12-16T02:21:28.090427+00:00 exit=1
+cmd /d /c npm run test:e2e -- --output=../docs/evidence/DU-06/recovery-20261216/e2e-full-first
+
+root-first.meta.json
+SHA=working-tree-in-progress cwd=C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-recovery-du06-20261216
+start=2026-12-16T02:19:01.414455+00:00 end=2026-12-16T02:30:15.087305+00:00 exit=1
+C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-phase3-du06\.venv\Scripts\python.exe -u -m pytest -q --junitxml=C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-recovery-du06-20261216\docs\evidence\DU-06\recovery-20261216\raw\root-first.xml
+
+targeted-final.meta.json
+SHA=e56736d97a2e762af8569767d5fb4ef4e30d584d cwd=C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-recovery-du06-20261216
+start=2026-12-16T02:31:20.771613+00:00 end=2026-12-16T02:33:48.068077+00:00 exit=0
+C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-phase3-du06\.venv\Scripts\python.exe -u -m pytest tests/p3/test_du05_review_contract.py tests/p3/test_du05_review_findings.py tests/p3/test_du06.py tests/p3/test_du06_contract.py tests/p3/test_du06_boundaries.py tests/p3/test_du06_media.py tests/p3/test_du06_recovery.py -q --junitxml=C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-recovery-du06-20261216\docs\evidence\DU-06\recovery-20261216\raw\targeted-final.xml
+
+web-check-final.meta.json
+SHA=e56736d97a2e762af8569767d5fb4ef4e30d584d cwd=C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-recovery-du06-20261216\web
+start=2026-12-16T02:31:20.772068+00:00 end=2026-12-16T02:32:02.232179+00:00 exit=0
+cmd /d /c npm run check
+
+openapi-check-final.meta.json
+SHA=e56736d97a2e762af8569767d5fb4ef4e30d584d cwd=C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-recovery-du06-20261216
+start=2026-12-16T02:32:02.243940+00:00 end=2026-12-16T02:32:04.850596+00:00 exit=0
+C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-phase3-du06\.venv\Scripts\python.exe scripts/export_openapi.py --check
+
+docs-check-second.meta.json
+SHA=e56736d97a2e762af8569767d5fb4ef4e30d584d cwd=C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-recovery-du06-20261216
+start=2026-12-16T02:32:04.859321+00:00 end=2026-12-16T02:32:09.659139+00:00 exit=0
+C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-phase3-du06\.venv\Scripts\python.exe scripts/check_phase3.py
+
+e2e-repro-three.meta.json
+SHA=e56736d97a2e762af8569767d5fb4ef4e30d584d cwd=C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-recovery-du06-20261216\web
+start=2026-12-16T02:32:15.767362+00:00 end=2026-12-16T02:33:57.164550+00:00 exit=1
+cmd /d /c npm run test:e2e -- du01.spec.ts du06.spec.ts --grep "four-stage|GUI transition" --repeat-each=3 --output=../docs/evidence/DU-06/recovery-20261216/e2e-repro-three
+
+root-final.meta.json
+SHA=e56736d97a2e762af8569767d5fb4ef4e30d584d cwd=C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-recovery-du06-20261216
+start=2026-12-16T02:33:48.078556+00:00 end=2026-12-16T02:44:51.666807+00:00 exit=0
+C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-phase3-du06\.venv\Scripts\python.exe -u -m pytest -q --junitxml=C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-recovery-du06-20261216\docs\evidence\DU-06\recovery-20261216\raw\root-final.xml
+
+e2e-full-final.meta.json
+SHA=e56736d97a2e762af8569767d5fb4ef4e30d584d cwd=C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-recovery-du06-20261216\web
+start=2026-12-16T02:33:57.178618+00:00 end=2026-12-16T02:37:12.068120+00:00 exit=0
+cmd /d /c npm run test:e2e -- --output=../docs/evidence/DU-06/recovery-20261216/e2e-full-final
+
+targeted-frozen.meta.json
+SHA=47c2a749cec3a73ad187298d94cfecc44d66b996 cwd=C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-recovery-du06-20261216
+start=2026-12-16T02:40:07.407437+00:00 end=2026-12-16T02:42:36.136535+00:00 exit=0
+C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-phase3-du06\.venv\Scripts\python.exe -u -m pytest tests/p3/test_du05_review_contract.py tests/p3/test_du05_review_findings.py tests/p3/test_du06.py tests/p3/test_du06_contract.py tests/p3/test_du06_boundaries.py tests/p3/test_du06_media.py tests/p3/test_du06_recovery.py -q --junitxml=C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-recovery-du06-20261216\docs\evidence\DU-06\recovery-20261216\raw\targeted-frozen.xml
+
+web-check-frozen.meta.json
+SHA=47c2a749cec3a73ad187298d94cfecc44d66b996 cwd=C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-recovery-du06-20261216\web
+start=2026-12-16T02:40:07.411534+00:00 end=2026-12-16T02:40:54.089587+00:00 exit=0
+cmd /d /c npm run check
+
+e2e-navigation-ten.meta.json
+SHA=47c2a749cec3a73ad187298d94cfecc44d66b996 cwd=C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-recovery-du06-20261216\web
+start=2026-12-16T02:41:00.190565+00:00 end=2026-12-16T02:42:17.405073+00:00 exit=1
+cmd /d /c npm run test:e2e -- du01.spec.ts --grep four-stage --repeat-each=10 --output=../docs/evidence/DU-06/recovery-20261216/e2e-navigation-ten
+
+generated-frozen.meta.json
+SHA=47c2a749cec3a73ad187298d94cfecc44d66b996 cwd=C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-recovery-du06-20261216
+start=2026-12-16T02:41:37.438444+00:00 end=2026-12-16T02:41:39.316546+00:00 exit=0
+cmd /d /c C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-recovery-du06-20261216\web\node_modules\.bin\openapi-typescript.cmd C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-recovery-du06-20261216\contracts\openapi.json -o C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-recovery-du06-20261216\docs\evidence\DU-06\recovery-20261216\raw\generated-frozen.ts
+
+runtime-python.meta.json
+SHA=47c2a749cec3a73ad187298d94cfecc44d66b996 cwd=C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-recovery-du06-20261216
+start=2026-12-16T02:41:39.344662+00:00 end=2026-12-16T02:41:39.519280+00:00 exit=0
+C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-phase3-du06\.venv\Scripts\python.exe --version
+
+runtime-node.meta.json
+SHA=47c2a749cec3a73ad187298d94cfecc44d66b996 cwd=C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-recovery-du06-20261216
+start=2026-12-16T02:41:39.519909+00:00 end=2026-12-16T02:41:39.616663+00:00 exit=0
+node --version
+
+runtime-npm.meta.json
+SHA=47c2a749cec3a73ad187298d94cfecc44d66b996 cwd=C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-recovery-du06-20261216
+start=2026-12-16T02:41:39.617362+00:00 end=2026-12-16T02:41:40.425212+00:00 exit=0
+cmd /d /c npm --version
+
+runtime-ffmpeg.meta.json
+SHA=47c2a749cec3a73ad187298d94cfecc44d66b996 cwd=C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-recovery-du06-20261216
+start=2026-12-16T02:41:40.426527+00:00 end=2026-12-16T02:41:40.549563+00:00 exit=0
+ffmpeg -version
+
+e2e-full-frozen.meta.json
+SHA=47c2a749cec3a73ad187298d94cfecc44d66b996 cwd=C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-recovery-du06-20261216\web
+start=2026-12-16T02:42:17.418575+00:00 end=2026-12-16T02:45:54.682752+00:00 exit=0
+cmd /d /c npm run test:e2e -- --output=../docs/evidence/DU-06/recovery-20261216/e2e-full-frozen
+
+root-frozen.meta.json
+SHA=47c2a749cec3a73ad187298d94cfecc44d66b996 cwd=C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-recovery-du06-20261216
+start=2026-12-16T02:42:36.149846+00:00 end=2026-12-16T02:54:09.944091+00:00 exit=1
+C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-phase3-du06\.venv\Scripts\python.exe -u -m pytest -q --junitxml=C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-recovery-du06-20261216\docs\evidence\DU-06\recovery-20261216\raw\root-frozen.xml
+
+openapi-check-frozen.meta.json
+SHA=47c2a749cec3a73ad187298d94cfecc44d66b996 cwd=C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-recovery-du06-20261216
+start=2026-12-16T02:45:54.697823+00:00 end=2026-12-16T02:45:57.605939+00:00 exit=0
+C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-phase3-du06\.venv\Scripts\python.exe scripts/export_openapi.py --check
+
+docs-check-frozen.meta.json
+SHA=47c2a749cec3a73ad187298d94cfecc44d66b996 cwd=C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-recovery-du06-20261216
+start=2026-12-16T02:45:57.622280+00:00 end=2026-12-16T02:46:02.420536+00:00 exit=0
+C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-phase3-du06\.venv\Scripts\python.exe scripts/check_phase3.py
+
+web-check-ui-final.meta.json
+SHA=46d73c06d1cac30e72b180aff0e8afa55840ecab cwd=C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-recovery-du06-20261216\web
+start=2026-12-16T02:46:32.036136+00:00 end=2026-12-16T02:47:19.369041+00:00 exit=0
+cmd /d /c npm run check
+
+e2e-navigation-twenty.meta.json
+SHA=46d73c06d1cac30e72b180aff0e8afa55840ecab cwd=C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-recovery-du06-20261216\web
+start=2026-12-16T02:47:25.452372+00:00 end=2026-12-16T02:49:22.722939+00:00 exit=0
+cmd /d /c npm run test:e2e -- du01.spec.ts --grep four-stage --repeat-each=20 --output=../docs/evidence/DU-06/recovery-20261216/e2e-navigation-twenty
+
+e2e-full-ui-final.meta.json
+SHA=46d73c06d1cac30e72b180aff0e8afa55840ecab cwd=C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-recovery-du06-20261216\web
+start=2026-12-16T02:49:22.739126+00:00 end=2026-12-16T02:53:24.187594+00:00 exit=1
+cmd /d /c npm run test:e2e -- --output=../docs/evidence/DU-06/recovery-20261216/e2e-full-ui-final
+
+openapi-check-ui-final.meta.json
+SHA=46d73c06d1cac30e72b180aff0e8afa55840ecab cwd=C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-recovery-du06-20261216
+start=2026-12-16T02:53:24.202881+00:00 end=2026-12-16T02:53:27.149689+00:00 exit=0
+C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-phase3-du06\.venv\Scripts\python.exe scripts/export_openapi.py --check
+
+docs-check-ui-final.meta.json
+SHA=46d73c06d1cac30e72b180aff0e8afa55840ecab cwd=C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-recovery-du06-20261216
+start=2026-12-16T02:53:27.152334+00:00 end=2026-12-16T02:53:32.020063+00:00 exit=0
+C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-phase3-du06\.venv\Scripts\python.exe scripts/check_phase3.py
+
+proxy-readonly-diagnostic.meta.json
+SHA=c4460b32efe9f391e727fa4502aeac19ab5fe49b cwd=C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-recovery-du06-20261216
+start=2026-12-16T03:01:53.336290+00:00 end=2026-12-16T03:02:04.060578+00:00 exit=0
+C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-phase3-du06\.venv\Scripts\python.exe -u -c "import starlette.testclient,pytest;old=starlette.testclient.TestClient.__init__;starlette.testclient.TestClient.__init__=lambda self,*a,**k:old(self,*a,**{**k,'raise_server_exceptions':True});raise SystemExit(pytest.main(['tests/p3/test_du04_proxy_recovery.py::test_proxy_concurrent_cold_and_corrupt_cache_requests_are_consistent','-q','--tb=long']))"
+
+web-check-f01-integrated.meta.json
+SHA=c4460b32efe9f391e727fa4502aeac19ab5fe49b cwd=C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-recovery-du06-20261216\web
+start=2026-12-16T03:01:53.336753+00:00 end=2026-12-16T03:02:50.158806+00:00 exit=0
+cmd /d /c npm run check
+
+targeted-f01-integrated.meta.json
+SHA=c4460b32efe9f391e727fa4502aeac19ab5fe49b cwd=C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-recovery-du06-20261216
+start=2026-12-16T03:02:04.080343+00:00 end=2026-12-16T03:06:24.129969+00:00 exit=0
+C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-phase3-du06\.venv\Scripts\python.exe -u -m pytest tests/p3/test_du05_review_contract.py tests/p3/test_du05_review_findings.py tests/p3/test_du05_recovery_mapping.py tests/p3/test_du06.py tests/p3/test_du06_contract.py tests/p3/test_du06_boundaries.py tests/p3/test_du06_media.py tests/p3/test_du06_recovery.py -q --junitxml=C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-recovery-du06-20261216\docs\evidence\DU-06\recovery-20261216\raw\targeted-f01-integrated.xml
+
+e2e-full-f01-integrated.meta.json
+SHA=c4460b32efe9f391e727fa4502aeac19ab5fe49b cwd=C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-recovery-du06-20261216\web
+start=2026-12-16T03:02:56.314318+00:00 end=2026-12-16T03:06:43.722514+00:00 exit=0
+cmd /d /c npm run test:e2e -- --output=../docs/evidence/DU-06/recovery-20261216/e2e-full-f01-integrated
+
+root-f01-integrated.meta.json
+SHA=c4460b32efe9f391e727fa4502aeac19ab5fe49b cwd=C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-recovery-du06-20261216
+start=2026-12-16T03:06:24.150877+00:00 end=2026-12-16T03:17:21.223531+00:00 exit=0
+C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-phase3-du06\.venv\Scripts\python.exe -u -m pytest -q --junitxml=C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-recovery-du06-20261216\docs\evidence\DU-06\recovery-20261216\raw\root-f01-integrated.xml
+
+openapi-check-f01-integrated.meta.json
+SHA=c4460b32efe9f391e727fa4502aeac19ab5fe49b cwd=C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-recovery-du06-20261216
+start=2026-12-16T03:06:43.737966+00:00 end=2026-12-16T03:06:46.052324+00:00 exit=0
+C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-phase3-du06\.venv\Scripts\python.exe scripts/export_openapi.py --check
+
+docs-check-f01-integrated.meta.json
+SHA=c4460b32efe9f391e727fa4502aeac19ab5fe49b cwd=C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-recovery-du06-20261216
+start=2026-12-16T03:06:46.055217+00:00 end=2026-12-16T03:06:51.276359+00:00 exit=0
+C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-phase3-du06\.venv\Scripts\python.exe scripts/check_phase3.py
+
+
+docs-check-archive.meta.json
+SHA=c4460b32efe9f391e727fa4502aeac19ab5fe49b cwd=C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-recovery-du06-20261216
+start=2026-12-16T03:22:10.408930+00:00 end=2026-12-16T03:22:15.048873+00:00 exit=0
+C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-phase3-du06\.venv\Scripts\python.exe scripts/check_phase3.py
+
+openapi-check-archive.meta.json
+SHA=c4460b32efe9f391e727fa4502aeac19ab5fe49b cwd=C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-recovery-du06-20261216
+start=2026-12-16T03:22:15.059887+00:00 end=2026-12-16T03:22:18.050389+00:00 exit=0
+C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-phase3-du06\.venv\Scripts\python.exe scripts/export_openapi.py --check

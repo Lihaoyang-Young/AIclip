@@ -1,0 +1,39 @@
+
+> aiclip-web@3.0.0-du06 check
+> npm run typecheck && npm run test && npm run build
+
+
+> aiclip-web@3.0.0-du06 typecheck
+> tsc --noEmit
+
+
+> aiclip-web@3.0.0-du06 test
+> vitest run
+
+
+ RUN  v5.1.2 C:/Users/lpp/AppData/Local/Temp/opencode/AIclip-recovery-du06-integrated-20261216/web
+
+
+ Test Files  16 passed (16)
+      Tests  91 passed (91)
+   Start at  16:41:21
+   Duration  12.60s (environment 57%, tests 23%, setup 13%, import 5%, transform 1%)
+
+Environment  jsdom was created 16 times 路 58.42s total, 57% of tracked time
+             create it once per worker with pool: 'vmThreads' (keeps per-file isolation) or isolate: false (shares it across files)
+             learn more: https://vitest.dev/guide/improving-performance#test-environments
+
+
+> aiclip-web@3.0.0-du06 build
+> tsc --noEmit && vite build
+
+[36mvite v8.4.2 [32mbuilding client environment for production...[36m[39m
+transforming...
+鉁?2235 modules transformed.
+rendering chunks...
+computing gzip size...
+dist/index.html                   0.54 kB 鈹?gzip:   0.37 kB
+dist/assets/index-yzlrR_DN.css   41.88 kB 鈹?gzip:   9.36 kB
+dist/assets/index-DOCHbwkD.js   389.87 kB 鈹?gzip: 119.60 kB
+
+[32m鉁?built in 1.29s[39m

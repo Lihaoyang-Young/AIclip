@@ -34,6 +34,7 @@ from server.database import Database
 from server.jobs import JobService
 from server.plans import PlanService
 from server.timeline import TimelineService
+from server.effects import RegistryResponse
 from server.workspace import WorkspaceReader
 from server.timeline_models import (
     MAX_AUTHORIZATION_GRANTS,
@@ -42,6 +43,7 @@ from server.timeline_models import (
     TimelineEnvelope,
     TimelineExportRequest,
     TimelineHistoryResponse,
+    TimelineCommandPreview,
 )
 
 from server.shooting import ShootingService
@@ -261,7 +263,7 @@ def create_app(
         yield
 
     app = FastAPI(
-        title="AIclip Phase-3 API (DU-05 human-AI edit transactions and protection)",
+        title="AIclip Phase-3 API (DU-06 effects, keyframes and mixed preview)",
         version=API_VERSION,
         description=(
             "AIclip 第三阶段 DU-05 开发入口：GUI/Agent统一命令事务、undo/redo、"
@@ -684,6 +686,32 @@ def create_app(
         principal: SessionPrincipal = Depends(require_csrf),
     ) -> TimelineCommandResponse:
         return timelines.execute(principal.user_id, project_id, payload)
+
+    @app.get("/api/effects", response_model=RegistryResponse, tags=["effects"])
+    def api_effect_registry(principal: SessionPrincipal = Depends(require_session)) -> RegistryResponse:
+        from server.effects import registry
+        return RegistryResponse.model_validate(registry())
+
+    @app.post("/api/projects/{project_id}/command-previews",
+              response_model=TimelineCommandPreview, responses=_TIMELINE_ERROR_RESPONSES,
+              tags=["timeline"])
+    def api_command_preview(
+        project_id: str, payload: TimelineCommandRequest,
+        principal: SessionPrincipal = Depends(require_csrf),
+    ) -> TimelineCommandPreview:
+        return timelines.preview_commands(principal.user_id, project_id, payload)
+
+    @app.post("/api/projects/{project_id}/preview-jobs", response_model=JobCreateResponse,
+              status_code=202, responses={200: {"model": JobCreateResponse}, **_TIMELINE_ERROR_RESPONSES},
+              tags=["timeline", "jobs"])
+    def api_create_preview(
+        project_id: str, payload: TimelineExportRequest, response: Response,
+        principal: SessionPrincipal = Depends(require_csrf),
+    ) -> JobCreateResponse:
+        from server.preview import PreviewService
+        job, project, created = PreviewService(timelines).create(principal.user_id, project_id, payload)
+        response.status_code = 202 if created else 200
+        return JobCreateResponse(job=job, project=project, created=created)
 
     @app.post(
         "/api/projects/{project_id}/agent-tasks",

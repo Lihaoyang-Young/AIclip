@@ -10,6 +10,23 @@
 
 以下旧恢复补充与行内Developer/Reviewer状态均保留对应时点含义；本次新增实测及独立复核将记录在当前整合证据中，不改写历史原始证据。
 
+## DU-06 分支历史记录
+
+当前隔离集成：DU06既有977171f合入DU05冻结4cde044/产品e2d3c65。
+上游Storage/F02/INT-F01已有相应独立关闭证据，不能据此签本DU06集成通过；
+保留Low SR-CALLER-01、正式模型/HC与main新变化未整合限制。
+下方为各候选形成时的历史状态，不再代表上游发现仍未修。
+
+2026-12-16恢复状态优先说明：R018/R022关联**DU05-R2-F01候选4180285已整合，
+High仍待独立R2结论**，volume-only E6回归不证明历史move/trim/replace/delete/redo映射正确；
+Windows长路径上传500另由主会话修复，短路径回归不等于修复通过。
+R026–029恢复整合、单快照Registry/preview与全量复跑见
+[DU06恢复证据](evidence/DU-06/recovery-20261216/plan.md)；独立R06/HC06均未通过。
+
+R026–029最新工程证据对应c4460b3：根295+9、定向67、web91/check、
+官方E2E21，详见[最终汇总](evidence/DU-06/recovery-20261216/summary.md)。
+这不关闭共享长路径/代理500或取代独立R2/R06与人类验收。
+
 2026-12-16最新补充：P3-R018/R022累计的新独立R2对4180285不通过（F02 High、L01）。
 原R1 E1/E2/E5/E7/E8已独立技术验证不代表整体验收；本轮Developer新候选6812971，
 新增9项、DU05/旧恢复60项、完整默认短目录根264项＋9子测试、web81、累计E2E20项通过，
@@ -45,10 +62,10 @@ PRD为需求权威、ACCEPTANCE为用例权威。本表维护关联与**实际�
 | [P3-R023](PRD.md#p3-r023) | [DU-05](../tasks/DU-05.md) | [P3-AT023](ACCEPTANCE.md#p3-at023) | tests/p3/test_du05*.py；WorkspacePage.du05测试；web/e2e/du05.spec.ts | [Developer实现](evidence/DU-05/implementation/summary.md)；[独立R1](evidence/DU-05/review-r1-resumed/review.md)；[R1修复证据](evidence/DU-05/review-fixes/summary.md) | HC-05 延期未通过 | R1-E1项目CAS/E7显式读事务快照与前端终态防护已修待R2，未验收 |
 | [P3-R024](PRD.md#p3-r024) | [DU-05](../tasks/DU-05.md) | [P3-AT024](ACCEPTANCE.md#p3-at024) | tests/p3/test_du05*.py；AgentAssistant.du05测试；web/e2e/du05.spec.ts | [Developer实现](evidence/DU-05/implementation/summary.md)；[独立R1](evidence/DU-05/review-r1-resumed/review.md)；[R1修复证据](evidence/DU-05/review-fixes/summary.md) | HC-05 延期未通过 | R1-E2循环时长保护/E5待批原子复核/E8授权上限已修待R2，未验收 |
 | [P3-R025](PRD.md#p3-r025) | [DU-05](../tasks/DU-05.md) | [P3-AT025](ACCEPTANCE.md#p3-at025) | tests/p3/test_du05*.py；AgentAssistant/WorkspacePage.du05测试；web/e2e/du05.spec.ts | [Developer实现](evidence/DU-05/implementation/summary.md)；[独立R1](evidence/DU-05/review-r1-resumed/review.md)；[R1修复证据](evidence/DU-05/review-fixes/summary.md) | HC-05 延期未通过 | 上下文工程定向通过；R1整体退修项已修待R2，正式模型/人类仍未验收 |
-| [P3-R026](PRD.md#p3-r026) | [DU-06](../tasks/DU-06.md) | [P3-AT026](ACCEPTANCE.md#p3-at026) | tests/p3/test_du06.py；涉及GUI配e2e/du06.spec.ts | 待记录 | HC-06 未执行 | 未实现/未执行 |
-| [P3-R027](PRD.md#p3-r027) | [DU-06](../tasks/DU-06.md) | [P3-AT027](ACCEPTANCE.md#p3-at027) | tests/p3/test_du06.py；涉及GUI配e2e/du06.spec.ts | 待记录 | HC-06 未执行 | 未实现/未执行 |
-| [P3-R028](PRD.md#p3-r028) | [DU-06](../tasks/DU-06.md) | [P3-AT028](ACCEPTANCE.md#p3-at028) | tests/p3/test_du06.py；涉及GUI配e2e/du06.spec.ts | 待记录 | HC-06 未执行 | 未实现/未执行 |
-| [P3-R029](PRD.md#p3-r029) | [DU-06](../tasks/DU-06.md) | [P3-AT029](ACCEPTANCE.md#p3-at029) | tests/p3/test_du06.py；涉及GUI配e2e/du06.spec.ts | 待记录 | HC-06 未执行 | 未实现/未执行 |
+| [P3-R026](PRD.md#p3-r026) | [DU-06](../tasks/DU-06.md) | [P3-AT026](ACCEPTANCE.md#p3-at026) | tests/p3/test_du06_contract.py、test_du06.py；EffectsInspector/effects单元；web/e2e/du06.spec.ts | [契约/实测/首失败](evidence/DU-06/implementation/summary.md) | HC06延期未通过 | Developer实现/D2/D3验证中；R06待独立审查，正式Qwen阻塞 |
+| [P3-R027](PRD.md#p3-r027) | [DU-06](../tasks/DU-06.md) | [P3-AT027](ACCEPTANCE.md#p3-at027) | tests/p3/test_du06_media.py、test_du06_boundaries.py、test_du06.py；web/e2e/du06.spec.ts | [契约/实测/首失败](evidence/DU-06/implementation/summary.md) | HC06延期未通过 | Developer实现/D2/D3验证中；R06待独立审查，正式Qwen阻塞 |
+| [P3-R028](PRD.md#p3-r028) | [DU-06](../tasks/DU-06.md) | [P3-AT028](ACCEPTANCE.md#p3-at028) | tests/p3/test_du06_media.py、test_du06_contract.py；web/src/effects.test.ts；web/e2e/du06.spec.ts | [契约/实测/首失败](evidence/DU-06/implementation/summary.md) | HC06延期未通过 | Developer实现/D2/D3验证中；R06待独立审查，正式Qwen阻塞 |
+| [P3-R029](PRD.md#p3-r029) | [DU-06](../tasks/DU-06.md) | [P3-AT029](ACCEPTANCE.md#p3-at029) | tests/p3/test_du06_boundaries.py、test_du06.py；RenderedPreview单元；web/e2e/du06.spec.ts | [契约/实测/首失败](evidence/DU-06/implementation/summary.md) | HC06延期未通过 | Developer实现/D2/D3验证中；R06待独立审查，正式Qwen阻塞 |
 | [P3-R030](PRD.md#p3-r030) | [DU-07](../tasks/DU-07.md) | [P3-AT030](ACCEPTANCE.md#p3-at030) | tests/p3/test_du07.py；涉及GUI配e2e/du07.spec.ts | 待记录 | HC-07 未执行 | 未实现/未执行 |
 | [P3-R031](PRD.md#p3-r031) | [DU-07](../tasks/DU-07.md) | [P3-AT031](ACCEPTANCE.md#p3-at031) | tests/p3/test_du07.py；涉及GUI配e2e/du07.spec.ts | 待记录 | HC-07 未执行 | 未实现/未执行 |
 | [P3-R032](PRD.md#p3-r032) | [DU-08](../tasks/DU-08.md) | [P3-AT032](ACCEPTANCE.md#p3-at032) | tests/p3/test_du08.py；涉及GUI配e2e/du08.spec.ts | 待记录 | HC-08 未执行 | 未实现/未执行 |

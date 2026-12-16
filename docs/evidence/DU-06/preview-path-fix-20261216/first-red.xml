@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="1" skipped="0" tests="1" time="6.136" timestamp="2026-12-16T17:28:50.694535+08:00" hostname="RedmiBook14pro2026"><testcase classname="tests.p3.test_du06_preview_long_paths" name="test_deep_preview_api_preserves_formal_output_and_reuses_cache" time="3.583"><failure message="KeyError: 'download_url'">tmp_path = WindowsPath('C:/Users/lpp/AppData/Local/Temp/pytest-of-lpp/pytest-402/test_deep_preview_api_preserve0')
+monkeypatch = &lt;_pytest.monkeypatch.MonkeyPatch object at 0x0000015A7857A3F0&gt;
+
+    @pytest.mark.skipif(os.name != "nt", reason="Windows long-path regression")
+    def test_deep_preview_api_preserves_formal_output_and_reuses_cache(tmp_path, monkeypatch):
+        with h.AgentProvider() as provider:
+            h._prepare_stack(tmp_path, monkeypatch, provider, name="PreviewSetup", videos=0)
+            data = tmp_path / "quote's [bracket];commands"
+            while len(str(data)) &lt; 340:
+                data /= "ordinary-directory-segment"
+            assert not str(data).startswith("\\\\?\\")
+            app = create_app(web_dist=tmp_path / "no-dist-deep", data_dir=data, secure_cookies=False)
+            assert app.state.settings.data_dir == data
+            with h._client(app) as client:
+                h._register(client, "DeepPreviewOwner")
+                pid = h._project(client, "DeepPreview")["project_id"]
+                h._set_stage(client, pid, "editing")
+                current = h._timeline(client, pid)
+                asset = h._upload(client, pid, h._video(tmp_path / "preview-source.mp4"),
+                                  h._project_get(client, pid)["project_revision"])
+                current = h._add(client, pid, current, asset, key="add")
+                worker = h._worker(app)
+                export = h._export(client, pid, current, key="formal-first")
+                assert worker.run_once()
+                before = h._workspace(client, pid)
+                formal = h._job_by_id(before, export["job"]["job_id"])
+                assert formal["status"] == "succeeded", formal
+&gt;               old_bytes = client.get(formal["result"]["download_url"]).content
+                                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E               KeyError: 'download_url'
+
+tests\p3\test_du06_preview_long_paths.py:34: KeyError</failure></testcase></testsuite></testsuites>

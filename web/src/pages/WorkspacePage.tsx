@@ -388,7 +388,10 @@ export function WorkspacePage({ meta }: Props) {
   const stage = STAGES.find((item) => item.id === requestedStage)!;
   const StageIcon = stage.icon;
   const saving = saveState.status === "saving";
-  const controlsDisabled = saving || uploading || workflowBusy || loadState.status === "loading";
+  // Keep navigation locked continuously from shell load through the initial
+  // workspace and Timeline load. Otherwise an enabled button can become
+  // disabled between pointer-down and click when Timeline initialization starts.
+  const controlsDisabled = saving || uploading || workflowBusy || loadState.status === "loading" || !workflow;
   const saveLabel = saving
     ? `保存中… · revision ${project.project_revision}`
     : saveState.status === "conflict"
@@ -480,7 +483,7 @@ export function WorkspacePage({ meta }: Props) {
             <div><span className="section-kicker">当前阶段</span><h1 id="stage-title">{stage.label}</h1></div>
             <div className="preview-heading-actions">
               {selectedAsset && workflow?.timeline && requestedStage === "editing" && <button className="button button-quiet" type="button" onClick={() => setSelectedAsset(null)}>时间轴即时预览</button>}
-              <span className="preview-mode">{requestedStage === 'planning' ? '脚本、分镜与拍摄清单' : showTimeline ? `即时预览 · Timeline revision ${workflow?.timeline?.revision}` : selectedAsset ? `${proxyAssets.has(selectedAsset.asset_id) ? "代理" : "原片"}预览 · hash已校验` : "预览区域 · 暂无内容"}</span>
+              <span className="preview-mode">{requestedStage === 'planning' ? '脚本、分镜与拍摄清单' : showTimeline ? `${(workflow?.timeline?.transitions ?? []).some((t) => t.type !== "hard_cut") ? "渲染预览" : workflow?.timeline?.tracks.some((t) => t.clips.some((c) => (c.effects ?? []).some((e) => ["transform", "volume"].includes(e.registry_id)))) ? "近似预览" : "即时预览"} · Timeline revision ${workflow?.timeline?.revision}` : selectedAsset ? `${proxyAssets.has(selectedAsset.asset_id) ? "代理" : "原片"}预览 · hash已校验` : "预览区域 · 暂无内容"}</span>
             </div>
           </div>
           {workflow?.timeline?.metadata?.legacy_subtitles_pending === true && (

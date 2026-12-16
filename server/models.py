@@ -14,6 +14,7 @@ from typing import Any, Literal
 
 from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
 
+from server.effects import RegistryResponse, registry
 from server.timeline_models import (
     MAX_AUTHORIZATION_GRANTS,
     AgentContext,
@@ -34,13 +35,13 @@ APP_NAME: str = "AIclip"
 PHASE: str = "phase3"
 """当前开发阶段：第三阶段。"""
 
-CURRENT_DU: str = "DU-05"
+CURRENT_DU: str = "DU-06"
 """当前交付单元：人机编辑事务与保护。"""
 
 RELEASE_STAGE: Literal["skeleton"] = "skeleton"
 """发布形态：真实但最小的应用骨架（非完整业务、非 Mock 产品）。"""
 
-API_VERSION: str = "3.0.0-du05"
+API_VERSION: str = "3.0.0-du06"
 """第三阶段 DU-05 版本标识。"""
 
 BASELINE_COMMIT: str = "7bdbd350568eac7f90bbe74253e5bc8818bc9aea"
@@ -645,3 +646,7 @@ class WorkspaceResponse(BaseModel):
     timeline: Timeline | None = None
     timeline_ref: PlanRefResponse | None = None
     last_success_artifact_id: str | None = None
+    effect_registry: RegistryResponse = Field(
+        default_factory=lambda: RegistryResponse.model_validate(registry()),
+    )
+    preview_artifacts: list[ArtifactResponse] = Field(default_factory=list)

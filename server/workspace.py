@@ -151,7 +151,7 @@ class WorkspaceReader:
         job_items = [self.jobs._response(row) for row in job_rows]
         artifact_rows = connection.execute(
             "SELECT * FROM artifacts WHERE project_id = ? AND owner_id = ? "
-            "AND status = 'ready' ORDER BY created_at DESC, artifact_id DESC",
+            "AND status = 'ready' AND kind = 'render' ORDER BY created_at DESC, artifact_id DESC",
             (project_id, owner_id),
         ).fetchall()
         current_id = state.get("last_success_artifact_id")
@@ -167,11 +167,20 @@ class WorkspaceReader:
         artifact_items = [
             self.artifacts._response(row, current_id) for row in artifact_rows
         ]
+        # DU06 previews are a separate collection, never last-success renders.
+        # Keep them on this same E7 read transaction, including during publish.
+        preview_rows = connection.execute(
+            "SELECT * FROM artifacts WHERE project_id = ? AND owner_id = ? "
+            "AND status = 'ready' AND kind = 'preview' "
+            "ORDER BY created_at DESC, artifact_id DESC",
+            (project_id, owner_id),
+        ).fetchall()
         return WorkspaceResponse(
             project=_project_response(project_row),
             assets=asset_items,
             jobs=job_items,
             artifacts=artifact_items,
+            preview_artifacts=[self.artifacts._response(row, None) for row in preview_rows],
             timeline=timeline,
             timeline_ref=timeline_ref,
             **self._plan_fields(connection, owner_id, project_id, state),

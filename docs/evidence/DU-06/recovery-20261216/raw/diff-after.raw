@@ -1,0 +1,150 @@
+diff --cc README.md
+index ab1c0a6,f75de37..0000000
+--- a/README.md
++++ b/README.md
+@@@ -1,16 -1,10 +1,16 @@@
+  # AIclip · 新手视频创作工作台
+  
+- 第三阶段使用 **React + TypeScript + FastAPI + SQLite**。DU-01～03已通过各自人类关卡；DU-04独立技术复审通过，但**HC-04已延期、未通过**。2026-12-16用户明确允许本开发线在隔离分支有条件提前推进DU-05，不代签验收或自动合并发布；DU-05的D1契约、实现与本地测试见[DU-05实现证据](docs/evidence/DU-05/implementation/summary.md)，**R-05与HC-05尚未执行**。DU-09仍由其他组员负责，进度以组员确认为准。
++ 第三阶段使用 **React + TypeScript + FastAPI + SQLite**。DU-01～03已通过各自人类关卡；DU-04独立技术复审通过，但**HC-04已延期、未通过**。2026-12-16用户明确允许本开发线在隔离分支有条件提前推进DU-05，不代签验收或自动合并发布；DU-05独立R1不通过（2 High＋4 Medium，[正式R1报告](docs/evidence/DU-05/review-r1-resumed/review.md)），修复证据见[DU-05 R1修复](docs/evidence/DU-05/review-fixes/summary.md)，**R2与HC-05尚未执行、DU-05未通过**。DU-09仍由其他组员负责，进度以组员确认为准。
+  
+ +当前本地分支为DU06工程候选（`3.0.0-du06`）；最新[无人值守授权](docs/evidence/UNATTENDED_DU05_DU08_20261216.md)允许DU05～08按依赖推进，
+ +HC04～08延期不算通过。DU06实现Registry、逐字段受保护的画面/音量关键帧、
+ +五种基础衔接、提交前时间变化预检和真正640×360持久FFmpeg预览；
+ +正式导出仍720p。实测、失败、限制见[DU06工程证据](docs/evidence/DU-06/implementation/summary.md)。
+ +R06待独立Reviewer、HC06延期未通过，正式Qwen验收缺授权；这不是发布或第三阶段完成。
+ +
+  DU-04在DU-03真实上传、持久Job/Worker和发布保护上新增：版本化多轨Timeline、旧EditPlan一次转换、稳定Clip/source hash、裁切/移动/排序/删除/替换、字幕与原声/音乐编辑、原片/代理即时预览、expected_revision CAS与整批幂等写入，以及从冻结IR执行的真实FFmpeg导出。删除保留黑色/静音空隙，排序只紧密重排联动组；正式成片经FFprobe和完整解码。[独立R2](docs/evidence/DU-04/flash-experiment/review-r2.md)对产品候选ad24d2f技术通过；人类HC-04尚未执行，不能把AI通过当作DU完成。
+  
+- DU-05在DU-04基础上收敛GUI与Agent写路径：`POST /api/projects/{id}/commands`统一接受手动/undo/redo与同一命令Schema；`POST /api/projects/{id}/agent-tasks`把模型规划放到持久`agent_edit` Job（模型HTTP调用不在SQLite写事务内），一次任务整批候选执行后单次CAS提交，成功批次在undo栈只占一步；`GET /api/projects/{id}/timeline/history`返回持久undo/redo栈与事务轨迹；手动编辑按实际改变字段自动写入`protected_properties`，Agent修改受保护属性时Job停在`waiting_approval`给出逐字段旧/新值与摘要，`POST /api/projects/{id}/authorizations`绑定owner、项目、Timeline revision、对象、属性、旧/新摘要、候选指纹与Job后在同一事务创建并消费授权、整批提交；`GET /api/projects/{id}/authorizations`提供消费/失效审计。AI栏显示项目、真实阶段、Timeline revision、选中片段/轨道/播放位置芯片（选中对象/轨道/播放位置可移除，移除后不进入后续请求与Provider提示），Agent运行期间不冻结手动编辑，迟到或陈旧任务返回409冲突而不覆盖。完整范围见[产品需求](docs/PRD.md)，实际进度见[路线图](docs/ROADMAP.md)，契约见[架构](docs/ARCHITECTURE.md)，文档来源与归档边界见[文档索引](docs/README.md)，第二阶段原文保存在[历史快照](history/phase2/README.md)。
++ DU-05在DU-04基础上收敛GUI与Agent写路径：`POST /api/projects/{id}/commands`统一接受手动/undo/redo与同一命令Schema；`POST /api/projects/{id}/agent-tasks`把模型规划放到持久`agent_edit` Job（模型HTTP调用不在SQLite写事务内），先做幂等重放再按请求`expected_revision`做项目revision CAS，一次任务整批候选执行后单次CAS提交，成功批次在undo栈只占一步；`GET /api/projects/{id}/timeline/history`返回持久undo/redo栈与事务轨迹；手动编辑按实际改变字段自动写入`protected_properties`（普通Clip不重复保护派生时长；循环音乐独立输出时长`duration_us`任何改变均保护，与源区间同改/同批也不遗漏），Agent修改受保护属性时在单事务复核lease/取消位/active Timeline revision后原子进入`waiting_approval`并给出逐字段旧/新值与摘要（dry-run后Timeline已变则直接`cancelled/proposal_stale`且清空结果），`POST /api/projects/{id}/authorizations`绑定owner、项目、Timeline revision、对象、属性、旧/新摘要、候选指纹与Job后在同一事务创建并消费授权、整批提交，逐字段grants上限为`MAX_CLIPS×受保护属性全集=8000`（不扩大为任意授权、不削减Agent 50命令上限；超限Schema拒绝）；`GET /api/projects/{id}/authorizations`提供消费/失效审计。`GET /api/projects/{id}/workspace`在单个SQLite显式读事务快照中组装项目/Timeline/Job/Asset/Artifact/规划数据；前端对终态Agent结果revision与Timeline不一致的响应拒绝应用并立即有界重同步。旧字幕恢复是系统基线事务，写入`recovery`历史收据并rebase保留的undo/redo快照，使无关手动/Agent撤销重做保留已恢复字幕且导出不再409。AI栏显示项目、真实阶段、Timeline revision、选中片段/轨道/播放位置芯片（选中对象/轨道/播放位置可移除，移除后不进入后续请求与Provider提示），Agent运行期间不冻结手动编辑，迟到或陈旧任务返回409冲突而不覆盖。完整范围见[产品需求](docs/PRD.md)，实际进度见[路线图](docs/ROADMAP.md)，契约见[架构](docs/ARCHITECTURE.md)与[R1修复契约增量](docs/evidence/DU-05/review-fixes/contract-delta.md)，文档来源与归档边界见[文档索引](docs/README.md)，第二阶段原文保存在[历史快照](history/phase2/README.md)。
+  
+  ## 环境准备
+  
+@@@ -70,18 -64,9 +70,18 @@@ npm --prefix web run de
+  
+  DU-04/05可在不上模型的情况下体验手动路径：上传视频/音频 → 进入“智能剪辑” → 在“选择素材”中重复加入同一Asset或选择配乐 → 点击轨道Clip后裁切、移动、排序、替换或删除 → 添加/修改字幕并调整原声/音乐 → 用中央“即时预览”定位播放 → “导出当前 Timeline”。也可沿用素材评估、计划确认和开剪；新选段会一次转换为同一正式Timeline。冲突时草稿保留，使用“载入最新”后明确重提；时间轴工具栏的“撤销/重做”每次生成新revision。
+  
+- DU-05的人机路径（需要真实配置或隔离loopback Provider的Worker）：手动改一个音频Clip音量保护该字段 → 选中视频Clip，在右侧AI栏核对可移除的上下文芯片并输入编辑请求 → Agent只裁切选中片段且保留已保护音量 → 时间轴“撤销”一次回退整批Agent编辑，“重做”生成新revision → 要求Agent修改受保护音量时出现“受保护的手动属性需要确认”，逐字段勾选后点“允许本次覆盖”，授权只消费一次；刷新或重开恢复已提交revision与历史；Agent规划期间继续手动编辑会使迟到结果以409冲突失败且不覆盖。缺少Provider配置时`agent_edit`任务明确失败为`provider_not_configured`，不会自动重试或伪成功。
++ DU-05的人机路径（需要真实配置或隔离loopback Provider的Worker）：手动改一个音频Clip音量或循环音乐长度保护相应字段 → 选中视频Clip，在右侧AI栏核对可移除的上下文芯片并输入编辑请求 → Agent只裁切选中片段且保留已保护音量/长度 → 时间轴“撤销”一次回退整批Agent编辑，“重做”生成新revision → 要求Agent修改受保护字段时出现“受保护的手动属性需要确认”，逐字段勾选后点“允许本次覆盖”，授权只消费一次；项目或上下文陈旧时提交返回409并刷新版本；刷新或重开恢复已提交revision与历史；Agent规划期间继续手动编辑会使迟到结果以409冲突失败且不覆盖。缺少Provider配置时`agent_edit`任务明确失败为`provider_not_configured`，不会自动重试或伪成功。
+  
+ +DU06无付费调用手动体验（Worker必须运行）：
+ +
+ +1. 上传5秒红片与6秒蓝片（可用FFmpeg色卡），依序加入时间轴；选中第一镜，展开“画面效果与关键帧”。
+ +2. 选交叉溶解/1秒与明确下游规则，点“预检转场与时间变化”，看到11秒→10秒及每对象位移后再“应用已预检效果”。渐明/渐暗在片内；淡黑不扣时长。
+ +3. 点击“三点缓慢推近”或“透明度淡入预设”，预检后应用；高级属性支持缩放/位置/裁切与linear/hold/smoothstep曲线。界面明确区分即时/近似预览，裁切带效果的片段会先显示曲线重映射。
+ +4. 复杂转场点击“渲染低清预览（640×360）”，观察真实Job/取消/失败/缓存状态；低清不替换正式成片。修改revision后旧预览不再显示。
+ +5. “导出当前 Timeline”得到真实720p FFmpeg成片；失败保留上次成功下载，撤销/重做生成新revision。
+ +6. 有授权Provider或隔离测试Provider时，AI栏可“附加下一镜上下文”并核对/移除两镜芯片，让AI整批应用同一效果命令；一次撤销整批，受保护的效果/音量及跨表示覆盖仍须逐字段一次批准。
+ +
+- 旧DU-03项目会一次转换为Timeline。若原来请求字幕但旧计划未保存字幕，页面显示“待恢复”；确认开剪后，持久Worker先通过已配置ASR恢复字幕并保存新版本，再导出。读取项目不会调用Provider；恢复期间的手改不会被迟到结果覆盖。未配置ASR时保留明确警告与上次成片，可继续手动编辑字幕。迁移前建议按部署文档备份SQLite与媒体。
++ 旧DU-03项目会一次转换为Timeline。若原来请求字幕但旧计划未保存字幕，页面显示“待恢复”；确认开剪后，持久Worker先通过已配置ASR恢复字幕并保存新版本，再导出。读取项目不会调用Provider；恢复期间的手改不会被迟到结果覆盖。恢复作为系统基线事务写入`recovery`历史收据并rebase保留的手动/Agent历史快照：恢复后撤销/重做无关编辑仍保留字幕且不回到待恢复状态、不重复调用ASR；旧成功成片保持不变。未配置ASR时保留明确警告与上次成片，可继续手动编辑字幕。迁移前建议按部署文档备份SQLite与媒体。
+  
+  若旧字幕恢复被取消或因手改冲突失败，在当前时间轴点击“恢复旧计划字幕”可按当前版本重新排队；已有手改会保留。此操作仍要求先确认开剪，旧失败记录不会被覆盖。
+  
+diff --cc docs/DECISIONS.md
+index 7bf9f28,c0fff1b..0000000
+--- a/docs/DECISIONS.md
++++ b/docs/DECISIONS.md
+@@@ -105,4 -105,5 +105,6 @@@
+  | 2026-12-16 | 用户在“HC-04延期、DU-05有条件开工，不把未验收写成通过”的方案后明确确认：“ok，标记hc04延期，然后继续后面的开发”。 | HC-04现为延期、未执行、未通过；允许隔离DU-05做实现与独立AI复核，保留HC-04补验和独立HC-05。补验失败回修DU-04并回归DU-05；不自动开工DU-06、不新增付费Provider/合并/DU-05发布授权，DU-09仍由其他组员负责。同步PR #23延期说明，依据/基线/边界见[决定记录](evidence/HC04_DEFERRED_DU05_CONDITIONAL_20261216.md)。 |
+  | 2026-12-16 | DU-05 D1契约与实现选择：复用DU-04同一`TimelineService`与既有`project_documents`版本化JSON/单写事务，不新增共享DB DDL（schema仍v2）；请求禁止客户端actor/owner，服务端派生；手动编辑按实际改变字段写入`protected_properties`（普通裁切不重复保护派生`duration_us`）；Agent任务为持久`agent_edit` Job，模型调用在写事务外经Settings既有Qwen兼容HTTP；受保护变更进入`waiting_approval`，`POST /authorizations`在单事务内校验提案指纹/revision/逐字段grant、创建授权+消费事件、整批提交并更新Job；undo/redo持久化新revision快照。 | 属Developer在本DU自主API/实现细节，未削减P3-R020～025、DU-03三模式或DU-04回归；契约/有效无效Schema/未决项见[DU-05 contract](evidence/DU-05/implementation/contract.md)与[ARCHITECTURE](ARCHITECTURE.md)。授权不用于绕过硬约束；旧授权随revision推进永久失效。 |
+  | 2026-12-16 | DU-05本地实现与验证完成Developer侧D1-D3：以真实FFmpeg合成媒体/FFprobe/完整解码/抽帧/音频信号验证手动音量保护→Agent裁切→整批一次undo/redo、逐字段授权消费一次、移除芯片不暗传、并发CAS/两用户/CSRF/幂等/取消重试/重启、延迟Agent冲突不覆盖和旧字幕恢复失效；isolated loopback Provider验证真实HTTP/任务/失败/超时/单次调用计数，不冒充正式模型验收。 | 最终代码实际结果：根`pytest -q` **228 passed/1 warning/9 subtests passed（439.33s）**；DU-05定向14 passed；前端typecheck+10文件76 tests+build通过；全量Playwright E2E **19 passed（2.5m）**；OpenAPI 26 paths与生成TS一致；文档869活动链接通过。首失败、误用pytest路径的一次DU-04边界回归与修复、E2E首失败及主会话b136614首轮1 provider_timeout/定向3复跑均保留不覆盖。R-05独立复核与HC-05未执行、HC-04仍延期未通过；正式付费Qwen/ASR调用未授权/未执行，真实模型验收阻塞如实登记，DU-05未完成未验收。详见[实现证据](evidence/DU-05/implementation/summary.md)。 |
+ +| 2026-12-16 | DU06在无人值守授权下从9f4c1f9隔离开发；Registry du06.1严格Schema/单位/范围/动态能力，统一命令扩展效果/关键帧/显式转场，局部曲线裁切保留smoothstep子域，跨表示音量/透明度保护投影；640×360持久预览与720p正式Artifact隔离，缓存冻结ref/hash/版本/配置。 | 不变更主模型、IR v1/SQLite v2、Must或验收门槛。逐样本aeval保左右、mono显式复制；DU07复用volume.gain，预研响度失败不算产品完成。默认E2E端口保留，环境覆盖隔离DU06与DU05。第一次失败与修复、精确实测及未测见[DU06证据](evidence/DU-06/implementation/summary.md)；R06待独立Reviewer、HC06延期未通过、正式Qwen验收仍缺授权。 |
++ | 2026-12-16 | 正式独立R1（固定产品6e3ce79，报告[review-r1-resumed](evidence/DU-05/review-r1-resumed/review.md)）不通过：2 High（DU05-R1-E2循环音乐独立时长漏保护、DU05-R1-E6旧字幕恢复未协调undo/redo历史导致无关undo丢字幕并回pending/导出409）＋4 Medium（E1项目expected_revision被忽略、E5 dry-run后待批准落库竞态、E7 workspace多读非快照混搭、E8 grants上限20无法完整批准合法21冲突）；E3整批回滚/E4授权故障回滚为负向通过。Developer在隔离分支`fix/phase3-du05-r1`（从9f4分叉并ff整合正式R1证据提交e5ee1da）修复；不修改原DU05产品/R1原件，不push/合并/操作DU-09。 | 选定契约：E1幂等重放优先+新请求项目revision CAS且前端用最新project_revision；E2仅loop独立duration_us必保护（单命令与同批），普通非loop派生时长不冗余保护；E5待批准状态在Agent handler内单事务复核lease/cancel/active ref/revision后原子落库，竞态推进则cancelled/proposal_stale并清空result_json，所有后续revision推进同步失效并清空；E6采用历史rebase策略：恢复写`recovery`收据但不加入undo栈，把保留undo/redo快照副本合并恢复字幕/元数据存`timeline_history`并替换栈引用，无关undo/redo保留字幕/pending=false/导出202/旧Artifact不变/不重复ASR，不删历史；E7新增`Database.read_snapshot()`显式`BEGIN DEFERRED`与`server/workspace.py`单事务一致读，前端拒绝终态result.new_revision>timeline.revision或ref不一致并可见有界重同步；E8统一`MAX_AUTHORIZATION_GRANTS=MAX_CLIPS(1000)×受保护属性(8)=8000`，OpenAPI maxItems=8000，端点超限413`authorization_limit`，exact scope与Agent 50命令上限不变。共享SQLite schema仍v2不新增DDL。契约增量见[contract-delta](evidence/DU-05/review-fixes/contract-delta.md)。 |
++ | 2026-12-16 | Developer完成DU05-R1-E1/E2/E5/E6/E7/E8红测→修复→本地复测：正式R1原脚本自检E1/E2/E5/E6/E8 reproduces=false、E3/E4 passed（E6实际undo_kinds=[manual]、undo后字幕仍在/pending=false/export 202；E7旧timeline_service.current钩子不再被新单快照reader调用，以显式in_transaction+并发提交回归验证）。 | 实际结果（最终补强后）：根`pytest -q` **241 passed,1 warning,9 subtests passed（470.26s，raw/final2-root-pytest.txt）**；受影响定向49 passed（123.51s，raw/final2-targeted.txt）；补强E2同批两条trim命令/单步undo/单次消费与E5 dry-run租约丢失fencing两项测试先红后绿2 passed（7.48s，raw/green-backend-8.txt；首跑测试自身笔误红日志raw/red-extra-1.txt、red-extra-2.txt保留）；前端typecheck+13文件81 tests+build通过（raw/final2-web-check.txt）；官方全量Playwright E2E **19 passed（2.5m）**（端口15173/18002/19091运行前后无旧监听、结束后由Playwright清理，用户18004未触碰；raw/final2-e2e-full.txt）；OpenAPI 26 paths与生成TS一致（raw/final2-openapi-check.txt）；文档918活动链接通过（raw/final2-docs-check.txt）。红测首失败、E6初版“独立可撤销恢复”自检仍复现的失败日志全部保留于[review-fixes/raw](evidence/DU-05/review-fixes/raw/first-failures.md)（实际见raw日志）。R2独立复核尚未执行、HC-05延期未通过、正式真实Qwen/ASR验收仍阻塞（product model仍qwen3.8-omni-flash，无新付费调用/旧Key）；DU-05未通过/未完成，不得自签或宣布第三阶段完成。修复证据见[review-fixes/summary](evidence/DU-05/review-fixes/summary.md)。 |
+diff --cc docs/ROADMAP.md
+index 33c2520,37438c3..0000000
+--- a/docs/ROADMAP.md
++++ b/docs/ROADMAP.md
+@@@ -12,10 -12,10 +12,10 @@@
+  | [DU-02](../tasks/DU-02.md) 账号、权限与持久项目 | 注册登录后新建、重命名、删除并重新打开自己的真实项目。 | DU-01 | 8 | 多用户归属、注册竞争和数据库事务 | 通过（HC-02） |
+  | [DU-03](../tasks/DU-03.md) 新前端真实粗剪与持久任务 | 新React入口上传MP4→素材评估→确认→真实粗剪→预览下载；重试不丢旧成片。 | DU-02 | 9 | P2完整行为迁移、重任务恢复与发布保护 | 通过（HC-03与远端CI；PR #20已合并至main@269241e） |
+  | [DU-04](../tasks/DU-04.md) 多轨Timeline与基础手动编辑 | 在多轨时间轴裁切、移动、替换、删片、改字幕和音乐，再导出实际变化。 | DU-03 | 9 | 时间坐标、音画联动、源引用与前端预览 | HC-04延期、未通过；ad24d2f独立R2技术通过；保留1项Low，待补验 |
+- | [DU-05](../tasks/DU-05.md) 人机编辑事务与保护 | GUI手改后让AI只改选中片段，观察保护、冲突，并一次撤销AI整批编辑。 | DU-04技术基线；HC-04延期特许提前开发 | 9 | 事务回滚、撤销与陈旧Agent覆盖 | 有条件Developer实现/D3本地验证（见[实现证据](evidence/DU-05/implementation/summary.md)）；R-05/HC-05未执行；HC-04仍延期未通过 |
+ -| [DU-05](../tasks/DU-05.md) 人机编辑事务与保护 | GUI手改后让AI只改选中片段，观察保护、冲突，并一次撤销AI整批编辑。 | DU-04技术基线；HC延期特许提前开发 | 9 | 事务回滚、撤销与陈旧Agent覆盖 | [独立R1不通过](evidence/DU-05/review-r1-resumed/review.md)（2 High＋4 Medium，原样保留）；[Developer R1修复完成待R2](evidence/DU-05/review-fixes/summary.md)，R2未执行；HC-05延期未通过 |
+ -| [DU-06](../tasks/DU-06.md) 基础画面效果、关键帧与混合预览 | 用GUI或AI给两镜头加交叉溶解、推近和透明度变化，预览后导出相同效果。 | DU-05技术依赖；无人值守HC延期例外 | 9 | 重叠时长、关键帧解释与两端一致性 | 隔离Developer任务执行中，基线9f4c1f9；尚无产品验证结论；HC-06延期未通过 |
+++| [DU-05](../tasks/DU-05.md) 人机编辑事务与保护 | GUI手改后让AI只改选中片段，观察保护、冲突，并一次撤销AI整批编辑。 | DU-04技术基线；HC延期特许提前开发 | 9 | 事务回滚、撤销与陈旧Agent覆盖 | [独立R1不通过](evidence/DU-05/review-r1-resumed/review.md)（2 High＋4 Medium，原样保留）；[Developer R1修复完成待R2](evidence/DU-05/review-fixes/summary.md)，R2进行中未签过；HC-05延期未通过 |
+ +| [DU-06](../tasks/DU-06.md) 基础画面效果、关键帧与混合预览 | 用GUI或AI给两镜头加交叉溶解、推近和透明度变化，预览后导出相同效果。 | DU-05技术基线；无人值守HC延期例外 | 9 | 重叠时长、关键帧解释与两端一致性 | Developer实现及D2/D3验证中（[证据](evidence/DU-06/implementation/summary.md)）；R06待独立Reviewer、HC06延期未通过；正式Qwen阻塞 |
+- | [DU-07](../tasks/DU-07.md) 音频衔接、避让与归一化 | 把对白提前到下个画面，音乐在对白时降低，输出音量自然连贯的成片。 | DU-06 | 8 | 音画独立时间、混音边界与响度 | 未开始 |
+- | [DU-08](../tasks/DU-08.md) 扩展画面效果与多层合成 | 用画中画、变速与滤镜完成短片，真实预览并导出。 | DU-07 | 9 | 变速映射、图层顺序与效果组合 | 未开始 |
++ | [DU-07](../tasks/DU-07.md) 音频衔接、避让与归一化 | 把对白提前到下个画面，音乐在对白时降低，输出音量自然连贯的成片。 | DU-06技术依赖；无人值守HC延期例外 | 8 | 音画独立时间、混音边界与响度 | 前期音频契约/测量准备任务执行中；产品未实现；HC-07延期未通过 |
++ | [DU-08](../tasks/DU-08.md) 扩展画面效果与多层合成 | 用画中画、变速与滤镜完成短片，真实预览并导出。 | DU-07技术依赖；无人值守HC延期例外 | 9 | 变速映射、图层顺序与效果组合 | [原生FFmpeg前期可行性](evidence/DU-08/preflight/summary.md)非产品验收；产品未实现；HC-08延期未通过 |
+  | [DU-09](../tasks/DU-09.md) 可编辑拍摄规划工作区 | 输入创意得到脚本分镜和清单，手工修改一镜并记录拍摄完成状态。 | DU-03；与DU-04并行 | 8 | 多个规划产物的一致性、局部再生成 | 其他组员负责；本代理已停止，进度待组员确认 |
+  | [DU-10](../tasks/DU-10.md) 素材匹配与三场景Skill验证 | 把实拍素材匹配到分镜，补缺口后导出；同一工具验证校园、口播、篮球。 | DU-09 | 8 | 语义/动作边界和历史降级修复 | 未开始 |
+  | [DU-11](../tasks/DU-11.md) 受控辅助生成闭环 | AI提出补充素材建议，经逐次批准生成并预览，用户采用后插入原时间轴导出。 | DU-08 + DU-10 | 9 | 逐次费用授权、异步状态、外部Provider能力 | 未开始 |
+diff --cc docs/RTM.md
+index cf920a0,6ae601a..0000000
+--- a/docs/RTM.md
++++ b/docs/RTM.md
+@@@ -23,16 -23,16 +23,16 @@@ PRD为需求权威、ACCEPTANCE为用�
+  | [P3-R017](PRD.md#p3-r017) | [DU-04](../tasks/DU-04.md) | [P3-AT017](ACCEPTANCE.md#p3-at017) | tests/p3/test_du04*.py；web/e2e/du04.spec.ts | [独立R2](evidence/DU-04/flash-experiment/review-r2.md) | [HC-04延期、未通过](evidence/DU-04/flash-experiment/human.md) | GUI逐项编辑真实导出技术通过；人审保留待补验 |
+  | [P3-R018](PRD.md#p3-r018) | [DU-04](../tasks/DU-04.md) | [P3-AT018](ACCEPTANCE.md#p3-at018) | tests/p3/test_du04*.py；web/e2e/du04.spec.ts | [独立R2](evidence/DU-04/flash-experiment/review-r2.md) | [HC-04延期、未通过](evidence/DU-04/flash-experiment/human.md) | 字幕/音频/旧字幕恢复技术通过；旧ASR升级仅loopback边界验证 |
+  | [P3-R019](PRD.md#p3-r019) | [DU-04](../tasks/DU-04.md) | [P3-AT019](ACCEPTANCE.md#p3-at019) | TimelinePreview/Editor/WorkspacePage.test.tsx；web/e2e/du04*.spec.ts | [独立R2](evidence/DU-04/flash-experiment/review-r2.md) | [HC-04延期、未通过](evidence/DU-04/flash-experiment/human.md) | 即时预览/实际PCM增益/代理技术通过；保留代理删除窄窗口Low延迟回收 |
+- | [P3-R020](PRD.md#p3-r020) | [DU-05](../tasks/DU-05.md) | [P3-AT020](ACCEPTANCE.md#p3-at020) | tests/p3/test_du05*.py；AgentAssistant/TimelineEditor/WorkspacePage.du05测试；web/e2e/du05.spec.ts | [Developer实现与本地测试](evidence/DU-05/implementation/summary.md)；[有条件开工](evidence/HC04_DEFERRED_DU05_CONDITIONAL_20261216.md) | HC-05 未执行 | Developer D1-D3本地实现/验证；R-05/HC-05未执行，未验收 |
+- | [P3-R021](PRD.md#p3-r021) | [DU-05](../tasks/DU-05.md) | [P3-AT021](ACCEPTANCE.md#p3-at021) | tests/p3/test_du05*.py；web/e2e/du05.spec.ts | [Developer实现与本地测试](evidence/DU-05/implementation/summary.md)；[有条件开工](evidence/HC04_DEFERRED_DU05_CONDITIONAL_20261216.md) | HC-05 未执行 | Developer D1-D3本地实现/验证；R-05/HC-05未执行，未验收 |
+- | [P3-R022](PRD.md#p3-r022) | [DU-05](../tasks/DU-05.md) | [P3-AT022](ACCEPTANCE.md#p3-at022) | tests/p3/test_du05*.py；TimelineEditor.du05测试；web/e2e/du05.spec.ts | [Developer实现与本地测试](evidence/DU-05/implementation/summary.md)；[有条件开工](evidence/HC04_DEFERRED_DU05_CONDITIONAL_20261216.md) | HC-05 未执行 | Developer D1-D3本地实现/验证；R-05/HC-05未执行，未验收 |
+- | [P3-R023](PRD.md#p3-r023) | [DU-05](../tasks/DU-05.md) | [P3-AT023](ACCEPTANCE.md#p3-at023) | tests/p3/test_du05*.py；WorkspacePage.du05测试；web/e2e/du05.spec.ts | [Developer实现与本地测试](evidence/DU-05/implementation/summary.md)；[有条件开工](evidence/HC04_DEFERRED_DU05_CONDITIONAL_20261216.md) | HC-05 未执行 | Developer D1-D3本地实现/验证；R-05/HC-05未执行，未验收 |
+- | [P3-R024](PRD.md#p3-r024) | [DU-05](../tasks/DU-05.md) | [P3-AT024](ACCEPTANCE.md#p3-at024) | tests/p3/test_du05*.py；AgentAssistant.du05测试；web/e2e/du05.spec.ts | [Developer实现与本地测试](evidence/DU-05/implementation/summary.md)；[有条件开工](evidence/HC04_DEFERRED_DU05_CONDITIONAL_20261216.md) | HC-05 未执行 | Developer D1-D3本地实现/验证；R-05/HC-05未执行，未验收 |
+- | [P3-R025](PRD.md#p3-r025) | [DU-05](../tasks/DU-05.md) | [P3-AT025](ACCEPTANCE.md#p3-at025) | tests/p3/test_du05*.py；AgentAssistant/WorkspacePage.du05测试；web/e2e/du05.spec.ts | [Developer实现与本地测试](evidence/DU-05/implementation/summary.md)；[有条件开工](evidence/HC04_DEFERRED_DU05_CONDITIONAL_20261216.md) | HC-05 未执行 | Developer D1-D3本地实现/验证；R-05/HC-05未执行，未验收 |
++ | [P3-R020](PRD.md#p3-r020) | [DU-05](../tasks/DU-05.md) | [P3-AT020](ACCEPTANCE.md#p3-at020) | tests/p3/test_du05*.py；AgentAssistant/TimelineEditor/WorkspacePage.du05测试；web/e2e/du05.spec.ts | [Developer实现](evidence/DU-05/implementation/summary.md)；[独立R1](evidence/DU-05/review-r1-resumed/review.md)；[R1修复证据](evidence/DU-05/review-fixes/summary.md) | HC-05 延期未通过 | 同引擎/allowlist工程定向通过；R1修复完成待R2，正式模型阻塞，未验收 |
++ | [P3-R021](PRD.md#p3-r021) | [DU-05](../tasks/DU-05.md) | [P3-AT021](ACCEPTANCE.md#p3-at021) | tests/p3/test_du05*.py；web/e2e/du05.spec.ts | [Developer实现](evidence/DU-05/implementation/summary.md)；[独立R1](evidence/DU-05/review-r1-resumed/review.md)；[R1修复证据](evidence/DU-05/review-fixes/summary.md) | HC-05 延期未通过 | 正常原子批次/回滚通过；R1-E8逐字段上限8000与21冲突全批准已修待R2，未验收 |
++ | [P3-R022](PRD.md#p3-r022) | [DU-05](../tasks/DU-05.md) | [P3-AT022](ACCEPTANCE.md#p3-at022) | tests/p3/test_du05*.py；TimelineEditor.du05测试；web/e2e/du05.spec.ts | [Developer实现](evidence/DU-05/implementation/summary.md)；[独立R1](evidence/DU-05/review-r1-resumed/review.md)；[R1修复证据](evidence/DU-05/review-fixes/summary.md) | HC-05 延期未通过 | R1-E6旧字幕恢复历史rebase保留字幕/导出/旧Artifact已修待R2，未验收 |
++ | [P3-R023](PRD.md#p3-r023) | [DU-05](../tasks/DU-05.md) | [P3-AT023](ACCEPTANCE.md#p3-at023) | tests/p3/test_du05*.py；WorkspacePage.du05测试；web/e2e/du05.spec.ts | [Developer实现](evidence/DU-05/implementation/summary.md)；[独立R1](evidence/DU-05/review-r1-resumed/review.md)；[R1修复证据](evidence/DU-05/review-fixes/summary.md) | HC-05 延期未通过 | R1-E1项目CAS/E7显式读事务快照与前端终态防护已修待R2，未验收 |
++ | [P3-R024](PRD.md#p3-r024) | [DU-05](../tasks/DU-05.md) | [P3-AT024](ACCEPTANCE.md#p3-at024) | tests/p3/test_du05*.py；AgentAssistant.du05测试；web/e2e/du05.spec.ts | [Developer实现](evidence/DU-05/implementation/summary.md)；[独立R1](evidence/DU-05/review-r1-resumed/review.md)；[R1修复证据](evidence/DU-05/review-fixes/summary.md) | HC-05 延期未通过 | R1-E2循环时长保护/E5待批原子复核/E8授权上限已修待R2，未验收 |
++ | [P3-R025](PRD.md#p3-r025) | [DU-05](../tasks/DU-05.md) | [P3-AT025](ACCEPTANCE.md#p3-at025) | tests/p3/test_du05*.py；AgentAssistant/WorkspacePage.du05测试；web/e2e/du05.spec.ts | [Developer实现](evidence/DU-05/implementation/summary.md)；[独立R1](evidence/DU-05/review-r1-resumed/review.md)；[R1修复证据](evidence/DU-05/review-fixes/summary.md) | HC-05 延期未通过 | 上下文工程定向通过；R1整体退修项已修待R2，正式模型/人类仍未验收 |
+ -| [P3-R026](PRD.md#p3-r026) | [DU-06](../tasks/DU-06.md) | [P3-AT026](ACCEPTANCE.md#p3-at026) | tests/p3/test_du06.py；涉及GUI配e2e/du06.spec.ts | 待记录 | HC-06 未执行 | 未实现/未执行 |
+ -| [P3-R027](PRD.md#p3-r027) | [DU-06](../tasks/DU-06.md) | [P3-AT027](ACCEPTANCE.md#p3-at027) | tests/p3/test_du06.py；涉及GUI配e2e/du06.spec.ts | 待记录 | HC-06 未执行 | 未实现/未执行 |
+ -| [P3-R028](PRD.md#p3-r028) | [DU-06](../tasks/DU-06.md) | [P3-AT028](ACCEPTANCE.md#p3-at028) | tests/p3/test_du06.py；涉及GUI配e2e/du06.spec.ts | 待记录 | HC-06 未执行 | 未实现/未执行 |
+ -| [P3-R029](PRD.md#p3-r029) | [DU-06](../tasks/DU-06.md) | [P3-AT029](ACCEPTANCE.md#p3-at029) | tests/p3/test_du06.py；涉及GUI配e2e/du06.spec.ts | 待记录 | HC-06 未执行 | 未实现/未执行 |
+ +| [P3-R026](PRD.md#p3-r026) | [DU-06](../tasks/DU-06.md) | [P3-AT026](ACCEPTANCE.md#p3-at026) | tests/p3/test_du06_contract.py、test_du06.py；EffectsInspector/effects单元；web/e2e/du06.spec.ts | [契约/实测/首失败](evidence/DU-06/implementation/summary.md) | HC06延期未通过 | Developer实现/D2/D3验证中；R06待独立审查，正式Qwen阻塞 |
+ +| [P3-R027](PRD.md#p3-r027) | [DU-06](../tasks/DU-06.md) | [P3-AT027](ACCEPTANCE.md#p3-at027) | tests/p3/test_du06_media.py、test_du06_boundaries.py、test_du06.py；web/e2e/du06.spec.ts | [契约/实测/首失败](evidence/DU-06/implementation/summary.md) | HC06延期未通过 | Developer实现/D2/D3验证中；R06待独立审查，正式Qwen阻塞 |
+ +| [P3-R028](PRD.md#p3-r028) | [DU-06](../tasks/DU-06.md) | [P3-AT028](ACCEPTANCE.md#p3-at028) | tests/p3/test_du06_media.py、test_du06_contract.py；web/src/effects.test.ts；web/e2e/du06.spec.ts | [契约/实测/首失败](evidence/DU-06/implementation/summary.md) | HC06延期未通过 | Developer实现/D2/D3验证中；R06待独立审查，正式Qwen阻塞 |
+ +| [P3-R029](PRD.md#p3-r029) | [DU-06](../tasks/DU-06.md) | [P3-AT029](ACCEPTANCE.md#p3-at029) | tests/p3/test_du06_boundaries.py、test_du06.py；RenderedPreview单元；web/e2e/du06.spec.ts | [契约/实测/首失败](evidence/DU-06/implementation/summary.md) | HC06延期未通过 | Developer实现/D2/D3验证中；R06待独立审查，正式Qwen阻塞 |
+  | [P3-R030](PRD.md#p3-r030) | [DU-07](../tasks/DU-07.md) | [P3-AT030](ACCEPTANCE.md#p3-at030) | tests/p3/test_du07.py；涉及GUI配e2e/du07.spec.ts | 待记录 | HC-07 未执行 | 未实现/未执行 |
+  | [P3-R031](PRD.md#p3-r031) | [DU-07](../tasks/DU-07.md) | [P3-AT031](ACCEPTANCE.md#p3-at031) | tests/p3/test_du07.py；涉及GUI配e2e/du07.spec.ts | 待记录 | HC-07 未执行 | 未实现/未执行 |
+  | [P3-R032](PRD.md#p3-r032) | [DU-08](../tasks/DU-08.md) | [P3-AT032](ACCEPTANCE.md#p3-at032) | tests/p3/test_du08.py；涉及GUI配e2e/du08.spec.ts | 待记录 | HC-08 未执行 | 未实现/未执行 |
+diff --cc server/app.py
+index 606685e,80870bc..0000000
+--- a/server/app.py
++++ b/server/app.py
+@@@ -33,8 -33,9 +33,10 @@@ from server.database import Databas
+  from server.jobs import JobService
+  from server.plans import PlanService
+  from server.timeline import TimelineService
+ +from server.effects import RegistryResponse
++ from server.workspace import WorkspaceReader
+  from server.timeline_models import (
++     MAX_AUTHORIZATION_GRANTS,
+      TimelineCommandRequest,
+      TimelineCommandResponse,
+      TimelineEnvelope,
+diff --cc server/timeline_models.py
+index 617d9a1,865e6b0..0000000
+--- a/server/timeline_models.py
++++ b/server/timeline_models.py
+@@@ -41,7 -25,10 +41,10 @@@ ProtectedProperty = Literal
+  PROTECTED_PROPERTIES: tuple[str, ...] = (
+      "asset_id", "source_in", "source_out", "timeline_start",
+      "duration_us", "volume", "muted", "text",
+ -)
+ +) + EFFECT_PROPERTIES + POLICY_PROPERTIES
++ # Exact-scope approval must be able to cover every protected field on every
++ # clip (MAX_CLIPS * len(PROTECTED_PROPERTIES)); never a blanket grant.
++ MAX_AUTHORIZATION_GRANTS = MAX_CLIPS * len(PROTECTED_PROPERTIES)
+  
+  
+  class IRModel(BaseModel):
+diff --git a/server/workspace.py b/server/workspace.py
+index 19a7c8b..dcbfdf7 100644
+--- a/server/workspace.py
++++ b/server/workspace.py
+@@ -151,7 +151,7 @@ class WorkspaceReader:
+         job_items = [self.jobs._response(row) for row in job_rows]
+         artifact_rows = connection.execute(
+             "SELECT * FROM artifacts WHERE project_id = ? AND owner_id = ? "
+-            "AND status = 'ready' ORDER BY created_at DESC, artifact_id DESC",
++            "AND status = 'ready' AND kind = 'render' ORDER BY created_at DESC, artifact_id DESC",
+             (project_id, owner_id),
+         ).fetchall()
+         current_id = state.get("last_success_artifact_id")

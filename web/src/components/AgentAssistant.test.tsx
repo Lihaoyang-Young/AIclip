@@ -98,6 +98,24 @@ const selection = {
 beforeEach(() => vi.clearAllMocks());
 
 describe("DU-05 AgentAssistant visible/removable context and governed grants", () => {
+  it("DU06 explicitly adds and removes the next shot for two-endpoint transition commands", async () => {
+    const user = userEvent.setup();
+    const timeline = timelineFixture();
+    timeline.tracks[0].clips.push(clip("next-video", "video-v1", { timeline_start: 2_000_000 }));
+    vi.mocked(createAgentTask).mockResolvedValue({ job: agentJob({}), project, created: true });
+    render(<AgentAssistant workspace={workspaceFixture(timeline)} stageLabel="智能剪辑" timeline={timeline}
+      selection={selection} playheadUs={0} disabled={false} onRefresh={vi.fn().mockResolvedValue(workspaceFixture(timeline))} />);
+    await user.click(screen.getByRole("button", { name: "附加下一镜上下文（两镜头转场）" }));
+    await user.type(screen.getByLabelText("告诉 AI 想怎么改"), "给这两镜加交叉溶解");
+    await user.click(screen.getByRole("button", { name: "发送给 AI" }));
+    await waitFor(() => expect(createAgentTask).toHaveBeenCalledTimes(1));
+    expect(vi.mocked(createAgentTask).mock.calls[0][1].context.selected_clip_ids).toEqual(["clip-video", "next-video"]);
+    await user.click(screen.getByRole("button", { name: "移除上下文：下一镜" }));
+    await user.type(screen.getByLabelText("告诉 AI 想怎么改"), "只改当前片段");
+    await user.click(screen.getByRole("button", { name: "发送给 AI" }));
+    await waitFor(() => expect(createAgentTask).toHaveBeenCalledTimes(2));
+    expect(vi.mocked(createAgentTask).mock.calls[1][1].context.selected_clip_ids).toEqual(["clip-video"]);
+  });
   it("shows context chips and omits a removed clip/track/playhead from the provider request", async () => {
     const user = userEvent.setup();
     const timeline = timelineFixture();

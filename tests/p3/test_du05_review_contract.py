@@ -294,14 +294,19 @@ def test_review_e8_twenty_one_conflicts_can_be_fully_approved_exact_scope(
             )
             assert over_limit.status_code == 413, over_limit.text
             assert over_limit.json()["code"] == "authorization_limit"
-            assert over_limit.json()["details"]["max_grants"] == 8000
+            assert over_limit.json()["details"]["max_grants"] == 41_000
             assert len(_doc_payloads(app, project_id, "authorization")) == 21
             assert len(_doc_payloads(app, project_id, "authorization_consumption")) == 21
 
 
 def test_review_e8_authorization_grant_schema_bound_matches_ir_ceiling() -> None:
     expected_bound = timeline_models.MAX_CLIPS * len(timeline_models.PROTECTED_PROPERTIES)
-    assert expected_bound == 8_000
+    # DU06 adds exact effect/keyframe and physical-policy projections; the
+    # ceiling must cover that full vocabulary, not the DU05-only eight fields.
+    assert expected_bound == 41_000
+    from typing import get_args
+    assert set(get_args(timeline_models.ProtectedProperty)) == set(timeline_models.PROTECTED_PROPERTIES)
+    assert len(set(timeline_models.PROTECTED_PROPERTIES)) == 41
     assert getattr(timeline_models, "MAX_AUTHORIZATION_GRANTS", None) == expected_bound
     valid = server_models.AuthorizationCreateRequest.model_validate({
         "timeline_id": "timeline-1", "expected_revision": 4, "job_id": "job-1",

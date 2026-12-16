@@ -1,9 +1,9 @@
 {
   "openapi": "3.1.0",
   "info": {
-    "title": "AIclip Phase-3 API (DU-05 human-AI edit transactions and protection)",
+    "title": "AIclip Phase-3 API (DU-06 effects, keyframes and mixed preview)",
     "description": "AIclip 第三阶段 DU-05 开发入口：GUI/Agent统一命令事务、undo/redo、属性保护与逐字段授权、可控Agent上下文、原片/代理预览与真实FFmpeg导出；保留DU-01至04累计能力。",
-    "version": "3.0.0-du05"
+    "version": "3.0.0-du06"
   },
   "paths": {
     "/api/health": {
@@ -1542,6 +1542,262 @@
                 }
               }
             }
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TimelineErrorResponse"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "422": {
+            "description": "Unprocessable Content",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Too Many Requests"
+          },
+          "413": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Content Too Large"
+          }
+        }
+      }
+    },
+    "/api/effects": {
+      "get": {
+        "tags": [
+          "effects"
+        ],
+        "summary": "Api Effect Registry",
+        "operationId": "api_effect_registry_api_effects_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RegistryResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/projects/{project_id}/command-previews": {
+      "post": {
+        "tags": [
+          "timeline"
+        ],
+        "summary": "Api Command Preview",
+        "operationId": "api_command_preview_api_projects__project_id__command_previews_post",
+        "parameters": [
+          {
+            "name": "project_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Project Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TimelineCommandRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TimelineCommandPreview"
+                }
+              }
+            }
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TimelineErrorResponse"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "422": {
+            "description": "Unprocessable Content",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Too Many Requests"
+          },
+          "413": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Content Too Large"
+          }
+        }
+      }
+    },
+    "/api/projects/{project_id}/preview-jobs": {
+      "post": {
+        "tags": [
+          "timeline",
+          "jobs"
+        ],
+        "summary": "Api Create Preview",
+        "operationId": "api_create_preview_api_projects__project_id__preview_jobs_post",
+        "parameters": [
+          {
+            "name": "project_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Project Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TimelineExportRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "202": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/JobCreateResponse"
+                }
+              }
+            }
+          },
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/JobCreateResponse"
+                }
+              }
+            },
+            "description": "OK"
           },
           "401": {
             "content": {
@@ -3950,10 +4206,10 @@
               "$ref": "#/components/schemas/AuthorizationGrantRequest"
             },
             "type": "array",
-            "maxItems": 8000,
+            "maxItems": 41000,
             "minItems": 1,
             "title": "Grants",
-            "description": "逐字段精确授权；上限为 MAX_CLIPS × 受保护属性全集（8000），覆盖受支持Agent提案可能产生的全部冲突。"
+            "description": "逐字段精确授权；上限为 MAX_CLIPS × 受保护属性全集（41000），覆盖受支持Agent提案可能产生的全部冲突。"
           },
           "idempotency_key": {
             "type": "string",
@@ -3990,7 +4246,40 @@
               "duration_us",
               "volume",
               "muted",
-              "text"
+              "text",
+              "effects.transform.scale",
+              "keyframes.transform.scale",
+              "effects.transform.position_x",
+              "keyframes.transform.position_x",
+              "effects.transform.position_y",
+              "keyframes.transform.position_y",
+              "effects.transform.opacity",
+              "keyframes.transform.opacity",
+              "effects.transform.crop_left",
+              "keyframes.transform.crop_left",
+              "effects.transform.crop_right",
+              "keyframes.transform.crop_right",
+              "effects.transform.crop_top",
+              "keyframes.transform.crop_top",
+              "effects.transform.crop_bottom",
+              "keyframes.transform.crop_bottom",
+              "effects.volume.gain",
+              "keyframes.volume.gain",
+              "effects.fade_in.start_us",
+              "effects.fade_in.duration_us",
+              "effects.fade_out.start_us",
+              "effects.fade_out.duration_us",
+              "transition",
+              "audio_gain_policy",
+              "visual_opacity_policy",
+              "effective.transform.scale",
+              "effective.transform.position_x",
+              "effective.transform.position_y",
+              "effective.transform.opacity",
+              "effective.transform.crop_left",
+              "effective.transform.crop_right",
+              "effective.transform.crop_top",
+              "effective.transform.crop_bottom"
             ],
             "title": "Property"
           }
@@ -4061,7 +4350,40 @@
               "duration_us",
               "volume",
               "muted",
-              "text"
+              "text",
+              "effects.transform.scale",
+              "keyframes.transform.scale",
+              "effects.transform.position_x",
+              "keyframes.transform.position_x",
+              "effects.transform.position_y",
+              "keyframes.transform.position_y",
+              "effects.transform.opacity",
+              "keyframes.transform.opacity",
+              "effects.transform.crop_left",
+              "keyframes.transform.crop_left",
+              "effects.transform.crop_right",
+              "keyframes.transform.crop_right",
+              "effects.transform.crop_top",
+              "keyframes.transform.crop_top",
+              "effects.transform.crop_bottom",
+              "keyframes.transform.crop_bottom",
+              "effects.volume.gain",
+              "keyframes.volume.gain",
+              "effects.fade_in.start_us",
+              "effects.fade_in.duration_us",
+              "effects.fade_out.start_us",
+              "effects.fade_out.duration_us",
+              "transition",
+              "audio_gain_policy",
+              "visual_opacity_policy",
+              "effective.transform.scale",
+              "effective.transform.position_x",
+              "effective.transform.position_y",
+              "effective.transform.opacity",
+              "effective.transform.crop_left",
+              "effective.transform.crop_right",
+              "effective.transform.crop_top",
+              "effective.transform.crop_bottom"
             ],
             "title": "Property"
           },
@@ -4426,6 +4748,51 @@
         ],
         "title": "CreationStepResponse"
       },
+      "CurvePoint": {
+        "properties": {
+          "time_us": {
+            "type": "integer",
+            "maximum": 7200000000.0,
+            "minimum": 0.0,
+            "title": "Time Us"
+          },
+          "value": {
+            "type": "number",
+            "title": "Value"
+          },
+          "interpolation": {
+            "type": "string",
+            "enum": [
+              "linear",
+              "hold",
+              "smoothstep"
+            ],
+            "title": "Interpolation",
+            "default": "linear"
+          },
+          "curve_start": {
+            "type": "number",
+            "exclusiveMaximum": 1.0,
+            "minimum": 0.0,
+            "title": "Curve Start",
+            "default": 0.0
+          },
+          "curve_end": {
+            "type": "number",
+            "maximum": 1.0,
+            "exclusiveMinimum": 0.0,
+            "title": "Curve End",
+            "default": 1.0
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "time_us",
+          "value"
+        ],
+        "title": "CurvePoint"
+      },
       "DeleteClipCommand": {
         "properties": {
           "type": {
@@ -4549,36 +4916,162 @@
         "properties": {
           "registry_id": {
             "type": "string",
-            "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]{0,127}$",
+            "enum": [
+              "transform",
+              "volume",
+              "fade_in",
+              "fade_out"
+            ],
             "title": "Registry Id"
           },
           "version": {
             "type": "integer",
-            "minimum": 1.0,
-            "title": "Version"
+            "const": 1,
+            "title": "Version",
+            "default": 1
           },
           "params": {
+            "anyOf": [
+              {
+                "properties": {
+                  "scale": {
+                    "type": "number",
+                    "maximum": 4.0,
+                    "minimum": 0.1,
+                    "title": "Scale",
+                    "default": 1.0
+                  },
+                  "position_x": {
+                    "type": "number",
+                    "maximum": 1.0,
+                    "minimum": -1.0,
+                    "title": "Position X",
+                    "default": 0.0
+                  },
+                  "position_y": {
+                    "type": "number",
+                    "maximum": 1.0,
+                    "minimum": -1.0,
+                    "title": "Position Y",
+                    "default": 0.0
+                  },
+                  "opacity": {
+                    "type": "number",
+                    "maximum": 1.0,
+                    "minimum": 0.0,
+                    "title": "Opacity",
+                    "default": 1.0
+                  },
+                  "crop_left": {
+                    "type": "number",
+                    "maximum": 0.9,
+                    "minimum": 0.0,
+                    "title": "Crop Left",
+                    "default": 0.0
+                  },
+                  "crop_right": {
+                    "type": "number",
+                    "maximum": 0.9,
+                    "minimum": 0.0,
+                    "title": "Crop Right",
+                    "default": 0.0
+                  },
+                  "crop_top": {
+                    "type": "number",
+                    "maximum": 0.9,
+                    "minimum": 0.0,
+                    "title": "Crop Top",
+                    "default": 0.0
+                  },
+                  "crop_bottom": {
+                    "type": "number",
+                    "maximum": 0.9,
+                    "minimum": 0.0,
+                    "title": "Crop Bottom",
+                    "default": 0.0
+                  }
+                },
+                "additionalProperties": false,
+                "type": "object",
+                "title": "TransformParams"
+              },
+              {
+                "properties": {
+                  "gain": {
+                    "type": "number",
+                    "maximum": 4.0,
+                    "minimum": 0.0,
+                    "title": "Gain",
+                    "default": 1.0
+                  }
+                },
+                "additionalProperties": false,
+                "type": "object",
+                "title": "VolumeParams"
+              },
+              {
+                "properties": {
+                  "start_us": {
+                    "type": "integer",
+                    "maximum": 7200000000.0,
+                    "minimum": 0.0,
+                    "title": "Start Us",
+                    "default": 0
+                  },
+                  "duration_us": {
+                    "type": "integer",
+                    "maximum": 7200000000.0,
+                    "minimum": 1.0,
+                    "title": "Duration Us",
+                    "default": 1000000
+                  }
+                },
+                "additionalProperties": false,
+                "type": "object",
+                "title": "FadeParams"
+              },
+              {
+                "properties": {
+                  "start_us": {
+                    "type": "integer",
+                    "maximum": 7200000000.0,
+                    "minimum": 0.0,
+                    "title": "Start Us",
+                    "default": 0
+                  },
+                  "duration_us": {
+                    "type": "integer",
+                    "maximum": 7200000000.0,
+                    "minimum": 1.0,
+                    "title": "Duration Us",
+                    "default": 1000000
+                  }
+                },
+                "additionalProperties": false,
+                "type": "object",
+                "title": "FadeParams"
+              }
+            ],
             "additionalProperties": true,
             "type": "object",
-            "title": "Params"
+            "title": "Params",
+            "description": "Validated against the Registry schema selected by registry_id; unknown keys forbidden."
           },
           "keyframes": {
             "items": {
-              "additionalProperties": true,
-              "type": "object"
+              "$ref": "#/components/schemas/Keyframe"
             },
             "type": "array",
+            "maxItems": 900,
             "title": "Keyframes"
           }
         },
         "additionalProperties": false,
         "type": "object",
         "required": [
-          "registry_id",
-          "version"
+          "registry_id"
         ],
-        "title": "Effect",
-        "description": "IR extension point only; DU-04 exposes no effect commands or claims."
+        "title": "Effect"
       },
       "ErrorResponse": {
         "properties": {
@@ -4828,6 +5321,58 @@
           "idempotency_key"
         ],
         "title": "JobRetryRequest"
+      },
+      "Keyframe": {
+        "properties": {
+          "time_us": {
+            "type": "integer",
+            "maximum": 7200000000.0,
+            "minimum": 0.0,
+            "title": "Time Us"
+          },
+          "value": {
+            "type": "number",
+            "title": "Value"
+          },
+          "interpolation": {
+            "type": "string",
+            "enum": [
+              "linear",
+              "hold",
+              "smoothstep"
+            ],
+            "title": "Interpolation",
+            "default": "linear"
+          },
+          "curve_start": {
+            "type": "number",
+            "exclusiveMaximum": 1.0,
+            "minimum": 0.0,
+            "title": "Curve Start",
+            "default": 0.0
+          },
+          "curve_end": {
+            "type": "number",
+            "maximum": 1.0,
+            "exclusiveMinimum": 0.0,
+            "title": "Curve End",
+            "default": 1.0
+          },
+          "property": {
+            "type": "string",
+            "maxLength": 40,
+            "minLength": 1,
+            "title": "Property"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "time_us",
+          "value",
+          "property"
+        ],
+        "title": "Keyframe"
       },
       "LoginRequest": {
         "properties": {
@@ -5466,6 +6011,84 @@
         ],
         "title": "RegisterRequest"
       },
+      "RegistryResponse": {
+        "properties": {
+          "version": {
+            "type": "string",
+            "title": "Version"
+          },
+          "effects": {
+            "items": {
+              "additionalProperties": true,
+              "type": "object"
+            },
+            "type": "array",
+            "title": "Effects"
+          },
+          "transitions": {
+            "items": {
+              "additionalProperties": true,
+              "type": "object"
+            },
+            "type": "array",
+            "title": "Transitions"
+          },
+          "interpolations": {
+            "items": {
+              "type": "string",
+              "enum": [
+                "linear",
+                "hold",
+                "smoothstep"
+              ]
+            },
+            "type": "array",
+            "title": "Interpolations"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "version",
+          "effects",
+          "transitions",
+          "interpolations"
+        ],
+        "title": "RegistryResponse",
+        "description": "Registry payload carries complete JSON Schemas, not a parallel UI list."
+      },
+      "RemoveEffectCommand": {
+        "properties": {
+          "type": {
+            "type": "string",
+            "const": "remove_effect",
+            "title": "Type"
+          },
+          "clip_id": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]{0,127}$",
+            "title": "Clip Id"
+          },
+          "registry_id": {
+            "type": "string",
+            "enum": [
+              "transform",
+              "volume",
+              "fade_in",
+              "fade_out"
+            ],
+            "title": "Registry Id"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "type",
+          "clip_id",
+          "registry_id"
+        ],
+        "title": "RemoveEffectCommand"
+      },
       "RenderOptionsRequest": {
         "properties": {
           "subtitles": {
@@ -5666,6 +6289,151 @@
           "clip_id"
         ],
         "title": "SetAudioCommand"
+      },
+      "SetEffectCommand": {
+        "properties": {
+          "type": {
+            "type": "string",
+            "const": "set_effect",
+            "title": "Type"
+          },
+          "clip_id": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]{0,127}$",
+            "title": "Clip Id"
+          },
+          "effect": {
+            "$ref": "#/components/schemas/Effect"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "type",
+          "clip_id",
+          "effect"
+        ],
+        "title": "SetEffectCommand"
+      },
+      "SetKeyframesCommand": {
+        "properties": {
+          "type": {
+            "type": "string",
+            "const": "set_keyframes",
+            "title": "Type"
+          },
+          "clip_id": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]{0,127}$",
+            "title": "Clip Id"
+          },
+          "registry_id": {
+            "type": "string",
+            "enum": [
+              "transform",
+              "volume"
+            ],
+            "title": "Registry Id"
+          },
+          "property": {
+            "type": "string",
+            "maxLength": 40,
+            "minLength": 1,
+            "title": "Property"
+          },
+          "keyframes": {
+            "items": {
+              "$ref": "#/components/schemas/CurvePoint"
+            },
+            "type": "array",
+            "maxItems": 100,
+            "title": "Keyframes"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "type",
+          "clip_id",
+          "registry_id",
+          "property",
+          "keyframes"
+        ],
+        "title": "SetKeyframesCommand"
+      },
+      "SetTransitionCommand": {
+        "properties": {
+          "type": {
+            "type": "string",
+            "const": "set_transition",
+            "title": "Type"
+          },
+          "clip_id": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]{0,127}$",
+            "title": "Clip Id"
+          },
+          "to_clip_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]{0,127}$"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "To Clip Id"
+          },
+          "transition_type": {
+            "type": "string",
+            "enum": [
+              "hard_cut",
+              "fade_in",
+              "fade_out",
+              "fade_black",
+              "cross_dissolve"
+            ],
+            "title": "Transition Type"
+          },
+          "duration_us": {
+            "type": "integer",
+            "maximum": 7200000000.0,
+            "minimum": 0.0,
+            "title": "Duration Us"
+          },
+          "start_us": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "maximum": 7200000000.0,
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Start Us"
+          },
+          "ripple_mode": {
+            "type": "string",
+            "enum": [
+              "linked",
+              "all_downstream"
+            ],
+            "title": "Ripple Mode",
+            "default": "linked"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "type",
+          "clip_id",
+          "transition_type",
+          "duration_us"
+        ],
+        "title": "SetTransitionCommand"
       },
       "ShootingPlan": {
         "properties": {
@@ -6105,6 +6873,22 @@
           "summary": {
             "type": "string",
             "title": "Summary"
+          },
+          "time_changes": {
+            "items": {
+              "additionalProperties": true,
+              "type": "object"
+            },
+            "type": "array",
+            "title": "Time Changes"
+          },
+          "property_changes": {
+            "items": {
+              "additionalProperties": true,
+              "type": "object"
+            },
+            "type": "array",
+            "title": "Property Changes"
           }
         },
         "additionalProperties": false,
@@ -6172,6 +6956,7 @@
               "$ref": "#/components/schemas/Effect"
             },
             "type": "array",
+            "maxItems": 4,
             "title": "Effects"
           },
           "linked_group_id": {
@@ -6191,7 +6976,7 @@
               "type": "string"
             },
             "type": "array",
-            "maxItems": 32,
+            "maxItems": 64,
             "title": "Protected Properties"
           },
           "locked": {
@@ -6267,6 +7052,32 @@
         ],
         "title": "TimelineClip"
       },
+      "TimelineCommandPreview": {
+        "properties": {
+          "base_revision": {
+            "type": "integer",
+            "title": "Base Revision"
+          },
+          "timeline": {
+            "$ref": "#/components/schemas/Timeline"
+          },
+          "changes": {
+            "items": {
+              "$ref": "#/components/schemas/TimelineChange"
+            },
+            "type": "array",
+            "title": "Changes"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "base_revision",
+          "timeline",
+          "changes"
+        ],
+        "title": "TimelineCommandPreview"
+      },
       "TimelineCommandRequest": {
         "properties": {
           "timeline_id": {
@@ -6313,6 +7124,18 @@
                   "$ref": "#/components/schemas/SetAudioCommand"
                 },
                 {
+                  "$ref": "#/components/schemas/SetEffectCommand"
+                },
+                {
+                  "$ref": "#/components/schemas/RemoveEffectCommand"
+                },
+                {
+                  "$ref": "#/components/schemas/SetKeyframesCommand"
+                },
+                {
+                  "$ref": "#/components/schemas/SetTransitionCommand"
+                },
+                {
                   "$ref": "#/components/schemas/UndoCommand"
                 },
                 {
@@ -6326,9 +7149,13 @@
                   "delete_clip": "#/components/schemas/DeleteClipCommand",
                   "move_clip": "#/components/schemas/MoveClipCommand",
                   "redo": "#/components/schemas/RedoCommand",
+                  "remove_effect": "#/components/schemas/RemoveEffectCommand",
                   "reorder_clip": "#/components/schemas/ReorderClipCommand",
                   "replace_clip": "#/components/schemas/ReplaceClipCommand",
                   "set_audio": "#/components/schemas/SetAudioCommand",
+                  "set_effect": "#/components/schemas/SetEffectCommand",
+                  "set_keyframes": "#/components/schemas/SetKeyframesCommand",
+                  "set_transition": "#/components/schemas/SetTransitionCommand",
                   "subtitle": "#/components/schemas/SubtitleCommand",
                   "trim_clip": "#/components/schemas/TrimClipCommand",
                   "undo": "#/components/schemas/UndoCommand"
@@ -6739,14 +7566,17 @@
           },
           "type": {
             "type": "string",
-            "maxLength": 80,
-            "minLength": 1,
+            "enum": [
+              "hard_cut",
+              "fade_black",
+              "cross_dissolve"
+            ],
             "title": "Type"
           },
           "duration_us": {
             "type": "integer",
             "maximum": 7200000000.0,
-            "minimum": 1.0,
+            "minimum": 0.0,
             "title": "Duration Us"
           },
           "parameters": {
@@ -6764,8 +7594,7 @@
           "type",
           "duration_us"
         ],
-        "title": "Transition",
-        "description": "Serialized v1 shape; transitions are not editable/rendered in DU-04."
+        "title": "Transition"
       },
       "TrimClipCommand": {
         "properties": {
@@ -7067,6 +7896,16 @@
               }
             ],
             "title": "Last Success Artifact Id"
+          },
+          "effect_registry": {
+            "$ref": "#/components/schemas/RegistryResponse"
+          },
+          "preview_artifacts": {
+            "items": {
+              "$ref": "#/components/schemas/ArtifactResponse"
+            },
+            "type": "array",
+            "title": "Preview Artifacts"
           }
         },
         "additionalProperties": false,

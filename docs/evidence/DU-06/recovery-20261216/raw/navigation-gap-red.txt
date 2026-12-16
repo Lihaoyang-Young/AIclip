@@ -1,0 +1,33 @@
+
+> aiclip-web@3.0.0-du06 test
+> vitest run --run src/pages/WorkspacePage.test.tsx -t locks stage navigation
+
+
+ RUN  v5.1.2 C:/Users/lpp/AppData/Local/Temp/opencode/AIclip-recovery-du06-20261216/web
+
+ 鉂?src/pages/WorkspacePage.test.tsx (6 tests | 1 failed | 5 skipped) 277ms
+   鉂?DU-04 WorkspacePage stale response fencing (6)
+     脳 locks stage navigation during Timeline initialization through onRefresh and releases after success 274ms
+
+鈳幆鈳幆鈳幆鈳?Failed Tests 1 鈳幆鈳幆鈳幆鈳?
+ FAIL  src/pages/WorkspacePage.test.tsx > DU-04 WorkspacePage stale response fencing > locks stage navigation during Timeline initialization through onRefresh and releases after success
+Error: expect(element).toBeDisabled()
+
+Received element is not disabled:
+  <button
+  class="stage-link"
+  type="button"
+/>
+ 鉂?src/pages/WorkspacePage.test.tsx:436:25
+    434|     // No enabled gap between the project shell and delayed workspace/鈥?    435|     // initialization: a mousedown must not lose its click as the butt鈥?    436|     expect(planningNav).toBeDisabled();
+       |                         ^
+    437|     expect(getTimeline).not.toHaveBeenCalled();
+    438|     await act(async () => {
+
+
+鈳幆鈳幆鈳幆鈳幆鈳幆鈳幆鈳幆鈳幆鈳幆鈳幆鈳幆鈳幆[1/1]鈳?
+ Test Files  1 failed (1)
+      Tests  1 failed | 5 skipped (6)
+   Start at  10:44:53
+   Duration  4.91s (environment 62%, setup 15%, import 12%, tests 6%, transform 6%)
+
