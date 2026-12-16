@@ -1,0 +1,439 @@
+.................................F.........FFFFFFFFFFFFFFFFFFFFFFFFFFFFF [ 29%]
+FFFFFFFFFFFFF........................................................... [ 59%]
+.................................................................................................                                       [100%]
+================================== FAILURES ===================================
+______________ test_audio_asset_upload_probe_and_media_download _______________
+tests\p3\test_du03.py:615: in test_audio_asset_upload_probe_and_media_download
+    assert response.status_code == 201, response.text
+E   AssertionError: {"code":"internal_error","message":"鏈嶅姟鍣ㄥ鐞嗗け璐?,"retryable":true,"trace_id":"7eae5359c68f4f379a70eaa901898fb5"}
+E   assert 500 == 201
+E    +  where 500 = <Response [500 Internal Server Error]>.status_code
+_______ test_custom_assessment_prompt_keeps_goal_and_exact_skill_nodes ________
+tests\p3\test_du03_workflow.py:429: in test_custom_assessment_prompt_keeps_goal_and_exact_skill_nodes
+    asset = _upload(client, project["project_id"], video)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests\p3\test_du03_workflow.py:270: in _upload
+    assert response.status_code == 201, response.text
+E   AssertionError: {"code":"internal_error","message":"鏈嶅姟鍣ㄥ鐞嗗け璐?,"retryable":true,"trace_id":"b9deef7f5ad74e9fa8097f976ddc768a"}
+E   assert 500 == 201
+E    +  where 500 = <Response [500 Internal Server Error]>.status_code
+________ test_default_assessment_prompt_grounding_and_preset_metadata _________
+tests\p3\test_du03_workflow.py:466: in test_default_assessment_prompt_grounding_and_preset_metadata
+    asset = _upload(client, project["project_id"], video)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests\p3\test_du03_workflow.py:270: in _upload
+    assert response.status_code == 201, response.text
+E   AssertionError: {"code":"internal_error","message":"鏈嶅姟鍣ㄥ鐞嗗け璐?,"retryable":true,"trace_id":"e93a960b4a514580b71be7a31ff07915"}
+E   assert 500 == 201
+E    +  where 500 = <Response [500 Internal Server Error]>.status_code
+_ test_collaborative_real_api_local_provider_ffmpeg_cache_and_failure_recovery _
+tests\p3\test_du03_workflow.py:502: in test_collaborative_real_api_local_provider_ffmpeg_cache_and_failure_recovery
+    asset = _upload(client, project["project_id"], video)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests\p3\test_du03_workflow.py:270: in _upload
+    assert response.status_code == 201, response.text
+E   AssertionError: {"code":"internal_error","message":"鏈嶅姟鍣ㄥ鐞嗗け璐?,"retryable":true,"trace_id":"b99e0c0687db4d8887677208d41e45bf"}
+E   assert 500 == 201
+E    +  where 500 = <Response [500 Internal Server Error]>.status_code
+__________ test_auto_mode_uses_server_side_approvals_without_waiting __________
+tests\p3\test_du03_workflow.py:718: in test_auto_mode_uses_server_side_approvals_without_waiting
+    asset = _upload(client, project["project_id"], video)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests\p3\test_du03_workflow.py:270: in _upload
+    assert response.status_code == 201, response.text
+E   AssertionError: {"code":"internal_error","message":"鏈嶅姟鍣ㄥ鐞嗗け璐?,"retryable":true,"trace_id":"965d707f692448b08b24b45fe8eade3e"}
+E   assert 500 == 201
+E    +  where 500 = <Response [500 Internal Server Error]>.status_code
+__________ test_fine_mode_requires_preference_before_cut_and_render ___________
+tests\p3\test_du03_workflow.py:747: in test_fine_mode_requires_preference_before_cut_and_render
+    asset = _upload(client, project["project_id"], video)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests\p3\test_du03_workflow.py:270: in _upload
+    assert response.status_code == 201, response.text
+E   AssertionError: {"code":"internal_error","message":"鏈嶅姟鍣ㄥ鐞嗗け璐?,"retryable":true,"trace_id":"3513e2aeb6b14a26817b00d06d04de18"}
+E   assert 500 == 201
+E    +  where 500 = <Response [500 Internal Server Error]>.status_code
+__ test_server_subtitles_persist_mapped_vtt_and_are_burned_into_real_frames ___
+tests\p3\test_du03_workflow.py:784: in test_server_subtitles_persist_mapped_vtt_and_are_burned_into_real_frames
+    asset = _upload(client, project["project_id"], video)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests\p3\test_du03_workflow.py:270: in _upload
+    assert response.status_code == 201, response.text
+E   AssertionError: {"code":"internal_error","message":"鏈嶅姟鍣ㄥ鐞嗗け璐?,"retryable":true,"trace_id":"8a4328855f14429ba8ecc1495f9c4410"}
+E   assert 500 == 201
+E    +  where 500 = <Response [500 Internal Server Error]>.status_code
+______ test_server_silent_input_skips_asr_and_exports_legal_silent_audio ______
+tests\p3\test_du03_workflow.py:824: in test_server_silent_input_skips_asr_and_exports_legal_silent_audio
+    asset = _upload(client, project["project_id"], video)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests\p3\test_du03_workflow.py:270: in _upload
+    assert response.status_code == 201, response.text
+E   AssertionError: {"code":"internal_error","message":"鏈嶅姟鍣ㄥ鐞嗗け璐?,"retryable":true,"trace_id":"186e5e71eb74458f8640093bc4dfe0d8"}
+E   assert 500 == 201
+E    +  where 500 = <Response [500 Internal Server Error]>.status_code
+____ test_server_asr_failure_warns_and_preserves_decodable_original_audio _____
+tests\p3\test_du03_workflow.py:866: in test_server_asr_failure_warns_and_preserves_decodable_original_audio
+    asset = _upload(client, project["project_id"], video)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests\p3\test_du03_workflow.py:270: in _upload
+    assert response.status_code == 201, response.text
+E   AssertionError: {"code":"internal_error","message":"鏈嶅姟鍣ㄥ鐞嗗け璐?,"retryable":true,"trace_id":"fc758f9a63484f76aa7a9c8ff3a842c9"}
+E   assert 500 == 201
+E    +  where 500 = <Response [500 Internal Server Error]>.status_code
+_________ test_short_music_loops_and_muting_original_removes_its_tone _________
+tests\p3\test_du03_workflow.py:914: in test_short_music_loops_and_muting_original_removes_its_tone
+    asset = _upload(client, project["project_id"], video)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests\p3\test_du03_workflow.py:270: in _upload
+    assert response.status_code == 201, response.text
+E   AssertionError: {"code":"internal_error","message":"鏈嶅姟鍣ㄥ鐞嗗け璐?,"retryable":true,"trace_id":"9e258007b0704fe68c3f88a6245c263c"}
+E   assert 500 == 201
+E    +  where 500 = <Response [500 Internal Server Error]>.status_code
+_ test_concurrent_identical_assessment_submission_creates_one_job_and_conversation _
+tests\p3\test_du03_workflow.py:959: in test_concurrent_identical_assessment_submission_creates_one_job_and_conversation
+    asset = _upload(owner, project["project_id"], video)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests\p3\test_du03_workflow.py:270: in _upload
+    assert response.status_code == 201, response.text
+E   AssertionError: {"code":"internal_error","message":"鏈嶅姟鍣ㄥ鐞嗗け璐?,"retryable":true,"trace_id":"b5b3eacc69f5496b92aaddf76e60ce44"}
+E   assert 500 == 201
+E    +  where 500 = <Response [500 Internal Server Error]>.status_code
+________ test_simultaneous_fresh_key_assessments_share_one_atomic_job _________
+tests\p3\test_du03_workflow.py:1052: in test_simultaneous_fresh_key_assessments_share_one_atomic_job
+    asset = _upload(owner, project["project_id"], video)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests\p3\test_du03_workflow.py:270: in _upload
+    assert response.status_code == 201, response.text
+E   AssertionError: {"code":"internal_error","message":"鏈嶅姟鍣ㄥ鐞嗗け璐?,"retryable":true,"trace_id":"297470c7ea054b2cbfa9857c8abaeb19"}
+E   assert 500 == 201
+E    +  where 500 = <Response [500 Internal Server Error]>.status_code
+__ test_analysis_timeout_is_visible_and_retry_succeeds_without_stale_pointer __
+tests\p3\test_du03_workflow.py:1131: in test_analysis_timeout_is_visible_and_retry_succeeds_without_stale_pointer
+    asset = _upload(client, project["project_id"], video)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests\p3\test_du03_workflow.py:270: in _upload
+    assert response.status_code == 201, response.text
+E   AssertionError: {"code":"internal_error","message":"鏈嶅姟鍣ㄥ鐞嗗け璐?,"retryable":true,"trace_id":"4e7c71a03cdb4bb78c5b122056dc4dd2"}
+E   assert 500 == 201
+E    +  where 500 = <Response [500 Internal Server Error]>.status_code
+___ test_complete_workspace_restart_preserves_current_artifact_and_download ___
+tests\p3\test_du03_workflow.py:1178: in test_complete_workspace_restart_preserves_current_artifact_and_download
+    asset = _upload(client, project["project_id"], video)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests\p3\test_du03_workflow.py:270: in _upload
+    assert response.status_code == 201, response.text
+E   AssertionError: {"code":"internal_error","message":"鏈嶅姟鍣ㄥ鐞嗗け璐?,"retryable":true,"trace_id":"efd940d212df4f578c660f34407078ce"}
+E   assert 500 == 201
+E    +  where 500 = <Response [500 Internal Server Error]>.status_code
+_ test_selection_cache_uses_semantic_plan_and_supersedes_old_waiting_job[same-second_options0] _
+tests\p3\test_du03_workflow.py:1222: in test_selection_cache_uses_semantic_plan_and_supersedes_old_waiting_job
+    asset = _upload(client, project["project_id"], video)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests\p3\test_du03_workflow.py:270: in _upload
+    assert response.status_code == 201, response.text
+E   AssertionError: {"code":"internal_error","message":"鏈嶅姟鍣ㄥ鐞嗗け璐?,"retryable":true,"trace_id":"1ac7314672ee445e8993cafea4cfcfb5"}
+E   assert 500 == 201
+E    +  where 500 = <Response [500 Internal Server Error]>.status_code
+_ test_selection_cache_uses_semantic_plan_and_supersedes_old_waiting_job[fade-second_options1] _
+tests\p3\test_du03_workflow.py:1222: in test_selection_cache_uses_semantic_plan_and_supersedes_old_waiting_job
+    asset = _upload(client, project["project_id"], video)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests\p3\test_du03_workflow.py:270: in _upload
+    assert response.status_code == 201, response.text
+E   AssertionError: {"code":"internal_error","message":"鏈嶅姟鍣ㄥ鐞嗗け璐?,"retryable":true,"trace_id":"96b4c15d71504855a414ecbff466cb6c"}
+E   assert 500 == 201
+E    +  where 500 = <Response [500 Internal Server Error]>.status_code
+_ test_selection_cache_uses_semantic_plan_and_supersedes_old_waiting_job[mode-second_options2] _
+tests\p3\test_du03_workflow.py:1222: in test_selection_cache_uses_semantic_plan_and_supersedes_old_waiting_job
+    asset = _upload(client, project["project_id"], video)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests\p3\test_du03_workflow.py:270: in _upload
+    assert response.status_code == 201, response.text
+E   AssertionError: {"code":"internal_error","message":"鏈嶅姟鍣ㄥ鐞嗗け璐?,"retryable":true,"trace_id":"6c59424118b348908819f5f6964a6446"}
+E   assert 500 == 201
+E    +  where 500 = <Response [500 Internal Server Error]>.status_code
+__ test_new_assessment_supersedes_old_waiting_and_goal_aba_stays_consistent ___
+tests\p3\test_du03_workflow.py:1276: in test_new_assessment_supersedes_old_waiting_and_goal_aba_stays_consistent
+    asset = _upload(client, project["project_id"], video)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests\p3\test_du03_workflow.py:270: in _upload
+    assert response.status_code == 201, response.text
+E   AssertionError: {"code":"internal_error","message":"鏈嶅姟鍣ㄥ鐞嗗け璐?,"retryable":true,"trace_id":"825419289ccb4174a550399acd038193"}
+E   assert 500 == 201
+E    +  where 500 = <Response [500 Internal Server Error]>.status_code
+________ test_analysis_cache_restart_and_semantic_invalidation_matrix _________
+tests\p3\test_du03_workflow.py:1327: in test_analysis_cache_restart_and_semantic_invalidation_matrix
+    asset = _upload(client, project["project_id"], video)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests\p3\test_du03_workflow.py:270: in _upload
+    assert response.status_code == 201, response.text
+E   AssertionError: {"code":"internal_error","message":"鏈嶅姟鍣ㄥ鐞嗗け璐?,"retryable":true,"trace_id":"6df594011be74f93a8e8f50f6965046d"}
+E   assert 500 == 201
+E    +  where 500 = <Response [500 Internal Server Error]>.status_code
+_ test_analysis_cache_does_not_reanalyze_render_only_or_project_metadata_changes _
+tests\p3\test_du03_workflow.py:1442: in test_analysis_cache_does_not_reanalyze_render_only_or_project_metadata_changes
+    asset = _upload(client, project["project_id"], video)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests\p3\test_du03_workflow.py:270: in _upload
+    assert response.status_code == 201, response.text
+E   AssertionError: {"code":"internal_error","message":"鏈嶅姟鍣ㄥ鐞嗗け璐?,"retryable":true,"trace_id":"a7da5b71681a4274a1a790b01c67eb36"}
+E   assert 500 == 201
+E    +  where 500 = <Response [500 Internal Server Error]>.status_code
+__ test_server_validator_boundary_rounding_is_repaired_reviewed_and_rendered __
+tests\p3\test_du03_workflow.py:1491: in test_server_validator_boundary_rounding_is_repaired_reviewed_and_rendered
+    asset = _upload(client, project["project_id"], video)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests\p3\test_du03_workflow.py:270: in _upload
+    assert response.status_code == 201, response.text
+E   AssertionError: {"code":"internal_error","message":"鏈嶅姟鍣ㄥ鐞嗗け璐?,"retryable":true,"trace_id":"e93d391ad6a8450cb171c6349a7630cd"}
+E   assert 500 == 201
+E    +  where 500 = <Response [500 Internal Server Error]>.status_code
+______ test_server_validator_submicrosecond_boundary_round_trip_renders _______
+tests\p3\test_du03_workflow.py:1551: in test_server_validator_submicrosecond_boundary_round_trip_renders
+    asset = _upload(client, project["project_id"], video)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests\p3\test_du03_workflow.py:270: in _upload
+    assert response.status_code == 201, response.text
+E   AssertionError: {"code":"internal_error","message":"鏈嶅姟鍣ㄥ鐞嗗け璐?,"retryable":true,"trace_id":"16e410ca32774c0a967bb22843fcd44b"}
+E   assert 500 == 201
+E    +  where 500 = <Response [500 Internal Server Error]>.status_code
+_ test_server_validator_exhaustion_preserves_previous_artifact_and_events[unknown-invalid_clip0-SOURCE_UNKNOWN] _
+tests\p3\test_du03_workflow.py:1599: in test_server_validator_exhaustion_preserves_previous_artifact_and_events
+    asset = _upload(client, project["project_id"], video)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests\p3\test_du03_workflow.py:270: in _upload
+    assert response.status_code == 201, response.text
+E   AssertionError: {"code":"internal_error","message":"鏈嶅姟鍣ㄥ鐞嗗け璐?,"retryable":true,"trace_id":"cf85442e2fb14bd199b21602c9ff4b51"}
+E   assert 500 == 201
+E    +  where 500 = <Response [500 Internal Server Error]>.status_code
+_ test_server_validator_exhaustion_preserves_previous_artifact_and_events[nan-invalid_clip1-TIME_FINITE] _
+tests\p3\test_du03_workflow.py:1599: in test_server_validator_exhaustion_preserves_previous_artifact_and_events
+    asset = _upload(client, project["project_id"], video)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests\p3\test_du03_workflow.py:270: in _upload
+    assert response.status_code == 201, response.text
+E   AssertionError: {"code":"internal_error","message":"鏈嶅姟鍣ㄥ鐞嗗け璐?,"retryable":true,"trace_id":"bd2b7c868ba446f98a669486161ec8b5"}
+E   assert 500 == 201
+E    +  where 500 = <Response [500 Internal Server Error]>.status_code
+_ test_server_validator_exhaustion_preserves_previous_artifact_and_events[range-invalid_clip2-TIME_RANGE] _
+tests\p3\test_du03_workflow.py:1599: in test_server_validator_exhaustion_preserves_previous_artifact_and_events
+    asset = _upload(client, project["project_id"], video)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests\p3\test_du03_workflow.py:270: in _upload
+    assert response.status_code == 201, response.text
+E   AssertionError: {"code":"internal_error","message":"鏈嶅姟鍣ㄥ鐞嗗け璐?,"retryable":true,"trace_id":"c40dd92300a14ca88703788d442aed83"}
+E   assert 500 == 201
+E    +  where 500 = <Response [500 Internal Server Error]>.status_code
+________ test_server_selection_cannot_invoke_render_tool_outside_stage ________
+tests\p3\test_du03_workflow.py:1657: in test_server_selection_cannot_invoke_render_tool_outside_stage
+    asset = _upload(client, project["project_id"], video)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests\p3\test_du03_workflow.py:270: in _upload
+    assert response.status_code == 201, response.text
+E   AssertionError: {"code":"internal_error","message":"鏈嶅姟鍣ㄥ鐞嗗け璐?,"retryable":true,"trace_id":"0426cf045f894c8e85d23f9cef84a8bf"}
+E   assert 500 == 201
+E    +  where 500 = <Response [500 Internal Server Error]>.status_code
+____ test_existing_but_stale_approval_is_rejected_before_job_queue[False] _____
+tests\p3\test_du03_workflow.py:1684: in test_existing_but_stale_approval_is_rejected_before_job_queue
+    asset = _upload(client, project["project_id"], video)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests\p3\test_du03_workflow.py:270: in _upload
+    assert response.status_code == 201, response.text
+E   AssertionError: {"code":"internal_error","message":"鏈嶅姟鍣ㄥ鐞嗗け璐?,"retryable":true,"trace_id":"bd1481c89d9c4fc5942a21df6735717e"}
+E   assert 500 == 201
+E    +  where 500 = <Response [500 Internal Server Error]>.status_code
+_____ test_existing_but_stale_approval_is_rejected_before_job_queue[True] _____
+tests\p3\test_du03_workflow.py:1684: in test_existing_but_stale_approval_is_rejected_before_job_queue
+    asset = _upload(client, project["project_id"], video)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests\p3\test_du03_workflow.py:270: in _upload
+    assert response.status_code == 201, response.text
+E   AssertionError: {"code":"internal_error","message":"鏈嶅姟鍣ㄥ鐞嗗け璐?,"retryable":true,"trace_id":"37a084c1e17044a09ac5d116cbfee375"}
+E   assert 500 == 201
+E    +  where 500 = <Response [500 Internal Server Error]>.status_code
+________ test_s2_gap_pickup_traceability_and_scoped_cache_invalidation ________
+tests\p3\test_du03_workflow.py:1750: in test_s2_gap_pickup_traceability_and_scoped_cache_invalidation
+    first = _upload(client, project["project_id"], interview, key="s2-interview")
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests\p3\test_du03_workflow.py:270: in _upload
+    assert response.status_code == 201, response.text
+E   AssertionError: {"code":"internal_error","message":"鏈嶅姟鍣ㄥ鐞嗗け璐?,"retryable":true,"trace_id":"e9128592972b450f9cbdf4e410821c80"}
+E   assert 500 == 201
+E    +  where 500 = <Response [500 Internal Server Error]>.status_code
+_____ test_s2_assessment_rejects_fabricated_evidence_for_missing_footage ______
+tests\p3\test_du03_workflow.py:1894: in test_s2_assessment_rejects_fabricated_evidence_for_missing_footage
+    asset = _upload(client, project["project_id"], video)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests\p3\test_du03_workflow.py:270: in _upload
+    assert response.status_code == 201, response.text
+E   AssertionError: {"code":"internal_error","message":"鏈嶅姟鍣ㄥ鐞嗗け璐?,"retryable":true,"trace_id":"ff906389d4474f70bc77788cc4e62df3"}
+E   assert 500 == 201
+E    +  where 500 = <Response [500 Internal Server Error]>.status_code
+_ test_retry_of_waiting_analysis_job_is_completed_by_current_approval[assessment] _
+tests\p3\test_du03_workflow.py:1927: in test_retry_of_waiting_analysis_job_is_completed_by_current_approval
+    asset = _upload(client, project["project_id"], video)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests\p3\test_du03_workflow.py:270: in _upload
+    assert response.status_code == 201, response.text
+E   AssertionError: {"code":"internal_error","message":"鏈嶅姟鍣ㄥ鐞嗗け璐?,"retryable":true,"trace_id":"b3d690571cc64d43a01c1e3d718e5b42"}
+E   assert 500 == 201
+E    +  where 500 = <Response [500 Internal Server Error]>.status_code
+_ test_retry_of_waiting_analysis_job_is_completed_by_current_approval[selection] _
+tests\p3\test_du03_workflow.py:1927: in test_retry_of_waiting_analysis_job_is_completed_by_current_approval
+    asset = _upload(client, project["project_id"], video)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests\p3\test_du03_workflow.py:270: in _upload
+    assert response.status_code == 201, response.text
+E   AssertionError: {"code":"internal_error","message":"鏈嶅姟鍣ㄥ鐞嗗け璐?,"retryable":true,"trace_id":"04875281b13f444eb679b6bf5094e32d"}
+E   assert 500 == 201
+E    +  where 500 = <Response [500 Internal Server Error]>.status_code
+_ test_new_assessment_immediately_fences_old_selection_and_render[selection] __
+tests\p3\test_du03_workflow.py:1982: in test_new_assessment_immediately_fences_old_selection_and_render
+    asset = _upload(client, project["project_id"], video)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests\p3\test_du03_workflow.py:270: in _upload
+    assert response.status_code == 201, response.text
+E   AssertionError: {"code":"internal_error","message":"鏈嶅姟鍣ㄥ鐞嗗け璐?,"retryable":true,"trace_id":"5cb3fa6db960426d9768f64d674c37d5"}
+E   assert 500 == 201
+E    +  where 500 = <Response [500 Internal Server Error]>.status_code
+___ test_new_assessment_immediately_fences_old_selection_and_render[render] ___
+tests\p3\test_du03_workflow.py:1982: in test_new_assessment_immediately_fences_old_selection_and_render
+    asset = _upload(client, project["project_id"], video)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests\p3\test_du03_workflow.py:270: in _upload
+    assert response.status_code == 201, response.text
+E   AssertionError: {"code":"internal_error","message":"鏈嶅姟鍣ㄥ鐞嗗け璐?,"retryable":true,"trace_id":"8e2a8233066643fdae570fe8df6b8875"}
+E   assert 500 == 201
+E    +  where 500 = <Response [500 Internal Server Error]>.status_code
+______ test_running_old_render_can_only_be_historical_after_goal_change _______
+tests\p3\test_du03_workflow.py:2039: in test_running_old_render_can_only_be_historical_after_goal_change
+    asset = _upload(client, project["project_id"], video)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests\p3\test_du03_workflow.py:270: in _upload
+    assert response.status_code == 201, response.text
+E   AssertionError: {"code":"internal_error","message":"鏈嶅姟鍣ㄥ鐞嗗け璐?,"retryable":true,"trace_id":"ca5084cf097b46ddb3b92ec27bc73f70"}
+E   assert 500 == 201
+E    +  where 500 = <Response [500 Internal Server Error]>.status_code
+_ test_delete_cancels_queued_or_waiting_job_and_reclaims_only_target_project[False] _
+tests\p3\test_du03_workflow.py:2091: in test_delete_cancels_queued_or_waiting_job_and_reclaims_only_target_project
+    asset = _upload(client, project["project_id"], video)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests\p3\test_du03_workflow.py:270: in _upload
+    assert response.status_code == 201, response.text
+E   AssertionError: {"code":"internal_error","message":"鏈嶅姟鍣ㄥ鐞嗗け璐?,"retryable":true,"trace_id":"d18ca809f2e143e28ab2b87a6be067e7"}
+E   assert 500 == 201
+E    +  where 500 = <Response [500 Internal Server Error]>.status_code
+_ test_delete_cancels_queued_or_waiting_job_and_reclaims_only_target_project[True] _
+tests\p3\test_du03_workflow.py:2091: in test_delete_cancels_queued_or_waiting_job_and_reclaims_only_target_project
+    asset = _upload(client, project["project_id"], video)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests\p3\test_du03_workflow.py:270: in _upload
+    assert response.status_code == 201, response.text
+E   AssertionError: {"code":"internal_error","message":"鏈嶅姟鍣ㄥ鐞嗗け璐?,"retryable":true,"trace_id":"8dc27d4069a548d7b888e51bae760dde"}
+E   assert 500 == 201
+E    +  where 500 = <Response [500 Internal Server Error]>.status_code
+_ test_running_worker_delete_waits_for_cancellation_and_late_reply_cannot_resurrect _
+tests\p3\test_du03_workflow.py:2155: in test_running_worker_delete_waits_for_cancellation_and_late_reply_cannot_resurrect
+    asset = _upload(client, project["project_id"], video)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests\p3\test_du03_workflow.py:270: in _upload
+    assert response.status_code == 201, response.text
+E   AssertionError: {"code":"internal_error","message":"鏈嶅姟鍣ㄥ鐞嗗け璐?,"retryable":true,"trace_id":"ff521a359b3443c1b3a74ea8efd462a6"}
+E   assert 500 == 201
+E    +  where 500 = <Response [500 Internal Server Error]>.status_code
+_____ test_delete_completed_project_removes_approvals_artifact_and_media ______
+tests\p3\test_du03_workflow.py:2215: in test_delete_completed_project_removes_approvals_artifact_and_media
+    asset = _upload(client, project["project_id"], video)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests\p3\test_du03_workflow.py:270: in _upload
+    assert response.status_code == 201, response.text
+E   AssertionError: {"code":"internal_error","message":"鏈嶅姟鍣ㄥ鐞嗗け璐?,"retryable":true,"trace_id":"32e09dd840d747f5a85e42cef4031a3a"}
+E   assert 500 == 201
+E    +  where 500 = <Response [500 Internal Server Error]>.status_code
+_ test_fade_single_or_too_short_clips_have_visible_safe_fallback[single-clips0-\u53ea\u6709\u4e00\u4e2a\u7247\u6bb5] _
+tests\p3\test_du03_workflow.py:2275: in test_fade_single_or_too_short_clips_have_visible_safe_fallback
+    asset = _upload(client, project["project_id"], video)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests\p3\test_du03_workflow.py:270: in _upload
+    assert response.status_code == 201, response.text
+E   AssertionError: {"code":"internal_error","message":"鏈嶅姟鍣ㄥ鐞嗗け璐?,"retryable":true,"trace_id":"f1ad372b61ec4649b366b3bf7196483c"}
+E   assert 500 == 201
+E    +  where 500 = <Response [500 Internal Server Error]>.status_code
+_ test_fade_single_or_too_short_clips_have_visible_safe_fallback[short-clips1-\u592a\u77ed] _
+tests\p3\test_du03_workflow.py:2275: in test_fade_single_or_too_short_clips_have_visible_safe_fallback
+    asset = _upload(client, project["project_id"], video)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests\p3\test_du03_workflow.py:270: in _upload
+    assert response.status_code == 201, response.text
+E   AssertionError: {"code":"internal_error","message":"鏈嶅姟鍣ㄥ鐞嗗け璐?,"retryable":true,"trace_id":"3583364fc89b433fb85b6b7d2cb7b747"}
+E   assert 500 == 201
+E    +  where 500 = <Response [500 Internal Server Error]>.status_code
+_____ test_music_mix_fade_and_missing_or_corrupt_music_fallback[missing] ______
+tests\p3\test_du03_workflow.py:2308: in test_music_mix_fade_and_missing_or_corrupt_music_fallback
+    asset = _upload(client, project["project_id"], video)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests\p3\test_du03_workflow.py:270: in _upload
+    assert response.status_code == 201, response.text
+E   AssertionError: {"code":"internal_error","message":"鏈嶅姟鍣ㄥ鐞嗗け璐?,"retryable":true,"trace_id":"5a0cfce71d7b4182a0d5c76a2b15daa6"}
+E   assert 500 == 201
+E    +  where 500 = <Response [500 Internal Server Error]>.status_code
+_____ test_music_mix_fade_and_missing_or_corrupt_music_fallback[corrupt] ______
+tests\p3\test_du03_workflow.py:2308: in test_music_mix_fade_and_missing_or_corrupt_music_fallback
+    asset = _upload(client, project["project_id"], video)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests\p3\test_du03_workflow.py:270: in _upload
+    assert response.status_code == 201, response.text
+E   AssertionError: {"code":"internal_error","message":"鏈嶅姟鍣ㄥ鐞嗗け璐?,"retryable":true,"trace_id":"7f07bbf5f47d47909ed11fcbab9e3212"}
+E   assert 500 == 201
+E    +  where 500 = <Response [500 Internal Server Error]>.status_code
+============================== warnings summary ===============================
+..\AIclip-phase3-du05\.venv\Lib\site-packages\fastapi\testclient.py:1
+  C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-phase3-du05\.venv\Lib\site-packages\fastapi\testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.
+    from starlette.testclient import TestClient as TestClient  # noqa
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ===========================
+FAILED tests/p3/test_du03.py::test_audio_asset_upload_probe_and_media_download
+FAILED tests/p3/test_du03_workflow.py::test_custom_assessment_prompt_keeps_goal_and_exact_skill_nodes
+FAILED tests/p3/test_du03_workflow.py::test_default_assessment_prompt_grounding_and_preset_metadata
+FAILED tests/p3/test_du03_workflow.py::test_collaborative_real_api_local_provider_ffmpeg_cache_and_failure_recovery
+FAILED tests/p3/test_du03_workflow.py::test_auto_mode_uses_server_side_approvals_without_waiting
+FAILED tests/p3/test_du03_workflow.py::test_fine_mode_requires_preference_before_cut_and_render
+FAILED tests/p3/test_du03_workflow.py::test_server_subtitles_persist_mapped_vtt_and_are_burned_into_real_frames
+FAILED tests/p3/test_du03_workflow.py::test_server_silent_input_skips_asr_and_exports_legal_silent_audio
+FAILED tests/p3/test_du03_workflow.py::test_server_asr_failure_warns_and_preserves_decodable_original_audio
+FAILED tests/p3/test_du03_workflow.py::test_short_music_loops_and_muting_original_removes_its_tone
+FAILED tests/p3/test_du03_workflow.py::test_concurrent_identical_assessment_submission_creates_one_job_and_conversation
+FAILED tests/p3/test_du03_workflow.py::test_simultaneous_fresh_key_assessments_share_one_atomic_job
+FAILED tests/p3/test_du03_workflow.py::test_analysis_timeout_is_visible_and_retry_succeeds_without_stale_pointer
+FAILED tests/p3/test_du03_workflow.py::test_complete_workspace_restart_preserves_current_artifact_and_download
+FAILED tests/p3/test_du03_workflow.py::test_selection_cache_uses_semantic_plan_and_supersedes_old_waiting_job[same-second_options0]
+FAILED tests/p3/test_du03_workflow.py::test_selection_cache_uses_semantic_plan_and_supersedes_old_waiting_job[fade-second_options1]
+FAILED tests/p3/test_du03_workflow.py::test_selection_cache_uses_semantic_plan_and_supersedes_old_waiting_job[mode-second_options2]
+FAILED tests/p3/test_du03_workflow.py::test_new_assessment_supersedes_old_waiting_and_goal_aba_stays_consistent
+FAILED tests/p3/test_du03_workflow.py::test_analysis_cache_restart_and_semantic_invalidation_matrix
+FAILED tests/p3/test_du03_workflow.py::test_analysis_cache_does_not_reanalyze_render_only_or_project_metadata_changes
+FAILED tests/p3/test_du03_workflow.py::test_server_validator_boundary_rounding_is_repaired_reviewed_and_rendered
+FAILED tests/p3/test_du03_workflow.py::test_server_validator_submicrosecond_boundary_round_trip_renders
+FAILED tests/p3/test_du03_workflow.py::test_server_validator_exhaustion_preserves_previous_artifact_and_events[unknown-invalid_clip0-SOURCE_UNKNOWN]
+FAILED tests/p3/test_du03_workflow.py::test_server_validator_exhaustion_preserves_previous_artifact_and_events[nan-invalid_clip1-TIME_FINITE]
+FAILED tests/p3/test_du03_workflow.py::test_server_validator_exhaustion_preserves_previous_artifact_and_events[range-invalid_clip2-TIME_RANGE]
+FAILED tests/p3/test_du03_workflow.py::test_server_selection_cannot_invoke_render_tool_outside_stage
+FAILED tests/p3/test_du03_workflow.py::test_existing_but_stale_approval_is_rejected_before_job_queue[False]
+FAILED tests/p3/test_du03_workflow.py::test_existing_but_stale_approval_is_rejected_before_job_queue[True]
+FAILED tests/p3/test_du03_workflow.py::test_s2_gap_pickup_traceability_and_scoped_cache_invalidation
+FAILED tests/p3/test_du03_workflow.py::test_s2_assessment_rejects_fabricated_evidence_for_missing_footage
+FAILED tests/p3/test_du03_workflow.py::test_retry_of_waiting_analysis_job_is_completed_by_current_approval[assessment]
+FAILED tests/p3/test_du03_workflow.py::test_retry_of_waiting_analysis_job_is_completed_by_current_approval[selection]
+FAILED tests/p3/test_du03_workflow.py::test_new_assessment_immediately_fences_old_selection_and_render[selection]
+FAILED tests/p3/test_du03_workflow.py::test_new_assessment_immediately_fences_old_selection_and_render[render]
+FAILED tests/p3/test_du03_workflow.py::test_running_old_render_can_only_be_historical_after_goal_change
+FAILED tests/p3/test_du03_workflow.py::test_delete_cancels_queued_or_waiting_job_and_reclaims_only_target_project[False]
+FAILED tests/p3/test_du03_workflow.py::test_delete_cancels_queued_or_waiting_job_and_reclaims_only_target_project[True]
+FAILED tests/p3/test_du03_workflow.py::test_running_worker_delete_waits_for_cancellation_and_late_reply_cannot_resurrect
+FAILED tests/p3/test_du03_workflow.py::test_delete_completed_project_removes_approvals_artifact_and_media
+FAILED tests/p3/test_du03_workflow.py::test_fade_single_or_too_short_clips_have_visible_safe_fallback[single-clips0-\u53ea\u6709\u4e00\u4e2a\u7247\u6bb5]
+FAILED tests/p3/test_du03_workflow.py::test_fade_single_or_too_short_clips_have_visible_safe_fallback[short-clips1-\u592a\u77ed]
+FAILED tests/p3/test_du03_workflow.py::test_music_mix_fade_and_missing_or_corrupt_music_fallback[missing]
+FAILED tests/p3/test_du03_workflow.py::test_music_mix_fade_and_missing_or_corrupt_music_fallback[corrupt]
+43 failed, 198 passed, 1 warning, 9 subtests passed in 345.63s (0:05:45)

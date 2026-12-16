@@ -6,11 +6,12 @@
 
 | 职责 | 工作区/分支 | 基线/当前产品 | 正在执行 |
 | --- | --- | --- | --- |
-| 主恢复入口/DU-05原候选 | `AIclip-phase3-du05` / `feat/phase3-du05` | 产品`6e3ce79`，归档HEAD`9f4c1f95c8996d3285d3fb8b065046d1c3c476fd` | 原候选固定不动，保存Review原始证据与后续准备 |
-| DU-05修复候选/R2 | `AIclip-phase3-du05-fixes` / `fix/phase3-du05-r1` | 固定HEAD`5fbdd26774ea6bf8f42df3e1059464762c1ad30e`（产品0720ded，补强测试24acdb3） | Developer根241＋9子测试/前端81/E2E19通过，独立R2正在新固定候选上执行，尚未签通过 |
-| DU-06 Developer | `AIclip-phase3-du06` / `feat/phase3-du06` | 从`9f4c1f9`隔离；自身venv/npm依赖已安装成功 | Registry/转场/关键帧/混合预览D1～D3；之后需整合DU-05固定修复 |
-| DU-07 DSP Developer | `AIclip-phase3-du07` / `feat/phase3-du07` | 从`659497f474beba3eaf870c6a4ad808170671e2c2`隔离 | 先实现内部受控DSP模块/定向测试，暂不改共享Renderer/IR/API；待DU06固定后集成，不是DU07整体验收 |
-| DU-07准备 | 主恢复工作区`docs/evidence/DU-07/preflight/`、`normalization-probe/`、`normalization-review/` | 不改产品 | 原始DSP12/13；新有界归一化12 native case通过但强限幅损伤动态，独立核查失败边界中；非产品验收 |
+| 主恢复入口/DU-05原候选 | `AIclip-phase3-du05` / `feat/phase3-du05` | 产品`6e3ce79`，归档HEAD以恢复时git为准（本轮新增存档见下） | 原候选固定不动；保存R2中断原始证据/交接；产品仍原候选，不伪称修复 |
+| DU-05修复候选/R2（历史固定候选） | `AIclip-phase3-du05-fixes` / `fix/phase3-du05-r1` | 固定HEAD`5fbdd26774ea6bf8f42df3e1059464762c1ad30e`（产品0720ded，补强测试24acdb3），已push存档 | 独立R2中断：发现`DU05-R2-F01 High`（E6历史rebase仍错），E2E19过但第二次根pytest 43 failed（上传500）保留待查；不得签通过 |
+| DU-05 R2-F01 E6修复 | `AIclip-phase3-du05-r2fix` / `fix/phase3-du05-r2` | 从`5fbdd267`隔离新建；新Flash Developer正在处理 | 按R2证据重做历史字幕语义修复/新增回归/首红保留；尚未完成或复审 |
+| DU-06 Developer | `AIclip-phase3-du06` / `feat/phase3-du06` | HEAD`f2f187056889ee8fed1e712dd99b5c668bb487fd`，DU06实现`f695650`；正在merge `5fbdd267`，6文件冲突尚未提交 | 新Flash Developer正在保留DU06效果语义与DU05六项修复解决冲突并回归；旧DU06证据显示此前267 passed/前端85/E2E21/24扩展，非合入后最终结果 |
+| DU-07 DSP Developer | `AIclip-phase3-du07` / `feat/phase3-du07` | 基线`659497f`；D1`3032358`、实现`be71929`、证据`f3492b6`，clean且已push/回读 | 内部受控`server/audio_dsp.py`与42项真实FFmpeg测试/25向量已完成；仅内部模块，不是DU07全流程/AT/R2通过；待独立审查与DU06固定后集成 |
+| DU-07准备 | 主恢复工作区`docs/evidence/DU-07/preflight/`、`normalization-probe/`、`normalization-review/` | 不改产品 | 原始DSP12/13；新有界归一化12 native case通过但强限幅损伤动态，独立8风险/反例完成；非产品验收 |
 | DU-08准备 | 主恢复工作区`docs/evidence/DU-08/preflight/` | 不改产品 | [12组原生FFmpeg实验](DU-08/preflight/summary.md)通过，仅可行性而非AT通过 |
 
 所有目录均在`C:\Users\lpp\AppData\Local\Temp\opencode\`下；不要覆盖或清理未提交证据，勿触碰同级DU-09。
@@ -26,6 +27,9 @@
 - 新有界归一化协作已结束，见[报告](DU-07/normalization-probe/report.md)：最多6轮有界增益+限峰/独立AAC复测，12 native case通过；原V12在5轮达AAC -16.06 LUFS/-1.72 dBTP，代价为约30 dB瞬时限幅和明显动态压缩，不能静默应用或绕过手改保护。首轮旁路簿记脚本失败保留，原双遍loudnorm失败不改写。新独立Flash协作`ses_d852cf85fffeZl51TM7Vmv73HE`只写`normalization-review/`亲自核查短音频/增益上限/未授权动态/峰值及失败边界；仍不是DU07产品验收。
 - 上述独立DSP审查已结束：[8项风险/实际反例](DU-07/normalization-review/report.md)。测量/63媒体hash/25轮参数真实性通过，另实触发ceiling/gain-bound/max-attempts等安全失败；未误发成功。但native无动态授权门、短音频误归静音、WAV自动探测异常、sample limiter高频真峰值失败/平台、资源治理等不能直接产品化。后续DU07先在独立分支实现可复用受控DSP模块与真实测试，等DU06固定契约后集成统一命令/API/预览；不另建永久渲染入口，不以模块通过签AT。
 - DU-07 DSP Flash Developer `ses_d85206f88ffeKqP5JrPlZgeBdr`已在上述新工作区开工，范围限定新增内部`server/audio_dsp.py`/局部类型、`tests/p3/test_du07_dsp*.py`及`dsp-implementation/`证据；显式动态许可、有限JSON、样本流式处理、配额/取消/超时、PCM/AAC独立发布前门、短音频状态与首失败必须实际测试。不改DU06正在实现的共享Renderer/IR/API/前端，避免并发冲突。最终还须接同一命令/保护/授权/预览与独立Reviewer，不将内部许可布尔冒充用户授权。
+- DU-07 DSP Flash Developer `ses_d85206f88ffeKqP5JrPlZgeBdr` 已完成本地提交并经主会话核对/推送：`feat/phase3-du07` 的 D1 契约`3032358`、实现+测试`be71929`、证据`f3492b6`（clean）；42项真实FFmpeg测试、25向量、首红/捕获脚本首错均存档。仍是内部`server/audio_dsp.py`模块，不是DU07产品全流程、R031/AT031、独立R-07-2或HC07通过；未运行2h/听感/API/DB/授权/预览链路。
+- 02:21–02:29 左右独立R2 Reviewer（默认模型）完成部分实际实验后多次报协作模型配额错误，未产出最终R2报告；其原始输出已原样复制至主工作区[review-r2-interrupted](DU-05/review-r2-interrupted/INDEX.md)。原修复目录的未跟踪`review-r2/`保持不动。`findings-early.md`确认F01 High；E2E实际19 passed；第二次根pytest实际43 failed（DU03上传500，与E2E并发窗口重叠但根因未证实），不得把R2写成通过或把根测试写成绿色。DU06默认Developer也在合并冲突中因配额中断（现场保留，WIP未被清理）。
+- 约09:55本轮恢复后已启动两个新的Flash协作：DU05-R2-F01修复Developer（新隔离`AIclip-phase3-du05-r2fix`、分支`fix/phase3-du05-r2`，仅改服务端历史rebase/测试/证据，先保留首红）与DU06合并整合Developer（原`AIclip-phase3-du06`现场继续解决六文件冲突，保留双侧语义/证据）。两者输出完成前不得重复执行其测试或修改其工作区；完成后主会话核对提交/原始日志并推进独立R2/R06。
 - 实际开发模型费用/Token未知，不填0；没有受控速度对照，不宣称加速倍数。
 
 ## DU-05正式R1：退回修复
@@ -48,6 +52,7 @@
 - DU07前期三轮DSP契约/失败与命令已归档并回读`95fdab723d11d43c176e8ee2a754017b1dd2df78`，不含大媒体或产品变更。
 - 新有界归一化方案/首失败`aebc2a645b04e2a34e435774d9598d2111a1c953`、独立风险报告/反例`659497f474beba3eaf870c6a4ad808170671e2c2`均已push并ls-remote核对；只是证据分支，不代表产品修复或验收通过。
 - DU-05修复分支已单独`git push -u origin fix/phase3-du05-r1`并ls-remote确认`5fbdd26774ea6bf8f42df3e1059464762c1ad30e`；未建PR/合并/发布。主存档分支和修复分支目前分别保留原候选/最新预研与固定修复，最终整合需保护两侧证据。
+- DU-07 DSP模块分支已`git push -u origin feat/phase3-du07`并ls-remote确认`f3492b6af78f26bc59a1a1865d587ee0c8009c3c`；只包含内部模块/测试与证据，不是验收通过。R2中断原始输出另存入主工作区`docs/evidence/DU-05/review-r2-interrupted/`并随主存档分支提交。
 - 分支push不触发当前仅main push/PR的CI；未主动创建产品PR，不把本地结果说成远端CI。后续稳定修复和DU-06～08依次归档并核对SHA。
 - HC-04 PR #23仍未有人类签核；HC-04～08可延期但不能算通过。正式真实Qwen/ASR验收仍缺新配置/费用授权，完成无关工程工作后再明确列待办。
 

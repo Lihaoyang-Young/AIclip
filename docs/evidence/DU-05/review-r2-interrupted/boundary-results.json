@@ -1,0 +1,140 @@
+[
+  {
+    "case": "E1",
+    "same_key_statuses": [
+      200,
+      202
+    ],
+    "same_job": true,
+    "second_write_cas": {
+      "code": "revision_conflict",
+      "message": "项目版本已变化，请重新加载后创建任务",
+      "retryable": false,
+      "trace_id": "c5077e38a2104da6a6f8b1d8cda37e57",
+      "current_revision": 5
+    },
+    "replay_after_rename": 200,
+    "provider_calls": 0
+  },
+  {
+    "case": "E5-manual",
+    "mode": "manual",
+    "status": "cancelled",
+    "code": "proposal_stale",
+    "result": null,
+    "authorization_docs": 0
+  },
+  {
+    "case": "E5-undo",
+    "mode": "undo",
+    "status": "cancelled",
+    "code": "proposal_stale",
+    "result": null,
+    "authorization_docs": 0
+  },
+  {
+    "case": "E5-redo",
+    "mode": "redo",
+    "status": "cancelled",
+    "code": "proposal_stale",
+    "result": null,
+    "authorization_docs": 0
+  },
+  {
+    "case": "E5-cancel",
+    "mode": "cancel",
+    "status": "cancelled",
+    "code": "cancelled",
+    "result": null,
+    "authorization_docs": 0
+  },
+  {
+    "case": "E5-lease",
+    "mode": "lease",
+    "status": "running",
+    "code": null,
+    "result": null,
+    "authorization_docs": 0
+  },
+  {
+    "case": "E7",
+    "error": "Traceback (most recent call last):\n  File \"C:\\Users\\lpp\\AppData\\Local\\Temp\\opencode\\AIclip-phase3-du05-fixes\\docs\\evidence\\DU-05\\review-r2\\repro_boundaries.py\", line 209, in main\n    try: r = {\"case\": name, **cases[name]()}\n                              ~~~~~~~~~~~^^\n  File \"C:\\Users\\lpp\\AppData\\Local\\Temp\\opencode\\AIclip-phase3-du05-fixes\\docs\\evidence\\DU-05\\review-r2\\repro_boundaries.py\", line 156, in e7\n    assert fresh[key] == normalized[key], key\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: render_options\n"
+  },
+  {
+    "case": "E8-bound",
+    "global_limit_1001": "413 timeline_limit",
+    "max_grants": 8000,
+    "artificial_overbound": [
+      "failed",
+      "authorization_limit"
+    ],
+    "timeline_unchanged": true
+  },
+  {
+    "case": "E2-original",
+    "manual_protection": [
+      "duration_us",
+      "source_in",
+      "source_out"
+    ],
+    "manual_duration": 2500000,
+    "final_duration": 2500000,
+    "job_status": "waiting_approval",
+    "authorization_docs": 0,
+    "consumption_docs": 0,
+    "reproduces": false
+  },
+  {
+    "case": "E6-original",
+    "restored_revision": 3,
+    "restored_cues": 1,
+    "undo_kinds": [
+      "manual"
+    ],
+    "undo_revision": 4,
+    "undo_cues": 1,
+    "undo_pending": false,
+    "export_status": 202,
+    "export_code": null,
+    "reproduces": false
+  },
+  {
+    "case": "E8-original",
+    "conflicts": 21,
+    "job_status": "waiting_approval",
+    "approve21": [
+      201,
+      null
+    ],
+    "approve20": [
+      409,
+      "revision_conflict"
+    ],
+    "authorization_docs": 21,
+    "reproduces": false
+  },
+  {
+    "case": "E3",
+    "agent": [
+      "failed",
+      "source_out_of_range"
+    ],
+    "gui": [
+      422,
+      "source_out_of_range"
+    ],
+    "timeline_docs_project_unchanged": [
+      true,
+      true,
+      true
+    ],
+    "passed": true
+  },
+  {
+    "case": "E4",
+    "rollback_all": true,
+    "retry_status": 201,
+    "consumption_count": 1,
+    "passed": true
+  }
+]
