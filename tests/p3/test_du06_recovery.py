@@ -1,6 +1,8 @@
 """Recovery integration: DU06 workspace fields must retain DU05 E7 snapshots."""
 from __future__ import annotations
 
+import threading
+
 from server.effects import registry
 from tests.p3.test_du05 import (
     AgentProvider, _add, _csrf, _job_by_id, _prepare_stack, _workspace,
@@ -33,7 +35,14 @@ def test_du06_workspace_registry_and_preview_share_read_snapshot(tmp_path, monke
                 assert project_id == pid
                 assert ref == before["timeline_ref"]
                 called.append(True)
-                assert worker.run_once()
+                result = []
+                thread = threading.Thread(
+                    target=lambda: result.append(worker.run_once()), daemon=True,
+                )
+                thread.start()
+                thread.join(20)
+                assert not thread.is_alive()
+                assert result == [True]
 
             with monkeypatch.context() as m:
                 m.setattr(workspace_module, "_after_timeline_read", publish_after_timeline_read)
