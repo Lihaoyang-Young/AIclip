@@ -402,6 +402,7 @@ describe("DU-04 WorkspacePage stale response fencing", () => {
     const timeline1 = timelineFixture("p1", 1, "a1", 2_000_000, "c1");
     const timelineDeferred = deferred<TimelineEnvelope>();
     const refreshDeferred = deferred<Workspace>();
+    const initialWorkspaceDeferred = deferred<Workspace>();
     let serverProject = p1Rev2;
     let workspaceCalls = 0;
     vi.mocked(getProject).mockImplementation(async () => serverProject);
@@ -409,7 +410,7 @@ describe("DU-04 WorkspacePage stale response fencing", () => {
     vi.mocked(getTimeline).mockReturnValueOnce(timelineDeferred.promise);
     vi.mocked(getWorkspace).mockImplementation(() => {
       workspaceCalls += 1;
-      if (workspaceCalls === 1) return Promise.resolve(workspaceFixture(p1Rev2, timeline1, [video]));
+      if (workspaceCalls === 1) return initialWorkspaceDeferred.promise;
       if (workspaceCalls === 2) return refreshDeferred.promise;
       return Promise.resolve(workspaceFixture(serverProject, timeline1, [video]));
     });
@@ -427,8 +428,18 @@ describe("DU-04 WorkspacePage stale response fencing", () => {
       return serverProject;
     });
     renderWorkspace();
-    await waitFor(() => expect(getTimeline).toHaveBeenCalledTimes(1));
+    await screen.findByRole("heading", { level: 1, name: "智能剪辑" });
+    await waitFor(() => expect(getWorkspace).toHaveBeenCalled());
     const planningNav = within(screen.getByRole("navigation", { name: "创作阶段" })).getByRole("button", { name: /拍摄规划/ });
+    // No enabled gap between the project shell and delayed workspace/Timeline
+    // initialization: a mousedown must not lose its click as the button locks.
+    expect(planningNav).toBeDisabled();
+    expect(getTimeline).not.toHaveBeenCalled();
+    await act(async () => {
+      initialWorkspaceDeferred.resolve(workspaceFixture(p1Rev2, timeline1, [video]));
+      await Promise.resolve();
+    });
+    await waitFor(() => expect(getTimeline).toHaveBeenCalledTimes(1));
     await waitFor(() => expect(planningNav).toBeDisabled());
     await user.click(planningNav);
     await new Promise((resolve) => setTimeout(resolve, 20));
