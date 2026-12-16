@@ -254,17 +254,17 @@ DSP两模块及4份正式DSP tests保持已审`163a503`字节；不新增SQLite 
   媒体、真实FFmpeg/loudnorm/模块；真实Qwen/ASR/听感、2h全规模/真实盘满、POSIX/UNC/
   跨账号服务器和全播放器未验；独立R2证据091067a已签固定R031工程范围，HC-07与完整DU07未签。
 
-## DU-08 实际接入（Developer累计完成，待独立Review/HC-08）
+## DU-08 实际接入（R2修复12f8ddd，待独立R2/HC-08）
 
 本地D1/实现证据见[DU08契约](evidence/DU-08/local-20261216/contract-d1.md)、[补充](evidence/DU-08/local-20261216/d1-addendum-01.md)与[实现汇总](evidence/DU-08/local-20261216/implementation/summary.md)。复用同一Timeline命令、CAS、授权、undo/redo、preview/export和冻结IR，无新增DDL/第二真源。
 
 - **Registry du08.1与转场**：新增`fade_white/slide_left/wipe_left/zoom_in/blur`，固定映射`fadewhite/slideleft/wipeleft/zoomin/hblur`，均为同轨相邻Clip显式重叠；命令只扣一次时长并移动既定下游，renderer使用对应xfade，不再只支持fade。非法时长/短片/重叠/未知参数整批拒绝。
-- **速度与时间映射**：`set_playback_rate`支持0.25～4，GUI给0.5/1/2。source区间不变，`duration=round(source_span/rate)`；linked视频/原声/源引用字幕同批映射，独立音乐/字幕不动。`source_offset_to_timeline_us`允许零偏移，`source_duration_to_timeline_us`保证非空时长，二者分离避免零偏移+1us。效果曲线和fade按`old_rate/new_rate`重定时，插值/domain保留；碰撞/锁/超2h/保护冲突失败保旧。音视频沿用setpts/atempo，VTT使用新输出时间。
+- **速度与时间映射**：`set_playback_rate`支持0.25～4，GUI给0.5/1/2。source区间不变，`duration=round(source_span/rate)`；linked视频/原声/源引用字幕同批映射，独立音乐/字幕不动。`source_offset_to_timeline_us`允许零偏移，`source_duration_to_timeline_us`保证非空时长，二者分离避免零偏移+1us。各对象效果曲线和fade按自身`old_rate/new_rate`重定时，插值/domain保留；碰撞/锁/超2h/保护冲突失败保旧。音视频沿用setpts/atempo，VTT使用新输出时间。
 - **扩展效果**：`rotate.angle_deg[-180,180]`与`color.brightness[-1,1]`使用既有linear/hold/smoothstep曲线；color另有contrast/saturation[0,2]及custom/vivid/mono/soft固定基值，blur.sigma[0,40]。只编译受控数值/枚举到rotate/eq/gblur，效果顺序固定，最多4效果/4096总关键帧不变。
 - **有限多层**：手动`add_video_track`最多4条视频轨，插入现有视频轨后；Track z_order唯一0～100，`set_track_layer(clip_id,z_order)`只解释目标Clip所属视频轨。最低z populated轨为基础顺序层，其余用qtrle/RGBA透明中间文件按z叠加；叠加轨支持transform scale/position/opacity和rotate/color/blur，crop/fade/transition明确`unsupported_overlay_*`，不静默忽略。
 - **原声选择**：`add_clip.audio_mode=linked|muted|none`默认linked保持旧行为；muted创建但静音联动原声，none不创建，后续仍走同一`set_audio`和最终mix/ducking/normalization。浏览器多层/扩展效果标渲染预览，真实低清与正式输出共用renderer。
 - **保护/兼容**：DU08保护全集60、授权容量60000，新增playback_rate/z_order、6静态效果、2动态曲线和2等效策略；每条仍精确Clip/property/digest，非 blanket grant。静态rotate/color与曲线互改由effective策略拦截。未新增Timeline默认字段，旧raw/hash/canonical边界不变；旧二进制前向读新效果/命令不在回滚承诺。
-- **实测边界**：最终Developer累计105后端、107 web、DU08/R031/R030/DU06官方E2E5通过；速度0.5x/2x、五转场固定帧、透明PIP/z互换、动态起中末与组合均真实媒体验证。未跑全仓三根/DSP245/其余E2E，未做真实2h/盘满/POSIX/UNC/服务器/全播放器、创作质量或HC08；独立Reviewer须另固定提交复核。
+- **实测边界**：原候选独立Review发现current→linked分歧重定时、playback_rate冲突JSON序列化两Medium和精确有理数边界Low；R2按每个对象自身旧速率重定时、playback_rate字典冲突/精确授权、整数比较修复。原3反例、新2项、最终累计107后端和DU08 E2E1通过；此前105后端、107web和E2E5为原固定件结果。未跑全仓三根/DSP245/其余E2E，未做真实2h/盘满/POSIX/UNC/服务器/全播放器、创作质量或HC08；独立Reviewer须另固定提交R2复核。
 
 ### DU05-R2-F01：恢复历史字幕契约修正
 

@@ -1,6 +1,6 @@
 # 第三阶段需求追踪矩阵
 
-**DU08当前：**固定本地分支已落地R032五种转场、R033变速/动态旋转与亮度/调色模糊、R034有限4层透明PIP/原声选择/z_order；最终Developer累计105后端、107web及DU08/R031/R030/DU06官方E2E5通过，实际媒体与UI行高回归保留。待独立Reviewer固定提交复核，不提前签AT032～034/DU08/HC08。R031 c09a311/8e1c059独立R2 091067a通过仅R031；完整DU07/HC07未签。HC04/05以主存档明确人类回执为准，以下旧Draft状态是编写时历史。
+**DU08 R2：**原46646c2/31dbaa4经独立Review c322bf退修SPEED01/AGENT01 Medium和BOUND01 Low；其余五转场、预设、透明PIP、媒体/GUI主要路径独立通过。R2固定产品12f8ddd完成对象自身时钟重定时、playback_rate JSON-safe精确授权和整数边界，原3反例、新2项、累计107及DU08 E2E1通过，待原Reviewer修复复查，不签AT032～034/DU08/HC08。
 
 本分支当前固定开发基线上新增R031自动避让/归一化产品接入（见下表及[实现证据](evidence/DU-07/r031-20261216/implementation/summary.md)），DSP模块163a503/4份正式tests字节保持已审，原DSP 245过2skip独立证据e7a6587仅Windows同登录会话，不能代替AT/HC。R030切片独立R2通过证据2103d56固定efe004b，仅R030；R031/AT031/完整DU07/HC-07仍未验收。HC-04已由PR #23 yi-1127补验通过候选0fd0bae；HC-05 Draft24、HC-06 Draft25依赖式已发仍未过，正式模型/main新整合限制保留。原[前期契约](evidence/DU-07/preflight/summary.md)及V12响度失败不改写。
 
