@@ -1,0 +1,67 @@
+{
+  "target_sha": "67ee8f35e29da436a67094d31e7ecf992527cf24",
+  "product_sha": "710d8b0da12f1f4a7d04d9489d38a568830fec39",
+  "argv": [
+    "C:\\Users\\lpp\\AppData\\Local\\Temp\\opencode\\AIclip-phase3-du05\\.venv\\Scripts\\python.exe",
+    "-m",
+    "pytest",
+    "tests/p3/test_du03.py::test_audio_asset_upload_probe_and_media_download",
+    "tests/p3/test_du03_workflow.py::test_custom_assessment_prompt_keeps_goal_and_exact_skill_nodes",
+    "-q",
+    "-s",
+    "--tb=short",
+    "-rA",
+    "-p",
+    "no:cacheprovider",
+    "-p",
+    "r2_plugin",
+    "-c",
+    "C:\\Users\\lpp\\AppData\\Local\\Temp\\opencode\\AIclip-recovery-storage-r2review-20261216\\pytest.ini",
+    "--rootdir=C:\\Users\\lpp\\AppData\\Local\\Temp\\opencode\\AIclip-recovery-storage-r2review-20261216",
+    "--basetemp=C:\\Users\\lpp\\AppData\\Local\\Temp\\opencode\\AIclip-recovery-storage-r2review-20261216\\runtime\\r2-e28bfd0c\\o\\xxxxxxxxxxx",
+    "--junitxml=C:\\Users\\lpp\\AppData\\Local\\Temp\\opencode\\AIclip-recovery-storage-r2review-20261216\\docs\\evidence\\DU-05\\storage-review-r2-20261216\\official-01.xml"
+  ],
+  "cwd": "C:\\Users\\lpp\\AppData\\Local\\Temp\\opencode\\AIclip-recovery-storage-r2review-20261216",
+  "basetemp_characters": 116,
+  "basetemp": "C:\\Users\\lpp\\AppData\\Local\\Temp\\opencode\\AIclip-recovery-storage-r2review-20261216\\runtime\\r2-e28bfd0c\\o\\xxxxxxxxxxx",
+  "python": "3.13.14 (tags/v3.13.14:fd17997, Jun 10 2026, 13:03:48) [MSC v.1944 64 bit (AMD64)]",
+  "platform": "Windows-11-10.0.26300-SP0",
+  "returncode": 0,
+  "elapsed_seconds": 6.316,
+  "source_sha256": {
+    "server/storage.py": "a6149b575d63587e68cf0540c8a4e5558bb930d5ebe2ebf8a5efd2b01050f559",
+    "tests/p3/test_storage_long_paths.py": "bad4461e4a2105c7508bdc9d0303da7a3e2490e536e5e618b899e7250e5a5d36",
+    "tests/p3/test_storage_unicode_paths.py": "07154784902b7fbfe7a257ea4cba914841e82b083afde8f1c88bdbbc88c7c3eb"
+  },
+  "test_external_hashes": {},
+  "log_sha256": "cbd309ea6d21e96f2c3c252106392469df7ff8c31188f1e3f66469f851da7561",
+  "xml_sha256": "78a35250a487793121332daaf803bc736b5b7e62177b1c3d4d229d41e4da3f27",
+  "results": {
+    "suites": [
+      {
+        "name": "pytest",
+        "errors": "0",
+        "failures": "0",
+        "skipped": "0",
+        "tests": "2",
+        "time": "3.773",
+        "timestamp": "2026-12-16T11:27:11.703338+08:00",
+        "hostname": "RedmiBook14pro2026"
+      }
+    ],
+    "cases": [
+      {
+        "class": "tests.p3.test_du03",
+        "name": "test_audio_asset_upload_probe_and_media_download",
+        "status": "passed",
+        "detail": null
+      },
+      {
+        "class": "tests.p3.test_du03_workflow",
+        "name": "test_custom_assessment_prompt_keeps_goal_and_exact_skill_nodes",
+        "status": "passed",
+        "detail": null
+      }
+    ]
+  }
+}

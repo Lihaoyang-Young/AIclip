@@ -1,0 +1,28 @@
+Product/test commit used by all six final checks:
+710d8b0da12f1f4a7d04d9489d38a568830fec39
+Every final stage started with clean git status; only evidence files were
+added/updated while their separate subprocesses ran.
+
+Final six-stage runner returned 0.
+reviewer-unicode: 2 passed; unicode-relative: 17 passed;
+storage: 37 passed / 3 skipped; du02: 13 passed;
+official: 2 passed with basetemp length 116; du03: 49 passed.
+
+python docs/evidence/DU-05/storage-long-paths-fixes-20261216/collect_results.py
+  -> exit 0; 8 registered runs (2 first-red, 6 final), 15 synthetic .dat
+     artifacts; original reviewer payloads ["old","old"], final reviewer
+     payloads ["new","old","new"]; no temp/pending leftovers.
+  -> results.json and initial sha256.json created exclusively.
+
+Final evidence operations:
+  Compile product/tests/evidence scripts without dependency/system changes.
+  Verify raw reports against recorded hashes, and every initial manifest entry.
+  Create exclusive sha256-final.json including summary and final command log.
+  Stage only docs/evidence/DU-05/storage-long-paths-fixes-20261216/.
+  git commit -m "docs(evidence): record storage Unicode repair verification"
+  Verify git status --porcelain is empty, original tests/products unchanged,
+  and final commit product/test bytes exactly match the tested commit.
+
+Raw report artifacts retain OS traceback whitespace; do not scrub them merely
+to satisfy git diff --check. Product/test/Markdown/scripts are checked separately.
+No remote operation, old failure deletion, source-only handoff or gate approval.

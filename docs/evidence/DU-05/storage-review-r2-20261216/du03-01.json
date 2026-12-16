@@ -1,0 +1,349 @@
+{
+  "target_sha": "67ee8f35e29da436a67094d31e7ecf992527cf24",
+  "product_sha": "710d8b0da12f1f4a7d04d9489d38a568830fec39",
+  "argv": [
+    "C:\\Users\\lpp\\AppData\\Local\\Temp\\opencode\\AIclip-phase3-du05\\.venv\\Scripts\\python.exe",
+    "-m",
+    "pytest",
+    "tests/p3/test_du03.py",
+    "tests/p3/test_du03_workflow.py",
+    "-q",
+    "-s",
+    "--tb=short",
+    "-rA",
+    "-p",
+    "no:cacheprovider",
+    "-p",
+    "r2_plugin",
+    "-c",
+    "C:\\Users\\lpp\\AppData\\Local\\Temp\\opencode\\AIclip-recovery-storage-r2review-20261216\\pytest.ini",
+    "--rootdir=C:\\Users\\lpp\\AppData\\Local\\Temp\\opencode\\AIclip-recovery-storage-r2review-20261216",
+    "--basetemp=C:\\Users\\lpp\\AppData\\Local\\Temp\\opencode\\s2r-e28bfd0c\\d",
+    "--junitxml=C:\\Users\\lpp\\AppData\\Local\\Temp\\opencode\\AIclip-recovery-storage-r2review-20261216\\docs\\evidence\\DU-05\\storage-review-r2-20261216\\du03-01.xml"
+  ],
+  "cwd": "C:\\Users\\lpp\\AppData\\Local\\Temp\\opencode\\AIclip-recovery-storage-r2review-20261216",
+  "basetemp_characters": 55,
+  "basetemp": "C:\\Users\\lpp\\AppData\\Local\\Temp\\opencode\\s2r-e28bfd0c\\d",
+  "python": "3.13.14 (tags/v3.13.14:fd17997, Jun 10 2026, 13:03:48) [MSC v.1944 64 bit (AMD64)]",
+  "platform": "Windows-11-10.0.26300-SP0",
+  "returncode": 0,
+  "elapsed_seconds": 199.13,
+  "source_sha256": {
+    "server/storage.py": "a6149b575d63587e68cf0540c8a4e5558bb930d5ebe2ebf8a5efd2b01050f559",
+    "tests/p3/test_storage_long_paths.py": "bad4461e4a2105c7508bdc9d0303da7a3e2490e536e5e618b899e7250e5a5d36",
+    "tests/p3/test_storage_unicode_paths.py": "07154784902b7fbfe7a257ea4cba914841e82b083afde8f1c88bdbbc88c7c3eb"
+  },
+  "test_external_hashes": {},
+  "log_sha256": "d1897794c6cbf6eecb7715d7a7a789fb7d8dabf8bbc87429fd9c17754b0a30be",
+  "xml_sha256": "aba167867570b9132882c9177e108736b32d2ac91baa033d4733c1dfb6dd0fda",
+  "results": {
+    "suites": [
+      {
+        "name": "pytest",
+        "errors": "0",
+        "failures": "0",
+        "skipped": "0",
+        "tests": "49",
+        "time": "196.481",
+        "timestamp": "2026-12-16T11:27:11.718616+08:00",
+        "hostname": "RedmiBook14pro2026"
+      }
+    ],
+    "cases": [
+      {
+        "class": "tests.p3.test_du03",
+        "name": "test_v1_to_v2_preserves_related_data_backup_and_failed_upgrade_rolls_back",
+        "status": "passed",
+        "detail": null
+      },
+      {
+        "class": "tests.p3.test_du03",
+        "name": "test_asset_upload_idempotency_stable_append_range_and_permissions",
+        "status": "passed",
+        "detail": null
+      },
+      {
+        "class": "tests.p3.test_du03",
+        "name": "test_asset_upload_rejects_bad_input_and_rolls_back_orphan_file",
+        "status": "passed",
+        "detail": null
+      },
+      {
+        "class": "tests.p3.test_du03",
+        "name": "test_asset_probe_preserves_short_video_dual_stream_and_no_audio",
+        "status": "passed",
+        "detail": null
+      },
+      {
+        "class": "tests.p3.test_du03",
+        "name": "test_asset_upload_concurrent_idempotency_and_cas_retry",
+        "status": "passed",
+        "detail": null
+      },
+      {
+        "class": "tests.p3.test_du03",
+        "name": "test_audio_asset_upload_probe_and_media_download",
+        "status": "passed",
+        "detail": null
+      },
+      {
+        "class": "tests.p3.test_du03",
+        "name": "test_worker_recovers_stale_upload_and_media_orphans_with_live_grace",
+        "status": "passed",
+        "detail": null
+      },
+      {
+        "class": "tests.p3.test_du03_workflow",
+        "name": "test_custom_assessment_prompt_keeps_goal_and_exact_skill_nodes",
+        "status": "passed",
+        "detail": null
+      },
+      {
+        "class": "tests.p3.test_du03_workflow",
+        "name": "test_default_assessment_prompt_grounding_and_preset_metadata",
+        "status": "passed",
+        "detail": null
+      },
+      {
+        "class": "tests.p3.test_du03_workflow",
+        "name": "test_collaborative_real_api_local_provider_ffmpeg_cache_and_failure_recovery",
+        "status": "passed",
+        "detail": null
+      },
+      {
+        "class": "tests.p3.test_du03_workflow",
+        "name": "test_auto_mode_uses_server_side_approvals_without_waiting",
+        "status": "passed",
+        "detail": null
+      },
+      {
+        "class": "tests.p3.test_du03_workflow",
+        "name": "test_fine_mode_requires_preference_before_cut_and_render",
+        "status": "passed",
+        "detail": null
+      },
+      {
+        "class": "tests.p3.test_du03_workflow",
+        "name": "test_server_subtitles_persist_mapped_vtt_and_are_burned_into_real_frames",
+        "status": "passed",
+        "detail": null
+      },
+      {
+        "class": "tests.p3.test_du03_workflow",
+        "name": "test_server_silent_input_skips_asr_and_exports_legal_silent_audio",
+        "status": "passed",
+        "detail": null
+      },
+      {
+        "class": "tests.p3.test_du03_workflow",
+        "name": "test_server_asr_failure_warns_and_preserves_decodable_original_audio",
+        "status": "passed",
+        "detail": null
+      },
+      {
+        "class": "tests.p3.test_du03_workflow",
+        "name": "test_short_music_loops_and_muting_original_removes_its_tone",
+        "status": "passed",
+        "detail": null
+      },
+      {
+        "class": "tests.p3.test_du03_workflow",
+        "name": "test_concurrent_identical_assessment_submission_creates_one_job_and_conversation",
+        "status": "passed",
+        "detail": null
+      },
+      {
+        "class": "tests.p3.test_du03_workflow",
+        "name": "test_simultaneous_fresh_key_assessments_share_one_atomic_job",
+        "status": "passed",
+        "detail": null
+      },
+      {
+        "class": "tests.p3.test_du03_workflow",
+        "name": "test_analysis_timeout_is_visible_and_retry_succeeds_without_stale_pointer",
+        "status": "passed",
+        "detail": null
+      },
+      {
+        "class": "tests.p3.test_du03_workflow",
+        "name": "test_complete_workspace_restart_preserves_current_artifact_and_download",
+        "status": "passed",
+        "detail": null
+      },
+      {
+        "class": "tests.p3.test_du03_workflow",
+        "name": "test_selection_cache_uses_semantic_plan_and_supersedes_old_waiting_job[same-second_options0]",
+        "status": "passed",
+        "detail": null
+      },
+      {
+        "class": "tests.p3.test_du03_workflow",
+        "name": "test_selection_cache_uses_semantic_plan_and_supersedes_old_waiting_job[fade-second_options1]",
+        "status": "passed",
+        "detail": null
+      },
+      {
+        "class": "tests.p3.test_du03_workflow",
+        "name": "test_selection_cache_uses_semantic_plan_and_supersedes_old_waiting_job[mode-second_options2]",
+        "status": "passed",
+        "detail": null
+      },
+      {
+        "class": "tests.p3.test_du03_workflow",
+        "name": "test_new_assessment_supersedes_old_waiting_and_goal_aba_stays_consistent",
+        "status": "passed",
+        "detail": null
+      },
+      {
+        "class": "tests.p3.test_du03_workflow",
+        "name": "test_analysis_cache_restart_and_semantic_invalidation_matrix",
+        "status": "passed",
+        "detail": null
+      },
+      {
+        "class": "tests.p3.test_du03_workflow",
+        "name": "test_analysis_cache_does_not_reanalyze_render_only_or_project_metadata_changes",
+        "status": "passed",
+        "detail": null
+      },
+      {
+        "class": "tests.p3.test_du03_workflow",
+        "name": "test_server_validator_boundary_rounding_is_repaired_reviewed_and_rendered",
+        "status": "passed",
+        "detail": null
+      },
+      {
+        "class": "tests.p3.test_du03_workflow",
+        "name": "test_server_validator_submicrosecond_boundary_round_trip_renders",
+        "status": "passed",
+        "detail": null
+      },
+      {
+        "class": "tests.p3.test_du03_workflow",
+        "name": "test_server_validator_exhaustion_preserves_previous_artifact_and_events[unknown-invalid_clip0-SOURCE_UNKNOWN]",
+        "status": "passed",
+        "detail": null
+      },
+      {
+        "class": "tests.p3.test_du03_workflow",
+        "name": "test_server_validator_exhaustion_preserves_previous_artifact_and_events[nan-invalid_clip1-TIME_FINITE]",
+        "status": "passed",
+        "detail": null
+      },
+      {
+        "class": "tests.p3.test_du03_workflow",
+        "name": "test_server_validator_exhaustion_preserves_previous_artifact_and_events[range-invalid_clip2-TIME_RANGE]",
+        "status": "passed",
+        "detail": null
+      },
+      {
+        "class": "tests.p3.test_du03_workflow",
+        "name": "test_server_selection_cannot_invoke_render_tool_outside_stage",
+        "status": "passed",
+        "detail": null
+      },
+      {
+        "class": "tests.p3.test_du03_workflow",
+        "name": "test_existing_but_stale_approval_is_rejected_before_job_queue[False]",
+        "status": "passed",
+        "detail": null
+      },
+      {
+        "class": "tests.p3.test_du03_workflow",
+        "name": "test_existing_but_stale_approval_is_rejected_before_job_queue[True]",
+        "status": "passed",
+        "detail": null
+      },
+      {
+        "class": "tests.p3.test_du03_workflow",
+        "name": "test_s2_gap_pickup_traceability_and_scoped_cache_invalidation",
+        "status": "passed",
+        "detail": null
+      },
+      {
+        "class": "tests.p3.test_du03_workflow",
+        "name": "test_s2_assessment_rejects_fabricated_evidence_for_missing_footage",
+        "status": "passed",
+        "detail": null
+      },
+      {
+        "class": "tests.p3.test_du03_workflow",
+        "name": "test_retry_of_waiting_analysis_job_is_completed_by_current_approval[assessment]",
+        "status": "passed",
+        "detail": null
+      },
+      {
+        "class": "tests.p3.test_du03_workflow",
+        "name": "test_retry_of_waiting_analysis_job_is_completed_by_current_approval[selection]",
+        "status": "passed",
+        "detail": null
+      },
+      {
+        "class": "tests.p3.test_du03_workflow",
+        "name": "test_new_assessment_immediately_fences_old_selection_and_render[selection]",
+        "status": "passed",
+        "detail": null
+      },
+      {
+        "class": "tests.p3.test_du03_workflow",
+        "name": "test_new_assessment_immediately_fences_old_selection_and_render[render]",
+        "status": "passed",
+        "detail": null
+      },
+      {
+        "class": "tests.p3.test_du03_workflow",
+        "name": "test_running_old_render_can_only_be_historical_after_goal_change",
+        "status": "passed",
+        "detail": null
+      },
+      {
+        "class": "tests.p3.test_du03_workflow",
+        "name": "test_delete_cancels_queued_or_waiting_job_and_reclaims_only_target_project[False]",
+        "status": "passed",
+        "detail": null
+      },
+      {
+        "class": "tests.p3.test_du03_workflow",
+        "name": "test_delete_cancels_queued_or_waiting_job_and_reclaims_only_target_project[True]",
+        "status": "passed",
+        "detail": null
+      },
+      {
+        "class": "tests.p3.test_du03_workflow",
+        "name": "test_running_worker_delete_waits_for_cancellation_and_late_reply_cannot_resurrect",
+        "status": "passed",
+        "detail": null
+      },
+      {
+        "class": "tests.p3.test_du03_workflow",
+        "name": "test_delete_completed_project_removes_approvals_artifact_and_media",
+        "status": "passed",
+        "detail": null
+      },
+      {
+        "class": "tests.p3.test_du03_workflow",
+        "name": "test_fade_single_or_too_short_clips_have_visible_safe_fallback[single-clips0-\\u53ea\\u6709\\u4e00\\u4e2a\\u7247\\u6bb5]",
+        "status": "passed",
+        "detail": null
+      },
+      {
+        "class": "tests.p3.test_du03_workflow",
+        "name": "test_fade_single_or_too_short_clips_have_visible_safe_fallback[short-clips1-\\u592a\\u77ed]",
+        "status": "passed",
+        "detail": null
+      },
+      {
+        "class": "tests.p3.test_du03_workflow",
+        "name": "test_music_mix_fade_and_missing_or_corrupt_music_fallback[missing]",
+        "status": "passed",
+        "detail": null
+      },
+      {
+        "class": "tests.p3.test_du03_workflow",
+        "name": "test_music_mix_fade_and_missing_or_corrupt_music_fallback[corrupt]",
+        "status": "passed",
+        "detail": null
+      }
+    ]
+  }
+}

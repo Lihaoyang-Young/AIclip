@@ -1,0 +1,500 @@
+{
+  "target_sha": "67ee8f35e29da436a67094d31e7ecf992527cf24",
+  "product_sha": "710d8b0da12f1f4a7d04d9489d38a568830fec39",
+  "argv": [
+    "C:\\Users\\lpp\\AppData\\Local\\Temp\\opencode\\AIclip-phase3-du05\\.venv\\Scripts\\python.exe",
+    "-m",
+    "pytest",
+    "C:\\Users\\lpp\\AppData\\Local\\Temp\\opencode\\AIclip-recovery-storage-r2review-20261216\\docs\\evidence\\DU-05\\storage-review-r2-20261216\\test_r2_independent.py",
+    "-q",
+    "-s",
+    "--tb=short",
+    "-rA",
+    "-p",
+    "no:cacheprovider",
+    "-p",
+    "r2_plugin",
+    "-c",
+    "C:\\Users\\lpp\\AppData\\Local\\Temp\\opencode\\AIclip-recovery-storage-r2review-20261216\\pytest.ini",
+    "--rootdir=C:\\Users\\lpp\\AppData\\Local\\Temp\\opencode\\AIclip-recovery-storage-r2review-20261216",
+    "--basetemp=C:\\Users\\lpp\\AppData\\Local\\Temp\\opencode\\AIclip-recovery-storage-r2review-20261216\\runtime\\r2fix-1773b883\\new",
+    "--junitxml=C:\\Users\\lpp\\AppData\\Local\\Temp\\opencode\\AIclip-recovery-storage-r2review-20261216\\docs\\evidence\\DU-05\\storage-review-r2-20261216\\independent-r2-02.xml"
+  ],
+  "cwd": "C:\\Users\\lpp\\AppData\\Local\\Temp\\opencode\\AIclip-recovery-storage-r2review-20261216",
+  "basetemp_characters": 109,
+  "basetemp": "C:\\Users\\lpp\\AppData\\Local\\Temp\\opencode\\AIclip-recovery-storage-r2review-20261216\\runtime\\r2fix-1773b883\\new",
+  "python": "3.13.14 (tags/v3.13.14:fd17997, Jun 10 2026, 13:03:48) [MSC v.1944 64 bit (AMD64)]",
+  "platform": "Windows-11-10.0.26300-SP0",
+  "returncode": 1,
+  "elapsed_seconds": 3.818,
+  "source_sha256": {
+    "server/storage.py": "a6149b575d63587e68cf0540c8a4e5558bb930d5ebe2ebf8a5efd2b01050f559",
+    "tests/p3/test_storage_long_paths.py": "bad4461e4a2105c7508bdc9d0303da7a3e2490e536e5e618b899e7250e5a5d36",
+    "tests/p3/test_storage_unicode_paths.py": "07154784902b7fbfe7a257ea4cba914841e82b083afde8f1c88bdbbc88c7c3eb"
+  },
+  "test_external_hashes": {
+    "C:\\Users\\lpp\\AppData\\Local\\Temp\\opencode\\AIclip-recovery-storage-r2review-20261216\\docs\\evidence\\DU-05\\storage-review-r2-20261216\\test_r2_independent.py": "00a9925ec74960423eb02e484612159011a8b08a615f0a77b50d502bcee23e13"
+  },
+  "log_sha256": "3341824bd3f3dd288e290b71b734d9864320263778090b2ecef7e8041143e35e",
+  "xml_sha256": "a0d1d9314e206e102abe7641c755d346f87d9ffdf424d90cf36bfe99b0608cdb",
+  "results": {
+    "suites": [
+      {
+        "name": "pytest",
+        "errors": "0",
+        "failures": "1",
+        "skipped": "0",
+        "tests": "74",
+        "time": "1.317",
+        "timestamp": "2026-12-16T11:32:37.892990+08:00",
+        "hostname": "RedmiBook14pro2026"
+      }
+    ],
+    "cases": [
+      {
+        "class": "docs.evidence.DU-05.storage-review-r2-20261216.test_r2_independent",
+        "name": "test_exact_units[ascii-drive-247]",
+        "status": "passed",
+        "detail": null
+      },
+      {
+        "class": "docs.evidence.DU-05.storage-review-r2-20261216.test_r2_independent",
+        "name": "test_exact_units[ascii-drive-248]",
+        "status": "passed",
+        "detail": null
+      },
+      {
+        "class": "docs.evidence.DU-05.storage-review-r2-20261216.test_r2_independent",
+        "name": "test_exact_units[ascii-drive-249]",
+        "status": "passed",
+        "detail": null
+      },
+      {
+        "class": "docs.evidence.DU-05.storage-review-r2-20261216.test_r2_independent",
+        "name": "test_exact_units[ascii-drive-259]",
+        "status": "passed",
+        "detail": null
+      },
+      {
+        "class": "docs.evidence.DU-05.storage-review-r2-20261216.test_r2_independent",
+        "name": "test_exact_units[ascii-drive-260]",
+        "status": "passed",
+        "detail": null
+      },
+      {
+        "class": "docs.evidence.DU-05.storage-review-r2-20261216.test_r2_independent",
+        "name": "test_exact_units[ascii-drive-301]",
+        "status": "passed",
+        "detail": null
+      },
+      {
+        "class": "docs.evidence.DU-05.storage-review-r2-20261216.test_r2_independent",
+        "name": "test_exact_units[ascii-unc-247]",
+        "status": "passed",
+        "detail": null
+      },
+      {
+        "class": "docs.evidence.DU-05.storage-review-r2-20261216.test_r2_independent",
+        "name": "test_exact_units[ascii-unc-248]",
+        "status": "passed",
+        "detail": null
+      },
+      {
+        "class": "docs.evidence.DU-05.storage-review-r2-20261216.test_r2_independent",
+        "name": "test_exact_units[ascii-unc-249]",
+        "status": "passed",
+        "detail": null
+      },
+      {
+        "class": "docs.evidence.DU-05.storage-review-r2-20261216.test_r2_independent",
+        "name": "test_exact_units[ascii-unc-259]",
+        "status": "passed",
+        "detail": null
+      },
+      {
+        "class": "docs.evidence.DU-05.storage-review-r2-20261216.test_r2_independent",
+        "name": "test_exact_units[ascii-unc-260]",
+        "status": "passed",
+        "detail": null
+      },
+      {
+        "class": "docs.evidence.DU-05.storage-review-r2-20261216.test_r2_independent",
+        "name": "test_exact_units[ascii-unc-301]",
+        "status": "passed",
+        "detail": null
+      },
+      {
+        "class": "docs.evidence.DU-05.storage-review-r2-20261216.test_r2_independent",
+        "name": "test_exact_units[bmp-drive-247]",
+        "status": "passed",
+        "detail": null
+      },
+      {
+        "class": "docs.evidence.DU-05.storage-review-r2-20261216.test_r2_independent",
+        "name": "test_exact_units[bmp-drive-248]",
+        "status": "passed",
+        "detail": null
+      },
+      {
+        "class": "docs.evidence.DU-05.storage-review-r2-20261216.test_r2_independent",
+        "name": "test_exact_units[bmp-drive-249]",
+        "status": "passed",
+        "detail": null
+      },
+      {
+        "class": "docs.evidence.DU-05.storage-review-r2-20261216.test_r2_independent",
+        "name": "test_exact_units[bmp-drive-259]",
+        "status": "passed",
+        "detail": null
+      },
+      {
+        "class": "docs.evidence.DU-05.storage-review-r2-20261216.test_r2_independent",
+        "name": "test_exact_units[bmp-drive-260]",
+        "status": "passed",
+        "detail": null
+      },
+      {
+        "class": "docs.evidence.DU-05.storage-review-r2-20261216.test_r2_independent",
+        "name": "test_exact_units[bmp-drive-301]",
+        "status": "passed",
+        "detail": null
+      },
+      {
+        "class": "docs.evidence.DU-05.storage-review-r2-20261216.test_r2_independent",
+        "name": "test_exact_units[bmp-unc-247]",
+        "status": "passed",
+        "detail": null
+      },
+      {
+        "class": "docs.evidence.DU-05.storage-review-r2-20261216.test_r2_independent",
+        "name": "test_exact_units[bmp-unc-248]",
+        "status": "passed",
+        "detail": null
+      },
+      {
+        "class": "docs.evidence.DU-05.storage-review-r2-20261216.test_r2_independent",
+        "name": "test_exact_units[bmp-unc-249]",
+        "status": "passed",
+        "detail": null
+      },
+      {
+        "class": "docs.evidence.DU-05.storage-review-r2-20261216.test_r2_independent",
+        "name": "test_exact_units[bmp-unc-259]",
+        "status": "passed",
+        "detail": null
+      },
+      {
+        "class": "docs.evidence.DU-05.storage-review-r2-20261216.test_r2_independent",
+        "name": "test_exact_units[bmp-unc-260]",
+        "status": "passed",
+        "detail": null
+      },
+      {
+        "class": "docs.evidence.DU-05.storage-review-r2-20261216.test_r2_independent",
+        "name": "test_exact_units[bmp-unc-301]",
+        "status": "passed",
+        "detail": null
+      },
+      {
+        "class": "docs.evidence.DU-05.storage-review-r2-20261216.test_r2_independent",
+        "name": "test_exact_units[astral-drive-247]",
+        "status": "passed",
+        "detail": null
+      },
+      {
+        "class": "docs.evidence.DU-05.storage-review-r2-20261216.test_r2_independent",
+        "name": "test_exact_units[astral-drive-248]",
+        "status": "passed",
+        "detail": null
+      },
+      {
+        "class": "docs.evidence.DU-05.storage-review-r2-20261216.test_r2_independent",
+        "name": "test_exact_units[astral-drive-249]",
+        "status": "passed",
+        "detail": null
+      },
+      {
+        "class": "docs.evidence.DU-05.storage-review-r2-20261216.test_r2_independent",
+        "name": "test_exact_units[astral-drive-259]",
+        "status": "passed",
+        "detail": null
+      },
+      {
+        "class": "docs.evidence.DU-05.storage-review-r2-20261216.test_r2_independent",
+        "name": "test_exact_units[astral-drive-260]",
+        "status": "passed",
+        "detail": null
+      },
+      {
+        "class": "docs.evidence.DU-05.storage-review-r2-20261216.test_r2_independent",
+        "name": "test_exact_units[astral-drive-301]",
+        "status": "passed",
+        "detail": null
+      },
+      {
+        "class": "docs.evidence.DU-05.storage-review-r2-20261216.test_r2_independent",
+        "name": "test_exact_units[astral-unc-247]",
+        "status": "passed",
+        "detail": null
+      },
+      {
+        "class": "docs.evidence.DU-05.storage-review-r2-20261216.test_r2_independent",
+        "name": "test_exact_units[astral-unc-248]",
+        "status": "passed",
+        "detail": null
+      },
+      {
+        "class": "docs.evidence.DU-05.storage-review-r2-20261216.test_r2_independent",
+        "name": "test_exact_units[astral-unc-249]",
+        "status": "passed",
+        "detail": null
+      },
+      {
+        "class": "docs.evidence.DU-05.storage-review-r2-20261216.test_r2_independent",
+        "name": "test_exact_units[astral-unc-259]",
+        "status": "passed",
+        "detail": null
+      },
+      {
+        "class": "docs.evidence.DU-05.storage-review-r2-20261216.test_r2_independent",
+        "name": "test_exact_units[astral-unc-260]",
+        "status": "passed",
+        "detail": null
+      },
+      {
+        "class": "docs.evidence.DU-05.storage-review-r2-20261216.test_r2_independent",
+        "name": "test_exact_units[astral-unc-301]",
+        "status": "passed",
+        "detail": null
+      },
+      {
+        "class": "docs.evidence.DU-05.storage-review-r2-20261216.test_r2_independent",
+        "name": "test_exact_units[surrogate-drive-247]",
+        "status": "passed",
+        "detail": null
+      },
+      {
+        "class": "docs.evidence.DU-05.storage-review-r2-20261216.test_r2_independent",
+        "name": "test_exact_units[surrogate-drive-248]",
+        "status": "passed",
+        "detail": null
+      },
+      {
+        "class": "docs.evidence.DU-05.storage-review-r2-20261216.test_r2_independent",
+        "name": "test_exact_units[surrogate-drive-249]",
+        "status": "passed",
+        "detail": null
+      },
+      {
+        "class": "docs.evidence.DU-05.storage-review-r2-20261216.test_r2_independent",
+        "name": "test_exact_units[surrogate-drive-259]",
+        "status": "passed",
+        "detail": null
+      },
+      {
+        "class": "docs.evidence.DU-05.storage-review-r2-20261216.test_r2_independent",
+        "name": "test_exact_units[surrogate-drive-260]",
+        "status": "passed",
+        "detail": null
+      },
+      {
+        "class": "docs.evidence.DU-05.storage-review-r2-20261216.test_r2_independent",
+        "name": "test_exact_units[surrogate-drive-301]",
+        "status": "passed",
+        "detail": null
+      },
+      {
+        "class": "docs.evidence.DU-05.storage-review-r2-20261216.test_r2_independent",
+        "name": "test_exact_units[surrogate-unc-247]",
+        "status": "passed",
+        "detail": null
+      },
+      {
+        "class": "docs.evidence.DU-05.storage-review-r2-20261216.test_r2_independent",
+        "name": "test_exact_units[surrogate-unc-248]",
+        "status": "passed",
+        "detail": null
+      },
+      {
+        "class": "docs.evidence.DU-05.storage-review-r2-20261216.test_r2_independent",
+        "name": "test_exact_units[surrogate-unc-249]",
+        "status": "passed",
+        "detail": null
+      },
+      {
+        "class": "docs.evidence.DU-05.storage-review-r2-20261216.test_r2_independent",
+        "name": "test_exact_units[surrogate-unc-259]",
+        "status": "passed",
+        "detail": null
+      },
+      {
+        "class": "docs.evidence.DU-05.storage-review-r2-20261216.test_r2_independent",
+        "name": "test_exact_units[surrogate-unc-260]",
+        "status": "passed",
+        "detail": null
+      },
+      {
+        "class": "docs.evidence.DU-05.storage-review-r2-20261216.test_r2_independent",
+        "name": "test_exact_units[surrogate-unc-301]",
+        "status": "passed",
+        "detail": null
+      },
+      {
+        "class": "docs.evidence.DU-05.storage-review-r2-20261216.test_r2_independent",
+        "name": "test_existing_prefix_exactly_preserved[short-drive]",
+        "status": "passed",
+        "detail": null
+      },
+      {
+        "class": "docs.evidence.DU-05.storage-review-r2-20261216.test_r2_independent",
+        "name": "test_existing_prefix_exactly_preserved[short-unc]",
+        "status": "passed",
+        "detail": null
+      },
+      {
+        "class": "docs.evidence.DU-05.storage-review-r2-20261216.test_r2_independent",
+        "name": "test_existing_prefix_exactly_preserved[suffix1-drive]",
+        "status": "passed",
+        "detail": null
+      },
+      {
+        "class": "docs.evidence.DU-05.storage-review-r2-20261216.test_r2_independent",
+        "name": "test_existing_prefix_exactly_preserved[suffix1-unc]",
+        "status": "passed",
+        "detail": null
+      },
+      {
+        "class": "docs.evidence.DU-05.storage-review-r2-20261216.test_r2_independent",
+        "name": "test_existing_prefix_exactly_preserved[suffix2-drive]",
+        "status": "passed",
+        "detail": null
+      },
+      {
+        "class": "docs.evidence.DU-05.storage-review-r2-20261216.test_r2_independent",
+        "name": "test_existing_prefix_exactly_preserved[suffix2-unc]",
+        "status": "passed",
+        "detail": null
+      },
+      {
+        "class": "docs.evidence.DU-05.storage-review-r2-20261216.test_r2_independent",
+        "name": "test_uncreated_unicode_parents_real_ntfs[bmp-metadata]",
+        "status": "passed",
+        "detail": null
+      },
+      {
+        "class": "docs.evidence.DU-05.storage-review-r2-20261216.test_r2_independent",
+        "name": "test_uncreated_unicode_parents_real_ntfs[bmp-immutable]",
+        "status": "passed",
+        "detail": null
+      },
+      {
+        "class": "docs.evidence.DU-05.storage-review-r2-20261216.test_r2_independent",
+        "name": "test_uncreated_unicode_parents_real_ntfs[astral-metadata]",
+        "status": "passed",
+        "detail": null
+      },
+      {
+        "class": "docs.evidence.DU-05.storage-review-r2-20261216.test_r2_independent",
+        "name": "test_uncreated_unicode_parents_real_ntfs[astral-immutable]",
+        "status": "passed",
+        "detail": null
+      },
+      {
+        "class": "docs.evidence.DU-05.storage-review-r2-20261216.test_r2_independent",
+        "name": "test_uncreated_unicode_parents_real_ntfs[mixed-metadata]",
+        "status": "passed",
+        "detail": null
+      },
+      {
+        "class": "docs.evidence.DU-05.storage-review-r2-20261216.test_r2_independent",
+        "name": "test_uncreated_unicode_parents_real_ntfs[mixed-immutable]",
+        "status": "passed",
+        "detail": null
+      },
+      {
+        "class": "docs.evidence.DU-05.storage-review-r2-20261216.test_r2_independent",
+        "name": "test_uncreated_unicode_parents_real_ntfs[surrogate-metadata]",
+        "status": "passed",
+        "detail": null
+      },
+      {
+        "class": "docs.evidence.DU-05.storage-review-r2-20261216.test_r2_independent",
+        "name": "test_uncreated_unicode_parents_real_ntfs[surrogate-immutable]",
+        "status": "passed",
+        "detail": null
+      },
+      {
+        "class": "docs.evidence.DU-05.storage-review-r2-20261216.test_r2_independent",
+        "name": "test_long_relative_real_returns_and_failure_retention[final-metadata]",
+        "status": "passed",
+        "detail": null
+      },
+      {
+        "class": "docs.evidence.DU-05.storage-review-r2-20261216.test_r2_independent",
+        "name": "test_long_relative_real_returns_and_failure_retention[final-immutable]",
+        "status": "passed",
+        "detail": null
+      },
+      {
+        "class": "docs.evidence.DU-05.storage-review-r2-20261216.test_r2_independent",
+        "name": "test_long_relative_real_returns_and_failure_retention[fsync-metadata]",
+        "status": "passed",
+        "detail": null
+      },
+      {
+        "class": "docs.evidence.DU-05.storage-review-r2-20261216.test_r2_independent",
+        "name": "test_long_relative_real_returns_and_failure_retention[fsync-immutable]",
+        "status": "passed",
+        "detail": null
+      },
+      {
+        "class": "docs.evidence.DU-05.storage-review-r2-20261216.test_r2_independent",
+        "name": "test_long_relative_real_returns_and_failure_retention[readback-metadata]",
+        "status": "passed",
+        "detail": null
+      },
+      {
+        "class": "docs.evidence.DU-05.storage-review-r2-20261216.test_r2_independent",
+        "name": "test_long_relative_real_returns_and_failure_retention[readback-immutable]",
+        "status": "passed",
+        "detail": null
+      },
+      {
+        "class": "docs.evidence.DU-05.storage-review-r2-20261216.test_r2_independent",
+        "name": "test_short_relative_under_long_cwd_needs_internal_conversion[metadata]",
+        "status": "passed",
+        "detail": null
+      },
+      {
+        "class": "docs.evidence.DU-05.storage-review-r2-20261216.test_r2_independent",
+        "name": "test_short_relative_under_long_cwd_needs_internal_conversion[immutable]",
+        "status": "failed",
+        "detail": "C:\\Users\\lpp\\AppData\\Local\\Temp\\opencode\\AIclip-recovery-storage-r2review-20261216\\docs\\evidence\\DU-05\\storage-review-r2-20261216\\test_r2_independent.py:175: in test_short_relative_under_long_cwd_needs_internal_conversion\n    assert created and result == target.resolve()\nE   AssertionError: assert (True and WindowsPath('//?/C:/Users/lpp/AppData/Local/Temp/opencode/AIclip-recovery-storage-r2review-20261216/runtime/r2fix-1773...er_long1/cwd-\u4e2d\ud83c\udfaccwd-\u4e2d\ud83c\udfaccwd-\u4e2d\ud83c\udfaccwd-\u4e2d\ud83c\udfaccwd-\u4e2d\ud83c\udfacxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx/short-name.dat') == WindowsPath('C:/Users/lpp/AppData/Local/Temp/opencode/AIclip-recovery-storage-r2review-20261216/runtime/r2fix-1773b883...er_long1/cwd-\u4e2d\ud83c\udfaccwd-\u4e2d\ud83c\udfaccwd-\u4e2d\ud83c\udfaccwd-\u4e2d\ud83c\udfaccwd-\u4e2d\ud83c\udfacxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx/short-name.dat'))\nE    +  where WindowsPath('C:/Users/lpp/AppData/Local/Temp/opencode/AIclip-recovery-storage-r2review-20261216/runtime/r2fix-1773b883...er_long1/cwd-\u4e2d\ud83c\udfaccwd-\u4e2d\ud83c\udfaccwd-\u4e2d\ud83c\udfaccwd-\u4e2d\ud83c\udfaccwd-\u4e2d\ud83c\udfacxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx/short-name.dat') = resolve()\nE    +    where resolve = WindowsPath('short-name.dat').resolve"
+      },
+      {
+        "class": "docs.evidence.DU-05.storage-review-r2-20261216.test_r2_independent",
+        "name": "test_explicit_prefixed_input_real_io[metadata]",
+        "status": "passed",
+        "detail": null
+      },
+      {
+        "class": "docs.evidence.DU-05.storage-review-r2-20261216.test_r2_independent",
+        "name": "test_explicit_prefixed_input_real_io[immutable]",
+        "status": "passed",
+        "detail": null
+      },
+      {
+        "class": "docs.evidence.DU-05.storage-review-r2-20261216.test_r2_independent",
+        "name": "test_ascii_short_relative_identity",
+        "status": "passed",
+        "detail": null
+      },
+      {
+        "class": "docs.evidence.DU-05.storage-review-r2-20261216.test_r2_independent",
+        "name": "test_posix_static_no_host_claim",
+        "status": "passed",
+        "detail": null
+      }
+    ]
+  }
+}

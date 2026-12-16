@@ -1,0 +1,306 @@
+C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-phase3-du05\.venv\Lib\site-packages\fastapi\testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.
+  from starlette.testclient import TestClient as TestClient  # noqa
+{
+  "case": "projection-valid",
+  "passed": true,
+  "value": {
+    "matrix": {
+      "schema_version": 1,
+      "id": "matrix",
+      "project_id": "matrix",
+      "revision": 1,
+      "timebase": 1000000,
+      "fps": {
+        "num": 30,
+        "den": 1
+      },
+      "canvas": {
+        "width": 1280,
+        "height": 720
+      },
+      "audio_sample_rate": 48000,
+      "tracks": [
+        {
+          "id": "video-v1",
+          "kind": "video",
+          "role": "video",
+          "name": "视频 V1",
+          "z_order": 0,
+          "clips": [
+            {
+              "id": "v0",
+              "asset_id": "a",
+              "track_id": "video-v1",
+              "source_in": 0,
+              "source_out": 1000000,
+              "timeline_start": 0,
+              "duration_us": 1000000,
+              "playback_rate": {
+                "num": 1,
+                "den": 1
+              },
+              "effects": [],
+              "linked_group_id": "group-a",
+              "protected_properties": [],
+              "locked": false,
+              "reason": "",
+              "source": null,
+              "provenance": "user",
+              "text": null,
+              "volume": 1.0,
+              "muted": false,
+              "loop": false
+            },
+            {
+              "id": "v1",
+              "asset_id": "a",
+              "track_id": "video-v1",
+              "source_in": 0,
+              "source_out": 1000000,
+              "timeline_start": 2000000,
+              "duration_us": 1000000,
+              "playback_rate": {
+                "num": 1,
+                "den": 1
+              },
+              "effects": [],
+              "linked_group_id": "group-b",
+              "protected_properties": [],
+              "locked": false,
+              "reason": "",
+              "source": null,
+              "provenance": "user",
+              "text": null,
+              "volume": 1.0,
+              "muted": false,
+              "loop": false
+            },
+            {
+              "id": "v2",
+              "asset_id": "b",
+              "track_id": "video-v1",
+              "source_in": 0,
+              "source_out": 1000000,
+              "timeline_start": 4000000,
+              "duration_us": 1000000,
+              "playback_rate": {
+                "num": 1,
+                "den": 1
+              },
+              "effects": [],
+              "linked_group_id": "group-c",
+              "protected_properties": [],
+              "locked": false,
+              "reason": "",
+              "source": null,
+              "provenance": "user",
+              "text": null,
+              "volume": 1.0,
+              "muted": false,
+              "loop": false
+            },
+            {
+              "id": "v3",
+              "asset_id": "a",
+              "track_id": "video-v1",
+              "source_in": 500000,
+              "source_out": 1500000,
+              "timeline_start": 6000000,
+              "duration_us": 500000,
+              "playback_rate": {
+                "num": 2,
+                "den": 1
+              },
+              "effects": [],
+              "linked_group_id": "group-d",
+              "protected_properties": [],
+              "locked": false,
+              "reason": "",
+              "source": null,
+              "provenance": "user",
+              "text": null,
+              "volume": 1.0,
+              "muted": false,
+              "loop": false
+            }
+          ]
+        },
+        {
+          "id": "audio-original",
+          "kind": "audio",
+          "role": "original",
+          "name": "原声 A1",
+          "z_order": 0,
+          "clips": []
+        },
+        {
+          "id": "audio-music",
+          "kind": "audio",
+          "role": "music",
+          "name": "音乐 M1",
+          "z_order": 1,
+          "clips": []
+        },
+        {
+          "id": "subtitle-s1",
+          "kind": "subtitle",
+          "role": "subtitle",
+          "name": "字幕 S1",
+          "z_order": 0,
+          "clips": [
+            {
+              "id": "clip-47e47275fda85480324fd2cf",
+              "asset_id": "a",
+              "track_id": "subtitle-s1",
+              "source_in": 500000,
+              "source_out": 1000000,
+              "timeline_start": 500000,
+              "duration_us": 500000,
+              "playback_rate": {
+                "num": 1,
+                "den": 1
+              },
+              "effects": [],
+              "linked_group_id": "group-a",
+              "protected_properties": [],
+              "locked": false,
+              "reason": "",
+              "source": null,
+              "provenance": "asr",
+              "text": "A",
+              "volume": 1.0,
+              "muted": false,
+              "loop": false
+            },
+            {
+              "id": "clip-42c4de6f7e7326f130893a7e",
+              "asset_id": "a",
+              "track_id": "subtitle-s1",
+              "source_in": 500000,
+              "source_out": 1000000,
+              "timeline_start": 2500000,
+              "duration_us": 500000,
+              "playback_rate": {
+                "num": 1,
+                "den": 1
+              },
+              "effects": [],
+              "linked_group_id": "group-b",
+              "protected_properties": [],
+              "locked": false,
+              "reason": "",
+              "source": null,
+              "provenance": "asr",
+              "text": "A",
+              "volume": 1.0,
+              "muted": false,
+              "loop": false
+            },
+            {
+              "id": "clip-24ad857875deb9578be3a5b7",
+              "asset_id": "b",
+              "track_id": "subtitle-s1",
+              "source_in": 0,
+              "source_out": 500000,
+              "timeline_start": 4000000,
+              "duration_us": 500000,
+              "playback_rate": {
+                "num": 1,
+                "den": 1
+              },
+              "effects": [],
+              "linked_group_id": "group-c",
+              "protected_properties": [],
+              "locked": false,
+              "reason": "",
+              "source": null,
+              "provenance": "asr",
+              "text": "B",
+              "volume": 1.0,
+              "muted": false,
+              "loop": false
+            },
+            {
+              "id": "clip-09c4523d3b97cc0453b1dc0f",
+              "asset_id": "a",
+              "track_id": "subtitle-s1",
+              "source_in": 500000,
+              "source_out": 1000000,
+              "timeline_start": 6000000,
+              "duration_us": 250000,
+              "playback_rate": {
+                "num": 2,
+                "den": 1
+              },
+              "effects": [],
+              "linked_group_id": "group-d",
+              "protected_properties": [],
+              "locked": false,
+              "reason": "",
+              "source": null,
+              "provenance": "asr",
+              "text": "A",
+              "volume": 1.0,
+              "muted": false,
+              "loop": false
+            }
+          ]
+        }
+      ],
+      "transitions": [],
+      "duration_us": 6500000,
+      "metadata": {
+        "warnings": [],
+        "legacy_subtitle_recovery": {
+          "version": 1,
+          "coverage": {
+            "a": [
+              [
+                0,
+                1600000
+              ]
+            ],
+            "b": [
+              [
+                0,
+                1000000
+              ]
+            ]
+          },
+          "captions": [
+            {
+              "asset_id": "a",
+              "start": 500000,
+              "end": 1000000,
+              "text": "A"
+            },
+            {
+              "asset_id": "b",
+              "start": 0,
+              "end": 500000,
+              "text": "B"
+            },
+            {
+              "asset_id": "a",
+              "start": 1500000,
+              "end": 1600000,
+              "text": "OUTSIDE"
+            }
+          ],
+          "cue_ids": [
+            "clip-09c4523d3b97cc0453b1dc0f",
+            "clip-24ad857875deb9578be3a5b7",
+            "clip-42c4de6f7e7326f130893a7e",
+            "clip-47e47275fda85480324fd2cf"
+          ]
+        },
+        "legacy_subtitle_recovery_gaps": [],
+        "legacy_subtitles_pending": false,
+        "asr_subtitles_imported": true
+      }
+    },
+    "rational_cases": 240,
+    "idempotent": true,
+    "input_immutable": true
+  }
+}

@@ -1,0 +1,24 @@
+R2_PRODUCT_GUARD {"sha": "67ee8f35e29da436a67094d31e7ecf992527cf24", "storage_module": "C:\\Users\\lpp\\AppData\\Local\\Temp\\opencode\\AIclip-recovery-storage-r2review-20261216\\server\\storage.py", "storage_raw_sha256": "a6149b575d63587e68cf0540c8a4e5558bb930d5ebe2ebf8a5efd2b01050f559"}
+.............
+============================== warnings summary ===============================
+..\AIclip-phase3-du05\.venv\Lib\site-packages\fastapi\testclient.py:1
+  C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-phase3-du05\.venv\Lib\site-packages\fastapi\testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.
+    from starlette.testclient import TestClient as TestClient  # noqa
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=================================== PASSES ====================================
+=========================== short test summary info ===========================
+PASSED tests/p3/test_du02.py::test_auth_real_flow_cookie_csrf_hashes_rotation_and_expiry
+PASSED tests/p3/test_du02.py::test_auth_validation_secure_cookie_origin_and_failure_throttling
+PASSED tests/p3/test_du02.py::test_registration_unlimited_distinct_and_same_username_races
+PASSED tests/p3/test_du02.py::test_project_crud_both_entry_points_idempotency_cas_and_restart
+PASSED tests/p3/test_du02.py::test_project_ownership_delete_isolation_and_active_job_coordination
+PASSED tests/p3/test_du02.py::test_analysis_cache_complete_key_hit_isolation_invalidation_and_schema
+PASSED tests/p3/test_du02.py::test_analysis_cache_nonascii_material_and_result_repeatedly_hit
+PASSED tests/p3/test_du02.py::test_import_openapi_has_no_database_side_effect
+PASSED tests/p3/test_du02.py::test_migration_checksum_future_version_partial_rollback_and_backup_failure
+PASSED tests/p3/test_du02.py::test_consistent_backup_atomic_write_and_immutable_publication
+PASSED tests/p3/test_du02.py::test_openapi_exposes_du05_routes_and_unknown_api_error_shape
+PASSED tests/p3/test_du02.py::test_bare_and_unknown_api_never_fall_back_to_spa[False]
+PASSED tests/p3/test_du02.py::test_bare_and_unknown_api_never_fall_back_to_spa[True]
+13 passed, 1 warning in 18.00s

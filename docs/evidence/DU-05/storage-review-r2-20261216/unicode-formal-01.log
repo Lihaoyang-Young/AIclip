@@ -1,0 +1,26 @@
+R2_PRODUCT_GUARD {"sha": "67ee8f35e29da436a67094d31e7ecf992527cf24", "storage_module": "C:\\Users\\lpp\\AppData\\Local\\Temp\\opencode\\AIclip-recovery-storage-r2review-20261216\\server\\storage.py", "storage_raw_sha256": "a6149b575d63587e68cf0540c8a4e5558bb930d5ebe2ebf8a5efd2b01050f559"}
+{'target_characters': 238, 'target_utf16_units': 288, 'root_characters': 228, 'root_utf16_units': 278, 'component_utf16_units': 190}
+.{'target_characters': 238, 'target_utf16_units': 288, 'root_characters': 228, 'root_utf16_units': 278, 'component_utf16_units': 190}
+.............{'kind': 'metadata', 'relative_characters': 317, 'absolute_utf16_units': 405}
+.{'kind': 'immutable', 'relative_characters': 317, 'absolute_utf16_units': 405}
+..
+=================================== PASSES ====================================
+=========================== short test summary info ===========================
+PASSED tests/p3/test_storage_unicode_paths.py::test_real_astral_metadata_preserves_old_and_cleans
+PASSED tests/p3/test_storage_unicode_paths.py::test_real_astral_immutable_preserves_old_and_cleans
+PASSED tests/p3/test_storage_unicode_paths.py::test_windows_utf16_exact_boundary[drive-247]
+PASSED tests/p3/test_storage_unicode_paths.py::test_windows_utf16_exact_boundary[drive-248]
+PASSED tests/p3/test_storage_unicode_paths.py::test_windows_utf16_exact_boundary[drive-249]
+PASSED tests/p3/test_storage_unicode_paths.py::test_windows_utf16_exact_boundary[drive-259]
+PASSED tests/p3/test_storage_unicode_paths.py::test_windows_utf16_exact_boundary[drive-260]
+PASSED tests/p3/test_storage_unicode_paths.py::test_windows_utf16_exact_boundary[drive-301]
+PASSED tests/p3/test_storage_unicode_paths.py::test_windows_utf16_exact_boundary[unc-247]
+PASSED tests/p3/test_storage_unicode_paths.py::test_windows_utf16_exact_boundary[unc-248]
+PASSED tests/p3/test_storage_unicode_paths.py::test_windows_utf16_exact_boundary[unc-249]
+PASSED tests/p3/test_storage_unicode_paths.py::test_windows_utf16_exact_boundary[unc-259]
+PASSED tests/p3/test_storage_unicode_paths.py::test_windows_utf16_exact_boundary[unc-260]
+PASSED tests/p3/test_storage_unicode_paths.py::test_windows_utf16_exact_boundary[unc-301]
+PASSED tests/p3/test_storage_unicode_paths.py::test_real_long_relative_io_and_logical_returns[metadata]
+PASSED tests/p3/test_storage_unicode_paths.py::test_real_long_relative_io_and_logical_returns[immutable]
+PASSED tests/p3/test_storage_unicode_paths.py::test_real_short_relative_unchanged
+17 passed in 0.30s

@@ -1,0 +1,51 @@
+R2_PRODUCT_GUARD {"sha": "67ee8f35e29da436a67094d31e7ecf992527cf24", "storage_module": "C:\\Users\\lpp\\AppData\\Local\\Temp\\opencode\\AIclip-recovery-storage-r2review-20261216\\server\\storage.py", "storage_raw_sha256": "a6149b575d63587e68cf0540c8a4e5558bb930d5ebe2ebf8a5efd2b01050f559"}
+...........................ss.......s...
+============================== warnings summary ===============================
+..\AIclip-phase3-du05\.venv\Lib\site-packages\fastapi\testclient.py:1
+  C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-phase3-du05\.venv\Lib\site-packages\fastapi\testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.
+    from starlette.testclient import TestClient as TestClient  # noqa
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=================================== PASSES ====================================
+=========================== short test summary info ===========================
+PASSED tests/p3/test_storage_long_paths.py::test_atomic_write_long_target_and_cleanup
+PASSED tests/p3/test_storage_long_paths.py::test_publish_long_target_idempotence_and_conflict
+PASSED tests/p3/test_storage_long_paths.py::test_temporary_only_crosses_windows_limit[metadata]
+PASSED tests/p3/test_storage_long_paths.py::test_temporary_only_crosses_windows_limit[immutable]
+PASSED tests/p3/test_storage_long_paths.py::test_publish_failure_retains_old_and_cleans_pending[stream]
+PASSED tests/p3/test_storage_long_paths.py::test_publish_failure_retains_old_and_cleans_pending[type]
+PASSED tests/p3/test_storage_long_paths.py::test_publish_failure_retains_old_and_cleans_pending[hash]
+PASSED tests/p3/test_storage_long_paths.py::test_publish_failure_retains_old_and_cleans_pending[size]
+PASSED tests/p3/test_storage_long_paths.py::test_publish_failure_retains_old_and_cleans_pending[readback]
+PASSED tests/p3/test_storage_long_paths.py::test_publish_failure_retains_old_and_cleans_pending[link]
+PASSED tests/p3/test_storage_long_paths.py::test_atomic_readback_failure_preserves_old
+PASSED tests/p3/test_storage_long_paths.py::test_concurrent_immutable_publishers[False]
+PASSED tests/p3/test_storage_long_paths.py::test_concurrent_immutable_publishers[True]
+PASSED tests/p3/test_storage_long_paths.py::test_invalid_storage_keys_do_not_write[]
+PASSED tests/p3/test_storage_long_paths.py::test_invalid_storage_keys_do_not_write[.]
+PASSED tests/p3/test_storage_long_paths.py::test_invalid_storage_keys_do_not_write[..]
+PASSED tests/p3/test_storage_long_paths.py::test_invalid_storage_keys_do_not_write[../outside]
+PASSED tests/p3/test_storage_long_paths.py::test_invalid_storage_keys_do_not_write[/absolute]
+PASSED tests/p3/test_storage_long_paths.py::test_invalid_storage_keys_do_not_write[p/../../outside]
+PASSED tests/p3/test_storage_long_paths.py::test_invalid_storage_keys_do_not_write[p\\file]
+PASSED tests/p3/test_storage_long_paths.py::test_invalid_storage_keys_do_not_write[p/\x00file]
+PASSED tests/p3/test_storage_long_paths.py::test_invalid_storage_keys_do_not_write[C:/drive]
+PASSED tests/p3/test_storage_long_paths.py::test_invalid_storage_keys_do_not_write[p/file:stream]
+PASSED tests/p3/test_storage_long_paths.py::test_invalid_storage_keys_do_not_write[//server/share]
+PASSED tests/p3/test_storage_long_paths.py::test_invalid_storage_keys_do_not_write[p//file]
+PASSED tests/p3/test_storage_long_paths.py::test_invalid_storage_keys_do_not_write[p/./file]
+PASSED tests/p3/test_storage_long_paths.py::test_invalid_storage_keys_do_not_write[p/file/]
+PASSED tests/p3/test_storage_long_paths.py::test_already_extended_root
+PASSED tests/p3/test_storage_long_paths.py::test_windows_io_path_vectors[value0-expected0]
+PASSED tests/p3/test_storage_long_paths.py::test_windows_io_path_vectors[value1-expected1]
+PASSED tests/p3/test_storage_long_paths.py::test_windows_io_path_vectors[\\\\?\\C:\\already\\file-\\\\?\\C:\\already\\file]
+PASSED tests/p3/test_storage_long_paths.py::test_windows_io_path_vectors[\\\\?\\UNC\\server\\share\\file-\\\\?\\UNC\\server\\share\\file]
+PASSED tests/p3/test_storage_long_paths.py::test_windows_io_path_vectors[C:\\short\\file-C:\\short\\file]
+PASSED tests/p3/test_storage_long_paths.py::test_windows_io_path_vectors[relative\\file-relative\\file]
+PASSED tests/p3/test_storage_long_paths.py::test_windows_junction_container_boundary[True]
+PASSED tests/p3/test_storage_long_paths.py::test_windows_junction_container_boundary[False]
+PASSED tests/p3/test_du02.py::test_consistent_backup_atomic_write_and_immutable_publication
+SKIPPED [1] tests\p3\test_storage_long_paths.py:212: OS cannot create directory symlink: [WinError 1314] 客户端没有所需的特权。: 'C:\\Users\\lpp\\AppData\\Local\\Temp\\opencode\\s2r-e28bfd0c\\s\\test_symlink_container_boundar0\\outside' -> 'C:\\Users\\lpp\\AppData\\Local\\Temp\\opencode\\s2r-e28bfd0c\\s\\test_symlink_container_boundar0\\store\\alias'
+SKIPPED [1] tests\p3\test_storage_long_paths.py:212: OS cannot create directory symlink: [WinError 1314] 客户端没有所需的特权。: 'C:\\Users\\lpp\\AppData\\Local\\Temp\\opencode\\s2r-e28bfd0c\\s\\test_symlink_container_boundar1\\store\\inside' -> 'C:\\Users\\lpp\\AppData\\Local\\Temp\\opencode\\s2r-e28bfd0c\\s\\test_symlink_container_boundar1\\store\\alias'
+SKIPPED [1] tests\p3\test_storage_long_paths.py:253: POSIX host required; no os/pathlib platform monkeypatch
+37 passed, 3 skipped, 1 warning in 1.17s

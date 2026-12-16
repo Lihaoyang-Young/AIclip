@@ -1,0 +1,304 @@
+{
+  "target_sha": "67ee8f35e29da436a67094d31e7ecf992527cf24",
+  "product_sha": "710d8b0da12f1f4a7d04d9489d38a568830fec39",
+  "argv": [
+    "C:\\Users\\lpp\\AppData\\Local\\Temp\\opencode\\AIclip-phase3-du05\\.venv\\Scripts\\python.exe",
+    "-m",
+    "pytest",
+    "tests/p3/test_storage_long_paths.py",
+    "tests/p3/test_du02.py::test_consistent_backup_atomic_write_and_immutable_publication",
+    "-q",
+    "-s",
+    "--tb=short",
+    "-rA",
+    "-p",
+    "no:cacheprovider",
+    "-p",
+    "r2_plugin",
+    "-c",
+    "C:\\Users\\lpp\\AppData\\Local\\Temp\\opencode\\AIclip-recovery-storage-r2review-20261216\\pytest.ini",
+    "--rootdir=C:\\Users\\lpp\\AppData\\Local\\Temp\\opencode\\AIclip-recovery-storage-r2review-20261216",
+    "--basetemp=C:\\Users\\lpp\\AppData\\Local\\Temp\\opencode\\s2r-e28bfd0c\\s",
+    "--junitxml=C:\\Users\\lpp\\AppData\\Local\\Temp\\opencode\\AIclip-recovery-storage-r2review-20261216\\docs\\evidence\\DU-05\\storage-review-r2-20261216\\storage-01.xml"
+  ],
+  "cwd": "C:\\Users\\lpp\\AppData\\Local\\Temp\\opencode\\AIclip-recovery-storage-r2review-20261216",
+  "basetemp_characters": 55,
+  "basetemp": "C:\\Users\\lpp\\AppData\\Local\\Temp\\opencode\\s2r-e28bfd0c\\s",
+  "python": "3.13.14 (tags/v3.13.14:fd17997, Jun 10 2026, 13:03:48) [MSC v.1944 64 bit (AMD64)]",
+  "platform": "Windows-11-10.0.26300-SP0",
+  "returncode": 0,
+  "elapsed_seconds": 4.163,
+  "source_sha256": {
+    "server/storage.py": "a6149b575d63587e68cf0540c8a4e5558bb930d5ebe2ebf8a5efd2b01050f559",
+    "tests/p3/test_storage_long_paths.py": "bad4461e4a2105c7508bdc9d0303da7a3e2490e536e5e618b899e7250e5a5d36",
+    "tests/p3/test_storage_unicode_paths.py": "07154784902b7fbfe7a257ea4cba914841e82b083afde8f1c88bdbbc88c7c3eb"
+  },
+  "test_external_hashes": {},
+  "log_sha256": "5a6f5c6e227ad16375ddba5fcbaa2ae2f10b37da1d36bb5d5b41fbd2e9d1ad20",
+  "xml_sha256": "a3c2f9301b6dd9a669f70f6035bd6e4c280a171518ced5256419c0589df64eec",
+  "results": {
+    "suites": [
+      {
+        "name": "pytest",
+        "errors": "0",
+        "failures": "0",
+        "skipped": "3",
+        "tests": "40",
+        "time": "1.248",
+        "timestamp": "2026-12-16T11:27:07.883504+08:00",
+        "hostname": "RedmiBook14pro2026"
+      }
+    ],
+    "cases": [
+      {
+        "class": "tests.p3.test_storage_long_paths",
+        "name": "test_atomic_write_long_target_and_cleanup",
+        "status": "passed",
+        "detail": null
+      },
+      {
+        "class": "tests.p3.test_storage_long_paths",
+        "name": "test_publish_long_target_idempotence_and_conflict",
+        "status": "passed",
+        "detail": null
+      },
+      {
+        "class": "tests.p3.test_storage_long_paths",
+        "name": "test_temporary_only_crosses_windows_limit[metadata]",
+        "status": "passed",
+        "detail": null
+      },
+      {
+        "class": "tests.p3.test_storage_long_paths",
+        "name": "test_temporary_only_crosses_windows_limit[immutable]",
+        "status": "passed",
+        "detail": null
+      },
+      {
+        "class": "tests.p3.test_storage_long_paths",
+        "name": "test_publish_failure_retains_old_and_cleans_pending[stream]",
+        "status": "passed",
+        "detail": null
+      },
+      {
+        "class": "tests.p3.test_storage_long_paths",
+        "name": "test_publish_failure_retains_old_and_cleans_pending[type]",
+        "status": "passed",
+        "detail": null
+      },
+      {
+        "class": "tests.p3.test_storage_long_paths",
+        "name": "test_publish_failure_retains_old_and_cleans_pending[hash]",
+        "status": "passed",
+        "detail": null
+      },
+      {
+        "class": "tests.p3.test_storage_long_paths",
+        "name": "test_publish_failure_retains_old_and_cleans_pending[size]",
+        "status": "passed",
+        "detail": null
+      },
+      {
+        "class": "tests.p3.test_storage_long_paths",
+        "name": "test_publish_failure_retains_old_and_cleans_pending[readback]",
+        "status": "passed",
+        "detail": null
+      },
+      {
+        "class": "tests.p3.test_storage_long_paths",
+        "name": "test_publish_failure_retains_old_and_cleans_pending[link]",
+        "status": "passed",
+        "detail": null
+      },
+      {
+        "class": "tests.p3.test_storage_long_paths",
+        "name": "test_atomic_readback_failure_preserves_old",
+        "status": "passed",
+        "detail": null
+      },
+      {
+        "class": "tests.p3.test_storage_long_paths",
+        "name": "test_concurrent_immutable_publishers[False]",
+        "status": "passed",
+        "detail": null
+      },
+      {
+        "class": "tests.p3.test_storage_long_paths",
+        "name": "test_concurrent_immutable_publishers[True]",
+        "status": "passed",
+        "detail": null
+      },
+      {
+        "class": "tests.p3.test_storage_long_paths",
+        "name": "test_invalid_storage_keys_do_not_write[]",
+        "status": "passed",
+        "detail": null
+      },
+      {
+        "class": "tests.p3.test_storage_long_paths",
+        "name": "test_invalid_storage_keys_do_not_write[.]",
+        "status": "passed",
+        "detail": null
+      },
+      {
+        "class": "tests.p3.test_storage_long_paths",
+        "name": "test_invalid_storage_keys_do_not_write[..]",
+        "status": "passed",
+        "detail": null
+      },
+      {
+        "class": "tests.p3.test_storage_long_paths",
+        "name": "test_invalid_storage_keys_do_not_write[../outside]",
+        "status": "passed",
+        "detail": null
+      },
+      {
+        "class": "tests.p3.test_storage_long_paths",
+        "name": "test_invalid_storage_keys_do_not_write[/absolute]",
+        "status": "passed",
+        "detail": null
+      },
+      {
+        "class": "tests.p3.test_storage_long_paths",
+        "name": "test_invalid_storage_keys_do_not_write[p/../../outside]",
+        "status": "passed",
+        "detail": null
+      },
+      {
+        "class": "tests.p3.test_storage_long_paths",
+        "name": "test_invalid_storage_keys_do_not_write[p\\\\file]",
+        "status": "passed",
+        "detail": null
+      },
+      {
+        "class": "tests.p3.test_storage_long_paths",
+        "name": "test_invalid_storage_keys_do_not_write[p/\\x00file]",
+        "status": "passed",
+        "detail": null
+      },
+      {
+        "class": "tests.p3.test_storage_long_paths",
+        "name": "test_invalid_storage_keys_do_not_write[C:/drive]",
+        "status": "passed",
+        "detail": null
+      },
+      {
+        "class": "tests.p3.test_storage_long_paths",
+        "name": "test_invalid_storage_keys_do_not_write[p/file:stream]",
+        "status": "passed",
+        "detail": null
+      },
+      {
+        "class": "tests.p3.test_storage_long_paths",
+        "name": "test_invalid_storage_keys_do_not_write[//server/share]",
+        "status": "passed",
+        "detail": null
+      },
+      {
+        "class": "tests.p3.test_storage_long_paths",
+        "name": "test_invalid_storage_keys_do_not_write[p//file]",
+        "status": "passed",
+        "detail": null
+      },
+      {
+        "class": "tests.p3.test_storage_long_paths",
+        "name": "test_invalid_storage_keys_do_not_write[p/./file]",
+        "status": "passed",
+        "detail": null
+      },
+      {
+        "class": "tests.p3.test_storage_long_paths",
+        "name": "test_invalid_storage_keys_do_not_write[p/file/]",
+        "status": "passed",
+        "detail": null
+      },
+      {
+        "class": "tests.p3.test_storage_long_paths",
+        "name": "test_symlink_container_boundary[True]",
+        "status": "skipped",
+        "detail": {
+          "type": "pytest.skip",
+          "message": "OS cannot create directory symlink: [WinError 1314] \u5ba2\u6237\u7aef\u6ca1\u6709\u6240\u9700\u7684\u7279\u6743\u3002: 'C:\\\\Users\\\\lpp\\\\AppData\\\\Local\\\\Temp\\\\opencode\\\\s2r-e28bfd0c\\\\s\\\\test_symlink_container_boundar0\\\\outside' -> 'C:\\\\Users\\\\lpp\\\\AppData\\\\Local\\\\Temp\\\\opencode\\\\s2r-e28bfd0c\\\\s\\\\test_symlink_container_boundar0\\\\store\\\\alias'"
+        }
+      },
+      {
+        "class": "tests.p3.test_storage_long_paths",
+        "name": "test_symlink_container_boundary[False]",
+        "status": "skipped",
+        "detail": {
+          "type": "pytest.skip",
+          "message": "OS cannot create directory symlink: [WinError 1314] \u5ba2\u6237\u7aef\u6ca1\u6709\u6240\u9700\u7684\u7279\u6743\u3002: 'C:\\\\Users\\\\lpp\\\\AppData\\\\Local\\\\Temp\\\\opencode\\\\s2r-e28bfd0c\\\\s\\\\test_symlink_container_boundar1\\\\store\\\\inside' -> 'C:\\\\Users\\\\lpp\\\\AppData\\\\Local\\\\Temp\\\\opencode\\\\s2r-e28bfd0c\\\\s\\\\test_symlink_container_boundar1\\\\store\\\\alias'"
+        }
+      },
+      {
+        "class": "tests.p3.test_storage_long_paths",
+        "name": "test_already_extended_root",
+        "status": "passed",
+        "detail": null
+      },
+      {
+        "class": "tests.p3.test_storage_long_paths",
+        "name": "test_windows_io_path_vectors[value0-expected0]",
+        "status": "passed",
+        "detail": null
+      },
+      {
+        "class": "tests.p3.test_storage_long_paths",
+        "name": "test_windows_io_path_vectors[value1-expected1]",
+        "status": "passed",
+        "detail": null
+      },
+      {
+        "class": "tests.p3.test_storage_long_paths",
+        "name": "test_windows_io_path_vectors[\\\\\\\\?\\\\C:\\\\already\\\\file-\\\\\\\\?\\\\C:\\\\already\\\\file]",
+        "status": "passed",
+        "detail": null
+      },
+      {
+        "class": "tests.p3.test_storage_long_paths",
+        "name": "test_windows_io_path_vectors[\\\\\\\\?\\\\UNC\\\\server\\\\share\\\\file-\\\\\\\\?\\\\UNC\\\\server\\\\share\\\\file]",
+        "status": "passed",
+        "detail": null
+      },
+      {
+        "class": "tests.p3.test_storage_long_paths",
+        "name": "test_windows_io_path_vectors[C:\\\\short\\\\file-C:\\\\short\\\\file]",
+        "status": "passed",
+        "detail": null
+      },
+      {
+        "class": "tests.p3.test_storage_long_paths",
+        "name": "test_windows_io_path_vectors[relative\\\\file-relative\\\\file]",
+        "status": "passed",
+        "detail": null
+      },
+      {
+        "class": "tests.p3.test_storage_long_paths",
+        "name": "test_posix_io_path_unchanged",
+        "status": "skipped",
+        "detail": {
+          "type": "pytest.skip",
+          "message": "POSIX host required; no os/pathlib platform monkeypatch"
+        }
+      },
+      {
+        "class": "tests.p3.test_storage_long_paths",
+        "name": "test_windows_junction_container_boundary[True]",
+        "status": "passed",
+        "detail": null
+      },
+      {
+        "class": "tests.p3.test_storage_long_paths",
+        "name": "test_windows_junction_container_boundary[False]",
+        "status": "passed",
+        "detail": null
+      },
+      {
+        "class": "tests.p3.test_du02",
+        "name": "test_consistent_backup_atomic_write_and_immutable_publication",
+        "status": "passed",
+        "detail": null
+      }
+    ]
+  }
+}

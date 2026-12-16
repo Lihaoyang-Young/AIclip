@@ -1,0 +1,67 @@
+Independent reviewer; cwd=C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-recovery-du05-r2review-20261216
+PY=C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-phase3-du05\.venv\Scripts\python.exe
+E=docs/evidence/DU-05/review-r2-resumed-20261216
+Fixed candidate4180285ed15f71de72684827aa22ce0e1317ad76
+Productb8a51fd450df7bd97d8dbb7be87d55b16ccfa594;baseline5fbdd26774ea6bf8f42df3e1059464762c1ad30e
+
+git worktree add -b review/phase3-du05-recovery-r2-20261216 <cwd> 4180285ed15f71de72684827aa22ce0e1317ad76
+git diff 5fbdd26 4180285 -- server tests
+git diff 6e3ce79 5fbdd26 -- server tests web contracts
+git diff --exit-code b8a51fd 4180285 -- server tests web contracts ->0
+git status --short --branch;git rev-parse HEAD
+
+Runtime env PYTHONUTF8=1;PYTHONIOENCODING=utf-8;PYTHONDONTWRITEBYTECODE=1.
+Paid defaults replaced by dummy key/loopback URLs; no dotenv loading/key read.
+PY -m pytest -q --tb=long --junitxml=E/root-default.xml
+  ->root-default.log/.err/xml:255passed+9subtests,655.72s,exit0.
+web/npm ci ->npm-ci.log,0
+web/npm run check ->web-check.log,81tests/typecheck/build,0
+
+PY E/independent_probes.py boundaries ->probes-boundaries.log,independent-boundaries.json
+PY E/independent_probes.py rebase ->probes-rebase.log,independent-rebase.json
+PY E/independent_probes.py projection ->probes-projection.log,independent-projection.json
+PY E/independent_probes.py detached ->detached-first.log,independent-detached.json,detached-raw.json
+PY E/independent_probes.py projection-valid ->probes-projection-valid.log
+PY E/independent_probes.py e7-normalized ->probes-e7-normalized.log
+PY E/independent_probes.py cap ->probes-cap.log
+PY E/independent_probes.py media ->probes-media.log
+PY E/independent_probes.py e7-canonical ->probes-e7-canonical.log
+PY E/independent_probes.py media2 ->probes-media2.log
+PY E/independent_probes.py prepare-ui ->probes-prepare-ui.log,ui-resumed.mjs
+Do not blindly rerun with the same runtime names; this first-review runner intentionally fails if fixture directories already exist.
+Preserve first logs/results when changing fixture normalization.
+
+PY scripts/export_openapi.py --check ->openapi-check.log,0
+PY scripts/check_phase3.py ->docs-check.log,0
+web/node_modules/.bin/openapi-typescript.cmd contracts/openapi.json -o E/generated-own.ts
+git diff --no-index -- web/src/api/generated.ts E/generated-own.ts ->generated-diff.log,0
+git diff --check ->0
+
+After own default root finished:
+PY -m pytest -q --tb=long --basetemp=runtime/r2review/long-root --junitxml=E/root-long.xml
+  ->root-long.log/xml:141failed114passed+9subtests,264.46s,exit1
+Get-NetTCPConnection Listen15173/18002/19091 ->no listeners before first E2E command
+TEMP/TMP=<cwd>/runtime/r2review/e
+PATH prepends approved original venv Scripts, so official python commands use the approved interpreter.
+web/npm run test:e2e -- --config=../E/review.playwright.config.ts
+  ->official-e2e.log:reviewer config CommonJS/import.meta failure;no tests started.
+
+After that attempt exited, no concurrent own root/E2E:
+PYTHONPATH=<cwd>;<cwd>/E
+PY -m pytest -q --tb=long -p short_tmp_plugin --basetemp=runtime/s --junitxml=E/root-short-control.xml
+  ->root-short-control.log/xml:255passed+9subtests,563.03s,exit0
+Review-only plugin shortens tmp_path fixture directory names to tN under own runtime; no product/formal-test/assertion changes.
+node E/ui-resumed.mjs ->ui-resumed.log,e7-ui-resumed.json/png,exit0
+
+After own short-root/UI process exits:
+PY E/audit_fresh_root.py ->fresh-root-media-audit.log,fresh-root-media-index.json,fresh-root-ir-*.json
+  ->exit0;seven own real outputs with source success-chunk verification.
+Check allocated ports;conflict aborts,never kill/reuse an unknown listener.
+TEMP/TMP=<cwd>/runtime/e
+web/npm run test:e2e -- --config=../E/review.playwright.config.mjs
+  ->official-e2e-second.log,official-e2e.json:19passed,2.6m,exit0
+Official19 tests, existing timeouts, worker/backend/frontend/provider code untouched.
+
+PY E/independent_probes.py atomic-wait ->probes-atomic-wait.log,independent-atomic-wait.json,exit0
+Real loopback ASR/recovery, immutable history second-write fault, exact waiting Job/docs/project rollback,
+successful retry invalidation, old/new revision approvals409,0 grants consumed.

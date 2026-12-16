@@ -1,0 +1,132 @@
+{
+  "target_sha": "67ee8f35e29da436a67094d31e7ecf992527cf24",
+  "product_sha": "710d8b0da12f1f4a7d04d9489d38a568830fec39",
+  "argv": [
+    "C:\\Users\\lpp\\AppData\\Local\\Temp\\opencode\\AIclip-phase3-du05\\.venv\\Scripts\\python.exe",
+    "-m",
+    "pytest",
+    "tests/p3/test_du02.py",
+    "-q",
+    "-s",
+    "--tb=short",
+    "-rA",
+    "-p",
+    "no:cacheprovider",
+    "-p",
+    "r2_plugin",
+    "-c",
+    "C:\\Users\\lpp\\AppData\\Local\\Temp\\opencode\\AIclip-recovery-storage-r2review-20261216\\pytest.ini",
+    "--rootdir=C:\\Users\\lpp\\AppData\\Local\\Temp\\opencode\\AIclip-recovery-storage-r2review-20261216",
+    "--basetemp=C:\\Users\\lpp\\AppData\\Local\\Temp\\opencode\\s2r-e28bfd0c\\b",
+    "--junitxml=C:\\Users\\lpp\\AppData\\Local\\Temp\\opencode\\AIclip-recovery-storage-r2review-20261216\\docs\\evidence\\DU-05\\storage-review-r2-20261216\\du02-01.xml"
+  ],
+  "cwd": "C:\\Users\\lpp\\AppData\\Local\\Temp\\opencode\\AIclip-recovery-storage-r2review-20261216",
+  "basetemp_characters": 55,
+  "basetemp": "C:\\Users\\lpp\\AppData\\Local\\Temp\\opencode\\s2r-e28bfd0c\\b",
+  "python": "3.13.14 (tags/v3.13.14:fd17997, Jun 10 2026, 13:03:48) [MSC v.1944 64 bit (AMD64)]",
+  "platform": "Windows-11-10.0.26300-SP0",
+  "returncode": 0,
+  "elapsed_seconds": 20.601,
+  "source_sha256": {
+    "server/storage.py": "a6149b575d63587e68cf0540c8a4e5558bb930d5ebe2ebf8a5efd2b01050f559",
+    "tests/p3/test_storage_long_paths.py": "bad4461e4a2105c7508bdc9d0303da7a3e2490e536e5e618b899e7250e5a5d36",
+    "tests/p3/test_storage_unicode_paths.py": "07154784902b7fbfe7a257ea4cba914841e82b083afde8f1c88bdbbc88c7c3eb"
+  },
+  "test_external_hashes": {},
+  "log_sha256": "4daf596ab12deae90ab1fc5e5a47be00655bf6da35cc745b7bd2608fb73b9d8d",
+  "xml_sha256": "8910b0fa145711f0d35aa43e3a2e6b509c6f74a402d70c30ea918b680d968c25",
+  "results": {
+    "suites": [
+      {
+        "name": "pytest",
+        "errors": "0",
+        "failures": "0",
+        "skipped": "0",
+        "tests": "13",
+        "time": "18.086",
+        "timestamp": "2026-12-16T11:27:11.627154+08:00",
+        "hostname": "RedmiBook14pro2026"
+      }
+    ],
+    "cases": [
+      {
+        "class": "tests.p3.test_du02",
+        "name": "test_auth_real_flow_cookie_csrf_hashes_rotation_and_expiry",
+        "status": "passed",
+        "detail": null
+      },
+      {
+        "class": "tests.p3.test_du02",
+        "name": "test_auth_validation_secure_cookie_origin_and_failure_throttling",
+        "status": "passed",
+        "detail": null
+      },
+      {
+        "class": "tests.p3.test_du02",
+        "name": "test_registration_unlimited_distinct_and_same_username_races",
+        "status": "passed",
+        "detail": null
+      },
+      {
+        "class": "tests.p3.test_du02",
+        "name": "test_project_crud_both_entry_points_idempotency_cas_and_restart",
+        "status": "passed",
+        "detail": null
+      },
+      {
+        "class": "tests.p3.test_du02",
+        "name": "test_project_ownership_delete_isolation_and_active_job_coordination",
+        "status": "passed",
+        "detail": null
+      },
+      {
+        "class": "tests.p3.test_du02",
+        "name": "test_analysis_cache_complete_key_hit_isolation_invalidation_and_schema",
+        "status": "passed",
+        "detail": null
+      },
+      {
+        "class": "tests.p3.test_du02",
+        "name": "test_analysis_cache_nonascii_material_and_result_repeatedly_hit",
+        "status": "passed",
+        "detail": null
+      },
+      {
+        "class": "tests.p3.test_du02",
+        "name": "test_import_openapi_has_no_database_side_effect",
+        "status": "passed",
+        "detail": null
+      },
+      {
+        "class": "tests.p3.test_du02",
+        "name": "test_migration_checksum_future_version_partial_rollback_and_backup_failure",
+        "status": "passed",
+        "detail": null
+      },
+      {
+        "class": "tests.p3.test_du02",
+        "name": "test_consistent_backup_atomic_write_and_immutable_publication",
+        "status": "passed",
+        "detail": null
+      },
+      {
+        "class": "tests.p3.test_du02",
+        "name": "test_openapi_exposes_du05_routes_and_unknown_api_error_shape",
+        "status": "passed",
+        "detail": null
+      },
+      {
+        "class": "tests.p3.test_du02",
+        "name": "test_bare_and_unknown_api_never_fall_back_to_spa[False]",
+        "status": "passed",
+        "detail": null
+      },
+      {
+        "class": "tests.p3.test_du02",
+        "name": "test_bare_and_unknown_api_never_fall_back_to_spa[True]",
+        "status": "passed",
+        "detail": null
+      }
+    ]
+  }
+}

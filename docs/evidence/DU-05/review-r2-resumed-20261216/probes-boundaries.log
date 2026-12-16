@@ -1,0 +1,177 @@
+C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-phase3-du05\.venv\Lib\site-packages\fastapi\testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.
+  from starlette.testclient import TestClient as TestClient  # noqa
+{
+  "case": "E1-concurrent",
+  "passed": true,
+  "value": {
+    "same_key_statuses": [
+      200,
+      202
+    ],
+    "same_job": true,
+    "second_write_cas": {
+      "code": "revision_conflict",
+      "message": "椤圭洰鐗堟湰宸插彉鍖栵紝璇烽噸鏂板姞杞藉悗鍒涘缓浠诲姟",
+      "retryable": false,
+      "trace_id": "98a9467e15d545678d4e2771190283e3",
+      "current_revision": 5
+    },
+    "replay_after_rename": 200,
+    "provider_calls": 0
+  }
+}
+{
+  "case": "E5-manual",
+  "passed": true,
+  "value": {
+    "mode": "manual",
+    "status": "cancelled",
+    "code": "proposal_stale",
+    "result": null,
+    "authorization_docs": 0
+  }
+}
+{
+  "case": "E5-undo",
+  "passed": true,
+  "value": {
+    "mode": "undo",
+    "status": "cancelled",
+    "code": "proposal_stale",
+    "result": null,
+    "authorization_docs": 0
+  }
+}
+{
+  "case": "E5-redo",
+  "passed": true,
+  "value": {
+    "mode": "redo",
+    "status": "cancelled",
+    "code": "proposal_stale",
+    "result": null,
+    "authorization_docs": 0
+  }
+}
+{
+  "case": "E5-cancel",
+  "passed": true,
+  "value": {
+    "mode": "cancel",
+    "status": "cancelled",
+    "code": "cancelled",
+    "result": null,
+    "authorization_docs": 0
+  }
+}
+{
+  "case": "E5-lease",
+  "passed": true,
+  "value": {
+    "mode": "lease",
+    "status": "running",
+    "code": null,
+    "result": null,
+    "authorization_docs": 0
+  }
+}
+{
+  "case": "E7-live-hook",
+  "passed": false,
+  "error": "Traceback (most recent call last):\n  File \"C:\\Users\\lpp\\AppData\\Local\\Temp\\opencode\\AIclip-recovery-du05-r2review-20261216\\docs\\evidence\\DU-05\\review-r2-resumed-20261216\\independent_probes.py\", line 189, in main\n    value = fn()\n  File \"C:\\Users\\lpp\\AppData\\Local\\Temp\\opencode\\AIclip-recovery-du05-r2review-20261216\\docs\\evidence\\DU-05\\review-r2-resumed-20261216\\adapted_boundaries.py\", line 156, in e7\nAssertionError: render_options\n"
+}
+{
+  "case": "E8-global-limit",
+  "passed": true,
+  "value": {
+    "global_limit_1001": "413 timeline_limit",
+    "max_grants": 8000,
+    "artificial_overbound": [
+      "failed",
+      "authorization_limit"
+    ],
+    "timeline_unchanged": true
+  }
+}
+{
+  "case": "E2-original",
+  "passed": true,
+  "value": {
+    "manual_protection": [
+      "duration_us",
+      "source_in",
+      "source_out"
+    ],
+    "manual_duration": 2500000,
+    "final_duration": 2500000,
+    "job_status": "waiting_approval",
+    "authorization_docs": 0,
+    "consumption_docs": 0,
+    "reproduces": false
+  }
+}
+{
+  "case": "E6-volume",
+  "passed": true,
+  "value": {
+    "restored_revision": 3,
+    "restored_cues": 1,
+    "undo_kinds": [
+      "manual"
+    ],
+    "undo_revision": 4,
+    "undo_cues": 1,
+    "undo_pending": false,
+    "export_status": 202,
+    "export_code": null,
+    "reproduces": false
+  }
+}
+{
+  "case": "E8-21",
+  "passed": true,
+  "value": {
+    "conflicts": 21,
+    "job_status": "waiting_approval",
+    "approve21": [
+      201,
+      null
+    ],
+    "approve20": [
+      409,
+      "revision_conflict"
+    ],
+    "authorization_docs": 21,
+    "reproduces": false
+  }
+}
+{
+  "case": "E3-rollback",
+  "passed": true,
+  "value": {
+    "agent": [
+      "failed",
+      "source_out_of_range"
+    ],
+    "gui": [
+      422,
+      "source_out_of_range"
+    ],
+    "timeline_docs_project_unchanged": [
+      true,
+      true,
+      true
+    ],
+    "passed": true
+  }
+}
+{
+  "case": "E4-auth-rollback",
+  "passed": true,
+  "value": {
+    "rollback_all": true,
+    "retry_status": 201,
+    "consumption_count": 1,
+    "passed": true
+  }
+}

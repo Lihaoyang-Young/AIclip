@@ -1,0 +1,156 @@
+{
+  "target_sha": "67ee8f35e29da436a67094d31e7ecf992527cf24",
+  "product_sha": "710d8b0da12f1f4a7d04d9489d38a568830fec39",
+  "argv": [
+    "C:\\Users\\lpp\\AppData\\Local\\Temp\\opencode\\AIclip-phase3-du05\\.venv\\Scripts\\python.exe",
+    "-m",
+    "pytest",
+    "tests/p3/test_storage_unicode_paths.py",
+    "-q",
+    "-s",
+    "--tb=short",
+    "-rA",
+    "-p",
+    "no:cacheprovider",
+    "-p",
+    "r2_plugin",
+    "-c",
+    "C:\\Users\\lpp\\AppData\\Local\\Temp\\opencode\\AIclip-recovery-storage-r2review-20261216\\pytest.ini",
+    "--rootdir=C:\\Users\\lpp\\AppData\\Local\\Temp\\opencode\\AIclip-recovery-storage-r2review-20261216",
+    "--basetemp=C:\\Users\\lpp\\AppData\\Local\\Temp\\opencode\\s2r-e28bfd0c\\u",
+    "--junitxml=C:\\Users\\lpp\\AppData\\Local\\Temp\\opencode\\AIclip-recovery-storage-r2review-20261216\\docs\\evidence\\DU-05\\storage-review-r2-20261216\\unicode-formal-01.xml"
+  ],
+  "cwd": "C:\\Users\\lpp\\AppData\\Local\\Temp\\opencode\\AIclip-recovery-storage-r2review-20261216",
+  "basetemp_characters": 55,
+  "basetemp": "C:\\Users\\lpp\\AppData\\Local\\Temp\\opencode\\s2r-e28bfd0c\\u",
+  "python": "3.13.14 (tags/v3.13.14:fd17997, Jun 10 2026, 13:03:48) [MSC v.1944 64 bit (AMD64)]",
+  "platform": "Windows-11-10.0.26300-SP0",
+  "returncode": 0,
+  "elapsed_seconds": 2.788,
+  "source_sha256": {
+    "server/storage.py": "a6149b575d63587e68cf0540c8a4e5558bb930d5ebe2ebf8a5efd2b01050f559",
+    "tests/p3/test_storage_long_paths.py": "bad4461e4a2105c7508bdc9d0303da7a3e2490e536e5e618b899e7250e5a5d36",
+    "tests/p3/test_storage_unicode_paths.py": "07154784902b7fbfe7a257ea4cba914841e82b083afde8f1c88bdbbc88c7c3eb"
+  },
+  "test_external_hashes": {},
+  "log_sha256": "10eda5006909ab0acbd369576c9747f190d5467314b31f8c6cd9af4aaa1a5082",
+  "xml_sha256": "a440f837a9cd92634afe6f4edeb56d54f7f6e565b07d5d0e9f50f29a32c879e3",
+  "results": {
+    "suites": [
+      {
+        "name": "pytest",
+        "errors": "0",
+        "failures": "0",
+        "skipped": "0",
+        "tests": "17",
+        "time": "0.372",
+        "timestamp": "2026-12-16T11:27:10.518497+08:00",
+        "hostname": "RedmiBook14pro2026"
+      }
+    ],
+    "cases": [
+      {
+        "class": "tests.p3.test_storage_unicode_paths",
+        "name": "test_real_astral_metadata_preserves_old_and_cleans",
+        "status": "passed",
+        "detail": null
+      },
+      {
+        "class": "tests.p3.test_storage_unicode_paths",
+        "name": "test_real_astral_immutable_preserves_old_and_cleans",
+        "status": "passed",
+        "detail": null
+      },
+      {
+        "class": "tests.p3.test_storage_unicode_paths",
+        "name": "test_windows_utf16_exact_boundary[drive-247]",
+        "status": "passed",
+        "detail": null
+      },
+      {
+        "class": "tests.p3.test_storage_unicode_paths",
+        "name": "test_windows_utf16_exact_boundary[drive-248]",
+        "status": "passed",
+        "detail": null
+      },
+      {
+        "class": "tests.p3.test_storage_unicode_paths",
+        "name": "test_windows_utf16_exact_boundary[drive-249]",
+        "status": "passed",
+        "detail": null
+      },
+      {
+        "class": "tests.p3.test_storage_unicode_paths",
+        "name": "test_windows_utf16_exact_boundary[drive-259]",
+        "status": "passed",
+        "detail": null
+      },
+      {
+        "class": "tests.p3.test_storage_unicode_paths",
+        "name": "test_windows_utf16_exact_boundary[drive-260]",
+        "status": "passed",
+        "detail": null
+      },
+      {
+        "class": "tests.p3.test_storage_unicode_paths",
+        "name": "test_windows_utf16_exact_boundary[drive-301]",
+        "status": "passed",
+        "detail": null
+      },
+      {
+        "class": "tests.p3.test_storage_unicode_paths",
+        "name": "test_windows_utf16_exact_boundary[unc-247]",
+        "status": "passed",
+        "detail": null
+      },
+      {
+        "class": "tests.p3.test_storage_unicode_paths",
+        "name": "test_windows_utf16_exact_boundary[unc-248]",
+        "status": "passed",
+        "detail": null
+      },
+      {
+        "class": "tests.p3.test_storage_unicode_paths",
+        "name": "test_windows_utf16_exact_boundary[unc-249]",
+        "status": "passed",
+        "detail": null
+      },
+      {
+        "class": "tests.p3.test_storage_unicode_paths",
+        "name": "test_windows_utf16_exact_boundary[unc-259]",
+        "status": "passed",
+        "detail": null
+      },
+      {
+        "class": "tests.p3.test_storage_unicode_paths",
+        "name": "test_windows_utf16_exact_boundary[unc-260]",
+        "status": "passed",
+        "detail": null
+      },
+      {
+        "class": "tests.p3.test_storage_unicode_paths",
+        "name": "test_windows_utf16_exact_boundary[unc-301]",
+        "status": "passed",
+        "detail": null
+      },
+      {
+        "class": "tests.p3.test_storage_unicode_paths",
+        "name": "test_real_long_relative_io_and_logical_returns[metadata]",
+        "status": "passed",
+        "detail": null
+      },
+      {
+        "class": "tests.p3.test_storage_unicode_paths",
+        "name": "test_real_long_relative_io_and_logical_returns[immutable]",
+        "status": "passed",
+        "detail": null
+      },
+      {
+        "class": "tests.p3.test_storage_unicode_paths",
+        "name": "test_real_short_relative_unchanged",
+        "status": "passed",
+        "detail": null
+      }
+    ]
+  }
+}

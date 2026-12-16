@@ -1,5 +1,13 @@
 # 无人值守运行交接（持续更新）
 
+### 当前状态：DU05 F02退修；DU06与Storage审查均已安全暂挂
+
+DU05固定4180285独立R2不通过：新增F02 High（null-group恢复字幕无法随linked move/delete，真实黑场/VTT确认）；原F01六变体过但E6整体不关闭。原Developer已在新F02修复工作区续修。DU06固定72871b1独立根295＋9过、664.78秒；前端90过/1失败保留、build未执行，R1未完成。DU06与Storage Unicode Reviewer均已结束在途命令并暂挂，不补开任务；主1＋F02/DSP/消费链修复3路逐步收敛总并发4。详见[恢复记录](RECOVERY_20261216.md)；下方“复审中”等是先前时点，不替代最新暂挂/退修状态。
+
+### 最新：Storage Unicode 候选 67ee8f3 已归档，独立 R2 中
+
+新产品710d8b0/归档`67ee8f35e29da436a67094d31e7ecf992527cf24` clean且已push/回读；只改storage.py UTF-16阈值/relative契约，新增17回归。Developer原Unicode2红→2绿、新17绿、storage37/3skip、DU02 13、等长正式2、DU03 49；34长根失败及LP-01～04仍未关闭。37份证据已核对固定Git blob归档。原独立Reviewer在新storage-r2review工作区固定67ee8f3复审，当前SR-STOR-01/02未签关闭，不能把候选存档当通过。见[恢复记录](RECOVERY_20261216.md)与[修复摘要](DU-05/storage-long-paths-fixes-20261216/summary.md)。
+
 ### 最新：Storage 独立复核暂不批准
 
 固定 c7a01c4 的独立复核发现 SR-STOR-01 Medium（UTF-16 长度漏判，真实 astral Unicode metadata/publish 失败）与 SR-STOR-02 Low（长 relative helper 契约不一致），专项59/1红、Unicode2红；已有等长正式2绿、DU03短根49绿。存储不通过，已启动独立修复；SQLite backup、raw consumer、workflow/proxy 深层失败另行记录，未混算。详见 [storage review](DU-05/storage-review-20261216/report.md) 与 [恢复记录](RECOVERY_20261216.md)。

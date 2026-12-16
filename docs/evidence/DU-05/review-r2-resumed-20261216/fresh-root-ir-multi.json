@@ -1,0 +1,584 @@
+{
+  "mode": "multi",
+  "after": {
+    "schema_version": 1,
+    "id": "timeline-a96b560d81d6402abdb97266",
+    "project_id": "949f1a6f-b296-47f2-ba8a-6ed356e2adf3",
+    "revision": 5,
+    "timebase": 1000000,
+    "fps": {
+      "num": 30,
+      "den": 1
+    },
+    "canvas": {
+      "width": 1280,
+      "height": 720
+    },
+    "audio_sample_rate": 48000,
+    "tracks": [
+      {
+        "id": "video-v1",
+        "kind": "video",
+        "role": "video",
+        "name": "视频 V1",
+        "z_order": 0,
+        "clips": [
+          {
+            "id": "clip-6d9989bf33217b342c0bb9f4",
+            "asset_id": "21bd91183fc0467683870c225dfcae17",
+            "track_id": "video-v1",
+            "source_in": 0,
+            "source_out": 1000000,
+            "timeline_start": 0,
+            "duration_us": 1000000,
+            "playback_rate": {
+              "num": 1,
+              "den": 1
+            },
+            "effects": [],
+            "linked_group_id": "link-4b71b62656bff44cea9f40da",
+            "protected_properties": [],
+            "locked": false,
+            "reason": "legacy",
+            "source": {
+              "asset_id": "21bd91183fc0467683870c225dfcae17",
+              "content_hash": "ef0f04907982c50ca90d8888c12f7d505bf34c9b1cc475a27299fe44c9979b34",
+              "media_type": "video"
+            },
+            "provenance": "legacy_edit_plan",
+            "text": null,
+            "volume": 1.0,
+            "muted": false,
+            "loop": false
+          },
+          {
+            "id": "clip-644b2f0ed6934b12a11c8a5f",
+            "asset_id": "21bd91183fc0467683870c225dfcae17",
+            "track_id": "video-v1",
+            "source_in": 500000,
+            "source_out": 1000000,
+            "timeline_start": 1000000,
+            "duration_us": 500000,
+            "playback_rate": {
+              "num": 1,
+              "den": 1
+            },
+            "effects": [],
+            "linked_group_id": "link-888413d0789442a7bd6117ba",
+            "protected_properties": [],
+            "locked": false,
+            "reason": "",
+            "source": {
+              "asset_id": "21bd91183fc0467683870c225dfcae17",
+              "content_hash": "ef0f04907982c50ca90d8888c12f7d505bf34c9b1cc475a27299fe44c9979b34",
+              "media_type": "video"
+            },
+            "provenance": "user",
+            "text": null,
+            "volume": 1.0,
+            "muted": false,
+            "loop": false
+          }
+        ]
+      },
+      {
+        "id": "audio-original",
+        "kind": "audio",
+        "role": "original",
+        "name": "原声 A1",
+        "z_order": 0,
+        "clips": [
+          {
+            "id": "clip-68a5585daeefbd9c8268098a",
+            "asset_id": "21bd91183fc0467683870c225dfcae17",
+            "track_id": "audio-original",
+            "source_in": 0,
+            "source_out": 1000000,
+            "timeline_start": 0,
+            "duration_us": 1000000,
+            "playback_rate": {
+              "num": 1,
+              "den": 1
+            },
+            "effects": [],
+            "linked_group_id": "link-4b71b62656bff44cea9f40da",
+            "protected_properties": [],
+            "locked": false,
+            "reason": "",
+            "source": {
+              "asset_id": "21bd91183fc0467683870c225dfcae17",
+              "content_hash": "ef0f04907982c50ca90d8888c12f7d505bf34c9b1cc475a27299fe44c9979b34",
+              "media_type": "video"
+            },
+            "provenance": "legacy_edit_plan",
+            "text": null,
+            "volume": 1.0,
+            "muted": false,
+            "loop": false
+          },
+          {
+            "id": "clip-75db6cbb15584f31ad88da73",
+            "asset_id": "21bd91183fc0467683870c225dfcae17",
+            "track_id": "audio-original",
+            "source_in": 500000,
+            "source_out": 1000000,
+            "timeline_start": 1000000,
+            "duration_us": 500000,
+            "playback_rate": {
+              "num": 1,
+              "den": 1
+            },
+            "effects": [],
+            "linked_group_id": "link-888413d0789442a7bd6117ba",
+            "protected_properties": [],
+            "locked": false,
+            "reason": "",
+            "source": {
+              "asset_id": "21bd91183fc0467683870c225dfcae17",
+              "content_hash": "ef0f04907982c50ca90d8888c12f7d505bf34c9b1cc475a27299fe44c9979b34",
+              "media_type": "video"
+            },
+            "provenance": "user",
+            "text": null,
+            "volume": 1.0,
+            "muted": false,
+            "loop": false
+          }
+        ]
+      },
+      {
+        "id": "audio-music",
+        "kind": "audio",
+        "role": "music",
+        "name": "音乐 M1",
+        "z_order": 1,
+        "clips": []
+      },
+      {
+        "id": "subtitle-s1",
+        "kind": "subtitle",
+        "role": "subtitle",
+        "name": "字幕 S1",
+        "z_order": 0,
+        "clips": [
+          {
+            "id": "clip-685a59cb0ecf6e6442b7956c",
+            "asset_id": "21bd91183fc0467683870c225dfcae17",
+            "track_id": "subtitle-s1",
+            "source_in": 0,
+            "source_out": 900000,
+            "timeline_start": 0,
+            "duration_us": 900000,
+            "playback_rate": {
+              "num": 1,
+              "den": 1
+            },
+            "effects": [],
+            "linked_group_id": "link-4b71b62656bff44cea9f40da",
+            "protected_properties": [],
+            "locked": false,
+            "reason": "",
+            "source": {
+              "asset_id": "21bd91183fc0467683870c225dfcae17",
+              "content_hash": "ef0f04907982c50ca90d8888c12f7d505bf34c9b1cc475a27299fe44c9979b34",
+              "media_type": "video"
+            },
+            "provenance": "asr",
+            "text": "Restored legacy dialogue",
+            "volume": 1.0,
+            "muted": false,
+            "loop": false
+          },
+          {
+            "id": "clip-8f7b529d6a8c51419a77842a",
+            "asset_id": "21bd91183fc0467683870c225dfcae17",
+            "track_id": "subtitle-s1",
+            "source_in": 500000,
+            "source_out": 900000,
+            "timeline_start": 1000000,
+            "duration_us": 400000,
+            "playback_rate": {
+              "num": 1,
+              "den": 1
+            },
+            "effects": [],
+            "linked_group_id": "link-888413d0789442a7bd6117ba",
+            "protected_properties": [],
+            "locked": false,
+            "reason": "",
+            "source": {
+              "asset_id": "21bd91183fc0467683870c225dfcae17",
+              "content_hash": "ef0f04907982c50ca90d8888c12f7d505bf34c9b1cc475a27299fe44c9979b34",
+              "media_type": "video"
+            },
+            "provenance": "asr",
+            "text": "Restored legacy dialogue",
+            "volume": 1.0,
+            "muted": false,
+            "loop": false
+          }
+        ]
+      }
+    ],
+    "transitions": [],
+    "duration_us": 1500000,
+    "metadata": {
+      "asr_subtitles_imported": true,
+      "fade": false,
+      "last_actor_id": "user:d3292687-776f-46a5-acbc-82b41775eee9",
+      "last_command_count": 1,
+      "legacy_edit_plan_ref": {
+        "hash": "369937b745479755a01bb335533cb1b33f65266954e79f31d7c802b76dd2c954",
+        "kind": "edit_plan",
+        "revision": 1
+      },
+      "legacy_frame_allocation": {
+        "fps": {
+          "den": 1,
+          "num": 30
+        },
+        "legacy_total_frames": 30,
+        "migrated_total_frames": 30,
+        "source_total_us": 1000000,
+        "timeline_end_us": 1000000
+      },
+      "legacy_subtitle_input_hash": "4428b080c1cddb4e7915da752a087b49432e59031b31973dbed08c3174703c7c",
+      "legacy_subtitle_recovery": {
+        "captions": [
+          {
+            "asset_id": "21bd91183fc0467683870c225dfcae17",
+            "end": 900000,
+            "start": 0,
+            "text": "Restored legacy dialogue"
+          }
+        ],
+        "coverage": {
+          "21bd91183fc0467683870c225dfcae17": [
+            [
+              0,
+              1000000
+            ]
+          ]
+        },
+        "cue_ids": [
+          "clip-685a59cb0ecf6e6442b7956c",
+          "clip-8f7b529d6a8c51419a77842a"
+        ],
+        "version": 1
+      },
+      "legacy_subtitle_recovery_gaps": [],
+      "legacy_subtitle_revision": 4,
+      "legacy_subtitles_pending": false,
+      "legacy_time_changes": [],
+      "origin": "legacy_edit_plan",
+      "subtitles_requested": true,
+      "warnings": [],
+      "last_history_action": "undo"
+    }
+  },
+  "final": {
+    "schema_version": 1,
+    "id": "timeline-a96b560d81d6402abdb97266",
+    "project_id": "949f1a6f-b296-47f2-ba8a-6ed356e2adf3",
+    "revision": 5,
+    "timebase": 1000000,
+    "fps": {
+      "num": 30,
+      "den": 1
+    },
+    "canvas": {
+      "width": 1280,
+      "height": 720
+    },
+    "audio_sample_rate": 48000,
+    "tracks": [
+      {
+        "id": "video-v1",
+        "kind": "video",
+        "role": "video",
+        "name": "视频 V1",
+        "z_order": 0,
+        "clips": [
+          {
+            "id": "clip-6d9989bf33217b342c0bb9f4",
+            "asset_id": "21bd91183fc0467683870c225dfcae17",
+            "track_id": "video-v1",
+            "source_in": 0,
+            "source_out": 1000000,
+            "timeline_start": 0,
+            "duration_us": 1000000,
+            "playback_rate": {
+              "num": 1,
+              "den": 1
+            },
+            "effects": [],
+            "linked_group_id": "link-4b71b62656bff44cea9f40da",
+            "protected_properties": [],
+            "locked": false,
+            "reason": "legacy",
+            "source": {
+              "asset_id": "21bd91183fc0467683870c225dfcae17",
+              "content_hash": "ef0f04907982c50ca90d8888c12f7d505bf34c9b1cc475a27299fe44c9979b34",
+              "media_type": "video"
+            },
+            "provenance": "legacy_edit_plan",
+            "text": null,
+            "volume": 1.0,
+            "muted": false,
+            "loop": false
+          },
+          {
+            "id": "clip-644b2f0ed6934b12a11c8a5f",
+            "asset_id": "21bd91183fc0467683870c225dfcae17",
+            "track_id": "video-v1",
+            "source_in": 500000,
+            "source_out": 1000000,
+            "timeline_start": 1000000,
+            "duration_us": 500000,
+            "playback_rate": {
+              "num": 1,
+              "den": 1
+            },
+            "effects": [],
+            "linked_group_id": "link-888413d0789442a7bd6117ba",
+            "protected_properties": [],
+            "locked": false,
+            "reason": "",
+            "source": {
+              "asset_id": "21bd91183fc0467683870c225dfcae17",
+              "content_hash": "ef0f04907982c50ca90d8888c12f7d505bf34c9b1cc475a27299fe44c9979b34",
+              "media_type": "video"
+            },
+            "provenance": "user",
+            "text": null,
+            "volume": 1.0,
+            "muted": false,
+            "loop": false
+          }
+        ]
+      },
+      {
+        "id": "audio-original",
+        "kind": "audio",
+        "role": "original",
+        "name": "原声 A1",
+        "z_order": 0,
+        "clips": [
+          {
+            "id": "clip-68a5585daeefbd9c8268098a",
+            "asset_id": "21bd91183fc0467683870c225dfcae17",
+            "track_id": "audio-original",
+            "source_in": 0,
+            "source_out": 1000000,
+            "timeline_start": 0,
+            "duration_us": 1000000,
+            "playback_rate": {
+              "num": 1,
+              "den": 1
+            },
+            "effects": [],
+            "linked_group_id": "link-4b71b62656bff44cea9f40da",
+            "protected_properties": [],
+            "locked": false,
+            "reason": "",
+            "source": {
+              "asset_id": "21bd91183fc0467683870c225dfcae17",
+              "content_hash": "ef0f04907982c50ca90d8888c12f7d505bf34c9b1cc475a27299fe44c9979b34",
+              "media_type": "video"
+            },
+            "provenance": "legacy_edit_plan",
+            "text": null,
+            "volume": 1.0,
+            "muted": false,
+            "loop": false
+          },
+          {
+            "id": "clip-75db6cbb15584f31ad88da73",
+            "asset_id": "21bd91183fc0467683870c225dfcae17",
+            "track_id": "audio-original",
+            "source_in": 500000,
+            "source_out": 1000000,
+            "timeline_start": 1000000,
+            "duration_us": 500000,
+            "playback_rate": {
+              "num": 1,
+              "den": 1
+            },
+            "effects": [],
+            "linked_group_id": "link-888413d0789442a7bd6117ba",
+            "protected_properties": [],
+            "locked": false,
+            "reason": "",
+            "source": {
+              "asset_id": "21bd91183fc0467683870c225dfcae17",
+              "content_hash": "ef0f04907982c50ca90d8888c12f7d505bf34c9b1cc475a27299fe44c9979b34",
+              "media_type": "video"
+            },
+            "provenance": "user",
+            "text": null,
+            "volume": 1.0,
+            "muted": false,
+            "loop": false
+          }
+        ]
+      },
+      {
+        "id": "audio-music",
+        "kind": "audio",
+        "role": "music",
+        "name": "音乐 M1",
+        "z_order": 1,
+        "clips": []
+      },
+      {
+        "id": "subtitle-s1",
+        "kind": "subtitle",
+        "role": "subtitle",
+        "name": "字幕 S1",
+        "z_order": 0,
+        "clips": [
+          {
+            "id": "clip-685a59cb0ecf6e6442b7956c",
+            "asset_id": "21bd91183fc0467683870c225dfcae17",
+            "track_id": "subtitle-s1",
+            "source_in": 0,
+            "source_out": 900000,
+            "timeline_start": 0,
+            "duration_us": 900000,
+            "playback_rate": {
+              "num": 1,
+              "den": 1
+            },
+            "effects": [],
+            "linked_group_id": "link-4b71b62656bff44cea9f40da",
+            "protected_properties": [],
+            "locked": false,
+            "reason": "",
+            "source": {
+              "asset_id": "21bd91183fc0467683870c225dfcae17",
+              "content_hash": "ef0f04907982c50ca90d8888c12f7d505bf34c9b1cc475a27299fe44c9979b34",
+              "media_type": "video"
+            },
+            "provenance": "asr",
+            "text": "Restored legacy dialogue",
+            "volume": 1.0,
+            "muted": false,
+            "loop": false
+          },
+          {
+            "id": "clip-8f7b529d6a8c51419a77842a",
+            "asset_id": "21bd91183fc0467683870c225dfcae17",
+            "track_id": "subtitle-s1",
+            "source_in": 500000,
+            "source_out": 900000,
+            "timeline_start": 1000000,
+            "duration_us": 400000,
+            "playback_rate": {
+              "num": 1,
+              "den": 1
+            },
+            "effects": [],
+            "linked_group_id": "link-888413d0789442a7bd6117ba",
+            "protected_properties": [],
+            "locked": false,
+            "reason": "",
+            "source": {
+              "asset_id": "21bd91183fc0467683870c225dfcae17",
+              "content_hash": "ef0f04907982c50ca90d8888c12f7d505bf34c9b1cc475a27299fe44c9979b34",
+              "media_type": "video"
+            },
+            "provenance": "asr",
+            "text": "Restored legacy dialogue",
+            "volume": 1.0,
+            "muted": false,
+            "loop": false
+          }
+        ]
+      }
+    ],
+    "transitions": [],
+    "duration_us": 1500000,
+    "metadata": {
+      "asr_subtitles_imported": true,
+      "fade": false,
+      "last_actor_id": "user:d3292687-776f-46a5-acbc-82b41775eee9",
+      "last_command_count": 1,
+      "legacy_edit_plan_ref": {
+        "hash": "369937b745479755a01bb335533cb1b33f65266954e79f31d7c802b76dd2c954",
+        "kind": "edit_plan",
+        "revision": 1
+      },
+      "legacy_frame_allocation": {
+        "fps": {
+          "den": 1,
+          "num": 30
+        },
+        "legacy_total_frames": 30,
+        "migrated_total_frames": 30,
+        "source_total_us": 1000000,
+        "timeline_end_us": 1000000
+      },
+      "legacy_subtitle_input_hash": "4428b080c1cddb4e7915da752a087b49432e59031b31973dbed08c3174703c7c",
+      "legacy_subtitle_recovery": {
+        "captions": [
+          {
+            "asset_id": "21bd91183fc0467683870c225dfcae17",
+            "end": 900000,
+            "start": 0,
+            "text": "Restored legacy dialogue"
+          }
+        ],
+        "coverage": {
+          "21bd91183fc0467683870c225dfcae17": [
+            [
+              0,
+              1000000
+            ]
+          ]
+        },
+        "cue_ids": [
+          "clip-685a59cb0ecf6e6442b7956c",
+          "clip-8f7b529d6a8c51419a77842a"
+        ],
+        "version": 1
+      },
+      "legacy_subtitle_recovery_gaps": [],
+      "legacy_subtitle_revision": 4,
+      "legacy_subtitles_pending": false,
+      "legacy_time_changes": [],
+      "origin": "legacy_edit_plan",
+      "subtitles_requested": true,
+      "warnings": [],
+      "last_history_action": "undo"
+    }
+  },
+  "export": {
+    "job_id": "0a6e21915a1843a698a63f90f7435ea9",
+    "project_id": "949f1a6f-b296-47f2-ba8a-6ed356e2adf3",
+    "type": "timeline_export",
+    "status": "succeeded",
+    "input_revision": 15,
+    "input_hash": "92d54d14e68c0e54e1a7770ef4371b5242da7eabb52ee5d2ac3643e7594a469c",
+    "attempt": 1,
+    "progress": 1.0,
+    "cancel_requested": false,
+    "result": {
+      "artifact_id": "aa034f19ccbb4bb9ab034fc3123ee634",
+      "effects": [
+        "字幕已写入画面，播放时直接显示"
+      ],
+      "expected_duration_us": 1500000,
+      "subtitles_vtt": "WEBVTT\n\n00:00:00.000 --> 00:00:00.900\nRestored legacy dialogue\n\n00:00:01.000 --> 00:00:01.400\nRestored legacy dialogue\n",
+      "timeline_id": "timeline-a96b560d81d6402abdb97266",
+      "timeline_revision": 5,
+      "warnings": []
+    },
+    "error_code": null,
+    "error_message": null,
+    "retry_of_job_id": null,
+    "created_at": "2026-12-16T03:19:56.912283Z",
+    "updated_at": "2026-12-16T03:19:58.603147Z",
+    "finished_at": "2026-12-16T03:19:58.603147Z"
+  },
+  "asr_calls": 1
+}

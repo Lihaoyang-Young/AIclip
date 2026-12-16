@@ -1,0 +1,416 @@
+{
+  "target_sha": "67ee8f35e29da436a67094d31e7ecf992527cf24",
+  "product_sha": "710d8b0da12f1f4a7d04d9489d38a568830fec39",
+  "argv": [
+    "C:\\Users\\lpp\\AppData\\Local\\Temp\\opencode\\AIclip-phase3-du05\\.venv\\Scripts\\python.exe",
+    "-m",
+    "pytest",
+    "C:\\Users\\lpp\\AppData\\Local\\Temp\\opencode\\AIclip-recovery-storage-review-20261216\\docs\\evidence\\DU-05\\storage-review-20261216\\test_independent_storage.py",
+    "-q",
+    "-s",
+    "--tb=short",
+    "-rA",
+    "-p",
+    "no:cacheprovider",
+    "-p",
+    "r2_plugin",
+    "-c",
+    "C:\\Users\\lpp\\AppData\\Local\\Temp\\opencode\\AIclip-recovery-storage-r2review-20261216\\pytest.ini",
+    "--rootdir=C:\\Users\\lpp\\AppData\\Local\\Temp\\opencode\\AIclip-recovery-storage-r2review-20261216",
+    "--basetemp=C:\\Users\\lpp\\AppData\\Local\\Temp\\opencode\\AIclip-recovery-storage-r2review-20261216\\runtime\\r2-e28bfd0c\\r1",
+    "--junitxml=C:\\Users\\lpp\\AppData\\Local\\Temp\\opencode\\AIclip-recovery-storage-r2review-20261216\\docs\\evidence\\DU-05\\storage-review-r2-20261216\\r1-unchanged-01.xml"
+  ],
+  "cwd": "C:\\Users\\lpp\\AppData\\Local\\Temp\\opencode\\AIclip-recovery-storage-r2review-20261216",
+  "basetemp_characters": 105,
+  "basetemp": "C:\\Users\\lpp\\AppData\\Local\\Temp\\opencode\\AIclip-recovery-storage-r2review-20261216\\runtime\\r2-e28bfd0c\\r1",
+  "python": "3.13.14 (tags/v3.13.14:fd17997, Jun 10 2026, 13:03:48) [MSC v.1944 64 bit (AMD64)]",
+  "platform": "Windows-11-10.0.26300-SP0",
+  "returncode": 1,
+  "elapsed_seconds": 4.326,
+  "source_sha256": {
+    "server/storage.py": "a6149b575d63587e68cf0540c8a4e5558bb930d5ebe2ebf8a5efd2b01050f559",
+    "tests/p3/test_storage_long_paths.py": "bad4461e4a2105c7508bdc9d0303da7a3e2490e536e5e618b899e7250e5a5d36",
+    "tests/p3/test_storage_unicode_paths.py": "07154784902b7fbfe7a257ea4cba914841e82b083afde8f1c88bdbbc88c7c3eb"
+  },
+  "test_external_hashes": {
+    "C:\\Users\\lpp\\AppData\\Local\\Temp\\opencode\\AIclip-recovery-storage-review-20261216\\docs\\evidence\\DU-05\\storage-review-20261216\\test_independent_storage.py": "f87ec3211aef0d48dd7281868a854ead24378c6fd19dc29782914ee906c76d5c"
+  },
+  "log_sha256": "62afe46704ca3b3078a70138bbca7f628d9b9a20d4ec06e85f11a11804e7f0fc",
+  "xml_sha256": "2650a1c410c727ef5b53eedb1466987a865fe13b67ba76f4bc8549735f055c68",
+  "results": {
+    "suites": [
+      {
+        "name": "pytest",
+        "errors": "0",
+        "failures": "1",
+        "skipped": "0",
+        "tests": "60",
+        "time": "1.420",
+        "timestamp": "2026-12-16T11:27:07.870322+08:00",
+        "hostname": "RedmiBook14pro2026"
+      }
+    ],
+    "cases": [
+      {
+        "class": "",
+        "name": "test_exact_helper_boundaries[drive-247]",
+        "status": "passed",
+        "detail": null
+      },
+      {
+        "class": "",
+        "name": "test_exact_helper_boundaries[drive-248]",
+        "status": "passed",
+        "detail": null
+      },
+      {
+        "class": "",
+        "name": "test_exact_helper_boundaries[drive-249]",
+        "status": "passed",
+        "detail": null
+      },
+      {
+        "class": "",
+        "name": "test_exact_helper_boundaries[drive-259]",
+        "status": "passed",
+        "detail": null
+      },
+      {
+        "class": "",
+        "name": "test_exact_helper_boundaries[drive-260]",
+        "status": "passed",
+        "detail": null
+      },
+      {
+        "class": "",
+        "name": "test_exact_helper_boundaries[drive-301]",
+        "status": "passed",
+        "detail": null
+      },
+      {
+        "class": "",
+        "name": "test_exact_helper_boundaries[unc-247]",
+        "status": "passed",
+        "detail": null
+      },
+      {
+        "class": "",
+        "name": "test_exact_helper_boundaries[unc-248]",
+        "status": "passed",
+        "detail": null
+      },
+      {
+        "class": "",
+        "name": "test_exact_helper_boundaries[unc-249]",
+        "status": "passed",
+        "detail": null
+      },
+      {
+        "class": "",
+        "name": "test_exact_helper_boundaries[unc-259]",
+        "status": "passed",
+        "detail": null
+      },
+      {
+        "class": "",
+        "name": "test_exact_helper_boundaries[unc-260]",
+        "status": "passed",
+        "detail": null
+      },
+      {
+        "class": "",
+        "name": "test_exact_helper_boundaries[unc-301]",
+        "status": "passed",
+        "detail": null
+      },
+      {
+        "class": "",
+        "name": "test_short_relative_and_prefixed_unchanged[relative/file]",
+        "status": "passed",
+        "detail": null
+      },
+      {
+        "class": "",
+        "name": "test_short_relative_and_prefixed_unchanged[.]",
+        "status": "passed",
+        "detail": null
+      },
+      {
+        "class": "",
+        "name": "test_short_relative_and_prefixed_unchanged[../relative/file]",
+        "status": "passed",
+        "detail": null
+      },
+      {
+        "class": "",
+        "name": "test_short_relative_and_prefixed_unchanged[C:\\\\review\\\\file]",
+        "status": "passed",
+        "detail": null
+      },
+      {
+        "class": "",
+        "name": "test_short_relative_and_prefixed_unchanged[\\\\\\\\?\\\\C:\\\\review\\\\file]",
+        "status": "passed",
+        "detail": null
+      },
+      {
+        "class": "",
+        "name": "test_short_relative_and_prefixed_unchanged[\\\\\\\\?\\\\UNC\\\\review-server\\\\share\\\\file]",
+        "status": "passed",
+        "detail": null
+      },
+      {
+        "class": "",
+        "name": "test_long_relative_helper_contract",
+        "status": "failed",
+        "detail": "..\\AIclip-recovery-storage-review-20261216\\docs\\evidence\\DU-05\\storage-review-20261216\\test_independent_storage.py:70: in test_long_relative_helper_contract\n    assert storage._io_path(path) == path\nE   AssertionError: assert WindowsPath('//?/C:/Users/lpp/AppData/Local/Temp/opencode/AIclip-recovery-storage-r2review-20261216/segment/segment/se.../segment/segment/segment/segment/segment/segment/segment/segment/segment/segment/segment/segment/segment/segment/file') == WindowsPath('segment/segment/segment/segment/segment/segment/segment/segment/segment/segment/segment/segment/segment/s.../segment/segment/segment/segment/segment/segment/segment/segment/segment/segment/segment/segment/segment/segment/file')\nE    +  where WindowsPath('//?/C:/Users/lpp/AppData/Local/Temp/opencode/AIclip-recovery-storage-r2review-20261216/segment/segment/se.../segment/segment/segment/segment/segment/segment/segment/segment/segment/segment/segment/segment/segment/segment/file') = <function _io_path at 0x00000234A4675120>(WindowsPath('segment/segment/segment/segment/segment/segment/segment/segment/segment/segment/segment/segment/segment/s.../segment/segment/segment/segment/segment/segment/segment/segment/segment/segment/segment/segment/segment/segment/file'))\nE    +    where <function _io_path at 0x00000234A4675120> = storage._io_path"
+      },
+      {
+        "class": "",
+        "name": "test_real_long_paths_logical_returns",
+        "status": "passed",
+        "detail": null
+      },
+      {
+        "class": "",
+        "name": "test_real_staging_failures[mkdir-metadata]",
+        "status": "passed",
+        "detail": null
+      },
+      {
+        "class": "",
+        "name": "test_real_staging_failures[mkdir-immutable]",
+        "status": "passed",
+        "detail": null
+      },
+      {
+        "class": "",
+        "name": "test_real_staging_failures[open-metadata]",
+        "status": "passed",
+        "detail": null
+      },
+      {
+        "class": "",
+        "name": "test_real_staging_failures[open-immutable]",
+        "status": "passed",
+        "detail": null
+      },
+      {
+        "class": "",
+        "name": "test_real_staging_failures[write-metadata]",
+        "status": "passed",
+        "detail": null
+      },
+      {
+        "class": "",
+        "name": "test_real_staging_failures[write-immutable]",
+        "status": "passed",
+        "detail": null
+      },
+      {
+        "class": "",
+        "name": "test_real_staging_failures[flush-metadata]",
+        "status": "passed",
+        "detail": null
+      },
+      {
+        "class": "",
+        "name": "test_real_staging_failures[flush-immutable]",
+        "status": "passed",
+        "detail": null
+      },
+      {
+        "class": "",
+        "name": "test_real_staging_failures[fsync-metadata]",
+        "status": "passed",
+        "detail": null
+      },
+      {
+        "class": "",
+        "name": "test_real_staging_failures[fsync-immutable]",
+        "status": "passed",
+        "detail": null
+      },
+      {
+        "class": "",
+        "name": "test_real_staging_failures[read-metadata]",
+        "status": "passed",
+        "detail": null
+      },
+      {
+        "class": "",
+        "name": "test_real_staging_failures[read-immutable]",
+        "status": "passed",
+        "detail": null
+      },
+      {
+        "class": "",
+        "name": "test_real_staging_failures[final-metadata]",
+        "status": "passed",
+        "detail": null
+      },
+      {
+        "class": "",
+        "name": "test_real_staging_failures[final-immutable]",
+        "status": "passed",
+        "detail": null
+      },
+      {
+        "class": "",
+        "name": "test_ntfs_race[True]",
+        "status": "passed",
+        "detail": null
+      },
+      {
+        "class": "",
+        "name": "test_ntfs_race[False]",
+        "status": "passed",
+        "detail": null
+      },
+      {
+        "class": "",
+        "name": "test_reject_before_ntfs_write[]",
+        "status": "passed",
+        "detail": null
+      },
+      {
+        "class": "",
+        "name": "test_reject_before_ntfs_write[.]",
+        "status": "passed",
+        "detail": null
+      },
+      {
+        "class": "",
+        "name": "test_reject_before_ntfs_write[..]",
+        "status": "passed",
+        "detail": null
+      },
+      {
+        "class": "",
+        "name": "test_reject_before_ntfs_write[p/../outside]",
+        "status": "passed",
+        "detail": null
+      },
+      {
+        "class": "",
+        "name": "test_reject_before_ntfs_write[p//x]",
+        "status": "passed",
+        "detail": null
+      },
+      {
+        "class": "",
+        "name": "test_reject_before_ntfs_write[p/./x]",
+        "status": "passed",
+        "detail": null
+      },
+      {
+        "class": "",
+        "name": "test_reject_before_ntfs_write[p/x/]",
+        "status": "passed",
+        "detail": null
+      },
+      {
+        "class": "",
+        "name": "test_reject_before_ntfs_write[/x]",
+        "status": "passed",
+        "detail": null
+      },
+      {
+        "class": "",
+        "name": "test_reject_before_ntfs_write[C:/x]",
+        "status": "passed",
+        "detail": null
+      },
+      {
+        "class": "",
+        "name": "test_reject_before_ntfs_write[C:x]",
+        "status": "passed",
+        "detail": null
+      },
+      {
+        "class": "",
+        "name": "test_reject_before_ntfs_write[p/x:ads]",
+        "status": "passed",
+        "detail": null
+      },
+      {
+        "class": "",
+        "name": "test_reject_before_ntfs_write[//server/share/x]",
+        "status": "passed",
+        "detail": null
+      },
+      {
+        "class": "",
+        "name": "test_reject_before_ntfs_write[p\\\\x]",
+        "status": "passed",
+        "detail": null
+      },
+      {
+        "class": "",
+        "name": "test_reject_before_ntfs_write[p/\\x00x]",
+        "status": "passed",
+        "detail": null
+      },
+      {
+        "class": "",
+        "name": "test_reject_before_ntfs_write[p/..]",
+        "status": "passed",
+        "detail": null
+      },
+      {
+        "class": "",
+        "name": "test_reject_before_ntfs_write[./p]",
+        "status": "passed",
+        "detail": null
+      },
+      {
+        "class": "",
+        "name": "test_reject_before_ntfs_write[p///x]",
+        "status": "passed",
+        "detail": null
+      },
+      {
+        "class": "",
+        "name": "test_reject_before_ntfs_write[\\\\\\\\?\\\\C:\\\\x]",
+        "status": "passed",
+        "detail": null
+      },
+      {
+        "class": "",
+        "name": "test_actual_junction[True]",
+        "status": "passed",
+        "detail": null
+      },
+      {
+        "class": "",
+        "name": "test_actual_junction[False]",
+        "status": "passed",
+        "detail": null
+      },
+      {
+        "class": "",
+        "name": "test_short_vs_long_consumer_boundary",
+        "status": "passed",
+        "detail": null
+      },
+      {
+        "class": "",
+        "name": "test_relative_metadata_return",
+        "status": "passed",
+        "detail": null
+      },
+      {
+        "class": "",
+        "name": "test_compatibility_against_frozen_baseline",
+        "status": "passed",
+        "detail": null
+      },
+      {
+        "class": "",
+        "name": "test_posix_branch_static_only",
+        "status": "passed",
+        "detail": null
+      }
+    ]
+  }
+}

@@ -1,0 +1,47 @@
+固定 worktree：
+git worktree add -b review/phase3-storage-longpaths-r2-20261216
+  C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-recovery-storage-r2review-20261216
+  67ee8f35e29da436a67094d31e7ecf992527cf24
+
+读取：
+- AGENTS.md、docs/PROJECT_PLAN.md、docs/ROADMAP.md、tasks/DU-05.md
+- docs/PRD.md、docs/ACCEPTANCE.md、docs/ARCHITECTURE.md、docs/RTM.md
+- 原 r1 storage report/summary/commands/原红日志
+- storage-long-paths-fixes-20261216 contract-delta/summary/首红/最终 JSON/XML/manifest
+- server/storage.py 与正式新增 tests/p3/test_storage_unicode_paths.py
+
+产品范围核对：
+git diff c7a01c4...67ee8f3 -- server/storage.py tests/p3/test_storage_unicode_paths.py
+git diff --exit-code c7a01c4...67ee8f3 -- database/assets/artifacts/proxy
+git diff --exit-code 710d8b0...67ee8f3 -- server tests web contracts
+-> 固定产品与审查范围一致；数据库、assets、artifacts、proxy 未改。
+
+独立运行（原 DU05 venv，cwd 固定 r2 worktree；所有 basetemp 新建）：
+python docs/evidence/DU-05/storage-review-r2-20261216/run_r2.py
+-> old-unicode-01 2 passed
+-> storage-01 37 passed / 3 skipped
+-> independent-r2-01 72 passed / 2 failed（cwd setup WinError 206）
+-> r1-unchanged-01 59 passed / 1 failed（原 SR-STOR-02 断言）
+-> unicode-formal-01 17 passed
+-> official-01 2 passed
+-> du02-01 13 passed
+-> du03-01 49 passed
+-> runner naturally completed; no process killed.
+
+独立 fixture 仅修正 Reviewer 自己的 cwd setup，不改产品/正式测试：
+python - (run independent-r2-02)
+-> 73 passed / 1 failed；immutable extended return 与
+   target.resolve() ordinary Path equality 尚待裁定。
+
+审查器自身 hash 检查：
+python docs/evidence/DU-05/storage-review-r2-20261216/inspect_scope_hash.py
+-> Developer scope claim ba115799... != actual fixed storage a6149b57...
+-> fixed product blob 与 710d product blob 相同
+-> 未修改或覆盖 Developer 证据。
+
+未运行：
+- full root / 34 long-root failures / all workflow-proxy residuals
+- real UNC share、POSIX host、symlink privilege path
+- E2E/浏览器/部署/付费模型/HC
+
+当前状态：暂挂；SR-STOR-01/02 未关闭；LP01-04 和全链路未关闭。
