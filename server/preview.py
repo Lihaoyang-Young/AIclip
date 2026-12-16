@@ -5,7 +5,6 @@ import sqlite3
 import uuid
 from typing import Any
 
-from core.filesystem import io_path
 from server.audio_dsp import ALGORITHM_VERSION, PRESET_ID
 from server.effects import REGISTRY_VERSION
 from server.services import ServiceError, _json_loads
@@ -112,6 +111,8 @@ class PreviewService:
         }
         if permission is not None:
             input_data["normalization_permission"] = permission
+            from server.timeline_render import normalization_job_quota_bytes
+            input_data["normalization_quota_bytes"] = normalization_job_quota_bytes()
         digest = self.jobs.input_digest("timeline_preview", input_data)
         with self.database.read() as connection:
             rows = connection.execute(
@@ -174,10 +175,10 @@ class PreviewService:
         lowres = timeline.model_copy(deep=True)
         lowres.canvas = Canvas(width=640, height=360)
         directory = self.database.settings.work_root / f"{claimed.job_id}-{claimed.attempt}" / "preview"
-        io_path(directory).mkdir(parents=True, exist_ok=True)
         result = renderer._render(
             lowres, directory, context,
             normalization_permission=claimed.input.get("normalization_permission"),
+            normalization_quota_bytes=claimed.input.get("normalization_quota_bytes"),
             purpose="preview", timeline_ref=claimed.input.get("timeline_ref"),
             job_id=claimed.job_id, scope_timeline=timeline,
         )

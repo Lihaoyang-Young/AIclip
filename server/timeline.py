@@ -2773,6 +2773,8 @@ class TimelineService:
         }
         if permission is not None:
             input_data["normalization_permission"] = permission
+            from server.timeline_render import normalization_job_quota_bytes
+            input_data["normalization_quota_bytes"] = normalization_job_quota_bytes()
         digest = self.jobs.input_digest("timeline_export", input_data)
         before_create = None
         if authorization is not None:

@@ -1451,3 +1451,263 @@ def test_r031_normalized_preview_publish_fence_stale_not_ready(tmp_path, monkeyp
                     (job["job_id"],),
                 ).fetchone()[0]
                 assert ready == 0
+
+
+def _r031_work_files(app, job_id: str) -> list[str]:
+    root = app.state.database.settings.work_root
+    if not root.exists():
+        return []
+    files: list[str] = []
+    for job_dir in root.glob(f"{job_id}-*"):
+        if job_dir.is_dir():
+            files.extend(
+                str(path.relative_to(job_dir)) for path in job_dir.rglob("*") if path.is_file()
+            )
+    return sorted(files)
+
+
+def _r031_upload_normalized_2s(client, pid: str, tmp_path: Path, name: str):
+    current = _timeline(client, pid)
+    video = _upload(
+        client, pid, _video_only(tmp_path / f"{name}-video.mp4", seconds=2.0),
+        _project_get(client, pid)["project_revision"], key=f"{name}-upload-video",
+    )
+    audio = _upload(
+        client, pid, _linear_mix_wav(tmp_path / f"{name}-linear.wav", seconds=2.0),
+        _project_get(client, pid)["project_revision"], media_type="audio",
+        key=f"{name}-upload-audio",
+    )
+    current = _add(client, pid, current, video, key=f"{name}-add-video")
+    current = _add(client, pid, current, audio, track="audio-music", key=f"{name}-add-audio")
+    return _command(client, pid, current, [
+        {"type": "set_audio_master", "normalization": "normalize"},
+    ], key=f"{name}-normalize-on")
+
+
+def test_r031_r2_precheck_rejects_before_media_writes_and_preserves_old(tmp_path, monkeypatch):
+    import server.timeline_render as timeline_render
+    from server.audio_dsp import MAX_QUOTA_BYTES
+    with AgentProvider() as provider:
+        app, client, worker, pid, _assets, _current = _prepare_stack(
+            tmp_path, monkeypatch, provider, name="R031R2Precheck", videos=0,
+        )
+        with client:
+            current = _r031_upload_normalized_2s(client, pid, tmp_path, "pre")
+            old = _export(client, pid, current, key="pre-old")
+            assert worker.run_once()
+            old_ws = _workspace(client, pid)
+            old_job = _job_by_id(old_ws, old["job"]["job_id"])
+            assert old_job["status"] == "succeeded", old_job
+            old_art = next(a for a in old_ws["artifacts"] if a["job_id"] == old_job["job_id"])
+            old_bytes = client.get(old_art["download_url"]).content
+            old_sha = hashlib.sha256(old_bytes).hexdigest()
+
+            stages: list[str] = []
+            original_run = timeline_render._run
+
+            def record_run(program, stage, args, *, cwd=None, cancel_event=None):
+                stages.append(stage)
+                return original_run(program, stage, args, cwd=cwd, cancel_event=cancel_event)
+
+            monkeypatch.setattr(timeline_render, "_run", record_run)
+            original_estimate = timeline_render.estimate_work_bytes
+            monkeypatch.setattr(
+                timeline_render, "estimate_work_bytes",
+                lambda *a, **k: MAX_QUOTA_BYTES + 1,
+            )
+            try:
+                oversized = _export(client, pid, current, key="pre-oversized")
+                assert worker.run_once()
+            finally:
+                monkeypatch.setattr(timeline_render, "estimate_work_bytes", original_estimate)
+            state = _workspace(client, pid)
+            job = _job_by_id(state, oversized["job"]["job_id"])
+            assert job["status"] == "failed" and job["error_code"] == "normalization_resource_limit", job
+            assert stages == [], stages
+            assert _r031_work_files(app, job["job_id"]) == []
+            assert len(state["artifacts"]) == 1
+            assert state["last_success_artifact_id"] == old_art["artifact_id"]
+            assert client.get(old_art["download_url"]).content == old_bytes
+            assert hashlib.sha256(old_bytes).hexdigest() == old_sha
+
+
+def test_r031_r2_frozen_quota_and_low_disk_reject_before_writes_and_preserve_old(tmp_path, monkeypatch):
+    import server.timeline_render as timeline_render
+    from server.audio_dsp import DISK_RESERVE_BYTES
+    with AgentProvider() as provider:
+        app, client, worker, pid, _assets, _current = _prepare_stack(
+            tmp_path, monkeypatch, provider, name="R031R2QuotaDisk", videos=0,
+        )
+        with client:
+            current = _r031_upload_normalized_2s(client, pid, tmp_path, "qd")
+            old = _export(client, pid, current, key="qd-old")
+            assert worker.run_once()
+            old_ws = _workspace(client, pid)
+            old_job = _job_by_id(old_ws, old["job"]["job_id"])
+            assert old_job["status"] == "succeeded", old_job
+            old_art = next(a for a in old_ws["artifacts"] if a["job_id"] == old_job["job_id"])
+            old_bytes = client.get(old_art["download_url"]).content
+
+            stages: list[str] = []
+            original_run = timeline_render._run
+
+            def record_run(program, stage, args, *, cwd=None, cancel_event=None):
+                stages.append(stage)
+                return original_run(program, stage, args, cwd=cwd, cancel_event=cancel_event)
+
+            monkeypatch.setattr(timeline_render, "_run", record_run)
+
+            # Freeze a too-small quota into the job at enqueue time, then restore the
+            # runtime default before execution. The job must use its frozen quota.
+            original_quota_fn = timeline_render.normalization_job_quota_bytes
+            monkeypatch.setattr(timeline_render, "normalization_job_quota_bytes", lambda: 1_000_000)
+            try:
+                small_quota = _export(client, pid, current, key="qd-small-quota")
+            finally:
+                monkeypatch.setattr(timeline_render, "normalization_job_quota_bytes", original_quota_fn)
+            with app.state.database.read() as connection:
+                frozen_input = json.loads(connection.execute(
+                    "SELECT input_json FROM jobs WHERE job_id = ?",
+                    (small_quota["job"]["job_id"],),
+                ).fetchone()["input_json"])
+            assert frozen_input["normalization_quota_bytes"] == 1_000_000
+            assert worker.run_once()
+            qstate = _workspace(client, pid)
+            qjob = _job_by_id(qstate, small_quota["job"]["job_id"])
+            assert qjob["status"] == "failed" and qjob["error_code"] == "normalization_resource_limit", qjob
+            assert stages == [], stages
+            assert _r031_work_files(app, qjob["job_id"]) == []
+            assert len(qstate["artifacts"]) == 1
+            assert qstate["last_success_artifact_id"] == old_art["artifact_id"]
+            assert client.get(old_art["download_url"]).content == old_bytes
+
+            # Low free disk must also reject before any video/audio/mix write.
+            monkeypatch.setattr(
+                timeline_render, "_disk_free_bytes",
+                lambda _path: DISK_RESERVE_BYTES - 1,
+            )
+            low_disk = _export(client, pid, current, key="qd-low-disk")
+            assert worker.run_once()
+            dstate = _workspace(client, pid)
+            djob = _job_by_id(dstate, low_disk["job"]["job_id"])
+            assert djob["status"] == "failed" and djob["error_code"] == "normalization_resource_limit", djob
+            assert stages == [], stages
+            assert _r031_work_files(app, djob["job_id"]) == []
+            assert len(dstate["artifacts"]) == 1
+            assert dstate["last_success_artifact_id"] == old_art["artifact_id"]
+            assert client.get(old_art["download_url"]).content == old_bytes
+
+
+def test_r031_r2_budget_covers_multitrack_loop_and_2h_boundary():
+    import server.timeline_render as timeline_render
+    from server.audio_dsp import estimate_work_bytes
+    max_us = 2 * 60 * 60 * 1_000_000
+    max_samples = 2 * 60 * 60 * 48_000
+    source_out = 30_000_000
+
+    def clip(identifier, track, *, loop=False, source_end=max_us):
+        return {
+            "id": identifier, "asset_id": "asset-a", "track_id": track,
+            "source_in": 0, "source_out": source_end, "timeline_start": 0,
+            "duration_us": max_us, "playback_rate": {"num": 1, "den": 1},
+            "loop": loop, "muted": False, "volume": 1.0,
+        }
+
+    timeline = Timeline.model_validate({
+        "schema_version": 1, "id": "tl-budget", "project_id": "project-budget",
+        "revision": 1, "fps": {"num": 30, "den": 1}, "canvas": {"width": 1280, "height": 720},
+        "audio_sample_rate": 48_000,
+        "tracks": [
+            {"id": "video-v1", "kind": "video", "role": "video", "name": "视频 V1", "clips": [
+                {"id": "v1", "asset_id": "video-asset", "track_id": "video-v1",
+                 "source_in": 0, "source_out": max_us, "timeline_start": 0,
+                 "duration_us": max_us, "playback_rate": {"num": 1, "den": 1}},
+            ]},
+            {"id": "audio-original", "kind": "audio", "role": "original", "name": "原声 A1",
+             "clips": [clip("original-1", "audio-original")]},
+            {"id": "audio-music", "kind": "audio", "role": "music", "name": "音乐 M1", "z_order": 1,
+             "clips": [
+                 clip("music-loop", "audio-music", loop=True, source_end=source_out),
+                 clip("music-full", "audio-music"),
+             ]},
+            {"id": "subtitle-s1", "kind": "subtitle", "role": "subtitle", "name": "字幕 S1", "clips": []},
+        ],
+    })
+    budget = timeline_render.estimate_normalization_budget(
+        timeline, existing_bytes=12_345, source_sizes={"video-asset": 400_000_000},
+    )
+    assert budget.total_samples == max_samples
+    assert budget.effective_audio_clips == 3 and budget.loop_audio_clips == 1
+    assert budget.mix_bytes >= max_samples * 8 + 1024
+    assert budget.dsp_estimate_bytes >= estimate_work_bytes(
+        max_samples, input_bytes=budget.mix_bytes,
+    )
+    expected_stems = (
+        3 * (1024 + max_samples * 4)
+        + (1024 + (source_out * 48_000 // 1_000_000) * 4)
+    )
+    assert budget.stems_bytes >= expected_stems, (budget.stems_bytes, expected_stems)
+    assert budget.video_estimate_bytes > 0 and budget.overhead_bytes > 0
+    assert budget.peak_growth_bytes == (
+        budget.stems_bytes + budget.mix_bytes + budget.dsp_estimate_bytes
+        + budget.video_estimate_bytes + budget.overhead_bytes
+    )
+    assert budget.peak_total_bytes == 12_345 + budget.peak_growth_bytes
+
+
+def test_r031_r2_exact_budget_boundary_still_renders_real_normalization(tmp_path, monkeypatch):
+    import server.timeline_render as timeline_render
+    from server.audio_dsp import DISK_RESERVE_BYTES
+    with AgentProvider() as provider:
+        app, client, worker, pid, _assets, _current = _prepare_stack(
+            tmp_path, monkeypatch, provider, name="R031R2Boundary", videos=0,
+        )
+        with client:
+            current = _r031_upload_normalized_2s(client, pid, tmp_path, "edge")
+            ir = Timeline.model_validate(current["timeline"])
+            renderer = app.state.timeline_service.renderer()
+            source_sizes = renderer._source_size_map(ir)
+            budget = timeline_render.estimate_normalization_budget(
+                ir, existing_bytes=0, source_sizes=source_sizes,
+            )
+            original_quota_fn = timeline_render.normalization_job_quota_bytes
+            monkeypatch.setattr(
+                timeline_render, "normalization_job_quota_bytes",
+                lambda: budget.peak_total_bytes,
+            )
+            try:
+                export = _export(client, pid, current, key="edge-export")
+            finally:
+                monkeypatch.setattr(timeline_render, "normalization_job_quota_bytes", original_quota_fn)
+            with app.state.database.read() as connection:
+                frozen_input = json.loads(connection.execute(
+                    "SELECT input_json FROM jobs WHERE job_id = ?",
+                    (export["job"]["job_id"],),
+                ).fetchone()["input_json"])
+            assert frozen_input["normalization_quota_bytes"] == budget.peak_total_bytes
+            monkeypatch.setattr(
+                timeline_render, "_disk_free_bytes",
+                lambda _path: budget.peak_growth_bytes + DISK_RESERVE_BYTES,
+            )
+            stages: list[str] = []
+            original_run = timeline_render._run
+
+            def record_run(program, stage, args, *, cwd=None, cancel_event=None):
+                stages.append(stage)
+                return original_run(program, stage, args, cwd=cwd, cancel_event=cancel_event)
+
+            monkeypatch.setattr(timeline_render, "_run", record_run)
+            assert worker.run_once()
+            state = _workspace(client, pid)
+            job = _job_by_id(state, export["job"]["job_id"])
+            assert job["status"] == "succeeded", job
+            assert any(stage.startswith("渲染Timeline片段 ") for stage in stages), stages
+            assert any(stage.startswith("渲染音频片段 ") for stage in stages), stages
+            assert "混合Timeline音频" in stages
+            norm = job["result"]["normalization"]
+            assert norm["status"] == "target_met" and norm["target_met"] is True
+            assert norm["final_validation"]["decoded_samples"] == 96_000
+            artifact = next(a for a in state["artifacts"] if a["job_id"] == job["job_id"])
+            body = client.get(artifact["download_url"]).content
+            assert hashlib.sha256(body).hexdigest() == artifact["content_hash"]
+            assert state["last_success_artifact_id"] == artifact["artifact_id"]

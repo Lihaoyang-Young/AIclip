@@ -387,7 +387,7 @@ export function TimelinePreview({ timeline, assets, onPlayheadChange }: { timeli
         <span>{clock(playhead)} / {clock(timeline.duration_us)}</span>
       </div>
       {gainLimitedVolume && <span className="preview-warning" role="status" style={{ position: "absolute", left: 12, bottom: 5, color: "#f0b95c", fontSize: 10 }}>近似预览：当前浏览器无 WebAudio 增益，超过 1 的音量按 1 近似预览</span>}
-      <span className="preview-revision">{gainLimitedVolume ? "近似预览（音量受限）" : approximate ? "近似预览（关键帧/音频淡化）" : currentProxy ? "代理即时预览" : "即时预览"} · Timeline revision {timeline.revision} · {complex ? "渲染预览/精确音画请用上方低清渲染预览核对（避让/归一化以FFmpeg为准）" : "不触发全片渲染"}</span>
+      <span className="preview-revision">{hasAudioProcessing ? "渲染预览（避让/归一化以FFmpeg为准）" : gainLimitedVolume ? "近似预览（音量受限）" : approximate ? "近似预览（关键帧/音频淡化）" : currentProxy ? "代理即时预览" : "即时预览"} · Timeline revision {timeline.revision} · {complex ? (hasAudioProcessing ? "精确音画请用上方低清渲染预览核对（避让/归一化以FFmpeg为准）" : "渲染预览/精确音画请用上方低清渲染预览核对（避让/归一化以FFmpeg为准）") : "不触发全片渲染"}</span>
     </div>
   );
 }

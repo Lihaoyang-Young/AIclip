@@ -8,11 +8,12 @@ import os
 import shutil
 import sqlite3
 import subprocess
+from dataclasses import dataclass
 from html import escape
 from pathlib import Path
 from core.filesystem import io_path
 from core.editor import _ffmpeg_path, _subtitles_filter
-from tempfile import TemporaryDirectory
+from tempfile import TemporaryDirectory, gettempdir
 from typing import Any
 
 from core.editor import _run
@@ -24,7 +25,6 @@ from server.audio_dsp import (
     AudioDspResourceError,
     AudioDspTimeout,
     AudioDspValidationError,
-    DEFAULT_QUOTA_BYTES,
     DISK_RESERVE_BYTES,
     MAX_QUOTA_BYTES,
     NormalizationConfig,
@@ -45,6 +45,171 @@ from server.timeline_models import (
 )
 from server.worker import JobCancelled, JobContext, JobOutcome
 from server.effects import REGISTRY_VERSION, Effect, defaults, expression, value_at
+
+
+WAV_CONTAINER_ALLOWANCE_BYTES = 1024
+VIDEO_SCRATCH_MULTIPLIER = 3
+VIDEO_MIN_SOURCE_BYTES = 2 * 1024 * 1024
+VIDEO_CLIP_OVERHEAD_BYTES = 1 * 1024 * 1024
+RENDER_OVERHEAD_BYTES = 1 * 1024 * 1024
+
+
+@dataclass(frozen=True, slots=True)
+class NormalizationResourceBudget:
+    total_samples: int
+    effective_audio_clips: int
+    loop_audio_clips: int
+    stems_bytes: int
+    mix_bytes: int
+    dsp_estimate_bytes: int
+    video_estimate_bytes: int
+    overhead_bytes: int
+    existing_bytes: int
+    render_bytes: int
+    peak_growth_bytes: int
+    peak_total_bytes: int
+
+
+def normalization_job_quota_bytes() -> int:
+    """Server-owned per-job normalization quota frozen into new Job input."""
+    return MAX_QUOTA_BYTES
+
+
+def estimate_normalization_budget(
+    timeline: Timeline,
+    *,
+    existing_bytes: int = 0,
+    source_sizes: dict[str, int] | None = None,
+) -> NormalizationResourceBudget:
+    """Conservative pre-write budget for the whole normalized render attempt.
+
+    Counts every effective audio stem (s16 stereo at Timeline rate, including
+    loop source copies), the exact-length f32 stereo mix, the audited DSP's
+    immutable pair/frozen-source estimate, and a bounded video scratch
+    allowance derived from frozen video asset sizes.  It deliberately uses
+    upper bounds so no media is written before quota/disk admission.
+    """
+    sample_rate = timeline.audio_sample_rate
+    total_samples = max(
+        1, (quantized_duration_us(timeline) * sample_rate + 500_000) // 1_000_000,
+    )
+    stems_bytes = 0
+    effective_audio_clips = 0
+    loop_audio_clips = 0
+    for track in timeline.tracks:
+        if track.kind != "audio":
+            continue
+        for clip in track.clips:
+            if clip.muted or clip.volume <= 0:
+                continue
+            effective_audio_clips += 1
+            start_sample = (clip.timeline_start * sample_rate + 500_000) // 1_000_000
+            end_sample = (
+                (clip.timeline_start + clip.duration_us) * sample_rate + 500_000
+            ) // 1_000_000
+            clip_samples = max(1, end_sample - start_sample)
+            stems_bytes += WAV_CONTAINER_ALLOWANCE_BYTES + clip_samples * 4
+            if clip.loop:
+                loop_audio_clips += 1
+                source_samples = max(
+                    1, ((clip.source_out - clip.source_in) * sample_rate + 500_000) // 1_000_000,
+                )
+                stems_bytes += WAV_CONTAINER_ALLOWANCE_BYTES + source_samples * 4
+    mix_bytes = WAV_CONTAINER_ALLOWANCE_BYTES + total_samples * 8
+    dsp_estimate_bytes = int(estimate_work_bytes(total_samples, input_bytes=mix_bytes))
+    video_estimate_bytes = 0
+    sizes = source_sizes or {}
+    for track in timeline.tracks:
+        if track.kind != "video":
+            continue
+        for clip in track.clips:
+            source_bytes = max(0, int(sizes.get(clip.asset_id or "", 0) or 0))
+            video_estimate_bytes += (
+                max(source_bytes, VIDEO_MIN_SOURCE_BYTES) * VIDEO_SCRATCH_MULTIPLIER
+                + VIDEO_CLIP_OVERHEAD_BYTES
+            )
+    render_bytes = stems_bytes + mix_bytes + video_estimate_bytes + RENDER_OVERHEAD_BYTES
+    peak_growth_bytes = render_bytes + dsp_estimate_bytes
+    return NormalizationResourceBudget(
+        total_samples=total_samples,
+        effective_audio_clips=effective_audio_clips,
+        loop_audio_clips=loop_audio_clips,
+        stems_bytes=stems_bytes,
+        mix_bytes=mix_bytes,
+        dsp_estimate_bytes=dsp_estimate_bytes,
+        video_estimate_bytes=video_estimate_bytes,
+        overhead_bytes=RENDER_OVERHEAD_BYTES,
+        existing_bytes=existing_bytes,
+        render_bytes=render_bytes,
+        peak_growth_bytes=peak_growth_bytes,
+        peak_total_bytes=existing_bytes + peak_growth_bytes,
+    )
+
+
+def _validate_normalization_quota(value: int | None) -> int:
+    if value is None:
+        # Jobs frozen before this field existed still get the fixed upper bound.
+        return MAX_QUOTA_BYTES
+    if isinstance(value, bool) or not isinstance(value, int) or not 1 <= value <= MAX_QUOTA_BYTES:
+        raise ServiceError(422, "invalid_render_input", "归一化冻结配额无效")
+    return value
+
+
+def _existing_io_path(path: Path) -> Path:
+    candidate = Path(path)
+    while True:
+        adapted = io_path(candidate)
+        if adapted.exists():
+            return adapted
+        if candidate.parent == candidate:
+            return adapted
+        candidate = candidate.parent
+
+
+def _directory_bytes(path: Path) -> int:
+    probe = io_path(path)
+    if not probe.exists():
+        return 0
+    root = io_path(path, force_extended=True)
+    total = 0
+    if root.is_file():
+        return int(root.stat().st_size)
+    for item in root.rglob("*"):
+        if item.is_file():
+            total += int(item.stat().st_size)
+    return total
+
+
+def _disk_free_bytes(path: Path) -> int:
+    probe = _existing_io_path(path)
+    return int(shutil.disk_usage(str(probe)).free)
+
+
+def _same_volume(first: Path, second: Path) -> bool:
+    try:
+        return os.stat(_existing_io_path(first)).st_dev == os.stat(_existing_io_path(second)).st_dev
+    except OSError:
+        return True
+
+
+def _preflight_normalization_resources(
+    budget: NormalizationResourceBudget, workdir: Path, quota: int,
+) -> None:
+    """Reject quota/disk shortages before creating any render files or FFmpeg work."""
+    if budget.peak_total_bytes > quota:
+        raise ServiceError(413, "normalization_resource_limit", "音频归一化临时空间超过资源上限")
+    temp_root = Path(gettempdir())
+    work_free = _disk_free_bytes(workdir)
+    temp_free = _disk_free_bytes(temp_root)
+    if _same_volume(workdir, temp_root):
+        needed = budget.peak_growth_bytes
+        if work_free < needed + DISK_RESERVE_BYTES or temp_free < needed + DISK_RESERVE_BYTES:
+            raise ServiceError(413, "normalization_resource_limit", "磁盘剩余空间不足以完成响度归一化")
+    else:
+        if work_free < budget.render_bytes + DISK_RESERVE_BYTES:
+            raise ServiceError(413, "normalization_resource_limit", "磁盘剩余空间不足以完成响度归一化")
+        if temp_free < budget.mix_bytes + budget.dsp_estimate_bytes + DISK_RESERVE_BYTES:
+            raise ServiceError(413, "normalization_resource_limit", "临时盘剩余空间不足以完成响度归一化")
 
 
 def _seconds(value_us: int) -> str:
@@ -133,10 +298,10 @@ class TimelineRenderer:
             raise ServiceError(422, "empty_timeline", "Timeline没有可渲染的视频片段")
         context.check(progress=0.05)
         workdir = self.settings.work_root / f"{claimed.job_id}-{claimed.attempt}" / "timeline-render"
-        io_path(workdir).mkdir(parents=True, exist_ok=True)
         result = self._render(
             timeline, workdir, context,
             normalization_permission=claimed.input.get("normalization_permission"),
+            normalization_quota_bytes=claimed.input.get("normalization_quota_bytes"),
             purpose="export", timeline_ref=claimed.input.get("timeline_ref"),
             job_id=claimed.job_id,
         )
@@ -177,12 +342,42 @@ class TimelineRenderer:
             raise ServiceError(409, "asset_changed", "素材内容与Timeline冻结引用不一致")
         return path, row
 
+    def _source_size_map(self, timeline: Timeline) -> dict[str, int]:
+        asset_ids = {
+            clip.asset_id for track in timeline.tracks for clip in track.clips if clip.asset_id
+        }
+        if not asset_ids:
+            return {}
+        owner_id = self._owner(timeline.project_id)
+        with self.database.read() as connection:
+            rows = connection.execute(
+                "SELECT asset_id, size_bytes FROM assets WHERE project_id = ? AND owner_id = ?",
+                (timeline.project_id, owner_id),
+            ).fetchall()
+        return {
+            str(row["asset_id"]): int(row["size_bytes"] or 0)
+            for row in rows if row["asset_id"] in asset_ids
+        }
+
     def _render(
         self, timeline: Timeline, workdir: Path, context: JobContext, *,
         normalization_permission: dict[str, Any] | None = None,
+        normalization_quota_bytes: int | None = None,
         purpose: str = "export", timeline_ref: dict[str, Any] | None = None,
         job_id: str | None = None, scope_timeline: Timeline | None = None,
     ) -> dict[str, Any]:
+        frozen_quota: int | None = None
+        if timeline.audio_master.normalization == "normalize":
+            if timeline.audio_sample_rate != 48_000:
+                raise ServiceError(422, "normalization_requires_48k", "响度归一化仅支持48kHz Timeline")
+            frozen_quota = _validate_normalization_quota(normalization_quota_bytes)
+            budget = estimate_normalization_budget(
+                timeline,
+                existing_bytes=_directory_bytes(workdir),
+                source_sizes=self._source_size_map(timeline),
+            )
+            _preflight_normalization_resources(budget, workdir, frozen_quota)
+        io_path(workdir).mkdir(parents=True, exist_ok=True)
         output = workdir / "output.mp4"
         warnings = list(timeline.metadata.get("warnings", []))
         effects: list[str] = []
@@ -234,6 +429,7 @@ class TimelineRenderer:
             mux_info = self._mux(
                 timeline, base, audio_files, vtt_path, pending, temp, context,
                 normalization_permission=normalization_permission,
+                normalization_quota_bytes=frozen_quota,
                 purpose=purpose, timeline_ref=timeline_ref, job_id=job_id,
                 warnings=warnings, effects=effects,
                 scope_timeline=scope_timeline,
@@ -812,6 +1008,7 @@ class TimelineRenderer:
         self, timeline: Timeline, base: Path, audio: list[tuple[Path, TimelineClip]],
         vtt: Path | None, output: Path, cwd: Path, context: JobContext, *,
         normalization_permission: dict[str, Any] | None = None,
+        normalization_quota_bytes: int | None = None,
         purpose: str = "export", timeline_ref: dict[str, Any] | None = None,
         job_id: str | None = None, warnings: list[str] | None = None,
         effects: list[str] | None = None, scope_timeline: Timeline | None = None,
@@ -819,6 +1016,7 @@ class TimelineRenderer:
         sample_rate = timeline.audio_sample_rate
         total_samples = max(1, (quantized_duration_us(timeline) * sample_rate + 500_000) // 1_000_000)
         normalize = timeline.audio_master.normalization == "normalize"
+        quota = _validate_normalization_quota(normalization_quota_bytes) if normalize else MAX_QUOTA_BYTES
         mix_path = cwd / "audio-mix.wav"
         permission: dict[str, Any] | None = None
         allow_dynamic = False
@@ -900,19 +1098,17 @@ class TimelineRenderer:
         if normalize:
             mix_size = io_path(mix_path).stat().st_size
             estimated = estimate_work_bytes(total_samples, input_bytes=mix_size)
-            existing_job_bytes = sum(
-                path.stat().st_size for path in cwd.rglob("*") if path.is_file()
-            )
-            if existing_job_bytes + estimated > MAX_QUOTA_BYTES:
+            existing_job_bytes = _directory_bytes(cwd.parent)
+            if existing_job_bytes + estimated > quota:
                 raise ServiceError(
                     413, "normalization_resource_limit", "音频归一化临时空间超过资源上限"
                 )
-            free = shutil.disk_usage(str(cwd)).free
+            free = _disk_free_bytes(cwd.parent)
             if free < max(0, estimated - mix_size) + DISK_RESERVE_BYTES:
                 raise ServiceError(
                     413, "normalization_resource_limit", "磁盘剩余空间不足以完成响度归一化"
                 )
-            dsp_quota = min(MAX_QUOTA_BYTES, max(DEFAULT_QUOTA_BYTES, estimated + 1_048_576))
+            dsp_quota = quota
             # The audited DSP module intentionally normalizes ordinary Windows
             # paths and cannot operate inside an extended \\?\ deep job path.
             # Use a private short system temp workspace; copy/hardlink the exact
@@ -923,14 +1119,14 @@ class TimelineRenderer:
                 try:
                     os.link(io_path(mix_path), short_mix)
                 except OSError:
-                    free_short = shutil.disk_usage(str(dsp_dir)).free
+                    free_short = _disk_free_bytes(dsp_dir)
                     if free_short < mix_size + DISK_RESERVE_BYTES:
                         raise ServiceError(
                             413, "normalization_resource_limit",
                             "临时盘剩余空间不足以复制混音到归一化工作区",
                         )
                     shutil.copyfile(io_path(mix_path), short_mix)
-                free_dsp = shutil.disk_usage(str(dsp_dir)).free
+                free_dsp = _disk_free_bytes(dsp_dir)
                 if free_dsp < max(0, estimated - mix_size) + DISK_RESERVE_BYTES:
                     raise ServiceError(
                         413, "normalization_resource_limit", "归一化临时盘剩余空间不足"

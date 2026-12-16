@@ -247,8 +247,10 @@ DSP两模块及4份正式DSP tests保持已审`163a503`字节；不新增SQLite 
   normalize开启时明确“渲染预览”，低清preview与正式export共用renderer、Registry du07.1、
   normalization preset/algorithm且preview config纳入缓存键；旧du06.1预览缓存/在制任务
   stale。正常取消/失败清理job临时目录并保留旧Artifact/current/IR历史/原片；DSP本次
-  不可变pair置于短系统临时工作区(避免审计DSP普通Windows路径超260限制)并无论成败清理，
-  资源预检包含stems+mix+DSP估算/磁盘/64GiB容量上限。验证仅限本机Windows临时目录、合成
+  不可变pair置于短系统临时工作区(避免审计DSP普通Windows路径超260限制)并无论成败清理；
+  normalize任务在创建任何stems/mix/视频临时文件或调用FFmpeg前，按冻结Timeline保守估算有效
+  stems/loop源上界/mix f32/DSP不可变pair/视频暂存，并以Job入队时冻结的配额上限及磁盘预留
+  预检，不足直接失败且零媒体写入；实际mix后保留精确复核与DSP逐写保护。验证仅限本机Windows临时目录、合成
   媒体、真实FFmpeg/loudnorm/模块；真实Qwen/ASR/听感、2h全规模/真实盘满、POSIX/UNC/
   跨账号服务器和全播放器未验；独立Reviewer/HC-07未签。
 

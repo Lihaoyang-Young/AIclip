@@ -376,3 +376,37 @@ describe("DU-04 immediate Timeline preview", () => {
     expect(audio.volume).toBeCloseTo(0.5);
   });
 });
+
+describe("R031 ducking and normalization preview labeling", () => {
+  it("labels a ducking-only timeline as rendered preview with low-res FFmpeg check, never immediate preview", () => {
+    const ducked = previewTimeline();
+    const effect = {
+      registry_id: "ducking", version: 1,
+      params: {
+        enabled: true, threshold_db: -45, ratio: 8, attack_ms: 20,
+        release_ms: 250, amount_db: 12,
+      },
+      keyframes: [],
+    } as unknown as TimelineClip["effects"][number];
+    ducked.tracks[2].clips = [audioClip({ id: "m1", volume: 0.5, effects: [effect] })];
+    render(<TimelinePreview timeline={ducked} assets={[asset, music]} />);
+    const status = document.querySelector(".preview-revision");
+    expect(status).not.toBeNull();
+    expect(status).toHaveTextContent("渲染预览");
+    expect(status).not.toHaveTextContent("即时预览");
+    expect(status).toHaveTextContent(/低清.*核对/);
+    expect(status).toHaveTextContent(/FFmpeg/);
+  });
+
+  it("labels a normalization-only timeline as rendered preview with low-res FFmpeg check, never immediate preview", () => {
+    const normalized = previewTimeline() as Timeline & { audio_master: { normalization: string } };
+    normalized.audio_master = { normalization: "normalize" };
+    render(<TimelinePreview timeline={normalized} assets={[asset, music]} />);
+    const status = document.querySelector(".preview-revision");
+    expect(status).not.toBeNull();
+    expect(status).toHaveTextContent("渲染预览");
+    expect(status).not.toHaveTextContent("即时预览");
+    expect(status).toHaveTextContent(/低清.*核对/);
+    expect(status).toHaveTextContent(/FFmpeg/);
+  });
+});
