@@ -64,7 +64,7 @@ function assertExactAacPackets(path: string, expectedSamples: number): Record<st
   expect(Number(firstSide.discard_padding ?? 0)).toBe(0);
   const expectedDiscard = dataPackets * 1024 - expectedSamples;
   for (let index = 1; index < packets.length; index++) {
-    expect(Number(packets[index].pts)).toBe(index * 1024);
+    expect(Number(packets[index].pts)).toBe((index - 1) * 1024);
     expect(Number(packets[index].duration)).toBe(1024);
     const side = packets[index].side_data_list?.[0] ?? {};
     expect(Number(side.skip_samples ?? 0)).toBe(0);
