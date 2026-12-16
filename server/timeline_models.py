@@ -381,8 +381,8 @@ class SetPlaybackRateCommand(IRModel):
 
     @model_validator(mode="after")
     def supported_rate(self) -> "SetPlaybackRateCommand":
-        rate = self.playback_rate.num / self.playback_rate.den
-        if not 0.25 <= rate <= 4.0:
+        num, den = self.playback_rate.num, self.playback_rate.den
+        if 4 * num < den or num > 4 * den:
             raise ValueError("DU08 playback rate must be between 0.25 and 4")
         return self
 

@@ -104,6 +104,8 @@ def _is_audio_clip(clip: TimelineClip, timeline: Timeline | None) -> bool:
 
 
 def _clip_field(clip: TimelineClip, name: str, timeline: Timeline | None = None) -> Any:
+    if name == "playback_rate":
+        return clip.playback_rate.model_dump(mode="json")
     if name == "z_order":
         if timeline is None:
             return None
@@ -1292,14 +1294,14 @@ class TimelineService:
         linked = self._linked(timeline, clip, command.link_mode)
         for item in linked:
             self._editable(item)
-        old_rate = clip.playback_rate
         new_rate = command.playback_rate
         time_changes: list[dict[str, Any]] = []
         for item in linked:
             before_duration = item.duration_us
             before_start = item.timeline_start
+            item_old_rate = item.playback_rate
             try:
-                item.effects = retime_effects(item.effects, old_rate, new_rate)
+                item.effects = retime_effects(item.effects, item_old_rate, new_rate)
             except ValueError as exc:
                 raise ServiceError(422, "invalid_playback_rate_retime", str(exc)) from exc
             if item.track_id == "subtitle-s1" and item.source is not None:

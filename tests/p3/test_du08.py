@@ -17,9 +17,9 @@ from server.timeline_models import (
 )
 from test_du05 import (
     AgentProvider, _add, _clips, _command, _decode, _frame_rgb, _prepare_stack,
-    _probe, _project_get, _timeline, _upload, _video,
+    _probe, _project_get, _timeline, _upload, _video, _csrf,
 )
-from test_du07 import RenderContext
+from test_du07 import RenderContext, _approve, _task
 
 
 def _render(app, current: dict, output: Path) -> tuple[dict, Path]:
@@ -102,6 +102,21 @@ def test_du08_registry_strict_effects_transitions_and_retime():
     assert len(request.commands) == 4
     with pytest.raises(ValidationError):
         SetPlaybackRateCommand(clip_id="c1", playback_rate={"num": 5, "den": 1})
+
+
+def test_du08_rate_rational_boundaries_use_exact_integer_comparison():
+    scale = 10**20
+    for rate in ({"num": 4 * scale, "den": scale}, {"num": scale, "den": 4 * scale}):
+        command = SetPlaybackRateCommand(
+            type="set_playback_rate", clip_id="c1", playback_rate=rate,
+        )
+        assert command.playback_rate.model_dump() == rate
+    for rate in (
+        {"num": 4 * scale + 1, "den": scale},
+        {"num": scale, "den": 4 * scale + 1},
+    ):
+        with pytest.raises(ValidationError):
+            SetPlaybackRateCommand(type="set_playback_rate", clip_id="c1", playback_rate=rate)
 
 
 def test_du08_five_extended_transitions_real_product_render(tmp_path, monkeypatch):
@@ -226,6 +241,81 @@ def test_du08_playback_rate_retimes_linked_media_effects_and_subtitles(tmp_path,
             assert any(conflict["clip_id"] == fast_video["id"]
                        and conflict["property"] == "effective.rotate.angle_deg"
                        for conflict in agent_conflicts), agent_conflicts
+
+
+def test_du08_diverged_linked_speed_and_protected_rate_agent_exact_approval(tmp_path, monkeypatch):
+    with AgentProvider() as provider:
+        app, client, worker, pid, _assets, current = _prepare_stack(
+            tmp_path, monkeypatch, provider, name="DU08DivergedRate", videos=0,
+        )
+        with client:
+            asset = _upload(client, pid, _video(tmp_path / "four-diverged.mp4", duration=4),
+                            _project_get(client, pid)["project_revision"], key="four-diverged")
+            current = _add(client, pid, current, asset, key="add-four-diverged")
+            video = _clips(current["timeline"], "video")[0]
+            audio = _clips(current["timeline"], "original")[0]
+            current = _command(client, pid, current, [
+                {"type": "set_effect", "clip_id": audio["id"], "effect": {
+                    "registry_id": "fade_in", "version": 1,
+                    "params": {"start_us": 1_000_000, "duration_us": 1_000_000}, "keyframes": [],
+                }},
+                {"type": "set_keyframes", "clip_id": audio["id"], "registry_id": "volume",
+                 "property": "gain", "keyframes": [
+                     {"time_us": 0, "value": 1.0, "interpolation": "linear"},
+                     {"time_us": 4_000_000, "value": 0.5, "interpolation": "linear"},
+                 ]},
+            ], key="audio-own-clock")
+            original_fade = next(effect for effect in _clips(current["timeline"], "original")[0]["effects"]
+                                 if effect["registry_id"] == "fade_in")
+            original_gain = next(effect for effect in _clips(current["timeline"], "original")[0]["effects"]
+                                 if effect["registry_id"] == "volume")["keyframes"]
+            diverged = _command(client, pid, current, [{
+                "type": "set_playback_rate", "clip_id": video["id"],
+                "playback_rate": {"num": 2, "den": 1}, "link_mode": "current",
+            }], key="video-only-2x")
+            assert _clips(diverged["timeline"], "video")[0]["duration_us"] == 2_000_000
+            diverged_audio = _clips(diverged["timeline"], "original")[0]
+            assert diverged_audio["duration_us"] == 4_000_000
+            assert diverged_audio["playback_rate"] == {"num": 1, "den": 1}
+            linked = _command(client, pid, diverged, [{
+                "type": "set_playback_rate", "clip_id": video["id"],
+                "playback_rate": {"num": 1, "den": 1}, "link_mode": "linked",
+            }], key="relinked-1x")
+            linked_audio = _clips(linked["timeline"], "original")[0]
+            assert linked_audio["duration_us"] == 4_000_000
+            assert linked_audio["playback_rate"] == {"num": 1, "den": 1}
+            assert next(effect for effect in linked_audio["effects"]
+                        if effect["registry_id"] == "fade_in")["params"] == original_fade["params"]
+            assert next(effect for effect in linked_audio["effects"]
+                        if effect["registry_id"] == "volume")["keyframes"] == original_gain
+
+            job = _task(client, worker, pid, provider, linked, [{
+                "type": "set_playback_rate", "clip_id": video["id"],
+                "playback_rate": {"num": 2, "den": 1}, "link_mode": "current",
+            }], "agent-protected-rate", selected=[video["id"]])
+            assert job["status"] == "waiting_approval", job
+            conflicts = job["result"]["conflicts"]
+            assert sorted((item["clip_id"], item["property"]) for item in conflicts) == [
+                (video["id"], "duration_us"), (video["id"], "playback_rate"),
+            ]
+            rate_conflict = next(item for item in conflicts if item["property"] == "playback_rate")
+            assert rate_conflict["old_value"] == {"num": 1, "den": 1}
+            assert rate_conflict["new_value"] == {"num": 2, "den": 1}
+            wrong = client.post(f"/api/projects/{pid}/authorizations", json={
+                "timeline_id": linked["timeline"]["id"], "expected_revision": linked["timeline"]["revision"],
+                "job_id": job["job_id"], "idempotency_key": "wrong-rate-grant",
+                "grants": [{"clip_id": video["id"], "property": "playback_rate"}],
+            }, headers=_csrf(client))
+            assert wrong.status_code == 409 and wrong.json()["code"] == "authorization_scope_mismatch"
+            assert _timeline(client, pid)["timeline"]["revision"] == linked["timeline"]["revision"]
+            approved = _approve(client, pid, linked, job)
+            assert approved["job"]["status"] == "succeeded"
+            after = _timeline(client, pid)
+            assert _clips(after["timeline"], "video")[0]["duration_us"] == 2_000_000
+            after_audio = _clips(after["timeline"], "original")[0]
+            assert after_audio["duration_us"] == 4_000_000
+            assert next(effect for effect in after_audio["effects"]
+                        if effect["registry_id"] == "fade_in")["params"] == original_fade["params"]
 
 
 def test_du08_dynamic_color_rotate_blur_combination_real_frames(tmp_path, monkeypatch):
