@@ -92,6 +92,8 @@ describe('DU09 planning workspace', () => {
     } }));
     setup(); await screen.findByText(/发现旧草稿/);
     expect(screen.getByRole('button', { name: '保存手工修改' })).toBeDisabled();
+    expect(screen.getByRole('button', { name: `按${source}恢复进度` })).toBeDisabled();
+    fireEvent.click(screen.getByRole('button', { name: '已核对最新计划，保留草稿继续编辑' }));
     fireEvent.click(screen.getByRole('button', { name: `按${source}恢复进度` }));
     expect(screen.queryByText(/发现旧草稿/)).not.toBeInTheDocument();
     expect(screen.getByLabelText('脚本 1 内容')).toHaveValue('旧脚本');
@@ -122,8 +124,72 @@ describe('DU09 planning workspace', () => {
     expect(screen.getByLabelText('脚本 1 内容')).toHaveValue('我的草稿');
     api.get.mockResolvedValue({ ...loaded, current_revision: 2, plan: { ...loaded.plan!, version: 2 } });
     fireEvent.click(screen.getByRole('button', { name: '载入最新计划（保留草稿）' }));
+    await screen.findByText(/草稿基于计划 v1/);
+    expect(screen.getByRole('button', { name: '保存手工修改' })).toBeDisabled();
+    expect(api.send).toHaveBeenCalledOnce();
+    fireEvent.click(screen.getByRole('button', { name: '已核对最新计划，保留草稿继续编辑' }));
     await waitFor(() => expect(screen.getByRole('button', { name: '保存手工修改' })).toBeEnabled());
     expect(screen.getByLabelText('脚本 1 内容')).toHaveValue('我的草稿');
+  });
+  it('does not silently rebase restored progress over another client revision', async () => {
+    api.get.mockResolvedValue(loaded);
+    const view = setup(); await tab('结构化分镜');
+    fireEvent.change(screen.getByLabelText('拍摄状态'), { target: { value: 'filmed' } });
+    await tab('文字脚本');
+    fireEvent.change(screen.getByLabelText('脚本 1 内容'), { target: { value: '我的未提交脚本' } });
+    expect(JSON.parse(sessionStorage.getItem('aiclip:planning-draft:project-09')!).baseRevision).toBe(1);
+    view.unmount();
+    const remote = structuredClone(loaded);
+    remote.current_revision = 2; remote.plan!.version = 2;
+    remote.plan!.storyboard_shots[0].status = 'skipped';
+    remote.plan!.script[0].text = '另一客户端的新脚本';
+    api.get.mockResolvedValue(remote);
+    setup(); await screen.findByText(/草稿基于计划 v1/);
+    expect(screen.getByRole('button', { name: '保存手工修改' })).toBeDisabled();
+    expect(screen.getByText('另一客户端的新脚本')).toBeInTheDocument();
+    expect(screen.getByText('skipped')).toBeInTheDocument();
+    expect(api.send).not.toHaveBeenCalled();
+    // Refreshing again must not turn the unacknowledged draft into a v2 draft.
+    expect(JSON.parse(sessionStorage.getItem('aiclip:planning-draft:project-09')!).baseRevision).toBe(1);
+    fireEvent.click(screen.getByRole('button', { name: '已核对最新计划，保留草稿继续编辑' }));
+    expect(screen.getByLabelText('脚本 1 内容')).toHaveValue('我的未提交脚本');
+    const saved = structuredClone(remote); saved.current_revision = 3; saved.plan!.version = 3;
+    api.send.mockResolvedValue(saved); save();
+    await waitFor(() => expect(api.send).toHaveBeenCalledWith('project-09', expect.objectContaining({ action: 'edit', expected_revision: 2 })));
+    await screen.findByText('当前计划已保存');
+    fireEvent.change(screen.getByLabelText('脚本 1 内容'), { target: { value: '保存后的新修改' } });
+    save();
+    await waitFor(() => expect(api.send).toHaveBeenLastCalledWith('project-09', expect.objectContaining({ expected_revision: 3 })));
+  });
+  it('restores a same-version draft without an unnecessary rebase', async () => {
+    api.get.mockResolvedValue(loaded);
+    const view = setup();
+    fireEvent.change(await screen.findByLabelText('脚本 1 内容'), { target: { value: '同版本草稿' } });
+    view.unmount(); setup();
+    expect(await screen.findByLabelText('脚本 1 内容')).toHaveValue('同版本草稿');
+    expect(screen.queryByRole('button', { name: '已核对最新计划，保留草稿继续编辑' })).not.toBeInTheDocument();
+    api.send.mockResolvedValue(loaded); save();
+    await waitFor(() => expect(api.send).toHaveBeenCalledWith('project-09', expect.objectContaining({ expected_revision: 1 })));
+  });
+  it('keeps removed-target drafts for inspection but does not rebind invalid targets', async () => {
+    sessionStorage.setItem('aiclip:planning-draft:project-09', JSON.stringify({ goal: '', clarification: '', instruction: '', selected: [], baseRevision: 1, edits: { 'shot:removed': { dialogue: '不能丢失的旁白' } } }));
+    api.get.mockResolvedValue({ ...loaded, current_revision: 2 });
+    setup(); await screen.findByText(/草稿基于计划 v1/);
+    expect(screen.getByText('不能丢失的旁白')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: '已核对最新计划，保留草稿继续编辑' })).toBeDisabled();
+    fireEvent.click(screen.getByRole('button', { name: '放弃草稿' }));
+    await screen.findByText('当前计划已保存');
+    expect(api.send).not.toHaveBeenCalled();
+  });
+  it('requires saving pending edits before changing protection revision', async () => {
+    const protectedPlan = structuredClone(loaded);
+    protectedPlan.plan!.protected_properties = { 'script:script_1': ['text'] };
+    api.get.mockResolvedValue(protectedPlan); setup();
+    const unprotect = await screen.findByRole('button', { name: '解除 text 保护', hidden: true });
+    expect(unprotect).toBeEnabled();
+    fireEvent.change(screen.getByLabelText('脚本 1 内容'), { target: { value: '仍未保存' } });
+    expect(unprotect).toBeDisabled();
+    expect(api.send).not.toHaveBeenCalled();
   });
   it('releases parent busy when unmounted during generation', async () => {
     let resolve: (value: Planning) => void = () => {};

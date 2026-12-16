@@ -4,15 +4,30 @@ import { changePlanField, progressView, recoverProgress } from './planningProgre
 import { getPlanning, sendPlanning, type Planning, type PlanCommandInput, type PlanPatch, type PlanTarget, type ShootingPlan } from '../api/shooting';
 
 type Props = { projectId: string; disabled: boolean; onContinue: () => void; onBusyChange: (busy: boolean) => void };
-type Draft = { goal: string; clarification: string; instruction: string; edits: Record<string, Record<string, unknown>>; selected: PlanTarget[] };
-const emptyDraft: Draft = { goal: '', clarification: '', instruction: '', edits: {}, selected: [] };
+type Draft = { goal: string; clarification: string; instruction: string; edits: Record<string, Record<string, unknown>>; selected: PlanTarget[]; baseRevision: number | null };
+const emptyDraft: Draft = { goal: '', clarification: '', instruction: '', edits: {}, selected: [], baseRevision: null };
 const keyOf = (target: PlanTarget) => `${target.kind}:${target.id}`;
+
+function planObject(plan: ShootingPlan, key: string): Record<string, unknown> | undefined {
+  const [kind, id] = key.split(':');
+  const obj = kind === 'plan' && id === 'plan' ? plan
+    : kind === 'script' ? plan.script.find((item) => item.id === id)
+    : kind === 'shot' ? plan.storyboard_shots.find((item) => item.id === id)
+    : kind === 'checklist' ? plan.checklist.find((item) => item.id === id) : undefined;
+  return obj as Record<string, unknown> | undefined;
+}
+
+function displayValue(value: unknown): string {
+  return typeof value === 'string' ? value : JSON.stringify(value) ?? '（无）';
+}
 
 function readDraft(key: string): Draft {
   try {
     const d = JSON.parse(sessionStorage.getItem(key) ?? 'null') as Draft | null;
     if (d && typeof d.goal === 'string' && typeof d.clarification === 'string' && typeof d.instruction === 'string'
-      && d.edits && typeof d.edits === 'object' && Array.isArray(d.selected)) return d;
+      && d.edits && typeof d.edits === 'object' && Array.isArray(d.selected)) return {
+        ...d, baseRevision: Number.isSafeInteger(d.baseRevision) && d.baseRevision! >= 0 ? d.baseRevision : null,
+      };
   } catch { /* Storage may be unavailable. The in-memory draft still works. */ }
   return emptyDraft;
 }
@@ -53,16 +68,17 @@ export function PlanningPanel({ projectId, disabled, onContinue, onBusyChange }:
   }
 
   async function execute(command: Omit<PlanCommandInput, 'idempotency_key' | 'expected_revision'>, clearEdits = false) {
-    if (!data || lock.current || disabled) return;
+    if (!data || lock.current || disabled || loading || conflict || versionMismatch) return;
+    if (command.action !== 'edit' && pendingCount > 0) return;
     lock.current = true; setBusy(true); onBusyChange(true); setError(null);
-    const body = { ...command, expected_revision: data.current_revision };
+    const body = { ...command, expected_revision: command.action === 'edit' ? draft.baseRevision! : data.current_revision };
     const text = JSON.stringify(body);
     if (pending.current?.text !== text) pending.current = { text, key: crypto.randomUUID() };
     try {
       const result = await sendPlanning(projectId, { ...body, idempotency_key: pending.current.key });
       if (!alive.current) return;
       setData(result); setConflict(false); pending.current = null;
-      if (clearEdits) setDraft((d) => ({ ...d, edits: {} }));
+      if (clearEdits) setDraft((d) => ({ ...d, edits: {}, baseRevision: null }));
     } catch (cause) {
       if (!alive.current) return;
       setError(cause instanceof Error ? cause.message : '修改失败，原计划和草稿已保留');
@@ -74,7 +90,10 @@ export function PlanningPanel({ projectId, disabled, onContinue, onBusyChange }:
   }
 
   function change(target: PlanTarget, field: string, value: unknown) {
-    if (data?.plan) setDraft((d) => ({ ...d, edits: changePlanField(data.plan!, d.edits, target, field, value) }));
+    if (data?.plan && !blocked) setDraft((d) => ({ ...d,
+      baseRevision: Object.keys(d.edits).length ? d.baseRevision : data.current_revision,
+      edits: changePlanField(data.plan!, d.edits, target, field, value),
+    }));
   }
   function choose(target: PlanTarget) {
     setDraft((d) => ({ ...d, selected: d.selected.some((t) => keyOf(t) === keyOf(target))
@@ -93,14 +112,17 @@ export function PlanningPanel({ projectId, disabled, onContinue, onBusyChange }:
     const fields = plan.protected_properties?.[keyOf(target)] ?? [];
     return fields.length > 0 && <details className="planning-protection"><summary>手改保护：{fields.join('、')}</summary>
       <p>AI 会保留这些属性。只在确实希望 AI 重写时解除对应保护。</p>
-      {fields.map((name) => <button key={name} type="button" disabled={blocked} onClick={() => void execute({ action: 'protect', targets: [target], protected_fields: [name], protect: false })}>解除 {name} 保护</button>)}
+      {fields.map((name) => <button key={name} type="button" disabled={blocked || pendingCount > 0} onClick={() => void execute({ action: 'protect', targets: [target], protected_fields: [name], protect: false })}>解除 {name} 保护</button>)}
+      {pendingCount > 0 && <p>请先保存或放弃手工草稿，再解除保护。</p>}
     </details>;
   }
 
   const plan = data?.plan;
   const progress = plan ? progressView(plan, draft.edits) : null;
-  const blocked = disabled || busy || loading || conflict;
   const pendingCount = Object.keys(draft.edits).length;
+  const versionMismatch = !!data && pendingCount > 0 && draft.baseRevision !== data.current_revision;
+  const missingTargets = !!plan && Object.keys(draft.edits).some((key) => !planObject(plan, key));
+  const blocked = disabled || busy || loading || conflict || versionMismatch;
   const planTarget: PlanTarget = { kind: 'plan', id: 'plan' };
 
   return <section className="planning-panel" aria-label="拍摄规划工作区" aria-busy={busy || loading}>
@@ -110,6 +132,20 @@ export function PlanningPanel({ projectId, disabled, onContinue, onBusyChange }:
     {error && <div role="alert" className="planning-error"><p>{error}</p><p>原计划和未提交草稿仍保留。</p>
       <button type="button" disabled={busy || loading} onClick={() => void reload()}>载入最新计划（保留草稿）</button></div>}
     {!loading && !data && <button type="button" onClick={() => void reload()}>重试读取拍摄规划</button>}
+    {!loading && data && versionMismatch && <div role="alert" className="planning-error">
+      <p>{draft.baseRevision === null ? '旧草稿缺少版本信息。' : `草稿基于计划 v${draft.baseRevision}，最新计划为 v${data.current_revision}。`}为避免覆盖其他地方已保存的修改，请先对照最新计划；草稿文字和进度仍保留，不会自动提交。</p>
+      {plan && <details open><summary>对照最新计划与草稿</summary><ul>{Object.entries(draft.edits).flatMap(([key, changes]) => {
+        const obj = planObject(plan, key);
+        return Object.entries(changes).map(([name, value]) => <li key={`${key}:${name}`}>
+          <strong>{key} · {name}</strong><div>最新计划：<span>{obj ? displayValue(obj[name]) : '对象已不存在'}</span></div><div>未提交草稿：<span>{displayValue(value)}</span></div>
+        </li>);
+      })}</ul></details>}
+      {missingTargets && <p>部分草稿对象已不存在，不能直接应用到新计划；请先复制需要保留的文字。</p>}
+      <button type="button" disabled={disabled || busy || conflict || !plan || missingTargets} onClick={() => {
+        pending.current = null;
+        setDraft((d) => ({ ...d, baseRevision: data.current_revision }));
+      }}>已核对最新计划，保留草稿继续编辑</button>
+    </div>}
     {data && !plan && <fieldset disabled={blocked} className="planning-idea"><legend>先说一句创意</legend>
       <label>你的创意<textarea rows={3} maxLength={8000} value={draft.goal} placeholder="例如：记录校园篮球赛，从赛前准备讲到终场击掌" onChange={(e) => setDraft((d) => ({ ...d, goal: e.target.value }))} /></label>
       <details open><summary>补充拍摄条件（可跳过）</summary><ul>{data.questions.map((q) => <li key={q}>{q}</li>)}</ul>
@@ -146,7 +182,10 @@ export function PlanningPanel({ projectId, disabled, onContinue, onBusyChange }:
         <button className="button button-primary" type="button" disabled={blocked || !pendingCount || !!progress?.conflicts.length} onClick={() => {
           const patches: PlanPatch[] = Object.entries(draft.edits).map(([key, changes]) => { const [kind, id] = key.split(':'); return { kind: kind as PlanTarget['kind'], id, changes }; });
           void execute({ action: 'edit', patches }, true);
-        }}>保存手工修改</button><button type="button" disabled={blocked || !pendingCount} onClick={() => setDraft((d) => ({ ...d, edits: {} }))}>放弃草稿</button></div>
+        }}>保存手工修改</button><button type="button" disabled={disabled || busy || loading || !pendingCount} onClick={() => {
+          pending.current = null;
+          setDraft((d) => ({ ...d, edits: {}, baseRevision: null }));
+        }}>放弃草稿</button></div>
       <fieldset disabled={blocked}><legend>只修改选中的内容</legend><p>已选 {draft.selected.length} 个对象。手改属性会自动保护；其他内容和对象 ID 保持不变。</p>
         <label>自然语言修改要求<textarea rows={3} maxLength={8000} value={draft.instruction} placeholder="例如：让镜头2改成低机位固定拍摄，突出进球后的动作" onChange={(e) => setDraft((d) => ({ ...d, instruction: e.target.value }))} /></label>
         <button type="button" className="button button-primary" disabled={!draft.selected.length || !draft.instruction.trim() || pendingCount > 0} onClick={() => void execute({ action: 'regenerate', instruction: draft.instruction, targets: draft.selected })}>AI 局部修改</button>

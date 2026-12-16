@@ -161,11 +161,12 @@ export function WorkspacePage({ meta }: Props) {
     if (!projectId) throw new Error("项目尚未加载，请稍后重试。");
     try {
       const loaded = await getWorkspace(projectId);
-      setWorkflow(loaded);
+      setWorkflow((current) => current?.project.project_id === loaded.project.project_id
+        && current.project.project_revision > loaded.project.project_revision ? current : loaded);
       setWorkflowError(null);
       setProject((current) => (
         current?.project_id === loaded.project.project_id
-        && current.project_revision === loaded.project.project_revision
+        && current.project_revision >= loaded.project.project_revision
           ? current
           : loaded.project
       ));
@@ -183,11 +184,12 @@ export function WorkspacePage({ meta }: Props) {
       try {
         const loaded = await getWorkspace(projectId, controller.signal);
         if (controller.signal.aborted) return;
-        setWorkflow(loaded);
+        setWorkflow((current) => current?.project.project_id === loaded.project.project_id
+          && current.project.project_revision > loaded.project.project_revision ? current : loaded);
         setWorkflowError(null);
         setProject((current) => (
           current?.project_id === loaded.project.project_id
-          && current.project_revision === loaded.project.project_revision
+          && current.project_revision >= loaded.project.project_revision
             ? current
             : loaded.project
         ));

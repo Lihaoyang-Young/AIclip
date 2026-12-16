@@ -175,6 +175,12 @@ test("Chromium completes assessment, approvals, real Worker FFmpeg render and do
   await expect(page.getByRole("button", { name: /workflow\.mp4/ })).toBeVisible({ timeout: 30_000 });
   await page.getByLabel("剪辑目标").fill("用1秒完整展示测试事件");
   await page.getByLabel("目标时长（秒）").fill("1");
+  await expect(page.getByRole('button', { name: '开始素材评估' })).toBeEnabled({ timeout: 10_000 }).catch(async (cause) => {
+    const state = await page.locator('.assessment-form').getAttribute('data-disabled-reason');
+    console.log('Assessment readiness:', state);
+    await testInfo.attach('assessment-readiness', { body: state ?? 'form missing', contentType: 'text/plain' });
+    throw cause;
+  });
   await page.getByRole("button", { name: "开始素材评估" }).click();
 
   await expect(page.getByRole("button", { name: "确认创作计划" })).toBeVisible({ timeout: 30_000 });

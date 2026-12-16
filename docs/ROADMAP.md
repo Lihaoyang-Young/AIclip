@@ -62,3 +62,5 @@ DU-09不再等待DU-08，但也不能把DU-04～08的未来能力写成已有。
 2026-12-15晚间补验：用户在普通PowerShell安装锁依赖并跑通DU09两项浏览器用例和真实模型；Developer与Reviewer均标准前端检查37项及生产构建通过。详见[正式验证](evidence/DU-09/formal-verified-20261215/summary.md)。此前EACCES失败记录保留，不再作为当前三项阻塞。
 
 2026-12-15 HC-09首次体验暂不通过：HC09-PROGRESS-01进度联动阻断；此前技术成功保留，当前以[反馈及修复记录](evidence/DU-09/hc09-progress-fix/summary.md)为准。DU09修复后复验同一HC，不启动DU10，DU04并行不受影响。
+
+2026-12-15 本地续修增加草稿基准版本保护，避免刷新后自动覆盖另一客户端最新进度；当前工作区独立验证195后端/47前端/18浏览器通过，含旧DU03真实FFmpeg及新增409恢复。远端最新评论和完整CI重跑未核验，本地文档/历史检查存在历史Tag及链接缺口；未提交发布，HC-09状态不变。见[续修记录](evidence/DU-09/hc09-progress-fix/continuation.txt)。
