@@ -18,7 +18,9 @@ PY -m pytest tests/p3/test_du05_recovery_detached.py -q --basetemp=runtime/f02-g
 PY -m pytest -q [TEMP/TMP=C:\Users\lpp\AppData\Local\Temp\opencode\f02-root-20261216-a]
   root-default-1.log:264 passed+9 subtests,659.46s; no basetemp override/skip.
 PY -m pytest tests/p3/test_du05.py tests/p3/test_du05_boundaries.py tests/p3/test_du05_contract.py tests/p3/test_du05_review_contract.py tests/p3/test_du05_review_findings.py tests/p3/test_du05_recovery_mapping.py tests/p3/test_du05_recovery_detached.py tests/p3/test_du04_legacy_subtitles.py tests/p3/test_du04_review_recovery.py -q
-  targeted-final-1.log:60 passed,232.83s; prior parallel run263.35s copied to targeted-parallel-first.log before serial rerun.
+  targeted-final-1.log:60 passed,232.83s, complete raw log.
+  Earlier parallel console reported60 passed/263.35s; snapshot was taken after serial invocation had truncated its file.
+  targeted-parallel-first.log is empty, explicitly not usable as raw evidence. No failed assertion was removed.
 Duplicate root attempt refused existing runtime before starting pytest; did not overwrite original run.
 F02 original-script later retries f02-final.log/f02-final-2.log preserve FileExistsError;
   own unique runtime f02-original-2 -> f02-final-3.log exit0, VTT1.000-1.900 and linked delete absent cue.
@@ -57,3 +59,8 @@ PY -m pytest tests/p3/test_du05_recovery_detached.py tests/p3/test_du05_recovery
   du06-sync-targeted-final.log:63 passed,228.61s; after DU05 E2E finished, no root/E2E overlap.
 Long-path L01 original141 failed/114 passed+9 retained unchanged; no storage/database/proxy repair in this branch.
 All local branches unpushed; independent review/HC04-08/paid Qwen-ASR not passed.
+PY docs/evidence/DU-05/review-f02-fixes-20261216/extra_pcm.py
+  extra-pcm.log/json exit0:7 unrelated Clips field-exact, three frozen PCM windows RMSE0.0 for both move/delete,
+  decoded actual media, gap RGB/other clip colors,2 ASR calls. Fresh isolated opencode/f02-extra-pcm-20261216.
+Final docs checker:54 historical blobs/62 requirements/14 DUs/940 links passed.
+Own adapted script copies had an extra EOF newline introduced by shell copy conversion; removed that extra whitespace only.

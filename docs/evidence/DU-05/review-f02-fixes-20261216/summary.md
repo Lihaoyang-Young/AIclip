@@ -28,7 +28,8 @@ F02 High、长根累计L01仍是原候选未关闭问题。[完整原R2](review-
 - 首绿尝试 `pytest-green-1.log` 20 passed/1 failed：删除最后视频的导出422符合既有契约，
   因此新增独立保留视频以实际验证删除后黑场/非目标字幕/VTT，不放宽原映射或PCM断言。
 - 新增最终9项 `pytest-green-2.log`：9 passed，68.25s。
-- DU05全部/原F01/旧恢复额外定向 `targeted-parallel-first.log`：60 passed，263.35s。
+- 此前平行定向控制台报告60 passed/263.35s，但抓取其副本时后续串行重跑已截断日志，
+  `targeted-parallel-first.log`是空文件，不作为有效原始运行证据；此证据缺口如实保留。
 - 原F02脚本 `f02-final.log`、`f02-final-2.log`保留自身重复runtime目录的FileExistsError；
   唯一新runtime后`f02-final-3.log`实际exit0，linked move VTT1～1.9s、linked删除无原cue。
   原F01六变体 `f01-final.log`实际exit0。
@@ -38,7 +39,7 @@ F02 High、长根累计L01仍是原候选未关闭问题。[完整原R2](review-
 - 完整根`pytest -q`使用独立短TEMP/TMP（未删/改测试/断言）：
   **264 passed＋9 subtests passed、1 warning，659.46s**，`root-default-1.log`。
   同一进程随后定向实际 **60 passed，232.83s**（`targeted-final-1.log`）；
-  此前平行定向263.35s原输出另存，不覆盖。
+  此最终串行日志完整；不以控制台数字冒充缺失的此前平行完整日志。
 - 新正式F02 Chromium E2E第一次在取帧调用把`-ss .2`交给FFmpeg被拒绝，4项中3过1失败，
   `e2e-affected-1.log/json`和runtime失败产物保留；改为规范`0.2`，不放宽RGB/VTT/音频断言。
   第二次后台原生命令在4测试启动后exit1、未产出完整结果，原因未确定，
@@ -56,6 +57,10 @@ F02 High、长根累计L01仍是原候选未关闭问题。[完整原R2](review-
 - 根样例另外实际审计8份导出，`root-media-index.json`/`root-ir`与
   `media-root-final.log`含720p30 H264/AAC、完整解码、时长、帧RGB、PCM、输出hash；
   与定向8份媒体/IR及原F02脚本独立输出分开登记。
+- 另写Developer三null实例独立实验`extra_pcm.py`（非Reviewer）：先真实导出基线，
+  再linked移动/删除首实例；**7个无关Clip逐字段不变**，三音频窗口分别核对，
+  两次导出的3个PCM RMSE均为**0.0**（预先冻结上限0.0002），RMS>0.05；
+  0.2s黑场、1.2s蓝/2.2s绿、完整解码及ASR2次通过，见`extra-pcm.log/json`。
 - Playwright报告的内嵌二进制已无损落盘为PNG/JSON文件，分享报告只改attachment body为文件路径，
   不改任何结果/失败/时长。原始字节报告另存本worktree `runtime/f02-byte-exact-reports`，
   原sha/计数及附件sha见`report-materialization.json`，不提交长Base64或视频二进制。
