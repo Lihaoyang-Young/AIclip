@@ -1,20 +1,19 @@
 {
-  "status": "du08_r2_fix_independent_recheck",
-  "max_active_subagents": 1,
-  "collaboration_model": "deepseek/deepseek-flash",
+  "status": "local_du07_du08_engineering_passed_waiting_HC07_HC08",
+  "max_active_subagents": 0,
   "automation_restart_authorized": false,
   "queue": [
-    "R031 fixed scope independently passed091067a; full DU07/HC07 not passed",
-    "DU08 original46646c2/31dbaa4 independently rejected c322bf: SPEED01 and AGENT01 Medium, BOUND01 Low",
-    "R2 product/tests12f8ddd evidencea047fbd: per-item old rate, JSON-safe playback_rate exact authorization, integer rational bounds",
-    "Original3 probes passed, new2 formal passed, cumulative107 passed, DU08 E2E1 passed; original first red retained",
-    "Single active DeepSeek Reviewer ses_d83645471ffeCuYhCV7dnhiPLQ independently rechecks DU08 R2",
-    "No DU08/AT032-034/HC08 approval yet; no DU09/DU10/main merge/deployment"
+    "DU07 DSP/R030/R031 independently passed; combined cumulative done; local engineering scope complete pending HC07",
+    "DU08 fixed12f8ddd/a047fbd independently passed R2 8e930cd; SPEED01 AGENT01 BOUND01 closed no new blockers",
+    "DU08 Reviewer original3,new2,DU088,R030/R03110,independent3,protection1,E2E1 and media audit passed",
+    "HC07 and HC08 local experience guides prepared; neither human checkpoint passed",
+    "No DU09/DU10 work, main merge, public deployment, full root/DSP245/real2h/server or final phase approval"
   ],
   "human_checkpoints": {
     "HC04": "passed_PR23_0fd0bae",
-    "HC05": "passed_PR24_0cf8541_open_unmerged_CI_pending",
+    "HC05": "passed_PR24_0cf8541_open_unmerged",
     "HC06": "not_passed_Draft_PR25_conflicting",
-    "HC07_HC08": "deferred_not_passed"
+    "HC07": "ready_for_human_not_passed",
+    "HC08": "ready_for_human_not_passed"
   }
 }

@@ -1,6 +1,6 @@
 # 第三阶段需求追踪矩阵
 
-DU08原46646c2/31dbaa4独立c322bf退修SPEED01/AGENT01 Medium和BOUND01 Low，主要真实媒体、预设、透明PIP与GUI通过。R2固定12f8ddd/a047fbd完成对象自身时钟、JSON-safe playback_rate精确授权和整数边界；原3反例、新2、累计107及DU08 E2E1通过，原Reviewer R2中，尚不签AT032～034/DU08/HC08。R031固定通过仅R031，完整DU07/HC07未签。
+**本地07/08工程检查点：**DU07 DSP/R030/R031分别独立通过，组合累计回归完成，待唯一HC07。DU08固定12f8ddd/a047fbd经原Reviewer R2 8e930cd通过，SPEED01/AGENT01/BOUND01全关闭且无新阻断，待唯一HC08；这不等于听感、真实Provider/服务器、最新main整合或第三阶段完成。人工入口[HC07](evidence/DU-07/HC07_LOCAL_20261216.md)/[HC08](evidence/DU-08/HC08_LOCAL_20261216.md)，均未签。
 
 最新R030独立R2 2103d56通过固定efe004b，P001～003关闭（有效45项分两次、web97/check、严格E2E1和真实完整PCM/packet/0延迟）；仅最短产品切片范围，非完整AT/DU07/HC。R031仅最小接入D1中、未开启产品处理，详见[恢复记录](evidence/RECOVERY_20261216.md)。
 

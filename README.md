@@ -1,6 +1,6 @@
 # AIclip · 新手视频创作工作台
 
-**最新验收入口：**[HC04组员明确补验通过](docs/evidence/DU-04/hc04-confirmed-20261216/human.md)（0fd0bae）；[HC05组员明确通过](docs/evidence/DU-05/hc05-confirmed-20261216/human.md)（0cf8541，含真实Qwen裁切补验，PR24开放未合并且CI待结果）；[HC06草稿PR25](https://github.com/Lihaoyang-Young/AIclip/pull/25)未通过且当前冲突。DU07 R031固定77a1e0a/16ac1aa独立复核中；用户已明确继续本地DU08，隔离分支开发不代签R031或HC07/08。下文旧状态属于编写时历史。
+**最新验收入口：**本地DU07既定工程范围与DU08固定`12f8ddd`工程范围均已独立通过；[HC07人工试听](docs/evidence/DU-07/HC07_LOCAL_20261216.md)和[HC08人工体验](docs/evidence/DU-08/HC08_LOCAL_20261216.md)已准备但未通过。[HC04](docs/evidence/DU-04/hc04-confirmed-20261216/human.md)、[HC05](docs/evidence/DU-05/hc05-confirmed-20261216/human.md)有明确组员通过回执；HC06草稿PR25未通过且冲突。工程通过不等于真实听感、最新main整合、部署或第三阶段完成；下文旧状态属于编写时历史。
 
 第三阶段使用 **React + TypeScript + FastAPI + SQLite**。DU-01～03已通过各自人类关卡；DU-04独立技术复审通过，但**HC-04已延期、未通过**。2026-12-16用户明确允许本开发线在隔离分支有条件提前推进DU-05，不代签验收或自动合并发布；DU-05的D1契约、实现与本地测试见[DU-05实现证据](docs/evidence/DU-05/implementation/summary.md)，**R-05与HC-05尚未执行**。DU-09仍由其他组员负责，进度以组员确认为准。
 
