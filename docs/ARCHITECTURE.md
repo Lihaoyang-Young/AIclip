@@ -122,6 +122,15 @@ DU-05在DU-04同一`TimelineService`上扩展而非另建写路径；SQLite sche
 
 ### DU05-R2-F01：恢复历史字幕契约修正
 
+**F02增量：**新独立R2对`4180285`不通过。合法current-only替换可使视频的
+`linked_group_id=null`；`project_recovery`现在仅在实际创建新源cue时，在候选副本为该
+父视频实例及新cue分配专有非空组（由video ID/Asset确定性派生，避让已有组）。
+不合并null组、不按Asset/源区间猜父，不绑回旧源组；其他独立音频、手写/改时字幕、
+同源其他实例逐字段不变。复用已有严格typed组字段，无Schema/DDL/生成类型变化。
+同一路径用于每个历史副本，恢复仍非undo步，已保存原件不可变。
+不猜测修复先前版本已完成恢复的持久孤儿cue；兼容边界与迁移详见
+[F02 D1](evidence/DU-05/review-f02-fixes-20261216/contract-d1.md)。
+
 上节R1时期“合并恢复字幕Clip并始终pending=false”的描述已被R2额外实验否定。
 本轮以[恢复D1](evidence/DU-05/review-r2-fixes/contract-d1.md)为准：
 `server/timeline_recovery.py`从实际源坐标transcript/成功chunk覆盖，按每个历史视频实例、

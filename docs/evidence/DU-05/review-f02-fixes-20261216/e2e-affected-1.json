@@ -1,0 +1,723 @@
+{
+  "config": {
+    "argv": [
+      "C:\\Program Files\\nodejs\\node.exe",
+      "C:\\Users\\lpp\\AppData\\Local\\Temp\\opencode\\AIclip-recovery-du05-f02fix-20261216\\web\\node_modules\\@playwright\\test\\cli.js",
+      "test",
+      "du04.spec.ts",
+      "du05.spec.ts",
+      "du05-recovery.spec.ts",
+      "--reporter=list,json"
+    ],
+    "configFile": "C:\\Users\\lpp\\AppData\\Local\\Temp\\opencode\\AIclip-recovery-du05-f02fix-20261216\\web\\playwright.config.ts",
+    "rootDir": "C:/Users/lpp/AppData/Local/Temp/opencode/AIclip-recovery-du05-f02fix-20261216/web/e2e",
+    "failOnFlakyTests": false,
+    "forbidOnly": false,
+    "fullyParallel": false,
+    "globalSetup": "C:\\Users\\lpp\\AppData\\Local\\Temp\\opencode\\AIclip-recovery-du05-f02fix-20261216\\web\\e2e\\global-setup.ts",
+    "globalTeardown": null,
+    "globalTimeout": 0,
+    "grep": {},
+    "grepInvert": null,
+    "maxFailures": 0,
+    "metadata": {
+      "actualWorkers": 1
+    },
+    "preserveOutput": "always",
+    "projects": [
+      {
+        "outputDir": "C:/Users/lpp/AppData/Local/Temp/opencode/AIclip-recovery-du05-f02fix-20261216/web/test-results",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "id": "",
+        "name": "",
+        "testDir": "C:/Users/lpp/AppData/Local/Temp/opencode/AIclip-recovery-du05-f02fix-20261216/web/e2e",
+        "testIgnore": [],
+        "testMatch": [
+          "**/*.@(spec|test).?(c|m)[jt]s?(x)"
+        ],
+        "timeout": 30000
+      }
+    ],
+    "filteredProjects": [
+      {
+        "grep": {},
+        "grepInvert": null,
+        "outputDir": "C:\\Users\\lpp\\AppData\\Local\\Temp\\opencode\\AIclip-recovery-du05-f02fix-20261216\\web\\test-results",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "name": "",
+        "testDir": "C:\\Users\\lpp\\AppData\\Local\\Temp\\opencode\\AIclip-recovery-du05-f02fix-20261216\\web\\e2e",
+        "snapshotDir": "C:\\Users\\lpp\\AppData\\Local\\Temp\\opencode\\AIclip-recovery-du05-f02fix-20261216\\web\\e2e",
+        "testIgnore": [],
+        "testMatch": "**/*.@(spec|test).?(c|m)[jt]s?(x)",
+        "timeout": 30000,
+        "use": {
+          "baseURL": "http://127.0.0.1:15173",
+          "browserName": "chromium",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "trace": "retain-on-failure",
+          "screenshot": "only-on-failure"
+        },
+        "dependencies": [],
+        "ignoreSnapshots": false,
+        "webServer": [],
+        "__projectId": ""
+      }
+    ],
+    "quiet": false,
+    "reporter": [
+      [
+        "list"
+      ],
+      [
+        "json"
+      ]
+    ],
+    "reportSlowTests": {
+      "max": 5,
+      "threshold": 300000
+    },
+    "shard": null,
+    "tags": [],
+    "updateSnapshots": "default",
+    "updateSourceMethod": "patch",
+    "version": "1.66.0",
+    "workers": 1,
+    "webServer": null
+  },
+  "suites": [
+    {
+      "title": "du04.spec.ts",
+      "file": "du04.spec.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [
+        {
+          "title": "Chromium edits each Timeline operation with immediate preview and real FFmpeg export",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 300000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 57443,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [
+                    {
+                      "text": ""
+                    },
+                    {
+                      "text": ""
+                    },
+                    {
+                      "text": ""
+                    },
+                    {
+                      "text": ""
+                    },
+                    {
+                      "text": ""
+                    },
+                    {
+                      "text": ""
+                    },
+                    {
+                      "text": ""
+                    },
+                    {
+                      "text": ""
+                    },
+                    {
+                      "text": ""
+                    },
+                    {
+                      "text": ""
+                    },
+                    {
+                      "text": ""
+                    },
+                    {
+                      "text": ""
+                    },
+                    {
+                      "text": ""
+                    },
+                    {
+                      "text": ""
+                    },
+                    {
+                      "text": ""
+                    },
+                    {
+                      "text": ""
+                    },
+                    {
+                      "text": ""
+                    },
+                    {
+                      "text": ""
+                    },
+                    {
+                      "text": ""
+                    },
+                    {
+                      "text": ""
+                    },
+                    {
+                      "text": ""
+                    },
+                    {
+                      "text": ""
+                    },
+                    {
+                      "text": ""
+                    },
+                    {
+                      "text": ""
+                    },
+                    {
+                      "text": ""
+                    },
+                    {
+                      "text": ""
+                    },
+                    {
+                      "text": ""
+                    },
+                    {
+                      "text": ""
+                    },
+                    {
+                      "text": ""
+                    },
+                    {
+                      "text": ""
+                    },
+                    {
+                      "text": ""
+                    },
+                    {
+                      "text": ""
+                    },
+                    {
+                      "text": ""
+                    },
+                    {
+                      "text": ""
+                    },
+                    {
+                      "text": ""
+                    },
+                    {
+                      "text": ""
+                    },
+                    {
+                      "text": ""
+                    },
+                    {
+                      "text": ""
+                    },
+                    {
+                      "text": ""
+                    },
+                    {
+                      "text": ""
+                    },
+                    {
+                      "text": ""
+                    },
+                    {
+                      "text": ""
+                    },
+                    {
+                      "text": ""
+                    },
+                    {
+                      "text": ""
+                    },
+                    {
+                      "text": ""
+                    },
+                    {
+                      "text": ""
+                    },
+                    {
+                      "text": ""
+                    },
+                    {
+                      "text": ""
+                    },
+                    {
+                      "text": ""
+                    },
+                    {
+                      "text": ""
+                    },
+                    {
+                      "text": ""
+                    },
+                    {
+                      "text": ""
+                    },
+                    {
+                      "text": ""
+                    },
+                    {
+                      "text": ""
+                    },
+                    {
+                      "text": ""
+                    },
+                    {
+                      "text": ""
+                    },
+                    {
+                      "text": ""
+                    },
+                    {
+                      "text": ""
+                    },
+                    {
+                      "text": ""
+                    },
+                    {
+                      "text": ""
+                    },
+                    {
+                      "text": ""
+                    },
+                    {
+                      "text": ""
+                    },
+                    {
+                      "text": ""
+                    },
+                    {
+                      "text": ""
+                    },
+                    {
+                      "text": ""
+                    },
+                    {
+                      "text": ""
+                    },
+                    {
+                      "text": ""
+                    },
+                    {
+                      "text": ""
+                    },
+                    {
+                      "text": ""
+                    },
+                    {
+                      "text": ""
+                    },
+                    {
+                      "text": ""
+                    },
+                    {
+                      "text": ""
+                    },
+                    {
+                      "text": ""
+                    },
+                    {
+                      "text": ""
+                    },
+                    {
+                      "text": ""
+                    },
+                    {
+                      "text": ""
+                    },
+                    {
+                      "text": ""
+                    },
+                    {
+                      "text": ""
+                    },
+                    {
+                      "text": ""
+                    },
+                    {
+                      "text": ""
+                    },
+                    {
+                      "text": ""
+                    },
+                    {
+                      "text": ""
+                    },
+                    {
+                      "text": ""
+                    },
+                    {
+                      "text": ""
+                    },
+                    {
+                      "text": ""
+                    },
+                    {
+                      "text": ""
+                    },
+                    {
+                      "text": ""
+                    },
+                    {
+                      "text": ""
+                    },
+                    {
+                      "text": ""
+                    },
+                    {
+                      "text": ""
+                    },
+                    {
+                      "text": ""
+                    },
+                    {
+                      "text": ""
+                    },
+                    {
+                      "text": ""
+                    },
+                    {
+                      "text": ""
+                    },
+                    {
+                      "text": ""
+                    },
+                    {
+                      "text": ""
+                    },
+                    {
+                      "text": ""
+                    },
+                    {
+                      "text": ""
+                    },
+                    {
+                      "text": ""
+                    },
+                    {
+                      "text": ""
+                    },
+                    {
+                      "text": ""
+                    },
+                    {
+                      "text": ""
+                    },
+                    {
+                      "text": ""
+                    },
+                    {
+                      "text": ""
+                    },
+                    {
+                      "text": ""
+                    },
+                    {
+                      "text": ""
+                    },
+                    {
+                      "text": ""
+                    },
+                    {
+                      "text": ""
+                    },
+                    {
+                      "text": ""
+                    },
+                    {
+                      "text": ""
+                    }
+                  ],
+                  "retry": 0,
+                  "startTime": "2026-12-16T04:02:56.331Z",
+                  "annotations": [],
+                  "attachments": [
+                    {
+                      "name": "du04-01-add",
+                      "contentType": "video/mp4",
+                      "path": "C:\\Users\\lpp\\AppData\\Local\\Temp\\opencode\\AIclip-recovery-du05-f02fix-20261216\\web\\test-results\\du04-Chromium-edits-each-T-2a26f-view-and-real-FFmpeg-export\\attachments\\du04-01-add-04b68b15bee721d4c950f1fb4ab9a077fc147edb.mp4"
+                    },
+                    {
+                      "name": "du04-02-trim",
+                      "contentType": "video/mp4",
+                      "path": "C:\\Users\\lpp\\AppData\\Local\\Temp\\opencode\\AIclip-recovery-du05-f02fix-20261216\\web\\test-results\\du04-Chromium-edits-each-T-2a26f-view-and-real-FFmpeg-export\\attachments\\du04-02-trim-529fb4f991b19c5478eaf979e589f6a81b865f7d.mp4"
+                    },
+                    {
+                      "name": "du04-04-subtitle",
+                      "contentType": "video/mp4",
+                      "path": "C:\\Users\\lpp\\AppData\\Local\\Temp\\opencode\\AIclip-recovery-du05-f02fix-20261216\\web\\test-results\\du04-Chromium-edits-each-T-2a26f-view-and-real-FFmpeg-export\\attachments\\du04-04-subtitle-16c78f3491eddbda6f43b12a2f7e383a62b4854e.mp4"
+                    },
+                    {
+                      "name": "du04-05-music-length",
+                      "contentType": "video/mp4",
+                      "path": "C:\\Users\\lpp\\AppData\\Local\\Temp\\opencode\\AIclip-recovery-du05-f02fix-20261216\\web\\test-results\\du04-Chromium-edits-each-T-2a26f-view-and-real-FFmpeg-export\\attachments\\du04-05-music-length-d95dd66656ca1f1f732919e37dad6d63ce8ce1be.mp4"
+                    },
+                    {
+                      "name": "du04-06-music-move",
+                      "contentType": "video/mp4",
+                      "path": "C:\\Users\\lpp\\AppData\\Local\\Temp\\opencode\\AIclip-recovery-du05-f02fix-20261216\\web\\test-results\\du04-Chromium-edits-each-T-2a26f-view-and-real-FFmpeg-export\\attachments\\du04-06-music-move-7e9771b3467f5b5028980bbe9136798303a76afb.mp4"
+                    },
+                    {
+                      "name": "du04-07-original-volume",
+                      "contentType": "video/mp4",
+                      "path": "C:\\Users\\lpp\\AppData\\Local\\Temp\\opencode\\AIclip-recovery-du05-f02fix-20261216\\web\\test-results\\du04-Chromium-edits-each-T-2a26f-view-and-real-FFmpeg-export\\attachments\\du04-07-original-volume-230e93be87f49470aa9900cad25a70c4413355f9.mp4"
+                    },
+                    {
+                      "name": "du04-08-reorder",
+                      "contentType": "video/mp4",
+                      "path": "C:\\Users\\lpp\\AppData\\Local\\Temp\\opencode\\AIclip-recovery-du05-f02fix-20261216\\web\\test-results\\du04-Chromium-edits-each-T-2a26f-view-and-real-FFmpeg-export\\attachments\\du04-08-reorder-6c124dea31c4f1fca8c16a7b3bc57c77b13e9af1.mp4"
+                    },
+                    {
+                      "name": "du04-09-replace",
+                      "contentType": "video/mp4",
+                      "path": "C:\\Users\\lpp\\AppData\\Local\\Temp\\opencode\\AIclip-recovery-du05-f02fix-20261216\\web\\test-results\\du04-Chromium-edits-each-T-2a26f-view-and-real-FFmpeg-export\\attachments\\du04-09-replace-8bfec8ef6e79187316ec4e7ae539e349cbe9e6b2.mp4"
+                    },
+                    {
+                      "name": "du04-10-delete-leaves-gap",
+                      "contentType": "video/mp4",
+                      "path": "C:\\Users\\lpp\\AppData\\Local\\Temp\\opencode\\AIclip-recovery-du05-f02fix-20261216\\web\\test-results\\du04-Chromium-edits-each-T-2a26f-view-and-real-FFmpeg-export\\attachments\\du04-10-delete-leaves-gap-b11b999df83c892d489bc93a79f579705e50fd54.mp4"
+                    },
+                    {
+                      "name": "du04-11-video-move",
+                      "contentType": "video/mp4",
+                      "path": "C:\\Users\\lpp\\AppData\\Local\\Temp\\opencode\\AIclip-recovery-du05-f02fix-20261216\\web\\test-results\\du04-Chromium-edits-each-T-2a26f-view-and-real-FFmpeg-export\\attachments\\du04-11-video-move-3a3c1acf49f36baff95623ac81f7136072aa7d6b.mp4"
+                    },
+                    {
+                      "name": "du04-timeline-final-screenshot",
+                      "contentType": "image/png",
+                      "path": "C:\\Users\\lpp\\AppData\\Local\\Temp\\opencode\\AIclip-recovery-du05-f02fix-20261216\\web\\test-results\\du04-Chromium-edits-each-T-2a26f-view-and-real-FFmpeg-export\\attachments\\du04-timeline-final-screenshot-ec28b94fdabf5ea0bd19b31e512124cb3a4ee0d2.png"
+                    },
+                    {
+                      "name": "du04-final-probe",
+                      "contentType": "application/json",
+                      "path": "C:\\Users\\lpp\\AppData\\Local\\Temp\\opencode\\AIclip-recovery-du05-f02fix-20261216\\web\\test-results\\du04-Chromium-edits-each-T-2a26f-view-and-real-FFmpeg-export\\attachments\\du04-final-probe-b2306c2bb2293c62a1fee8b0ccfd9e9e8c396570.json"
+                    },
+                    {
+                      "name": "du04-final-ir",
+                      "contentType": "application/json",
+                      "path": "C:\\Users\\lpp\\AppData\\Local\\Temp\\opencode\\AIclip-recovery-du05-f02fix-20261216\\web\\test-results\\du04-Chromium-edits-each-T-2a26f-view-and-real-FFmpeg-export\\attachments\\du04-final-ir-cbda6973122f5ebdd9321f59b6788b5d2204ed7d.json"
+                    }
+                  ]
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "a7d20ec34878a834b6ee-e6deb5e8a000536d78f0",
+          "file": "du04.spec.ts",
+          "line": 142,
+          "column": 1
+        },
+        {
+          "title": "Timeline playback error switches to a real proxy without an export job",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 30000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 2597,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-16T04:03:53.950Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "a7d20ec34878a834b6ee-7e43b422b1324d0e9f1b",
+          "file": "du04.spec.ts",
+          "line": 262,
+          "column": 1
+        }
+      ]
+    },
+    {
+      "title": "du05-recovery.spec.ts",
+      "file": "du05-recovery.spec.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [
+        {
+          "title": "F02 recovered detached video captions follow GUI linked move/delete and undo without relinking old audio",
+          "ok": false,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 120000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "failed",
+                  "duration": 10049,
+                  "error": {
+                    "message": "Error: Command failed: ffmpeg -v error -ss .2 -i C:\\Users\\lpp\\AppData\\Local\\Temp\\opencode\\f02-e2e-20261216-a\\f02-browser-Dqt0Yc\\moved.mp4 -frames:v 1 -pix_fmt rgb24 -f rawvideo -\nInvalid duration for option ss: .2\r\nError parsing options for input file C:\\Users\\lpp\\AppData\\Local\\Temp\\opencode\\f02-e2e-20261216-a\\f02-browser-Dqt0Yc\\moved.mp4.\r\nError opening input files: Invalid argument\r\n",
+                    "stack": "Error: Command failed: ffmpeg -v error -ss .2 -i C:\\Users\\lpp\\AppData\\Local\\Temp\\opencode\\f02-e2e-20261216-a\\f02-browser-Dqt0Yc\\moved.mp4 -frames:v 1 -pix_fmt rgb24 -f rawvideo -\nInvalid duration for option ss: .2\r\nError parsing options for input file C:\\Users\\lpp\\AppData\\Local\\Temp\\opencode\\f02-e2e-20261216-a\\f02-browser-Dqt0Yc\\moved.mp4.\r\nError opening input files: Invalid argument\r\n\n    at C:\\Users\\lpp\\AppData\\Local\\Temp\\opencode\\AIclip-recovery-du05-f02fix-20261216\\web\\e2e\\du05-recovery.spec.ts:58:18",
+                    "location": {
+                      "file": "C:\\Users\\lpp\\AppData\\Local\\Temp\\opencode\\AIclip-recovery-du05-f02fix-20261216\\web\\e2e\\du05-recovery.spec.ts",
+                      "column": 18,
+                      "line": 58
+                    },
+                    "snippet": " \u001b[90m 56 |\u001b[39m   writeFileSync(media\u001b[33m,\u001b[39m \u001b[36mawait\u001b[39m (\u001b[36mawait\u001b[39m page\u001b[33m.\u001b[39mrequest\u001b[33m.\u001b[39mget(artifact\u001b[33m.\u001b[39mdownload_url))\u001b[33m.\u001b[39mbody())\u001b[33m;\u001b[39m\n \u001b[90m 57 |\u001b[39m   execFileSync(\u001b[32m\"ffmpeg\"\u001b[39m\u001b[33m,\u001b[39m [\u001b[32m\"-v\"\u001b[39m\u001b[33m,\u001b[39m \u001b[32m\"error\"\u001b[39m\u001b[33m,\u001b[39m \u001b[32m\"-xerror\"\u001b[39m\u001b[33m,\u001b[39m \u001b[32m\"-i\"\u001b[39m\u001b[33m,\u001b[39m media\u001b[33m,\u001b[39m \u001b[32m\"-f\"\u001b[39m\u001b[33m,\u001b[39m \u001b[32m\"null\"\u001b[39m\u001b[33m,\u001b[39m \u001b[32m\"-\"\u001b[39m])\u001b[33m;\u001b[39m\n\u001b[31m\u001b[1m>\u001b[22m\u001b[39m\u001b[90m 58 |\u001b[39m   \u001b[36mconst\u001b[39m pixels \u001b[33m=\u001b[39m execFileSync(\u001b[32m\"ffmpeg\"\u001b[39m\u001b[33m,\u001b[39m [\u001b[32m\"-v\"\u001b[39m\u001b[33m,\u001b[39m \u001b[32m\"error\"\u001b[39m\u001b[33m,\u001b[39m \u001b[32m\"-ss\"\u001b[39m\u001b[33m,\u001b[39m \u001b[32m\".2\"\u001b[39m\u001b[33m,\u001b[39m \u001b[32m\"-i\"\u001b[39m\u001b[33m,\u001b[39m media\u001b[33m,\u001b[39m \u001b[32m\"-frames:v\"\u001b[39m\u001b[33m,\u001b[39m \u001b[32m\"1\"\u001b[39m\u001b[33m,\u001b[39m \u001b[32m\"-pix_fmt\"\u001b[39m\u001b[33m,\u001b[39m \u001b[32m\"rgb24\"\u001b[39m\u001b[33m,\u001b[39m \u001b[32m\"-f\"\u001b[39m\u001b[33m,\u001b[39m \u001b[32m\"rawvideo\"\u001b[39m\u001b[33m,\u001b[39m \u001b[32m\"-\"\u001b[39m]\u001b[33m,\u001b[39m { maxBuffer\u001b[33m:\u001b[39m \u001b[35m8\u001b[39m \u001b[33m*\u001b[39m \u001b[35m1024\u001b[39m \u001b[33m*\u001b[39m \u001b[35m1024\u001b[39m })\u001b[33m;\u001b[39m\n \u001b[90m    |\u001b[39m                  \u001b[31m\u001b[1m^\u001b[22m\u001b[39m\n \u001b[90m 59 |\u001b[39m   expect(pixels\u001b[33m.\u001b[39mevery((value) \u001b[33m=>\u001b[39m value \u001b[33m<\u001b[39m \u001b[35m5\u001b[39m))\u001b[33m.\u001b[39mtoBe(\u001b[36mtrue\u001b[39m)\u001b[33m;\u001b[39m\n \u001b[90m 60 |\u001b[39m   \u001b[36mawait\u001b[39m page\u001b[33m.\u001b[39mgetByRole(\u001b[32m\"button\"\u001b[39m\u001b[33m,\u001b[39m { name\u001b[33m:\u001b[39m \u001b[35m/视频 V1 f02-blue\\.mp4 1\\.000秒/\u001b[39m })\u001b[33m.\u001b[39mclick()\u001b[33m;\u001b[39m\n \u001b[90m 61 |\u001b[39m   page\u001b[33m.\u001b[39monce(\u001b[32m\"dialog\"\u001b[39m\u001b[33m,\u001b[39m (dialog) \u001b[33m=>\u001b[39m \u001b[36mvoid\u001b[39m dialog\u001b[33m.\u001b[39maccept())\u001b[33m;\u001b[39m"
+                  },
+                  "errors": [
+                    {
+                      "location": {
+                        "file": "C:\\Users\\lpp\\AppData\\Local\\Temp\\opencode\\AIclip-recovery-du05-f02fix-20261216\\web\\e2e\\du05-recovery.spec.ts",
+                        "column": 18,
+                        "line": 58
+                      },
+                      "message": "Error: Command failed: ffmpeg -v error -ss .2 -i C:\\Users\\lpp\\AppData\\Local\\Temp\\opencode\\f02-e2e-20261216-a\\f02-browser-Dqt0Yc\\moved.mp4 -frames:v 1 -pix_fmt rgb24 -f rawvideo -\nInvalid duration for option ss: .2\r\nError parsing options for input file C:\\Users\\lpp\\AppData\\Local\\Temp\\opencode\\f02-e2e-20261216-a\\f02-browser-Dqt0Yc\\moved.mp4.\r\nError opening input files: Invalid argument\r\n\n\n  56 |   writeFileSync(media, await (await page.request.get(artifact.download_url)).body());\n  57 |   execFileSync(\"ffmpeg\", [\"-v\", \"error\", \"-xerror\", \"-i\", media, \"-f\", \"null\", \"-\"]);\n> 58 |   const pixels = execFileSync(\"ffmpeg\", [\"-v\", \"error\", \"-ss\", \".2\", \"-i\", media, \"-frames:v\", \"1\", \"-pix_fmt\", \"rgb24\", \"-f\", \"rawvideo\", \"-\"], { maxBuffer: 8 * 1024 * 1024 });\n     |                  ^\n  59 |   expect(pixels.every((value) => value < 5)).toBe(true);\n  60 |   await page.getByRole(\"button\", { name: /视频 V1 f02-blue\\.mp4 1\\.000秒/ }).click();\n  61 |   page.once(\"dialog\", (dialog) => void dialog.accept());\n    at C:\\Users\\lpp\\AppData\\Local\\Temp\\opencode\\AIclip-recovery-du05-f02fix-20261216\\web\\e2e\\du05-recovery.spec.ts:58:18"
+                    }
+                  ],
+                  "stdout": [],
+                  "stderr": [
+                    {
+                      "text": "C:\\Users\\lpp\\AppData\\Local\\Temp\\opencode\\AIclip-phase3-du05\\.venv\\Lib\\site-packages\\fastapi\\testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.\r\n  from starlette.testclient import TestClient as TestClient  # noqa\r\n"
+                    },
+                    {
+                      "text": ""
+                    },
+                    {
+                      "text": "Invalid duration for option ss: .2\r\nError parsing options for input file C:\\Users\\lpp\\AppData\\Local\\Temp\\opencode\\f02-e2e-20261216-a\\f02-browser-Dqt0Yc\\moved.mp4.\r\nError opening input files: Invalid argument\r\n"
+                    }
+                  ],
+                  "retry": 0,
+                  "startTime": "2026-12-16T04:03:56.576Z",
+                  "annotations": [],
+                  "attachments": [
+                    {
+                      "name": "screenshot",
+                      "contentType": "image/png",
+                      "path": "C:\\Users\\lpp\\AppData\\Local\\Temp\\opencode\\AIclip-recovery-du05-f02fix-20261216\\web\\test-results\\du05-recovery-F02-recovere-c12a2-without-relinking-old-audio\\test-failed-1.png"
+                    },
+                    {
+                      "name": "error-context",
+                      "contentType": "text/markdown",
+                      "path": "C:\\Users\\lpp\\AppData\\Local\\Temp\\opencode\\AIclip-recovery-du05-f02fix-20261216\\web\\test-results\\du05-recovery-F02-recovere-c12a2-without-relinking-old-audio\\error-context.md"
+                    },
+                    {
+                      "name": "trace",
+                      "contentType": "application/zip",
+                      "path": "C:\\Users\\lpp\\AppData\\Local\\Temp\\opencode\\AIclip-recovery-du05-f02fix-20261216\\web\\test-results\\du05-recovery-F02-recovere-c12a2-without-relinking-old-audio\\trace.zip"
+                    }
+                  ],
+                  "errorLocation": {
+                    "file": "C:\\Users\\lpp\\AppData\\Local\\Temp\\opencode\\AIclip-recovery-du05-f02fix-20261216\\web\\e2e\\du05-recovery.spec.ts",
+                    "column": 18,
+                    "line": 58
+                  }
+                }
+              ],
+              "status": "unexpected"
+            }
+          ],
+          "id": "6c40ad3f43728809b17a-2e6877b7fdb8f8968fcd",
+          "file": "du05-recovery.spec.ts",
+          "line": 8,
+          "column": 1
+        }
+      ]
+    },
+    {
+      "title": "du05.spec.ts",
+      "file": "du05.spec.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [
+        {
+          "title": "Chromium DU-05 human-AI transaction, protected volume approval, undo/redo, chips, conflict and real export",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 300000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 1,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 15207,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [
+                    {
+                      "text": ""
+                    },
+                    {
+                      "text": ""
+                    }
+                  ],
+                  "retry": 0,
+                  "startTime": "2026-12-16T04:04:07.933Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "a1f0251de78cdd4ec7d2-4cf5123cf7589046dfb8",
+          "file": "du05.spec.ts",
+          "line": 75,
+          "column": 1
+        }
+      ]
+    }
+  ],
+  "errors": [],
+  "stats": {
+    "startTime": "2026-12-16T04:02:32.634Z",
+    "duration": 111720.96699999999,
+    "expected": 3,
+    "skipped": 0,
+    "unexpected": 1,
+    "flaky": 0
+  }
+}
