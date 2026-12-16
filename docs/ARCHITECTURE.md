@@ -120,6 +120,19 @@ DU-05在DU-04同一`TimelineService`上扩展而非另建写路径；SQLite sche
 
 ## C-05 统一编辑事务
 
+### DU05-R2-F01：恢复历史字幕契约修正
+
+上节R1时期“合并恢复字幕Clip并始终pending=false”的描述已被R2额外实验否定。
+本轮以[恢复D1](evidence/DU-05/review-r2-fixes/contract-d1.md)为准：
+`server/timeline_recovery.py`从实际源坐标transcript/成功chunk覆盖，按每个历史视频实例、
+Asset、源区间、位置/速率、linked group独立投影，不复制当前输出坐标字幕。
+metadata的`legacy_subtitle_recovery` v1保存源字幕、覆盖及已发cue ID；历史缺覆盖显式写入
+`legacy_subtitle_recovery_gaps`并保持`legacy_subtitles_pending=true`，导出仍409，
+由用户恢复到该历史后用既有显式恢复入口补齐，不在undo/redo/GET后台调用ASR、不补造文本。
+成功空识别算覆盖，识别失败不算；再次恢复合并缓存，保留独立手写、显式改字/改时/删除及undo语义。
+恢复不是undo步，原快照/收据不改写，新历史副本/栈引用/授权失效/项目CAS同事务，
+旧成片不变；volume等覆盖不变场景仍无额外ASR。不改公开Schema或SQLite DDL，待独立复审。
+
 请求包含project_id、timeline_id、expected_revision、idempotency_key、actor、context、commands、authorization_refs。命令集合包含add/trim/move/reorder/delete/replace_clip、subtitle、set_effect、set_transition、set_keyframes、undo/redo等；参数必须Schema验证，不能接受任意执行代码。
 
 1. 验身份、项目/资产归属、阶段、最新revision、用途开关和授权范围。

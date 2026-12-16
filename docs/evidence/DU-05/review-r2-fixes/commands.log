@@ -1,0 +1,61 @@
+CWD=C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-recovery-du05-20261216
+PY=C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-phase3-du05\.venv\Scripts\python.exe
+Read-only origin HEAD=8b97e74b24b1c11e7639d7e10742c3784c713125
+git worktree add -b fix/phase3-du05-recovery-20261216 C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-recovery-du05-20261216 5fbdd26774ea6bf8f42df3e1059464762c1ad30e
+git diff 6e3ce79 5fbdd26 -- server tests/p3 web/src contracts
+Copied original Reviewer repro_rebase.py/findings-early.md from origin's review-r2-interrupted.
+Only runtime root changed to runtime/du05-recovery-r2; original evidence not modified.
+
+PY docs/evidence/DU-05/review-r2-fixes/repro_rebase.py
+  -> repro-first-red.log + rebase-first-red.json
+  Script exits zero on semantic failures; inspect cue/source/position/pending actual values.
+PY -m pytest tests/p3/test_du05_recovery_mapping.py -q --basetemp=runtime/r2-first-red
+  -> pytest-first-red.log: 6 failed, 1 passed.
+PY -m pytest tests/p3/test_du05_recovery_mapping.py tests/p3/test_du05_review_findings.py tests/p3/test_du04_legacy_subtitles.py -q --basetemp=runtime/r2-targeted-1
+  -> pytest-targeted-1.log: 19 passed (new module then had 7 tests).
+PY -m pytest tests/p3/test_du05_recovery_mapping.py -q --basetemp=runtime/r2-targeted-2
+  -> pytest-targeted-2.log: 1 failed, 13 passed.
+  New time-edit test omitted Schema-required text, HTTP422. Fixed request carrying old text.
+  No assertions removed/weakened.
+PY -m pytest -q --basetemp=runtime/r2-root-final
+  -> pytest-root-interrupted-120s.log: background timeout120s killed run; partial failures retained.
+PY -m pytest -q --tb=long --basetemp=runtime/r2-root-final-complete
+  -> pytest-root-final.log (background timeout1800s)
+PY -m pytest tests/p3/test_du05.py tests/p3/test_du05_boundaries.py tests/p3/test_du05_contract.py tests/p3/test_du05_review_contract.py tests/p3/test_du05_review_findings.py tests/p3/test_du05_recovery_mapping.py tests/p3/test_du04_legacy_subtitles.py -q --basetemp=runtime/r2-targeted-final
+  -> pytest-targeted-final.log
+PY docs/evidence/DU-05/review-r2-fixes/repro_rebase.py
+  -> repro-final.log + rebase-variants.json (first-red copy retained)
+
+Frontend CWD=<new worktree>\web (not any old worktree)
+npm ci -> web-install.log: exit0
+npm run check -> web-check-final.log: typecheck + 13 files/81 tests + build pass
+No E2E servers or ports15173/18002/19091 touched.
+
+Additional diagnostic/fixed-SHA commands, same CWD/PY:
+PY -m pytest -q -x --tb=long --basetemp=runtime/r2-root-first-failure
+  -> pytest-root-first-failure.log: SQLite backup OperationalError.
+PY -m pytest tests/p3/test_du02.py::test_migration_checksum_future_version_partial_rollback_and_backup_failure -q --basetemp=C:\Users\lpp\AppData\Local\Temp\opencode\r5s-20261216-a
+  -> pytest-short-path-diagnostic.log: 1 passed.
+PY -m pytest -q --tb=long --basetemp=C:\Users\lpp\AppData\Local\Temp\opencode\r5c-20261216-a
+  -> pytest-root-short-final.log (timeout1200s; independent short path checked absent first).
+PY -m pytest tests/p3/test_du05_recovery_mapping.py -q --basetemp=runtime/r2-fixedsha
+  -> pytest-fixed-sha.log: 14 passed at b8a51fd450df7bd97d8dbb7be87d55b16ccfa594.
+PY -m pytest tests/p3/test_du05_recovery_mapping.py::test_projection_uses_each_source_window_rate_and_half_open_intersection -q
+  -> pytest-rate-rounding.log: 1 passed.
+PY docs/evidence/DU-05/review-r2-fixes/media_audit.py
+  -> media-audit.log + media-index.json + results/*.json: 7 real decoded outputs audited.
+PY scripts/check_phase3.py -> docs-check.log: 54 historical blobs,62 requirements,14 DUs,926 links passed.
+git diff --check
+git add -- server/timeline.py server/timeline_subtitles.py server/timeline_recovery.py tests/p3/test_du05_recovery_mapping.py docs/evidence/DU-05/review-r2-fixes/contract-d1.md
+git commit -m "fix: project recovered subtitles onto each DU05 history instance"
+  -> b8a51fd450df7bd97d8dbb7be87d55b16ccfa594
+
+Final cumulative root result:
+pytest-root-short-final.log: 255 passed,9 subtests passed,1 warning in637.39s.
+PY docs/evidence/DU-05/review-r2-fixes/media_audit.py C:\Users\lpp\AppData\Local\Temp\opencode\r5c-20261216-a
+  -> media-root-audit.log + media-index-root.json + root-results/*.json.
+git diff --exit-code 5fbdd26 b8a51fd -- contracts web server/models.py server/timeline_models.py server/database.py server/assets.py
+  -> exit0: no public API/UI/DDL/upload changes.
+PY -m compileall -q server tests/p3/test_du05_recovery_mapping.py -> exit0.
+git -C <read-only origin> status --short --branch -> clean.
+Existing fixes HEAD remains5fbdd26; r2fix remains clean.

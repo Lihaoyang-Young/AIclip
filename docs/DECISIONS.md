@@ -1,5 +1,20 @@
 # 第三阶段25轮决策记录
 
+## 2026-12-16 DU05-R2-F01 恢复修复补充
+
+固定`5fbdd26`的独立R2中断，但确认High：当前恢复字幕不能原样复制到移位/裁切/换源/删除后的所有历史。
+本轮从该SHA隔离新建`fix/phase3-du05-recovery-20261216`，产品固定
+`b8a51fd450df7bd97d8dbb7be87d55b16ccfa594`。选定源坐标transcript+真实成功chunk覆盖缓存，
+按历史每个视频实例独立投影；缺覆盖明确pending/gaps并保留既有显式恢复入口，
+不凭空编字幕、不在历史回放额外ASR。保留独立手改/删除字幕、undo/redo、immutable收据、
+授权失效与恢复事务回滚、旧成片。无API/DDL/模型替换，详见[本轮D1及证据](evidence/DU-05/review-r2-fixes/summary.md)。
+这只是Developer修复；新独立Reviewer待主会话安排，R2/HC05未通过，DU05未完成。
+本轮不push、不合并/部署、不触碰其他DU或无关上传实现。
+Developer实际结果：固定产品新增14项、DU05/旧字幕累计45项、短独立目录根回归
+255项+9子测试、前端81项/typecheck/build通过；7种真实FFmpeg导出核对时长/VTT/帧。
+长路径根回归141失败/114通过及SQLite备份原始trace也保留，不用最终绿色覆盖首失败。
+这些均是Developer工程证据，独立复审/HC/正式模型仍未通过。
+
 来源：[拉取项目准备面试](chatgpt-conversation://6b1b9aea-d108-83ea-9a69-d5eaa63886b5)。已按游标读至最早一页，共29个对话回合，包含全部25次决策与补充澄清；未从缓存预览推断缺失轮次。原文摘录及消息ID见[来源记录](evidence/GRILL_ME_SOURCE.md)。对话是历史证据，当前执行范围以本次用户请求和本包PRD为准。
 
 ## 决策总表
