@@ -1,0 +1,162 @@
+....FFF.F                                                                [100%]
+================================== FAILURES ===================================
+_ test_n04_silence_and_below_gate_bypass_are_explicit_and_unchanged[silence] __
+
+media_root = WindowsPath('C:/Users/lpp/AppData/Local/Temp/opencode/AIclip-recovery-du07-fixes-20261216/runtime/dsp-review-fixes-20261216/smoke-01/du07_dsp_inputs0')
+tmp_path = WindowsPath('C:/Users/lpp/AppData/Local/Temp/opencode/AIclip-recovery-du07-fixes-20261216/runtime/dsp-review-fixes-20261216/smoke-01/test_n04_silence_and_below_gat0')
+kind = 'silence'
+
+    @pytest.mark.parametrize("kind", ["silence", "below_gate"])
+    def test_n04_silence_and_below_gate_bypass_are_explicit_and_unchanged(media_root, tmp_path, kind):
+        level = 10.0 ** (-90.0 / 20.0)
+        if kind == "silence":
+            source = cached_input(media_root, "n04a", "", duration=4.0, silence=True)
+        else:
+            expr = f"{level:.12f}*sin(2*PI*400*t)"
+            source = cached_input(media_root, "n04b", expr, expr, duration=4.0)
+>       result = run_normalization(source, tmp_path, allow_dynamic=False)
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests\p3\test_du07_dsp_normalize.py:447: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+tests\p3\test_du07_dsp_normalize.py:342: in run_normalization
+    return normalize_audio(input_path, workdir, config, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+server\audio_dsp.py:2176: in normalize_audio
+    input_sha256 = _freeze_source(ctx, snapshot, source_bytes)
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+ctx = <server.audio_dsp._ExecutionContext object at 0x000001CE65D2B620>
+destination = WindowsPath('C:/Users/lpp/AppData/Local/Temp/opencode/AIclip-recovery-du07-fixes-20261216/runtime/dsp-review-fixes-20261216/smoke-01/test_n04_silence_and_below_gat0/.audio-dsp-vg7dq2wf/source.wav')
+size = 1536092
+
+    def _freeze_source(ctx: _ExecutionContext, destination: Path, size: int) -> str:
+        digest = hashlib.sha256()
+        try:
+            with ctx.input_path.open("rb") as source, destination.open("xb", buffering=0) as target:
+                fingerprint = _fingerprint(os.fstat(source.fileno()))
+                if fingerprint != _fingerprint(ctx.input_path.stat()) or fingerprint[2] != size:
+>                   raise _source_changed()
+E                   server.audio_dsp.AudioDspValidationError: 杈撳叆闊抽鍦ㄥ鐞嗘湡闂村彂鐢熷彉鍖栵紝鏈彂甯冭緭鍑?
+
+server\audio_dsp.py:1385: AudioDspValidationError
+_ test_n04_silence_and_below_gate_bypass_are_explicit_and_unchanged[below_gate] _
+
+media_root = WindowsPath('C:/Users/lpp/AppData/Local/Temp/opencode/AIclip-recovery-du07-fixes-20261216/runtime/dsp-review-fixes-20261216/smoke-01/du07_dsp_inputs0')
+tmp_path = WindowsPath('C:/Users/lpp/AppData/Local/Temp/opencode/AIclip-recovery-du07-fixes-20261216/runtime/dsp-review-fixes-20261216/smoke-01/test_n04_silence_and_below_gat1')
+kind = 'below_gate'
+
+    @pytest.mark.parametrize("kind", ["silence", "below_gate"])
+    def test_n04_silence_and_below_gate_bypass_are_explicit_and_unchanged(media_root, tmp_path, kind):
+        level = 10.0 ** (-90.0 / 20.0)
+        if kind == "silence":
+            source = cached_input(media_root, "n04a", "", duration=4.0, silence=True)
+        else:
+            expr = f"{level:.12f}*sin(2*PI*400*t)"
+            source = cached_input(media_root, "n04b", expr, expr, duration=4.0)
+>       result = run_normalization(source, tmp_path, allow_dynamic=False)
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests\p3\test_du07_dsp_normalize.py:447: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+tests\p3\test_du07_dsp_normalize.py:342: in run_normalization
+    return normalize_audio(input_path, workdir, config, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+server\audio_dsp.py:2176: in normalize_audio
+    input_sha256 = _freeze_source(ctx, snapshot, source_bytes)
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+ctx = <server.audio_dsp._ExecutionContext object at 0x000001CE65F525D0>
+destination = WindowsPath('C:/Users/lpp/AppData/Local/Temp/opencode/AIclip-recovery-du07-fixes-20261216/runtime/dsp-review-fixes-20261216/smoke-01/test_n04_silence_and_below_gat1/.audio-dsp-91rym2pt/source.wav')
+size = 1536092
+
+    def _freeze_source(ctx: _ExecutionContext, destination: Path, size: int) -> str:
+        digest = hashlib.sha256()
+        try:
+            with ctx.input_path.open("rb") as source, destination.open("xb", buffering=0) as target:
+                fingerprint = _fingerprint(os.fstat(source.fileno()))
+                if fingerprint != _fingerprint(ctx.input_path.stat()) or fingerprint[2] != size:
+>                   raise _source_changed()
+E                   server.audio_dsp.AudioDspValidationError: 杈撳叆闊抽鍦ㄥ鐞嗘湡闂村彂鐢熷彉鍖栵紝鏈彂甯冭緭鍑?
+
+server\audio_dsp.py:1385: AudioDspValidationError
+______ test_r06b_half_second_audible_is_measurable_and_linear_target_met ______
+
+media_root = WindowsPath('C:/Users/lpp/AppData/Local/Temp/opencode/AIclip-recovery-du07-fixes-20261216/runtime/dsp-review-fixes-20261216/smoke-01/du07_dsp_inputs0')
+tmp_path = WindowsPath('C:/Users/lpp/AppData/Local/Temp/opencode/AIclip-recovery-du07-fixes-20261216/runtime/dsp-review-fixes-20261216/smoke-01/test_r06b_half_second_audible_0')
+
+    def test_r06b_half_second_audible_is_measurable_and_linear_target_met(media_root, tmp_path):
+        expr = "0.5*sin(2*PI*1000*t)"
+        source = cached_input(media_root, "short-0.5", expr, expr, duration=0.5)
+>       result = run_normalization(source, tmp_path, allow_dynamic=False)
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests\p3\test_du07_dsp_normalize.py:799: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+tests\p3\test_du07_dsp_normalize.py:342: in run_normalization
+    return normalize_audio(input_path, workdir, config, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+server\audio_dsp.py:2176: in normalize_audio
+    input_sha256 = _freeze_source(ctx, snapshot, source_bytes)
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+ctx = <server.audio_dsp._ExecutionContext object at 0x000001CE65F52710>
+destination = WindowsPath('C:/Users/lpp/AppData/Local/Temp/opencode/AIclip-recovery-du07-fixes-20261216/runtime/dsp-review-fixes-20261216/smoke-01/test_r06b_half_second_audible_0/.audio-dsp-xdf882om/source.wav')
+size = 192092
+
+    def _freeze_source(ctx: _ExecutionContext, destination: Path, size: int) -> str:
+        digest = hashlib.sha256()
+        try:
+            with ctx.input_path.open("rb") as source, destination.open("xb", buffering=0) as target:
+                fingerprint = _fingerprint(os.fstat(source.fileno()))
+                if fingerprint != _fingerprint(ctx.input_path.stat()) or fingerprint[2] != size:
+>                   raise _source_changed()
+E                   server.audio_dsp.AudioDspValidationError: 杈撳叆闊抽鍦ㄥ鐞嗘湡闂村彂鐢熷彉鍖栵紝鏈彂甯冭緭鍑?
+
+server\audio_dsp.py:1385: AudioDspValidationError
+___ test_duplicate_stereo_preserves_lr_and_rejects_invalid_config_at_entry ____
+
+media_root = WindowsPath('C:/Users/lpp/AppData/Local/Temp/opencode/AIclip-recovery-du07-fixes-20261216/runtime/dsp-review-fixes-20261216/smoke-01/du07_dsp_inputs0')
+tmp_path = WindowsPath('C:/Users/lpp/AppData/Local/Temp/opencode/AIclip-recovery-du07-fixes-20261216/runtime/dsp-review-fixes-20261216/smoke-01/test_duplicate_stereo_preserve0')
+
+    def test_duplicate_stereo_preserves_lr_and_rejects_invalid_config_at_entry(media_root, tmp_path):
+        # sanity: a normal short stereo input with explicitly distinct L/R remains distinct through linear gain
+        left = "0.05*sin(2*PI*440*t)"
+        right = "0.04*sin(2*PI*1000*t)"
+        source = cached_input(media_root, "lr-distinct-linear", left, right, duration=2.0)
+>       result = run_normalization(source, tmp_path, allow_dynamic=False)
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests\p3\test_du07_dsp_normalize.py:1171: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+tests\p3\test_du07_dsp_normalize.py:342: in run_normalization
+    return normalize_audio(input_path, workdir, config, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+server\audio_dsp.py:2176: in normalize_audio
+    input_sha256 = _freeze_source(ctx, snapshot, source_bytes)
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+ctx = <server.audio_dsp._ExecutionContext object at 0x000001CE65F68D60>
+destination = WindowsPath('C:/Users/lpp/AppData/Local/Temp/opencode/AIclip-recovery-du07-fixes-20261216/runtime/dsp-review-fixes-20261216/smoke-01/test_duplicate_stereo_preserve0/.audio-dsp-6orhohte/source.wav')
+size = 768092
+
+    def _freeze_source(ctx: _ExecutionContext, destination: Path, size: int) -> str:
+        digest = hashlib.sha256()
+        try:
+            with ctx.input_path.open("rb") as source, destination.open("xb", buffering=0) as target:
+                fingerprint = _fingerprint(os.fstat(source.fileno()))
+                if fingerprint != _fingerprint(ctx.input_path.stat()) or fingerprint[2] != size:
+>                   raise _source_changed()
+E                   server.audio_dsp.AudioDspValidationError: 杈撳叆闊抽鍦ㄥ鐞嗘湡闂村彂鐢熷彉鍖栵紝鏈彂甯冭緭鍑?
+
+server\audio_dsp.py:1385: AudioDspValidationError
+=========================== short test summary info ===========================
+FAILED tests/p3/test_du07_dsp_normalize.py::test_n04_silence_and_below_gate_bypass_are_explicit_and_unchanged[silence]
+FAILED tests/p3/test_du07_dsp_normalize.py::test_n04_silence_and_below_gate_bypass_are_explicit_and_unchanged[below_gate]
+FAILED tests/p3/test_du07_dsp_normalize.py::test_r06b_half_second_audible_is_measurable_and_linear_target_met
+FAILED tests/p3/test_du07_dsp_normalize.py::test_duplicate_stereo_preserves_lr_and_rejects_invalid_config_at_entry
+4 failed, 5 passed, 33 deselected in 3.49s
