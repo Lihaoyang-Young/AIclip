@@ -1,0 +1,149 @@
+# DU09 独立 Reviewer：未提交草稿版本修复复核
+
+日期：2026-12-15（本地 Windows）。Reviewer 为本次独立审查会话。
+
+## 结论与审查对象
+
+**暂不签全部技术通过：发现一个确定可复现的新增 E2E 路由错误，当前原始累计浏览器结果为 17 passed / 1 failed。**
+
+上一轮 R09-01 的草稿自动换绑版本缺陷，在本次被检查的工作区字节上已通过独立组件和真实浏览器/API 复核。未发现相同场景继续无提示覆盖新版本；但不能把单项修复结论写成累计测试全绿或 HC-09 通过。
+
+- 基线 HEAD：`0e90da593c1425e2437471463035ad150f790aab`，运行前后均相同。
+- **目标是 HEAD 上的未提交工作区，不是新的固定提交。** 工作区身份由 `before.json`、`after.json`、逐文件 SHA-256 和保存的 patch 固定。
+- 读取了当前源码 diff、PlanningPanel、相关组件测试及新增 E2E、WorkspacePage 的真实阶段路由、Playwright 配置、global setup、helpers、E2E server 与真实 Worker/FFmpeg 调用链。需求与验收延续上一轮已读取的 R035–R038 / AT035–AT038、ARCHITECTURE C-03、DU09 R-09 和 G-02/G-05/G-06。
+- 原有修改保持不变；只在本目录新增证据、审查工具和诊断用例。没有修改产品源码、正式配置、已有证据；没有 commit/push。
+- 未联网查询 CI/PR，没有下载依赖或浏览器，没有重试此前被拒绝的会话输出读取/遥测操作。仅运行回环地址的 API、Vite 和离线 Provider。
+
+## 发现 REV09-WT-01：新增 E2E 使用不存在的 idea 阶段路由
+
+严重度：**P1，测试/验收阻断**；这是测试路径错误，不是已证明的产品版本保护失败。
+
+### 定位、复现与影响
+
+- `web/e2e/du09.spec.ts:138`：`await page.goto('/projects/${id}/workspace/idea')`（源码使用模板字符串）。
+- 实际阶段只有 planning/assets/editing/delivery，见 `web/src/pages/WorkspacePage.tsx:43–48,63–65,77–79,233–242`。
+- `web/e2e/helpers.ts:52–58` 已明确把项目创建 mode `idea` 映射为 URL 阶段 `planning`。创建模式不能直接当路由阶段。
+- 独立运行原始全部 18 项浏览器测试，第 16 项在 `du09.spec.ts:139` 的 `保存手工修改` 断言失败：元素不存在，默认 5000ms 断言超时。
+- 失败页面原始快照为“无效工作区链接 / 没有找到这个创作阶段”，不是一个保存按钮被错误启用的规划页面。见 `test-results/du09-restored-draft-requir-63a70-cts-a-later-server-conflict/error-context.md:28–35`。
+- 因而原始新增用例在到达后续真实 409 / reload / 主动保存断言之前已退出，当前不能登记该用例通过。
+
+原始产物：
+
+- `browser-full-esm.log`
+- `browser-full.json`、`browser-full.xml`
+- `playwright-report/index.html`
+- `test-results/du09-restored-draft-requir-63a70-cts-a-later-server-conflict/trace.zip`
+- 同目录 `test-failed-1.png`、`error-context.md`
+
+### 最小修复建议与验证边界
+
+Developer 将这处 URL 改为 `/projects/${id}/workspace/planning`，保留全部版本、409、草稿和保存断言以及原超时。修复后对实际源码重新运行全部 18 项并按新字节/提交复核。
+
+Reviewer 没有修改原始测试。另新增 `reviewer-route-probe.spec.mts`，使用真实 planning 路由，并明确等待素材阶段导航完成后返回；通过同一真实 API/Worker/fixture 环境验证原用例后半段。该独立诊断 **1 passed（总 8.5s，测试体 2.8s）**，见 `browser-route-probe.log/.json/.xml`。
+
+该诊断实际验证：v1 草稿 → 服务端 v2 skipped → 刷新/阶段切换仍暂停保存 → 用户明确核对 v2 → 服务端再写 v3 → 手工保存真实返回409且请求仍基于v2 → reload不自动rebase → 再次明确核对 → 主动保存成功为v4，脚本、filmed状态、关联清单及刷新持久性一致。
+
+诊断通过不能替代原始 18 项的 `17/1`，也没有修改正式断言或超时。
+
+## 上一轮缺陷和本轮重点核查结论
+
+| 核查点 | 独立核查与实际结论 |
+| --- | --- |
+| baseRevision 持久化 | 初次字段修改绑定当前规划版本；恢复旧草稿保留其基准，不因 GET 最新版本或重新挂载自动换绑。代码 `PlanningPanel.tsx:24–30,59–61,92–96,120–125`，标准组件测试及真实浏览器验证通过。 |
+| 缺版本/异常版本的旧格式 | 代码把缺失、负数、非安全整数等视为未知版本。另独立注入 null、-1、1.5、字符串1、false、0、9 共7种基准，均先显示核对并禁止保存；核对动作不发请求，随后主动保存才使用所核对版本。 |
+| 显式恢复 | 对照展示最新值和草稿值；确认只更新本地baseRevision，不自动提交。跨版本与原矛盾进度草稿组合的两种恢复方式另跑2项，均保留脚本/备注、恢复后重挂载不自动提交，主动保存仍使用已核对版本。 |
+| 409 reload | reload只更新服务端快照、清理冲突显示，不改草稿基准；仍需再次显式核对。独立真实浏览器已复现后续远端更新导致的409并成功恢复。 |
+| 目标已不存在 | 组件合成删除目标快照的现有测试通过：比较区保留文字，核对/换绑按钮禁用，可明确放弃；没有把草稿绑定到其他对象。这里验证的是恢复分支，不声称现有API新增了删除分镜能力。 |
+| 带草稿解除保护 | UI按钮禁用，execute也拒绝非edit命令在pendingCount>0时执行；相关组件回归通过。 |
+| 同版本草稿与用户主动保存 | 同版本恢复无额外核对；确认最新计划不等于提交；成功保存清空草稿基准，新编辑绑定返回的新版本。组件和独立真实浏览器通过。 |
+| 原进度联动/恢复 | 原多清单、部分完成、取消、skipped、两种旧冲突恢复、502后刷新重试等组件和浏览器用例继续通过。真实矛盾HTTP批次仍422且旧计划保持。 |
+
+因此，上一轮 R09-01 在本次工作区可作**针对性修复通过**；本轮未确认新的产品实现阻断。整体退出仍受 REV09-WT-01 和固定提交/CI证据边界约束。
+
+## 实际环境与完整测试
+
+- Python 3.12.14；pytest 9.2.0；Node 24.21.0；Vitest 5.1.2；Vite 8.4.2。
+- FFmpeg/FFprobe **8.1.2 essentials**，来自 `D:/AIclip/.wp02-tools/ffmpeg-8.1.2-essentials_build/bin`，只加入审查子进程 PATH；没有改系统 PATH。
+- 使用已存在的 `C:/Users/xuyin/AppData/Local/ms-playwright/chromium-1259/chrome-win64/chrome.exe`，实际版本 **160.0.8195.19**，成功启动；没有下载浏览器。见 `browser-check.log`。
+- 后端禁用自动第三方插件、禁用pytest缓存，父子Python均不写pyc，basetemp/TEMP/TMP位于预批准系统临时目录。
+- 没有读取私有.env或真实凭证；Python审查保护阻止临时测试根目录之外的dotenv读取与非回环网络。完整后端套件自身的合成dotenv测试fixture位于临时目录，只含测试伪值。前端/构建/开发服务器设置envDir=false。测试账户/离线Provider均为隔离fixture，不使用生产账户或数据库。
+
+| 实际运行 | 结果 | 原始证据 |
+| --- | --- | --- |
+| 完整后端累计 pytest，没有按DU筛选 | **195 passed，1 warning，149.27s** | `backend-full.log`、`backend-full.xml` |
+| TypeScript | **exit 0** | `frontend-fixed.log` |
+| 标准前端测试集合 | **47 passed，5.44s** | `frontend-fixed.log`、`frontend.xml` |
+| 生产构建 | **通过，2232 modules，503ms**，产物位于系统临时目录 | `frontend-fixed.log`、`frontend-state.json` |
+| 独立额外组件探针 | **9 passed，15 skipped，1.97s**；15项仅因本次名称筛选跳过，已在47项中全部实际通过 | `probes.log`、`probes.xml`、`frontend-review.mjs` |
+| 原始累计 Chromium | **17 passed / 1 failed，18项，51.9s，无skip** | `browser-full-esm.log/.json/.xml` |
+| 其中旧DU03真实Worker/FFmpeg/下载 | **通过，6.2s**，保留90秒上限 | 同上，第12项 |
+| 其中DU09原有进度/旧冲突恢复等 | 原有5项均通过；新增第6项因无效路由失败 | 同上，第13–18项 |
+| 独立真实路由诊断 | **1 passed，总8.5s** | `browser-route-probe.log/.json/.xml` |
+
+仅有非阻断的既有Starlette/httpx弃用警告和Vite大chunk提醒。没有将skip或首次失败登记通过。
+
+### 准确命令记录
+
+工作目录 `D:/AIclip/du09`。以下是本轮已经执行的命令；输出文件以独占创建方式保留，重复运行须使用新的输出标识/目录，不覆盖本证据。
+
+```powershell
+.\.venv\Scripts\python.exe -B docs/evidence/DU-09/hc09-progress-fix/revision-review/run_review.py before
+.\.venv\Scripts\python.exe -B docs/evidence/DU-09/hc09-progress-fix/revision-review/run_review.py backend
+.\.venv\Scripts\python.exe -B docs/evidence/DU-09/hc09-progress-fix/revision-review/run_review.py frontend --label=-fixed
+.\.venv\Scripts\python.exe -B docs/evidence/DU-09/hc09-progress-fix/revision-review/run_review.py browser-check
+.\.venv\Scripts\python.exe -B docs/evidence/DU-09/hc09-progress-fix/revision-review/run_review.py browser --label=-esm
+.\.venv\Scripts\python.exe -B docs/evidence/DU-09/hc09-progress-fix/revision-review/run_review.py probes
+.\.venv\Scripts\python.exe -B docs/evidence/DU-09/hc09-progress-fix/revision-review/run_review.py browser-probe
+.\.venv\Scripts\python.exe -B docs/evidence/DU-09/hc09-progress-fix/revision-review/run_review.py environment
+.\.venv\Scripts\python.exe -B docs/evidence/DU-09/hc09-progress-fix/revision-review/run_review.py after
+```
+
+后端实际子命令及其随机basetemp、全部子命令、退出码和墙钟耗时完整保存在 `commands.jsonl` 及各日志的 COMMAND/CWD/REVIEW_RESULT 字段。核心后端命令是：
+
+```text
+D:\AIclip\du09\.venv\Scripts\python.exe -B -m pytest -p no:cacheprovider --basetemp <系统临时目录/du09-revision-backend-随机名> --junitxml <本目录/backend-full.xml>
+```
+
+### Reviewer工具自身首次失败与隔离方式
+
+- `frontend.log` 保留第一次审查工具错误：Windows动态import使用D盘绝对路径而非file URL。只修正本目录审查脚本后，重新运行得到 `frontend-fixed.log` 的47项/类型/构建成功；不是产品修复。
+- `browser-full.log` 保留第一次配置加载错误：证据目录下CommonJS配置导入含import.meta的原TS配置。改用本目录ESM `.mts` 审查配置后，才实际执行全部18项，结果保存在 `browser-full-esm.log`。不是Chromium缺失或产品启动失败。
+- 审查配置继承正式Playwright配置的workers=1、global setup、原始18项测试、viewport、trace/screenshot设置和超时；仅改变报告路径、已有浏览器显式路径，以及把生产构建/开发缓存/静态文件目录放到系统临时目录并禁止dotenv读取。
+- API仍为原 `create_app`，只通过其已有web_dist参数指向同源码构建的临时dist；独立Worker仍使用原 `web/e2e/global-setup.ts` 启动。原E2E Provider、helpers和测试断言均未改写。Worker原始日志另保存在 `worker-esm.log`、`worker-route-probe.log`。
+
+## Workflow检查与远端CI边界
+
+当前 `.github/workflows/tests.yml` 的修改只有：为浏览器命令显式传入retain-on-failure trace，以及失败时上传test-results/playwright-report，保留7天。没有调整测试断言、重试、浏览器测试总预算或DU03的90000ms。
+
+本轮Windows离线累计测试已实际跑到旧DU03真实Worker/FFmpeg/下载，且通过；这能关闭“本地缺FFmpeg/浏览器无法复测”的旧环境缺口，**不能证明远端首次DU03超时的根因，也不能证明远端重跑已绿**。
+
+没有联网读取新CI或PR反馈；已知远端证据仍是此前HEAD的attempt1（16/1），完整重跑结果未知。当前未提交新增测试又有本地确定性失败。不得合并成“CI通过”或“固定新提交复核通过”；HC-09仍须同关人类复验。
+
+## Diff、hash与源码不变性
+
+- `before-source.patch` / `after-source.patch`：本轮检查源码/配置集合相对HEAD的真实diff。
+- `before-worktree.patch` / `after-worktree.patch`：包含原有文档修改的完整已跟踪工作区diff。
+- `before.json` / `after.json`：HEAD、git status、20份检查文件原始字节SHA-256。
+- 源码diff SHA-256（前后相同）：`392941b3eafafa77866a745eec4d0ed71c2ceaaba0eb084a0546c4fc3d9c7013`。
+- 20份检查文件hash前后一致，runner输出 **SOURCE_INVARIANT=True**。
+
+关键原始文件SHA-256：
+
+| 文件 | SHA-256 |
+| --- | --- |
+| web/src/components/PlanningPanel.tsx | `daf9104fe2c64da3d51af274c4d7ebef54918b9aaf66e64ad4e5e61e5c683a10` |
+| web/src/components/PlanningPanel.test.tsx | `0e453946d0fd2780b594fd93d4d47bed35e09ea24f03531b5da11abb1fd134d9` |
+| web/e2e/du09.spec.ts | `b92dc732ab34f46bdb59b67203a6e6ca46709c533490de61498fa539ffa2b2ea` |
+| .github/workflows/tests.yml | `ac0279b9da9286923ccb1e73f32b117e45d56583116776220864c839c11f3b78` |
+| web/e2e/du03.spec.ts | `8bd61c9f2be477a34f9a052d2bcb443b17fd064b6e535dc4a2facb213c4edb9b` |
+| web/playwright.config.ts | `8d0f303e20113766bbbf06bd124fcbad424d1b563a5622419e1be50e8e2ffec5` |
+| web/e2e/global-setup.ts | `907ae71d607ebd70ee9aedadb78ed9343ae72df754f8f49c196826af99907ff5` |
+| web/e2e/helpers.ts | `7b1b79a22de56581c9274d1d0f7008e38f4aa520fdb9e4d365ebe1a55f2d798a` |
+
+`test-summary.json` 由 `seal_evidence.py` 从实际JUnit报告汇总；`evidence-manifest.json` 提供本目录原始产物、审查脚本和本报告的hash/大小（清单自身不自引用）。
+
+## 最小后续动作
+
+1. Developer修正新增E2E的idea路由为planning，保留断言和超时；对修改后的真实测试运行完整18项，而不是把独立诊断的通过替代进去。
+2. 固定修复提交/源码hash后进行R2收尾，补齐该提交完整CI结果及失败诊断产物；本轮报告只覆盖这里保存的未提交工作区。
+3. 技术阻断清零后回同一HC-09，用原项目/草稿体验复验。未获得明确人类通过前不进入DU10。

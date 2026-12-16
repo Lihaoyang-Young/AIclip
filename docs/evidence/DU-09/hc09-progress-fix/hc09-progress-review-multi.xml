@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="1" skipped="0" tests="1" time="2.372" timestamp="2026-12-15T22:35:44.095284+08:00" hostname="Young_Lee"><testcase classname="tests.p3.test_du09" name="test_multi_checklist_partial_undo_and_skip_contract" time="1.069"><failure message="AssertionError: assert PlanningRespo...直接使用已有素材开剪。']) == PlanningComma...eplayed=False)&#10;  &#10;  Use -v to get more diff">context = (&lt;fastapi.applications.FastAPI object at 0x0000027DEE41D6A0&gt;, &lt;starlette.testclient.TestClient object at 0x0000027DEE41F260&gt;, {'X-CSRF-Token': '2Z6WZbyEbgPEq8xt1SbZpcN-q4jCpLEh-df4mq46mN4'}, '29e51c29-e1f4-40e2-bb60-4731e7eab55b', [])
+monkeypatch = &lt;_pytest.monkeypatch.MonkeyPatch object at 0x0000027DEE4498B0&gt;
+
+    def test_multi_checklist_partial_undo_and_skip_contract(context, monkeypatch):
+        service = context[0].state.shooting_service
+        multi = sample()
+        multi['checklist'].append({'id': 'c1_extra', 'shot_id': 's1', 'text': '补拍特写', 'notes': '', 'completed': False})
+        monkeypatch.setattr(service, '_model', lambda task: (multi, {'model': 'fixture-only'}))
+        service, owner, pid, plan = seed(context)
+        shot_id = plan['storyboard_shots'][0]['id']
+        checks = [item['id'] for item in plan['checklist'] if item['shot_id'] == shot_id]
+        assert len(checks) == 2
+    
+        def save(patches, status, completed):
+            revision = service.get(owner, pid).current_revision
+            result = service.execute(owner, pid, command('edit', revision, patches=patches))
+            assert result.plan.storyboard_shots[0].status == status
+            assert [item.completed for item in result.plan.checklist if item.shot_id == shot_id] == completed
+            assert result.progress['filmed'] == (1 if status == 'filmed' else 0)
+            reopened = ShootingService(Database(service.settings), ProjectService(service.database), service.settings)
+            assert reopened.get(owner, pid) == result
+            return result
+    
+        shot = lambda status: {'kind': 'shot', 'id': shot_id, 'changes': {'status': status}}
+        check = lambda i, done: {'kind': 'checklist', 'id': checks[i], 'changes': {'completed': done}}
+&gt;       save([check(0, True)], 'planned', [True, False])
+
+tests\p3\test_du09.py:139: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+patches = [{'kind': 'checklist', 'id': 'check_e23946ac12f24f3384ecc3c74d933cb5', 'changes': {'completed': True}}]
+status = 'planned', completed = [True, False]
+
+    def save(patches, status, completed):
+        revision = service.get(owner, pid).current_revision
+        result = service.execute(owner, pid, command('edit', revision, patches=patches))
+        assert result.plan.storyboard_shots[0].status == status
+        assert [item.completed for item in result.plan.checklist if item.shot_id == shot_id] == completed
+        assert result.progress['filmed'] == (1 if status == 'filmed' else 0)
+        reopened = ShootingService(Database(service.settings), ProjectService(service.database), service.settings)
+&gt;       assert reopened.get(owner, pid) == result
+E       AssertionError: assert PlanningRespo...直接使用已有素材开剪。']) == PlanningComma...eplayed=False)
+E         
+E         Use -v to get more diff
+
+tests\p3\test_du09.py:134: AssertionError</failure></testcase></testsuite></testsuites>

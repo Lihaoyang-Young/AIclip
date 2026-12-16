@@ -32,6 +32,8 @@ import {
 } from "../api/client";
 import { AssetPanel } from "../components/AssetPanel";
 import { WorkflowPanel } from "../components/WorkflowPanel";
+import { PlanningPanel } from "../components/PlanningPanel";
+import { acceptWorkspace, commitWorkspaceSnapshot } from '../workspaceSnapshot';
 import { ConnectionError, ServiceBadge } from "../components/ServiceStatus";
 import { UserMenu } from "../components/UserMenu";
 import type { MetaState } from "../useAppMeta";
@@ -90,10 +92,12 @@ export function WorkspacePage({ meta }: Props) {
   const [workflowError, setWorkflowError] = useState<string | null>(null);
   const [workflowBusy, setWorkflowBusy] = useState(false);
   const saveLock = useRef(false);
+  const latestWorkspace = useRef<Workspace | null>(null);
 
   useEffect(() => {
     setSelectedAsset(null);
     setWorkflow(null);
+    latestWorkspace.current = null;
     setWorkflowError(null);
     setWorkflowBusy(false);
   }, [projectId]);
@@ -159,12 +163,13 @@ export function WorkspacePage({ meta }: Props) {
   async function refreshWorkflow(): Promise<Workspace> {
     if (!projectId) throw new Error("项目尚未加载，请稍后重试。");
     try {
-      const loaded = await getWorkspace(projectId);
+      const response = await getWorkspace(projectId);
+      const loaded = commitWorkspaceSnapshot(latestWorkspace, response);
       setWorkflow(loaded);
       setWorkflowError(null);
       setProject((current) => (
         current?.project_id === loaded.project.project_id
-        && current.project_revision === loaded.project.project_revision
+        && current.project_revision >= loaded.project.project_revision
           ? current
           : loaded.project
       ));
@@ -180,13 +185,15 @@ export function WorkspacePage({ meta }: Props) {
     const controller = new AbortController();
     const load = async () => {
       try {
-        const loaded = await getWorkspace(projectId, controller.signal);
+        const response = await getWorkspace(projectId, controller.signal);
         if (controller.signal.aborted) return;
+        const loaded = acceptWorkspace(latestWorkspace.current, response);
+        latestWorkspace.current = loaded;
         setWorkflow(loaded);
         setWorkflowError(null);
         setProject((current) => (
           current?.project_id === loaded.project.project_id
-          && current.project_revision === loaded.project.project_revision
+          && current.project_revision >= loaded.project.project_revision
             ? current
             : loaded.project
         ));
@@ -348,7 +355,7 @@ export function WorkspacePage({ meta }: Props) {
         </div>
       )}
 
-      <main id="workspace-main" className={`workspace-grid ${assetsOpen ? "" : "assets-collapsed"} ${assistantOpen ? "" : "assistant-collapsed"}`} aria-busy={loadState.status === "loading"}>
+      <main id="workspace-main" className={`workspace-grid ${requestedStage === 'planning' ? 'is-planning' : ''} ${assetsOpen ? "" : "assets-collapsed"} ${assistantOpen && requestedStage !== 'planning' ? "" : "assistant-collapsed"}`} aria-busy={loadState.status === "loading"}>
         {assetsOpen && (
           <AssetPanel
             project={project}
@@ -363,9 +370,12 @@ export function WorkspacePage({ meta }: Props) {
         <section className="preview-column" aria-labelledby="stage-title">
           <div className="preview-heading">
             <div><span className="section-kicker">当前阶段</span><h1 id="stage-title">{stage.label}</h1></div>
-            <span className="preview-mode">{selectedAsset ? "原片预览 · hash已校验" : "预览区域 · 暂无内容"}</span>
+            <span className="preview-mode">{requestedStage === 'planning' ? '脚本、分镜与拍摄清单' : selectedAsset ? "原片预览 · hash已校验" : "预览区域 · 暂无内容"}</span>
           </div>
-          <div className={`video-canvas ${selectedAsset ? "has-media" : ""}`}>
+          {requestedStage === 'planning' && <PlanningPanel key={projectId} projectId={projectId}
+            disabled={saving || uploading} onContinue={() => void changeStage('assets')}
+            onBusyChange={setWorkflowBusy} />}
+          {requestedStage !== 'planning' && <div className={`video-canvas ${selectedAsset ? "has-media" : ""}`}>
             {selectedAsset ? (
               <>
                 {selectedAsset.media_type === "audio" ? (
@@ -400,12 +410,12 @@ export function WorkspacePage({ meta }: Props) {
                 <span className="canvas-time">00:00 / 00:00</span>
               </>
             )}
-          </div>
-          <div className="stage-guidance">
+          </div>}
+          {requestedStage !== 'planning' && <div className="stage-guidance">
             <StageIcon size={19} />
             <div><strong>{stage.title}</strong><p>{stage.description}</p></div>
-          </div>
-          {workflow && (
+          </div>}
+          {workflow && requestedStage !== 'planning' && (
             <WorkflowPanel
               workspace={workflow}
               stage={requestedStage}
@@ -417,7 +427,7 @@ export function WorkspacePage({ meta }: Props) {
           )}
         </section>
 
-        {assistantOpen && (
+        {assistantOpen && requestedStage !== 'planning' && (
           <aside id="assistant-panel" className="assistant-panel" aria-label="AI 剪辑助手">
             <div className="panel-heading"><div><Sparkles size={18} /><h2>AI 剪辑助手</h2></div><span className="assistant-status">尚未接入</span></div>
             <div className="assistant-context"><span>当前上下文</span><span className="context-chip">{stage.label} · revision {project.project_revision}</span></div>
@@ -431,7 +441,7 @@ export function WorkspacePage({ meta }: Props) {
           </aside>
         )}
 
-        <section className="timeline-panel" aria-label="多轨时间轴">
+        {requestedStage !== 'planning' && <section className="timeline-panel" aria-label="多轨时间轴">
           <div className="timeline-toolbar"><div><h2>时间轴</h2><span>0 个片段</span></div><span className="timeline-duration">总时长 00:00</span></div>
           <div className="timeline-content">
             <div className="track-labels">
@@ -448,7 +458,7 @@ export function WorkspacePage({ meta }: Props) {
               <div className="timeline-empty"><Film size={16} />编辑功能尚未接入；加入素材后可在这里裁切、排序和调整</div>
             </div>
           </div>
-        </section>
+        </section>}
       </main>
       <footer className="workspace-footer"><span>DU-03 · 真实粗剪与持久任务</span><span>{meta.status === "ready" ? `版本 ${meta.data.version} · 构建 ${meta.data.build_commit}` : "等待服务元信息"}</span></footer>
     </div>
