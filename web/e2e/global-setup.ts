@@ -5,6 +5,8 @@ import { fileURLToPath } from "node:url";
 import { E2E_DATA_DIR, PROVIDER_ORIGIN } from "./server";
 
 export default async function globalSetup() {
+  // Test workers must seed the same isolated data directory as this real Worker.
+  process.env.AICLIP_F02_E2E_DATA_DIR = E2E_DATA_DIR;
   const repository = fileURLToPath(new URL("../..", import.meta.url));
   mkdirSync(E2E_DATA_DIR, { recursive: true });
   const logPath = join(E2E_DATA_DIR, "worker.log");
