@@ -1,5 +1,9 @@
 # 无人值守运行交接（持续更新）
 
+### 最新：DU-05 F01 新固定候选 4180285，独立复审中
+
+产品 b8a51fd、归档 HEAD `4180285ed15f71de72684827aa22ce0e1317ad76` 已核对并 push/回读独立修复分支。Developer 新增14/定向45、短目录根255＋9、前端81/check及7种真实导出有结果；长目录141红保留，不能当成长路径已修复。46份证据已按固定Git blob核验归档。新独立R2 `ses_d833b4d83ffeGfITVczV13X8UG`固定4180285执行，F01未签关闭；DU06已收到安全整合通知，默认E2E端口当前给R2。详见[恢复记录](RECOVERY_20261216.md)与[修复摘要](DU-05/review-r2-fixes/summary.md)。
+
 ### 最新：长路径部分修复 c7a01c4，累计仍有 34 项失败
 
 已固定/归档并回读 `fix/phase3-recovery-diagnostics-20261216@c7a01c49eb21ad1aa15df72a172f84c3ca83538e`，仅存储 I/O 增量。Developer 两项正式长根上传已绿、默认 DU03 49绿，但长根全量243绿/34红/3skip＋9子测试；旧43项中18现通过25仍失败，另9项备份/代理失败。原始证据与无效首版对照均保留，不能写整体通过。新独立存储Reviewer固定c7a01，Developer已继续定位剩余真实异常；详见[恢复记录](RECOVERY_20261216.md)及[完整索引](DU-05/storage-long-paths-20261216/INDEX.md)。

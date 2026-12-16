@@ -1,0 +1,480 @@
+FFFFF.F                                                                  [100%]
+================================== FAILURES ===================================
+_____ test_history_maps_each_instance_and_marks_unavailable_source[move] ______
+
+tmp_path = WindowsPath('C:/Users/lpp/AppData/Local/Temp/opencode/AIclip-recovery-du05-20261216/runtime/r2-first-red/test_history_maps_each_instanc0')
+provider_app = (<tests.p3.test_du03_workflow.Provider object at 0x00000215E104C1A0>, <fastapi.applications.FastAPI object at 0x00000215E10F0410>)
+mode = 'move'
+
+    @pytest.mark.parametrize("mode", ["move", "trim", "replace", "delete", "redo", "manual", "multi"])
+    def test_history_maps_each_instance_and_marks_unavailable_source(
+        tmp_path: Path, provider_app: Any, mode: str,
+    ) -> None:
+        provider, app = provider_app
+        with h._client(app) as c:
+            p = _legacy_project(app, c, tmp_path)
+            cur = h._timeline(c, p)
+            video = h._clips(cur["timeline"], "video")[0]
+            _approve(c, p, "cut")
+            extra = None
+            if mode in ("replace", "delete", "redo"):
+                extra = h._upload(c, p, h._video(tmp_path / "blue.mp4", color="blue", duration=1),
+                                  h._project_get(c, p)["project_revision"])
+            if mode in ("delete", "redo", "multi"):
+                cur = h._command(c, p, cur, [{
+                    "type": "add_clip", "track_id": "video-v1",
+                    "asset_id": video["asset_id"] if mode == "multi" else extra["asset_id"],
+                    **({"source_in": 500_000, "source_out": 1_000_000} if mode == "multi" else {}),
+                }], key="add-second")
+            if mode == "move":
+                commands = [{"type": "move_clip", "clip_id": video["id"], "timeline_start": 1_000_000}]
+            elif mode == "multi":
+                second = h._clips(cur["timeline"], "video")[1]
+                commands = [{"type": "move_clip", "clip_id": second["id"], "timeline_start": 2_000_000}]
+            elif mode == "trim":
+                commands = [{"type": "trim_clip", "clip_id": video["id"],
+                             "source_in": 500_000, "source_out": 1_000_000}]
+            elif mode == "replace":
+                commands = [{"type": "replace_clip", "clip_id": video["id"], "asset_id": extra["asset_id"]}]
+            elif mode in ("delete", "redo"):
+                commands = [{"type": "delete_clip", "clip_id": video["id"]}]
+            else:
+                commands = [{"type": "subtitle", "text": "MANUAL", "timeline_start": 100_000,
+                             "timeline_end": 600_000}]
+            edited = h._command(c, p, cur, commands, key="edit")
+            w = h._worker(app)
+            assert w.run_once()  # first frozen job conflicts, before ASR
+            assert provider.asr_calls == 0
+            if mode == "redo":
+                edited = h._command(c, p, edited, [{"type": "undo"}], key="undo-delete")
+            with app.state.database.read() as conn:
+                original = [tuple(r) for r in conn.execute(
+                    "SELECT kind, revision, payload_hash, payload_json FROM project_documents "
+                    "WHERE project_id=? ORDER BY kind,revision", (p,))]
+            restored = _recover(c, p, edited, w, "recover")
+            asr_before = provider.asr_calls
+            assert asr_before == (2 if mode == "redo" else 1)
+            assert restored["timeline"]["metadata"]["legacy_subtitles_pending"] is False
+            _aligned(restored["timeline"])
+            direction = "redo" if mode == "redo" else "undo"
+            after = h._command(c, p, restored, [{"type": direction}], key="after")
+            timeline = after["timeline"]
+>           _aligned(timeline)
+
+tests\p3\test_du05_recovery_mapping.py:119: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+timeline = {'schema_version': 1, 'id': 'timeline-7217317508d04d28a5ae8126', 'project_id': '2db828d1-4baa-471d-bf11-93e13fd68b15', 'revision': 4, ...}
+
+    def _aligned(timeline: dict) -> None:
+        videos = h._clips(timeline, "video")
+        for cue in h._clips(timeline, "subtitle"):
+            if cue["provenance"] != "asr":
+                continue
+            parents = [v for v in videos if v["asset_id"] == cue["asset_id"]
+                       and v["linked_group_id"] == cue["linked_group_id"]]
+            assert len(parents) == 1, (cue, videos)
+            v = parents[0]
+            assert v["source_in"] <= cue["source_in"] < cue["source_out"] <= v["source_out"]
+>           assert cue["timeline_start"] == v["timeline_start"] + cue["source_in"] - v["source_in"]
+E           assert 1000000 == ((0 + 0) - 0)
+
+tests\p3\test_du05_recovery_mapping.py:62: AssertionError
+_____ test_history_maps_each_instance_and_marks_unavailable_source[trim] ______
+
+tmp_path = WindowsPath('C:/Users/lpp/AppData/Local/Temp/opencode/AIclip-recovery-du05-20261216/runtime/r2-first-red/test_history_maps_each_instanc1')
+provider_app = (<tests.p3.test_du03_workflow.Provider object at 0x00000215DF6C8E10>, <fastapi.applications.FastAPI object at 0x00000215DF6C8A50>)
+mode = 'trim'
+
+    @pytest.mark.parametrize("mode", ["move", "trim", "replace", "delete", "redo", "manual", "multi"])
+    def test_history_maps_each_instance_and_marks_unavailable_source(
+        tmp_path: Path, provider_app: Any, mode: str,
+    ) -> None:
+        provider, app = provider_app
+        with h._client(app) as c:
+            p = _legacy_project(app, c, tmp_path)
+            cur = h._timeline(c, p)
+            video = h._clips(cur["timeline"], "video")[0]
+            _approve(c, p, "cut")
+            extra = None
+            if mode in ("replace", "delete", "redo"):
+                extra = h._upload(c, p, h._video(tmp_path / "blue.mp4", color="blue", duration=1),
+                                  h._project_get(c, p)["project_revision"])
+            if mode in ("delete", "redo", "multi"):
+                cur = h._command(c, p, cur, [{
+                    "type": "add_clip", "track_id": "video-v1",
+                    "asset_id": video["asset_id"] if mode == "multi" else extra["asset_id"],
+                    **({"source_in": 500_000, "source_out": 1_000_000} if mode == "multi" else {}),
+                }], key="add-second")
+            if mode == "move":
+                commands = [{"type": "move_clip", "clip_id": video["id"], "timeline_start": 1_000_000}]
+            elif mode == "multi":
+                second = h._clips(cur["timeline"], "video")[1]
+                commands = [{"type": "move_clip", "clip_id": second["id"], "timeline_start": 2_000_000}]
+            elif mode == "trim":
+                commands = [{"type": "trim_clip", "clip_id": video["id"],
+                             "source_in": 500_000, "source_out": 1_000_000}]
+            elif mode == "replace":
+                commands = [{"type": "replace_clip", "clip_id": video["id"], "asset_id": extra["asset_id"]}]
+            elif mode in ("delete", "redo"):
+                commands = [{"type": "delete_clip", "clip_id": video["id"]}]
+            else:
+                commands = [{"type": "subtitle", "text": "MANUAL", "timeline_start": 100_000,
+                             "timeline_end": 600_000}]
+            edited = h._command(c, p, cur, commands, key="edit")
+            w = h._worker(app)
+            assert w.run_once()  # first frozen job conflicts, before ASR
+            assert provider.asr_calls == 0
+            if mode == "redo":
+                edited = h._command(c, p, edited, [{"type": "undo"}], key="undo-delete")
+            with app.state.database.read() as conn:
+                original = [tuple(r) for r in conn.execute(
+                    "SELECT kind, revision, payload_hash, payload_json FROM project_documents "
+                    "WHERE project_id=? ORDER BY kind,revision", (p,))]
+            restored = _recover(c, p, edited, w, "recover")
+            asr_before = provider.asr_calls
+            assert asr_before == (2 if mode == "redo" else 1)
+            assert restored["timeline"]["metadata"]["legacy_subtitles_pending"] is False
+            _aligned(restored["timeline"])
+            direction = "redo" if mode == "redo" else "undo"
+            after = h._command(c, p, restored, [{"type": direction}], key="after")
+            timeline = after["timeline"]
+>           _aligned(timeline)
+
+tests\p3\test_du05_recovery_mapping.py:119: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+timeline = {'schema_version': 1, 'id': 'timeline-27add16893104439a9fde55c', 'project_id': '724cbe9b-a8ba-4dce-8343-3e03556823fd', 'revision': 4, ...}
+
+    def _aligned(timeline: dict) -> None:
+        videos = h._clips(timeline, "video")
+        for cue in h._clips(timeline, "subtitle"):
+            if cue["provenance"] != "asr":
+                continue
+            parents = [v for v in videos if v["asset_id"] == cue["asset_id"]
+                       and v["linked_group_id"] == cue["linked_group_id"]]
+            assert len(parents) == 1, (cue, videos)
+            v = parents[0]
+            assert v["source_in"] <= cue["source_in"] < cue["source_out"] <= v["source_out"]
+>           assert cue["timeline_start"] == v["timeline_start"] + cue["source_in"] - v["source_in"]
+E           assert 0 == ((0 + 500000) - 0)
+
+tests\p3\test_du05_recovery_mapping.py:62: AssertionError
+____ test_history_maps_each_instance_and_marks_unavailable_source[replace] ____
+
+tmp_path = WindowsPath('C:/Users/lpp/AppData/Local/Temp/opencode/AIclip-recovery-du05-20261216/runtime/r2-first-red/test_history_maps_each_instanc2')
+provider_app = (<tests.p3.test_du03_workflow.Provider object at 0x00000215DF6C9810>, <fastapi.applications.FastAPI object at 0x00000215DF65B610>)
+mode = 'replace'
+
+    @pytest.mark.parametrize("mode", ["move", "trim", "replace", "delete", "redo", "manual", "multi"])
+    def test_history_maps_each_instance_and_marks_unavailable_source(
+        tmp_path: Path, provider_app: Any, mode: str,
+    ) -> None:
+        provider, app = provider_app
+        with h._client(app) as c:
+            p = _legacy_project(app, c, tmp_path)
+            cur = h._timeline(c, p)
+            video = h._clips(cur["timeline"], "video")[0]
+            _approve(c, p, "cut")
+            extra = None
+            if mode in ("replace", "delete", "redo"):
+                extra = h._upload(c, p, h._video(tmp_path / "blue.mp4", color="blue", duration=1),
+                                  h._project_get(c, p)["project_revision"])
+            if mode in ("delete", "redo", "multi"):
+                cur = h._command(c, p, cur, [{
+                    "type": "add_clip", "track_id": "video-v1",
+                    "asset_id": video["asset_id"] if mode == "multi" else extra["asset_id"],
+                    **({"source_in": 500_000, "source_out": 1_000_000} if mode == "multi" else {}),
+                }], key="add-second")
+            if mode == "move":
+                commands = [{"type": "move_clip", "clip_id": video["id"], "timeline_start": 1_000_000}]
+            elif mode == "multi":
+                second = h._clips(cur["timeline"], "video")[1]
+                commands = [{"type": "move_clip", "clip_id": second["id"], "timeline_start": 2_000_000}]
+            elif mode == "trim":
+                commands = [{"type": "trim_clip", "clip_id": video["id"],
+                             "source_in": 500_000, "source_out": 1_000_000}]
+            elif mode == "replace":
+                commands = [{"type": "replace_clip", "clip_id": video["id"], "asset_id": extra["asset_id"]}]
+            elif mode in ("delete", "redo"):
+                commands = [{"type": "delete_clip", "clip_id": video["id"]}]
+            else:
+                commands = [{"type": "subtitle", "text": "MANUAL", "timeline_start": 100_000,
+                             "timeline_end": 600_000}]
+            edited = h._command(c, p, cur, commands, key="edit")
+            w = h._worker(app)
+            assert w.run_once()  # first frozen job conflicts, before ASR
+            assert provider.asr_calls == 0
+            if mode == "redo":
+                edited = h._command(c, p, edited, [{"type": "undo"}], key="undo-delete")
+            with app.state.database.read() as conn:
+                original = [tuple(r) for r in conn.execute(
+                    "SELECT kind, revision, payload_hash, payload_json FROM project_documents "
+                    "WHERE project_id=? ORDER BY kind,revision", (p,))]
+            restored = _recover(c, p, edited, w, "recover")
+            asr_before = provider.asr_calls
+            assert asr_before == (2 if mode == "redo" else 1)
+            assert restored["timeline"]["metadata"]["legacy_subtitles_pending"] is False
+            _aligned(restored["timeline"])
+            direction = "redo" if mode == "redo" else "undo"
+            after = h._command(c, p, restored, [{"type": direction}], key="after")
+            timeline = after["timeline"]
+>           _aligned(timeline)
+
+tests\p3\test_du05_recovery_mapping.py:119: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+timeline = {'schema_version': 1, 'id': 'timeline-06db3f8d881c4d72ac585b87', 'project_id': '5c2e10ba-2d29-4a6b-9bf9-19cc9d9b72dd', 'revision': 4, ...}
+
+    def _aligned(timeline: dict) -> None:
+        videos = h._clips(timeline, "video")
+        for cue in h._clips(timeline, "subtitle"):
+            if cue["provenance"] != "asr":
+                continue
+            parents = [v for v in videos if v["asset_id"] == cue["asset_id"]
+                       and v["linked_group_id"] == cue["linked_group_id"]]
+>           assert len(parents) == 1, (cue, videos)
+E           AssertionError: ({'id': 'clip-6b42905f8ebdbbcc2eaa3acf', 'asset_id': 'dff10dc18b95474c8ab8702db65dd3d6', 'track_id': 'subtitle-s1', 's...2e3841555e20bf18517ca9', 'asset_id': '2660ab0d6a1e4116b5affe9d1d1ec6dc', 'track_id': 'video-v1', 'source_in': 0, ...}])
+E           assert 0 == 1
+E            +  where 0 = len([])
+
+tests\p3\test_du05_recovery_mapping.py:59: AssertionError
+____ test_history_maps_each_instance_and_marks_unavailable_source[delete] _____
+
+tmp_path = WindowsPath('C:/Users/lpp/AppData/Local/Temp/opencode/AIclip-recovery-du05-20261216/runtime/r2-first-red/test_history_maps_each_instanc3')
+provider_app = (<tests.p3.test_du03_workflow.Provider object at 0x00000215E1027950>, <fastapi.applications.FastAPI object at 0x00000215DF65A210>)
+mode = 'delete'
+
+    @pytest.mark.parametrize("mode", ["move", "trim", "replace", "delete", "redo", "manual", "multi"])
+    def test_history_maps_each_instance_and_marks_unavailable_source(
+        tmp_path: Path, provider_app: Any, mode: str,
+    ) -> None:
+        provider, app = provider_app
+        with h._client(app) as c:
+            p = _legacy_project(app, c, tmp_path)
+            cur = h._timeline(c, p)
+            video = h._clips(cur["timeline"], "video")[0]
+            _approve(c, p, "cut")
+            extra = None
+            if mode in ("replace", "delete", "redo"):
+                extra = h._upload(c, p, h._video(tmp_path / "blue.mp4", color="blue", duration=1),
+                                  h._project_get(c, p)["project_revision"])
+            if mode in ("delete", "redo", "multi"):
+                cur = h._command(c, p, cur, [{
+                    "type": "add_clip", "track_id": "video-v1",
+                    "asset_id": video["asset_id"] if mode == "multi" else extra["asset_id"],
+                    **({"source_in": 500_000, "source_out": 1_000_000} if mode == "multi" else {}),
+                }], key="add-second")
+            if mode == "move":
+                commands = [{"type": "move_clip", "clip_id": video["id"], "timeline_start": 1_000_000}]
+            elif mode == "multi":
+                second = h._clips(cur["timeline"], "video")[1]
+                commands = [{"type": "move_clip", "clip_id": second["id"], "timeline_start": 2_000_000}]
+            elif mode == "trim":
+                commands = [{"type": "trim_clip", "clip_id": video["id"],
+                             "source_in": 500_000, "source_out": 1_000_000}]
+            elif mode == "replace":
+                commands = [{"type": "replace_clip", "clip_id": video["id"], "asset_id": extra["asset_id"]}]
+            elif mode in ("delete", "redo"):
+                commands = [{"type": "delete_clip", "clip_id": video["id"]}]
+            else:
+                commands = [{"type": "subtitle", "text": "MANUAL", "timeline_start": 100_000,
+                             "timeline_end": 600_000}]
+            edited = h._command(c, p, cur, commands, key="edit")
+            w = h._worker(app)
+            assert w.run_once()  # first frozen job conflicts, before ASR
+            assert provider.asr_calls == 0
+            if mode == "redo":
+                edited = h._command(c, p, edited, [{"type": "undo"}], key="undo-delete")
+            with app.state.database.read() as conn:
+                original = [tuple(r) for r in conn.execute(
+                    "SELECT kind, revision, payload_hash, payload_json FROM project_documents "
+                    "WHERE project_id=? ORDER BY kind,revision", (p,))]
+            restored = _recover(c, p, edited, w, "recover")
+            asr_before = provider.asr_calls
+            assert asr_before == (2 if mode == "redo" else 1)
+            assert restored["timeline"]["metadata"]["legacy_subtitles_pending"] is False
+            _aligned(restored["timeline"])
+            direction = "redo" if mode == "redo" else "undo"
+            after = h._command(c, p, restored, [{"type": direction}], key="after")
+            timeline = after["timeline"]
+            _aligned(timeline)
+            subs = h._clips(timeline, "subtitle")
+            pending = mode in ("trim", "replace", "delete")
+>           assert timeline["metadata"]["legacy_subtitles_pending"] is pending
+E           assert False is True
+
+tests\p3\test_du05_recovery_mapping.py:122: AssertionError
+_____ test_history_maps_each_instance_and_marks_unavailable_source[redo] ______
+
+tmp_path = WindowsPath('C:/Users/lpp/AppData/Local/Temp/opencode/AIclip-recovery-du05-20261216/runtime/r2-first-red/test_history_maps_each_instanc4')
+provider_app = (<tests.p3.test_du03_workflow.Provider object at 0x00000215E1027BB0>, <fastapi.applications.FastAPI object at 0x00000215DF65A5D0>)
+mode = 'redo'
+
+    @pytest.mark.parametrize("mode", ["move", "trim", "replace", "delete", "redo", "manual", "multi"])
+    def test_history_maps_each_instance_and_marks_unavailable_source(
+        tmp_path: Path, provider_app: Any, mode: str,
+    ) -> None:
+        provider, app = provider_app
+        with h._client(app) as c:
+            p = _legacy_project(app, c, tmp_path)
+            cur = h._timeline(c, p)
+            video = h._clips(cur["timeline"], "video")[0]
+            _approve(c, p, "cut")
+            extra = None
+            if mode in ("replace", "delete", "redo"):
+                extra = h._upload(c, p, h._video(tmp_path / "blue.mp4", color="blue", duration=1),
+                                  h._project_get(c, p)["project_revision"])
+            if mode in ("delete", "redo", "multi"):
+                cur = h._command(c, p, cur, [{
+                    "type": "add_clip", "track_id": "video-v1",
+                    "asset_id": video["asset_id"] if mode == "multi" else extra["asset_id"],
+                    **({"source_in": 500_000, "source_out": 1_000_000} if mode == "multi" else {}),
+                }], key="add-second")
+            if mode == "move":
+                commands = [{"type": "move_clip", "clip_id": video["id"], "timeline_start": 1_000_000}]
+            elif mode == "multi":
+                second = h._clips(cur["timeline"], "video")[1]
+                commands = [{"type": "move_clip", "clip_id": second["id"], "timeline_start": 2_000_000}]
+            elif mode == "trim":
+                commands = [{"type": "trim_clip", "clip_id": video["id"],
+                             "source_in": 500_000, "source_out": 1_000_000}]
+            elif mode == "replace":
+                commands = [{"type": "replace_clip", "clip_id": video["id"], "asset_id": extra["asset_id"]}]
+            elif mode in ("delete", "redo"):
+                commands = [{"type": "delete_clip", "clip_id": video["id"]}]
+            else:
+                commands = [{"type": "subtitle", "text": "MANUAL", "timeline_start": 100_000,
+                             "timeline_end": 600_000}]
+            edited = h._command(c, p, cur, commands, key="edit")
+            w = h._worker(app)
+            assert w.run_once()  # first frozen job conflicts, before ASR
+            assert provider.asr_calls == 0
+            if mode == "redo":
+                edited = h._command(c, p, edited, [{"type": "undo"}], key="undo-delete")
+            with app.state.database.read() as conn:
+                original = [tuple(r) for r in conn.execute(
+                    "SELECT kind, revision, payload_hash, payload_json FROM project_documents "
+                    "WHERE project_id=? ORDER BY kind,revision", (p,))]
+            restored = _recover(c, p, edited, w, "recover")
+            asr_before = provider.asr_calls
+            assert asr_before == (2 if mode == "redo" else 1)
+            assert restored["timeline"]["metadata"]["legacy_subtitles_pending"] is False
+            _aligned(restored["timeline"])
+            direction = "redo" if mode == "redo" else "undo"
+            after = h._command(c, p, restored, [{"type": direction}], key="after")
+            timeline = after["timeline"]
+>           _aligned(timeline)
+
+tests\p3\test_du05_recovery_mapping.py:119: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+timeline = {'schema_version': 1, 'id': 'timeline-d50a799d4fd94f49826dc461', 'project_id': 'dec990b6-27e9-4636-ad70-6b00dd645bbc', 'revision': 6, ...}
+
+    def _aligned(timeline: dict) -> None:
+        videos = h._clips(timeline, "video")
+        for cue in h._clips(timeline, "subtitle"):
+            if cue["provenance"] != "asr":
+                continue
+            parents = [v for v in videos if v["asset_id"] == cue["asset_id"]
+                       and v["linked_group_id"] == cue["linked_group_id"]]
+>           assert len(parents) == 1, (cue, videos)
+E           AssertionError: ({'id': 'clip-ec56b85abea7e00493661e49', 'asset_id': '1eea291b47e34a768e4ff56f0d74a928', 'track_id': 'subtitle-s1', 's...50760ba3db4c1a97a52224', 'asset_id': 'aa6497a67f56432bbaeea466da55470d', 'track_id': 'video-v1', 'source_in': 0, ...}])
+E           assert 0 == 1
+E            +  where 0 = len([])
+
+tests\p3\test_du05_recovery_mapping.py:59: AssertionError
+_____ test_history_maps_each_instance_and_marks_unavailable_source[multi] _____
+
+tmp_path = WindowsPath('C:/Users/lpp/AppData/Local/Temp/opencode/AIclip-recovery-du05-20261216/runtime/r2-first-red/test_history_maps_each_instanc6')
+provider_app = (<tests.p3.test_du03_workflow.Provider object at 0x00000215DF2A4AF0>, <fastapi.applications.FastAPI object at 0x00000215DF65A5D0>)
+mode = 'multi'
+
+    @pytest.mark.parametrize("mode", ["move", "trim", "replace", "delete", "redo", "manual", "multi"])
+    def test_history_maps_each_instance_and_marks_unavailable_source(
+        tmp_path: Path, provider_app: Any, mode: str,
+    ) -> None:
+        provider, app = provider_app
+        with h._client(app) as c:
+            p = _legacy_project(app, c, tmp_path)
+            cur = h._timeline(c, p)
+            video = h._clips(cur["timeline"], "video")[0]
+            _approve(c, p, "cut")
+            extra = None
+            if mode in ("replace", "delete", "redo"):
+                extra = h._upload(c, p, h._video(tmp_path / "blue.mp4", color="blue", duration=1),
+                                  h._project_get(c, p)["project_revision"])
+            if mode in ("delete", "redo", "multi"):
+                cur = h._command(c, p, cur, [{
+                    "type": "add_clip", "track_id": "video-v1",
+                    "asset_id": video["asset_id"] if mode == "multi" else extra["asset_id"],
+                    **({"source_in": 500_000, "source_out": 1_000_000} if mode == "multi" else {}),
+                }], key="add-second")
+            if mode == "move":
+                commands = [{"type": "move_clip", "clip_id": video["id"], "timeline_start": 1_000_000}]
+            elif mode == "multi":
+                second = h._clips(cur["timeline"], "video")[1]
+                commands = [{"type": "move_clip", "clip_id": second["id"], "timeline_start": 2_000_000}]
+            elif mode == "trim":
+                commands = [{"type": "trim_clip", "clip_id": video["id"],
+                             "source_in": 500_000, "source_out": 1_000_000}]
+            elif mode == "replace":
+                commands = [{"type": "replace_clip", "clip_id": video["id"], "asset_id": extra["asset_id"]}]
+            elif mode in ("delete", "redo"):
+                commands = [{"type": "delete_clip", "clip_id": video["id"]}]
+            else:
+                commands = [{"type": "subtitle", "text": "MANUAL", "timeline_start": 100_000,
+                             "timeline_end": 600_000}]
+            edited = h._command(c, p, cur, commands, key="edit")
+            w = h._worker(app)
+            assert w.run_once()  # first frozen job conflicts, before ASR
+            assert provider.asr_calls == 0
+            if mode == "redo":
+                edited = h._command(c, p, edited, [{"type": "undo"}], key="undo-delete")
+            with app.state.database.read() as conn:
+                original = [tuple(r) for r in conn.execute(
+                    "SELECT kind, revision, payload_hash, payload_json FROM project_documents "
+                    "WHERE project_id=? ORDER BY kind,revision", (p,))]
+            restored = _recover(c, p, edited, w, "recover")
+            asr_before = provider.asr_calls
+            assert asr_before == (2 if mode == "redo" else 1)
+            assert restored["timeline"]["metadata"]["legacy_subtitles_pending"] is False
+            _aligned(restored["timeline"])
+            direction = "redo" if mode == "redo" else "undo"
+            after = h._command(c, p, restored, [{"type": direction}], key="after")
+            timeline = after["timeline"]
+>           _aligned(timeline)
+
+tests\p3\test_du05_recovery_mapping.py:119: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+timeline = {'schema_version': 1, 'id': 'timeline-2cf91f07b6df4c93940121ea', 'project_id': '182fb0b6-33ba-40af-b02c-d1285cbb86e3', 'revision': 5, ...}
+
+    def _aligned(timeline: dict) -> None:
+        videos = h._clips(timeline, "video")
+        for cue in h._clips(timeline, "subtitle"):
+            if cue["provenance"] != "asr":
+                continue
+            parents = [v for v in videos if v["asset_id"] == cue["asset_id"]
+                       and v["linked_group_id"] == cue["linked_group_id"]]
+            assert len(parents) == 1, (cue, videos)
+            v = parents[0]
+            assert v["source_in"] <= cue["source_in"] < cue["source_out"] <= v["source_out"]
+>           assert cue["timeline_start"] == v["timeline_start"] + cue["source_in"] - v["source_in"]
+E           assert 2000000 == ((1000000 + 500000) - 500000)
+
+tests\p3\test_du05_recovery_mapping.py:62: AssertionError
+============================== warnings summary ===============================
+..\AIclip-phase3-du05\.venv\Lib\site-packages\fastapi\testclient.py:1
+  C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-phase3-du05\.venv\Lib\site-packages\fastapi\testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.
+    from starlette.testclient import TestClient as TestClient  # noqa
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ===========================
+FAILED tests/p3/test_du05_recovery_mapping.py::test_history_maps_each_instance_and_marks_unavailable_source[move]
+FAILED tests/p3/test_du05_recovery_mapping.py::test_history_maps_each_instance_and_marks_unavailable_source[trim]
+FAILED tests/p3/test_du05_recovery_mapping.py::test_history_maps_each_instance_and_marks_unavailable_source[replace]
+FAILED tests/p3/test_du05_recovery_mapping.py::test_history_maps_each_instance_and_marks_unavailable_source[delete]
+FAILED tests/p3/test_du05_recovery_mapping.py::test_history_maps_each_instance_and_marks_unavailable_source[redo]
+FAILED tests/p3/test_du05_recovery_mapping.py::test_history_maps_each_instance_and_marks_unavailable_source[multi]
+6 failed, 1 passed, 1 warning in 37.63s
