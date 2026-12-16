@@ -1,10 +1,14 @@
 # 第三阶段需求追踪矩阵
 
-2026-12-16恢复状态优先说明：R018/R022关联**DU05-R2-F01 High仍开放**，
-volume-only E6回归不证明历史move/trim/replace/delete/redo映射正确；
+2026-12-16恢复状态优先说明：R018/R022关联**DU05-R2-F01候选4180285已整合，
+High仍待独立R2结论**，volume-only E6回归不证明历史move/trim/replace/delete/redo映射正确；
 Windows长路径上传500另由主会话修复，短路径回归不等于修复通过。
 R026–029恢复整合、单快照Registry/preview与全量复跑见
 [DU06恢复证据](evidence/DU-06/recovery-20261216/plan.md)；独立R06/HC06均未通过。
+
+R026–029最新工程证据对应c4460b3：根295+9、定向67、web91/check、
+官方E2E21，详见[最终汇总](evidence/DU-06/recovery-20261216/summary.md)。
+这不关闭共享长路径/代理500或取代独立R2/R06与人类验收。
 
 PRD为需求权威、ACCEPTANCE为用例权威。本表维护关联与**实际状态**，初始均未实现/未执行；不得继承P2“通过”。测试文件名称为建议落点，Coding Agent可调整路径但不得丢ID映射。
 

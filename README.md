@@ -11,8 +11,9 @@ R06待独立Reviewer、HC06延期未通过，正式Qwen验收缺授权；这不�
 2026-12-16接管恢复在独立`feat/phase3-du06-recovery-20261216`本地分支进行，
 原DU06合并现场只读快照后未写入。当前授权上限随DU06全集重算为41属性×1000=41000，
 exact scope与单次消费不变；下文DU05的8000是其八属性历史基线。
-工作区单事务补回Registry与独立preview集合。**DU05-R2-F01（历史字幕映射）仍为High开放，
-Windows长路径上传500也仍等待主会话独立修复SHA；默认短路径回归不证明已修。**
+工作区单事务补回Registry与独立preview集合。**DU05-R2-F01历史投影候选4180285
+已整合，仍待独立R2，不能签High关闭；Windows长路径修复仍未完整整合，
+默认短路径回归不证明已修。**
 恢复清单、失败与后续集成边界见[恢复证据](docs/evidence/DU-06/recovery-20261216/plan.md)。
 
 DU-04在DU-03真实上传、持久Job/Worker和发布保护上新增：版本化多轨Timeline、旧EditPlan一次转换、稳定Clip/source hash、裁切/移动/排序/删除/替换、字幕与原声/音乐编辑、原片/代理即时预览、expected_revision CAS与整批幂等写入，以及从冻结IR执行的真实FFmpeg导出。删除保留黑色/静音空隙，排序只紧密重排联动组；正式成片经FFprobe和完整解码。[独立R2](docs/evidence/DU-04/flash-experiment/review-r2.md)对产品候选ad24d2f技术通过；人类HC-04尚未执行，不能把AI通过当作DU完成。

@@ -184,6 +184,11 @@ workflow_stage。旧预览只留历史，React按project/id/revision隔离并拒
 实际数据、失败与未测边界见[DU06证据](evidence/DU-06/implementation/summary.md)。
 ### DU05-R2-F01：恢复历史字幕契约修正
 
+本恢复分支已整合固定4180285（产品b8a51fd）候选并保留整个DU06扩展；
+上节“旧5fb版本仍开放”的描述是整合前诊断，不再描述当前候选算法。
+独立R2尚无结论，High不代签关闭；整合过程与累计实际值见
+[整合记录](evidence/DU-06/recovery-20261216/integration-4180285.md)。
+
 上节R1时期“合并恢复字幕Clip并始终pending=false”的描述已被R2额外实验否定。
 本轮以[恢复D1](evidence/DU-05/review-r2-fixes/contract-d1.md)为准：
 `server/timeline_recovery.py`从实际源坐标transcript/成功chunk覆盖，按每个历史视频实例、
