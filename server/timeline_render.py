@@ -150,8 +150,12 @@ class TimelineRenderer:
             effects.append(f"交叉溶解 {sum(t.type == 'cross_dissolve' for t in timeline.transitions)} 处（显式重叠）")
         if any(c.effects for t in timeline.tracks if t.kind == "video" for c in t.clips):
             effects.append("已应用正式 IR 画面效果/关键帧")
-        if any(c.effects for t in timeline.tracks if t.kind == "audio" for c in t.clips):
+        if any(e.registry_id == "volume" for t in timeline.tracks if t.kind == "audio"
+               for c in t.clips for e in c.effects):
             effects.append("已应用逐样本音量关键帧（左右声道独立）")
+        if any(e.registry_id in {"fade_in", "fade_out"} for t in timeline.tracks if t.kind == "audio"
+               for c in t.clips for e in c.effects):
+            effects.append("已应用音频淡入淡出（逐样本线性曲线）")
         subtitles = _vtt(timeline)
         if timeline.metadata.get("subtitles_requested"):
             if subtitles:
@@ -467,8 +471,19 @@ class TimelineRenderer:
                 f"apad=whole_len={samples}", f"atrim=end_sample={samples}",
             ]
             volume_effect = next((e for e in clip.effects if e.registry_id == "volume"), None)
+            gain_factors: list[str] = []
             if volume_effect:
-                gain = expression(volume_effect, "gain", "t")
+                gain_factors.append(f"({expression(volume_effect, 'gain', 't')})")
+            for effect in clip.effects:
+                if effect.registry_id not in {"fade_in", "fade_out"}:
+                    continue
+                params = defaults(effect)
+                start_s = int(params["start_us"]) / 1_000_000.0
+                duration_s = int(params["duration_us"]) / 1_000_000.0
+                u = f"clip((t-{start_s:.12g})/{duration_s:.12g},0,1)"
+                gain_factors.append(f"({u})" if effect.registry_id == "fade_in" else f"(1-({u}))")
+            if gain_factors:
+                gain = "*".join(gain_factors)
                 filters.append(f"aeval=exprs='val(0)*({gain})|val(1)*({gain})':c=stereo")
             fade_in, fade_out = fade_map.get(clip.linked_group_id or "", (0, 0))
             frame_samples = sample_rate * timeline.fps.den // timeline.fps.num
@@ -538,7 +553,8 @@ class TimelineRenderer:
                 labels.append(f"[{label}]")
             filters.append(
                 "".join(labels) + f"amix=inputs={len(labels)}:duration=longest:normalize=0,"
-                f"atrim=end_sample={total_samples},alimiter=limit=0.95:level=0:latency=1[mix]"
+                f"apad=whole_len={total_samples},atrim=end_sample={total_samples},"
+                "alimiter=limit=0.95:level=0:latency=1[mix]"
             )
             args.extend(["-filter_complex", ";".join(filters), "-map", "[mix]"])
         else:

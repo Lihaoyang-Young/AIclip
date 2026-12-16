@@ -147,3 +147,15 @@
 深 preview/render smoke，按实际修改选择）、`web npm check/build`、最小真实 E2E。独立
 模块245不重跑；若 DSP 文件未改只核 SHA/入口不冒称重跑。证据落此目录及 runtime，不同
 媒体/秘密/base64不入库。未独立 Reviewer 前不自签 DU07/AT/HC。
+
+## 实现前/实现中补充冻结（不改变门槛）
+
+- 音频 mux 在 `amix normalize=0` 后、总线 `alimiter=0.95` 前补
+  `apad=whole_len=total_samples,atrim=end_sample=total_samples`：短于时间线/黑场/静音尾的
+  音频末混音补齐到整个 Timeline 采样长度，避免 J/L/交叉淡化移动后 AAC 轨道提前结束；
+  不改变视频帧、VTT 或已有 `alimiter`。原声/音乐视频尾音和黑场回归仍须通过。
+- 音频 `fade_in`/`fade_out` 的单个区间边界各自校验；两个 fade 可在同片段重叠并按乘积，
+  不额外禁止；GUI 的淡入/淡出按钮分别锚定片段首尾。
+- `audio_gain_policy` 仅对 audio Clip 增加 `audio_fades` 投影（旧字段保留），因此无
+  OpenAPI/TS Schema 字段变化；`REGISTRY_VERSION`/`PROTOCOL` 版本仍为 `du06.1`。
+- 文本/媒体证据仅存此新目录/root ignored runtime，不嵌入大媒体/base64。

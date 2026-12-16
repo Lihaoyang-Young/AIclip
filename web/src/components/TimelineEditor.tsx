@@ -30,6 +30,9 @@ type InspectorDraft = {
   subtitleEnd: string;
   volume: string;
   muted: boolean;
+  fadeIn: string;
+  fadeOut: string;
+  crossfade: string;
   replaceAsset: string;
 };
 
@@ -76,6 +79,38 @@ function assetName(assets: Asset[], id: string | null): string {
   return assets.find((asset) => asset.asset_id === id)?.display_name ?? "独立字幕";
 }
 
+function fadeSeconds(clip: Clip, registryId: "fade_in" | "fade_out"): string {
+  const effect = clip.effects?.find((item) => item.registry_id === registryId);
+  if (!effect) return "0.000";
+  const value = Number((effect.params as Record<string, unknown> | undefined)?.duration_us ?? 0);
+  return Number.isFinite(value) && value > 0 ? seconds(value) : "0.000";
+}
+
+function audioFadeCommands(clip: Clip, fadeIn: string, fadeOut: string): { commands: TimelineCommand[]; error?: string } {
+  const fadeInUs = micros(fadeIn);
+  const fadeOutUs = micros(fadeOut);
+  if (!Number.isSafeInteger(fadeInUs) || !Number.isSafeInteger(fadeOutUs) || fadeInUs < 0 || fadeOutUs < 0) {
+    return { commands: [], error: "淡入淡出时长必须是非负有限秒数。" };
+  }
+  if (fadeInUs > clip.duration_us || fadeOutUs > clip.duration_us) {
+    return { commands: [], error: "淡入或淡出时长不能超过片段时长。" };
+  }
+  const commands: TimelineCommand[] = [];
+  for (const [registryId, duration] of [["fade_in", fadeInUs], ["fade_out", fadeOutUs]] as const) {
+    const existing = clip.effects?.some((effect) => effect.registry_id === registryId) ?? false;
+    if (duration === 0) {
+      if (existing) commands.push({ type: "remove_effect", clip_id: clip.id, registry_id: registryId });
+      continue;
+    }
+    const startUs = registryId === "fade_in" ? 0 : clip.duration_us - duration;
+    commands.push({
+      type: "set_effect", clip_id: clip.id,
+      effect: { registry_id: registryId, version: 1, params: { start_us: startUs, duration_us: duration }, keyframes: [] },
+    });
+  }
+  return { commands };
+}
+
 function sortedClips(track: Track): Clip[] {
   return [...track.clips].sort((a, b) => a.timeline_start - b.timeline_start || a.id.localeCompare(b.id));
 }
@@ -110,6 +145,9 @@ export function TimelineEditor({ workspace, disabled, onRefresh, onBusyChange, o
   const [newSubtitleEnd, setNewSubtitleEnd] = useState("1.000");
   const [volume, setVolume] = useState("1");
   const [muted, setMuted] = useState(false);
+  const [fadeIn, setFadeIn] = useState("0.000");
+  const [fadeOut, setFadeOut] = useState("0.000");
+  const [crossfade, setCrossfade] = useState("");
   const [replaceAsset, setReplaceAsset] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -243,6 +281,9 @@ export function TimelineEditor({ workspace, disabled, onRefresh, onBusyChange, o
       setSubtitleEnd(draft.subtitleEnd);
       setVolume(draft.volume);
       setMuted(draft.muted);
+      setFadeIn(draft.fadeIn);
+      setFadeOut(draft.fadeOut);
+      setCrossfade(draft.crossfade);
       setReplaceAsset(draft.replaceAsset);
       return;
     }
@@ -255,6 +296,13 @@ export function TimelineEditor({ workspace, disabled, onRefresh, onBusyChange, o
     setSubtitleEnd(seconds(selected.clip.timeline_start + selected.clip.duration_us));
     setVolume(String(selected.clip.volume));
     setMuted(selected.clip.muted);
+    setFadeIn(fadeSeconds(selected.clip, "fade_in"));
+    setFadeOut(fadeSeconds(selected.clip, "fade_out"));
+    const orderedAudio = selected.track.kind === "audio" ? sortedClips(selected.track) : [];
+    const nextAudio = orderedAudio[orderedAudio.findIndex((clip) => clip.id === selected.clip.id) + 1];
+    const overlap = nextAudio ? selected.clip.timeline_start + selected.clip.duration_us - nextAudio.timeline_start : 0;
+    setCrossfade(nextAudio && overlap > 0 && overlap < Math.min(selected.clip.duration_us, nextAudio.duration_us)
+      ? seconds(overlap) : "");
     setReplaceAsset("");
     inspectorDirtyRef.current = false;
   }, [selectedId, timeline?.revision, conflictDraft]);
@@ -267,7 +315,8 @@ export function TimelineEditor({ workspace, disabled, onRefresh, onBusyChange, o
     }
     const draft: InspectorDraft | null = selected ? {
       clipId: selected.clip.id,
-      sourceIn, sourceOut, position, clipEnd, subtitleText, subtitleStart, subtitleEnd, volume, muted, replaceAsset,
+      sourceIn, sourceOut, position, clipEnd, subtitleText, subtitleStart, subtitleEnd, volume, muted,
+      fadeIn, fadeOut, crossfade, replaceAsset,
     } : null;
     const sequence = ++requestSequence.current;
     busyRef.current = true;
@@ -411,11 +460,65 @@ export function TimelineEditor({ workspace, disabled, onRefresh, onBusyChange, o
     void run([{ type: "move_clip", clip_id: id, timeline_start: start, link_mode: track.role === "video" || track.role === "original" ? linkMode : "current" }], "已拖动片段");
   }
 
+  async function saveAudioFades() {
+    if (!selected || selected.track.kind !== "audio") return;
+    const result = audioFadeCommands(selected.clip, fadeIn, fadeOut);
+    if (result.error) { setError(result.error); return; }
+    if (!result.commands.length) { setNotice("音频淡入淡出没有变化。"); return; }
+    await run(result.commands, "已保存音频淡入淡出");
+  }
+
+  async function applyCrossfade() {
+    if (!selected || selected.track.kind !== "audio" || !timeline) return;
+    const ordered = sortedClips(selected.track);
+    const next = ordered[ordered.findIndex((clip) => clip.id === selected.clip.id) + 1];
+    if (!next) { setError("当前音频轨没有下一段可用于交叉淡化。"); return; }
+    const overlapUs = micros(crossfade);
+    const minimumUs = Math.min(selected.clip.duration_us, next.duration_us);
+    if (!Number.isSafeInteger(overlapUs) || overlapUs <= 0
+      || overlapUs * timeline.audio_sample_rate < MICROS || overlapUs >= minimumUs) {
+      setError("交叉淡化必须大于0、至少一个采样间隔且小于两段时长。");
+      return;
+    }
+    const endUs = selected.clip.timeline_start + selected.clip.duration_us;
+    const existingOverlap = endUs - next.timeline_start;
+    const commands: TimelineCommand[] = [];
+    if (existingOverlap > 0) {
+      if (existingOverlap !== overlapUs) {
+        setError("两段已有重叠，请填写实际重叠时长或先调整位置。");
+        return;
+      }
+    } else if (next.timeline_start === endUs) {
+      if (next.timeline_start - overlapUs < 0) { setError("交叉淡化不能让下一段移动到负时间。"); return; }
+      commands.push({
+        type: "move_clip", clip_id: next.id,
+        timeline_start: next.timeline_start - overlapUs, link_mode: "current",
+      });
+    } else {
+      setError("只能与紧邻的下一段同轨音频交叉淡化。");
+      return;
+    }
+    commands.push({
+      type: "set_effect", clip_id: selected.clip.id,
+      effect: { registry_id: "fade_out", version: 1,
+        params: { start_us: selected.clip.duration_us - overlapUs, duration_us: overlapUs }, keyframes: [] },
+    });
+    commands.push({
+      type: "set_effect", clip_id: next.id,
+      effect: { registry_id: "fade_in", version: 1,
+        params: { start_us: 0, duration_us: overlapUs }, keyframes: [] },
+    });
+    if (!window.confirm("将用同一批次设置互补淡出/淡入；若两段首尾相接，仅把下一段音频提前形成重叠。画面与字幕时间不变，确认应用？")) return;
+    await run(commands, "已应用相邻音频交叉淡化");
+  }
+
   const controlsDisabled = disabled || busy || !timeline;
   const legacySubtitlesPending = timeline?.metadata?.legacy_subtitles_pending === true;
   const videoTrack = timeline?.tracks.find((track) => track.role === "video");
   const hasVideo = Boolean(videoTrack?.clips.length);
   const videoIndex = selected && videoTrack ? sortedClips(videoTrack).findIndex((clip) => clip.id === selected.clip.id) : -1;
+  const selectedAudioOrder = selected?.track.kind === "audio" ? sortedClips(selected.track) : [];
+  const nextAudioClip = selected ? selectedAudioOrder[selectedAudioOrder.findIndex((clip) => clip.id === selected.clip.id) + 1] : undefined;
 
   return (
     <section className="timeline-panel timeline-editor" aria-label="多轨时间轴">
@@ -543,6 +646,12 @@ export function TimelineEditor({ workspace, disabled, onRefresh, onBusyChange, o
                 <label>音量（0–4）<input aria-label="音量（0–4）" type="number" min={0} max={4} step={0.05} value={volume} disabled={controlsDisabled} onChange={(event) => setVolume(event.target.value)} /></label>
                 <label className="mute-control"><input type="checkbox" checked={muted} disabled={controlsDisabled} onChange={(event) => setMuted(event.target.checked)} />静音此片段</label>
                 <button className="button button-secondary" type="button" disabled={controlsDisabled} onClick={() => void run([{ type: "set_audio", clip_id: selected.clip.id, volume: Number(volume), muted }], "已调整声音")}>保存声音</button>
+                <label>音频淡入（秒）<input aria-label="音频淡入（秒）" type="number" min={0} step={0.05} value={fadeIn} disabled={controlsDisabled} onChange={(event) => setFadeIn(event.target.value)} /></label>
+                <label>音频淡出（秒）<input aria-label="音频淡出（秒）" type="number" min={0} step={0.05} value={fadeOut} disabled={controlsDisabled} onChange={(event) => setFadeOut(event.target.value)} /></label>
+                <button className="button button-secondary" type="button" disabled={controlsDisabled} onClick={() => void saveAudioFades()}>保存音频淡入淡出</button>
+                <label>交叉淡化（秒）<input aria-label="交叉淡化（秒）" type="number" min={0} step={0.05} value={crossfade} disabled={controlsDisabled} onChange={(event) => setCrossfade(event.target.value)} /></label>
+                <button className="button button-secondary" type="button" disabled={controlsDisabled || !nextAudioClip} title={nextAudioClip ? "与同轨紧邻下一段形成等幅线性交叉淡化" : "当前音频轨没有下一段"} onClick={() => void applyCrossfade()}>与下一段交叉淡化</button>
+                <p className="audio-cut-hint">J/L Cut：把“联动规则”设为“仅编辑当前轨”，再用上方成片位置/裁切提前或延后当前音频、延展音尾；画面与字幕不变，音频不得超过素材源区间。</p>
               </div>}
               <div className="clip-command-row">
                 {selected.track.role === "video" && <>

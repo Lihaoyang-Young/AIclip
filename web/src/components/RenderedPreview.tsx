@@ -38,7 +38,7 @@ export function RenderedPreview({ timeline }: { timeline: Timeline }) {
   return <div className="rendered-preview" aria-label="低清渲染预览">
     <button className="button button-secondary" type="button" disabled={busy || ["queued", "running"].includes(job?.status ?? "")}
       onClick={() => void create()}>渲染低清预览（640×360）</button>
-    <span role="status">{job ? `渲染预览 · ${job.status} · revision ${timeline.revision}` : "复杂转场待低清渲染；下方即时画面不代表转场"}</span>
+    <span role="status">{job ? `渲染预览 · ${job.status} · revision ${timeline.revision}` : "转场/音频淡化待低清渲染；下方即时画面与音量为近似"}</span>
     {job && ["queued", "running"].includes(job.status) && <button type="button" onClick={() => {
       void cancelJob(timeline.project_id, job.job_id).then((next) => { if (current.current === identity) setJob(next); }).catch((cause) => setError(String(cause)));
     }}>取消低清预览</button>}

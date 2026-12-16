@@ -1,0 +1,41 @@
+
+> aiclip-web@3.0.0-du06 check
+> npm run typecheck && npm run test && npm run build
+
+
+> aiclip-web@3.0.0-du06 typecheck
+> tsc --noEmit
+
+
+> aiclip-web@3.0.0-du06 test
+> vitest run
+
+
+ RUN  v5.1.2 C:/Users/lpp/AppData/Local/Temp/opencode/AIclip-du07-product-20261216/web
+
+ 鉂?src/effects.test.ts (5 tests | 1 failed) 15ms
+   鉂?DU06 deterministic curves (5)
+     脳 evaluates audio fades by clip-local time for immediate preview gain 6ms
+
+鈳幆鈳幆鈳幆鈳?Failed Tests 1 鈳幆鈳幆鈳幆鈳?
+ FAIL  src/effects.test.ts > DU06 deterministic curves > evaluates audio fades by clip-local time for immediate preview gain
+AssertionError: expected 0.75 to be close to 0.6000000000000001, received difference is 0.1499999999999999, but expected 5e-11
+ 鉂?src/effects.test.ts:45:27
+     43|     expect(at(0)).toBe(0);
+     44|     expect(at(250_000)).toBeCloseTo(0.9375 * 0.5, 10);
+     45|     expect(at(1_000_000)).toBeCloseTo(0.8 * 0.75, 10);
+       |                           ^
+     46|     expect(at(1_750_000)).toBeCloseTo(0.8 * 0.5625 * 0.5, 10);
+     47|     expect(at(2_000_000)).toBeCloseTo(0, 10);
+
+鈳幆鈳幆鈳幆鈳幆鈳幆鈳幆鈳幆鈳幆鈳幆鈳幆鈳幆鈳幆[1/1]鈳?
+
+ Test Files  1 failed | 16 passed (17)
+      Tests  1 failed | 94 passed (95)
+   Start at  18:44:15
+   Duration  9.74s (environment 51%, tests 28%, setup 12%, import 5%, transform 3%)
+
+Environment  jsdom was created 17 times 路 44.94s total, 51% of tracked time
+             create it once per worker with pool: 'vmThreads' (keeps per-file isolation) or isolate: false (shares it across files)
+             learn more: https://vitest.dev/guide/improving-performance#test-environments
+

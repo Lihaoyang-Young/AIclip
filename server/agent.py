@@ -61,6 +61,8 @@ _AGENT_SYSTEM_PROMPT = (
     "set_effect(clip_id,effect:{registry_id,version:1,params,keyframes}), "
     "remove_effect(clip_id,registry_id), set_keyframes(clip_id,registry_id,property,keyframes), "
     "set_transition(clip_id,to_clip_id?,transition_type,duration_us,start_us?,ripple_mode)。"
+    "音频轨可用volume与fade_in/fade_out(start_us,duration_us)，视频轨可用transform与fade；"
+    "相邻音频交叉淡化用同批显式重叠移轨与互补fade，J/L Cut用audio片段的move/trim的link_mode=current。"
     "时间为整数微秒，区间半开；不得输出任何工具名、代码、文件路径或FFmpeg命令；"
     "只能引用上下文中明确给出的对象ID；受保护的手动属性不得假装已获批准。"
 )

@@ -68,22 +68,32 @@ def _value_digest(value: Any) -> str:
     return hashlib.sha256(_json_dumps({"value": value}).encode("utf-8")).hexdigest()
 
 
+def _is_audio_clip(clip: TimelineClip, timeline: Timeline | None) -> bool:
+    if timeline is not None:
+        return any(track.id == clip.track_id and track.kind == "audio" for track in timeline.tracks)
+    return clip.track_id in {"audio-original", "audio-music"}
+
+
 def _clip_field(clip: TimelineClip, name: str, timeline: Timeline | None = None) -> Any:
     if name.startswith("effective.transform."):
         prop = name.split(".")[-1]
         return {"value": _clip_field(clip, f"effects.transform.{prop}", timeline),
                 "keyframes": _clip_field(clip, f"keyframes.transform.{prop}", timeline)}
     if name == "audio_gain_policy":
-        return {"volume": clip.volume, "muted": clip.muted,
-                "effects": [e.model_dump(mode="json") for e in clip.effects if e.registry_id == "volume"],
-                "linked_transitions": [
-                    transition.model_dump(mode="json") for transition in (timeline.transitions if timeline else [])
-                    if clip.linked_group_id and any(
-                        video.id in {transition.from_clip_id, transition.to_clip_id}
-                        and video.linked_group_id == clip.linked_group_id
-                        for track in timeline.tracks if track.kind == "video" for video in track.clips
-                    )
-                ]}
+        policy = {"volume": clip.volume, "muted": clip.muted,
+                  "effects": [e.model_dump(mode="json") for e in clip.effects if e.registry_id == "volume"],
+                  "linked_transitions": [
+                      transition.model_dump(mode="json") for transition in (timeline.transitions if timeline else [])
+                      if clip.linked_group_id and any(
+                          video.id in {transition.from_clip_id, transition.to_clip_id}
+                          and video.linked_group_id == clip.linked_group_id
+                          for track in timeline.tracks if track.kind == "video" for video in track.clips
+                      )
+                  ]}
+        if _is_audio_clip(clip, timeline):
+            policy["audio_fades"] = [e.model_dump(mode="json") for e in clip.effects
+                                     if e.registry_id in {"fade_in", "fade_out"}]
+        return policy
     if name == "visual_opacity_policy":
         return {"opacity": _clip_field(clip, "effects.transform.opacity", timeline),
                 "keyframes": _clip_field(clip, "keyframes.transform.opacity", timeline),
@@ -1231,16 +1241,22 @@ class TimelineService:
             raise ServiceError(422, "invalid_timeline", "Clip ID必须全局唯一")
         for track, clip in clips:
             for effect in clip.effects:
-                if (effect.registry_id == "volume" and track.kind != "audio") or (
-                    effect.registry_id != "volume" and track.kind != "video"
-                ):
+                allowed = (
+                    (effect.registry_id == "volume" and track.kind == "audio")
+                    or (effect.registry_id == "transform" and track.kind == "video")
+                    or (effect.registry_id in {"fade_in", "fade_out"} and track.kind in {"audio", "video"})
+                )
+                if not allowed:
                     raise ServiceError(422, "effect_track_mismatch", "效果与轨道类型不匹配")
                 if effect.registry_id.startswith("fade_"):
                     params = defaults(effect)
-                    if params["start_us"] + params["duration_us"] > clip.duration_us or (
-                        frame_index(int(params["duration_us"]), timeline.fps) < 1
-                    ):
-                        raise ServiceError(422, "invalid_fade", "渐变须至少一帧且位于片段内部")
+                    duration = int(params["duration_us"])
+                    if params["start_us"] + duration > clip.duration_us:
+                        raise ServiceError(422, "invalid_fade", "渐变需位于片段内部")
+                    if track.kind == "video" and frame_index(duration, timeline.fps) < 1:
+                        raise ServiceError(422, "invalid_fade", "视频渐变须至少一帧")
+                    if track.kind == "audio" and duration * timeline.audio_sample_rate < 1_000_000:
+                        raise ServiceError(422, "invalid_fade", "音频渐变须至少覆盖一个采样间隔")
             if clip.track_id != track.id:
                 raise ServiceError(422, "invalid_timeline", "Clip track_id与所属轨道不一致")
             if clip.loop and track.role != "music":
@@ -1599,6 +1615,23 @@ class TimelineService:
                             _clip_field(before, "effects.volume.gain", timeline) != _clip_field(after, "effects.volume.gain", candidate)
                         ):
                             protected.add("audio_gain_policy")
+                        audio_fade_fields = {f"effects.{name}.{field}" for name in ("fade_in", "fade_out")
+                                             for field in ("start_us", "duration_us")}
+                        audio_static_gain = {"volume", "muted"} | gain_fields
+                        if protected & (audio_static_gain | audio_fade_fields) and (
+                            _is_audio_clip(before, timeline) or _is_audio_clip(after, candidate)
+                        ):
+                            changed_fade_field = {field for field in audio_fade_fields
+                                                  if _clip_field(before, field, timeline) != _clip_field(after, field, candidate)}
+                            changed_audio_fade = bool(changed_fade_field)
+                            changed_static_gain = changed_static or changed_gain
+                            cross_gain_fade = (
+                                (changed_audio_fade and bool(protected & audio_static_gain))
+                                or (changed_static_gain and bool(protected & audio_fade_fields))
+                            )
+                            unprotected_fade_change = bool(changed_fade_field - protected) and bool(protected & audio_fade_fields)
+                            if cross_gain_fade or unprotected_fade_change:
+                                protected.add("audio_gain_policy")
                         for field in DEFAULTS["transform"]:
                             static, animated = f"effects.transform.{field}", f"keyframes.transform.{field}"
                             if (static in protected and _clip_field(before, animated, timeline) != _clip_field(after, animated, candidate)) or (
