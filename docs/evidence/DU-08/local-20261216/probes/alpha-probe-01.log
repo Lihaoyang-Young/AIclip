@@ -1,0 +1,8 @@
+Traceback (most recent call last):
+  File "C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-du08-local-20261216\docs\evidence\DU-08\local-20261216\probes\probe_overlay_alpha.py", line 84, in <module>
+    main()
+    ~~~~^^
+  File "C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-du08-local-20261216\docs\evidence\DU-08\local-20261216\probes\probe_overlay_alpha.py", line 61, in main
+    assert all(item["corner_rgba"][3] == 0 for item in alpha), alpha
+           ~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: [{'frame': 0, 'center_rgba': [0, 0, 254, 128], 'corner_rgba': [0, 0, 0, 128]}, {'frame': 30, 'center_rgba': [0, 0, 254, 255], 'corner_rgba': [0, 0, 0, 255]}, {'frame': 45, 'center_rgba': [0, 0, 254, 255], 'corner_rgba': [0, 0, 0, 255]}]
