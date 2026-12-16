@@ -1,6 +1,6 @@
 # 第三阶段需求追踪矩阵
 
-HC状态纠正：已核对组员[HC04明确人类通过回执](evidence/DU-04/hc04-confirmed-20261216/human.md)，候选0fd0bae/PR23合并2d94641；旧“最后HC03/HC04未过”仅历史状态。HC05草稿PR24、HC06依赖式草稿PR25已发布但均未通过。未继承到尚未合入main的本地候选产品兼容结论。
+当前核对：HC04与[HC05](evidence/DU-05/hc05-confirmed-20261216/human.md)均有组员明确人类通过回执；HC05最终0cf8541真实Qwen裁切通过但PR24未合并、CI待结果，最终候选全量与ASR边界保留。HC06草稿PR25未过且当前冲突。R031固定77a1e0a/16ac1aa已完成Developer实现与本地95/web100/E2E2，独立Reviewer复核中，不签AT031/DU07/HC07。用户明确继续本地DU08，已从16ac1aa建立隔离分支，R032～034尚未通过。
 
 最新R030独立R2 2103d56通过固定efe004b，P001～003关闭（有效45项分两次、web97/check、严格E2E1和真实完整PCM/packet/0延迟）；仅最短产品切片范围，非完整AT/DU07/HC。R031仅最小接入D1中、未开启产品处理，详见[恢复记录](evidence/RECOVERY_20261216.md)。
 

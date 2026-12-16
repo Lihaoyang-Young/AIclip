@@ -1,29 +1,26 @@
 {
-  "status": "resumed_main_development_plus_one_deepseek_reviewer",
-  "authority": "RESUME_SERIAL_20261216.md",
+  "status": "local_du07_r031_independent_review_plus_du08_development",
+  "authority": "RESUME_SERIAL_20261216.md and user 2026-12-16 continue local DU07/DU08",
   "supersedes_execution_state": "PAUSE_STATE_20261216.json",
   "max_active_subagents": 1,
   "main_development_during_child_review": true,
   "parallel_bulk_test_suites": false,
-  "main_must_idle_while_child_executes": false,
   "collaboration_model": "deepseek/deepseek-flash",
   "automation_restart_authorized": false,
   "queue": [
-    "DU05 engineering scope converged at e2d3c65, Reviewer addendum 0152bf4; limitations retained",
-    "DU06 db0c88f engineering scope converged via independent R3 abdb791; observations and formal limitations retained",
-    "Parent 4b5a8b5 root380/3skip+9 evidence503572e; current Developer3 and Reviewer2 + long preview probe passed",
-    "DSP module independently passed at163a503, evidencee7a6587:245pass2skip; Windows same-login-session only",
-    "Main merged unchanged module onto DU06, productcfb3862/evidence5f58158, smoke8 passed",
-    "R030 independent review2b02d12 rejected b795f98:High P001 AAC sample/PTS,Medium P002 Registry,Low P003 GUI fade anchoring",
-    "R030 product slice efe004b independently passed at2103d56; P001-P003 closed, not full DU07/AT/HC",
-    "R031 D1/probes3b0d6ba technically reviewed by main; single DeepSeek Developer ses_d83459461ffeGjK2JkeupG9HJx implementing with hash/auth/retry/stale-publication safeguards",
-    "HC04 explicit human pass confirmed on PR23; HC06 Draft PR25 published dependent on HC05 Draft PR24; no merge"
+    "DU05 HC05 explicitly passed by yi-1127 on PR24 candidate0cf8541 including real Qwen trim; PR open unmerged and CI pending",
+    "DU06 db0c88f engineering scope converged; HC06 Draft PR25 not passed and currently conflicting after HC05 base advanced",
+    "DSP module independently passed at163a503/evidencee7a6587; R030 product slice efe004b independently passed at2103d56",
+    "R031 fixed product/tests77a1e0a and evidence16ac1aa; Developer95/web100/R031E2E1/R030E2E1 logs archived; no independent pass yet",
+    "Single active DeepSeek Reviewer ses_d83645471ffeCuYhCV7dnhiPLQ independently reviews fixed R031 in an isolated worktree",
+    "Main session develops DU08 locally in feat/phase3-du08-local-20261216 from16ac1aa; R031 findings take priority and require later integration",
+    "No DU09/DU10 changes, no main merge, no public deployment, no paid Provider calls"
   ],
   "other_existing_workers": "remain_paused",
   "human_checkpoints": {
     "HC04": "passed_by_explicit_teammate_comment_on_PR23_candidate_0fd0bae",
-    "HC05": "not_passed_Draft_PR24",
-    "HC06": "not_passed_Draft_PR25",
+    "HC05": "passed_by_explicit_teammate_comment_on_PR24_candidate_0cf8541_PR_open_CI_pending",
+    "HC06": "not_passed_Draft_PR25_conflicting",
     "HC07_HC08": "deferred_not_passed"
   }
 }

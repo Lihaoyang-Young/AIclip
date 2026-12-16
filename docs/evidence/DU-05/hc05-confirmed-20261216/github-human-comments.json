@@ -1,0 +1,33 @@
+{
+  "baseRefName": "main",
+  "comments": [
+    {
+      "id": "IC_kwDOVwaKfM8AAAABz0J4eA",
+      "author": {
+        "login": "yi-1127"
+      },
+      "authorAssociation": "COLLABORATOR",
+      "body": "## HC-05 人工体验通过，真实 Qwen 裁切补验完成\n\n已将 main@2d94641 和原候选 4cde044 整合到本 PR。验收者在 Windows 上用校园视频和节拍音频完成以下体验。\n\n- c0c7028 上手动裁切、音画联动、移除与恢复上下文、撤销重做、刷新复开和成片下载播放正常。真实 AI 修改受保护原声音量时只申请 0.5 → 0.2，批准后生效，可撤销重做。双标签页并发保存时旧版本提交被拒，载入最新后草稿 0.8 保留，重新提交后两页一致。\n- 首次真实 AI 裁切因命令格式校验失败，时间轴版本与哈希未变。未保留首次响应，无法确定具体错误字段。最终提交 `0cf8541e8659958c07e20d47df23f663905c4b0e` 补充裁切示例、时间单位、联动取值和脱敏错误诊断，保留严格校验。\n- 在该提交复验时，AI 仅申请视频与联动原声的源出点由 2 秒改为 1 秒。验收者确认批准后两者同步缩短，手动音量保持 0.8，其他片段不变。已核对时间轴 revision 17 → 18。\n- 最终版本本地相关测试 13 项通过。完整本地回归为前一版本 c0c7028（后端 377 通过、3 跳过，前端 103、浏览器 26 通过）。本次未验证正式 ASR。\n\n**体验建议**：用户反馈在下方编辑时容易漏看时间轴顶部的报错。建议在保存按钮附近同步显示失败原因、草稿保留状态和载入最新入口。此项仍待改善。",
+      "createdAt": "2026-12-16T13:23:59Z",
+      "includesCreatedEdit": false,
+      "isMinimized": false,
+      "minimizedReason": "",
+      "reactionGroups": [],
+      "url": "https://github.com/Lihaoyang-Young/AIclip/pull/24#issuecomment-7772207224",
+      "viewerDidAuthor": false
+    }
+  ],
+  "headRefOid": "0cf8541e8659958c07e20d47df23f663905c4b0e",
+  "isDraft": false,
+  "mergeCommit": {
+    "oid": "99b6ff0fe646ff960bd6c656eabc8d2b6dfee749"
+  },
+  "mergeStateStatus": "UNKNOWN",
+  "mergeable": "UNKNOWN",
+  "mergedAt": "2026-12-16T13:34:29Z",
+  "number": 24,
+  "reviews": [],
+  "state": "MERGED",
+  "url": "https://github.com/Lihaoyang-Young/AIclip/pull/24",
+  "observed_at_utc": "2026-12-16T13:42:17.021113+00:00"
+}
