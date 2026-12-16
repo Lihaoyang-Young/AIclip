@@ -1,5 +1,7 @@
 # 第三阶段需求追踪矩阵
 
+2026-12-16 API中断后最新增量见[恢复记录](evidence/RECOVERY_20261216.md)：R022的R2新增F01 High未关闭，R026～029已有独立产品候选但合并中断，R031仅内部DSP模块已归档并新启动独立复核；合并后累计/产品独立验收未完成。下表旧“未实现/R2未执行”等记录须结合该增量，不代表忽略已落地候选，也不代表已通过AT或HC。
+
 PRD为需求权威、ACCEPTANCE为用例权威。本表维护关联与**实际状态**，初始均未实现/未执行；不得继承P2“通过”。测试文件名称为建议落点，Coding Agent可调整路径但不得丢ID映射。
 
 | 需求 | 主DU | 用例 | 建议自动测试入口（待创建） | Developer / Reviewer证据 | Human | 状态 |
@@ -25,16 +27,16 @@ PRD为需求权威、ACCEPTANCE为用例权威。本表维护关联与**实际�
 | [P3-R019](PRD.md#p3-r019) | [DU-04](../tasks/DU-04.md) | [P3-AT019](ACCEPTANCE.md#p3-at019) | TimelinePreview/Editor/WorkspacePage.test.tsx；web/e2e/du04*.spec.ts | [独立R2](evidence/DU-04/flash-experiment/review-r2.md) | [HC-04延期、未通过](evidence/DU-04/flash-experiment/human.md) | 即时预览/实际PCM增益/代理技术通过；保留代理删除窄窗口Low延迟回收 |
 | [P3-R020](PRD.md#p3-r020) | [DU-05](../tasks/DU-05.md) | [P3-AT020](ACCEPTANCE.md#p3-at020) | tests/p3/test_du05*.py；AgentAssistant/TimelineEditor/WorkspacePage.du05测试；web/e2e/du05.spec.ts | [Developer实现](evidence/DU-05/implementation/summary.md)；[独立R1](evidence/DU-05/review-r1-resumed/review.md) | HC-05 延期未通过 | 同引擎/allowlist工程定向通过；整体R1退修，正式模型阻塞，未验收 |
 | [P3-R021](PRD.md#p3-r021) | [DU-05](../tasks/DU-05.md) | [P3-AT021](ACCEPTANCE.md#p3-at021) | tests/p3/test_du05*.py；web/e2e/du05.spec.ts | [Developer实现](evidence/DU-05/implementation/summary.md)；[独立R1](evidence/DU-05/review-r1-resumed/review.md) | HC-05 延期未通过 | 正常原子批次/回滚通过；E8规模授权未关闭，R2未执行 |
-| [P3-R022](PRD.md#p3-r022) | [DU-05](../tasks/DU-05.md) | [P3-AT022](ACCEPTANCE.md#p3-at022) | tests/p3/test_du05*.py；TimelineEditor.du05测试；web/e2e/du05.spec.ts | [Developer实现](evidence/DU-05/implementation/summary.md)；[独立R1](evidence/DU-05/review-r1-resumed/review.md) | HC-05 延期未通过 | R1不通过：E6恢复字幕与undo历史冲突，隔离修复中 |
+| [P3-R022](PRD.md#p3-r022) | [DU-05](../tasks/DU-05.md) | [P3-AT022](ACCEPTANCE.md#p3-at022) | tests/p3/test_du05*.py；TimelineEditor.du05测试；web/e2e/du05.spec.ts | [独立R1](evidence/DU-05/review-r1-resumed/review.md)；[R2中断发现](evidence/DU-05/review-r2-interrupted/INDEX.md)；[恢复](evidence/RECOVERY_20261216.md) | HC-05 延期未通过 | E6原修复不充分，F01 High历史字幕映射未关闭；新隔离修复，未签通过 |
 | [P3-R023](PRD.md#p3-r023) | [DU-05](../tasks/DU-05.md) | [P3-AT023](ACCEPTANCE.md#p3-at023) | tests/p3/test_du05*.py；WorkspacePage.du05测试；web/e2e/du05.spec.ts | [Developer实现](evidence/DU-05/implementation/summary.md)；[独立R1](evidence/DU-05/review-r1-resumed/review.md) | HC-05 延期未通过 | R1不通过：E1项目CAS/E7混合读快照；未复现永久陈旧UI |
 | [P3-R024](PRD.md#p3-r024) | [DU-05](../tasks/DU-05.md) | [P3-AT024](ACCEPTANCE.md#p3-at024) | tests/p3/test_du05*.py；AgentAssistant.du05测试；web/e2e/du05.spec.ts | [Developer实现](evidence/DU-05/implementation/summary.md)；[独立R1](evidence/DU-05/review-r1-resumed/review.md) | HC-05 延期未通过 | R1不通过：E2手改长度保护/E5待批竞态/E8授权规模，修复中 |
 | [P3-R025](PRD.md#p3-r025) | [DU-05](../tasks/DU-05.md) | [P3-AT025](ACCEPTANCE.md#p3-at025) | tests/p3/test_du05*.py；AgentAssistant/WorkspacePage.du05测试；web/e2e/du05.spec.ts | [Developer实现](evidence/DU-05/implementation/summary.md)；[独立R1](evidence/DU-05/review-r1-resumed/review.md) | HC-05 延期未通过 | 上下文工程定向通过；整体R1退修，正式模型/人类仍未验收 |
-| [P3-R026](PRD.md#p3-r026) | [DU-06](../tasks/DU-06.md) | [P3-AT026](ACCEPTANCE.md#p3-at026) | tests/p3/test_du06.py；涉及GUI配e2e/du06.spec.ts | 待记录 | HC-06 未执行 | 未实现/未执行 |
-| [P3-R027](PRD.md#p3-r027) | [DU-06](../tasks/DU-06.md) | [P3-AT027](ACCEPTANCE.md#p3-at027) | tests/p3/test_du06.py；涉及GUI配e2e/du06.spec.ts | 待记录 | HC-06 未执行 | 未实现/未执行 |
-| [P3-R028](PRD.md#p3-r028) | [DU-06](../tasks/DU-06.md) | [P3-AT028](ACCEPTANCE.md#p3-at028) | tests/p3/test_du06.py；涉及GUI配e2e/du06.spec.ts | 待记录 | HC-06 未执行 | 未实现/未执行 |
-| [P3-R029](PRD.md#p3-r029) | [DU-06](../tasks/DU-06.md) | [P3-AT029](ACCEPTANCE.md#p3-at029) | tests/p3/test_du06.py；涉及GUI配e2e/du06.spec.ts | 待记录 | HC-06 未执行 | 未实现/未执行 |
+| [P3-R026](PRD.md#p3-r026) | [DU-06](../tasks/DU-06.md) | [P3-AT026](ACCEPTANCE.md#p3-at026) | tests/p3/test_du06*.py；web/e2e/du06.spec.ts | [恢复与历史候选](evidence/RECOVERY_20261216.md) | HC-06 延期未通过 | Registry候选已实现；合并恢复中，最终累计/独立验收未完成 |
+| [P3-R027](PRD.md#p3-r027) | [DU-06](../tasks/DU-06.md) | [P3-AT027](ACCEPTANCE.md#p3-at027) | tests/p3/test_du06*.py；web/e2e/du06.spec.ts | [恢复与历史候选](evidence/RECOVERY_20261216.md) | HC-06 延期未通过 | 基础转场候选有真实媒体历史结果；不是整合后AT通过 |
+| [P3-R028](PRD.md#p3-r028) | [DU-06](../tasks/DU-06.md) | [P3-AT028](ACCEPTANCE.md#p3-at028) | tests/p3/test_du06*.py；web/e2e/du06.spec.ts | [恢复与历史候选](evidence/RECOVERY_20261216.md) | HC-06 延期未通过 | 动态画面/逐样本音量候选已实现；合并恢复与累计中，未签通过 |
+| [P3-R029](PRD.md#p3-r029) | [DU-06](../tasks/DU-06.md) | [P3-AT029](ACCEPTANCE.md#p3-at029) | tests/p3/test_du06*.py；web/e2e/du06.spec.ts | [恢复与历史候选](evidence/RECOVERY_20261216.md) | HC-06 延期未通过 | 混合预览候选已实现；WorkspaceReader整合/最终累计/独立审查未完成 |
 | [P3-R030](PRD.md#p3-r030) | [DU-07](../tasks/DU-07.md) | [P3-AT030](ACCEPTANCE.md#p3-at030) | tests/p3/test_du07.py；涉及GUI配e2e/du07.spec.ts | [前期契约/DSP可行性](evidence/DU-07/preflight/summary.md)，非产品验收 | HC-07 延期未通过 | 产品未实现/AT未执行；仅native音频时序/包络准备 |
-| [P3-R031](PRD.md#p3-r031) | [DU-07](../tasks/DU-07.md) | [P3-AT031](ACCEPTANCE.md#p3-at031) | tests/p3/test_du07.py；涉及GUI配e2e/du07.spec.ts | [前期契约/DSP可行性](evidence/DU-07/preflight/summary.md)，V12响度失败保留 | HC-07 延期未通过 | 产品未实现/AT未执行；native12/13，压力归一化继续研究 |
+| [P3-R031](PRD.md#p3-r031) | [DU-07](../tasks/DU-07.md) | [P3-AT031](ACCEPTANCE.md#p3-at031) | tests/p3/test_du07_dsp*.py；完整产品GUI/E2E待集成 | [前期证据](evidence/DU-07/preflight/summary.md)；[内部模块与新复核](evidence/RECOVERY_20261216.md) | HC-07 延期未通过 | f3492b6内部模块42测试为历史Developer结果；新独立复核中；duck/单次授权/完整产品未完成，非AT通过 |
 | [P3-R032](PRD.md#p3-r032) | [DU-08](../tasks/DU-08.md) | [P3-AT032](ACCEPTANCE.md#p3-at032) | tests/p3/test_du08.py；涉及GUI配e2e/du08.spec.ts | 待记录 | HC-08 未执行 | 未实现/未执行 |
 | [P3-R033](PRD.md#p3-r033) | [DU-08](../tasks/DU-08.md) | [P3-AT033](ACCEPTANCE.md#p3-at033) | tests/p3/test_du08.py；涉及GUI配e2e/du08.spec.ts | 待记录 | HC-08 未执行 | 未实现/未执行 |
 | [P3-R034](PRD.md#p3-r034) | [DU-08](../tasks/DU-08.md) | [P3-AT034](ACCEPTANCE.md#p3-at034) | tests/p3/test_du08.py；涉及GUI配e2e/du08.spec.ts | 待记录 | HC-08 未执行 | 未实现/未执行 |
