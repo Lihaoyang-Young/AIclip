@@ -1,15 +1,17 @@
 {
-  "status": "resumed_serial_by_explicit_user_instruction",
+  "status": "resumed_main_development_plus_one_deepseek_reviewer",
   "authority": "RESUME_SERIAL_20261216.md",
   "supersedes_execution_state": "PAUSE_STATE_20261216.json",
-  "max_simultaneous_execution_tasks": 1,
-  "parallel_development_or_test_suites": false,
-  "main_must_idle_while_child_executes": true,
+  "max_active_subagents": 1,
+  "main_development_during_child_review": true,
+  "parallel_bulk_test_suites": false,
+  "main_must_idle_while_child_executes": false,
   "collaboration_model": "deepseek/deepseek-flash",
   "automation_restart_authorized": false,
   "queue": [
-    "Storage independent review resume, fixed 3f6494e",
-    "F02 independent review, fixed bfa5df1 / product 6812971",
+    "Storage review completed at evidence d5f40a1; Windows product scope passed, SR-CALLER-01 Low retained",
+    "Single active DeepSeek child ses_d8234b5a7ffeHXfeTeKRVbaEOP: F02 independent review, fixed bfa5df1 / product 6812971",
+    "Main: integrated product 8aa8205, default root cumulative regression running",
     "DU05 fixes, integration and cumulative regression"
   ],
   "other_existing_workers": "remain_paused",
