@@ -1,6 +1,6 @@
 # 第三阶段需求追踪矩阵
 
-当前用户允许主会话开发＋一个DeepSeek Reviewer，纠正此前全局单任务解释。Storage 3f6494e在Windows产品范围独立通过、保留新增Low；F02固定bfa5df1独立复审中，主会话集成8aa8205累计待结果。本表未完成项不因恢复改为通过，见[最新恢复安排](evidence/RESUME_SERIAL_20261216.md)与[恢复记录](evidence/RECOVERY_20261216.md)。
+当前用户允许主会话开发＋一个DeepSeek Reviewer。Storage 3f6494e在Windows产品范围独立通过、保留新增Low；F02固定bfa5df1已独立关闭原High（证据c96861d），主会话集成8aa8205累计/最终复核待确认。下表旧R1退修项不得被误读为本次新发现，也不因两个候选分别通过自动签整个需求；详见[恢复记录](evidence/RECOVERY_20261216.md)。
 
 最新Storage调用链增量：3f6494e/f40b7c6已归档，Developer同317-case三根314过/3skip＋9，旧43/34节点逐项过；原Reviewer正独立审完整调用链与fixture断言增量，未签SR/LP关闭。候选未包含F01/F02新产品或DU06效果，不能替代相应累计/AT/HC。见[调用链证据](evidence/DU-05/storage-callers-20261216/summary.md)与[恢复记录](evidence/RECOVERY_20261216.md)。
 
