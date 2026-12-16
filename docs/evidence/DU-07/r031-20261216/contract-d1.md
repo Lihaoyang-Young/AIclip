@@ -1,7 +1,7 @@
 # DU-07 R031（自动避让与响度归一化）D1 最小接入技术契约
 
-日期：2026-12-16  
-状态：**D1 可行性/最小契约冻结候选，等待主会话技术核对后另行实现；不是 R031、AT031、DU-07、HC-07 或独立 Reviewer 通过。**  
+日期：2026-12-16
+状态：**D1 可行性/最小契约冻结候选，等待主会话技术核对后另行实现；不是 R031、AT031、DU-07、HC-07 或独立 Reviewer 通过。**
 范围：本轮只新增本契约及 `probes/` 下两个独立合成探测脚本、唯一名原始日志/JSON。未改生产代码、正式 tests、Schema/OpenAPI、前端、SQLite DDL、DSP 两模块及 4 份正式 DSP tests；未调用付费 Provider、读取 Key/私有媒体、访问 18004/公网、push/PR/合并或操作 DU-09。
 
 隔离工作区：`C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-du07-r031-20261216`，分支 `feat/phase3-du07-r031-20261216`，从 R030 R2 固定证据 HEAD `4683d900238948679f4f389b66836c7c470535bf`（产品 `efe004b1a40784d2ba1a286c524f53febe8c69ca`）创建；原 R030/Reviewer/DSP/DU06/DU09 现场只读。R030 R2 证据 `2103d56cb42a98ca62383c1dc6804473baa40a78` 只关闭 R030 切片，不能替代 R031。
