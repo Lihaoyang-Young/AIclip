@@ -1,0 +1,1019 @@
+diff --git a/core/analyzer.py b/core/analyzer.py
+index 4f196df..af3e786 100644
+--- a/core/analyzer.py
++++ b/core/analyzer.py
+@@ -22,6 +22,7 @@ from math import isfinite
+ from pathlib import Path
+ 
+ from .schemas import Source, Workflow
++from .filesystem import io_path
+ 
+ PROJECT_ROOT = Path(__file__).resolve().parents[1]
+ PROMPT_PATH = Path(__file__).resolve().parent / "prompts" / "campus_vlog.txt"
+@@ -94,7 +95,7 @@ def _encoded_size(raw_bytes: int) -> int:
+ 
+ def build_proxy(source: Source, job_dir: Path) -> Path:
+     """按契约生成 480p / 12 fps / CRF 30 代理，保留音轨，不裁切不变速。"""
+-    job_dir.mkdir(parents=True, exist_ok=True)
++    io_path(job_dir).mkdir(parents=True, exist_ok=True)
+     output = job_dir / f"proxy_{source.source_id}.mp4"
+     label = f"素材 {source.source_id}"
+     video_map = "0:V:0" if source.video_stream_index is None else f"0:{source.video_stream_index}"
+@@ -129,12 +130,12 @@ def build_proxy(source: Source, job_dir: Path) -> Path:
+     except subprocess.CalledProcessError as exc:
+         tail = (exc.stderr or "").strip()[-400:]
+         raise RuntimeError(f"{label} 的代理生成失败：{tail or f'退出码 {exc.returncode}'}") from exc
+-    if not output.is_file() or output.stat().st_size == 0:
++    if not io_path(output).is_file() or io_path(output).stat().st_size == 0:
+         raise RuntimeError(f"{label} 的代理生成失败：没有输出文件")
+     # 契约要求发送前检查编码后大小；DashScope 限制单个 Base64 文件 < 10 MB。
+-    encoded_size = _encoded_size(output.stat().st_size)
++    encoded_size = _encoded_size(io_path(output).stat().st_size)
+     if encoded_size > MAX_ENCODED_BYTES:
+-        output.unlink(missing_ok=True)
++        io_path(output).unlink(missing_ok=True)
+         raise ValueError(
+             f"{label} 的代理 Base64 编码后约 {encoded_size / 1048576:.1f} MB，"
+             f"超过 DashScope {MAX_ENCODED_BYTES / 1048576:.0f} MB 上限，请缩短素材或降低码率"
+@@ -143,7 +144,7 @@ def build_proxy(source: Source, job_dir: Path) -> Path:
+ 
+ 
+ def _data_uri(path: Path) -> str:
+-    return _DATA_URI_PREFIX + base64.b64encode(path.read_bytes()).decode("ascii")
++    return _DATA_URI_PREFIX + base64.b64encode(io_path(path).read_bytes()).decode("ascii")
+ 
+ 
+ def build_payload(
+@@ -359,7 +360,7 @@ def analyze(
+     if not 0 < target_total_s < float("inf"):
+         raise ValueError("目标时长必须为正数")
+ 
+-    job_dir.mkdir(parents=True, exist_ok=True)
++    io_path(job_dir).mkdir(parents=True, exist_ok=True)
+     custom = (prompt_override or "").strip()
+     prompt_text = custom or PROMPT_PATH.read_text(encoding="utf-8").strip()
+     prompt_source = prompt_source or ("custom" if custom else "preset")
+@@ -380,7 +381,7 @@ def analyze(
+     usage: dict = {}
+     text, elapsed = call_model(payload, api_key, url=url, timeout_s=timeout_s, usage=usage)
+ 
+-    (job_dir / "analysis_response.txt").write_text(text, encoding="utf-8")
++    io_path(job_dir / "analysis_response.txt").write_text(text, encoding="utf-8")
+     meta = {
+         "model": model,
+         "api_url": url,
+@@ -395,11 +396,11 @@ def analyze(
+             {"source_id": s.source_id, "duration_s": s.duration_s} for s in sources
+         ],
+         "proxies": [
+-            {"source_id": s.source_id, "file": p.name, "bytes": p.stat().st_size}
++            {"source_id": s.source_id, "file": p.name, "bytes": io_path(p).stat().st_size}
+             for s, p in zip(sources, proxies)
+         ],
+     }
+-    (job_dir / "analysis_meta.json").write_text(
++    io_path(job_dir / "analysis_meta.json").write_text(
+         json.dumps(meta, ensure_ascii=False, indent=2), encoding="utf-8",
+     )
+     return text
+diff --git a/core/editor.py b/core/editor.py
+index 50caef0..2d37acb 100644
+--- a/core/editor.py
++++ b/core/editor.py
+@@ -10,12 +10,27 @@ from pathlib import Path
+ from tempfile import TemporaryDirectory
+ 
+ from .schemas import Clip, EditPlan, RenderOptions, Source
++from .filesystem import comparison_path, io_path
+ 
+ _WIDTH, _HEIGHT = 1280, 720
+ _FPS, _SAMPLE_RATE = 30, 48_000
+ _FADE_FRAMES = 6
+ 
+ 
++def _ffmpeg_path(path: Path) -> str:
++    """FFmpeg URL/concat syntax needs normal absolute slash-separated names."""
++    return comparison_path(path.absolute()).as_posix()
++
++
++def _subtitles_filter(path: Path) -> str:
++    """Escape filename option and filtergraph separately; argv has no shell."""
++    value = _ffmpeg_path(path)
++    value = value.replace("\\", "\\\\").replace("'", "\\'").replace(":", "\\:")
++    for character in ("\\", "'", "[", "]", ",", ";"):
++        value = value.replace(character, "\\" + character)
++    return "subtitles=filename=" + value
++
++
+ @dataclass(frozen=True)
+ class RenderedMedia:
+     path: Path
+@@ -32,6 +47,8 @@ def _run(
+     cwd: Path | None = None,
+     cancel_event: threading.Event | None = None,
+ ) -> str:
++    # CreateProcess cwd rejects extended syntax. Renderers use absolute inputs.
++    cwd = comparison_path(cwd) if cwd is not None else None
+     if cancel_event is None:
+         # Preserve the exact legacy path for existing callers and fault injection.
+         try:
+@@ -208,7 +225,7 @@ def _prepare_music(
+     source: Path, target: Path, duration: float,
+     *, cancel_event: threading.Event | None = None,
+ ) -> bool:
+-    if not source.is_file():
++    if not io_path(source).is_file():
+         return False
+     try:
+         _run("ffmpeg", "读取配乐", [
+@@ -229,7 +246,7 @@ def _mux(
+     *, cancel_event: threading.Event | None = None,
+ ) -> None:
+     args = [
+-        "-hide_banner", "-loglevel", "error", "-xerror", "-f", "concat", "-i", str(manifest),
++        "-hide_banner", "-loglevel", "error", "-xerror", "-f", "concat", "-i", _ffmpeg_path(manifest),
+     ]
+     audio = ["-map", "0:a:0"]
+     video = ["-c:v", "copy"]
+@@ -243,11 +260,11 @@ def _mux(
+         ]
+     if vtt is not None:
+         # 使用内部文件名，避免 Windows 盘符及目录名进入 FFmpeg 滤镜表达式。
+-        video = ["-vf", f"subtitles={vtt.name}", "-c:v", "libx264", "-preset", "veryfast", "-crf", "20"]
++        video = ["-vf", _subtitles_filter(vtt), "-c:v", "libx264", "-preset", "veryfast", "-crf", "20"]
+     _run("ffmpeg", "拼接成片", [
+         *args, "-map", "0:v:0", *audio, *video,
+         "-c:a", "aac", "-b:a", "192k", "-movflags", "+faststart", str(pending),
+-    ], cwd=manifest.parent, cancel_event=cancel_event)
++    ], cancel_event=cancel_event)
+ 
+ 
+ def _check_output(
+@@ -269,7 +286,7 @@ def render_with_options(
+     """按已校验的顺序渲染，在探测通过后发布 MP4。"""
+     if cancel_event is not None and cancel_event.is_set():
+         raise RuntimeError("任务已取消，当前渲染未发布")
+-    job_dir.mkdir(parents=True, exist_ok=True)
++    io_path(job_dir).mkdir(parents=True, exist_ok=True)
+     output = job_dir / "output.mp4"
+     output_path = output.resolve()
+     if any(source.path.resolve() == output_path for source in sources) or (
+@@ -306,7 +323,7 @@ def render_with_options(
+             effects.append("字幕已写入画面，播放时直接显示")
+ 
+     boundaries = [0, *fades, 0]
+-    with TemporaryDirectory(prefix=".render-", dir=job_dir.resolve()) as directory:
++    with TemporaryDirectory(prefix=".render-", dir=io_path(job_dir.resolve(), force_extended=True)) as directory:
+         temp = Path(directory)
+         files = []
+         for index, (clip, frames) in enumerate(zip(plan.clips, lengths)):
+@@ -324,7 +341,7 @@ def render_with_options(
+             files.append(f"file '{name}'")
+ 
+         manifest = temp / "clips.ffconcat"
+-        manifest.write_text("\n".join(files) + "\n", encoding="ascii")
++        io_path(manifest).write_text("\n".join(files) + "\n", encoding="ascii")
+         music = None
+         if options.music is not None:
+             if _prepare_music(
+@@ -337,13 +354,13 @@ def render_with_options(
+         vtt = None
+         if subtitles is not None:
+             vtt = temp / "subtitles.vtt"
+-            vtt.write_text(subtitles, encoding="utf-8")
++            io_path(vtt).write_text(subtitles, encoding="utf-8")
+         pending = temp / "pending.mp4"
+         _mux(manifest, pending, music, vtt, duration, cancel_event=cancel_event)
+         _check_output(pending, duration, cancel_event=cancel_event)
+         if cancel_event is not None and cancel_event.is_set():
+             raise RuntimeError("任务已取消，当前渲染未发布")
+-        pending.replace(output)
++        io_path(pending).replace(io_path(output))
+     return RenderedMedia(output, subtitles, tuple(warnings), tuple(effects))
+ 
+ 
+diff --git a/core/filesystem.py b/core/filesystem.py
+new file mode 100644
+index 0000000..94d71ff
+--- /dev/null
++++ b/core/filesystem.py
+@@ -0,0 +1,50 @@
++"""Local filesystem operands, separate from logical paths and authorization."""
++from __future__ import annotations
++
++import ntpath
++import os
++from pathlib import Path
++
++
++def windows_io_name(value: str, *, force_extended: bool = False) -> str:
++    """Pure absolute Windows drive/UNC adapter; usable as vectors on any OS."""
++    if "\x00" in value:
++        raise ValueError("embedded null byte")
++    if value.startswith("\\\\?\\"):
++        return value
++    if not ntpath.isabs(value) or not ntpath.splitdrive(value)[0]:
++        raise ValueError("an absolute Windows drive or UNC path is required")
++    value = ntpath.normpath(value)
++    if len(value.encode("utf-16-le", errors="surrogatepass")) // 2 < 248 and not force_extended:
++        return value
++    if value.startswith("\\\\"):
++        return "\\\\?\\UNC\\" + value[2:]
++    return "\\\\?\\" + value
++
++
++def io_path(path: Path | str, *, force_extended: bool = False) -> Path:
++    """Adapt Windows I/O operands, not logical/public return paths.
++
++    Threshold is directory-safe MAX_PATH (260-12), measured in UTF-16 units.
++    Short operands and POSIX operands retain their input form. Long relative
++    operands are absolutized internally for extended Windows I/O; callers
++    retain logical return paths. abspath is lexical, not symlink resolution.
++    force_extended is for temporary-directory/walk parents: generated children
++    can cross the boundary even when the parent does not.
++    """
++    original = path if isinstance(path, Path) else Path(path)
++    if os.name != "nt":
++        return original
++    value = os.path.abspath(original)
++    adapted = windows_io_name(value, force_extended=force_extended)
++    return original if adapted == value else Path(adapted)
++
++
++def comparison_path(path: Path) -> Path:
++    """Normalize extended syntax ONLY after resolve(), for containment checks."""
++    value = str(path)
++    if value.startswith("\\\\?\\UNC\\"):
++        return Path("\\\\" + value[8:])
++    if value.startswith("\\\\?\\"):
++        return Path(value[4:])
++    return path
+diff --git a/core/pipeline.py b/core/pipeline.py
+index fecd0e8..a24870f 100644
+--- a/core/pipeline.py
++++ b/core/pipeline.py
+@@ -9,6 +9,7 @@ from math import isfinite
+ from pathlib import Path
+ 
+ from .analyzer import analyze
++from .filesystem import io_path
+ from .editor import render, render_with_options
+ from .schemas import EditPlan, JobResult, RenderOptions, Source, Upload, Workflow, validate_captions, validate_plan
+ from .transcription import transcribe_selected
+@@ -26,7 +27,7 @@ def probe_source_metadata(upload: Upload) -> tuple[Source, dict]:
+     """
+     path = upload.path.resolve()
+     label = f"素材 {upload.source_id}"
+-    if not path.is_file():
++    if not io_path(path).is_file():
+         raise ValueError(f"{label} 的文件不存在或无法读取")
+ 
+     try:
+@@ -108,7 +109,7 @@ def publish_plan(
+         plan, sources, job_dir, options, cancel_event=cancel_event,
+     ) if options is not None else None
+     output = media.path if media else render(plan, sources, job_dir)
+-    if not output.is_file() or output.stat().st_size == 0:
++    if not io_path(output).is_file() or io_path(output).stat().st_size == 0:
+         raise RuntimeError("没有生成可用的 MP4 文件")
+     return JobResult(
+         status="success", output_path=output, plan=plan, sources=tuple(sources),
+@@ -143,7 +144,7 @@ def run_pipeline(
+         workflow = load_workflow(workflow_id)
+ 
+         stage = "分析素材"
+-        job_dir.mkdir(parents=True, exist_ok=True)
++        io_path(job_dir).mkdir(parents=True, exist_ok=True)
+         if analyze_plan is not None:
+             raw = analyze_plan(sources, workflow, job_dir)
+         else:
+diff --git a/core/transcription.py b/core/transcription.py
+index ce30932..87c62a0 100644
+--- a/core/transcription.py
++++ b/core/transcription.py
+@@ -12,6 +12,7 @@ from urllib.parse import urlsplit, urlunsplit
+ 
+ from .analyzer import DEFAULT_API_URL, _api_key, _is_secure_url, _request_model
+ from .editor import _run
++from .filesystem import io_path
+ from .schemas import EditPlan, Source
+ 
+ 
+@@ -51,10 +52,10 @@ def _transcribe(
+         "-t", f"{end-start:.9f}", "-af", "aresample=16000:async=1:first_pts=0",
+         "-ac", "1", "-c:a", "pcm_s16le", str(audio),
+     ], cancel_event=cancel_event)
+-    with wave.open(str(audio)) as recording:
++    with wave.open(str(io_path(audio))) as recording:
+         if recording.getnframes() == 0:
+             return [], {}
+-    data = "data:audio/wav;base64," + base64.b64encode(audio.read_bytes()).decode("ascii")
++    data = "data:audio/wav;base64," + base64.b64encode(io_path(audio).read_bytes()).decode("ascii")
+     payload = {
+         "model": _MODEL,
+         "input": {"messages": [{"role": "user", "content": [
+@@ -108,7 +109,7 @@ def transcribe_selected(
+     if not allow_dotenv and not api_key:
+         return [], ("语音识别服务未配置，已跳过字幕；不会读取仓库旧配置。",)
+     rows, calls, failed = [], [], set()
+-    with TemporaryDirectory(prefix=".asr-", dir=job_dir) as directory:
++    with TemporaryDirectory(prefix=".asr-", dir=io_path(job_dir, force_extended=True)) as directory:
+         audio = Path(directory) / "selected.wav"
+         for source, intervals in selected:
+             for start, finish in intervals:
+@@ -133,7 +134,7 @@ def transcribe_selected(
+                         record.update(meta, status="success")
+                     calls.append(record)
+                     start = end
+-    (job_dir / "transcription_meta.json").write_text(
++    io_path(job_dir / "transcription_meta.json").write_text(
+         json.dumps({"model": _MODEL, "calls": calls}, ensure_ascii=False, indent=2),
+         encoding="utf-8",
+     )
+diff --git a/core/workspace.py b/core/workspace.py
+index 08dc4ab..13ccde4 100644
+--- a/core/workspace.py
++++ b/core/workspace.py
+@@ -12,6 +12,7 @@ from threading import RLock
+ from typing import Literal
+ 
+ from .analyzer import analyze
++from .filesystem import comparison_path, io_path
+ from .creation import ASSESSMENT_CONTRACT, CreationPlan, parse_creation
+ from .pipeline import probe_uploads, publish_plan
+ from .scene import SceneSkill
+@@ -90,7 +91,7 @@ class Workspace:
+ 
+     def _event(self, action: str, status: str, **details: object) -> None:
+         entry = {"stage": self.stage, "action": action, "status": status, "revision": self._revision, **details}
+-        with (self.directory / "tool_events.jsonl").open("a", encoding="utf-8") as log:
++        with io_path(self.directory / "tool_events.jsonl").open("a", encoding="utf-8") as log:
+             log.write(json.dumps(entry, ensure_ascii=False) + "\n")
+         self.events.append(entry)
+ 
+@@ -153,8 +154,8 @@ class Workspace:
+             self.creation = self.validation = None
+             self._revision += 1
+             self.skill, self.options = skill, options
+-            folder = Path(mkdtemp(prefix=f"assessment-{self._revision}-", dir=self.directory))
+-            (folder / "skill.json").write_text(json.dumps(asdict(skill), ensure_ascii=False, indent=2), encoding="utf-8")
++            folder = Path(mkdtemp(prefix=f"assessment-{self._revision}-", dir=io_path(self.directory, force_extended=True)))
++            io_path(folder / "skill.json").write_text(json.dumps(asdict(skill), ensure_ascii=False, indent=2), encoding="utf-8")
+             self.sources = []
+             self.sources = self._tool("probe", lambda: probe_uploads(uploads))
+             self._source_paths = uploads
+@@ -171,7 +172,7 @@ class Workspace:
+             except ValueError:
+                 self._event("evaluate", "rejected", code="INVALID_ASSESSMENT")
+                 raise
+-            (folder / "creation.json").write_text(
++            io_path(folder / "creation.json").write_text(
+                 json.dumps(asdict(self.creation), ensure_ascii=False, indent=2), encoding="utf-8",
+             )
+             self.stage = "creation_review"
+@@ -265,7 +266,7 @@ class Workspace:
+             )
+             self._revision += 1
+             self.validation = None
+-            self._edit_dir = Path(mkdtemp(prefix=f"edit-{self._revision}-", dir=self.directory))
++            self._edit_dir = Path(mkdtemp(prefix=f"edit-{self._revision}-", dir=io_path(self.directory, force_extended=True)))
+             prompt = prompt_override if prompt_override is not None else (
+                 f"{skill.prompt}\n只根据已确认的创作计划安排片段，优先覆盖已有素材的节点。"
+                 "按播放顺序列出 clips，理由说明对应内容。不得把缺失内容写成已拍摄事实。\n"
+@@ -279,8 +280,8 @@ class Workspace:
+                 validation = self._tool("validate", lambda: self._review(self._revision))
+                 self._revision = validation.revision
+                 self.validation = validation
+-                folder.mkdir(parents=True, exist_ok=True)
+-                (folder / "validation.json").write_text(
++                io_path(folder).mkdir(parents=True, exist_ok=True)
++                io_path(folder / "validation.json").write_text(
+                     json.dumps(asdict(validation), ensure_ascii=False, indent=2), encoding="utf-8",
+                 )
+                 for issue in validation.repairs + validation.preferences:
+@@ -329,7 +330,7 @@ class Workspace:
+                 _validation_key(checked) == _validation_key(validation),
+                 "render", "校验结果与已批准的剪辑方案不一致",
+             )
+-            render_dir = Path(mkdtemp(prefix="render-", dir=self._edit_dir))
++            render_dir = Path(mkdtemp(prefix="render-", dir=io_path(self._edit_dir, force_extended=True)))
+             result = self._tool("render", lambda: publish_plan(
+                 validation.plan, self.sources, render_dir, self.options,
+                 transcribe=self.options.subtitles, cancel_event=cancel_event,
+@@ -338,7 +339,9 @@ class Workspace:
+             self.last_success = result
+             self.artifact_revision = validation.revision
+             self.stage = "complete"
+-            self._event("publish", "completed", artifact=str(result.output_path.relative_to(self.directory)))
++            self._event("publish", "completed", artifact=str(
++                comparison_path(result.output_path).relative_to(comparison_path(self.directory))
++            ))
+             return result
+ 
+     def advance(self) -> None:
+diff --git a/server/analysis.py b/server/analysis.py
+index afd820b..9d60608 100644
+--- a/server/analysis.py
++++ b/server/analysis.py
+@@ -9,6 +9,7 @@ import subprocess
+ import uuid
+ from dataclasses import asdict, replace
+ from pathlib import Path
++from core.filesystem import io_path
+ from typing import Any
+ from urllib.parse import urlsplit
+ 
+@@ -312,7 +313,7 @@ class AnalysisService:
+     ) -> tuple[Workspace, list, list[dict[str, Any]], SceneSkill]:
+         workdir = self.settings.work_root / f"{claimed.job_id}-{claimed.attempt}" / kind
+         input_dir = workdir / "input"
+-        input_dir.mkdir(parents=True, exist_ok=True)
++        io_path(input_dir).mkdir(parents=True, exist_ok=True)
+         uploads = []
+         bindings = []
+         for index, asset_id in enumerate(settings["asset_ids"], start=1):
+@@ -322,9 +323,9 @@ class AnalysisService:
+             source_id = f"video_{index:02d}"
+             staged = input_dir / f"{source_id}.mp4"
+             try:
+-                os.link(source_path, staged)
++                os.link(io_path(source_path), io_path(staged))
+             except OSError:
+-                shutil.copyfile(source_path, staged)
++                shutil.copyfile(io_path(source_path), io_path(staged))
+             uploads.append(Upload(source_id, staged))
+             bindings.append({
+                 "source_id": source_id,
+@@ -346,7 +347,7 @@ class AnalysisService:
+             staged_music = workdir / "music.audio"
+             try:
+                 shutil.copyfile(
+-                    self.assets.store.resolve(music_asset["storage_key"]), staged_music,
++                    io_path(self.assets.store.resolve(music_asset["storage_key"])), io_path(staged_music),
+                 )
+             except OSError:
+                 music = workdir / "unavailable-music.audio"
+@@ -458,8 +459,8 @@ class AnalysisService:
+             raise
+         usage = None
+         meta_path = folder / "analysis_meta.json"
+-        if meta_path.exists():
+-            usage = _json_loads(meta_path.read_text(encoding="utf-8")).get("usage")
++        if io_path(meta_path).exists():
++            usage = _json_loads(io_path(meta_path).read_text(encoding="utf-8")).get("usage")
+         self.jobs.record_event(
+             claimed,
+             action="provider_completed",
+diff --git a/server/app.py b/server/app.py
+index 80870bc..7c9c000 100644
+--- a/server/app.py
++++ b/server/app.py
+@@ -20,6 +20,7 @@ from urllib.parse import urlsplit
+ from fastapi import Depends, FastAPI, Query, Request, Response
+ from fastapi.exceptions import RequestValidationError
+ from fastapi.responses import FileResponse, JSONResponse
++from core.filesystem import io_path
+ from starlette.datastructures import UploadFile
+ from starlette.exceptions import HTTPException as StarletteHTTPException
+ from starlette.staticfiles import StaticFiles
+@@ -626,7 +627,7 @@ def create_app(
+         else:
+             path, asset = assets.media_path(principal.user_id, project_id, asset_id)
+         return FileResponse(
+-            path,
++            io_path(path),
+             media_type="video/mp4" if proxy else asset["mime_type"],
+             filename=asset["display_name"],
+             content_disposition_type="attachment" if download else "inline",
+@@ -907,7 +908,7 @@ def create_app(
+             principal.user_id, project_id, artifact_id,
+         )
+         return FileResponse(
+-            path,
++            io_path(path),
+             media_type=artifact["mime_type"] or "video/mp4",
+             filename=f"aiclip-revision-{artifact['revision']}.mp4",
+             content_disposition_type="inline" if inline else "attachment",
+diff --git a/server/artifacts.py b/server/artifacts.py
+index 2e9cd27..18f81ed 100644
+--- a/server/artifacts.py
++++ b/server/artifacts.py
+@@ -10,6 +10,7 @@ from pathlib import Path
+ from typing import Any
+ 
+ from core.editor import _run
++from core.filesystem import comparison_path, io_path
+ from server.cache import hash_file
+ from server.config import Settings
+ from server.database import Database
+@@ -116,13 +117,13 @@ class ArtifactService:
+     ) -> ArtifactResponse:
+         """Verify and publish one attempt, then atomically commit Job+Artifact+state."""
+         try:
+-            output.resolve().relative_to(self.settings.work_root.resolve())
++            comparison_path(output.resolve()).relative_to(comparison_path(self.settings.work_root.resolve()))
+         except ValueError as exc:
+             raise ServiceError(500, "artifact_source_forbidden", "只能发布当前Worker工作目录产物") from exc
+-        if not output.is_file() or output.stat().st_size == 0:
++        if not io_path(output).is_file() or io_path(output).stat().st_size == 0:
+             raise ServiceError(422, "invalid_artifact", "没有生成可发布的成片")
+         metadata = self._verify_output(output, expected_duration_us, cancel_event)
+-        size = output.stat().st_size
++        size = io_path(output).stat().st_size
+         content_hash = hash_file(output)
+         artifact_id = uuid.uuid4().hex
+         storage_key = f"{claimed.project_id}/{artifact_id}.mp4"
+@@ -147,7 +148,7 @@ class ArtifactService:
+                         _json_dumps({"ffprobe": metadata}),
+                     ),
+                 )
+-            with output.open("rb") as source:
++            with io_path(output).open("rb") as source:
+                 published, published_created = self.store.publish(
+                     storage_key,
+                     source,
+@@ -230,7 +231,7 @@ class ArtifactService:
+                 return self._response(row, artifact_id if current else None)
+         finally:
+             if published is not None and published_created and not keep_published:
+-                published.unlink(missing_ok=True)
++                io_path(published).unlink(missing_ok=True)
+             if not committed:
+                 with self.database.write(immediate=True) as connection:
+                     connection.execute(
+@@ -241,7 +242,7 @@ class ArtifactService:
+ 
+     def reconcile_files(self) -> int:
+         """Remove orphan/stale files without touching ready or live pending artifacts."""
+-        root = self.store.root
++        root = io_path(self.store.root, force_extended=True)
+         if not root.exists():
+             return 0
+         with self.database.read() as connection:
+@@ -282,10 +283,10 @@ class ArtifactService:
+         if job is None or job["status"] != "succeeded":
+             raise ServiceError(409, "artifact_not_ready", "成片任务未成功完成")
+         path = self.store.resolve(artifact["storage_key"])
+-        if not path.is_file():
++        if not io_path(path).is_file():
+             raise ServiceError(410, "artifact_missing", "成片文件不可用，请重试渲染")
+         if (
+-            path.stat().st_size != int(artifact["size_bytes"])
++            io_path(path).stat().st_size != int(artifact["size_bytes"])
+             or hash_file(path) != artifact["content_hash"]
+         ):
+             raise ServiceError(410, "artifact_corrupt", "成片文件校验失败，请重试渲染")
+diff --git a/server/assets.py b/server/assets.py
+index f5e44c6..4cfffe6 100644
+--- a/server/assets.py
++++ b/server/assets.py
+@@ -18,6 +18,7 @@ from typing import Any
+ from starlette.datastructures import UploadFile
+ 
+ from core.editor import _run
++from core.filesystem import comparison_path, io_path
+ from core.pipeline import probe_source_metadata
+ from core.schemas import Upload
+ from server.config import Settings
+@@ -318,7 +319,7 @@ class AssetService:
+             )
+         display_name = _display_name(upload.filename)
+         staging_dir = self.settings.work_root / "uploads"
+-        staging_dir.mkdir(parents=True, exist_ok=True)
++        io_path(staging_dir).mkdir(parents=True, exist_ok=True)
+         staging = staging_dir / f"{uuid.uuid4().hex}.upload"
+         digest = hashlib.sha256()
+         size = 0
+@@ -327,7 +328,7 @@ class AssetService:
+         keep_published = False
+         try:
+             try:
+-                with staging.open("xb") as output:
++                with io_path(staging).open("xb") as output:
+                     while True:
+                         chunk = await upload.read(_UPLOAD_CHUNK)
+                         if not chunk:
+@@ -382,7 +383,7 @@ class AssetService:
+                 f"{project_id}/{asset_id}.mp4" if media_type == "video"
+                 else f"{project_id}/{asset_id}.audio"
+             )
+-            with staging.open("rb") as source:
++            with io_path(staging).open("rb") as source:
+                 published, published_created = self.store.publish(
+                     storage_key,
+                     source,
+@@ -456,9 +457,9 @@ class AssetService:
+             keep_published = True
+             return response, True
+         finally:
+-            staging.unlink(missing_ok=True)
++            io_path(staging).unlink(missing_ok=True)
+             if published is not None and published_created and not keep_published:
+-                published.unlink(missing_ok=True)
++                io_path(published).unlink(missing_ok=True)
+ 
+     @staticmethod
+     def _proxy_meta_path(target: Path) -> Path:
+@@ -472,6 +473,7 @@ class AssetService:
+         Hashing the derivative is linear file I/O (no FFmpeg subprocess/decode on
+         cache hits) and catches non-zero, zero-byte and same-size corruption.
+         """
++        target = io_path(target)
+         if not target.is_file():
+             return False
+         try:
+@@ -508,6 +510,7 @@ class AssetService:
+ 
+     def _acquire_proxy_lock(self, lock_path: Path) -> str:
+         """Cross-thread/process lock for one derived cache entry (crash-stale)."""
++        lock_path = io_path(lock_path)
+         token = uuid.uuid4().hex
+         stale_after = self._proxy_stale_after()
+         deadline = time.monotonic() + 60.0
+@@ -541,6 +544,7 @@ class AssetService:
+ 
+     @staticmethod
+     def _release_proxy_lock(lock_path: Path, token: str) -> None:
++        lock_path = io_path(lock_path)
+         try:
+             if lock_path.is_file() and lock_path.read_text(encoding="utf-8").strip() == token:
+                 lock_path.unlink(missing_ok=True)
+@@ -549,11 +553,11 @@ class AssetService:
+ 
+     def _register_proxy_staging(self, path: Path) -> None:
+         with self._active_proxy_lock:
+-            self._active_proxy_staging.add(path.resolve())
++            self._active_proxy_staging.add(comparison_path(path.resolve()))
+ 
+     def _unregister_proxy_staging(self, path: Path) -> None:
+         with self._active_proxy_lock:
+-            self._active_proxy_staging.discard(path.resolve())
++            self._active_proxy_staging.discard(comparison_path(path.resolve()))
+ 
+     def proxy_path(
+         self, owner_id: str, project_id: str, asset_id: str,
+@@ -585,7 +589,7 @@ class AssetService:
+             raise ServiceError(422, "asset_not_usable", "素材没有可代理的视频流")
+         audio_stream = probe.get("audio_stream_index")
+         staging_dir = self.settings.work_root / "proxies" / project_id
+-        staging_dir.mkdir(parents=True, exist_ok=True)
++        io_path(staging_dir).mkdir(parents=True, exist_ok=True)
+         staging = staging_dir / f"{cache_id}-{uuid.uuid4().hex}.mp4"
+         lock_path = staging_dir / f"{cache_id}.lock"
+         meta_path = self._proxy_meta_path(target)
+@@ -612,20 +616,20 @@ class AssetService:
+                     args.extend(["-c:a", "aac", "-ar", "48000", "-ac", "2"])
+                 else:
+                     args.append("-an")
+-                args.append(str(staging))
++                args.append(str(io_path(staging)))
+                 _run("ffmpeg", "生成浏览器代理", args)
+                 _run("ffmpeg", "完整解码浏览器代理", [
+                     "-v", "error", "-xerror", "-i", str(staging), "-f", "null", "-",
+                 ])
+-                if not staging.is_file() or staging.stat().st_size <= 0:
++                if not io_path(staging).is_file() or io_path(staging).stat().st_size <= 0:
+                     raise RuntimeError("proxy staging empty")
+                 digest = hash_file(staging)
+-                size = staging.stat().st_size
++                size = io_path(staging).stat().st_size
+                 # Controlled derivative repair: invalid/legacy cache is replaced
+                 # atomically under the per-entry lock; original media is untouched.
+-                target.unlink(missing_ok=True)
+-                meta_path.unlink(missing_ok=True)
+-                with staging.open("rb") as stream:
++                io_path(target).unlink(missing_ok=True)
++                io_path(meta_path).unlink(missing_ok=True)
++                with io_path(staging).open("rb") as stream:
+                     published, _ = self.proxy_store.publish(
+                         key, stream, expected_sha256=digest, expected_size=size,
+                     )
+@@ -647,7 +651,7 @@ class AssetService:
+                 ) from exc
+             finally:
+                 self._unregister_proxy_staging(staging)
+-                staging.unlink(missing_ok=True)
++                io_path(staging).unlink(missing_ok=True)
+         finally:
+             self._release_proxy_lock(lock_path, lock_token)
+ 
+@@ -673,7 +677,7 @@ class AssetService:
+             except OSError:
+                 return False
+ 
+-        root = self.store.root
++        root = io_path(self.store.root, force_extended=True)
+         if root.exists():
+             for path in root.rglob("*"):
+                 if not path.is_file():
+@@ -685,7 +689,7 @@ class AssetService:
+                         removed["media_orphans_removed"] += 1
+                     except OSError:
+                         pass
+-        uploads = self.settings.work_root / "uploads"
++        uploads = io_path(self.settings.work_root / "uploads", force_extended=True)
+         if uploads.exists():
+             for path in uploads.glob("*.upload"):
+                 if path.is_file() and is_stale(path):
+@@ -696,7 +700,7 @@ class AssetService:
+                         pass
+         # Derived proxy staging only: project-scoped derivatives and legacy flat
+         # crash leftovers; never touch proxy caches, artifacts or source media.
+-        proxies = self.settings.work_root / "proxies"
++        proxies = io_path(self.settings.work_root / "proxies", force_extended=True)
+         if proxies.exists():
+             with self._active_proxy_lock:
+                 active = set(self._active_proxy_staging)
+@@ -704,7 +708,7 @@ class AssetService:
+                 if not path.is_file():
+                     continue
+                 try:
+-                    if path.resolve() in active:
++                    if comparison_path(path.resolve()) in active:
+                         continue
+                 except OSError:
+                     continue
+@@ -747,11 +751,11 @@ class AssetService:
+                 409, "asset_metadata_incomplete", "素材元数据不完整，不能读取",
+             )
+         path = self.store.resolve(row["storage_key"])
+-        if not path.is_file():
++        if not io_path(path).is_file():
+             raise ServiceError(410, "media_missing", "素材文件不可用，请重新上传")
+         try:
+             valid = (
+-                path.stat().st_size == int(row["size_bytes"])
++                io_path(path).stat().st_size == int(row["size_bytes"])
+                 and hash_file(path) == row["content_hash"]
+             )
+         except OSError as exc:
+diff --git a/server/cache.py b/server/cache.py
+index 499150b..bdc4625 100644
+--- a/server/cache.py
++++ b/server/cache.py
+@@ -16,6 +16,7 @@ from typing import Any, BinaryIO, Mapping, Sequence
+ 
+ from jsonschema import Draft202012Validator
+ 
++from core.filesystem import io_path
+ from server.database import Database
+ from server.services import ResourceService, ServiceError, _json_dumps, _json_loads
+ 
+@@ -38,7 +39,7 @@ def hash_stream(stream: BinaryIO, *, chunk_size: int = 1024 * 1024) -> str:
+ 
+ 
+ def hash_file(path: Path | str, *, chunk_size: int = 1024 * 1024) -> str:
+-    with Path(path).open("rb") as stream:
++    with io_path(path).open("rb") as stream:
+         return hash_stream(stream, chunk_size=chunk_size)
+ 
+ 
+diff --git a/server/database.py b/server/database.py
+index acfddff..7e58514 100644
+--- a/server/database.py
++++ b/server/database.py
+@@ -19,6 +19,7 @@ from datetime import datetime, timezone
+ from pathlib import Path
+ from typing import Iterator, Sequence
+ 
++from core.filesystem import io_path
+ from server.config import Settings
+ 
+ SCHEMA_VERSION = 2
+@@ -338,7 +339,7 @@ class Database:
+ 
+     def _connect_raw(self) -> sqlite3.Connection:
+         connection = sqlite3.connect(
+-            self.path,
++            io_path(self.path),
+             timeout=5.0,
+             isolation_level=None,
+             check_same_thread=False,
+@@ -449,7 +450,7 @@ class Database:
+         with self._init_lock:
+             if self._initialized:
+                 return
+-            self.settings.data_dir.mkdir(parents=True, exist_ok=True)
++            io_path(self.settings.data_dir).mkdir(parents=True, exist_ok=True)
+             connection = self._connect_raw()
+             try:
+                 version, _, tables = self._inspect(connection)
+@@ -520,7 +521,7 @@ class Database:
+         The source transaction remains open.  A temporary backup is never exposed
+         as a completed restore point, and a failed backup aborts before any DDL.
+         """
+-        self.settings.backups_dir.mkdir(parents=True, exist_ok=True)
++        io_path(self.settings.backups_dir).mkdir(parents=True, exist_ok=True)
+         stamp = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%S%fZ")
+         final = self.settings.backups_dir / (
+             f"pre-v{target_version}-{stamp}-{uuid.uuid4().hex}.sqlite3"
+@@ -529,7 +530,7 @@ class Database:
+         destination: sqlite3.Connection | None = None
+         snapshot: sqlite3.Connection | None = None
+         try:
+-            destination = sqlite3.connect(temporary, isolation_level=None)
++            destination = sqlite3.connect(io_path(temporary), isolation_level=None)
+             # sqlite3.Connection.backup() on the same connection that holds an
+             # open write transaction can wait indefinitely.  Keep ``source`` as
+             # the BEGIN IMMEDIATE writer guard, and take the consistent snapshot
+@@ -544,14 +545,14 @@ class Database:
+             snapshot = None
+             destination.close()
+             destination = None
+-            os.replace(temporary, final)
++            os.replace(io_path(temporary), io_path(final))
+             return final
+         except BaseException as exc:
+             if snapshot is not None:
+                 snapshot.close()
+             if destination is not None:
+                 destination.close()
+-            temporary.unlink(missing_ok=True)
++            io_path(temporary).unlink(missing_ok=True)
+             if isinstance(exc, MigrationError):
+                 raise
+             raise MigrationError("Consistent pre-migration backup failed") from exc
+diff --git a/server/services.py b/server/services.py
+index a85a459..8b2582b 100644
+--- a/server/services.py
++++ b/server/services.py
+@@ -12,6 +12,7 @@ from dataclasses import dataclass
+ from datetime import datetime, timezone
+ from typing import Any, Mapping
+ 
++from core.filesystem import comparison_path, io_path
+ from server.database import Database
+ from server.models import (
+     AuthResponse,
+@@ -673,9 +674,9 @@ class ProjectService:
+             for root in (settings.media_root, settings.artifact_root, settings.proxy_root):
+                 try:
+                     target = (root / project_id).resolve()
+-                    target.relative_to(root.resolve())
+-                    if target != root.resolve():
+-                        shutil.rmtree(target)
++                    comparison_path(target).relative_to(comparison_path(root.resolve()))
++                    if comparison_path(target) != comparison_path(root.resolve()):
++                        shutil.rmtree(io_path(target, force_extended=True))
+                 except FileNotFoundError:
+                     pass
+                 except (OSError, ValueError):
+@@ -687,9 +688,9 @@ class ProjectService:
+             try:
+                 proxies_root = (settings.work_root / "proxies").resolve()
+                 staging_target = (proxies_root / project_id).resolve()
+-                staging_target.relative_to(proxies_root)
+-                if staging_target != proxies_root:
+-                    shutil.rmtree(staging_target)
++                comparison_path(staging_target).relative_to(comparison_path(proxies_root))
++                if comparison_path(staging_target) != comparison_path(proxies_root):
++                    shutil.rmtree(io_path(staging_target, force_extended=True))
+             except FileNotFoundError:
+                 pass
+             except (OSError, ValueError):
+@@ -702,12 +703,12 @@ class ProjectService:
+                     character not in "0123456789abcdef" for character in job_id
+                 ):
+                     continue
+-                for candidate in settings.work_root.glob(f"{job_id}-*"):
++                for candidate in io_path(settings.work_root, force_extended=True).glob(f"{job_id}-*"):
+                     try:
+                         target = candidate.resolve()
+-                        target.relative_to(settings.work_root.resolve())
+-                        if target.parent == settings.work_root.resolve():
+-                            shutil.rmtree(target)
++                        comparison_path(target).relative_to(comparison_path(settings.work_root.resolve()))
++                        if comparison_path(target.parent) == comparison_path(settings.work_root.resolve()):
++                            shutil.rmtree(io_path(target, force_extended=True))
+                     except FileNotFoundError:
+                         pass
+                     except (OSError, ValueError):
+diff --git a/server/storage.py b/server/storage.py
+index 561b109..732c207 100644
+--- a/server/storage.py
++++ b/server/storage.py
+@@ -8,44 +8,10 @@ import uuid
+ from pathlib import Path, PurePosixPath
+ from typing import BinaryIO
+ 
++from core.filesystem import comparison_path as _comparison_path, io_path as _io_path
+ from server.cache import hash_file
+ 
+ 
+-def _comparison_path(path: Path) -> Path:
+-    """Normalize only Windows' extended prefix for root containment comparison.
+-
+-    Keep the original resolved target for I/O.  Depending on whether another
+-    thread has just created the parent, Windows may return ``\\\\?\\C:\\...`` for
+-    one path and ``C:\\...`` for its equally resolved root.
+-    """
+-    value = str(path)
+-    if value.startswith("\\\\?\\UNC\\"):
+-        return Path("\\\\" + value[8:])
+-    if value.startswith("\\\\?\\"):
+-        return Path(value[4:])
+-    return path
+-
+-
+-def _io_path(path: Path) -> Path:
+-    """Adapt only long Windows filesystem operands, not logical/public paths.
+-
+-    Use the directory-safe MAX_PATH boundary (260 - 12), including for parents
+-    of not-yet-created files.  Temporary names can cross this boundary even
+-    when the destination does not.  Keep short/relative and POSIX I/O unchanged.
+-    abspath is lexical: containment/symlink resolution remains resolve()'s job.
+-    """
+-    if os.name != "nt":
+-        return path
+-    value = os.path.abspath(path)
+-    if value.startswith("\\\\?\\"):
+-        return Path(value)
+-    if len(value) < 248:
+-        return path
+-    if value.startswith("\\\\"):
+-        return Path("\\\\?\\UNC\\" + value[2:])
+-    return Path("\\\\?\\" + value)
+-
+-
+ def _fsync_directory(path: Path) -> None:
+     if os.name != "posix":
+         return
+diff --git a/server/timeline_render.py b/server/timeline_render.py
+index 82bcb0f..16a5475 100644
+--- a/server/timeline_render.py
++++ b/server/timeline_render.py
+@@ -5,6 +5,8 @@ import json
+ import sqlite3
+ from html import escape
+ from pathlib import Path
++from core.filesystem import io_path
++from core.editor import _ffmpeg_path, _subtitles_filter
+ from tempfile import TemporaryDirectory
+ from typing import Any
+ 
+@@ -106,7 +108,7 @@ class TimelineRenderer:
+             raise ServiceError(422, "empty_timeline", "Timeline没有可渲染的视频片段")
+         context.check(progress=0.05)
+         workdir = self.settings.work_root / f"{claimed.job_id}-{claimed.attempt}" / "timeline-render"
+-        workdir.mkdir(parents=True, exist_ok=True)
++        io_path(workdir).mkdir(parents=True, exist_ok=True)
+         result = self._render(timeline, workdir, context)
+         expected_us = quantized_duration_us(timeline)
+         artifact = self.artifacts.publish(
+@@ -149,7 +151,7 @@ class TimelineRenderer:
+             effects.append("已静音原声")
+         if any(clip for track in timeline.tracks if track.role == "music" for clip in track.clips if not clip.muted):
+             effects.append("已加入背景配乐")
+-        with TemporaryDirectory(prefix=".timeline-", dir=workdir.resolve()) as directory:
++        with TemporaryDirectory(prefix=".timeline-", dir=io_path(workdir.resolve(), force_extended=True)) as directory:
+             temp = Path(directory)
+             context.check(progress=0.1)
+             base, fade_map, fade_count, fade_warning = self._video(timeline, temp, context)
+@@ -162,13 +164,13 @@ class TimelineRenderer:
+             vtt_path = None
+             if subtitles:
+                 vtt_path = temp / "captions.vtt"
+-                vtt_path.write_text(subtitles, encoding="utf-8")
++                io_path(vtt_path).write_text(subtitles, encoding="utf-8")
+             pending = temp / "pending.mp4"
+             self._mux(timeline, base, audio_files, vtt_path, pending, temp, context)
+             context.check(progress=0.9)
+-            if output.exists():
++            if io_path(output).exists():
+                 raise ServiceError(409, "render_output_exists", "当前attempt已有输出，未覆盖")
+-            pending.replace(output)
++            io_path(pending).replace(io_path(output))
+         return {"output": output, "warnings": warnings, "effects": effects, "subtitles_vtt": subtitles}
+ 
+     def _video(
+@@ -219,12 +221,12 @@ class TimelineRenderer:
+             self._black(timeline, total_frames - previous_end, temp / name, context)
+             files.append(name)
+         manifest = temp / "video.ffconcat"
+-        manifest.write_text("\n".join(f"file '{name}'" for name in files) + "\n", encoding="ascii")
++        io_path(manifest).write_text("\n".join(f"file '{name}'" for name in files) + "\n", encoding="ascii")
+         base = temp / "base.mov"
+         _run("ffmpeg", "合成Timeline画面", [
+             "-hide_banner", "-loglevel", "error", "-xerror", "-f", "concat", "-safe", "0",
+-            "-i", manifest.name, "-map", "0:v:0", "-c", "copy", str(base),
+-        ], cwd=temp, cancel_event=context.cancel_event)
++            "-i", _ffmpeg_path(manifest), "-map", "0:v:0", "-c", "copy", str(base),
++        ], cancel_event=context.cancel_event)
+         fade_warning = None
+         if timeline.metadata.get("fade"):
+             if len(clips) > 1 and any(value == 0 for value in fades):
+@@ -395,7 +397,7 @@ class TimelineRenderer:
+             args.extend(["-f", "lavfi", "-i", f"anullsrc=r={sample_rate}:cl=stereo", "-map", "1:a:0"])
+         args.extend(["-map", "0:v:0"])
+         if vtt is not None:
+-            args.extend(["-vf", f"subtitles={vtt.name}", "-c:v", "libx264", "-preset", "veryfast", "-crf", "20"])
++            args.extend(["-vf", _subtitles_filter(vtt), "-c:v", "libx264", "-preset", "veryfast", "-crf", "20"])
+         else:
+             args.extend(["-c:v", "copy"])
+         args.extend([
+@@ -403,4 +405,4 @@ class TimelineRenderer:
+             "-t", _seconds(quantized_duration_us(timeline)), "-movflags", "+faststart",
+             "-video_track_timescale", str(timeline.fps.num * 1000), str(output),
+         ])
+-        _run("ffmpeg", "封装Timeline成片", args, cwd=cwd, cancel_event=context.cancel_event)
++        _run("ffmpeg", "封装Timeline成片", args, cancel_event=context.cancel_event)

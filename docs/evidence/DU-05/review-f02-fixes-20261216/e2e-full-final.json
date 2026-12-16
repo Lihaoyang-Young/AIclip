@@ -1,0 +1,1313 @@
+{
+  "config": {
+    "argv": [
+      "C:\\Program Files\\nodejs\\node.exe",
+      "C:\\Users\\lpp\\AppData\\Local\\Temp\\opencode\\AIclip-recovery-du05-f02fix-20261216\\web\\node_modules\\@playwright\\test\\cli.js",
+      "test",
+      "--reporter=list,json"
+    ],
+    "configFile": "C:\\Users\\lpp\\AppData\\Local\\Temp\\opencode\\AIclip-recovery-du05-f02fix-20261216\\web\\playwright.config.ts",
+    "rootDir": "C:/Users/lpp/AppData/Local/Temp/opencode/AIclip-recovery-du05-f02fix-20261216/web/e2e",
+    "failOnFlakyTests": false,
+    "forbidOnly": false,
+    "fullyParallel": false,
+    "globalSetup": "C:\\Users\\lpp\\AppData\\Local\\Temp\\opencode\\AIclip-recovery-du05-f02fix-20261216\\web\\e2e\\global-setup.ts",
+    "globalTeardown": null,
+    "globalTimeout": 0,
+    "grep": {},
+    "grepInvert": null,
+    "maxFailures": 0,
+    "metadata": {
+      "actualWorkers": 1
+    },
+    "preserveOutput": "always",
+    "projects": [
+      {
+        "outputDir": "C:/Users/lpp/AppData/Local/Temp/opencode/AIclip-recovery-du05-f02fix-20261216/web/test-results",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "id": "",
+        "name": "",
+        "testDir": "C:/Users/lpp/AppData/Local/Temp/opencode/AIclip-recovery-du05-f02fix-20261216/web/e2e",
+        "testIgnore": [],
+        "testMatch": [
+          "**/*.@(spec|test).?(c|m)[jt]s?(x)"
+        ],
+        "timeout": 30000
+      }
+    ],
+    "filteredProjects": [
+      {
+        "grep": {},
+        "grepInvert": null,
+        "outputDir": "C:\\Users\\lpp\\AppData\\Local\\Temp\\opencode\\AIclip-recovery-du05-f02fix-20261216\\web\\test-results",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "name": "",
+        "testDir": "C:\\Users\\lpp\\AppData\\Local\\Temp\\opencode\\AIclip-recovery-du05-f02fix-20261216\\web\\e2e",
+        "snapshotDir": "C:\\Users\\lpp\\AppData\\Local\\Temp\\opencode\\AIclip-recovery-du05-f02fix-20261216\\web\\e2e",
+        "testIgnore": [],
+        "testMatch": "**/*.@(spec|test).?(c|m)[jt]s?(x)",
+        "timeout": 30000,
+        "use": {
+          "baseURL": "http://127.0.0.1:15173",
+          "browserName": "chromium",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "trace": "retain-on-failure",
+          "screenshot": "only-on-failure"
+        },
+        "dependencies": [],
+        "ignoreSnapshots": false,
+        "webServer": [],
+        "__projectId": ""
+      }
+    ],
+    "quiet": false,
+    "reporter": [
+      [
+        "list"
+      ],
+      [
+        "json"
+      ]
+    ],
+    "reportSlowTests": {
+      "max": 5,
+      "threshold": 300000
+    },
+    "shard": null,
+    "tags": [],
+    "updateSnapshots": "default",
+    "updateSourceMethod": "patch",
+    "version": "1.66.0",
+    "workers": 1,
+    "webServer": null
+  },
+  "suites": [
+    {
+      "title": "du01.spec.ts",
+      "file": "du01.spec.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [
+        {
+          "title": "project home reads real API metadata and both entries create real projects",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 30000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 1690,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-16T04:11:53.534Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "3b7d78dbf4dbe1b65c9e-98078e8ac8d48ed70335",
+          "file": "du01.spec.ts",
+          "line": 5,
+          "column": 1
+        },
+        {
+          "title": "four-stage navigation and project deep-link refresh stay usable",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 30000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 3336,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-16T04:11:55.379Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "3b7d78dbf4dbe1b65c9e-6a5b634a01ba83a549dd",
+          "file": "du01.spec.ts",
+          "line": 21,
+          "column": 1
+        },
+        {
+          "title": "a disconnected metadata request produces a visible error and retry recovers",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 30000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 2059,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-16T04:11:58.720Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "3b7d78dbf4dbe1b65c9e-817e40195316ebc5695c",
+          "file": "du01.spec.ts",
+          "line": 40,
+          "column": 1
+        },
+        {
+          "title": "1024px layout keeps project navigation and workspace controls in view",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 30000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 1984,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-16T04:12:00.783Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "3b7d78dbf4dbe1b65c9e-0b5081026334d685a6b4",
+          "file": "du01.spec.ts",
+          "line": 53,
+          "column": 1
+        },
+        {
+          "title": "FastAPI serves the built project SPA deep link without a blank refresh",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 30000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 1980,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-16T04:12:02.773Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "3b7d78dbf4dbe1b65c9e-3cbfd374228d937a5cc4",
+          "file": "du01.spec.ts",
+          "line": 66,
+          "column": 1
+        },
+        {
+          "title": "capture authenticated project home and workspace review screenshots",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 30000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 1968,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-16T04:12:04.758Z",
+                  "annotations": [],
+                  "attachments": [
+                    {
+                      "name": "home",
+                      "contentType": "image/png",
+                      "path": "C:\\Users\\lpp\\AppData\\Local\\Temp\\opencode\\AIclip-recovery-du05-f02fix-20261216\\docs\\evidence\\DU-05\\review-f02-fixes-20261216\\attachments\\e2e-full-final-0-home.png"
+                    },
+                    {
+                      "name": "workspace",
+                      "contentType": "image/png",
+                      "path": "C:\\Users\\lpp\\AppData\\Local\\Temp\\opencode\\AIclip-recovery-du05-f02fix-20261216\\docs\\evidence\\DU-05\\review-f02-fixes-20261216\\attachments\\e2e-full-final-1-workspace.png"
+                    }
+                  ]
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "3b7d78dbf4dbe1b65c9e-4b8d4d22bff5af078341",
+          "file": "du01.spec.ts",
+          "line": 78,
+          "column": 1
+        }
+      ]
+    },
+    {
+      "title": "du02.spec.ts",
+      "file": "du02.spec.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [
+        {
+          "title": "register, logout/login, two-project lifecycle, refresh and second-user isolation",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 90000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 5032,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-16T04:12:06.755Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "04bed8e84aeb84dc73d1-e6ed3ab9c10c6aed05a0",
+          "file": "du02.spec.ts",
+          "line": 4,
+          "column": 1
+        },
+        {
+          "title": "small screens keep registration, logout and real project creation reachable",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 30000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 1620,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-16T04:12:11.791Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "04bed8e84aeb84dc73d1-6195e2e47edb3d1e7bd0",
+          "file": "du02.spec.ts",
+          "line": 59,
+          "column": 1
+        }
+      ]
+    },
+    {
+      "title": "du03.spec.ts",
+      "file": "du03.spec.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [
+        {
+          "title": "upload a real MP4, preview it and recover the Asset after refresh",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 30000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 2779,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-16T04:12:13.441Z",
+                  "annotations": [],
+                  "attachments": [
+                    {
+                      "name": "du03-asset-workspace",
+                      "contentType": "image/png",
+                      "path": "C:\\Users\\lpp\\AppData\\Local\\Temp\\opencode\\AIclip-recovery-du05-f02fix-20261216\\docs\\evidence\\DU-05\\review-f02-fixes-20261216\\attachments\\e2e-full-final-2-du03-asset-workspace.png"
+                    }
+                  ]
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "8e9aad73e4f59405cfde-53f4105253a110c546cc",
+          "file": "du03.spec.ts",
+          "line": 34,
+          "column": 1
+        },
+        {
+          "title": "local audio uploads, previews and reaches assessment only as selected music",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 30000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 4030,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-16T04:12:16.224Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "8e9aad73e4f59405cfde-2446015a64824e1b65b9",
+          "file": "du03.spec.ts",
+          "line": 90,
+          "column": 1
+        },
+        {
+          "title": "a lost successful upload response retries with the same key without duplication",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 30000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 2262,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-16T04:12:20.259Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "8e9aad73e4f59405cfde-ff771d62bc4d2998e76c",
+          "file": "du03.spec.ts",
+          "line": 110,
+          "column": 1
+        },
+        {
+          "title": "Chromium completes assessment, approvals, real Worker FFmpeg render and download",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 90000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 7350,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-16T04:12:22.528Z",
+                  "annotations": [],
+                  "attachments": [
+                    {
+                      "name": "du03-real-worker-workflow",
+                      "contentType": "image/png",
+                      "path": "C:\\Users\\lpp\\AppData\\Local\\Temp\\opencode\\AIclip-recovery-du05-f02fix-20261216\\docs\\evidence\\DU-05\\review-f02-fixes-20261216\\attachments\\e2e-full-final-3-du03-real-worker-workflow.png"
+                    }
+                  ]
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "8e9aad73e4f59405cfde-78964e51c648b13aa495",
+          "file": "du03.spec.ts",
+          "line": 169,
+          "column": 1
+        }
+      ]
+    },
+    {
+      "title": "du04-playback.spec.ts",
+      "file": "du04-playback.spec.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [
+        {
+          "title": "real Chromium playback crosses trimmed clip, gap, next clip and looped selected-range tail without rewinding",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 180000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 8666,
+                  "errors": [],
+                  "stdout": [
+                    {
+                      "text": "[b2-playback] {\"finalPlayhead\":4500000,\"sampleCount\":156,\"playingSamples\":147,\"redSamples\":12,\"gapSamples\":32,\"blueSamples\":23,\"tailSamples\":44,\"musicTimeMin\":0.2,\"musicTimeMax\":0.752,\"wraps\":8,\"tailWraps\":2}\n"
+                    }
+                  ],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-16T04:12:29.917Z",
+                  "annotations": [],
+                  "attachments": [
+                    {
+                      "name": "b2-playback-summary.json",
+                      "contentType": "application/json",
+                      "path": "C:\\Users\\lpp\\AppData\\Local\\Temp\\opencode\\AIclip-recovery-du05-f02fix-20261216\\docs\\evidence\\DU-05\\review-f02-fixes-20261216\\attachments\\e2e-full-final-4-b2-playback-summary_json.json"
+                    }
+                  ]
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "bd99325a2100751b6238-82feaa00c2fb2eb8d407",
+          "file": "du04-playback.spec.ts",
+          "line": 95,
+          "column": 1
+        },
+        {
+          "title": "real 409 conflict keeps the draft across reload and resubmits against the latest revision",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 120000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 4296,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-16T04:12:38.588Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "bd99325a2100751b6238-dd53c6221ada0d9ad38a",
+          "file": "du04-playback.spec.ts",
+          "line": 227,
+          "column": 1
+        },
+        {
+          "title": "real WebAudio gain produces proportionally louder PCM RMS above 1 and cleans up on navigation",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 120000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 7321,
+                  "errors": [],
+                  "stdout": [
+                    {
+                      "text": "[b2-webaudio] {\"lowRms\":0.008837964621509004,\"highRms\":0.13261382305733457,\"ratio\":15.00501854630551,\"lowState\":{\"taps\":1,\"gainValues\":[0.10000000149011612],\"contextStates\":[\"running\"],\"resumes\":0,\"closes\":0,\"disconnects\":0},\"highState\":{\"taps\":1,\"gainValues\":[1.5],\"contextStates\":[\"running\"],\"resumes\":0,\"closes\":0,\"disconnects\":0},\"lowAudio\":{\"count\":1,\"first\":{\"currentTime\":1.9489,\"paused\":false,\"readyState\":4,\"ended\":false,\"volume\":1,\"muted\":false,\"playbackRate\":1,\"src\":\"/api/projects/5afbe111-c544-48fe-a604-7b850f80aa9a/assets/5a74c32ea6754dfa9f6447d37d504a99/media\",\"clipId\":\"clip-ab12f750c90840e6aaedbe36\"}},\"highAudio\":{\"count\":1,\"first\":{\"currentTime\":1.9143,\"paused\":false,\"readyState\":4,\"ended\":false,\"volume\":1,\"muted\":false,\"playbackRate\":1,\"src\":\"/api/projects/5afbe111-c544-48fe-a604-7b850f80aa9a/assets/5a74c32ea6754dfa9f6447d37d504a99/media\",\"clipId\":\"clip-ab12f750c90840e6aaedbe36\"}}}\n"
+                    },
+                    {
+                      "text": "[b2-cleanup] {\"taps\":1,\"gainValues\":[1.5],\"contextStates\":[\"closed\"],\"closes\":1,\"disconnects\":2}\n"
+                    }
+                  ],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-16T04:12:42.898Z",
+                  "annotations": [],
+                  "attachments": [
+                    {
+                      "name": "b2-webaudio-gain.json",
+                      "contentType": "application/json",
+                      "path": "C:\\Users\\lpp\\AppData\\Local\\Temp\\opencode\\AIclip-recovery-du05-f02fix-20261216\\docs\\evidence\\DU-05\\review-f02-fixes-20261216\\attachments\\e2e-full-final-5-b2-webaudio-gain_json.json"
+                    }
+                  ]
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "bd99325a2100751b6238-8b39c050058f34b8e6da",
+          "file": "du04-playback.spec.ts",
+          "line": 296,
+          "column": 1
+        },
+        {
+          "title": "real Chromium without AudioContext clearly marks >1 volume as approximate preview",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 120000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 2825,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-16T04:12:50.225Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "bd99325a2100751b6238-8369b6dbbafc2f8c93e9",
+          "file": "du04-playback.spec.ts",
+          "line": 520,
+          "column": 1
+        }
+      ]
+    },
+    {
+      "title": "du04.spec.ts",
+      "file": "du04.spec.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [
+        {
+          "title": "Chromium edits each Timeline operation with immediate preview and real FFmpeg export",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 300000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 57993,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [
+                    {
+                      "text": ""
+                    },
+                    {
+                      "text": ""
+                    },
+                    {
+                      "text": ""
+                    },
+                    {
+                      "text": ""
+                    },
+                    {
+                      "text": ""
+                    },
+                    {
+                      "text": ""
+                    },
+                    {
+                      "text": ""
+                    },
+                    {
+                      "text": ""
+                    },
+                    {
+                      "text": ""
+                    },
+                    {
+                      "text": ""
+                    },
+                    {
+                      "text": ""
+                    },
+                    {
+                      "text": ""
+                    },
+                    {
+                      "text": ""
+                    },
+                    {
+                      "text": ""
+                    },
+                    {
+                      "text": ""
+                    },
+                    {
+                      "text": ""
+                    },
+                    {
+                      "text": ""
+                    },
+                    {
+                      "text": ""
+                    },
+                    {
+                      "text": ""
+                    },
+                    {
+                      "text": ""
+                    },
+                    {
+                      "text": ""
+                    },
+                    {
+                      "text": ""
+                    },
+                    {
+                      "text": ""
+                    },
+                    {
+                      "text": ""
+                    },
+                    {
+                      "text": ""
+                    },
+                    {
+                      "text": ""
+                    },
+                    {
+                      "text": ""
+                    },
+                    {
+                      "text": ""
+                    },
+                    {
+                      "text": ""
+                    },
+                    {
+                      "text": ""
+                    },
+                    {
+                      "text": ""
+                    },
+                    {
+                      "text": ""
+                    },
+                    {
+                      "text": ""
+                    },
+                    {
+                      "text": ""
+                    },
+                    {
+                      "text": ""
+                    },
+                    {
+                      "text": ""
+                    },
+                    {
+                      "text": ""
+                    },
+                    {
+                      "text": ""
+                    },
+                    {
+                      "text": ""
+                    },
+                    {
+                      "text": ""
+                    },
+                    {
+                      "text": ""
+                    },
+                    {
+                      "text": ""
+                    },
+                    {
+                      "text": ""
+                    },
+                    {
+                      "text": ""
+                    },
+                    {
+                      "text": ""
+                    },
+                    {
+                      "text": ""
+                    },
+                    {
+                      "text": ""
+                    },
+                    {
+                      "text": ""
+                    },
+                    {
+                      "text": ""
+                    },
+                    {
+                      "text": ""
+                    },
+                    {
+                      "text": ""
+                    },
+                    {
+                      "text": ""
+                    },
+                    {
+                      "text": ""
+                    },
+                    {
+                      "text": ""
+                    },
+                    {
+                      "text": ""
+                    },
+                    {
+                      "text": ""
+                    },
+                    {
+                      "text": ""
+                    },
+                    {
+                      "text": ""
+                    },
+                    {
+                      "text": ""
+                    },
+                    {
+                      "text": ""
+                    },
+                    {
+                      "text": ""
+                    },
+                    {
+                      "text": ""
+                    },
+                    {
+                      "text": ""
+                    },
+                    {
+                      "text": ""
+                    },
+                    {
+                      "text": ""
+                    },
+                    {
+                      "text": ""
+                    },
+                    {
+                      "text": ""
+                    },
+                    {
+                      "text": ""
+                    },
+                    {
+                      "text": ""
+                    },
+                    {
+                      "text": ""
+                    },
+                    {
+                      "text": ""
+                    },
+                    {
+                      "text": ""
+                    },
+                    {
+                      "text": ""
+                    },
+                    {
+                      "text": ""
+                    },
+                    {
+                      "text": ""
+                    },
+                    {
+                      "text": ""
+                    },
+                    {
+                      "text": ""
+                    },
+                    {
+                      "text": ""
+                    },
+                    {
+                      "text": ""
+                    },
+                    {
+                      "text": ""
+                    },
+                    {
+                      "text": ""
+                    },
+                    {
+                      "text": ""
+                    },
+                    {
+                      "text": ""
+                    },
+                    {
+                      "text": ""
+                    },
+                    {
+                      "text": ""
+                    },
+                    {
+                      "text": ""
+                    },
+                    {
+                      "text": ""
+                    },
+                    {
+                      "text": ""
+                    },
+                    {
+                      "text": ""
+                    },
+                    {
+                      "text": ""
+                    },
+                    {
+                      "text": ""
+                    },
+                    {
+                      "text": ""
+                    },
+                    {
+                      "text": ""
+                    },
+                    {
+                      "text": ""
+                    },
+                    {
+                      "text": ""
+                    },
+                    {
+                      "text": ""
+                    },
+                    {
+                      "text": ""
+                    },
+                    {
+                      "text": ""
+                    },
+                    {
+                      "text": ""
+                    },
+                    {
+                      "text": ""
+                    },
+                    {
+                      "text": ""
+                    },
+                    {
+                      "text": ""
+                    },
+                    {
+                      "text": ""
+                    },
+                    {
+                      "text": ""
+                    },
+                    {
+                      "text": ""
+                    },
+                    {
+                      "text": ""
+                    },
+                    {
+                      "text": ""
+                    },
+                    {
+                      "text": ""
+                    },
+                    {
+                      "text": ""
+                    },
+                    {
+                      "text": ""
+                    }
+                  ],
+                  "retry": 0,
+                  "startTime": "2026-12-16T04:12:53.066Z",
+                  "annotations": [],
+                  "attachments": [
+                    {
+                      "name": "du04-01-add",
+                      "contentType": "video/mp4",
+                      "path": "C:\\Users\\lpp\\AppData\\Local\\Temp\\opencode\\AIclip-recovery-du05-f02fix-20261216\\web\\test-results\\du04-Chromium-edits-each-T-2a26f-view-and-real-FFmpeg-export\\attachments\\du04-01-add-7a8c9a01ef6e835a394d6228fc6f12b4bdb0cfa7.mp4"
+                    },
+                    {
+                      "name": "du04-02-trim",
+                      "contentType": "video/mp4",
+                      "path": "C:\\Users\\lpp\\AppData\\Local\\Temp\\opencode\\AIclip-recovery-du05-f02fix-20261216\\web\\test-results\\du04-Chromium-edits-each-T-2a26f-view-and-real-FFmpeg-export\\attachments\\du04-02-trim-09b8b47c310868903f38f8404c724f19eebf9ef3.mp4"
+                    },
+                    {
+                      "name": "du04-04-subtitle",
+                      "contentType": "video/mp4",
+                      "path": "C:\\Users\\lpp\\AppData\\Local\\Temp\\opencode\\AIclip-recovery-du05-f02fix-20261216\\web\\test-results\\du04-Chromium-edits-each-T-2a26f-view-and-real-FFmpeg-export\\attachments\\du04-04-subtitle-28825b0a86aab1eb2a80cc8ad2a2b20dadfd6c23.mp4"
+                    },
+                    {
+                      "name": "du04-05-music-length",
+                      "contentType": "video/mp4",
+                      "path": "C:\\Users\\lpp\\AppData\\Local\\Temp\\opencode\\AIclip-recovery-du05-f02fix-20261216\\web\\test-results\\du04-Chromium-edits-each-T-2a26f-view-and-real-FFmpeg-export\\attachments\\du04-05-music-length-e6383bfcc5bb2903049506c33366deb78f69a922.mp4"
+                    },
+                    {
+                      "name": "du04-06-music-move",
+                      "contentType": "video/mp4",
+                      "path": "C:\\Users\\lpp\\AppData\\Local\\Temp\\opencode\\AIclip-recovery-du05-f02fix-20261216\\web\\test-results\\du04-Chromium-edits-each-T-2a26f-view-and-real-FFmpeg-export\\attachments\\du04-06-music-move-5afad491ec2aa2cf7a1acbf20f755f0bb4de6698.mp4"
+                    },
+                    {
+                      "name": "du04-07-original-volume",
+                      "contentType": "video/mp4",
+                      "path": "C:\\Users\\lpp\\AppData\\Local\\Temp\\opencode\\AIclip-recovery-du05-f02fix-20261216\\web\\test-results\\du04-Chromium-edits-each-T-2a26f-view-and-real-FFmpeg-export\\attachments\\du04-07-original-volume-0e5ccf474758cc4bc1c14bd08f2c841a6ab06b0c.mp4"
+                    },
+                    {
+                      "name": "du04-08-reorder",
+                      "contentType": "video/mp4",
+                      "path": "C:\\Users\\lpp\\AppData\\Local\\Temp\\opencode\\AIclip-recovery-du05-f02fix-20261216\\web\\test-results\\du04-Chromium-edits-each-T-2a26f-view-and-real-FFmpeg-export\\attachments\\du04-08-reorder-6f2a02dea99af91d6f26a211491afe6a26addeaf.mp4"
+                    },
+                    {
+                      "name": "du04-09-replace",
+                      "contentType": "video/mp4",
+                      "path": "C:\\Users\\lpp\\AppData\\Local\\Temp\\opencode\\AIclip-recovery-du05-f02fix-20261216\\web\\test-results\\du04-Chromium-edits-each-T-2a26f-view-and-real-FFmpeg-export\\attachments\\du04-09-replace-c85fbe655460b8e465ed9ca28d256e1ee97e2b28.mp4"
+                    },
+                    {
+                      "name": "du04-10-delete-leaves-gap",
+                      "contentType": "video/mp4",
+                      "path": "C:\\Users\\lpp\\AppData\\Local\\Temp\\opencode\\AIclip-recovery-du05-f02fix-20261216\\web\\test-results\\du04-Chromium-edits-each-T-2a26f-view-and-real-FFmpeg-export\\attachments\\du04-10-delete-leaves-gap-40be8c4a305972f72470681adc1c070a274ca897.mp4"
+                    },
+                    {
+                      "name": "du04-11-video-move",
+                      "contentType": "video/mp4",
+                      "path": "C:\\Users\\lpp\\AppData\\Local\\Temp\\opencode\\AIclip-recovery-du05-f02fix-20261216\\web\\test-results\\du04-Chromium-edits-each-T-2a26f-view-and-real-FFmpeg-export\\attachments\\du04-11-video-move-8ba525c9bf067ff3cfa8efbf243a260a94a9fa2f.mp4"
+                    },
+                    {
+                      "name": "du04-timeline-final-screenshot",
+                      "contentType": "image/png",
+                      "path": "C:\\Users\\lpp\\AppData\\Local\\Temp\\opencode\\AIclip-recovery-du05-f02fix-20261216\\web\\test-results\\du04-Chromium-edits-each-T-2a26f-view-and-real-FFmpeg-export\\attachments\\du04-timeline-final-screenshot-053b240fcb31ca12399b1cea050813e35d5783b4.png"
+                    },
+                    {
+                      "name": "du04-final-probe",
+                      "contentType": "application/json",
+                      "path": "C:\\Users\\lpp\\AppData\\Local\\Temp\\opencode\\AIclip-recovery-du05-f02fix-20261216\\web\\test-results\\du04-Chromium-edits-each-T-2a26f-view-and-real-FFmpeg-export\\attachments\\du04-final-probe-24aeb28c05ebaf9dcd52cdace5400a2e0f12d75f.json"
+                    },
+                    {
+                      "name": "du04-final-ir",
+                      "contentType": "application/json",
+                      "path": "C:\\Users\\lpp\\AppData\\Local\\Temp\\opencode\\AIclip-recovery-du05-f02fix-20261216\\web\\test-results\\du04-Chromium-edits-each-T-2a26f-view-and-real-FFmpeg-export\\attachments\\du04-final-ir-c52d3e43f3c15bd776821c7663ab0c801be0dca2.json"
+                    }
+                  ]
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "a7d20ec34878a834b6ee-e6deb5e8a000536d78f0",
+          "file": "du04.spec.ts",
+          "line": 142,
+          "column": 1
+        },
+        {
+          "title": "Timeline playback error switches to a real proxy without an export job",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 30000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 2651,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-16T04:13:51.071Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "a7d20ec34878a834b6ee-7e43b422b1324d0e9f1b",
+          "file": "du04.spec.ts",
+          "line": 262,
+          "column": 1
+        }
+      ]
+    },
+    {
+      "title": "du05-recovery.spec.ts",
+      "file": "du05-recovery.spec.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [
+        {
+          "title": "F02 recovered detached video captions follow GUI linked move/delete and undo without relinking old audio",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 120000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 10574,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [
+                    {
+                      "text": "C:\\Users\\lpp\\AppData\\Local\\Temp\\opencode\\AIclip-phase3-du05\\.venv\\Lib\\site-packages\\fastapi\\testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.\r\n  from starlette.testclient import TestClient as TestClient  # noqa\r\n"
+                    },
+                    {
+                      "text": ""
+                    },
+                    {
+                      "text": ""
+                    }
+                  ],
+                  "retry": 0,
+                  "startTime": "2026-12-16T04:13:53.739Z",
+                  "annotations": [],
+                  "attachments": [
+                    {
+                      "name": "f02-browser",
+                      "contentType": "image/png",
+                      "path": "C:\\Users\\lpp\\AppData\\Local\\Temp\\opencode\\AIclip-recovery-du05-f02fix-20261216\\docs\\evidence\\DU-05\\review-f02-fixes-20261216\\attachments\\e2e-full-final-6-f02-browser.png"
+                    },
+                    {
+                      "name": "f02-states",
+                      "contentType": "application/json",
+                      "path": "C:\\Users\\lpp\\AppData\\Local\\Temp\\opencode\\AIclip-recovery-du05-f02fix-20261216\\docs\\evidence\\DU-05\\review-f02-fixes-20261216\\attachments\\e2e-full-final-7-f02-states.json"
+                    }
+                  ]
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "6c40ad3f43728809b17a-2e6877b7fdb8f8968fcd",
+          "file": "du05-recovery.spec.ts",
+          "line": 8,
+          "column": 1
+        }
+      ]
+    },
+    {
+      "title": "du05.spec.ts",
+      "file": "du05.spec.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [
+        {
+          "title": "Chromium DU-05 human-AI transaction, protected volume approval, undo/redo, chips, conflict and real export",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 300000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 15457,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [
+                    {
+                      "text": ""
+                    },
+                    {
+                      "text": ""
+                    }
+                  ],
+                  "retry": 0,
+                  "startTime": "2026-12-16T04:14:04.356Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "a1f0251de78cdd4ec7d2-4cf5123cf7589046dfb8",
+          "file": "du05.spec.ts",
+          "line": 75,
+          "column": 1
+        }
+      ]
+    }
+  ],
+  "errors": [],
+  "stats": {
+    "startTime": "2026-12-16T04:11:34.273Z",
+    "duration": 166723.779,
+    "expected": 20,
+    "skipped": 0,
+    "unexpected": 0,
+    "flaky": 0
+  }
+}

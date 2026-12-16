@@ -6,6 +6,7 @@ never silently alternates between seconds, milliseconds and frames.
 """
 from __future__ import annotations
 
+from datetime import datetime
 from typing import Annotated, Any, Literal
 
 from pydantic import BaseModel, ConfigDict, Field, StringConstraints, field_validator, model_validator
@@ -16,6 +17,18 @@ MAX_CLIPS = 1_000
 StrictMicros = Annotated[int, Field(strict=True, ge=0, le=MAX_TIMELINE_US)]
 StrictPositiveMicros = Annotated[int, Field(strict=True, ge=1, le=MAX_TIMELINE_US)]
 ObjectId = Annotated[str, StringConstraints(pattern=r"^[A-Za-z0-9][A-Za-z0-9_-]{0,127}$")]
+ContextStage = Literal["planning", "assets", "editing", "delivery"]
+ProtectedProperty = Literal[
+    "asset_id", "source_in", "source_out", "timeline_start",
+    "duration_us", "volume", "muted", "text",
+]
+PROTECTED_PROPERTIES: tuple[str, ...] = (
+    "asset_id", "source_in", "source_out", "timeline_start",
+    "duration_us", "volume", "muted", "text",
+)
+# Exact-scope approval must be able to cover every protected field on every
+# clip (MAX_CLIPS * len(PROTECTED_PROPERTIES)); never a blanket grant.
+MAX_AUTHORIZATION_GRANTS = MAX_CLIPS * len(PROTECTED_PROPERTIES)
 
 
 class IRModel(BaseModel):
@@ -151,10 +164,67 @@ class Timeline(IRModel):
         return self
 
 
+class TimeRange(IRModel):
+    start_us: StrictMicros
+    end_us: StrictPositiveMicros
+
+    @model_validator(mode="after")
+    def _non_empty(self) -> "TimeRange":
+        if self.end_us <= self.start_us:
+            raise ValueError("time range must be non-empty and half-open")
+        return self
+
+
+class AgentContext(IRModel):
+    """Visible, removable context chips frozen into an Agent task.
+
+    Server re-reads ownership/stage/revision/object existence and rejects a
+    stale or removed reference instead of guessing a replacement.
+    """
+
+    project_id: ObjectId
+    active_stage: ContextStage
+    timeline_revision: int = Field(strict=True, ge=1)
+    playhead_us: StrictMicros = 0
+    selected_clip_ids: list[ObjectId] = Field(default_factory=list, max_length=50)
+    selected_track_id: ObjectId | None = None
+    selected_time_range: TimeRange | None = None
+    explicit_references: list[ObjectId] = Field(default_factory=list, max_length=50)
+
+    @field_validator("selected_clip_ids", "explicit_references")
+    @classmethod
+    def _unique_ids(cls, value: list[str]) -> list[str]:
+        if len(set(value)) != len(value):
+            raise ValueError("context ids must be unique")
+        return value
+
+
+class TimelineHistoryEntry(IRModel):
+    transaction_id: str
+    kind: Literal["manual", "agent", "undo", "redo", "recovery"]
+    actor_id: str
+    summary: str = ""
+    commands: list[str] = Field(default_factory=list)
+    revision_before: int = Field(strict=True, ge=1)
+    revision_after: int = Field(strict=True, ge=1)
+    created_at: datetime
+
+
+class TimelineHistoryResponse(IRModel):
+    timeline_id: ObjectId
+    revision: int = Field(strict=True, ge=1)
+    can_undo: bool
+    can_redo: bool
+    undo_stack: list[TimelineHistoryEntry] = Field(default_factory=list)
+    redo_stack: list[TimelineHistoryEntry] = Field(default_factory=list)
+    transactions: list[TimelineHistoryEntry] = Field(default_factory=list)
+
+
 class TimelineEnvelope(IRModel):
     timeline: Timeline
     project_revision: int = Field(strict=True, ge=1)
     migrated: bool = False
+    history: TimelineHistoryResponse | None = None
 
 
 class TrimClipCommand(IRModel):
@@ -225,9 +295,23 @@ class SetAudioCommand(IRModel):
         return self
 
 
-TimelineCommand = Annotated[
+class UndoCommand(IRModel):
+    type: Literal["undo"]
+
+
+class RedoCommand(IRModel):
+    type: Literal["redo"]
+
+
+AgentCommand = Annotated[
     TrimClipCommand | MoveClipCommand | ReorderClipCommand | DeleteClipCommand
     | ReplaceClipCommand | AddClipCommand | SubtitleCommand | SetAudioCommand,
+    Field(discriminator="type"),
+]
+TimelineCommand = Annotated[
+    TrimClipCommand | MoveClipCommand | ReorderClipCommand | DeleteClipCommand
+    | ReplaceClipCommand | AddClipCommand | SubtitleCommand | SetAudioCommand
+    | UndoCommand | RedoCommand,
     Field(discriminator="type"),
 ]
 
@@ -237,6 +321,8 @@ class TimelineCommandRequest(IRModel):
     expected_revision: int = Field(strict=True, ge=1)
     idempotency_key: str = Field(min_length=1, max_length=128)
     commands: list[TimelineCommand] = Field(min_length=1, max_length=50)
+    context: AgentContext | None = None
+    authorization_refs: list[ObjectId] = Field(default_factory=list, max_length=20)
 
     @field_validator("idempotency_key")
     @classmethod
@@ -245,6 +331,13 @@ class TimelineCommandRequest(IRModel):
         if not key or any(ord(character) < 32 or ord(character) == 127 for character in key):
             raise ValueError("idempotency_key must be printable and non-empty")
         return key
+
+    @field_validator("authorization_refs")
+    @classmethod
+    def _unique_authorization_refs(cls, value: list[str]) -> list[str]:
+        if len(set(value)) != len(value):
+            raise ValueError("authorization_refs must be unique")
+        return value
 
 
 class TimelineChange(IRModel):
@@ -261,6 +354,7 @@ class TimelineCommandResponse(IRModel):
     changes: list[TimelineChange]
     notices: list[str]
     timeline: Timeline
+    history: TimelineHistoryResponse | None = None
 
 
 class TimelineExportRequest(IRModel):

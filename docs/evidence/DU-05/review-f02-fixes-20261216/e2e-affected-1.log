@@ -1,0 +1,54 @@
+[WebServer] INFO:     Started server process [34212]
+[WebServer] INFO:     Waiting for application startup.
+[WebServer] INFO:     Application startup complete.
+[WebServer] INFO:     Uvicorn running on http://127.0.0.1:18002 (Press CTRL+C to quit)
+
+Running 4 tests using 1 worker
+
+
+  ok 1 e2e\du04.spec.ts:142:1 鈥?Chromium edits each Timeline operation with immediate preview and real FFmpeg export (57.4s)
+  ok 2 e2e\du04.spec.ts:262:1 鈥?Timeline playback error switches to a real proxy without an export job (2.6s)
+C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-phase3-du05\.venv\Lib\site-packages\fastapi\testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.
+  from starlette.testclient import TestClient as TestClient  # noqa
+Invalid duration for option ss: .2
+Error parsing options for input file C:\Users\lpp\AppData\Local\Temp\opencode\f02-e2e-20261216-a\f02-browser-Dqt0Yc\moved.mp4.
+Error opening input files: Invalid argument
+  x  3 e2e\du05-recovery.spec.ts:8:1 鈥?F02 recovered detached video captions follow GUI linked move/delete and undo without relinking old audio (10.0s)
+
+  ok 4 e2e\du05.spec.ts:75:1 鈥?Chromium DU-05 human-AI transaction, protected volume approval, undo/redo, chips, conflict and real export (15.2s)
+
+
+  1) e2e\du05-recovery.spec.ts:8:1 鈥?F02 recovered detached video captions follow GUI linked move/delete and undo without relinking old audio 
+
+    Error: Command failed: ffmpeg -v error -ss .2 -i C:\Users\lpp\AppData\Local\Temp\opencode\f02-e2e-20261216-a\f02-browser-Dqt0Yc\moved.mp4 -frames:v 1 -pix_fmt rgb24 -f rawvideo -
+    Invalid duration for option ss: .2
+    Error parsing options for input file C:\Users\lpp\AppData\Local\Temp\opencode\f02-e2e-20261216-a\f02-browser-Dqt0Yc\moved.mp4.
+    Error opening input files: Invalid argument
+
+
+      56 |   writeFileSync(media, await (await page.request.get(artifact.download_url)).body());
+      57 |   execFileSync("ffmpeg", ["-v", "error", "-xerror", "-i", media, "-f", "null", "-"]);
+    > 58 |   const pixels = execFileSync("ffmpeg", ["-v", "error", "-ss", ".2", "-i", media, "-frames:v", "1", "-pix_fmt", "rgb24", "-f", "rawvideo", "-"], { maxBuffer: 8 * 1024 * 1024 });
+         |                  ^
+      59 |   expect(pixels.every((value) => value < 5)).toBe(true);
+      60 |   await page.getByRole("button", { name: /瑙嗛 V1 f02-blue\.mp4 1\.000绉? }).click();
+      61 |   page.once("dialog", (dialog) => void dialog.accept());
+        at C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-recovery-du05-f02fix-20261216\web\e2e\du05-recovery.spec.ts:58:18
+
+    attachment #1: screenshot (image/png) 鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€
+    test-results\du05-recovery-F02-recovere-c12a2-without-relinking-old-audio\test-failed-1.png
+    鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€
+
+    Error Context: test-results\du05-recovery-F02-recovere-c12a2-without-relinking-old-audio\error-context.md
+
+    attachment #3: trace (application/zip) 鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€
+    test-results\du05-recovery-F02-recovere-c12a2-without-relinking-old-audio\trace.zip
+    Usage:
+
+        npx playwright show-trace test-results\du05-recovery-F02-recovere-c12a2-without-relinking-old-audio\trace.zip
+
+    鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€
+
+  1 failed
+    e2e\du05-recovery.spec.ts:8:1 鈥?F02 recovered detached video captions follow GUI linked move/delete and undo without relinking old audio 
+  3 passed (1.9m)

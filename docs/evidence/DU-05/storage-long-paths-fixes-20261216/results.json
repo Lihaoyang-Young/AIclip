@@ -1,0 +1,548 @@
+{
+  "tested_product_commit": "710d8b0da12f1f4a7d04d9489d38a568830fec39",
+  "baseline": "c7a01c49eb21ad1aa15df72a172f84c3ca83538e",
+  "runs": [
+    {
+      "record": "final-du02-20261216-111309-5c1d9a82.json",
+      "command": [
+        "C:\\Users\\lpp\\AppData\\Local\\Temp\\opencode\\AIclip-phase3-du05\\.venv\\Scripts\\python.exe",
+        "-m",
+        "pytest",
+        "tests/p3/test_du02.py",
+        "-q",
+        "-s",
+        "--tb=short",
+        "-rA",
+        "-p",
+        "no:cacheprovider",
+        "--rootdir=C:\\Users\\lpp\\AppData\\Local\\Temp\\opencode\\AIclip-recovery-storage-fixes-20261216",
+        "--basetemp=C:\\Users\\lpp\\AppData\\Local\\Temp\\opencode\\sf-484547cc\\du02",
+        "--junitxml=C:\\Users\\lpp\\AppData\\Local\\Temp\\opencode\\AIclip-recovery-storage-fixes-20261216\\docs\\evidence\\DU-05\\storage-long-paths-fixes-20261216\\final-du02-20261216-111309-5c1d9a82.xml"
+      ],
+      "cwd": "C:\\Users\\lpp\\AppData\\Local\\Temp\\opencode\\AIclip-recovery-storage-fixes-20261216",
+      "basetemp": "C:\\Users\\lpp\\AppData\\Local\\Temp\\opencode\\sf-484547cc\\du02",
+      "basetemp_python_characters": 57,
+      "basetemp_utf16_units": 57,
+      "head": "710d8b0da12f1f4a7d04d9489d38a568830fec39",
+      "working_tree": "",
+      "files_sha256": {
+        "server/storage.py": "a6149b575d63587e68cf0540c8a4e5558bb930d5ebe2ebf8a5efd2b01050f559",
+        "tests/p3/test_storage_long_paths.py": "bad4461e4a2105c7508bdc9d0303da7a3e2490e536e5e618b899e7250e5a5d36",
+        "tests/p3/test_storage_unicode_paths.py": "07154784902b7fbfe7a257ea4cba914841e82b083afde8f1c88bdbbc88c7c3eb"
+      },
+      "python": "3.13.14 (tags/v3.13.14:fd17997, Jun 10 2026, 13:03:48) [MSC v.1944 64 bit (AMD64)]",
+      "platform": "Windows-11-10.0.26300-SP0",
+      "phase": "final",
+      "returncode": 0,
+      "elapsed_seconds": 23.112,
+      "suites": [
+        {
+          "name": "pytest",
+          "errors": "0",
+          "failures": "0",
+          "skipped": "0",
+          "tests": "13",
+          "time": "21.073",
+          "timestamp": "2026-12-16T11:13:11.168759+08:00",
+          "hostname": "RedmiBook14pro2026"
+        }
+      ],
+      "log_sha256": "d7ebe1d67f60273adae9a84c414fd42f7e06e6cb0bedd39a1ecf17c92967d8a5",
+      "junit_sha256": "7375d0b01400887b5ba32baf05a28a375050a610cc3be77dce4f8876a0e7dc76"
+    },
+    {
+      "record": "final-du03-20261216-111309-1c539d7c.json",
+      "command": [
+        "C:\\Users\\lpp\\AppData\\Local\\Temp\\opencode\\AIclip-phase3-du05\\.venv\\Scripts\\python.exe",
+        "-m",
+        "pytest",
+        "tests/p3/test_du03.py",
+        "tests/p3/test_du03_workflow.py",
+        "-q",
+        "-s",
+        "--tb=short",
+        "-rA",
+        "-p",
+        "no:cacheprovider",
+        "--rootdir=C:\\Users\\lpp\\AppData\\Local\\Temp\\opencode\\AIclip-recovery-storage-fixes-20261216",
+        "--basetemp=C:\\Users\\lpp\\AppData\\Local\\Temp\\opencode\\sf-72d7e5fe\\du03",
+        "--junitxml=C:\\Users\\lpp\\AppData\\Local\\Temp\\opencode\\AIclip-recovery-storage-fixes-20261216\\docs\\evidence\\DU-05\\storage-long-paths-fixes-20261216\\final-du03-20261216-111309-1c539d7c.xml"
+      ],
+      "cwd": "C:\\Users\\lpp\\AppData\\Local\\Temp\\opencode\\AIclip-recovery-storage-fixes-20261216",
+      "basetemp": "C:\\Users\\lpp\\AppData\\Local\\Temp\\opencode\\sf-72d7e5fe\\du03",
+      "basetemp_python_characters": 57,
+      "basetemp_utf16_units": 57,
+      "head": "710d8b0da12f1f4a7d04d9489d38a568830fec39",
+      "working_tree": "",
+      "files_sha256": {
+        "server/storage.py": "a6149b575d63587e68cf0540c8a4e5558bb930d5ebe2ebf8a5efd2b01050f559",
+        "tests/p3/test_storage_long_paths.py": "bad4461e4a2105c7508bdc9d0303da7a3e2490e536e5e618b899e7250e5a5d36",
+        "tests/p3/test_storage_unicode_paths.py": "07154784902b7fbfe7a257ea4cba914841e82b083afde8f1c88bdbbc88c7c3eb"
+      },
+      "python": "3.13.14 (tags/v3.13.14:fd17997, Jun 10 2026, 13:03:48) [MSC v.1944 64 bit (AMD64)]",
+      "platform": "Windows-11-10.0.26300-SP0",
+      "phase": "final",
+      "returncode": 0,
+      "elapsed_seconds": 193.401,
+      "suites": [
+        {
+          "name": "pytest",
+          "errors": "0",
+          "failures": "0",
+          "skipped": "0",
+          "tests": "49",
+          "time": "191.042",
+          "timestamp": "2026-12-16T11:13:11.618738+08:00",
+          "hostname": "RedmiBook14pro2026"
+        }
+      ],
+      "log_sha256": "9a05c691ff47b522b95fa293a270ee30089fb8942f9e56d3a03c038001a3961e",
+      "junit_sha256": "3ba1a6dd386e17935eea38115c9148a0f4e49d37212d562a4f65de841edce60c"
+    },
+    {
+      "record": "final-official-20261216-111309-4af92d85.json",
+      "command": [
+        "C:\\Users\\lpp\\AppData\\Local\\Temp\\opencode\\AIclip-phase3-du05\\.venv\\Scripts\\python.exe",
+        "-m",
+        "pytest",
+        "tests/p3/test_du03.py::test_audio_asset_upload_probe_and_media_download",
+        "tests/p3/test_du03_workflow.py::test_custom_assessment_prompt_keeps_goal_and_exact_skill_nodes",
+        "-q",
+        "-s",
+        "--tb=short",
+        "-rA",
+        "-p",
+        "no:cacheprovider",
+        "--rootdir=C:\\Users\\lpp\\AppData\\Local\\Temp\\opencode\\AIclip-recovery-storage-fixes-20261216",
+        "--basetemp=C:\\Users\\lpp\\AppData\\Local\\Temp\\opencode\\AIclip-recovery-storage-fixes-20261216\\runtime\\7ccf45ae\\xxxxxxxxxxxxxxxxxxx",
+        "--junitxml=C:\\Users\\lpp\\AppData\\Local\\Temp\\opencode\\AIclip-recovery-storage-fixes-20261216\\docs\\evidence\\DU-05\\storage-long-paths-fixes-20261216\\final-official-20261216-111309-4af92d85.xml"
+      ],
+      "cwd": "C:\\Users\\lpp\\AppData\\Local\\Temp\\opencode\\AIclip-recovery-storage-fixes-20261216",
+      "basetemp": "C:\\Users\\lpp\\AppData\\Local\\Temp\\opencode\\AIclip-recovery-storage-fixes-20261216\\runtime\\7ccf45ae\\xxxxxxxxxxxxxxxxxxx",
+      "basetemp_python_characters": 116,
+      "basetemp_utf16_units": 116,
+      "head": "710d8b0da12f1f4a7d04d9489d38a568830fec39",
+      "working_tree": "",
+      "files_sha256": {
+        "server/storage.py": "a6149b575d63587e68cf0540c8a4e5558bb930d5ebe2ebf8a5efd2b01050f559",
+        "tests/p3/test_storage_long_paths.py": "bad4461e4a2105c7508bdc9d0303da7a3e2490e536e5e618b899e7250e5a5d36",
+        "tests/p3/test_storage_unicode_paths.py": "07154784902b7fbfe7a257ea4cba914841e82b083afde8f1c88bdbbc88c7c3eb"
+      },
+      "python": "3.13.14 (tags/v3.13.14:fd17997, Jun 10 2026, 13:03:48) [MSC v.1944 64 bit (AMD64)]",
+      "platform": "Windows-11-10.0.26300-SP0",
+      "phase": "final",
+      "returncode": 0,
+      "elapsed_seconds": 8.722,
+      "suites": [
+        {
+          "name": "pytest",
+          "errors": "0",
+          "failures": "0",
+          "skipped": "0",
+          "tests": "2",
+          "time": "6.560",
+          "timestamp": "2026-12-16T11:13:11.306395+08:00",
+          "hostname": "RedmiBook14pro2026"
+        }
+      ],
+      "log_sha256": "cec421b626684eee2edc274a7d774238ff28f720a468643f1eaa8418a50c04e8",
+      "junit_sha256": "af4656c35a473fb2294e835584146697f6a0d8d525a6ac32f3ab8632e0971f36"
+    },
+    {
+      "record": "final-reviewer-unicode-20261216-111309-bc39be4d.json",
+      "command": [
+        "C:\\Users\\lpp\\AppData\\Local\\Temp\\opencode\\AIclip-phase3-du05\\.venv\\Scripts\\python.exe",
+        "-m",
+        "pytest",
+        "C:\\Users\\lpp\\AppData\\Local\\Temp\\opencode\\AIclip-recovery-storage-review-20261216\\docs\\evidence\\DU-05\\storage-review-20261216\\test_unicode_storage.py",
+        "-q",
+        "-s",
+        "--tb=short",
+        "-rA",
+        "-p",
+        "no:cacheprovider",
+        "--rootdir=C:\\Users\\lpp\\AppData\\Local\\Temp\\opencode\\AIclip-recovery-storage-fixes-20261216",
+        "--basetemp=C:\\Users\\lpp\\AppData\\Local\\Temp\\opencode\\AIclip-recovery-storage-fixes-20261216\\runtime\\c51b9b26\\xxxxxxxxxxxx",
+        "--junitxml=C:\\Users\\lpp\\AppData\\Local\\Temp\\opencode\\AIclip-recovery-storage-fixes-20261216\\docs\\evidence\\DU-05\\storage-long-paths-fixes-20261216\\final-reviewer-unicode-20261216-111309-bc39be4d.xml"
+      ],
+      "cwd": "C:\\Users\\lpp\\AppData\\Local\\Temp\\opencode\\AIclip-recovery-storage-fixes-20261216",
+      "basetemp": "C:\\Users\\lpp\\AppData\\Local\\Temp\\opencode\\AIclip-recovery-storage-fixes-20261216\\runtime\\c51b9b26\\xxxxxxxxxxxx",
+      "basetemp_python_characters": 109,
+      "basetemp_utf16_units": 109,
+      "head": "710d8b0da12f1f4a7d04d9489d38a568830fec39",
+      "working_tree": "",
+      "files_sha256": {
+        "server/storage.py": "a6149b575d63587e68cf0540c8a4e5558bb930d5ebe2ebf8a5efd2b01050f559",
+        "tests/p3/test_storage_long_paths.py": "bad4461e4a2105c7508bdc9d0303da7a3e2490e536e5e618b899e7250e5a5d36",
+        "tests/p3/test_storage_unicode_paths.py": "07154784902b7fbfe7a257ea4cba914841e82b083afde8f1c88bdbbc88c7c3eb"
+      },
+      "python": "3.13.14 (tags/v3.13.14:fd17997, Jun 10 2026, 13:03:48) [MSC v.1944 64 bit (AMD64)]",
+      "platform": "Windows-11-10.0.26300-SP0",
+      "phase": "final",
+      "reviewer_test_sha256": "04b0e522a40deba70cb341bb0c6f5fee8b96073174e2e1142679ce32951bb118",
+      "returncode": 0,
+      "elapsed_seconds": 3.957,
+      "suites": [
+        {
+          "name": "pytest",
+          "errors": "0",
+          "failures": "0",
+          "skipped": "0",
+          "tests": "2",
+          "time": "1.973",
+          "timestamp": "2026-12-16T11:13:11.372849+08:00",
+          "hostname": "RedmiBook14pro2026"
+        }
+      ],
+      "log_sha256": "654e9f33f325e98527a9a0b712531682a0f14b131ad0f02f03228533082c9f8d",
+      "junit_sha256": "063da0a2bfa6df039a55e557e2f78474d353fa1714a937d4dcaa625149f70775"
+    },
+    {
+      "record": "final-storage-20261216-111309-2106619a.json",
+      "command": [
+        "C:\\Users\\lpp\\AppData\\Local\\Temp\\opencode\\AIclip-phase3-du05\\.venv\\Scripts\\python.exe",
+        "-m",
+        "pytest",
+        "tests/p3/test_storage_long_paths.py",
+        "tests/p3/test_du02.py::test_consistent_backup_atomic_write_and_immutable_publication",
+        "-q",
+        "-s",
+        "--tb=short",
+        "-rA",
+        "-p",
+        "no:cacheprovider",
+        "--rootdir=C:\\Users\\lpp\\AppData\\Local\\Temp\\opencode\\AIclip-recovery-storage-fixes-20261216",
+        "--basetemp=C:\\Users\\lpp\\AppData\\Local\\Temp\\opencode\\sf-8b4fbaa0\\storage",
+        "--junitxml=C:\\Users\\lpp\\AppData\\Local\\Temp\\opencode\\AIclip-recovery-storage-fixes-20261216\\docs\\evidence\\DU-05\\storage-long-paths-fixes-20261216\\final-storage-20261216-111309-2106619a.xml"
+      ],
+      "cwd": "C:\\Users\\lpp\\AppData\\Local\\Temp\\opencode\\AIclip-recovery-storage-fixes-20261216",
+      "basetemp": "C:\\Users\\lpp\\AppData\\Local\\Temp\\opencode\\sf-8b4fbaa0\\storage",
+      "basetemp_python_characters": 60,
+      "basetemp_utf16_units": 60,
+      "head": "710d8b0da12f1f4a7d04d9489d38a568830fec39",
+      "working_tree": "",
+      "files_sha256": {
+        "server/storage.py": "a6149b575d63587e68cf0540c8a4e5558bb930d5ebe2ebf8a5efd2b01050f559",
+        "tests/p3/test_storage_long_paths.py": "bad4461e4a2105c7508bdc9d0303da7a3e2490e536e5e618b899e7250e5a5d36",
+        "tests/p3/test_storage_unicode_paths.py": "07154784902b7fbfe7a257ea4cba914841e82b083afde8f1c88bdbbc88c7c3eb"
+      },
+      "python": "3.13.14 (tags/v3.13.14:fd17997, Jun 10 2026, 13:03:48) [MSC v.1944 64 bit (AMD64)]",
+      "platform": "Windows-11-10.0.26300-SP0",
+      "phase": "final",
+      "returncode": 0,
+      "elapsed_seconds": 5.829,
+      "suites": [
+        {
+          "name": "pytest",
+          "errors": "0",
+          "failures": "0",
+          "skipped": "3",
+          "tests": "40",
+          "time": "3.762",
+          "timestamp": "2026-12-16T11:13:11.283087+08:00",
+          "hostname": "RedmiBook14pro2026"
+        }
+      ],
+      "log_sha256": "0bb1e2dc263b0ab867eb5bd9bb0876be1f93540a6e046395902c3785b9369634",
+      "junit_sha256": "2f051a2f5bc97c44111c044fa01d848498ecd7ad2192722b12b2f69702cc4d6b"
+    },
+    {
+      "record": "final-unicode-relative-20261216-111309-cc017843.json",
+      "command": [
+        "C:\\Users\\lpp\\AppData\\Local\\Temp\\opencode\\AIclip-phase3-du05\\.venv\\Scripts\\python.exe",
+        "-m",
+        "pytest",
+        "tests/p3/test_storage_unicode_paths.py",
+        "-q",
+        "-s",
+        "--tb=short",
+        "-rA",
+        "-p",
+        "no:cacheprovider",
+        "--rootdir=C:\\Users\\lpp\\AppData\\Local\\Temp\\opencode\\AIclip-recovery-storage-fixes-20261216",
+        "--basetemp=C:\\Users\\lpp\\AppData\\Local\\Temp\\opencode\\sf-ca54b37d\\unicode-relative",
+        "--junitxml=C:\\Users\\lpp\\AppData\\Local\\Temp\\opencode\\AIclip-recovery-storage-fixes-20261216\\docs\\evidence\\DU-05\\storage-long-paths-fixes-20261216\\final-unicode-relative-20261216-111309-cc017843.xml"
+      ],
+      "cwd": "C:\\Users\\lpp\\AppData\\Local\\Temp\\opencode\\AIclip-recovery-storage-fixes-20261216",
+      "basetemp": "C:\\Users\\lpp\\AppData\\Local\\Temp\\opencode\\sf-ca54b37d\\unicode-relative",
+      "basetemp_python_characters": 69,
+      "basetemp_utf16_units": 69,
+      "head": "710d8b0da12f1f4a7d04d9489d38a568830fec39",
+      "working_tree": "",
+      "files_sha256": {
+        "server/storage.py": "a6149b575d63587e68cf0540c8a4e5558bb930d5ebe2ebf8a5efd2b01050f559",
+        "tests/p3/test_storage_long_paths.py": "bad4461e4a2105c7508bdc9d0303da7a3e2490e536e5e618b899e7250e5a5d36",
+        "tests/p3/test_storage_unicode_paths.py": "07154784902b7fbfe7a257ea4cba914841e82b083afde8f1c88bdbbc88c7c3eb"
+      },
+      "python": "3.13.14 (tags/v3.13.14:fd17997, Jun 10 2026, 13:03:48) [MSC v.1944 64 bit (AMD64)]",
+      "platform": "Windows-11-10.0.26300-SP0",
+      "phase": "final",
+      "returncode": 0,
+      "elapsed_seconds": 4.178,
+      "suites": [
+        {
+          "name": "pytest",
+          "errors": "0",
+          "failures": "0",
+          "skipped": "0",
+          "tests": "17",
+          "time": "2.264",
+          "timestamp": "2026-12-16T11:13:11.304659+08:00",
+          "hostname": "RedmiBook14pro2026"
+        }
+      ],
+      "log_sha256": "afee90443f10fe48ec7b431f4e83d7af856b64fb747b69a9396e5d800b14e1d5",
+      "junit_sha256": "9de30fc423e5eeeb6def4528c0af789237547a961102a7d82ca6d36d77219e8e"
+    },
+    {
+      "record": "red-reviewer-unicode-20261216-111014-37bfe25e.json",
+      "command": [
+        "C:\\Users\\lpp\\AppData\\Local\\Temp\\opencode\\AIclip-phase3-du05\\.venv\\Scripts\\python.exe",
+        "-m",
+        "pytest",
+        "C:\\Users\\lpp\\AppData\\Local\\Temp\\opencode\\AIclip-recovery-storage-review-20261216\\docs\\evidence\\DU-05\\storage-review-20261216\\test_unicode_storage.py",
+        "-q",
+        "-s",
+        "--tb=short",
+        "-rA",
+        "-p",
+        "no:cacheprovider",
+        "--rootdir=C:\\Users\\lpp\\AppData\\Local\\Temp\\opencode\\AIclip-recovery-storage-fixes-20261216",
+        "--basetemp=C:\\Users\\lpp\\AppData\\Local\\Temp\\opencode\\AIclip-recovery-storage-fixes-20261216\\runtime\\a8928a42\\xxxxxxxxxxxx",
+        "--junitxml=C:\\Users\\lpp\\AppData\\Local\\Temp\\opencode\\AIclip-recovery-storage-fixes-20261216\\docs\\evidence\\DU-05\\storage-long-paths-fixes-20261216\\red-reviewer-unicode-20261216-111014-37bfe25e.xml"
+      ],
+      "cwd": "C:\\Users\\lpp\\AppData\\Local\\Temp\\opencode\\AIclip-recovery-storage-fixes-20261216",
+      "basetemp": "C:\\Users\\lpp\\AppData\\Local\\Temp\\opencode\\AIclip-recovery-storage-fixes-20261216\\runtime\\a8928a42\\xxxxxxxxxxxx",
+      "basetemp_python_characters": 109,
+      "basetemp_utf16_units": 109,
+      "head": "c7a01c49eb21ad1aa15df72a172f84c3ca83538e",
+      "working_tree": "?? docs/evidence/DU-05/storage-long-paths-fixes-20261216/\n?? tests/p3/test_storage_unicode_paths.py\n",
+      "files_sha256": {
+        "server/storage.py": "ba115799ec2f1ce5b03fd7ce1d36f25b7f448396b1b5b935627b5320bccc9233",
+        "tests/p3/test_storage_long_paths.py": "bad4461e4a2105c7508bdc9d0303da7a3e2490e536e5e618b899e7250e5a5d36",
+        "tests/p3/test_storage_unicode_paths.py": "07154784902b7fbfe7a257ea4cba914841e82b083afde8f1c88bdbbc88c7c3eb"
+      },
+      "python": "3.13.14 (tags/v3.13.14:fd17997, Jun 10 2026, 13:03:48) [MSC v.1944 64 bit (AMD64)]",
+      "platform": "Windows-11-10.0.26300-SP0",
+      "phase": "red",
+      "reviewer_test_sha256": "04b0e522a40deba70cb341bb0c6f5fee8b96073174e2e1142679ce32951bb118",
+      "returncode": 1,
+      "elapsed_seconds": 3.205,
+      "suites": [
+        {
+          "name": "pytest",
+          "errors": "0",
+          "failures": "2",
+          "skipped": "0",
+          "tests": "2",
+          "time": "2.188",
+          "timestamp": "2026-12-16T11:10:16.091922+08:00",
+          "hostname": "RedmiBook14pro2026"
+        }
+      ],
+      "log_sha256": "0d1a2f8039dbb3b493028ec320d01a1a8711ebd7e2277917dcb39eb30639a212",
+      "junit_sha256": "5b256af73cf598d510eb9fe65f747990aaaff8c2e06292ec3b57d14f9fcdc0f1"
+    },
+    {
+      "record": "red-unicode-relative-20261216-111014-5f63f272.json",
+      "command": [
+        "C:\\Users\\lpp\\AppData\\Local\\Temp\\opencode\\AIclip-phase3-du05\\.venv\\Scripts\\python.exe",
+        "-m",
+        "pytest",
+        "tests/p3/test_storage_unicode_paths.py",
+        "-q",
+        "-s",
+        "--tb=short",
+        "-rA",
+        "-p",
+        "no:cacheprovider",
+        "--rootdir=C:\\Users\\lpp\\AppData\\Local\\Temp\\opencode\\AIclip-recovery-storage-fixes-20261216",
+        "--basetemp=C:\\Users\\lpp\\AppData\\Local\\Temp\\opencode\\sf-f676dee1\\unicode-relative",
+        "--junitxml=C:\\Users\\lpp\\AppData\\Local\\Temp\\opencode\\AIclip-recovery-storage-fixes-20261216\\docs\\evidence\\DU-05\\storage-long-paths-fixes-20261216\\red-unicode-relative-20261216-111014-5f63f272.xml"
+      ],
+      "cwd": "C:\\Users\\lpp\\AppData\\Local\\Temp\\opencode\\AIclip-recovery-storage-fixes-20261216",
+      "basetemp": "C:\\Users\\lpp\\AppData\\Local\\Temp\\opencode\\sf-f676dee1\\unicode-relative",
+      "basetemp_python_characters": 69,
+      "basetemp_utf16_units": 69,
+      "head": "c7a01c49eb21ad1aa15df72a172f84c3ca83538e",
+      "working_tree": "?? docs/evidence/DU-05/storage-long-paths-fixes-20261216/\n?? tests/p3/test_storage_unicode_paths.py\n",
+      "files_sha256": {
+        "server/storage.py": "ba115799ec2f1ce5b03fd7ce1d36f25b7f448396b1b5b935627b5320bccc9233",
+        "tests/p3/test_storage_long_paths.py": "bad4461e4a2105c7508bdc9d0303da7a3e2490e536e5e618b899e7250e5a5d36",
+        "tests/p3/test_storage_unicode_paths.py": "07154784902b7fbfe7a257ea4cba914841e82b083afde8f1c88bdbbc88c7c3eb"
+      },
+      "python": "3.13.14 (tags/v3.13.14:fd17997, Jun 10 2026, 13:03:48) [MSC v.1944 64 bit (AMD64)]",
+      "platform": "Windows-11-10.0.26300-SP0",
+      "phase": "red",
+      "returncode": 1,
+      "elapsed_seconds": 3.361,
+      "suites": [
+        {
+          "name": "pytest",
+          "errors": "0",
+          "failures": "10",
+          "skipped": "0",
+          "tests": "17",
+          "time": "2.386",
+          "timestamp": "2026-12-16T11:10:16.096679+08:00",
+          "hostname": "RedmiBook14pro2026"
+        }
+      ],
+      "log_sha256": "9243e02c314627e194623adb63301bef6b7936d479ea3ea8dbf59eb0850ec31b",
+      "junit_sha256": "c09511e1a575c3f15bd729fcbaf7f56025a50a242df8fb49815afbdbb276b99f"
+    }
+  ],
+  "synthetic_artifacts": [
+    {
+      "run": "final-reviewer-unicode-20261216-111309-bc39be4d.json",
+      "relative_file": "test_valid_astral_root_crosses0\\\ud83c\udfac\ud83c\udfac\ud83c\udfac\ud83c\udfac\ud83c\udfac\ud83c\udfac\ud83c\udfac\ud83c\udfac\ud83c\udfac\ud83c\udfac\ud83c\udfac\ud83c\udfac\ud83c\udfac\ud83c\udfac\ud83c\udfac\ud83c\udfac\ud83c\udfac\ud83c\udfac\ud83c\udfac\ud83c\udfac\ud83c\udfac\ud83c\udfac\ud83c\udfac\ud83c\udfac\ud83c\udfac\ud83c\udfac\ud83c\udfac\ud83c\udfac\ud83c\udfac\ud83c\udfac\ud83c\udfac\ud83c\udfac\ud83c\udfac\ud83c\udfac\ud83c\udfac\ud83c\udfac\ud83c\udfac\ud83c\udfac\ud83c\udfac\ud83c\udfac\ud83c\udfac\ud83c\udfac\ud83c\udfac\ud83c\udfac\ud83c\udfac\ud83c\udfac\ud83c\udfac\ud83c\udfac\ud83c\udfac\ud83c\udfacxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\\asset.dat",
+      "bytes": 3,
+      "synthetic_payload": "new",
+      "sha256": "11507a0e2f5e69d5dfa40a62a1bd7b6ee57e6bcd85c67c9b8431b36fff21c437",
+      "absolute_python_characters": 238,
+      "absolute_utf16_units": 288,
+      "pending_files_in_registered_basetemp": []
+    },
+    {
+      "run": "final-reviewer-unicode-20261216-111309-bc39be4d.json",
+      "relative_file": "test_valid_astral_root_crosses1\\\ud83c\udfac\ud83c\udfac\ud83c\udfac\ud83c\udfac\ud83c\udfac\ud83c\udfac\ud83c\udfac\ud83c\udfac\ud83c\udfac\ud83c\udfac\ud83c\udfac\ud83c\udfac\ud83c\udfac\ud83c\udfac\ud83c\udfac\ud83c\udfac\ud83c\udfac\ud83c\udfac\ud83c\udfac\ud83c\udfac\ud83c\udfac\ud83c\udfac\ud83c\udfac\ud83c\udfac\ud83c\udfac\ud83c\udfac\ud83c\udfac\ud83c\udfac\ud83c\udfac\ud83c\udfac\ud83c\udfac\ud83c\udfac\ud83c\udfac\ud83c\udfac\ud83c\udfac\ud83c\udfac\ud83c\udfac\ud83c\udfac\ud83c\udfac\ud83c\udfac\ud83c\udfac\ud83c\udfac\ud83c\udfac\ud83c\udfac\ud83c\udfac\ud83c\udfac\ud83c\udfac\ud83c\udfac\ud83c\udfac\ud83c\udfacxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\\asset.dat",
+      "bytes": 3,
+      "synthetic_payload": "old",
+      "sha256": "cba06b5736faf67e54b07b561eae94395e774c517a7d910a54369e1263ccfbd4",
+      "absolute_python_characters": 238,
+      "absolute_utf16_units": 288,
+      "pending_files_in_registered_basetemp": []
+    },
+    {
+      "run": "final-reviewer-unicode-20261216-111309-bc39be4d.json",
+      "relative_file": "test_valid_astral_root_crosses1\\\ud83c\udfac\ud83c\udfac\ud83c\udfac\ud83c\udfac\ud83c\udfac\ud83c\udfac\ud83c\udfac\ud83c\udfac\ud83c\udfac\ud83c\udfac\ud83c\udfac\ud83c\udfac\ud83c\udfac\ud83c\udfac\ud83c\udfac\ud83c\udfac\ud83c\udfac\ud83c\udfac\ud83c\udfac\ud83c\udfac\ud83c\udfac\ud83c\udfac\ud83c\udfac\ud83c\udfac\ud83c\udfac\ud83c\udfac\ud83c\udfac\ud83c\udfac\ud83c\udfac\ud83c\udfac\ud83c\udfac\ud83c\udfac\ud83c\udfac\ud83c\udfac\ud83c\udfac\ud83c\udfac\ud83c\udfac\ud83c\udfac\ud83c\udfac\ud83c\udfac\ud83c\udfac\ud83c\udfac\ud83c\udfac\ud83c\udfac\ud83c\udfac\ud83c\udfac\ud83c\udfac\ud83c\udfac\ud83c\udfac\ud83c\udfacxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\\fresh.dat",
+      "bytes": 3,
+      "synthetic_payload": "new",
+      "sha256": "11507a0e2f5e69d5dfa40a62a1bd7b6ee57e6bcd85c67c9b8431b36fff21c437",
+      "absolute_python_characters": 238,
+      "absolute_utf16_units": 288,
+      "pending_files_in_registered_basetemp": []
+    },
+    {
+      "run": "final-unicode-relative-20261216-111309-cc017843.json",
+      "relative_file": "test_real_astral_immutable_pre0\\\ud83c\udfac\ud83c\udfac\ud83c\udfac\ud83c\udfac\ud83c\udfac\ud83c\udfac\ud83c\udfac\ud83c\udfac\ud83c\udfac\ud83c\udfac\ud83c\udfac\ud83c\udfac\ud83c\udfac\ud83c\udfac\ud83c\udfac\ud83c\udfac\ud83c\udfac\ud83c\udfac\ud83c\udfac\ud83c\udfac\ud83c\udfac\ud83c\udfac\ud83c\udfac\ud83c\udfac\ud83c\udfac\ud83c\udfac\ud83c\udfac\ud83c\udfac\ud83c\udfac\ud83c\udfac\ud83c\udfac\ud83c\udfac\ud83c\udfac\ud83c\udfac\ud83c\udfac\ud83c\udfac\ud83c\udfac\ud83c\udfac\ud83c\udfac\ud83c\udfac\ud83c\udfac\ud83c\udfac\ud83c\udfac\ud83c\udfac\ud83c\udfac\ud83c\udfac\ud83c\udfac\ud83c\udfac\ud83c\udfac\ud83c\udfacxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxp\\asset.dat",
+      "bytes": 14,
+      "synthetic_payload": "NTFS preflight",
+      "sha256": "80e57c459285184bff30fe0f939b2b3b167136b6ad3b5b3a6ad50c8f1bc38960",
+      "absolute_python_characters": 238,
+      "absolute_utf16_units": 288,
+      "pending_files_in_registered_basetemp": []
+    },
+    {
+      "run": "final-unicode-relative-20261216-111309-cc017843.json",
+      "relative_file": "test_real_astral_immutable_pre0\\\ud83c\udfac\ud83c\udfac\ud83c\udfac\ud83c\udfac\ud83c\udfac\ud83c\udfac\ud83c\udfac\ud83c\udfac\ud83c\udfac\ud83c\udfac\ud83c\udfac\ud83c\udfac\ud83c\udfac\ud83c\udfac\ud83c\udfac\ud83c\udfac\ud83c\udfac\ud83c\udfac\ud83c\udfac\ud83c\udfac\ud83c\udfac\ud83c\udfac\ud83c\udfac\ud83c\udfac\ud83c\udfac\ud83c\udfac\ud83c\udfac\ud83c\udfac\ud83c\udfac\ud83c\udfac\ud83c\udfac\ud83c\udfac\ud83c\udfac\ud83c\udfac\ud83c\udfac\ud83c\udfac\ud83c\udfac\ud83c\udfac\ud83c\udfac\ud83c\udfac\ud83c\udfac\ud83c\udfac\ud83c\udfac\ud83c\udfac\ud83c\udfac\ud83c\udfac\ud83c\udfac\ud83c\udfac\ud83c\udfac\ud83c\udfacxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\\asset.dat",
+      "bytes": 3,
+      "synthetic_payload": "old",
+      "sha256": "cba06b5736faf67e54b07b561eae94395e774c517a7d910a54369e1263ccfbd4",
+      "absolute_python_characters": 238,
+      "absolute_utf16_units": 288,
+      "pending_files_in_registered_basetemp": []
+    },
+    {
+      "run": "final-unicode-relative-20261216-111309-cc017843.json",
+      "relative_file": "test_real_astral_metadata_pres0\\\ud83c\udfac\ud83c\udfac\ud83c\udfac\ud83c\udfac\ud83c\udfac\ud83c\udfac\ud83c\udfac\ud83c\udfac\ud83c\udfac\ud83c\udfac\ud83c\udfac\ud83c\udfac\ud83c\udfac\ud83c\udfac\ud83c\udfac\ud83c\udfac\ud83c\udfac\ud83c\udfac\ud83c\udfac\ud83c\udfac\ud83c\udfac\ud83c\udfac\ud83c\udfac\ud83c\udfac\ud83c\udfac\ud83c\udfac\ud83c\udfac\ud83c\udfac\ud83c\udfac\ud83c\udfac\ud83c\udfac\ud83c\udfac\ud83c\udfac\ud83c\udfac\ud83c\udfac\ud83c\udfac\ud83c\udfac\ud83c\udfac\ud83c\udfac\ud83c\udfac\ud83c\udfac\ud83c\udfac\ud83c\udfac\ud83c\udfac\ud83c\udfac\ud83c\udfac\ud83c\udfac\ud83c\udfac\ud83c\udfac\ud83c\udfacxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxp\\asset.dat",
+      "bytes": 14,
+      "synthetic_payload": "NTFS preflight",
+      "sha256": "80e57c459285184bff30fe0f939b2b3b167136b6ad3b5b3a6ad50c8f1bc38960",
+      "absolute_python_characters": 238,
+      "absolute_utf16_units": 288,
+      "pending_files_in_registered_basetemp": []
+    },
+    {
+      "run": "final-unicode-relative-20261216-111309-cc017843.json",
+      "relative_file": "test_real_astral_metadata_pres0\\\ud83c\udfac\ud83c\udfac\ud83c\udfac\ud83c\udfac\ud83c\udfac\ud83c\udfac\ud83c\udfac\ud83c\udfac\ud83c\udfac\ud83c\udfac\ud83c\udfac\ud83c\udfac\ud83c\udfac\ud83c\udfac\ud83c\udfac\ud83c\udfac\ud83c\udfac\ud83c\udfac\ud83c\udfac\ud83c\udfac\ud83c\udfac\ud83c\udfac\ud83c\udfac\ud83c\udfac\ud83c\udfac\ud83c\udfac\ud83c\udfac\ud83c\udfac\ud83c\udfac\ud83c\udfac\ud83c\udfac\ud83c\udfac\ud83c\udfac\ud83c\udfac\ud83c\udfac\ud83c\udfac\ud83c\udfac\ud83c\udfac\ud83c\udfac\ud83c\udfac\ud83c\udfac\ud83c\udfac\ud83c\udfac\ud83c\udfac\ud83c\udfac\ud83c\udfac\ud83c\udfac\ud83c\udfac\ud83c\udfac\ud83c\udfacxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\\asset.dat",
+      "bytes": 3,
+      "synthetic_payload": "new",
+      "sha256": "11507a0e2f5e69d5dfa40a62a1bd7b6ee57e6bcd85c67c9b8431b36fff21c437",
+      "absolute_python_characters": 238,
+      "absolute_utf16_units": 288,
+      "pending_files_in_registered_basetemp": []
+    },
+    {
+      "run": "final-unicode-relative-20261216-111309-cc017843.json",
+      "relative_file": "test_real_long_relative_io_and0\\segment\\relative-storage-segment\\relative-storage-segment\\relative-storage-segment\\relative-storage-segment\\relative-storage-segment\\relative-storage-segment\\relative-storage-segment\\relative-storage-segment\\relative-storage-segment\\relative-storage-segment\\relative-storage-segment\\relative-storage-segment\\asset.dat",
+      "bytes": 3,
+      "synthetic_payload": "new",
+      "sha256": "11507a0e2f5e69d5dfa40a62a1bd7b6ee57e6bcd85c67c9b8431b36fff21c437",
+      "absolute_python_characters": 419,
+      "absolute_utf16_units": 419,
+      "pending_files_in_registered_basetemp": []
+    },
+    {
+      "run": "final-unicode-relative-20261216-111309-cc017843.json",
+      "relative_file": "test_real_long_relative_io_and1\\segment\\relative-storage-segment\\relative-storage-segment\\relative-storage-segment\\relative-storage-segment\\relative-storage-segment\\relative-storage-segment\\relative-storage-segment\\relative-storage-segment\\relative-storage-segment\\relative-storage-segment\\relative-storage-segment\\relative-storage-segment\\asset.dat",
+      "bytes": 3,
+      "synthetic_payload": "old",
+      "sha256": "cba06b5736faf67e54b07b561eae94395e774c517a7d910a54369e1263ccfbd4",
+      "absolute_python_characters": 419,
+      "absolute_utf16_units": 419,
+      "pending_files_in_registered_basetemp": []
+    },
+    {
+      "run": "red-reviewer-unicode-20261216-111014-37bfe25e.json",
+      "relative_file": "test_valid_astral_root_crosses0\\\ud83c\udfac\ud83c\udfac\ud83c\udfac\ud83c\udfac\ud83c\udfac\ud83c\udfac\ud83c\udfac\ud83c\udfac\ud83c\udfac\ud83c\udfac\ud83c\udfac\ud83c\udfac\ud83c\udfac\ud83c\udfac\ud83c\udfac\ud83c\udfac\ud83c\udfac\ud83c\udfac\ud83c\udfac\ud83c\udfac\ud83c\udfac\ud83c\udfac\ud83c\udfac\ud83c\udfac\ud83c\udfac\ud83c\udfac\ud83c\udfac\ud83c\udfac\ud83c\udfac\ud83c\udfac\ud83c\udfac\ud83c\udfac\ud83c\udfac\ud83c\udfac\ud83c\udfac\ud83c\udfac\ud83c\udfac\ud83c\udfac\ud83c\udfac\ud83c\udfac\ud83c\udfac\ud83c\udfac\ud83c\udfac\ud83c\udfac\ud83c\udfac\ud83c\udfac\ud83c\udfac\ud83c\udfac\ud83c\udfac\ud83c\udfacxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\\asset.dat",
+      "bytes": 3,
+      "synthetic_payload": "old",
+      "sha256": "cba06b5736faf67e54b07b561eae94395e774c517a7d910a54369e1263ccfbd4",
+      "absolute_python_characters": 238,
+      "absolute_utf16_units": 288,
+      "pending_files_in_registered_basetemp": []
+    },
+    {
+      "run": "red-reviewer-unicode-20261216-111014-37bfe25e.json",
+      "relative_file": "test_valid_astral_root_crosses1\\\ud83c\udfac\ud83c\udfac\ud83c\udfac\ud83c\udfac\ud83c\udfac\ud83c\udfac\ud83c\udfac\ud83c\udfac\ud83c\udfac\ud83c\udfac\ud83c\udfac\ud83c\udfac\ud83c\udfac\ud83c\udfac\ud83c\udfac\ud83c\udfac\ud83c\udfac\ud83c\udfac\ud83c\udfac\ud83c\udfac\ud83c\udfac\ud83c\udfac\ud83c\udfac\ud83c\udfac\ud83c\udfac\ud83c\udfac\ud83c\udfac\ud83c\udfac\ud83c\udfac\ud83c\udfac\ud83c\udfac\ud83c\udfac\ud83c\udfac\ud83c\udfac\ud83c\udfac\ud83c\udfac\ud83c\udfac\ud83c\udfac\ud83c\udfac\ud83c\udfac\ud83c\udfac\ud83c\udfac\ud83c\udfac\ud83c\udfac\ud83c\udfac\ud83c\udfac\ud83c\udfac\ud83c\udfac\ud83c\udfac\ud83c\udfacxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\\asset.dat",
+      "bytes": 3,
+      "synthetic_payload": "old",
+      "sha256": "cba06b5736faf67e54b07b561eae94395e774c517a7d910a54369e1263ccfbd4",
+      "absolute_python_characters": 238,
+      "absolute_utf16_units": 288,
+      "pending_files_in_registered_basetemp": []
+    },
+    {
+      "run": "red-unicode-relative-20261216-111014-5f63f272.json",
+      "relative_file": "test_real_astral_immutable_pre0\\\ud83c\udfac\ud83c\udfac\ud83c\udfac\ud83c\udfac\ud83c\udfac\ud83c\udfac\ud83c\udfac\ud83c\udfac\ud83c\udfac\ud83c\udfac\ud83c\udfac\ud83c\udfac\ud83c\udfac\ud83c\udfac\ud83c\udfac\ud83c\udfac\ud83c\udfac\ud83c\udfac\ud83c\udfac\ud83c\udfac\ud83c\udfac\ud83c\udfac\ud83c\udfac\ud83c\udfac\ud83c\udfac\ud83c\udfac\ud83c\udfac\ud83c\udfac\ud83c\udfac\ud83c\udfac\ud83c\udfac\ud83c\udfac\ud83c\udfac\ud83c\udfac\ud83c\udfac\ud83c\udfac\ud83c\udfac\ud83c\udfac\ud83c\udfac\ud83c\udfac\ud83c\udfac\ud83c\udfac\ud83c\udfac\ud83c\udfac\ud83c\udfac\ud83c\udfac\ud83c\udfac\ud83c\udfac\ud83c\udfac\ud83c\udfacxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxp\\asset.dat",
+      "bytes": 14,
+      "synthetic_payload": "NTFS preflight",
+      "sha256": "80e57c459285184bff30fe0f939b2b3b167136b6ad3b5b3a6ad50c8f1bc38960",
+      "absolute_python_characters": 238,
+      "absolute_utf16_units": 288,
+      "pending_files_in_registered_basetemp": []
+    },
+    {
+      "run": "red-unicode-relative-20261216-111014-5f63f272.json",
+      "relative_file": "test_real_astral_metadata_pres0\\\ud83c\udfac\ud83c\udfac\ud83c\udfac\ud83c\udfac\ud83c\udfac\ud83c\udfac\ud83c\udfac\ud83c\udfac\ud83c\udfac\ud83c\udfac\ud83c\udfac\ud83c\udfac\ud83c\udfac\ud83c\udfac\ud83c\udfac\ud83c\udfac\ud83c\udfac\ud83c\udfac\ud83c\udfac\ud83c\udfac\ud83c\udfac\ud83c\udfac\ud83c\udfac\ud83c\udfac\ud83c\udfac\ud83c\udfac\ud83c\udfac\ud83c\udfac\ud83c\udfac\ud83c\udfac\ud83c\udfac\ud83c\udfac\ud83c\udfac\ud83c\udfac\ud83c\udfac\ud83c\udfac\ud83c\udfac\ud83c\udfac\ud83c\udfac\ud83c\udfac\ud83c\udfac\ud83c\udfac\ud83c\udfac\ud83c\udfac\ud83c\udfac\ud83c\udfac\ud83c\udfac\ud83c\udfac\ud83c\udfac\ud83c\udfacxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxp\\asset.dat",
+      "bytes": 14,
+      "synthetic_payload": "NTFS preflight",
+      "sha256": "80e57c459285184bff30fe0f939b2b3b167136b6ad3b5b3a6ad50c8f1bc38960",
+      "absolute_python_characters": 238,
+      "absolute_utf16_units": 288,
+      "pending_files_in_registered_basetemp": []
+    },
+    {
+      "run": "red-unicode-relative-20261216-111014-5f63f272.json",
+      "relative_file": "test_real_long_relative_io_and0\\segment\\relative-storage-segment\\relative-storage-segment\\relative-storage-segment\\relative-storage-segment\\relative-storage-segment\\relative-storage-segment\\relative-storage-segment\\relative-storage-segment\\relative-storage-segment\\relative-storage-segment\\relative-storage-segment\\relative-storage-segment\\asset.dat",
+      "bytes": 3,
+      "synthetic_payload": "new",
+      "sha256": "11507a0e2f5e69d5dfa40a62a1bd7b6ee57e6bcd85c67c9b8431b36fff21c437",
+      "absolute_python_characters": 419,
+      "absolute_utf16_units": 419,
+      "pending_files_in_registered_basetemp": []
+    },
+    {
+      "run": "red-unicode-relative-20261216-111014-5f63f272.json",
+      "relative_file": "test_real_long_relative_io_and1\\segment\\relative-storage-segment\\relative-storage-segment\\relative-storage-segment\\relative-storage-segment\\relative-storage-segment\\relative-storage-segment\\relative-storage-segment\\relative-storage-segment\\relative-storage-segment\\relative-storage-segment\\relative-storage-segment\\relative-storage-segment\\asset.dat",
+      "bytes": 3,
+      "synthetic_payload": "old",
+      "sha256": "cba06b5736faf67e54b07b561eae94395e774c517a7d910a54369e1263ccfbd4",
+      "absolute_python_characters": 419,
+      "absolute_utf16_units": 419,
+      "pending_files_in_registered_basetemp": []
+    }
+  ],
+  "review_status": "pending independent new Reviewer; no R2/DU05/HC approval"
+}

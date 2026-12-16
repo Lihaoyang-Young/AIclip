@@ -1,0 +1,36 @@
+
+> aiclip-web@3.0.0-du05 test
+> vitest run src/components/AgentAssistant.review.test.tsx src/pages/WorkspacePage.review.test.tsx
+
+
+ RUN  v5.1.2 C:/Users/lpp/AppData/Local/Temp/opencode/AIclip-phase3-du05-fixes/web
+
+ ❯ src/pages/WorkspacePage.review.test.tsx (1 test | 1 failed) 222ms
+   ❯ DU-05 R1 review fix E7: terminal Agent result revision resync guard (1)
+     × rejects an inconsistent workspace snapshot and immediately resyncs instead of stopping on stale IR 220ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/pages/WorkspacePage.review.test.tsx > DU-05 R1 review fix E7: terminal Agent result revision resync guard > rejects an inconsistent workspace snapshot and immediately resyncs instead of stopping on stale IR
+Error: expect(element).not.toBeInTheDocument()
+
+expected document not to contain element, found <span>
+  检测到工作区快照未同步到最新Agent结果 revision 3（当前Timeline revision 2）；已拒绝陈旧快照并立即重新同步。
+</span> instead
+ ❯ src/pages/WorkspacePage.review.test.tsx:199:59
+    197|     expect(await screen.findByRole("alert")).toHaveTextContent(/未同步|拒绝…
+    198|     await waitFor(() => expect(calls).toBeGreaterThanOrEqual(2), { tim…
+    199|     expect(screen.queryByText(/Timeline revision 2/)).not.toBeInTheDoc…
+       |                                                           ^
+    200|     await act(async () => {
+    201|       goodDeferred.resolve(goodWorkspace);
+
+ Test Files  1 failed | 1 passed (2)
+      Tests  1 failed | 2 passed (3)
+   Start at  01:34:07
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+   Duration  3.20s (environment 60%, setup 15%, tests 11%, import 9%, transform 4%)
+
+EXIT=1

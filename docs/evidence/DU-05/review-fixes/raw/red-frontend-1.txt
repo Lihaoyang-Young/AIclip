@@ -1,0 +1,400 @@
+
+> aiclip-web@3.0.0-du05 test
+> vitest run src/components/AgentAssistant.review.test.tsx src/pages/WorkspacePage.review.test.tsx
+
+
+ RUN  v5.1.2 C:/Users/lpp/AppData/Local/Temp/opencode/AIclip-phase3-du05-fixes/web
+
+ ❯ src/components/AgentAssistant.review.test.tsx (2 tests | 1 failed) 472ms
+   ❯ DU-05 R1 review fixes: project revision and large conflict grants (2)
+     × E1 sends the latest parent project revision and refreshes after a 409 project conflict 344ms
+ ❯ src/pages/WorkspacePage.review.test.tsx (1 test | 1 failed) 1046ms
+   ❯ DU-05 R1 review fix E7: terminal Agent result revision resync guard (1)
+     × rejects an inconsistent workspace snapshot and immediately resyncs instead of stopping on stale IR 1045ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/components/AgentAssistant.review.test.tsx > DU-05 R1 review fixes: project revision and large conflict grants > E1 sends the latest parent project revision and refreshes after a 409 project conflict
+AssertionError: expected 4 to be 7 // Object.is equality
+
+- Expected
++ Received
+
+- 7
++ 4
+
+ ❯ src/components/AgentAssistant.review.test.tsx:117:39
+    115|     await waitFor(() => expect(createAgentTask).toHaveBeenCalledTimes(…
+    116|     const payload = vi.mocked(createAgentTask).mock.calls[0][1];
+    117|     expect(payload.expected_revision).toBe(7);
+       |                                       ^
+    118|     expect(await screen.findByRole("alert")).toHaveTextContent("项目版本已变…
+    119|     await waitFor(() => expect(onRefresh).toHaveBeenCalled());
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  src/pages/WorkspacePage.review.test.tsx > DU-05 R1 review fix E7: terminal Agent result revision resync guard > rejects an inconsistent workspace snapshot and immediately resyncs instead of stopping on stale IR
+TestingLibraryElementError: Unable to find role="alert"
+
+Ignored nodes: comments, script, style
+<body>
+  <div>
+    <div
+      class="workspace-page"
+    >
+      <a
+        class="skip-link"
+        href="#workspace-main"
+      >
+        跳到工作区
+      </a>
+      <header
+        class="workspace-topbar"
+      >
+        <div
+          class="workspace-identity"
+        >
+          <a
+            aria-label="返回 AIclip 项目首页"
+            class="brand brand-compact"
+            data-discover="true"
+            href="/"
+          >
+            <span
+              class="brand-mark"
+            >
+              <svg
+                aria-hidden="true"
+                class="lucide lucide-clapperboard"
+                fill="none"
+                height="20"
+                stroke="currentColor"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="2"
+                viewBox="0 0 24 24"
+                width="20"
+                xmlns="http://www.w3.org/2000/svg"
+              >
+                <path
+                  d="m12.296 3.464 3.02 3.956"
+                />
+                <path
+                  d="M20.2 6 3 11l-.9-2.4c-.3-1.1.3-2.2 1.3-2.5l13.5-4c1.1-.3 2.2.3 2.5 1.3z"
+                />
+                <path
+                  d="M3 11h18v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"
+                />
+                <path
+                  d="m6.18 5.276 3.1 3.899"
+                />
+              </svg>
+            </span>
+            <span>
+              AIclip
+            </span>
+          </a>
+          <span
+            class="header-divider"
+          />
+          <a
+            aria-label="返回项目首页"
+            class="back-home"
+            data-discover="true"
+            href="/"
+          >
+            <svg
+              aria-hidden="true"
+              class="lucide lucide-chevron-left"
+              fill="none"
+              height="16"
+              stroke="currentColor"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              stroke-width="2"
+              viewBox="0 0 24 24"
+              width="16"
+              xmlns="http://www.w3.org/2000/svg"
+            >
+              <path
+                d="m15 18-6-6 6-6"
+              />
+            </svg>
+          </a>
+          <div
+            class="project-name"
+          >
+            <strong
+              title="项目一人机"
+            >
+              项目一人机
+            </strong>
+            <span
+              aria-live="polite"
+              class="save-state is-saved"
+              role="status"
+            >
+              已保存 · revision 7
+            </span>
+          </div>
+        </div>
+        <div
+          class="workspace-actions"
+        >
+          <span
+            class="service-badge is-ready"
+          >
+            <svg
+              aria-hidden="true"
+              class="lucide lucide-check"
+              fill="none"
+              height="14"
+              stroke="currentColor"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              stroke-width="2"
+              viewBox="0 0 24 24"
+              width="14"
+              xmlns="http://www.w3.org/2000/svg"
+            >
+              <path
+                d="M20 6 9 17l-5-5"
+              />
+            </svg>
+            3.0.0-du05
+          </span>
+          <div
+            class="user-menu is-compact"
+          >
+            <button
+              aria-label="退出登录"
+              class="button button-quiet"
+              type="button"
+            >
+              <svg
+                aria-hidden="true"
+                class="lucide lucide-log-out"
+                fill="none"
+                height="16"
+                stroke="currentColor"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="2"
+                viewBox="0 0 24 24"
+                width="16"
+                xmlns="http://www.w3.org/2000/svg"
+              >
+                <path
+                  d="m16 17 5-5-5-5"
+                />
+                <path
+                  d="M21 12H9"
+                />
+                <path
+                  d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"
+                />
+              </svg>
+              退出
+            </button>
+          </div>
+          <button
+            aria-controls="asset-panel"
+            aria-expanded="true"
+            aria-label="收起素材栏"
+            class="icon-button"
+            title="收起素材栏"
+            type="button"
+          >
+            <svg
+              ar...
+
+Ignored nodes: comments, script, style
+<body>
+  <div>
+    <div
+      class="workspace-page"
+    >
+      <a
+        class="skip-link"
+        href="#workspace-main"
+      >
+        跳到工作区
+      </a>
+      <header
+        class="workspace-topbar"
+      >
+        <div
+          class="workspace-identity"
+        >
+          <a
+            aria-label="返回 AIclip 项目首页"
+            class="brand brand-compact"
+            data-discover="true"
+            href="/"
+          >
+            <span
+              class="brand-mark"
+            >
+              <svg
+                aria-hidden="true"
+                class="lucide lucide-clapperboard"
+                fill="none"
+                height="20"
+                stroke="currentColor"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="2"
+                viewBox="0 0 24 24"
+                width="20"
+                xmlns="http://www.w3.org/2000/svg"
+              >
+                <path
+                  d="m12.296 3.464 3.02 3.956"
+                />
+                <path
+                  d="M20.2 6 3 11l-.9-2.4c-.3-1.1.3-2.2 1.3-2.5l13.5-4c1.1-.3 2.2.3 2.5 1.3z"
+                />
+                <path
+                  d="M3 11h18v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"
+                />
+                <path
+                  d="m6.18 5.276 3.1 3.899"
+                />
+              </svg>
+            </span>
+            <span>
+              AIclip
+            </span>
+          </a>
+          <span
+            class="header-divider"
+          />
+          <a
+            aria-label="返回项目首页"
+            class="back-home"
+            data-discover="true"
+            href="/"
+          >
+            <svg
+              aria-hidden="true"
+              class="lucide lucide-chevron-left"
+              fill="none"
+              height="16"
+              stroke="currentColor"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              stroke-width="2"
+              viewBox="0 0 24 24"
+              width="16"
+              xmlns="http://www.w3.org/2000/svg"
+            >
+              <path
+                d="m15 18-6-6 6-6"
+              />
+            </svg>
+          </a>
+          <div
+            class="project-name"
+          >
+            <strong
+              title="项目一人机"
+            >
+              项目一人机
+            </strong>
+            <span
+              aria-live="polite"
+              class="save-state is-saved"
+              role="status"
+            >
+              已保存 · revision 7
+            </span>
+          </div>
+        </div>
+        <div
+          class="workspace-actions"
+        >
+          <span
+            class="service-badge is-ready"
+          >
+            <svg
+              aria-hidden="true"
+              class="lucide lucide-check"
+              fill="none"
+              height="14"
+              stroke="currentColor"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              stroke-width="2"
+              viewBox="0 0 24 24"
+              width="14"
+              xmlns="http://www.w3.org/2000/svg"
+            >
+              <path
+                d="M20 6 9 17l-5-5"
+              />
+            </svg>
+            3.0.0-du05
+          </span>
+          <div
+            class="user-menu is-compact"
+          >
+            <button
+              aria-label="退出登录"
+              class="button button-quiet"
+              type="button"
+            >
+              <svg
+                aria-hidden="true"
+                class="lucide lucide-log-out"
+                fill="none"
+                height="16"
+                stroke="currentColor"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="2"
+                viewBox="0 0 24 24"
+                width="16"
+                xmlns="http://www.w3.org/2000/svg"
+              >
+                <path
+                  d="m16 17 5-5-5-5"
+                />
+                <path
+                  d="M21 12H9"
+                />
+                <path
+                  d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"
+                />
+              </svg>
+              退出
+            </button>
+          </div>
+          <button
+            aria-controls="asset-panel"
+            aria-expanded="true"
+            aria-label="收起素材栏"
+            class="icon-button"
+            title="收起素材栏"
+            type="button"
+          >
+            <svg
+              ar...
+ ❯ waitForWrapper node_modules/@testing-library/dom/dist/wait-for.js:163:27
+ ❯ node_modules/@testing-library/dom/dist/query-helpers.js:86:33
+ ❯ src/pages/WorkspacePage.review.test.tsx:197:25
+    195|     // The inconsistent terminal snapshot (timeline rev2 + job applied…
+    196|     // must not be applied silently; an immediate bounded resync start…
+    197|     expect(await screen.findByRole("alert")).toHaveTextContent(/未同步|拒绝…
+       |                         ^
+    198|     await waitFor(() => expect(calls).toBeGreaterThanOrEqual(2), { tim…
+    199|     expect(screen.queryByText(/Timeline revision 2/)).not.toBeInTheDoc…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+
+
+ Test Files  2 failed (2)
+      Tests  2 failed | 1 passed (3)
+   Start at  01:31:14
+   Duration  3.99s (environment 52%, tests 22%, setup 13%, import 7%, transform 5%)
+
+EXIT=1

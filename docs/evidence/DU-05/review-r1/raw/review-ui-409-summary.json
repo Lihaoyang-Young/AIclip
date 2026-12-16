@@ -1,0 +1,98 @@
+{
+  "base": "http://127.0.0.1:52830",
+  "projectId": "4485ed9d-5393-4c5d-b206-b8cc23e20dbb",
+  "checks": [
+    {
+      "name": "U1 actual React page uploads synthetic media and shows asset",
+      "ok": true,
+      "detail": null
+    },
+    {
+      "name": "U2 actual React UI initializes Timeline and enters draft trim value",
+      "ok": true,
+      "detail": null
+    },
+    {
+      "name": "U3 network save failure shows connection alert + '保存失败，草稿保留' status and keeps input draft 1.0",
+      "ok": true,
+      "detail": {
+        "alert": "无法连接创作服务，请确认服务已启动后重试。",
+        "toolbar": "多轨时间轴\n2 个片段 · Timeline revision 2 · 保存失败，草稿保留\n撤销\n重做\n载入最新\n导出当前 Timeline\n总时长 00:02.000"
+      }
+    },
+    {
+      "name": "U4 external same-timeline edit succeeds at revision 3",
+      "ok": true,
+      "detail": {
+        "status": 200,
+        "new_revision": 3
+      }
+    },
+    {
+      "name": "U5 stale UI save gets real 409 revision_conflict (current_revision=3), shows alert + keeps draft 1.0 + failure status",
+      "ok": true,
+      "detail": {
+        "status": 409,
+        "body": {
+          "code": "revision_conflict",
+          "message": "Timeline已在其他请求中更新，草稿未覆盖服务器版本",
+          "retryable": false,
+          "trace_id": "37582081fc8f4a80b50776408f75c69b",
+          "current_revision": 3
+        },
+        "alert": "Timeline已在其他请求中更新，草稿未覆盖服务器版本 草稿仍保留；请载入最新版本后重新提交。",
+        "draft": "1.0",
+        "toolbar": "多轨时间轴\n2 个片段 · Timeline revision 2 · 保存失败，草稿保留\n撤销\n重做\n载入最新\n导出当前 Timeline\n总时长 00:02.000"
+      }
+    },
+    {
+      "name": "U6 '载入最新' updates to revision 3, reselect restores conflict draft 1.0, explicit save succeeds as revision 4 (1.000s) with Undo enabled",
+      "ok": true,
+      "detail": {
+        "restoredDraft": "1.0",
+        "clipText": "red-ui.mp4\n00:00.000 · 1.000s",
+        "undoEnabled": true
+      }
+    },
+    {
+      "name": "U7 page reload restores committed revision 4 and persisted Undo availability",
+      "ok": true,
+      "detail": null
+    },
+    {
+      "name": "U8 actual UI shows removable/restorable context chips (project/stage/revision/clip/track/playhead)",
+      "ok": true,
+      "detail": {
+        "chipsBefore": [
+          "项目 Review UI",
+          "阶段 智能剪辑",
+          "Timeline revision 4",
+          "片段 red-ui.mp4",
+          "轨道 视频 V1",
+          "播放位置 00:00.000"
+        ],
+        "removedNote": true,
+        "clipChipAfterRemove": 0,
+        "restoreVisible": true,
+        "clipChipRestored": true
+      }
+    },
+    {
+      "name": "U9 no uncaught browser page errors during real UI flow",
+      "ok": true,
+      "detail": {
+        "pageErrors": [],
+        "consoleErrors": [
+          "Failed to load resource: net::ERR_FAILED",
+          "Failed to load resource: the server responded with a status of 409 (Conflict)"
+        ]
+      }
+    }
+  ],
+  "pageErrors": [],
+  "consoleErrors": [
+    "Failed to load resource: net::ERR_FAILED",
+    "Failed to load resource: the server responded with a status of 409 (Conflict)"
+  ],
+  "timestamp": "2026-12-15T17:17:50.395Z"
+}

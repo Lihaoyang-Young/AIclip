@@ -13,6 +13,7 @@ from concurrent.futures import ThreadPoolExecutor
 from dataclasses import replace
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
+from core.filesystem import io_path
 from typing import Any
 
 import numpy as np
@@ -446,7 +447,7 @@ def test_custom_assessment_prompt_keeps_goal_and_exact_skill_nodes(
             assert "目标：38秒交代场地、比赛过程和最终结果" in sent_text
             assert "必须逐项评估：开场交代、活动经过、结果或收尾" in sent_text
             assert "不得翻译或改写" in sent_text
-            metadata_path = next((tmp_path / "workflow-data" / "work").glob(
+            metadata_path = next(io_path(tmp_path / "workflow-data" / "work", force_extended=True).glob(
                 f"{created['job']['job_id']}-1/assessment/**/analysis_meta.json",
             ))
             metadata = json.loads(metadata_path.read_text(encoding="utf-8"))
@@ -482,7 +483,7 @@ def test_default_assessment_prompt_grounding_and_preset_metadata(
                 "evidence必须为空", "缺口说明只能写入",
             ):
                 assert phrase in sent_text
-            metadata_path = next((tmp_path / "workflow-data" / "work").glob(
+            metadata_path = next(io_path(tmp_path / "workflow-data" / "work", force_extended=True).glob(
                 f"{created['job']['job_id']}-1/assessment/**/analysis_meta.json",
             ))
             metadata = json.loads(metadata_path.read_text(encoding="utf-8"))
@@ -522,7 +523,7 @@ def test_collaborative_real_api_local_provider_ffmpeg_cache_and_failure_recovery
             assert selection["status"] == "waiting_approval", (
                 selection["error_code"], selection["error_message"],
             )
-            selection_meta_path = next((tmp_path / "workflow-data" / "work").glob(
+            selection_meta_path = next(io_path(tmp_path / "workflow-data" / "work", force_extended=True).glob(
                 f"{selection['job_id']}-1/selection/**/analysis_meta.json",
             ))
             selection_meta = json.loads(selection_meta_path.read_text(encoding="utf-8"))
@@ -2106,7 +2107,7 @@ def test_delete_cancels_queued_or_waiting_job_and_reclaims_only_target_project(
                 storage_key = connection.execute(
                     "SELECT storage_key FROM assets WHERE asset_id = ?", (asset["asset_id"],),
                 ).fetchone()[0]
-            stored_media = app.state.asset_service.store.resolve(storage_key)
+            stored_media = io_path(app.state.asset_service.store.resolve(storage_key))
             assert stored_media.is_file()
 
             current = _workspace(client, project["project_id"])["project"]
@@ -2161,7 +2162,7 @@ def test_running_worker_delete_waits_for_cancellation_and_late_reply_cannot_resu
                 storage_key = connection.execute(
                     "SELECT storage_key FROM assets WHERE asset_id = ?", (asset["asset_id"],),
                 ).fetchone()[0]
-            stored_media = app.state.asset_service.store.resolve(storage_key)
+            stored_media = io_path(app.state.asset_service.store.resolve(storage_key))
             thread = threading.Thread(target=worker.run_once)
             thread.start()
             try:
@@ -2229,8 +2230,8 @@ def test_delete_completed_project_removes_approvals_artifact_and_media(
                 artifact_key = connection.execute(
                     "SELECT storage_key FROM artifacts WHERE project_id = ?", (project["project_id"],),
                 ).fetchone()[0]
-            media_path = app.state.asset_service.store.resolve(media_key)
-            artifact_path = app.state.artifact_service.store.resolve(artifact_key)
+            media_path = io_path(app.state.asset_service.store.resolve(media_key))
+            artifact_path = io_path(app.state.artifact_service.store.resolve(artifact_key))
             assert media_path.is_file() and artifact_path.is_file()
             deleted = client.delete(
                 f"/api/projects/{project['project_id']}?expected_revision={workspace['project']['project_revision']}",
@@ -2368,7 +2369,7 @@ def test_music_mix_fade_and_missing_or_corrupt_music_fallback(
                 storage_key = connection.execute(
                     "SELECT storage_key FROM assets WHERE asset_id = ?", (music["asset_id"],),
                 ).fetchone()[0]
-            stored_music = app.state.asset_service.store.resolve(storage_key)
+            stored_music = io_path(app.state.asset_service.store.resolve(storage_key))
             if failure_mode == "missing":
                 stored_music.unlink()
             else:

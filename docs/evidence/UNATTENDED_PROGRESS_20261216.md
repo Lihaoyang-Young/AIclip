@@ -1,0 +1,42 @@
+# 无人值守运行交接（持续更新）
+
+权威范围：[用户无人值守授权](UNATTENDED_DU05_DU08_20261216.md)。不代签HC、不合并/公网、不操作DU-09、不读取旧Key/增加付费产品模型调用。
+
+## 当前可恢复现场
+
+| 职责 | 工作区/分支 | 基线/当前产品 | 正在执行 |
+| --- | --- | --- | --- |
+| 主恢复入口/DU-05原候选 | `AIclip-phase3-du05` / `feat/phase3-du05` | 产品`6e3ce79`，归档HEAD`9f4c1f95c8996d3285d3fb8b065046d1c3c476fd` | 原候选固定不动，保存Review原始证据与后续准备 |
+| DU-05修复Developer | `AIclip-phase3-du05-fixes` / `fix/phase3-du05-r1` | 从`9f4c1f9`隔离 | 处理独立实验E1/E2/E5/E6/E7/E8，正式修复结果尚待运行/提交/复审 |
+| DU-06 Developer | `AIclip-phase3-du06` / `feat/phase3-du06` | 从`9f4c1f9`隔离；自身venv/npm依赖已安装成功 | Registry/转场/关键帧/混合预览D1～D3；之后需整合DU-05固定修复 |
+| DU-07准备 | 主恢复工作区`docs/evidence/DU-07/preflight/` | 不改产品 | 先做音频契约与真实DSP测量，不能冒称产品已实现 |
+| DU-08准备 | 主恢复工作区`docs/evidence/DU-08/preflight/` | 不改产品 | [12组原生FFmpeg实验](DU-08/preflight/summary.md)通过，仅可行性而非AT通过 |
+
+所有目录均在`C:\Users\lpp\AppData\Local\Temp\opencode\`下；不要覆盖或清理未提交证据，勿触碰同级DU-09。
+
+## 协作会话与中断
+
+- 原独立Flash Reviewer `ses_d8552ba26ffezwJUPxaHfnftPw`实际已产生`DU-05/review-r1/`原始累计结果与6项疑似缺陷复现，未写最终review.md即余额不足中断；不是通过。根pytest228＋9子测试、前端76/check、E2E19绿不排除额外实验缺陷。
+- 接替独立Reviewer（默认模型）`ses_d8542c979ffe2GppB8eotcC6dc`：只写`DU-05/review-r1-resumed/`，亲自核对并复现旧发现，完成正式R1；不修改产品。
+- 原DU-06 Flash `ses_d85456a9cffe8ucIUt5W4DuVJk`、原DU-07准备Flash `ses_d8544d894ffe0I2Onf054k5Ac6`均余额失败，未产出产品修改，不写成开发完成。
+- 接替DU-06 Developer（默认模型）`ses_d85427555ffeAxSXrgXhcb9eOx`；接替DU-07准备（默认模型）`ses_d854241daffe1CjnLr0QDIQYAL`。正常运行时不重复启动。
+- 用户随后明确“已经给deepseek flash充值”。此为用户报告，未主动探查账号/余额；后续协作可继续用Flash，不切换产品Qwen。DU-05原Developer Flash `ses_d8586aa8bffeVS2QeSIBOEmiMU`已在新修复目录接续。
+- 实际开发模型费用/Token未知，不填0；没有受控速度对照，不宣称加速倍数。
+
+## DU-05正式R1：退回修复
+
+接替Reviewer亲自确认[正式R1不通过](DU-05/review-r1-resumed/review.md)：High E2/E6，Medium E1/E5/E7/E8。E1项目expected_revision未检查；E2循环音乐同时改源区间/输出时长漏保护duration；E5待批准发布竞态；E6旧字幕恢复与undo栈不一致（补证undo后export409）；E7 workspace跨读不一致导致旧Timeline＋新成功Job；E8超过20冲突无法一次授权。E7浏览器亲测能自动重读恢复，不主张永久陈旧UI。修复Developer已收到正式ID/精确验证要求；先复现红测试再修复，不能由原始累计绿掩盖。R2待固定修复SHA，尚未执行。
+
+## 自动恢复与GitHub
+
+- 自动化`aut_27abc570c001cAMM6TcoC2JvKh`，名称“AIclip 无人值守每小时续工检查”；每1小时向主会话`ses_da4b56b3effe1bLOYVW3J9aUT7`发提醒，首次`2026-12-16T02:24:53.131+08:00`。正常运行或所有授权工作已完则忽略；仅意外停止且仍有可做工作时恢复。不保证API底层连接永不断。
+- 已实际执行`git push -u origin feat/phase3-du05`并用`git ls-remote --heads origin refs/heads/feat/phase3-du05`确认`9f4c1f95c8996d3285d3fb8b065046d1c3c476fd`；随后原始中断Review证据/恢复入口/DU-08原生实验已追加存档并回读确认`49fe71a1b20686722af25f484a5e6abc09c2ca5e`。这是GitHub分支存档，不是PR/合并/发布/验收通过。
+- 分支push不触发当前仅main push/PR的CI；未主动创建产品PR，不把本地结果说成远端CI。后续稳定修复和DU-06～08依次归档并核对SHA。
+- HC-04 PR #23仍未有人类签核；HC-04～08可延期但不能算通过。正式真实Qwen/ASR验收仍缺新配置/费用授权，完成无关工程工作后再明确列待办。
+
+## 后续接续
+
+1. 完成DU-05正式R1→固定修复提交→独立R2→原分支整合、累计回归与存档。
+2. DU-06收敛完整纵向路径和边界回归，整合DU-05修复，再独立R1/R2与存档。
+3. DU-07按DU-06实际契约实现与真实音频测量，DU-08按实际Registry扩展；均需独立复核，不能仅前期实验签通过。
+4. 把固定SHA、命令、产物、失败、未测/阻塞和人类补验步骤写入各DU证据、ROADMAP/RTM及外部交接。任何依赖失败回修，不悄悄降低门槛。

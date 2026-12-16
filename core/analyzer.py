@@ -22,6 +22,7 @@ from math import isfinite
 from pathlib import Path
 
 from .schemas import Source, Workflow
+from .filesystem import io_path
 
 PROJECT_ROOT = Path(__file__).resolve().parents[1]
 PROMPT_PATH = Path(__file__).resolve().parent / "prompts" / "campus_vlog.txt"
@@ -94,7 +95,7 @@ def _encoded_size(raw_bytes: int) -> int:
 
 def build_proxy(source: Source, job_dir: Path) -> Path:
     """按契约生成 480p / 12 fps / CRF 30 代理，保留音轨，不裁切不变速。"""
-    job_dir.mkdir(parents=True, exist_ok=True)
+    io_path(job_dir).mkdir(parents=True, exist_ok=True)
     output = job_dir / f"proxy_{source.source_id}.mp4"
     label = f"素材 {source.source_id}"
     video_map = "0:V:0" if source.video_stream_index is None else f"0:{source.video_stream_index}"
@@ -129,12 +130,12 @@ def build_proxy(source: Source, job_dir: Path) -> Path:
     except subprocess.CalledProcessError as exc:
         tail = (exc.stderr or "").strip()[-400:]
         raise RuntimeError(f"{label} 的代理生成失败：{tail or f'退出码 {exc.returncode}'}") from exc
-    if not output.is_file() or output.stat().st_size == 0:
+    if not io_path(output).is_file() or io_path(output).stat().st_size == 0:
         raise RuntimeError(f"{label} 的代理生成失败：没有输出文件")
     # 契约要求发送前检查编码后大小；DashScope 限制单个 Base64 文件 < 10 MB。
-    encoded_size = _encoded_size(output.stat().st_size)
+    encoded_size = _encoded_size(io_path(output).stat().st_size)
     if encoded_size > MAX_ENCODED_BYTES:
-        output.unlink(missing_ok=True)
+        io_path(output).unlink(missing_ok=True)
         raise ValueError(
             f"{label} 的代理 Base64 编码后约 {encoded_size / 1048576:.1f} MB，"
             f"超过 DashScope {MAX_ENCODED_BYTES / 1048576:.0f} MB 上限，请缩短素材或降低码率"
@@ -143,7 +144,7 @@ def build_proxy(source: Source, job_dir: Path) -> Path:
 
 
 def _data_uri(path: Path) -> str:
-    return _DATA_URI_PREFIX + base64.b64encode(path.read_bytes()).decode("ascii")
+    return _DATA_URI_PREFIX + base64.b64encode(io_path(path).read_bytes()).decode("ascii")
 
 
 def build_payload(
@@ -359,7 +360,7 @@ def analyze(
     if not 0 < target_total_s < float("inf"):
         raise ValueError("目标时长必须为正数")
 
-    job_dir.mkdir(parents=True, exist_ok=True)
+    io_path(job_dir).mkdir(parents=True, exist_ok=True)
     custom = (prompt_override or "").strip()
     prompt_text = custom or PROMPT_PATH.read_text(encoding="utf-8").strip()
     prompt_source = prompt_source or ("custom" if custom else "preset")
@@ -380,7 +381,7 @@ def analyze(
     usage: dict = {}
     text, elapsed = call_model(payload, api_key, url=url, timeout_s=timeout_s, usage=usage)
 
-    (job_dir / "analysis_response.txt").write_text(text, encoding="utf-8")
+    io_path(job_dir / "analysis_response.txt").write_text(text, encoding="utf-8")
     meta = {
         "model": model,
         "api_url": url,
@@ -395,11 +396,11 @@ def analyze(
             {"source_id": s.source_id, "duration_s": s.duration_s} for s in sources
         ],
         "proxies": [
-            {"source_id": s.source_id, "file": p.name, "bytes": p.stat().st_size}
+            {"source_id": s.source_id, "file": p.name, "bytes": io_path(p).stat().st_size}
             for s, p in zip(sources, proxies)
         ],
     }
-    (job_dir / "analysis_meta.json").write_text(
+    io_path(job_dir / "analysis_meta.json").write_text(
         json.dumps(meta, ensure_ascii=False, indent=2), encoding="utf-8",
     )
     return text

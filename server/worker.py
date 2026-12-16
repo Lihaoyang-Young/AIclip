@@ -204,6 +204,7 @@ def main() -> None:
     database = Database(settings)
     projects = ProjectService(database)
     # Import lazily so Worker unit fixtures never import or trigger Provider setup.
+    from server.agent import AgentService
     from server.analysis import AnalysisService
     from server.assets import AssetService
     from server.plans import PlanService
@@ -217,8 +218,10 @@ def main() -> None:
     analysis = AnalysisService(
         settings, database, projects, assets, jobs, plans, artifacts, timelines,
     )
+    agents = AgentService(settings, database, projects, assets, jobs, timelines)
     worker = Worker(
-        settings, database, projects, {**analysis.handlers(), **timelines.handlers()},
+        settings, database, projects,
+        {**analysis.handlers(), **timelines.handlers(), **agents.handlers()},
     )
     print(
         f"AIclip worker ready: concurrency={settings.worker_concurrency}, "

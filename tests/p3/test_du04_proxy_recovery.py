@@ -13,6 +13,7 @@ import threading
 import time
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
+from core.filesystem import comparison_path, io_path
 from typing import Any
 
 import pytest
@@ -173,7 +174,7 @@ def _assert_valid_proxy(content: bytes, tmp_path: Path, label: str) -> Path:
 
 
 def _proxy_cache_files(app: Any, project_id: str) -> list[Path]:
-    directory = app.state.settings.proxy_root / project_id
+    directory = io_path(app.state.settings.proxy_root / project_id, force_extended=True)
     if not directory.exists():
         return []
     return sorted(
@@ -200,7 +201,7 @@ def _proxy_request_with_cookies(
 
 
 def _staging_files(app: Any, project_id: str) -> list[Path]:
-    directory = app.state.settings.work_root / "proxies" / project_id
+    directory = io_path(app.state.settings.work_root / "proxies" / project_id, force_extended=True)
     if not directory.exists():
         return []
     return [path for path in directory.rglob("*") if path.is_file()]
@@ -375,7 +376,7 @@ def test_proxy_staging_recovery_preserves_live_staging_active_producer_and_artif
         _assert_valid_proxy(proxy.content, tmp_path, "staging-baseline")
         assert worker.run_once() is False
 
-        work_proxies = app.state.settings.work_root / "proxies"
+        work_proxies = io_path(app.state.settings.work_root / "proxies", force_extended=True)
         work_proxies.mkdir(parents=True, exist_ok=True)
         old = time.time() - 3600
         legacy_orphan = work_proxies / "deadbeef-crash-leftover.mp4"
@@ -431,9 +432,9 @@ def test_proxy_staging_recovery_preserves_live_staging_active_producer_and_artif
             if label == "生成浏览器代理":
                 staging = Path(args[-1])
                 seen_staging.append(staging)
-                staging.parent.mkdir(parents=True, exist_ok=True)
-                staging.write_bytes(b"in-progress proxy output")
-                os.utime(staging, (old, old))
+                io_path(staging.parent).mkdir(parents=True, exist_ok=True)
+                io_path(staging).write_bytes(b"in-progress proxy output")
+                os.utime(io_path(staging), (old, old))
                 started.set()
                 if not release.wait(timeout=20):
                     raise RuntimeError("injected active proxy gate timeout")
@@ -448,9 +449,9 @@ def test_proxy_staging_recovery_preserves_live_staging_active_producer_and_artif
             try:
                 assert started.wait(timeout=15), "proxy generation did not start"
                 staging = seen_staging[0]
-                assert staging.resolve().parent == (
+                assert comparison_path(staging.resolve().parent) == comparison_path((
                     app.state.settings.work_root / "proxies" / project_id
-                ).resolve()
+                ).resolve())
                 assert staging.is_file()
                 during = app.state.asset_service.reconcile_files(now=time.time())
                 assert staging.is_file(), (during, staging)
@@ -493,7 +494,7 @@ def test_project_delete_reclaims_project_proxy_staging_and_cache_only(
         b_proxy_hash = _sha256(proxy_b.content)
         artifact_b, artifact_b_bytes = _add_clip_and_export(owner, worker, pid_b, asset_b)
 
-        work_proxies = app.state.settings.work_root / "proxies"
+        work_proxies = io_path(app.state.settings.work_root / "proxies", force_extended=True)
         old = time.time() - 3600
         legacy_orphan = work_proxies / "deadbeef-crash-leftover.mp4"
         work_proxies.mkdir(parents=True, exist_ok=True)
@@ -511,8 +512,8 @@ def test_project_delete_reclaims_project_proxy_staging_and_cache_only(
         keep_b = staging_b / "project-b-leftover.mp4"
         leftover_a.write_bytes(b"project a fresh leftover")
         keep_b.write_bytes(b"project b fresh leftover")
-        cache_dir_a = app.state.settings.proxy_root / pid_a
-        cache_dir_b = app.state.settings.proxy_root / pid_b
+        cache_dir_a = io_path(app.state.settings.proxy_root / pid_a)
+        cache_dir_b = io_path(app.state.settings.proxy_root / pid_b)
         assert cache_dir_a.exists() and cache_dir_b.exists()
 
         workspace_a = _workspace(owner, pid_a)

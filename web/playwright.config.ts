@@ -25,7 +25,7 @@ export default defineConfig({
       env: {
         AICLIP_DATA_DIR: E2E_DATA_DIR,
         AICLIP_SECURE_COOKIES: "0",
-        AICLIP_BUILD_COMMIT: "du04-e2e",
+        AICLIP_BUILD_COMMIT: "du05-e2e",
         DASHSCOPE_API_KEY: "playwright-offline-key",
         AICLIP_API_URL: `${PROVIDER_ORIGIN}/analysis`,
         AICLIP_ASR_API_URL: `${PROVIDER_ORIGIN}/asr`,

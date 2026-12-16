@@ -1,0 +1,67 @@
+Working directory for ALL executions:
+C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-recovery-diagnostics-20261216
+Python for ALL executions:
+C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-phase3-du05\.venv\Scripts\python.exe
+Baseline HEAD: 5fbdd26774ea6bf8f42df3e1059464762c1ad30e
+Branch: fix/phase3-recovery-diagnostics-20261216
+
+Before production edit:
+python -m pytest tests/p3/test_storage_long_paths.py -q --tb=short -rA
+  -> red-01.log (17 failed, 11 passed, 2 skipped; 2.78s)
+
+First post-edit runs (unique deeper timestamped basetemp; preserved failures):
+python docs/evidence/DU-05/storage-long-paths-20261216/run_checks.py storage
+python docs/evidence/DU-05/storage-long-paths-20261216/run_checks.py official
+  -> storage-20261216-101631-51c3b48b.{log,xml,json}
+  -> official-20261216-101707-48bfe312.{log,xml,json}
+
+Updated runner selects fresh UUID leaf with EXACT original diagnostic length.
+Each .json contains full argv, real cwd/basetemp, platform/Python, return code,
+elapsed time, input HEAD and product/test file SHA256 (working changes included).
+
+Launched du03 and root concurrently via subprocess ThreadPoolExecutor:
+python docs/evidence/DU-05/storage-long-paths-20261216/run_checks.py du03
+python docs/evidence/DU-05/storage-long-paths-20261216/run_checks.py root
+
+Launched storage and official concurrently, separate basetemp and test processes:
+python docs/evidence/DU-05/storage-long-paths-20261216/run_checks.py storage
+python docs/evidence/DU-05/storage-long-paths-20261216/run_checks.py official
+  -> storage-20261216-102004-ec597d2f.{log,xml,json}
+  -> official-20261216-102004-fce9230d.{log,xml,json}
+
+Existing DU02 storage/backup regression also run with default tmp_path:
+python -m pytest tests/p3/test_storage_long_paths.py tests/p3/test_du02.py::test_consistent_backup_atomic_write_and_immutable_publication -q --tb=short -rA --junitxml=docs/evidence/DU-05/storage-long-paths-20261216/default-storage-01.xml
+  -> default-storage-01.log (37 passed, 3 skipped; 2.78s)
+
+git diff --check
+  -> exit 0
+
+No original test edited; no old basetemp reused/deleted.
+No paid model, private media, dotenv/key loading, E2E/dev server or system change.
+Existing DU03 tests use their local provider fixture and real FFmpeg as before.
+
+Additional default-root full DU03/workflow regression (background process):
+python -m pytest tests/p3/test_du03.py tests/p3/test_du03_workflow.py -q --tb=short -rA --junitxml=docs/evidence/DU-05/storage-long-paths-20261216/default-du03-01.xml
+  -> default-du03-01.log (49 passed; 198.15s)
+
+Read-only exception observer, fresh same-length leaf; diagnostic, not acceptance:
+PYTHONPATH=<worktree>; PYTHONUTF8=1; PYTHONIOENCODING=utf-8
+python docs/evidence/DU-05/storage-long-paths-20261216/observe_io_errors.py tests/p3/test_du03_workflow.py::test_collaborative_real_api_local_provider_ffmpeg_cache_and_failure_recovery tests/p3/test_du04.py::test_real_proxy_fallback_is_decodable_cached_and_owner_scoped -q -s --tb=short --basetemp=runtime/du05-review-r2/length-trace-01
+  -> remaining-io-observer-01.log (2 failed; no matching OSError; inconclusive)
+
+All-43 comparison (OLD_LOG is the absolute read-only original worktree log):
+python docs/evidence/DU-05/storage-long-paths-20261216/compare_failures.py OLD_LOG docs/evidence/DU-05/storage-long-paths-20261216/root-20261216-101922-41eb9368.xml docs/evidence/DU-05/storage-long-paths-20261216/previous-43-comparison
+  -> invalid parser attempt, 0 nodes, preserved (not used)
+After fixing CRLF/BOM parsing in the evidence script only:
+python docs/evidence/DU-05/storage-long-paths-20261216/compare_failures.py OLD_LOG docs/evidence/DU-05/storage-long-paths-20261216/root-20261216-101922-41eb9368.xml docs/evidence/DU-05/storage-long-paths-20261216/previous-43-comparison-02
+  -> 43 nodes: 18 passed, 25 failure, 0 unverified; 9 other failures
+
+python -m py_compile server/storage.py tests/p3/test_storage_long_paths.py docs/evidence/DU-05/storage-long-paths-20261216/run_checks.py docs/evidence/DU-05/storage-long-paths-20261216/compare_failures.py
+  -> exit 0 (compare script subsequently executed successfully after CRLF fix)
+
+git add -- <explicit product/test/three original logs/new evidence directory>
+git diff --cached --check
+  -> nonzero: preserved raw traceback whitespace / XML CRLF, NOT product code.
+Directory-local .gitattributes added only to the two evidence directories:
+  * -text (preserve raw bytes and published hashes; no global Git/OS change).
+Then re-add exactly the same explicit scope, including both local attributes.

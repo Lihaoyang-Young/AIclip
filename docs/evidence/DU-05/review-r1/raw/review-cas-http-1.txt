@@ -1,0 +1,40 @@
+{
+  "started": "2026-12-15T17:22:59.184127+00:00",
+  "finished": "2026-12-15T17:23:02.488769+00:00",
+  "race_statuses": [
+    200,
+    409
+  ],
+  "loser": {
+    "status": 409,
+    "code": "revision_conflict",
+    "current_revision": 3
+  },
+  "snapshots_after_race": [
+    1,
+    2,
+    3
+  ],
+  "timeline_revisions_after_race": [
+    1,
+    2,
+    3
+  ],
+  "receipt_count_after_race_then_replay_diff_stale": 2,
+  "receipt_count_before": 2,
+  "project_revision_after": 6,
+  "final_timeline_revision": 3,
+  "final_audio_volume": 0.6,
+  "winner_key": "cas-race-b",
+  "winner_volume": 0.6,
+  "winner_transaction_id": "139f33de1b1c43e394a0dda170aba241",
+  "replay_status": 200,
+  "replay_same_tx": true,
+  "replay_new_revision": 3,
+  "same_key_diff_status": 409,
+  "same_key_diff_code": "idempotency_conflict",
+  "stale_status": 409,
+  "stale_code": "revision_conflict",
+  "stale_current_revision": 3,
+  "passed": true
+}

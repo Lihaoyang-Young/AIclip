@@ -1,15 +1,16 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, type DragEvent } from "react";
-import { AlertCircle, ArrowLeft, ArrowRight, Captions, Download, LoaderCircle, Music2, Plus, RefreshCw, Scissors, Trash2, Video } from "lucide-react";
+import { AlertCircle, ArrowLeft, ArrowRight, Captions, Download, LoaderCircle, Music2, Plus, RefreshCw, RotateCcw, RotateCw, Scissors, Trash2, Video } from "lucide-react";
 import {
   ApiError,
   createTimelineExport,
   editTimeline,
   getTimeline,
+  getTimelineHistory,
   recoverTimelineSubtitles,
   type Asset,
   type Workspace,
 } from "../api/client";
-import type { Timeline, TimelineCommand, TimelineEnvelope } from "../api/contracts";
+import type { Timeline, TimelineCommand, TimelineEnvelope, TimelineHistoryResponse } from "../api/contracts";
 
 const MICROS = 1_000_000;
 type Clip = Timeline["tracks"][number]["clips"][number];
@@ -29,12 +30,20 @@ type InspectorDraft = {
   replaceAsset: string;
 };
 
+export type TimelineSelection = {
+  clipId: string;
+  trackId: string;
+  trackName: string;
+  clipLabel: string;
+};
+
 type Props = {
   workspace: Workspace;
   disabled: boolean;
   onRefresh: () => Promise<Workspace>;
   onBusyChange: (busy: boolean) => void;
   onPreview: () => void;
+  onSelectionChange?: (selection: TimelineSelection | null) => void;
 };
 
 function seconds(value: number): string {
@@ -78,8 +87,9 @@ function recoveryErrorMessage(cause: unknown): string {
   return `${base} ${preserved}`;
 }
 
-export function TimelineEditor({ workspace, disabled, onRefresh, onBusyChange, onPreview }: Props) {
+export function TimelineEditor({ workspace, disabled, onRefresh, onBusyChange, onPreview, onSelectionChange }: Props) {
   const [envelope, setEnvelope] = useState<TimelineEnvelope | null>(null);
+  const [history, setHistory] = useState<TimelineHistoryResponse | null>(null);
   const [loadError, setLoadError] = useState<string | null>(null);
   const [attempt, setAttempt] = useState(0);
   const [selectedId, setSelectedId] = useState<string | null>(null);
@@ -107,6 +117,8 @@ export function TimelineEditor({ workspace, disabled, onRefresh, onBusyChange, o
   const requestSequence = useRef(0);
   const initSequence = useRef(0);
   const busyRef = useRef(false);
+  const inspectorDirtyRef = useRef(false);
+  const loadedSelectionRef = useRef<string | null>(null);
 
   const projectId = workspace.project.project_id;
   useLayoutEffect(() => {
@@ -139,6 +151,7 @@ export function TimelineEditor({ workspace, disabled, onRefresh, onBusyChange, o
         }
       }
       setEnvelope(loaded);
+      setHistory(loaded.history ?? null);
       await onRefresh();
     }).catch((cause: unknown) => {
       if (!controller.signal.aborted) setLoadError(cause instanceof Error ? cause.message : "无法读取Timeline。");
@@ -161,15 +174,24 @@ export function TimelineEditor({ workspace, disabled, onRefresh, onBusyChange, o
 
   useEffect(() => {
     if (workspace.timeline && (!envelope || workspace.timeline.revision > envelope.timeline.revision)) {
+      const nextRevision = workspace.timeline.revision;
       setEnvelope({
         timeline: workspace.timeline,
         project_revision: workspace.project.project_revision,
         migrated: false,
       });
+      void getTimelineHistory(projectId).then((loaded) => {
+        if (loaded.revision >= nextRevision) setHistory(loaded);
+      }).catch(() => undefined);
     }
-  }, [workspace.timeline, workspace.project.project_revision]);
+  }, [workspace.timeline, workspace.project.project_revision, projectId, envelope]);
 
-  const timeline = envelope?.timeline ?? null;
+  const timeline = useMemo(() => {
+    if (workspace.timeline && (!envelope || workspace.timeline.revision > envelope.timeline.revision)) {
+      return workspace.timeline;
+    }
+    return envelope?.timeline ?? null;
+  }, [workspace.timeline, envelope]);
   const selected = useMemo(() => {
     if (!timeline || !selectedId) return null;
     for (const track of timeline.tracks) {
@@ -180,9 +202,35 @@ export function TimelineEditor({ workspace, disabled, onRefresh, onBusyChange, o
   }, [timeline, selectedId]);
 
   useEffect(() => {
-    if (!selected) return;
+    if (!onSelectionChange) return;
+    if (!selected) {
+      onSelectionChange(null);
+      return;
+    }
+    onSelectionChange({
+      clipId: selected.clip.id,
+      trackId: selected.track.id,
+      trackName: selected.track.name,
+      clipLabel: selected.clip.text ?? assetName(workspace.assets, selected.clip.asset_id),
+    });
+  }, [selected?.clip.id, selected?.track.id, selected?.clip.text, selected?.clip.asset_id, selected?.track.name, workspace.assets, onSelectionChange]);
+
+  useEffect(() => () => {
+    onSelectionChange?.(null);
+  }, [projectId, onSelectionChange]);
+
+  useEffect(() => {
+    if (!selected) {
+      loadedSelectionRef.current = null;
+      inspectorDirtyRef.current = false;
+      return;
+    }
     const draft = conflictDraft && conflictDraft.clipId === selected.clip.id ? conflictDraft : null;
+    const sameSelection = loadedSelectionRef.current === selected.clip.id;
+    if (!draft && sameSelection && inspectorDirtyRef.current) return; // keep local draft across external revision refresh
+    loadedSelectionRef.current = selected.clip.id;
     if (draft) {
+      inspectorDirtyRef.current = true;
       setSourceIn(draft.sourceIn);
       setSourceOut(draft.sourceOut);
       setPosition(draft.position);
@@ -205,10 +253,11 @@ export function TimelineEditor({ workspace, disabled, onRefresh, onBusyChange, o
     setVolume(String(selected.clip.volume));
     setMuted(selected.clip.muted);
     setReplaceAsset("");
+    inspectorDirtyRef.current = false;
   }, [selectedId, timeline?.revision, conflictDraft]);
 
   async function run(commands: TimelineCommand[], label: string): Promise<boolean> {
-    if (!envelope || busy || busyRef.current) return false;
+    if (!timeline || busy || busyRef.current) return false;
     if (commands.some((command) => Object.values(command).some((value) => typeof value === "number" && !Number.isFinite(value)))) {
       setError("时间必须是有限、非负且可安全表示的数字。");
       return false;
@@ -225,19 +274,21 @@ export function TimelineEditor({ workspace, disabled, onRefresh, onBusyChange, o
     setNotice(null);
     try {
       const result = await editTimeline(projectId, {
-        timeline_id: envelope.timeline.id,
-        expected_revision: envelope.timeline.revision,
+        timeline_id: timeline.id,
+        expected_revision: timeline.revision,
         idempotency_key: `timeline-${crypto.randomUUID()}`,
         commands,
       });
       if (sequence !== requestSequence.current) return false;
       conflictDraftRef.current = null;
+      inspectorDirtyRef.current = false;
       setConflictDraft(null);
       setEnvelope({
         timeline: result.timeline,
         project_revision: result.project_revision,
         migrated: false,
       });
+      if (result.history) setHistory(result.history);
       setNotice(result.changes.map((change) => change.summary).join("；") || label);
       onPreview();
       try {
@@ -272,18 +323,18 @@ export function TimelineEditor({ workspace, disabled, onRefresh, onBusyChange, o
   }
 
   async function exportCurrent() {
-    if (!envelope || busy || busyRef.current) return;
+    if (!timeline || busy || busyRef.current) return;
     busyRef.current = true;
     setBusy(true);
     onBusyChange(true);
     setError(null);
     try {
       await createTimelineExport(projectId, {
-        timeline_id: envelope.timeline.id,
-        expected_revision: envelope.timeline.revision,
+        timeline_id: timeline.id,
+        expected_revision: timeline.revision,
         idempotency_key: `export-${crypto.randomUUID()}`,
       });
-      setNotice(`已创建 revision ${envelope.timeline.revision} 的真实 FFmpeg 导出任务。`);
+      setNotice(`已创建 revision ${timeline.revision} 的真实 FFmpeg 导出任务。`);
       await onRefresh();
     } catch (cause) {
       setError(cause instanceof Error ? cause.message : "导出失败，请重试。");
@@ -295,8 +346,8 @@ export function TimelineEditor({ workspace, disabled, onRefresh, onBusyChange, o
   }
 
   async function recoverSubtitles() {
-    if (!envelope || busy || busyRef.current) return;
-    const current = envelope.timeline;
+    if (!timeline || busy || busyRef.current) return;
+    const current = timeline;
     if (current.metadata?.legacy_subtitles_pending !== true) return;
     const sequence = ++requestSequence.current;
     busyRef.current = true;
@@ -346,7 +397,7 @@ export function TimelineEditor({ workspace, disabled, onRefresh, onBusyChange, o
     void run([{ type: "move_clip", clip_id: id, timeline_start: start, link_mode: track.role === "video" || track.role === "original" ? linkMode : "current" }], "已拖动片段");
   }
 
-  const controlsDisabled = disabled || busy || !envelope;
+  const controlsDisabled = disabled || busy || !timeline;
   const legacySubtitlesPending = timeline?.metadata?.legacy_subtitles_pending === true;
   const videoTrack = timeline?.tracks.find((track) => track.role === "video");
   const hasVideo = Boolean(videoTrack?.clips.length);
@@ -355,8 +406,10 @@ export function TimelineEditor({ workspace, disabled, onRefresh, onBusyChange, o
   return (
     <section className="timeline-panel timeline-editor" aria-label="多轨时间轴">
       <div className="timeline-toolbar">
-        <div><h2>多轨时间轴</h2><span>{timeline ? `${timeline.tracks.reduce((sum, track) => sum + track.clips.length, 0)} 个片段 · Timeline revision ${timeline.revision}` : "正在初始化"}</span></div>
+        <div><h2>多轨时间轴</h2><span>{timeline ? `${timeline.tracks.reduce((sum, track) => sum + track.clips.length, 0)} 个片段 · Timeline revision ${timeline.revision} · ${busy ? "保存中…" : error ? "保存失败，草稿保留" : "已保存"}` : "正在初始化"}</span></div>
         <div className="timeline-actions">
+          <button className="button button-secondary" type="button" aria-label="撤销" disabled={controlsDisabled || !history?.can_undo} onClick={() => void run([{ type: "undo" }], "已撤销")}><RotateCcw size={14} />撤销</button>
+          <button className="button button-secondary" type="button" aria-label="重做" disabled={controlsDisabled || !history?.can_redo} onClick={() => void run([{ type: "redo" }], "已重做")}><RotateCw size={14} />重做</button>
           <button className="button button-secondary" type="button" disabled={controlsDisabled} onClick={() => setAttempt((value) => value + 1)}><RefreshCw size={14} />载入最新</button>
           <button className="button button-primary" type="button" disabled={controlsDisabled || !hasVideo || legacySubtitlesPending} title={legacySubtitlesPending ? "旧计划字幕尚未恢复，请先恢复旧计划字幕后导出" : undefined} onClick={() => void exportCurrent()}><Download size={14} />导出当前 Timeline</button>
           <span className="timeline-duration">总时长 {timeline ? timeLabel(timeline.duration_us) : "00:00.000"}</span>
@@ -421,7 +474,7 @@ export function TimelineEditor({ workspace, disabled, onRefresh, onBusyChange, o
             </div>
           </div>
           {selected && (
-            <div className="clip-inspector">
+            <div className="clip-inspector" onChange={() => { inspectorDirtyRef.current = true; }}>
               <div className="inspector-heading"><Scissors size={16} /><strong>{selected.track.name} · {selected.clip.text ?? assetName(workspace.assets, selected.clip.asset_id)}</strong><code>{selected.clip.id}</code></div>
               {selected.track.kind !== "subtitle" && (
                 <div className="inspector-grid">

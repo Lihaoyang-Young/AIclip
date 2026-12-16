@@ -1,0 +1,66 @@
+Primary CWD=C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-recovery-du05-f02fix-20261216
+PY=C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-phase3-du05\.venv\Scripts\python.exe
+Baseline=4180285ed15f71de72684827aa22ce0e1317ad76
+git worktree add -b fix/phase3-du05-f02-20261216 <primary CWD> <baseline>
+Original repair/Reviewer/other DU existing worktrees read-only; no subagents or push.
+Read AGENTS/PROJECT_PLAN/ROADMAP/DU05/PRD R018/R022/ACCEPTANCE/architecture/F01 D1 and full original R2/raw outputs.
+Copied Reviewer independent_probes.py/review.md/finding-F02.md; only own runtime/output paths changed.
+PY docs/evidence/DU-05/review-f02-fixes-20261216/independent_probes.py detached
+  original-first-red.log exit1; detached-first-red.json/independent-first-red.json retained.
+PY -m pytest tests/p3/test_du05_recovery_detached.py -q --basetemp=runtime/f02-red
+  pytest-first-red.log: 7 failed, including stale-revision test-request error.
+Same with runtime/f02-red2 -> pytest-red-corrected-requests.log: 5 failed/2 passed.
+Freeze contract-d1.md; minimal14-line normalization in timeline_recovery.py.
+PY -m pytest tests/p3/test_du05_recovery_detached.py tests/p3/test_du05_recovery_mapping.py -q --basetemp=runtime/f02-green1
+  pytest-green-1.log:20 pass/1 fail(empty-video export422); added retained independent video to test actual linked-deletion render.
+PY -m pytest tests/p3/test_du05_recovery_detached.py -q --basetemp=runtime/f02-green2
+  pytest-green-2.log:9 passed,68.25s.
+PY -m pytest -q [TEMP/TMP=C:\Users\lpp\AppData\Local\Temp\opencode\f02-root-20261216-a]
+  root-default-1.log:264 passed+9 subtests,659.46s; no basetemp override/skip.
+PY -m pytest tests/p3/test_du05.py tests/p3/test_du05_boundaries.py tests/p3/test_du05_contract.py tests/p3/test_du05_review_contract.py tests/p3/test_du05_review_findings.py tests/p3/test_du05_recovery_mapping.py tests/p3/test_du05_recovery_detached.py tests/p3/test_du04_legacy_subtitles.py tests/p3/test_du04_review_recovery.py -q
+  targeted-final-1.log:60 passed,232.83s, complete raw log.
+  Earlier parallel console reported60 passed/263.35s; snapshot was taken after serial invocation had truncated its file.
+  targeted-parallel-first.log is empty, explicitly not usable as raw evidence. No failed assertion was removed.
+Duplicate root attempt refused existing runtime before starting pytest; did not overwrite original run.
+F02 original-script later retries f02-final.log/f02-final-2.log preserve FileExistsError;
+  own unique runtime f02-original-2 -> f02-final-3.log exit0, VTT1.000-1.900 and linked delete absent cue.
+PY docs/evidence/DU-05/review-f02-fixes-20261216/repro_f01_final.py
+  f01-final.log exit0; six original F01 variants.
+PY scripts/export_openapi.py --check -> openapi-1.log,26 paths match.
+Web CWD=<primary>/web; npm ci -> npm-ci.log; npm run check -> web-check-1.log.
+npx openapi-typescript ../contracts/openapi.json -o ../runtime/f02-generated.ts
+  generated-1.log; byte hashes match src/api/generated.ts.
+git commit98c22da57ee9c9a0b468cb256a5149ad5b48cf80:14-line product change+9 regressions+formal E2E+D1.
+E2E runs only after own root/serial targeted finished; check listener ports15173/18002/19091 before every attempt.
+  PATH prepends approved original venv Scripts; no user18004 or DU06 R1 ports touched.
+npx playwright test du04.spec.ts du05.spec.ts du05-recovery.spec.ts --reporter=list,json
+  e2e-affected-1.log/json:3 passed/1 failed(new test -ss .2 rejected by FFmpeg); all assertions retained.
+  e2e-affected-2.log:background native-command exit1 after startup, incomplete; artifacts retained, no success claim.
+git commit6812971b67794c55e6bf88ecc4ab6b7a8aeccc74:canonical0.2, visible revision assertion, success screenshot.
+Same affected command via foreground Python subprocess shell wrapper:
+  e2e-affected-3.log/json/exit.json:4 passed,1.8m; TEMP=f02-e2e-20261216-c.
+npx playwright test --reporter=list,json [same foreground wrapper, TEMP=f02-e2e-20261216-d]
+  e2e-full-final.log/json/exit.json:20 passed,0 skip/flaky/unexpected,166.724s.
+npm run check -> web-check-final.log:81 tests,typecheck,build pass.
+PY docs/evidence/DU-05/review-f02-fixes-20261216/media_audit.py
+  media-targeted-1.log/media-index.json/targeted-ir:8 decoded synthetic exports.
+PY docs/evidence/DU-05/review-f02-fixes-20261216/media_audit.py C:\Users\lpp\AppData\Local\Temp\opencode\f02-root-20261216-a\pytest-of-lpp\pytest-0
+  media-root-final.log/root-media-index.json/root-ir:8 decoded root synthetic exports.
+PY docs/evidence/DU-05/review-f02-fixes-20261216/materialize_reports.py
+  report-materialization.log/json:raw byte-exact reports retained runtime/f02-byte-exact-reports;
+  shared JSON preserves test results/statistics and replaces inline binary bodies with extracted file paths/hashes.
+
+DU06 synchronization (new isolated worktree, no original DU06 writes):
+git merge-base --is-ancestor c4460b32efe9f391e727fa4502aeac19ab5fe49b 72871b1ec7750cfc270d4466b6a557a40cc5f694 ->0.
+git worktree add -b fix/phase3-du06-f02sync-20261216 C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-recovery-du06-f02sync-20261216 72871b1ec7750cfc270d4466b6a557a40cc5f694
+git cherry-pick98c22da ->7958e23; git cherry-pick6812971 ->977171fe142f1fe6587c655de1b442bd530bbabe.
+PY -m pytest tests/p3/test_du05_recovery_detached.py tests/p3/test_du05_recovery_mapping.py tests/p3/test_du06.py tests/p3/test_du06_boundaries.py tests/p3/test_du06_contract.py tests/p3/test_du06_media.py tests/p3/test_du06_recovery.py -q
+  CWD=new DU06 sync worktree; TEMP/TMP=f02-du06-sync-20261216-a;
+  du06-sync-targeted-final.log:63 passed,228.61s; after DU05 E2E finished, no root/E2E overlap.
+Long-path L01 original141 failed/114 passed+9 retained unchanged; no storage/database/proxy repair in this branch.
+All local branches unpushed; independent review/HC04-08/paid Qwen-ASR not passed.
+PY docs/evidence/DU-05/review-f02-fixes-20261216/extra_pcm.py
+  extra-pcm.log/json exit0:7 unrelated Clips field-exact, three frozen PCM windows RMSE0.0 for both move/delete,
+  decoded actual media, gap RGB/other clip colors,2 ASR calls. Fresh isolated opencode/f02-extra-pcm-20261216.
+Final docs checker:54 historical blobs/62 requirements/14 DUs/940 links passed.
+Own adapted script copies had an extra EOF newline introduced by shell copy conversion; removed that extra whitespace only.

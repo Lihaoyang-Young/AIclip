@@ -1,0 +1,157 @@
+[
+  {
+    "id": "E1",
+    "title": "AgentTaskCreateRequest.expected_revision(project) is ignored",
+    "observed": "accepted stale/future expected_revision",
+    "reproduces": true,
+    "details": {
+      "project_revision_before_rename": 4,
+      "project_revision_after_rename": 5,
+      "timeline_revision": 1,
+      "stale_expected_revision_post": [
+        202,
+        null
+      ],
+      "future_expected_revision_999999_post": [
+        202,
+        null
+      ],
+      "stale_job_id": "62fc4d3291b84c9ba41e228ab1e49c36",
+      "future_job_id": "93c23680925e46be99707bc5bbdf338e"
+    }
+  },
+  {
+    "id": "E2",
+    "title": "Manual loop music source+duration edit misses duration_us protection; Agent changes duration without approval",
+    "observed": "protection bypass reproduced",
+    "reproduces": true,
+    "details": {
+      "manual_source_in": 100000,
+      "manual_source_out": 1500000,
+      "manual_duration_us": 2500000,
+      "manual_protected_properties": [
+        "source_in",
+        "source_out"
+      ],
+      "expected_protected_properties": [
+        "duration_us",
+        "source_in",
+        "source_out"
+      ],
+      "agent_job_status": "succeeded",
+      "agent_job_error_code": null,
+      "agent_job_result_status": "applied",
+      "timeline_revision_after_agent": 4,
+      "music_duration_after_agent": 3500000,
+      "authorization_docs": 0,
+      "consumption_docs": 0
+    }
+  },
+  {
+    "id": "E3",
+    "title": "Third command failure rolls back entire Agent and GUI batch without partial writes",
+    "observed": "clean rollback verified",
+    "reproduces": false,
+    "details": {
+      "agent": {
+        "job_status": "failed",
+        "job_error_code": "source_out_of_range",
+        "job_result_is_none": true,
+        "timeline_revision_unchanged": true,
+        "timeline_equal": true,
+        "doc_counts_unchanged": true,
+        "project_revision_unchanged": true,
+        "history_unchanged": true,
+        "provider_calls": 1
+      },
+      "gui": {
+        "status": 422,
+        "code": "source_out_of_range",
+        "timeline_revision_unchanged": true,
+        "timeline_equal": true,
+        "doc_counts_unchanged": true,
+        "project_revision_unchanged": true
+      }
+    }
+  },
+  {
+    "id": "E4",
+    "title": "Approval commit fault after auth/consumption insertion rolls back completely and remains retryable",
+    "observed": "atomic rollback verified",
+    "reproduces": false,
+    "details": {
+      "injected_attempt": {
+        "http_status": "raised RuntimeError (injected)",
+        "raised_error": "Reviewer injected failure after auth/consumption inserts",
+        "injected_calls": 1,
+        "authorization_docs_before_after": [
+          0,
+          0
+        ],
+        "consumption_docs_before_after": [
+          0,
+          0
+        ],
+        "timeline_command_docs_before_after": [
+          2,
+          2
+        ],
+        "timeline_revision_before_after": [
+          3,
+          3
+        ],
+        "project_revision_before_after": [
+          6,
+          6
+        ],
+        "job_status_after_failed_tx": "waiting_approval",
+        "authorization_command_docs": 0
+      },
+      "retry": {
+        "approve_after_rollback_status": 201,
+        "new_revision": 4,
+        "consumption_docs": 1
+      }
+    }
+  },
+  {
+    "id": "E5",
+    "title": "Manual edit racing between Agent dry-run and Job wait_approval leaves stale proposal waiting_approval instead of cancelled/proposal_stale",
+    "observed": "stale pending proposal invariant violation reproduced (no overwrite; approve 409)",
+    "reproduces": true,
+    "details": {
+      "base_revision": 3,
+      "manual_edit_new_revision": 4,
+      "job_status_after_race": "waiting_approval",
+      "job_error_code": null,
+      "job_result_status": "approval_required",
+      "job_result_base_revision": 3,
+      "stale_approve_status": 409,
+      "stale_approve_code": "revision_conflict",
+      "timeline_revision": 4,
+      "authorization_docs": 0
+    }
+  },
+  {
+    "id": "E6",
+    "title": "Legacy subtitle restoration advances revision without undo/redo stack integration; one Undo after restore loses restored subtitles and returns pending state",
+    "observed": "restore/undo inconsistency reproduced",
+    "reproduces": true,
+    "details": {
+      "migrated_revision": 1,
+      "manual_edit_revision": 2,
+      "recovery_http_status": 202,
+      "restored_revision": 3,
+      "restored_pending_flag": false,
+      "restored_subtitle_count": 1,
+      "history_undo_kinds_after_restore": [
+        "manual"
+      ],
+      "history_can_undo_after_restore": true,
+      "undo_after_restore_new_revision": 4,
+      "undo_after_restore_pending_flag": true,
+      "undo_after_restore_subtitle_count": 0,
+      "undo_after_restore_audio_volume": 1.0
+    }
+  }
+]

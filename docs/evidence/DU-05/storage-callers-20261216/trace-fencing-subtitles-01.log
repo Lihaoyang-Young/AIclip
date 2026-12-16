@@ -1,0 +1,24 @@
+DIAGNOSTIC_ARGV ["tests/p3/test_du04_legacy_subtitles.py::test_legacy_cut_restores_subtitles_before_frozen_ir_render", "tests/p3/test_du03_jobs.py::test_recovery_preserves_ready_artifact_and_removes_pending_or_orphan_files", "tests/p3/test_du03.py::test_worker_recovers_stale_upload_and_media_orphans_with_live_grace", "-q", "-s", "--tb=short", "-rA", "--basetemp=C:\\Users\\lpp\\AppData\\Local\\Temp\\opencode\\AIclip-recovery-diagnostics-20261216\\runtime\\du05-review-r2\\length-06795420-deeper-than-first-682f28d378db", "--junitxml=C:\\Users\\lpp\\AppData\\Local\\Temp\\opencode\\AIclip-recovery-diagnostics-20261216\\docs\\evidence\\DU-05\\storage-callers-20261216\\trace34-20261216-114357-ab7b2b.xml"]
+CURRENT_NODE_BEGIN tests/p3/test_du04_legacy_subtitles.py::test_legacy_cut_restores_subtitles_before_frozen_ir_render
+.CURRENT_NODE_END tests/p3/test_du04_legacy_subtitles.py::test_legacy_cut_restores_subtitles_before_frozen_ir_render
+CURRENT_NODE_BEGIN tests/p3/test_du03_jobs.py::test_recovery_preserves_ready_artifact_and_removes_pending_or_orphan_files
+.CURRENT_NODE_END tests/p3/test_du03_jobs.py::test_recovery_preserves_ready_artifact_and_removes_pending_or_orphan_files
+CURRENT_NODE_BEGIN tests/p3/test_du03.py::test_worker_recovers_stale_upload_and_media_orphans_with_live_grace
+.CURRENT_NODE_END tests/p3/test_du03.py::test_worker_recovers_stale_upload_and_media_orphans_with_live_grace
+
+============================== warnings summary ===============================
+..\AIclip-phase3-du05\.venv\Lib\site-packages\_pytest\config\__init__.py:1507
+  C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-phase3-du05\.venv\Lib\site-packages\_pytest\config\__init__.py:1507: PytestAssertRewriteWarning: Module already imported so cannot be rewritten; anyio
+    self._mark_plugins_for_rewrite(hook, disable_autoload)
+
+..\AIclip-phase3-du05\.venv\Lib\site-packages\fastapi\testclient.py:1
+  C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-phase3-du05\.venv\Lib\site-packages\fastapi\testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.
+    from starlette.testclient import TestClient as TestClient  # noqa
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=================================== PASSES ====================================
+=========================== short test summary info ===========================
+PASSED tests/p3/test_du04_legacy_subtitles.py::test_legacy_cut_restores_subtitles_before_frozen_ir_render
+PASSED tests/p3/test_du03_jobs.py::test_recovery_preserves_ready_artifact_and_removes_pending_or_orphan_files
+PASSED tests/p3/test_du03.py::test_worker_recovers_stale_upload_and_media_orphans_with_live_grace
+3 passed, 2 warnings in 6.15s

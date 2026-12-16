@@ -1,0 +1,47 @@
+# DU-05 进入与环境初始化实际命令（2026-12-16）
+# 本记录只列实际运行，不代表DU-05验收通过。
+
+git status --short --branch
+git rev-parse HEAD
+git fetch origin main
+# DU04进入HEAD=1d97431；origin/main=1e1d601，相对上次main无新增diff。
+
+python scripts/check_phase3.py
+# 延期计划提交前：54历史blob、62需求映射、14 DU、848链接通过。
+git commit -m "docs: defer HC-04 and authorize conditional DU-05 development"
+# b136614e26bdeb34cef17e5ba4b14fe5a8ea45a4
+git push origin feat/phase3-du04
+# 仅同步已发布PR23的当前计划/人类状态；没有push DU05产品。
+gh pr edit 23 --repo Lihaoyang-Young/AIclip --body-file runtime/hc04-publication/pr-deferred-body.md
+gh pr comment 23 --repo Lihaoyang-Young/AIclip --body-file runtime/hc04-publication/pr-deferred-comment.md
+# https://github.com/Lihaoyang-Young/AIclip/pull/23#issuecomment-7741318197
+git worktree add -b feat/phase3-du05 C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-phase3-du05 HEAD
+# 新隔离分支，进入b136614，clean。
+
+python --version
+node --version
+npm --version
+python -m venv .venv
+.\.venv\Scripts\python.exe -m pip install -r requirements-lock.txt
+npm ci --prefix web
+.\.venv\Scripts\python.exe scripts/export_openapi.py --check
+.\.venv\Scripts\python.exe scripts/check_phase3.py
+# Python3.13.14/Node24.22.1/npm11.19.1，安装成功，23paths/848links通过。
+# 首次环境命令超过120秒移后台，实际完成exit0，不轮询/重复安装。
+
+# 主会话在DU04未改产品检出中运行，使用DU05新venv，日志写DU05：
+git diff --name-only b136614 -- server tests contracts web
+C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-phase3-du05\.venv\Scripts\python.exe -m pytest -q
+# baseline-pytest.txt（2026-12-16实际完成）：213 passed, 1 failed, 9 subtests passed in 433.59s。
+# 首轮失败：tests/p3/test_du03_workflow.py::test_analysis_cache_restart_and_semantic_invalidation_matrix
+# （cache-prompt-change 本地loopback assessment约21.5秒后 failed/provider_timeout）；首失败与原始日志保留，根因未定。
+npm --prefix web run check
+# 先比对DU04/DU05 package-lock hash相同；baseline-web-check.txt：65 tests passed、typecheck通过、build通过。
+
+# 同一未改b136614检出、同一DU05 venv、未改代码/断言/超时的定向复跑（主会话）：
+.pytest tests/p3/test_du03_workflow.py::test_analysis_cache_restart_and_semantic_invalidation_matrix
+# baseline-cache-repeat-1.txt: 14.26s passed
+# baseline-cache-repeat-2.txt: 12.92s passed
+# baseline-cache-repeat-3.txt: 12.29s passed
+# 只记定向3/3通过；全量首轮失败仍保留，不标整份基线全绿、不未经证据标flaky。
+# Developer后续实现/测试原始日志与提交见 docs/evidence/DU-05/implementation/。

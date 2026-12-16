@@ -27,12 +27,13 @@ import {
   type StageId,
   type Workspace,
 } from "../api/client";
+import { AgentAssistant } from "../components/AgentAssistant";
 import { AssetPanel } from "../components/AssetPanel";
 import { WorkflowPanel } from "../components/WorkflowPanel";
 import { PlanningPanel } from "../components/PlanningPanel";
 import { commitWorkspaceSnapshot } from '../workspaceSnapshot';
 import { ConnectionError, ServiceBadge } from "../components/ServiceStatus";
-import { TimelineEditor } from "../components/TimelineEditor";
+import { TimelineEditor, type TimelineSelection } from "../components/TimelineEditor";
 import { TimelinePreview } from "../components/TimelinePreview";
 import { UserMenu } from "../components/UserMenu";
 import type { MetaState } from "../useAppMeta";
@@ -64,6 +65,34 @@ function isStageId(value: string | undefined): value is StageId {
   return STAGES.some((stage) => stage.id === value);
 }
 
+/**
+ * A workspace snapshot is internally inconsistent when it references a newer
+ * timeline_ref or carries an applied Agent terminal result whose revision is
+ * ahead of the embedded Timeline. Applying it would leave the editor on stale
+ * IR after polling stops; callers reject it and resynchronize visibly.
+ */
+export function workspaceTimelineMismatch(workspace: Workspace): number | null {
+  const timelineRevision = workspace.timeline?.revision ?? 0;
+  const refRevision = workspace.timeline_ref?.revision;
+  if (typeof refRevision === "number" && refRevision !== timelineRevision) {
+    return Math.max(refRevision, timelineRevision);
+  }
+  for (let index = workspace.jobs.length - 1; index >= 0; index -= 1) {
+    const job = workspace.jobs[index];
+    if (job.type !== "agent_edit" || !job.result || typeof job.result !== "object") continue;
+    const result = job.result as { status?: unknown; new_revision?: unknown };
+    if (
+      result.status === "applied"
+      && typeof result.new_revision === "number"
+      && Number.isInteger(result.new_revision)
+      && result.new_revision > timelineRevision
+    ) {
+      return result.new_revision;
+    }
+  }
+  return null;
+}
+
 function saveFailure(cause: unknown, target: StageId): SaveState {
   const conflict = cause instanceof ApiError && cause.status === 409;
   return {
@@ -91,6 +120,10 @@ export function WorkspacePage({ meta }: Props) {
   const [workflow, setWorkflow] = useState<Workspace | null>(null);
   const [workflowError, setWorkflowError] = useState<string | null>(null);
   const [workflowBusy, setWorkflowBusy] = useState(false);
+  const [resyncTick, setResyncTick] = useState(0);
+  const [selectedTimelineClip, setSelectedTimelineClip] = useState<TimelineSelection | null>(null);
+  const [playheadUs, setPlayheadUs] = useState(0);
+  const resyncStreakRef = useRef(0);
   const saveLock = useRef(false);
   const activeProjectIdRef = useRef<string | undefined>(projectId);
   activeProjectIdRef.current = projectId;
@@ -108,6 +141,9 @@ export function WorkspacePage({ meta }: Props) {
     appliedWorkspaceRef.current = null;
     setWorkflowError(null);
     setWorkflowBusy(false);
+    setSelectedTimelineClip(null);
+    setPlayheadUs(0);
+    resyncStreakRef.current = 0;
   }, [projectId]);
 
   useEffect(() => {
@@ -168,20 +204,24 @@ export function WorkspacePage({ meta }: Props) {
 
   const shouldPoll = workflow?.jobs.some((job) => job.status === "queued" || job.status === "running") ?? false;
 
-  function applyWorkspaceResponse(requestProjectId: string, loaded: Workspace): boolean {
-    if (activeProjectIdRef.current !== requestProjectId) return false;
-    if (loaded.project.project_id !== requestProjectId) return false;
+  function workspaceResponseIsOlder(requestProjectId: string, loaded: Workspace): boolean {
     const timelineRevision = loaded.timeline?.revision ?? 0;
     const applied = appliedWorkspaceRef.current;
     if (applied && applied.projectId === requestProjectId
       && (loaded.project.project_revision < applied.projectRevision || timelineRevision < applied.timelineRevision)) {
-      return false;
+      return true;
     }
     const existingProject = latestProjectRef.current;
-    if (existingProject && existingProject.project_id === requestProjectId
-      && loaded.project.project_revision < existingProject.project_revision) {
-      return false;
-    }
+    return Boolean(existingProject && existingProject.project_id === requestProjectId
+      && loaded.project.project_revision < existingProject.project_revision);
+  }
+
+  function applyWorkspaceResponse(requestProjectId: string, loaded: Workspace): boolean {
+    if (activeProjectIdRef.current !== requestProjectId) return false;
+    if (loaded.project.project_id !== requestProjectId) return false;
+    if (workspaceResponseIsOlder(requestProjectId, loaded)) return false;
+    if (workspaceTimelineMismatch(loaded) !== null) return false;
+    const timelineRevision = loaded.timeline?.revision ?? 0;
     appliedWorkspaceRef.current = {
       projectId: requestProjectId,
       projectRevision: loaded.project.project_revision,
@@ -200,14 +240,40 @@ export function WorkspacePage({ meta }: Props) {
     return true;
   }
 
+  function reportInconsistentSnapshot(loaded: Workspace): number {
+    const expected = workspaceTimelineMismatch(loaded);
+    const currentRevision = loaded.timeline?.revision ?? 0;
+    setWorkflowError(
+      `检测到工作区快照未同步到最新Agent结果 revision ${expected ?? currentRevision}（当前Timeline revision ${currentRevision}）；`
+      + "已拒绝陈旧快照并立即重新同步。",
+    );
+    return expected ?? currentRevision;
+  }
+
+  function scheduleImmediateResync(force = false): void {
+    if (force || resyncStreakRef.current < 3) {
+      if (!force) resyncStreakRef.current += 1;
+      setResyncTick((value) => value + 1);
+    }
+  }
+
   async function refreshWorkflow(): Promise<Workspace> {
     if (!projectId) throw new Error("项目尚未加载，请稍后重试。");
     const requestProjectId = projectId;
     const requestSeq = ++workspaceRequestSeq.current;
     try {
       const loaded = await getWorkspace(requestProjectId);
-      if (applyWorkspaceResponse(requestProjectId, loaded)) return loaded;
       const current = latestWorkspaceRef.current;
+      if (activeProjectIdRef.current !== requestProjectId) return loaded;
+      if (!workspaceResponseIsOlder(requestProjectId, loaded) && workspaceTimelineMismatch(loaded) !== null) {
+        reportInconsistentSnapshot(loaded);
+        scheduleImmediateResync(true);
+        return current && current.project.project_id === requestProjectId ? current : loaded;
+      }
+      if (applyWorkspaceResponse(requestProjectId, loaded)) {
+        resyncStreakRef.current = 0;
+        return loaded;
+      }
       return current && current.project.project_id === requestProjectId ? current : loaded;
     } catch (cause) {
       if (activeProjectIdRef.current === requestProjectId && requestSeq === workspaceRequestSeq.current) {
@@ -226,7 +292,15 @@ export function WorkspacePage({ meta }: Props) {
       try {
         const loaded = await getWorkspace(requestProjectId, controller.signal);
         if (controller.signal.aborted) return;
-        applyWorkspaceResponse(requestProjectId, loaded);
+        if (activeProjectIdRef.current !== requestProjectId) return;
+        if (!workspaceResponseIsOlder(requestProjectId, loaded) && workspaceTimelineMismatch(loaded) !== null) {
+          reportInconsistentSnapshot(loaded);
+          scheduleImmediateResync();
+          return;
+        }
+        if (applyWorkspaceResponse(requestProjectId, loaded)) {
+          resyncStreakRef.current = 0;
+        }
       } catch (cause) {
         if (controller.signal.aborted) return;
         if (activeProjectIdRef.current === requestProjectId && requestSeq === workspaceRequestSeq.current) {
@@ -240,7 +314,7 @@ export function WorkspacePage({ meta }: Props) {
       controller.abort();
       if (interval !== null) window.clearInterval(interval);
     };
-  }, [projectId, loadState.status, project?.project_revision, shouldPoll]);
+  }, [projectId, loadState.status, project?.project_revision, shouldPoll, resyncTick]);
 
   async function changeStage(target: StageId, force = false) {
     if (!project || !requestedStage || saveLock.current || loadState.status !== "ready" || workflowBusy) return;
@@ -419,7 +493,7 @@ export function WorkspacePage({ meta }: Props) {
             onBusyChange={setWorkflowBusy} />}
           {requestedStage !== 'planning' && <div className={`video-canvas ${selectedAsset || showTimeline ? "has-media" : ""}`}>
             {showTimeline && workflow?.timeline ? (
-              <TimelinePreview timeline={workflow.timeline} assets={workflow.assets} />
+              <TimelinePreview timeline={workflow.timeline} assets={workflow.assets} onPlayheadChange={setPlayheadUs} />
             ) : selectedAsset ? (
               <>
                 {selectedAsset.media_type === "audio" ? (
@@ -474,15 +548,23 @@ export function WorkspacePage({ meta }: Props) {
 
         {assistantOpen && requestedStage !== 'planning' && (
           <aside id="assistant-panel" className="assistant-panel" aria-label="AI 剪辑助手">
-            <div className="panel-heading"><div><Sparkles size={18} /><h2>AI 剪辑助手</h2></div><span className="assistant-status">尚未接入</span></div>
-            <div className="assistant-context"><span>当前上下文</span><span className="context-chip">{stage.label} · revision {project.project_revision}</span></div>
-            <div className="assistant-empty">
-              <div className="assistant-orb"><Sparkles size={25} /></div>
-              <h3>一起把故事剪清楚</h3>
-              <p>素材或片段准备好后，可以用自然语言告诉 AI 你想怎么改。</p>
-              <ul><li>“开场缩短到 3 秒”</li><li>“让这句话说完再切换”</li><li>“只调整选中的片段”</li></ul>
-            </div>
-            <div className="assistant-notice"><AlertCircle size={16} /><span>AI 对话与编辑将在后续开发单元接入；当前不会发送内容或修改项目。</span></div>
+            {workflow ? (
+              <AgentAssistant
+                workspace={workflow}
+                stageLabel={STAGES.find((item) => item.id === workflow.project.active_stage)?.label ?? workflow.project.active_stage}
+                timeline={workflow.timeline ?? null}
+                selection={selectedTimelineClip}
+                playheadUs={playheadUs}
+                disabled={controlsDisabled}
+                projectRevision={project.project_revision}
+                onRefresh={refreshWorkflow}
+              />
+            ) : (
+              <>
+                <div className="panel-heading"><div><Sparkles size={18} /><h2>AI 剪辑助手</h2></div><span className="assistant-status">等待工作流</span></div>
+                <div className="assistant-notice"><AlertCircle size={16} /><span>正在读取真实项目与 Timeline 上下文；加载完成前不会发送内容或修改项目。</span></div>
+              </>
+            )}
           </aside>
         )}
 
@@ -493,6 +575,7 @@ export function WorkspacePage({ meta }: Props) {
             onRefresh={refreshWorkflow}
             onBusyChange={setWorkflowBusy}
             onPreview={() => setSelectedAsset(null)}
+            onSelectionChange={setSelectedTimelineClip}
           />
         ) : (
           <section className="timeline-panel" aria-label="多轨时间轴只读状态">

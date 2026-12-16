@@ -42,9 +42,9 @@ const META: MetaState & { retry: () => void } = {
   status: "ready",
   data: {
     app_name: "AIclip",
-    version: "3.0.0-du04",
+    version: "3.0.0-du05",
     phase: "phase3",
-    du: "DU-04",
+    du: "DU-05",
     release_stage: "skeleton",
     baseline_commit: "7bdbd350568eac7f90bbe74253e5bc8818bc9aea",
     build_commit: "stale-response-test",

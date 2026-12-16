@@ -14,6 +14,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any, BinaryIO, Mapping, Sequence
 
+from core.filesystem import io_path
 from server.database import Database
 from server.services import ResourceService, ServiceError, _json_dumps, _json_loads
 
@@ -36,7 +37,7 @@ def hash_stream(stream: BinaryIO, *, chunk_size: int = 1024 * 1024) -> str:
 
 
 def hash_file(path: Path | str, *, chunk_size: int = 1024 * 1024) -> str:
-    with Path(path).open("rb") as stream:
+    with io_path(path).open("rb") as stream:
         return hash_stream(stream, chunk_size=chunk_size)
 
 
