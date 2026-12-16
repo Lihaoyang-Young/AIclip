@@ -36,6 +36,8 @@
 
 ## 关键补充与替代关系
 
+2026-12-16当前执行指令：用户要求“现在先保存暂停一下工作”，覆盖此前自动续工安排。只做检查点保存/归档和清楚归属在途任务的安全停止，未完成项不签通过、不派新Reviewer/后续DU。原每小时续工提醒实际已为paused，未经明确恢复不得重启。记录见[暂停检查点](evidence/PAUSE_20261216.md)。
+
 2026-12-16 DSP R2退修增量：原子pair架构不自动保证名称安全。输入/hints/reference/锁/版本控制路径必须在副作用前排除别名冲突，未知旧文件不得被lock接管删除；resolver在读/恢复端亦须完整schema及成员digest验证，不能只看size。固定65f0d13出现R004/R006 High与R005 Medium，另E001打包未关闭，当前只属新修复任务约束，不是已落地通过。见[独立原始报告](evidence/DU-07/dsp-review-r2-20261216/report.md)。
 
 2026-12-16长路径调用链技术增量：候选f40b7c6引入纯core/filesystem原生I/O边界，逻辑路径比较与Windows UTF-16适配分离，storage保留兼容alias；SQLite/媒体/缓存/Artifact/FFmpeg消费在边界适配，不迁移API/IR/数据库/存储key。旧测试fixture的原生观察与显式断言增量须独立审计等强，不能靠缩短root或放宽产品值制造通过。候选尚未独立批准，UNC/POSIX/浏览器等未验证不外推。见[契约与原始trace](evidence/DU-05/storage-callers-20261216/INDEX.md)。

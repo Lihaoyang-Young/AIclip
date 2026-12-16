@@ -1,0 +1,58 @@
+{
+  "status": "paused_by_user",
+  "user_instruction": "现在先保存暂停一下工作",
+  "explicit_user_resume_required": true,
+  "allow_new_development": false,
+  "allow_new_reviews": false,
+  "allow_new_test_suites": false,
+  "allow_auto_resume": false,
+  "allow_save_and_safe_stop_only": true,
+  "all_current_session_workers_confirmed_stopped": true,
+  "max_total_concurrency_on_resume": 4,
+  "main_branch": "feat/phase3-recovery-20261216",
+  "main_before_pause": "54b181f6dc6ec5ebdb270e7d0e4a3bb8e49d45d2",
+  "hourly_automation": {
+    "id": "aut_27abc570c001cAMM6TcoC2JvKh",
+    "observed_status": "paused",
+    "observed_at_utc": "2026-12-16T04:38:20.655Z",
+    "changed_by_this_pause": false
+  },
+  "workers": [
+    {
+      "role": "DU05 F02 Developer",
+      "session": "ses_d83672009ffeHCw0qxKze4uKjM",
+      "status": "saved_and_paused_confirmed",
+      "checkpoint": "bfa5df14779224e3b2d897118943b1c982935745",
+      "branch": "fix/phase3-du05-f02-20261216",
+      "working_tree": "clean"
+    },
+    {
+      "role": "DSP R2 repair Developer",
+      "session": "ses_d83459461ffeGjK2JkeupG9HJx",
+      "status": "saved_and_paused_confirmed_unverified_wip",
+      "checkpoint": "d5cec27c1665fed445568cea017f9746da56e214",
+      "branch": "fix/phase3-du07-dsp-r2-20261216",
+      "working_tree": "clean",
+      "latest_source_and_new_tests_fully_verified": false
+    },
+    {
+      "role": "Storage caller Reviewer",
+      "session": "ses_d83427498ffe8xl0JOxNRUmNfQ",
+      "status": "saved_and_stopped_confirmed_partial_review",
+      "fixed_product": "3f6494e521915cc5d7d3f8988b8a555f6d24d83e",
+      "remaining_owned_processes": 0,
+      "default_matrix": "314 passed / 3 skipped / 9 subtests passed",
+      "equal_length_matrix": "314 passed / 3 skipped / 9 subtests passed",
+      "deeper_matrix": "interrupted_user_pause",
+      "review_approved": false
+    },
+    {
+      "role": "DU06 Reviewer",
+      "session": "ses_d831c5040ffemvk5EdQun9w9EH",
+      "status": "previously_paused_confirmed",
+      "fixed_product": "72871b1ec7750cfc270d4466b6a557a40cc5f694"
+    }
+  ],
+  "on_background_completion": "save_and_record_only_do_not_resume_work",
+  "human_checkpoints_04_to_08": "deferred_not_passed"
+}
