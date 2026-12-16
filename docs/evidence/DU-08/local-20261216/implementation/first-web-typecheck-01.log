@@ -1,0 +1,9 @@
+
+> aiclip-web@3.0.0-du06 typecheck
+> tsc --noEmit
+
+src/components/TimelineEditor.tsx(442,16): error TS2322: Type '{ audio_mode?: "none" | "muted" | "linked" | undefined; type: "add_clip"; track_id: string; asset_id: string; loop: false; }' is not assignable to type '{ type: "add_clip"; track_id: string; asset_id: string; source_in?: number | null | undefined; source_out?: number | null | undefined; timeline_start?: number | null | undefined; loop: boolean; audio_mode: "none" | ... 1 more ... | "linked"; } | ... 16 more ... | { ...; }'.
+  Type '{ audio_mode?: "none" | "muted" | "linked" | undefined; type: "add_clip"; track_id: string; asset_id: string; loop: false; }' is not assignable to type '{ type: "add_clip"; track_id: string; asset_id: string; source_in?: number | null | undefined; source_out?: number | null | undefined; timeline_start?: number | null | undefined; loop: boolean; audio_mode: "none" | ... 1 more ... | "linked"; }'.
+    Types of property 'audio_mode' are incompatible.
+      Type '"none" | "muted" | "linked" | undefined' is not assignable to type '"none" | "muted" | "linked"'.
+        Type 'undefined' is not assignable to type '"none" | "muted" | "linked"'.

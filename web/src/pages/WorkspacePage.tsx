@@ -397,6 +397,15 @@ export function WorkspacePage({ meta }: Props) {
         ? `保存失败 · revision ${project.project_revision}`
         : `已保存 · revision ${project.project_revision}`;
   const showTimeline = requestedStage === "editing" && Boolean(workflow?.timeline) && !selectedAsset;
+  const timelineNeedsRenderedPreview = Boolean(workflow?.timeline && (
+    (workflow.timeline.transitions ?? []).some((transition) => transition.type !== "hard_cut")
+    || workflow.timeline.audio_master?.normalization === "normalize"
+    || workflow.timeline.tracks.filter((track) => track.kind === "video" && track.clips.length > 0).length > 1
+    || workflow.timeline.tracks.some((track) => track.kind === "audio" && track.clips.some((clip) =>
+      (clip.effects ?? []).some((effect) => ["fade_in", "fade_out", "ducking"].includes(effect.registry_id))))
+    || workflow.timeline.tracks.some((track) => track.kind === "video" && track.clips.some((clip) =>
+      (clip.effects ?? []).some((effect) => ["rotate", "color", "blur"].includes(effect.registry_id))))
+  ));
 
   return (
     <div className="workspace-page">
@@ -480,7 +489,7 @@ export function WorkspacePage({ meta }: Props) {
             <div><span className="section-kicker">当前阶段</span><h1 id="stage-title">{stage.label}</h1></div>
             <div className="preview-heading-actions">
               {selectedAsset && workflow?.timeline && requestedStage === "editing" && <button className="button button-quiet" type="button" onClick={() => setSelectedAsset(null)}>时间轴即时预览</button>}
-              <span className="preview-mode">{showTimeline ? `${(workflow?.timeline?.transitions ?? []).some((t) => t.type !== "hard_cut") || workflow?.timeline?.audio_master?.normalization === "normalize" || workflow?.timeline?.tracks.some((t) => t.kind === "audio" && t.clips.some((c) => (c.effects ?? []).some((e) => ["fade_in", "fade_out"].includes(e.registry_id) || e.registry_id === "ducking"))) ? "渲染预览" : workflow?.timeline?.tracks.some((t) => t.clips.some((c) => (c.effects ?? []).some((e) => ["transform", "volume", "fade_in", "fade_out"].includes(e.registry_id)))) ? "近似预览" : "即时预览"} · Timeline revision ${workflow?.timeline?.revision}` : selectedAsset ? `${proxyAssets.has(selectedAsset.asset_id) ? "代理" : "原片"}预览 · hash已校验` : "预览区域 · 暂无内容"}</span>
+              <span className="preview-mode">{showTimeline ? `${timelineNeedsRenderedPreview ? "渲染预览" : workflow?.timeline?.tracks.some((t) => t.clips.some((c) => (c.effects ?? []).some((e) => ["transform", "volume", "fade_in", "fade_out"].includes(e.registry_id)))) ? "近似预览" : "即时预览"} · Timeline revision ${workflow?.timeline?.revision}` : selectedAsset ? `${proxyAssets.has(selectedAsset.asset_id) ? "代理" : "原片"}预览 · hash已校验` : "预览区域 · 暂无内容"}</span>
             </div>
           </div>
           {workflow?.timeline?.metadata?.legacy_subtitles_pending === true && (

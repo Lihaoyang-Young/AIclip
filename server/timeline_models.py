@@ -23,7 +23,7 @@ ObjectId = Annotated[str, StringConstraints(pattern=r"^[A-Za-z0-9][A-Za-z0-9_-]{
 ContextStage = Literal["planning", "assets", "editing", "delivery"]
 ProtectedProperty = Literal[
     "asset_id", "source_in", "source_out", "timeline_start",
-    "duration_us", "volume", "muted", "text",
+    "duration_us", "volume", "muted", "text", "playback_rate", "z_order",
     "effects.transform.scale", "keyframes.transform.scale",
     "effects.transform.position_x", "keyframes.transform.position_x",
     "effects.transform.position_y", "keyframes.transform.position_y",
@@ -37,15 +37,19 @@ ProtectedProperty = Literal[
     "effects.fade_out.start_us", "effects.fade_out.duration_us",
     "effects.ducking.enabled", "effects.ducking.threshold_db", "effects.ducking.ratio",
     "effects.ducking.attack_ms", "effects.ducking.release_ms", "effects.ducking.amount_db",
+    "effects.rotate.angle_deg", "keyframes.rotate.angle_deg",
+    "effects.color.brightness", "effects.color.contrast", "effects.color.saturation", "effects.color.preset",
+    "keyframes.color.brightness", "effects.blur.sigma",
     "transition",
     "audio_gain_policy", "visual_opacity_policy", "audio_master_policy",
+    "effective.rotate.angle_deg", "effective.color.brightness",
     "effective.transform.scale", "effective.transform.position_x", "effective.transform.position_y",
     "effective.transform.opacity", "effective.transform.crop_left", "effective.transform.crop_right",
     "effective.transform.crop_top", "effective.transform.crop_bottom",
 ]
 PROTECTED_PROPERTIES: tuple[str, ...] = (
     "asset_id", "source_in", "source_out", "timeline_start",
-    "duration_us", "volume", "muted", "text",
+    "duration_us", "volume", "muted", "text", "playback_rate", "z_order",
 ) + EFFECT_PROPERTIES + POLICY_PROPERTIES + GLOBAL_POLICY_PROPERTIES
 # Exact-scope approval must be able to cover every protected field on every
 # clip (MAX_CLIPS * len(PROTECTED_PROPERTIES)); never a blanket grant.
@@ -152,7 +156,10 @@ class Transition(IRModel):
     id: ObjectId
     from_clip_id: ObjectId
     to_clip_id: ObjectId
-    type: Literal["hard_cut", "fade_black", "cross_dissolve"]
+    type: Literal[
+        "hard_cut", "fade_black", "cross_dissolve", "fade_white", "slide_left",
+        "wipe_left", "zoom_in", "blur",
+    ]
     duration_us: StrictMicros
     parameters: dict[str, Any] = Field(default_factory=dict)
 
@@ -296,6 +303,7 @@ class AddClipCommand(IRModel):
     source_out: StrictPositiveMicros | None = None
     timeline_start: StrictMicros | None = None
     loop: bool = False
+    audio_mode: Literal["linked", "muted", "none"] = "linked"
 
 
 class SubtitleCommand(IRModel):
@@ -341,13 +349,13 @@ class SetEffectCommand(IRModel):
 class RemoveEffectCommand(IRModel):
     type: Literal["remove_effect"]
     clip_id: ObjectId
-    registry_id: Literal["transform", "volume", "fade_in", "fade_out", "ducking"]
+    registry_id: Literal["transform", "volume", "fade_in", "fade_out", "ducking", "rotate", "color", "blur"]
 
 
 class SetKeyframesCommand(IRModel):
     type: Literal["set_keyframes"]
     clip_id: ObjectId
-    registry_id: Literal["transform", "volume"]
+    registry_id: Literal["transform", "volume", "rotate", "color"]
     property: str = Field(min_length=1, max_length=40)
     keyframes: list[CurvePoint] = Field(max_length=100)
 
@@ -356,24 +364,54 @@ class SetTransitionCommand(IRModel):
     type: Literal["set_transition"]
     clip_id: ObjectId
     to_clip_id: ObjectId | None = None
-    transition_type: Literal["hard_cut", "fade_in", "fade_out", "fade_black", "cross_dissolve"]
+    transition_type: Literal[
+        "hard_cut", "fade_in", "fade_out", "fade_black", "cross_dissolve",
+        "fade_white", "slide_left", "wipe_left", "zoom_in", "blur",
+    ]
     duration_us: StrictMicros
     start_us: StrictMicros | None = None
     ripple_mode: Literal["linked", "all_downstream"] = "linked"
+
+
+class SetPlaybackRateCommand(IRModel):
+    type: Literal["set_playback_rate"]
+    clip_id: ObjectId
+    playback_rate: Rational
+    link_mode: LinkMode = "linked"
+
+    @model_validator(mode="after")
+    def supported_rate(self) -> "SetPlaybackRateCommand":
+        rate = self.playback_rate.num / self.playback_rate.den
+        if not 0.25 <= rate <= 4.0:
+            raise ValueError("DU08 playback rate must be between 0.25 and 4")
+        return self
+
+
+class AddVideoTrackCommand(IRModel):
+    type: Literal["add_video_track"]
+    name: str | None = Field(default=None, min_length=1, max_length=80)
+    z_order: int | None = Field(default=None, strict=True, ge=0, le=100)
+
+
+class SetTrackLayerCommand(IRModel):
+    type: Literal["set_track_layer"]
+    clip_id: ObjectId
+    z_order: int = Field(strict=True, ge=0, le=100)
 
 
 AgentCommand = Annotated[
     TrimClipCommand | MoveClipCommand | ReorderClipCommand | DeleteClipCommand
     | ReplaceClipCommand | AddClipCommand | SubtitleCommand | SetAudioCommand
     | SetEffectCommand | RemoveEffectCommand | SetKeyframesCommand | SetTransitionCommand
-    | SetAudioMasterCommand,
+    | SetAudioMasterCommand | SetPlaybackRateCommand | SetTrackLayerCommand,
     Field(discriminator="type"),
 ]
 TimelineCommand = Annotated[
     TrimClipCommand | MoveClipCommand | ReorderClipCommand | DeleteClipCommand
     | ReplaceClipCommand | AddClipCommand | SubtitleCommand | SetAudioCommand
     | SetEffectCommand | RemoveEffectCommand | SetKeyframesCommand | SetTransitionCommand
-    | SetAudioMasterCommand | UndoCommand | RedoCommand,
+    | SetAudioMasterCommand | SetPlaybackRateCommand | SetTrackLayerCommand
+    | AddVideoTrackCommand | UndoCommand | RedoCommand,
     Field(discriminator="type"),
 ]
 

@@ -180,6 +180,10 @@ export function TimelineEditor({ workspace, disabled, onRefresh, onBusyChange, o
   const [attempt, setAttempt] = useState(0);
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [assetId, setAssetId] = useState("");
+  const [targetTrack, setTargetTrack] = useState("video-v1");
+  const [audioMode, setAudioMode] = useState<"linked" | "muted" | "none">("linked");
+  const [playbackRate, setPlaybackRate] = useState("1");
+  const [layerOrder, setLayerOrder] = useState("0");
   const [linkMode, setLinkMode] = useState<LinkMode>("linked");
   const [sourceIn, setSourceIn] = useState("0.000");
   const [sourceOut, setSourceOut] = useState("0.000");
@@ -345,6 +349,8 @@ export function TimelineEditor({ workspace, disabled, onRefresh, onBusyChange, o
     setSubtitleStart(seconds(selected.clip.timeline_start));
     setSubtitleEnd(seconds(selected.clip.timeline_start + selected.clip.duration_us));
     setVolume(String(selected.clip.volume));
+    setPlaybackRate(String(selected.clip.playback_rate.num / selected.clip.playback_rate.den));
+    setLayerOrder(String(selected.track.z_order));
     setMuted(selected.clip.muted);
     setFadeIn(fadeSeconds(selected.clip, "fade_in"));
     setFadeOut(fadeSeconds(selected.clip, "fade_out"));
@@ -432,8 +438,10 @@ export function TimelineEditor({ workspace, disabled, onRefresh, onBusyChange, o
   async function addAsset() {
     const asset = workspace.assets.find((item) => item.asset_id === assetId);
     if (!asset) return;
-    const trackId = asset.media_type === "audio" ? "audio-music" : "video-v1";
-    await run([{ type: "add_clip", track_id: trackId, asset_id: asset.asset_id, loop: false }], "已加入素材");
+    const trackId = asset.media_type === "audio" ? "audio-music" : targetTrack;
+    await run([{ type: "add_clip", track_id: trackId, asset_id: asset.asset_id, loop: false,
+      audio_mode: asset.media_type === "video" ? audioMode : "linked",
+    }], "已加入素材");
   }
 
   async function createExportJob(authorizationId: string | null) {
@@ -647,6 +655,14 @@ export function TimelineEditor({ workspace, disabled, onRefresh, onBusyChange, o
               <option value="">请选择视频或音频</option>
               {workspace.assets.map((asset) => <option key={asset.asset_id} value={asset.asset_id}>{asset.display_name}（{asset.media_type === "audio" ? "音频" : "视频"}）</option>)}
             </select></label>
+            <label>视频层<select aria-label="目标视频层" value={targetTrack} disabled={controlsDisabled} onChange={(event) => setTargetTrack(event.target.value)}>
+              {timeline.tracks.filter((track) => track.kind === "video").map((track) => <option key={track.id} value={track.id}>{track.name} · 层{track.z_order}</option>)}
+            </select></label>
+            <label>视频原声<select aria-label="新视频原声" value={audioMode} disabled={controlsDisabled} onChange={(event) => setAudioMode(event.target.value as typeof audioMode)}>
+              <option value="linked">开启</option><option value="muted">加入但静音</option><option value="none">不加入</option>
+            </select></label>
+            <button className="button button-quiet" type="button" disabled={controlsDisabled || timeline.tracks.filter((track) => track.kind === "video").length >= 4}
+              onClick={() => void run([{ type: "add_video_track" }], "已新增视频层")}>新增视频层</button>
             <button className="button button-secondary" type="button" disabled={controlsDisabled || !assetId} onClick={() => void addAsset()}><Plus size={14} />加入时间轴</button>
             <label>联动规则<select aria-label="联动规则" value={linkMode} disabled={controlsDisabled} onChange={(event) => setLinkMode(event.target.value as LinkMode)}>
               <option value="linked">保持音画/源字幕联动</option><option value="current">仅编辑当前轨</option>
@@ -656,7 +672,7 @@ export function TimelineEditor({ workspace, disabled, onRefresh, onBusyChange, o
           <div className="timeline-content timeline-real-content">
             <div className="track-labels">
               <div className="ruler-label">轨 / Clip</div>
-              {timeline.tracks.map((track) => <div key={track.id}>{track.kind === "video" ? <Video size={15} /> : track.kind === "audio" ? <Music2 size={15} /> : <Captions size={15} />}<span>{track.name}</span></div>)}
+              {timeline.tracks.map((track) => <div key={track.id}>{track.kind === "video" ? <Video size={15} /> : track.kind === "audio" ? <Music2 size={15} /> : <Captions size={15} />}<span>{track.name}{track.kind === "video" ? ` · 层${track.z_order}` : ""}</span></div>)}
             </div>
             <div className="tracks-area">
               <div className="time-ruler">{[0, 0.25, 0.5, 0.75, 1].map((ratio) => <span key={ratio}>{timeLabel(Math.round(timeline.duration_us * ratio))}</span>)}</div>
@@ -764,6 +780,19 @@ export function TimelineEditor({ workspace, disabled, onRefresh, onBusyChange, o
               </div>}
               <div className="clip-command-row">
                 {selected.track.role === "video" && <>
+                  <label>播放速度<select aria-label="播放速度" value={playbackRate} disabled={controlsDisabled} onChange={(event) => setPlaybackRate(event.target.value)}>
+                    {!["0.5", "1", "2"].includes(playbackRate) && <option value={playbackRate}>{playbackRate}x（当前）</option>}
+                    <option value="0.5">0.5x</option><option value="1">1x</option><option value="2">2x</option>
+                  </select></label>
+                  <button className="button button-secondary" type="button" disabled={controlsDisabled} onClick={() => {
+                    const rate = playbackRate === "0.5" ? { num: 1, den: 2 } : playbackRate === "2" ? { num: 2, den: 1 } : playbackRate === "1" ? { num: 1, den: 1 } : selected.clip.playback_rate;
+                    void run([{ type: "set_playback_rate", clip_id: selected.clip.id, playback_rate: rate, link_mode: linkMode }], "已保存变速及音画/源字幕映射");
+                  }}>保存变速</button>
+                  <label>视频层序<input aria-label="视频层序" type="number" min={0} max={100} step={1} value={layerOrder} disabled={controlsDisabled}
+                    onChange={(event) => setLayerOrder(event.target.value)} /></label>
+                  <button className="button button-secondary" type="button" disabled={controlsDisabled} onClick={() => void run([{
+                    type: "set_track_layer", clip_id: selected.clip.id, z_order: Number(layerOrder),
+                  }], "已保存视频层序")}>保存层序</button>
                   <button className="button button-quiet" type="button" aria-label="前移片段" disabled={controlsDisabled || videoIndex <= 0} onClick={() => void run([{ type: "reorder_clip", clip_id: selected.clip.id, target_index: videoIndex - 1 }], "已前移")}><ArrowLeft size={14} />前移</button>
                   <button className="button button-quiet" type="button" aria-label="后移片段" disabled={controlsDisabled || videoIndex < 0 || videoIndex >= (videoTrack?.clips.length ?? 0) - 1} onClick={() => void run([{ type: "reorder_clip", clip_id: selected.clip.id, target_index: videoIndex + 1 }], "已后移")}><ArrowRight size={14} />后移</button>
                 </>}

@@ -65,7 +65,11 @@ export function TimelinePreview({ timeline, assets, onPlayheadChange }: { timeli
   const hasAudioProcessing = timeline.audio_master?.normalization === "normalize"
     || audioClips.some((clip) => (clip.effects ?? []).some((e) => e.registry_id === "ducking"
       && (e.params as Record<string, unknown> | undefined)?.enabled !== false));
-  const complex = (timeline.transitions ?? []).some((t) => t.type === "cross_dissolve" || t.type === "fade_black")
+  const du08Rendered = timeline.tracks.filter((track) => track.kind === "video" && track.clips.length > 0).length > 1
+    || (timeline.transitions ?? []).some((transition) => ["fade_white", "slide_left", "wipe_left", "zoom_in", "blur"].includes(transition.type))
+    || videoClips.some((clip) => (clip.effects ?? []).some((effect) => ["rotate", "color", "blur"].includes(effect.registry_id)));
+  const complex = du08Rendered
+    || (timeline.transitions ?? []).some((t) => t.type === "cross_dissolve" || t.type === "fade_black")
     || hasAudioProcessing
     || timeline.tracks.some((track) => track.kind === "audio"
       && track.clips.some((clip) => (clip.effects ?? []).some((e) => e.registry_id === "fade_in" || e.registry_id === "fade_out")));
@@ -387,7 +391,7 @@ export function TimelinePreview({ timeline, assets, onPlayheadChange }: { timeli
         <span>{clock(playhead)} / {clock(timeline.duration_us)}</span>
       </div>
       {gainLimitedVolume && <span className="preview-warning" role="status" style={{ position: "absolute", left: 12, bottom: 5, color: "#f0b95c", fontSize: 10 }}>近似预览：当前浏览器无 WebAudio 增益，超过 1 的音量按 1 近似预览</span>}
-      <span className="preview-revision">{gainLimitedVolume ? "近似预览（音量受限）" : approximate ? "近似预览（关键帧/音频淡化）" : currentProxy ? "代理即时预览" : "即时预览"} · Timeline revision {timeline.revision} · {complex ? "渲染预览/精确音画请用上方低清渲染预览核对（避让/归一化以FFmpeg为准）" : "不触发全片渲染"}</span>
+      <span className="preview-revision">{complex ? "渲染预览（以FFmpeg为准）" : gainLimitedVolume ? "近似预览（音量受限）" : approximate ? "近似预览（关键帧/音频淡化）" : currentProxy ? "代理即时预览" : "即时预览"} · Timeline revision {timeline.revision} · {complex ? "请用上方低清渲染预览核对扩展效果、多层画面、避让/归一化" : "不触发全片渲染"}</span>
     </div>
   );
 }

@@ -1,0 +1,38 @@
+F                                                                        [100%]
+================================== FAILURES ===================================
+________ test_du08_multilayer_pip_audio_choice_and_z_order_real_render ________
+
+tmp_path = WindowsPath('C:/Users/lpp/AppData/Local/Temp/pytest-of-lpp/pytest-410/test_du08_multilayer_pip_audio0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x0000027F02EA63F0>
+
+    def test_du08_multilayer_pip_audio_choice_and_z_order_real_render(tmp_path, monkeypatch):
+        with AgentProvider() as provider:
+            app, client, _worker, pid, _assets, current = _prepare_stack(
+                tmp_path, monkeypatch, provider, name="DU08Layers", videos=0,
+            )
+            with client:
+                base = _upload(client, pid, _video(tmp_path / "base.mp4", color="red", duration=2),
+                               _project_get(client, pid)["project_revision"], key="base")
+                overlay = _upload(client, pid, _video(tmp_path / "overlay.mp4", color="blue", duration=2),
+                                  _project_get(client, pid)["project_revision"], key="overlay")
+                current = _add(client, pid, current, base, key="add-base")
+                current = _command(client, pid, current, [{"type": "add_video_track", "z_order": 1}], key="add-v2")
+                current = _command(client, pid, current, [{
+                    "type": "add_clip", "track_id": "video-v2", "asset_id": overlay["asset_id"],
+                    "timeline_start": 0, "loop": False, "audio_mode": "muted",
+                }], key="add-overlay")
+                originals = _clips(current["timeline"], "original")
+>               assert len(originals) == 2 and originals[1]["muted"] is True
+E               AssertionError: assert (2 == 2 and False is True)
+E                +  where 2 = len([{'id': 'clip-3379cafbcc4b48108135b968', 'asset_id': 'ee960a3b013748d2a89c6f417eac25f8', 'track_id': 'audio-original',...ad5e94a0ba1cd172e', 'asset_id': '0242b6c3bc7d4bf9bfb8c9fe1e86b658', 'track_id': 'audio-original', 'source_in': 0, ...}])
+
+tests\p3\test_du08.py:229: AssertionError
+============================== warnings summary ===============================
+..\AIclip-phase3-du05\.venv\Lib\site-packages\fastapi\testclient.py:1
+  C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-phase3-du05\.venv\Lib\site-packages\fastapi\testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.
+    from starlette.testclient import TestClient as TestClient  # noqa
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ===========================
+FAILED tests/p3/test_du08.py::test_du08_multilayer_pip_audio_choice_and_z_order_real_render
+1 failed, 1 warning in 3.71s

@@ -19,7 +19,10 @@ export function EffectsInspector({ timeline, clip, kind, disabled, run, workspac
   const [values, setValues] = useState<Record<string, string>>({});
   const [duration, setDuration] = useState("1");
   const [start, setStart] = useState("");
-  const [transition, setTransition] = useState<"hard_cut" | "fade_in" | "fade_out" | "fade_black" | "cross_dissolve">("cross_dissolve");
+  const [transition, setTransition] = useState<"hard_cut" | "fade_in" | "fade_out" | "fade_black" | "cross_dissolve" | "fade_white" | "slide_left" | "wipe_left" | "zoom_in" | "blur">("cross_dissolve");
+  const [angle, setAngle] = useState("45");
+  const [sigma, setSigma] = useState("4");
+  const [look, setLook] = useState<"custom" | "vivid" | "mono" | "soft">("vivid");
   const [ripple, setRipple] = useState<"linked" | "all_downstream">("linked");
   const [pending, setPending] = useState<{ commands: TimelineCommand[]; preview: CommandPreview } | null>(null);
   const [property, setProperty] = useState(kind === "audio" ? "gain" : "scale");
@@ -83,6 +86,9 @@ export function EffectsInspector({ timeline, clip, kind, disabled, run, workspac
       <label>转场<select aria-label="转场" value={transition} onChange={(e) => { setTransition(e.target.value as typeof transition); setPending(null); }}>
         <option value="hard_cut">硬切</option><option value="fade_in">渐明</option><option value="fade_out">渐暗</option>
         <option value="fade_black">淡黑</option><option value="cross_dissolve">交叉溶解</option>
+        <option value="fade_white">淡白</option><option value="slide_left">向左滑动</option>
+        <option value="wipe_left">向左擦除</option><option value="zoom_in">缩放转场</option>
+        <option value="blur">模糊转场</option>
       </select></label>
       <label>转场时长秒<input aria-label="转场时长秒" type="number" min={0} step={0.1} value={duration} onChange={(e) => { setDuration(e.target.value); setPending(null); }} /></label>
       <label>转场局部位置秒（空为接缝）<input aria-label="转场局部位置秒" type="number" min={0} step={0.1} value={start} onChange={(e) => { setStart(e.target.value); setPending(null); }} /></label>
@@ -101,6 +107,33 @@ export function EffectsInspector({ timeline, clip, kind, disabled, run, workspac
       {["fade_in", "fade_out"].map((registry_id) => <button key={registry_id} type="button" disabled={disabled}
         onClick={() => void preflight([{ type: "remove_effect", clip_id: clip.id, registry_id: registry_id as "fade_in" | "fade_out" }])}>
         移除{registry_id === "fade_in" ? "渐明" : "渐暗"}</button>)}
+    </div>}
+    {kind === "video" && <div className="inspector-grid du08-effects" aria-label="扩展画面预设">
+      <strong>扩展画面预设 · Registry {registry?.version ?? "du08"}</strong>
+      <label>旋转角度<input aria-label="旋转角度" type="number" min={-180} max={180} step={5} value={angle}
+        onChange={(event) => { setAngle(event.target.value); setPending(null); }} /></label>
+      <label>调色预设<select aria-label="调色预设" value={look} onChange={(event) => { setLook(event.target.value as typeof look); setPending(null); }}>
+        <option value="custom">原色</option><option value="vivid">鲜明</option>
+        <option value="mono">黑白</option><option value="soft">柔和</option>
+      </select></label>
+      <label>模糊强度<input aria-label="模糊强度" type="number" min={0} max={40} step={1} value={sigma}
+        onChange={(event) => { setSigma(event.target.value); setPending(null); }} /></label>
+      <button type="button" disabled={disabled} onClick={() => {
+        const knots = [0, Math.floor(clip.duration_us / 2), clip.duration_us];
+        void preflight([
+          { type: "set_effect", clip_id: clip.id, effect: { registry_id: "rotate", version: 1, params: {}, keyframes: [] } },
+          { type: "set_keyframes", clip_id: clip.id, registry_id: "rotate", property: "angle_deg", keyframes: knots.map((time_us, index) => ({
+            time_us, value: [0, Number(angle), 0][index], interpolation: "smoothstep", curve_start: 0, curve_end: 1,
+          })) },
+          { type: "set_effect", clip_id: clip.id, effect: { registry_id: "color", version: 1, params: { preset: look }, keyframes: [] } },
+          { type: "set_effect", clip_id: clip.id, effect: { registry_id: "blur", version: 1, params: { sigma: Number(sigma) }, keyframes: [] } },
+        ]);
+      }}>预检旋转＋调色＋模糊组合</button>
+      <button type="button" disabled={disabled} onClick={() => void preflight([{
+        type: "set_effect", clip_id: clip.id, effect: { registry_id: "transform", version: 1,
+          params: { scale: 0.25, position_x: 0.25, position_y: 0.25, opacity: 1 }, keyframes: [] },
+      }])}>预检右下画中画预设</button>
+      <p>扩展效果和多层画面以低清FFmpeg渲染预览为准；每片段最多4种效果。</p>
     </div>}
     {pending && <div role="region" aria-label="提交前效果变化">
       <strong>提交前确认：{(timeline.duration_us / 1e6).toFixed(3)}s → {(pending.preview.timeline.duration_us / 1e6).toFixed(3)}s</strong>

@@ -29,6 +29,7 @@ from server.timeline_models import (
     MAX_TIMELINE_US,
     PROTECTED_PROPERTIES,
     AddClipCommand,
+    AddVideoTrackCommand,
     AgentContext,
     DeleteClipCommand,
     MoveClipCommand,
@@ -38,6 +39,7 @@ from server.timeline_models import (
     SetAudioCommand,
     SetAudioMasterCommand,
     SetEffectCommand, RemoveEffectCommand, SetKeyframesCommand, SetTransitionCommand,
+    SetPlaybackRateCommand, SetTrackLayerCommand,
     Transition, TimelineCommandPreview,
     SourceReference,
     SubtitleCommand,
@@ -60,12 +62,17 @@ from server.timeline_models import (
     source_duration_to_timeline_us,
 )
 from server.effects import (
-    Effect, Keyframe, DEFAULTS, DUCKING_FIELDS, defaults, normalization_policy, remap_effects,
+    Effect, Keyframe, DEFAULTS, DUCKING_FIELDS, DYNAMIC_PROPERTIES, defaults,
+    normalization_policy, remap_effects, retime_effects,
 )
 
 _REMOVED_VALUE: dict[str, bool] = {"removed": True}
 _HISTORY_LIMIT = 100
 _EXPORT_KINDS = {"manual", "agent", "undo", "redo", "recovery"}
+_OVERLAP_TRANSITIONS = {
+    "cross_dissolve", "fade_white", "slide_left", "wipe_left", "zoom_in", "blur",
+}
+_MAX_VIDEO_TRACKS = 4
 
 
 # These newly added Timeline fields have safe pre-R031 defaults.  They are
@@ -96,10 +103,15 @@ def _is_audio_clip(clip: TimelineClip, timeline: Timeline | None) -> bool:
 
 
 def _clip_field(clip: TimelineClip, name: str, timeline: Timeline | None = None) -> Any:
-    if name.startswith("effective.transform."):
-        prop = name.split(".")[-1]
-        return {"value": _clip_field(clip, f"effects.transform.{prop}", timeline),
-                "keyframes": _clip_field(clip, f"keyframes.transform.{prop}", timeline)}
+    if name == "z_order":
+        if timeline is None:
+            return None
+        track = next((item for item in timeline.tracks if item.id == clip.track_id), None)
+        return track.z_order if track is not None else None
+    if name.startswith("effective."):
+        _, registry_id, prop = name.split(".", 2)
+        return {"value": _clip_field(clip, f"effects.{registry_id}.{prop}", timeline),
+                "keyframes": _clip_field(clip, f"keyframes.{registry_id}.{prop}", timeline)}
     if name == "audio_gain_policy":
         policy = {"volume": clip.volume, "muted": clip.muted,
                   "effects": [e.model_dump(mode="json") for e in clip.effects if e.registry_id == "volume"],
@@ -934,6 +946,8 @@ class TimelineService:
     def _apply(self, timeline: Timeline, command: Any, assets: dict[str, sqlite3.Row]) -> TimelineChange:
         if isinstance(command, AddClipCommand):
             return self._add(timeline, command, assets)
+        if isinstance(command, AddVideoTrackCommand):
+            return self._add_video_track(timeline, command)
         if isinstance(command, SetAudioMasterCommand):
             timeline.audio_master.normalization = command.normalization
             return TimelineChange(
@@ -958,11 +972,37 @@ class TimelineService:
             return self._replace(timeline, track, clip, command, assets)
         if isinstance(command, SetAudioCommand):
             return self._set_audio(track, clip, command)
+        if isinstance(command, SetPlaybackRateCommand):
+            return self._set_playback_rate(timeline, track, clip, command)
+        if isinstance(command, SetTrackLayerCommand):
+            return self._set_track_layer(timeline, track, command)
         if isinstance(command, (SetEffectCommand, RemoveEffectCommand, SetKeyframesCommand)):
             return self._effect(track, clip, command)
         if isinstance(command, SetTransitionCommand):
             return self._transition(timeline, track, clip, command)
         raise ServiceError(422, "unsupported_command", "不支持此编辑命令")
+
+    def _add_video_track(self, timeline: Timeline, command: AddVideoTrackCommand) -> TimelineChange:
+        videos = [track for track in timeline.tracks if track.kind == "video"]
+        if len(videos) >= _MAX_VIDEO_TRACKS:
+            raise ServiceError(413, "layer_limit", f"最多支持{_MAX_VIDEO_TRACKS}条视频轨")
+        z_order = command.z_order
+        if z_order is None:
+            z_order = max((track.z_order for track in videos), default=-1) + 1
+        if any(track.z_order == z_order for track in videos):
+            raise ServiceError(422, "layer_order_conflict", "视频轨层序必须唯一")
+        index = 2
+        existing = {track.id for track in timeline.tracks}
+        while f"video-v{index}" in existing:
+            index += 1
+        name = command.name or f"视频 V{index}"
+        track = TimelineTrack(
+            id=f"video-v{index}", kind="video", role="video", name=name, z_order=z_order,
+        )
+        timeline.tracks.append(track)
+        return TimelineChange(
+            command=command.type, clip_ids=[], summary=f"已新增{name}，层序{z_order}",
+        )
 
     def _add(
         self, timeline: Timeline, command: AddClipCommand, assets: dict[str, sqlite3.Row],
@@ -979,6 +1019,8 @@ class TimelineService:
             raise ServiceError(422, "track_read_only", "请通过视频联动或字幕命令修改此轨")
         if command.loop and track.role != "music":
             raise ServiceError(422, "invalid_loop", "只有音乐轨片段支持循环")
+        if track.role != "video" and command.audio_mode != "linked":
+            raise ServiceError(422, "invalid_audio_mode", "原声选择只适用于视频片段")
         default_in, default_out = _asset_range(asset)
         source_in = default_in if command.source_in is None else command.source_in
         source_out = default_out if command.source_out is None else command.source_out
@@ -992,12 +1034,13 @@ class TimelineService:
         )
         track.clips.append(clip)
         ids = [clip.id]
-        if track.role == "video" and _asset_probe(asset).get("has_audio"):
+        if track.role == "video" and _asset_probe(asset).get("has_audio") and command.audio_mode != "none":
             original = self._find_track(timeline, "audio-original")
             audio = _new_media_clip(
                 track=original, asset=asset, source_in=source_in, source_out=source_out,
                 timeline_start=start, linked_group_id=group,
             )
+            audio.muted = command.audio_mode == "muted"
             original.clips.append(audio)
             ids.append(audio.id)
         return TimelineChange(command=command.type, clip_ids=ids, summary=f"已加入{track.name}")
@@ -1061,9 +1104,14 @@ class TimelineService:
                     for owner in timeline.tracks:
                         owner.clips = [item for item in owner.clips if item.id != cue.id]
                     continue
-                cue.timeline_start = clip.timeline_start + new_start - source_in
+                cue.timeline_start = clip.timeline_start + source_duration_to_timeline_us(
+                    source_in, new_start, clip.playback_rate,
+                )
                 cue.source_in, cue.source_out = new_start, new_end
-                cue.duration_us = new_end - new_start
+                cue.playback_rate = clip.playback_rate
+                cue.duration_us = source_duration_to_timeline_us(
+                    new_start, new_end, clip.playback_rate,
+                )
         return TimelineChange(
             command=command.type, clip_ids=[item.id for item in linked],
             summary="已裁切片段及其联动轨" if len(linked) > 1 else "已裁切当前片段",
@@ -1231,6 +1279,73 @@ class TimelineService:
             clip.muted = command.muted
         return TimelineChange(command=command.type, clip_ids=[clip.id], summary="已更新音量/静音设置")
 
+    def _set_playback_rate(
+        self, timeline: Timeline, track: TimelineTrack, clip: TimelineClip,
+        command: SetPlaybackRateCommand,
+    ) -> TimelineChange:
+        if track.kind != "video":
+            raise ServiceError(422, "invalid_track_command", "变速命令以视频片段为联动入口")
+        if clip.loop:
+            raise ServiceError(422, "invalid_playback_rate", "循环片段不支持此变速命令")
+        linked = self._linked(timeline, clip, command.link_mode)
+        for item in linked:
+            self._editable(item)
+        old_rate = clip.playback_rate
+        new_rate = command.playback_rate
+        time_changes: list[dict[str, Any]] = []
+        for item in linked:
+            before_duration = item.duration_us
+            before_start = item.timeline_start
+            try:
+                item.effects = retime_effects(item.effects, old_rate, new_rate)
+            except ValueError as exc:
+                raise ServiceError(422, "invalid_playback_rate_retime", str(exc)) from exc
+            if item.track_id == "subtitle-s1" and item.source is not None:
+                if not clip.source_in <= item.source_in < item.source_out <= clip.source_out:
+                    raise ServiceError(422, "invalid_subtitle_rate_mapping", "联动字幕源区间超出视频片段")
+                item.timeline_start = clip.timeline_start + source_duration_to_timeline_us(
+                    clip.source_in, item.source_in, new_rate,
+                )
+                item.duration_us = source_duration_to_timeline_us(
+                    item.source_in, item.source_out, new_rate,
+                )
+            else:
+                if item.loop:
+                    raise ServiceError(422, "invalid_playback_rate", "联动循环片段不支持变速")
+                item.duration_us = source_duration_to_timeline_us(
+                    item.source_in, item.source_out, new_rate,
+                )
+            item.playback_rate = new_rate
+            if before_start != item.timeline_start or before_duration != item.duration_us:
+                time_changes.append({
+                    "clip_id": item.id, "before_us": before_start,
+                    "after_us": item.timeline_start, "before_duration_us": before_duration,
+                    "after_duration_us": item.duration_us,
+                })
+        return TimelineChange(
+            command=command.type, clip_ids=[item.id for item in linked],
+            summary=f"已按{new_rate.num / new_rate.den:g}x调整画面、联动原声与源字幕；独立轨不移动",
+            time_changes=time_changes,
+        )
+
+    def _set_track_layer(
+        self, timeline: Timeline, track: TimelineTrack, command: SetTrackLayerCommand,
+    ) -> TimelineChange:
+        if track.kind != "video":
+            raise ServiceError(422, "invalid_track_command", "只有视频轨支持层序")
+        if any(item.kind == "video" and item.id != track.id and item.z_order == command.z_order
+               for item in timeline.tracks):
+            raise ServiceError(422, "layer_order_conflict", "视频轨层序必须唯一")
+        before = track.z_order
+        track.z_order = command.z_order
+        return TimelineChange(
+            command=command.type, clip_ids=[clip.id for clip in track.clips],
+            summary=f"{track.name}层序 {before} → {command.z_order}",
+            property_changes=[{
+                "clip_id": clip.id, "property": "z_order", "before": before, "after": command.z_order,
+            } for clip in track.clips],
+        )
+
     def _effect(self, track: TimelineTrack, clip: TimelineClip, command: Any) -> TimelineChange:
         registry_id = command.effect.registry_id if isinstance(command, SetEffectCommand) else command.registry_id
         old = next((e for e in clip.effects if e.registry_id == registry_id), None)
@@ -1281,12 +1396,12 @@ class TimelineService:
             raise ServiceError(422, "invalid_transition", "请选择紧邻的下一个视频片段")
         second = ordered[index + 1]
         old = next((t for t in timeline.transitions if t.from_clip_id == clip.id), None)
-        old_overlap = old.duration_us if old and old.type == "cross_dissolve" else 0
+        old_overlap = old.duration_us if old and old.type in _OVERLAP_TRANSITIONS else 0
         if second.timeline_start != clip.timeline_start + clip.duration_us - old_overlap:
             raise ServiceError(422, "transition_gap", "转场接缝不能有未声明空隙或重叠")
         if command.transition_type == "hard_cut" and command.duration_us != 0:
             raise ServiceError(422, "invalid_transition", "硬切时长必须为零")
-        overlap = command.duration_us if command.transition_type == "cross_dissolve" else 0
+        overlap = command.duration_us if command.transition_type in _OVERLAP_TRANSITIONS else 0
         expected_start = clip.duration_us - overlap
         if command.start_us is not None and command.start_us != expected_start:
             raise ServiceError(422, "invalid_transition_position", "相邻转场位置必须位于指定接缝")
@@ -1348,11 +1463,31 @@ class TimelineService:
         ids = [clip.id for _, clip in clips]
         if len(ids) != len(set(ids)):
             raise ServiceError(422, "invalid_timeline", "Clip ID必须全局唯一")
+        video_tracks = [track for track in timeline.tracks if track.kind == "video"]
+        if len(video_tracks) > _MAX_VIDEO_TRACKS:
+            raise ServiceError(413, "layer_limit", f"最多支持{_MAX_VIDEO_TRACKS}条视频轨")
+        orders = [track.z_order for track in video_tracks]
+        if len(orders) != len(set(orders)):
+            raise ServiceError(422, "layer_order_conflict", "视频轨层序必须唯一")
+        populated_video = [track for track in video_tracks if track.clips]
+        base_track_id = min(populated_video, key=lambda track: (track.z_order, track.id)).id if populated_video else None
         for track, clip in clips:
+            if track.kind == "video" and track.id != base_track_id:
+                if any(t.from_clip_id == clip.id or t.to_clip_id == clip.id for t in timeline.transitions):
+                    raise ServiceError(422, "unsupported_overlay_transition", "叠加轨不支持转场，请放在基础层")
+                for effect in clip.effects:
+                    if effect.registry_id in {"fade_in", "fade_out"}:
+                        raise ServiceError(422, "unsupported_overlay_effect", "叠加轨不支持fade，请使用透明度曲线")
+                    if effect.registry_id == "transform":
+                        params = defaults(effect)
+                        if any(float(params.get(side, 0)) != 0 or any(k.property == side for k in effect.keyframes)
+                               for side in ("crop_left", "crop_right", "crop_top", "crop_bottom")):
+                            raise ServiceError(422, "unsupported_overlay_effect", "叠加轨不支持crop，请在基础层使用")
             for effect in clip.effects:
                 allowed = (
                     (effect.registry_id == "volume" and track.kind == "audio")
                     or (effect.registry_id == "transform" and track.kind == "video")
+                    or (effect.registry_id in {"rotate", "color", "blur"} and track.kind == "video")
                     or (effect.registry_id in {"fade_in", "fade_out"} and track.kind in {"audio", "video"})
                     or (effect.registry_id == "ducking" and track.role == "music")
                 )
@@ -1426,7 +1561,7 @@ class TimelineService:
                     raise ServiceError(422, "invalid_transition", "硬切时长必须为零")
             elif duration <= 0 or frame_index(duration, timeline.fps) < 1:
                 raise ServiceError(422, "invalid_transition", "转场须至少一帧")
-            overlap = duration if transition.type == "cross_dissolve" else 0
+            overlap = duration if transition.type in _OVERLAP_TRANSITIONS else 0
             if second.timeline_start != first.timeline_start + first.duration_us - overlap:
                 raise ServiceError(422, "transition_timing", "转场位置与显式重叠不一致")
             for item in (first, second):
@@ -1441,7 +1576,7 @@ class TimelineService:
             ordered = sorted(track.clips, key=lambda item: (item.timeline_start, item.id))
             for previous, current in zip(ordered, ordered[1:]):
                 transition = transition_pairs.get((previous.id, current.id))
-                if transition and transition.type == "cross_dissolve":
+                if transition and transition.type in _OVERLAP_TRANSITIONS:
                     continue
                 if current.timeline_start < previous.timeline_start + previous.duration_us:
                     raise ServiceError(422, "clip_overlap", "同一视频轨不允许重叠；多层合成属于后续单元")
@@ -1765,12 +1900,14 @@ class TimelineService:
                                 or (control_changed and not changed_ducking_field
                                     and bool(protected & {"audio_gain_policy"}))):
                                 protected.add("audio_gain_policy")
-                        for field in DEFAULTS["transform"]:
-                            static, animated = f"effects.transform.{field}", f"keyframes.transform.{field}"
-                            if (static in protected and _clip_field(before, animated, timeline) != _clip_field(after, animated, candidate)) or (
-                                animated in protected and _clip_field(before, static, timeline) != _clip_field(after, static, candidate)
-                            ):
-                                protected.add(f"effective.transform.{field}")
+                        for registry_id in ("transform", "rotate", "color"):
+                            for field in DYNAMIC_PROPERTIES.get(registry_id, ()):
+                                static = f"effects.{registry_id}.{field}"
+                                animated = f"keyframes.{registry_id}.{field}"
+                                if (static in protected and _clip_field(before, animated, timeline) != _clip_field(after, animated, candidate)) or (
+                                    animated in protected and _clip_field(before, static, timeline) != _clip_field(after, static, candidate)
+                                ):
+                                    protected.add(f"effective.{registry_id}.{field}")
                         opacity_fields = {"effects.transform.opacity", "keyframes.transform.opacity"}
                         fade_fields = {f"effects.{e}.{p}" for e in ("fade_in", "fade_out")
                                        for p in ("start_us", "duration_us")}

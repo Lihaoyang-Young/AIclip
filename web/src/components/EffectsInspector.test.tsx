@@ -57,3 +57,30 @@ it("uses the workspace Registry without a separate capability request", async ()
   await waitFor(() => expect(screen.getByLabelText("效果缩放")).toHaveAttribute("max", "4"));
   expect(getEffectRegistry).not.toHaveBeenCalled();
 });
+
+it("DU08 preflights the combined rotate color blur preset with shared keyframes", async () => {
+  const workspaceRegistry = {
+    version: "du08.1", effects: [{
+      id: "transform", version: 1,
+      parameters: { properties: { scale: { default: 1, minimum: 0.1, maximum: 4 } } },
+      dynamic_properties: ["scale"], units: { scale: "ratio" },
+      preview: "approximate", renderer: "ffmpeg-du06",
+    }],
+  };
+  vi.mocked(previewTimelineCommands).mockResolvedValue({ base_revision: 3, timeline, changes: [] });
+  const view = render(<EffectsInspector timeline={timeline} clip={clip} kind="video" disabled={false}
+    workspaceRegistry={workspaceRegistry} run={vi.fn()} />);
+  const details = view.container.querySelector("details")!;
+  details.open = true; fireEvent(details, new Event("toggle"));
+  fireEvent.change(screen.getByLabelText("旋转角度"), { target: { value: "90" } });
+  fireEvent.change(screen.getByLabelText("模糊强度"), { target: { value: "3" } });
+  fireEvent.click(screen.getByRole("button", { name: "预检旋转＋调色＋模糊组合" }));
+  await waitFor(() => expect(previewTimelineCommands).toHaveBeenCalled());
+  const request = vi.mocked(previewTimelineCommands).mock.calls[0][1];
+  expect(request.commands).toHaveLength(4);
+  expect(request.commands[0]).toMatchObject({ type: "set_effect", effect: { registry_id: "rotate" } });
+  expect(request.commands[1]).toMatchObject({ type: "set_keyframes", registry_id: "rotate", property: "angle_deg" });
+  expect(request.commands[2]).toMatchObject({ type: "set_effect", effect: { registry_id: "color", params: { preset: "vivid" } } });
+  expect(request.commands[3]).toMatchObject({ type: "set_effect", effect: { registry_id: "blur", params: { sigma: 3 } } });
+  expect(screen.getByRole("region", { name: "提交前效果变化" })).toBeVisible();
+});

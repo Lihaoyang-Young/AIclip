@@ -154,7 +154,7 @@ describe("DU-04 TimelineEditor real command contracts", () => {
     await user.click(screen.getByRole("button", { name: "加入时间轴" }));
     expect(editTimeline).toHaveBeenCalledWith("p1", expect.objectContaining({
       expected_revision: 1,
-      commands: [{ type: "add_clip", track_id: "video-v1", asset_id: "a1", loop: false }],
+      commands: [{ type: "add_clip", track_id: "video-v1", asset_id: "a1", loop: false, audio_mode: "linked" }],
     }));
     expect(createTimelineExport).not.toHaveBeenCalled();
   });
@@ -554,5 +554,47 @@ describe("DU-04 TimelineEditor real command contracts", () => {
     expect(screen.getByRole("alert")).toHaveTextContent("旧计划字幕恢复任务已排队");
     expect(screen.getByRole("alert")).toHaveTextContent("刷新工作区失败");
     expect(screen.getByRole("button", { name: "恢复旧计划字幕" })).toBeEnabled();
+  });
+
+  it("DU08 adds a bounded video layer through the unified command contract", async () => {
+    const user = userEvent.setup();
+    const { timeline } = setup();
+    vi.mocked(editTimeline).mockResolvedValue(response({ ...timeline, revision: 2 }));
+    await user.click(await screen.findByRole("button", { name: "新增视频层" }));
+    expect(editTimeline).toHaveBeenCalledWith("p1", expect.objectContaining({
+      commands: [{ type: "add_video_track" }],
+    }));
+  });
+
+  it("DU08 applies the explicit muted audio choice when adding video", async () => {
+    const user = userEvent.setup();
+    const { timeline } = setup();
+    await screen.findByRole("button", { name: /视频 V1 source\.mp4 0\.000秒/ });
+    vi.mocked(editTimeline).mockResolvedValue(response({ ...timeline, revision: 2 }));
+    await user.selectOptions(screen.getByLabelText("选择素材"), "a1");
+    await user.selectOptions(screen.getByLabelText("新视频原声"), "muted");
+    await user.click(screen.getByRole("button", { name: "加入时间轴" }));
+    expect(editTimeline).toHaveBeenCalledWith("p1", expect.objectContaining({
+      commands: [{ type: "add_clip", track_id: "video-v1", asset_id: "a1", loop: false, audio_mode: "muted" }],
+    }));
+  });
+
+  it("DU08 saves speed and layer order as exact selected-clip commands", async () => {
+    const user = userEvent.setup();
+    const { timeline } = setup();
+    await user.click(await screen.findByRole("button", { name: /视频 V1 source\.mp4 0\.000秒/ }));
+    vi.mocked(editTimeline).mockResolvedValue(response({ ...timeline, revision: 2 }));
+    await user.selectOptions(screen.getByLabelText("播放速度"), "2");
+    await user.click(screen.getByRole("button", { name: "保存变速" }));
+    expect(editTimeline).toHaveBeenLastCalledWith("p1", expect.objectContaining({
+      commands: [{ type: "set_playback_rate", clip_id: "c1", playback_rate: { num: 2, den: 1 }, link_mode: "linked" }],
+    }));
+    const order = screen.getByLabelText("视频层序");
+    await user.clear(order);
+    await user.type(order, "3");
+    await user.click(screen.getByRole("button", { name: "保存层序" }));
+    expect(editTimeline).toHaveBeenLastCalledWith("p1", expect.objectContaining({
+      commands: [{ type: "set_track_layer", clip_id: "c1", z_order: 3 }],
+    }));
   });
 });
