@@ -353,6 +353,23 @@ def test_r005_mid_hash_budget_is_cooperative(published, monkeypatch, kind):
     assert_old_kept(published)
 
 
+def test_r005_relative_reference_and_typed_workdir_errors(published, tmp_path, monkeypatch):
+    _, work, old, _, _ = published
+    sibling = tmp_path / "sibling-cwd"
+    sibling.mkdir()
+    monkeypatch.chdir(sibling)
+    relative = os.path.relpath(old.pair_manifest, sibling)
+    assert ".." in relative
+    assert dsp.resolve_audio_pair(relative) == (old.pcm_output, old.aac_output)
+    invalid = tmp_path / "missing-workdir"
+    with pytest.raises(dsp.AudioDspValidationError) as exc:
+        dsp.resolve_audio_pair(old.pair_manifest, workdir=invalid)
+    assert exc.value.code == "invalid_workdir"
+    with pytest.raises(dsp.AudioDspValidationError) as outside:
+        dsp.resolve_audio_pair(old.pair_manifest, workdir=old.pcm_output.parent)
+    assert outside.value.code == "invalid_pair_reference"
+
+
 def test_r005_reader_reads_reference_once_and_exact_byte_budget_succeeds(published, monkeypatch):
     _, work, old, raw, _ = published
     original = Path.open

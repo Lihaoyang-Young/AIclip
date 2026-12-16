@@ -88,3 +88,28 @@ real PCM/AAC samples/TP/loudness, cancel/deadline/crash and quota/log coverage,
 in ONE serial full invocation at a frozen product/test SHA. Preserve all first
 failures. Original test_extra.py and its results remain byte-identical evidence.
 No numerical tolerance/gain/6-round change, no product AT/HC/R2 self-approval.
+
+## Pre-freeze verification / migration addendum
+
+- Strict suite first complete local run on resumed WIP: **68 passed, 97.70s**
+  (`strict-01.log/XML`), original unchanged R2 22 cases on WIP: **22 passed,
+  35.43s** (`fixed-extra-02.log/XML`). Earlier `fixed-extra-01` was before final
+  WIP edits and is not final proof.
+- Then resolver path validation was tightened: `workdir` type errors retain
+  `invalid_workdir`; relative manifests containing `..` canonicalize via
+  `abspath` before single-ref resolution, without following final symlinks.
+  Focused first two attempts failed only due to the test choosing a basetemp
+  relative path with no `..`; both failures retained (`focused-01/02`). Correct
+  relative fixture passed (`focused-03`). Strict suite final fixed-SHA run below
+  includes the added regression; intermediate counts are not final.
+- New `failure_reason="output_namespace_collision"` is the sole new preflight
+  outcome for R006 namespace ownership conflicts, with no issued guard/tools/
+  writes. Existing invalid type/input/subworkdir kinds keep validation errors.
+- `resolve_audio_pair` retains the existing default tuple return, adds optional
+  keyword-only reader budgets. Manifest/version/member integrity is verified on
+  every successful resolve; this is intentionally not authentication and does
+  not authorize a product actor to read another project's files.
+- R004 guard is Windows-verified only. POSIX directory-descriptor lock and source
+  writer coordination, UNC/network filesystems, power loss, 2h/media player
+  compatibility remain unverified and outside this repair's acceptance claim.
+

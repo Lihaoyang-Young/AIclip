@@ -2224,12 +2224,13 @@ def resolve_audio_pair(
     timeout = _validate_timeout(timeout_s)
     cancel = _validate_cancel_event(cancel_event)
     budget = _strict_int("max_bytes", max_bytes, code="invalid_argument", minimum=1, maximum=MAX_PAIR_READ_BYTES)
+    expected_workdir = _validate_workdir(workdir) if workdir is not None else None
     try:
-        ref = _ordinary_path(manifest).absolute()
+        ref = Path(os.path.abspath(_ordinary_path(manifest)))
         ctx = _ExecutionContext(cancel_event=cancel, timeout_s=timeout, workdir=ref.parent, input_path=ref)
         ctx.check()
-        if workdir is not None:
-            ref.relative_to(_validate_workdir(workdir))
+        if expected_workdir is not None:
+            ref.relative_to(expected_workdir)
         data, pair, manifest_bytes = _load_pair_reference(ref)
         if manifest_bytes + sum(data[k]["bytes"] for k in ("pcm", "aac")) > budget:
             raise AudioDspResourceError("reader_budget_exceeded", "音频版本读取超过字节预算")
