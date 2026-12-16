@@ -1,0 +1,152 @@
+{
+  "count": 1029,
+  "full_output_sha256": "65dec6820589e2af94345fb22a918e8bdd9a452573a0ad34acd0ac8f2d98da96",
+  "first": {
+    "plan": {
+      "version": 1,
+      "goal": "g",
+      "narrative": "n",
+      "script": [
+        {
+          "id": "s",
+          "text": "t",
+          "shot_ids": [
+            "a",
+            "b"
+          ]
+        }
+      ],
+      "storyboard_shots": [
+        {
+          "id": "a",
+          "purpose": "p",
+          "action": "a",
+          "framing": "wide",
+          "camera_position": "eye",
+          "movement": "static",
+          "status": "planned"
+        },
+        {
+          "id": "b",
+          "purpose": "p",
+          "action": "a",
+          "framing": "wide",
+          "camera_position": "eye",
+          "movement": "static",
+          "status": "planned"
+        }
+      ],
+      "checklist": [
+        {
+          "id": "c1",
+          "shot_id": "a",
+          "text": "x",
+          "completed": false
+        },
+        {
+          "id": "c2",
+          "shot_id": "a",
+          "text": "y",
+          "completed": false
+        },
+        {
+          "id": "cb",
+          "shot_id": "b",
+          "text": "b",
+          "completed": false
+        }
+      ],
+      "protected_properties": {}
+    },
+    "patches": [
+      {
+        "kind": "shot",
+        "id": "a",
+        "changes": {
+          "status": "planned"
+        }
+      }
+    ],
+    "expected": {
+      "status": "planned",
+      "completed": {
+        "c1": false,
+        "c2": false
+      }
+    }
+  },
+  "last": {
+    "plan": {
+      "version": 1,
+      "goal": "g",
+      "narrative": "n",
+      "script": [
+        {
+          "id": "s",
+          "text": "t",
+          "shot_ids": [
+            "a",
+            "b"
+          ]
+        }
+      ],
+      "storyboard_shots": [
+        {
+          "id": "a",
+          "purpose": "p",
+          "action": "a",
+          "framing": "wide",
+          "camera_position": "eye",
+          "movement": "static",
+          "status": "skipped"
+        },
+        {
+          "id": "b",
+          "purpose": "p",
+          "action": "a",
+          "framing": "wide",
+          "camera_position": "eye",
+          "movement": "static",
+          "status": "planned"
+        }
+      ],
+      "checklist": [
+        {
+          "id": "c1",
+          "shot_id": "a",
+          "text": "x",
+          "completed": false
+        },
+        {
+          "id": "c2",
+          "shot_id": "a",
+          "text": "y",
+          "completed": false
+        },
+        {
+          "id": "cb",
+          "shot_id": "b",
+          "text": "b",
+          "completed": false
+        }
+      ],
+      "protected_properties": {}
+    },
+    "patches": [
+      {
+        "kind": "checklist",
+        "id": "c2",
+        "changes": {
+          "completed": false
+        }
+      }
+    ],
+    "expected": {
+      "status": "planned",
+      "completed": {
+        "c1": false,
+        "c2": false
+      }
+    }
+  }
+}

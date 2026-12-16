@@ -1,0 +1,49 @@
+Baseline main: 1e1d601d34239d46c474841e0ca5d256bbdfec10
+Workspace: D:/AIclip/du09 ; branch feat/phase3-du09
+
+git fetch origin --prune
+FAILED: configured localhost proxy unavailable. Existing checkout left intact.
+Remote source imported through connected GitHub read APIs; Git object SHA checked.
+Normal git commit cannot rebuild a full index containing omitted historical
+evidence blobs. The isolated shallow/sparse checkout therefore writes its tree
+with `git write-tree --missing-ok`, then `git commit-tree` with the verified
+main commit as parent and a compare-and-swap local update-ref. Omitted entries
+retain their original verified Git SHA; no missing object is fabricated and no
+remote refs are changed. A complete fetch is still required for full fsck/history.
+
+Runtime: Python 3.12 (bundled runtime), original FastAPI 0.167.0 source, Pydantic 2.14.3, Starlette 1.10.0, httpx 0.28.1, pytest 9.2.0; not exact requirements-lock.txt environment.
+PYTHONPATH=D:/AIclip/.wp02-tools/du09-packages;D:/AIclip/.wp02-tools/midterm-env/Lib/site-packages;C:/Users/xuyin/miniconda3/envs/d2l/Lib/site-packages
+TEMP/TMP=D:/AIclip/.wp02-tools/du09-temp
+PATH prepend D:/AIclip/.wp02-tools/ffmpeg-8.1.2-essentials_build/bin
+
+python D:/AIclip/.wp02-tools/du09_offline_runner.py pytest tests/p3/test_du09.py tests/p3/test_du01.py tests/test_editor.py tests/test_pipeline.py tests/test_contract.py -q --tb=short --junitxml=outputs/du09-regression-final.xml
+Final results copied into raw/backend.log and raw/backend.xml.
+Runner only changes the test loop wakeup mechanism, not production networking.
+
+python scripts/export_openapi.py
+PASS: generated contracts/openapi.json from actual app, 21 paths.
+python scripts/export_openapi.py --check
+PASS: live contract equals snapshot.
+
+node D:/AIclip/.wp02-tools/du09_generate_types.cjs
+PASS: official 7.13.0 AST transformer first reproduced base generated.ts byte-for-byte; generated current file.
+node D:/AIclip/.wp02-tools/du09-typescript/package/lib/tsc.js -p D:/AIclip/.wp02-tools/du09-typecheck.json
+PASS: new PlanningPanel/client/generated types supplementary strict check.
+node D:/AIclip/.wp02-tools/du09-node-compat/node_modules/vitest/vitest.mjs run --config D:/AIclip/.wp02-tools/du09-compat-vitest.config.mjs
+PASS: 9 tests. Compatibility dependencies, not pinned web stack.
+
+npm --prefix web ci --offline --ignore-scripts
+FAILED: cached tarballs do not cover pinned lock (yargs-parser and other dependencies unavailable).
+npm --prefix web run check
+FAILED: locked tsc executable unavailable; no full pinned build/test claim.
+npm --prefix web run test:e2e
+FAILED: locked playwright executable unavailable; browser E2E not executed.
+
+python D:/AIclip/.wp02-tools/du09_offline_runner.py scripts/du09_real_acceptance.py --env-file .env --output outputs/du09-real-memory
+BLOCKED: planning_provider_failed; one attempted real model call, no usable response.
+No fixture fallback. Never serialize env or Authorization.
+
+python -m compileall -q server/shooting.py server/shooting_models.py scripts/du09_real_acceptance.py tests/p3/test_du09.py
+PASS.
+git diff --check
+PASS.

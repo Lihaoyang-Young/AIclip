@@ -115,4 +115,16 @@ FastAPI 会为非 API 的 React 路径返回入口。登录并创建项目后，
 
 按[路线图](docs/ROADMAP.md)的声明前置推进。自2026-12-15起DU-04与DU-09并行；2026-12-16用户明确HC-04延期、允许本开发线在隔离分支提前开发DU-05，不把HC-04记为通过。DU-09仍由其他组员负责；独立Reviewer、各自Human Checkpoint、真实运行与累计回归不省略，DU-11仍须等待两线汇流。DU-01～03已通过人类验收，AT-004～006真实子项已在DU-03补验。此次例外不自动授权后续DU跳关或合并/发布。
 
+DU-09 已通过[人工复验](https://github.com/Lihaoyang-Young/AIclip/pull/22#issuecomment-7758487055)。详见[正式验证](docs/evidence/DU-09/formal-verified-20261215/summary.md)。依赖安装与前端构建完成后，从“创意项目”进入“拍摄规划”，可生成/编辑脚本、分镜、拍摄清单和进度；也可直接进入素材阶段。
+
+配置密钥时将 `.env.example` 复制为被 Git 忽略的 `.env`，只在私有文件中填写配置。使用本地HTTP时保留既有 `AICLIP_SECURE_COOKIES=0` 与工作区内 `AICLIP_DATA_DIR` 设置，并显式加载配置启动：
+
+```powershell
+.\.venv\Scripts\python.exe -m uvicorn server.app:app --env-file .env --host 127.0.0.1 --port 8000
+```
+
+真实规划 API 验证脚本：`python scripts/du09_real_acceptance.py --env-file .env --output outputs/du09-real`。该脚本不使用替身；失败会保留原计划并给出阻塞结果，不能以此跳过真实浏览器和 HC-09。
+
+按[路线图](docs/ROADMAP.md)的声明前置推进。自2026-12-15起，DU-04多轨时间轴与DU-09拍摄规划并行，但当前开发线只负责DU-04，DU-09由其他组员负责。两线分别使用隔离分支、独立Reviewer及各自Human Checkpoint；DU-11在两线汇流前不得开始。每个DU仍必须经过真实运行和累计回归。DU-01～03已通过各自人类验收；AT-004～006的真实路径子项已在DU-03累计补验。
+
 第二阶段计划基线为 `7bdbd350568eac7f90bbe74253e5bc8818bc9aea`，本地注释 Tag 为 `phase2-final-20261208`。恢复代码时使用隔离检出，不覆盖当前工作；Tag 不等于数据库或媒体备份。

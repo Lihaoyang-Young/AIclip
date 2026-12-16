@@ -29,6 +29,8 @@ import {
 } from "../api/client";
 import { AssetPanel } from "../components/AssetPanel";
 import { WorkflowPanel } from "../components/WorkflowPanel";
+import { PlanningPanel } from "../components/PlanningPanel";
+import { commitWorkspaceSnapshot } from '../workspaceSnapshot';
 import { ConnectionError, ServiceBadge } from "../components/ServiceStatus";
 import { TimelineEditor } from "../components/TimelineEditor";
 import { TimelinePreview } from "../components/TimelinePreview";
@@ -95,7 +97,6 @@ export function WorkspacePage({ meta }: Props) {
   const workspaceRequestSeq = useRef(0);
   const appliedWorkspaceRef = useRef<{ projectId: string; projectRevision: number; timelineRevision: number } | null>(null);
   const latestWorkspaceRef = useRef<Workspace | null>(workflow);
-  latestWorkspaceRef.current = workflow;
   const latestProjectRef = useRef<Project | null>(project);
   latestProjectRef.current = project;
 
@@ -103,6 +104,8 @@ export function WorkspacePage({ meta }: Props) {
     setSelectedAsset(null);
     setProxyAssets(new Set());
     setWorkflow(null);
+    latestWorkspaceRef.current = null;
+    appliedWorkspaceRef.current = null;
     setWorkflowError(null);
     setWorkflowBusy(false);
   }, [projectId]);
@@ -185,7 +188,7 @@ export function WorkspacePage({ meta }: Props) {
       timelineRevision,
     };
     latestProjectRef.current = loaded.project;
-    latestWorkspaceRef.current = loaded;
+    commitWorkspaceSnapshot(latestWorkspaceRef, loaded);
     setWorkflow(loaded);
     setWorkflowError(null);
     setProject((current) => (
@@ -386,7 +389,7 @@ export function WorkspacePage({ meta }: Props) {
         </div>
       )}
 
-      <main id="workspace-main" className={`workspace-grid ${assetsOpen ? "" : "assets-collapsed"} ${assistantOpen ? "" : "assistant-collapsed"}`} aria-busy={loadState.status === "loading"}>
+      <main id="workspace-main" className={`workspace-grid ${requestedStage === 'planning' ? 'is-planning' : ''} ${assetsOpen ? "" : "assets-collapsed"} ${assistantOpen && requestedStage !== 'planning' ? "" : "assistant-collapsed"}`} aria-busy={loadState.status === "loading"}>
         {assetsOpen && (
           <AssetPanel
             project={project}
@@ -403,7 +406,7 @@ export function WorkspacePage({ meta }: Props) {
             <div><span className="section-kicker">当前阶段</span><h1 id="stage-title">{stage.label}</h1></div>
             <div className="preview-heading-actions">
               {selectedAsset && workflow?.timeline && requestedStage === "editing" && <button className="button button-quiet" type="button" onClick={() => setSelectedAsset(null)}>时间轴即时预览</button>}
-              <span className="preview-mode">{showTimeline ? `即时预览 · Timeline revision ${workflow?.timeline?.revision}` : selectedAsset ? `${proxyAssets.has(selectedAsset.asset_id) ? "代理" : "原片"}预览 · hash已校验` : "预览区域 · 暂无内容"}</span>
+              <span className="preview-mode">{requestedStage === 'planning' ? '脚本、分镜与拍摄清单' : showTimeline ? `即时预览 · Timeline revision ${workflow?.timeline?.revision}` : selectedAsset ? `${proxyAssets.has(selectedAsset.asset_id) ? "代理" : "原片"}预览 · hash已校验` : "预览区域 · 暂无内容"}</span>
             </div>
           </div>
           {workflow?.timeline?.metadata?.legacy_subtitles_pending === true && (
@@ -411,7 +414,10 @@ export function WorkspacePage({ meta }: Props) {
               旧计划尚未保存可编辑字幕。请在“素材准备”确认开剪，后台会先恢复字幕再导出；原片和上次成片均保留。
             </p>
           )}
-          <div className={`video-canvas ${selectedAsset || showTimeline ? "has-media" : ""}`}>
+          {requestedStage === 'planning' && <PlanningPanel key={projectId} projectId={projectId}
+            disabled={saving || uploading} onContinue={() => void changeStage('assets')}
+            onBusyChange={setWorkflowBusy} />}
+          {requestedStage !== 'planning' && <div className={`video-canvas ${selectedAsset || showTimeline ? "has-media" : ""}`}>
             {showTimeline && workflow?.timeline ? (
               <TimelinePreview timeline={workflow.timeline} assets={workflow.assets} />
             ) : selectedAsset ? (
@@ -449,12 +455,12 @@ export function WorkspacePage({ meta }: Props) {
                 <span className="canvas-time">00:00 / 00:00</span>
               </>
             )}
-          </div>
-          <div className="stage-guidance">
+          </div>}
+          {requestedStage !== 'planning' && <div className="stage-guidance">
             <StageIcon size={19} />
             <div><strong>{stage.title}</strong><p>{stage.description}</p></div>
-          </div>
-          {workflow && (
+          </div>}
+          {workflow && requestedStage !== 'planning' && (
             <WorkflowPanel
               workspace={workflow}
               stage={requestedStage}
@@ -466,7 +472,7 @@ export function WorkspacePage({ meta }: Props) {
           )}
         </section>
 
-        {assistantOpen && (
+        {assistantOpen && requestedStage !== 'planning' && (
           <aside id="assistant-panel" className="assistant-panel" aria-label="AI 剪辑助手">
             <div className="panel-heading"><div><Sparkles size={18} /><h2>AI 剪辑助手</h2></div><span className="assistant-status">尚未接入</span></div>
             <div className="assistant-context"><span>当前上下文</span><span className="context-chip">{stage.label} · revision {project.project_revision}</span></div>
@@ -480,7 +486,7 @@ export function WorkspacePage({ meta }: Props) {
           </aside>
         )}
 
-        {loadState.status === "ready" && requestedStage === "editing" && project.active_stage === requestedStage && !saving && workflow ? (
+        {requestedStage !== 'planning' && (loadState.status === "ready" && requestedStage === "editing" && project.active_stage === requestedStage && !saving && workflow ? (
           <TimelineEditor
             workspace={workflow}
             disabled={controlsDisabled}
@@ -493,7 +499,7 @@ export function WorkspacePage({ meta }: Props) {
             <div className="timeline-toolbar"><div><h2>时间轴</h2><span>{workflow?.timeline ? `Timeline revision ${workflow.timeline.revision}` : "进入智能剪辑后初始化"}</span></div><span className="timeline-duration">总时长 {workflow?.timeline ? (workflow.timeline.duration_us / 1_000_000).toFixed(3) : "0.000"} 秒</span></div>
             <div className="timeline-readonly"><Film size={16} />{workflow?.timeline ? "当前快照已保存；进入智能剪辑可继续手动编辑。" : "上传素材后，可在智能剪辑中直接加入时间轴，或确认AI选段后一次转换。"}</div>
           </section>
-        )}
+        ))}
       </main>
       <footer className="workspace-footer"><span>多轨编辑 · 预览与导出</span><span>{meta.status === "ready" ? `版本 ${meta.data.version} · 构建 ${meta.data.build_commit}` : "等待服务元信息"}</span></footer>
     </div>

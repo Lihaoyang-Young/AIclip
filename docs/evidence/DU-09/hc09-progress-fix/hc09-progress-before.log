@@ -1,0 +1,501 @@
+npm warn Unknown env config "http-proxy". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+
+> aiclip-web@3.0.0-du03 test
+> vitest run PlanningPanel.test.tsx
+
+
+ RUN  v5.1.2 D:/AIclip/du09/web
+
+ ❯ src/components/PlanningPanel.test.tsx (11 tests | 6 failed) 2517ms
+   ❯ DU09 planning workspace (11)
+     × links shot-only drafts immediately and submits only shot progress 136ms
+     × aggregates checklist-only edits, keeping partial progress planned 66ms
+     × cross-tab undo preserves sibling completions and text through failed save and remount 54ms
+     × matches skipped and uncomplete semantics without losing unrelated edits 54ms
+     × recovers old conflicting drafts by 分镜状态 while retaining all text 1005ms
+     × recovers old conflicting drafts by 清单勾选 while retaining all text 1013ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 6 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/components/PlanningPanel.test.tsx > DU09 planning workspace > links shot-only drafts immediately and submits only shot progress
+AssertionError: expected false to be true // Object.is equality
+
+- Expected
++ Received
+
+- true
++ false
+
+ ❯ src/components/PlanningPanel.test.tsx:38:101
+     36|     fireEvent.change(screen.getByLabelText('拍摄状态'), { target: { value:…
+     37|     await tab('拍摄清单');
+     38|     expect(screen.getAllByLabelText('此项已完成').every((input) => (input a…
+       |                                                                                                     ^
+     39|     save();
+     40|     await waitFor(() => expect(api.send).toHaveBeenCalledWith('project…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/5]⎯
+
+ FAIL  src/components/PlanningPanel.test.tsx > DU09 planning workspace > aggregates checklist-only edits, keeping partial progress planned
+Error: expect(element).toHaveValue(filmed)
+
+Expected the element to have value:
+  filmed
+Received:
+  planned
+ ❯ src/components/PlanningPanel.test.tsx:48:63
+     46|     await tab('结构化分镜'); expect(screen.getByLabelText('拍摄状态')).toHaveVa…
+     47|     await tab('拍摄清单'); fireEvent.click(screen.getAllByLabelText('此项已完成…
+     48|     await tab('结构化分镜'); expect(screen.getByLabelText('拍摄状态')).toHaveVa…
+       |                                                               ^
+     49|     save();
+     50|     await waitFor(() => expect(api.send).toHaveBeenCalledWith('project…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/5]⎯
+
+ FAIL  src/components/PlanningPanel.test.tsx > DU09 planning workspace > cross-tab undo preserves sibling completions and text through failed save and remount
+Error: expect(element).toBeChecked()
+
+Received element is not checked:
+  <input
+  type="checkbox"
+/>
+ ❯ src/components/PlanningPanel.test.tsx:60:50
+     58|     fireEvent.change(screen.getByLabelText('拍摄状态'), { target: { value:…
+     59|     await tab('拍摄清单'); fireEvent.click(screen.getAllByLabelText('此项已完成…
+     60|     expect(screen.getAllByLabelText('此项已完成')[1]).toBeChecked();
+       |                                                  ^
+     61|     await tab('结构化分镜'); expect(screen.getByLabelText('拍摄状态')).toHaveVa…
+     62|     save(); await screen.findByRole('alert');
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/5]⎯
+
+ FAIL  src/components/PlanningPanel.test.tsx > DU09 planning workspace > matches skipped and uncomplete semantics without losing unrelated edits
+Error: expect(element).toHaveValue(planned)
+
+Expected the element to have value:
+  planned
+Received:
+  skipped
+ ❯ src/components/PlanningPanel.test.tsx:81:63
+     79|     expect(screen.getByLabelText('拍摄状态')).toHaveValue('skipped');
+     80|     await tab('拍摄清单'); fireEvent.click(screen.getAllByLabelText('此项已完成…
+     81|     await tab('结构化分镜'); expect(screen.getByLabelText('拍摄状态')).toHaveVa…
+       |                                                               ^
+     82|     fireEvent.change(screen.getByLabelText('拍摄状态'), { target: { value:…
+     83|     fireEvent.change(screen.getByLabelText('拍摄状态'), { target: { value:…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/5]⎯
+
+ FAIL  src/components/PlanningPanel.test.tsx > DU09 planning workspace > recovers old conflicting drafts by 分镜状态 while retaining all text
+ FAIL  src/components/PlanningPanel.test.tsx > DU09 planning workspace > recovers old conflicting drafts by 清单勾选 while retaining all text
+TestingLibraryElementError: Unable to find an element with the text: /发现旧草稿/. This could be because the text is broken up by multiple elements. In this case, you can provide a function for your text matcher to make your matcher more flexible.
+
+Ignored nodes: comments, script, style
+[36m<body>[39m
+  [36m<div>[39m
+    [36m<section[39m
+      [33maria-busy[39m=[32m"false"[39m
+      [33maria-label[39m=[32m"拍摄规划工作区"[39m
+      [33mclass[39m=[32m"planning-panel"[39m
+    [36m>[39m
+      [36m<div[39m
+        [33mclass[39m=[32m"planning-heading"[39m
+      [36m>[39m
+        [36m<div>[39m
+          [36m<span[39m
+            [33mclass[39m=[32m"section-kicker"[39m
+          [36m>[39m
+            [0m从想法到现场[0m
+          [36m</span>[39m
+          [36m<h2>[39m
+            [0m拍摄计划[0m
+          [36m</h2>[39m
+        [36m</div>[39m
+        [36m<button[39m
+          [33mclass[39m=[32m"button button-secondary"[39m
+          [33mtype[39m=[32m"button"[39m
+        [36m>[39m
+          [0m使用已有素材，直接开剪[0m
+        [36m</button>[39m
+      [36m</div>[39m
+      [36m<div[39m
+        [33mclass[39m=[32m"planning-progress"[39m
+        [33mrole[39m=[32m"status"[39m
+      [36m>[39m
+        [36m<strong>[39m
+          [0m拍摄完成 [0m
+          [0m0[0m
+          [0m/[0m
+          [0m0[0m
+        [36m</strong>[39m
+        [36m<span>[39m
+          [0m必拍完成 [0m
+          [0m0[0m
+          [0m/[0m
+          [0m0[0m
+          [0m · 计划 v[0m
+          [0m1[0m
+        [36m</span>[39m
+      [36m</div>[39m
+      [36m<fieldset>[39m
+        [36m<legend>[39m
+          [0m创意与叙事[0m
+        [36m</legend>[39m
+        [36m<label[39m
+          [33mclass[39m=[32m"planning-select"[39m
+        [36m>[39m
+          [36m<input[39m
+            [33mtype[39m=[32m"checkbox"[39m
+          [36m/>[39m
+          [0m选择[0m
+          [0m创意与叙事[0m
+          [0m供 AI 修改[0m
+        [36m</label>[39m
+        [36m<label>[39m
+          [0m创作目标[0m
+          [36m<textarea[39m
+            [33mmaxlength[39m=[32m"4000"[39m
+            [33mrows[39m=[32m"3"[39m
+          [36m>[39m
+            [0m校园活动[0m
+          [36m</textarea>[39m
+        [36m</label>[39m
+        [36m<label>[39m
+          [0m叙事结构[0m
+          [36m<textarea[39m
+            [33mmaxlength[39m=[32m"4000"[39m
+            [33mrows[39m=[32m"3"[39m
+          [36m>[39m
+            [0m准备、经过、收尾[0m
+          [36m</textarea>[39m
+        [36m</label>[39m
+      [36m</fieldset>[39m
+      [36m<div[39m
+        [33maria-label[39m=[32m"规划产物"[39m
+        [33mclass[39m=[32m"planning-tabs"[39m
+        [33mrole[39m=[32m"tablist"[39m
+      [36m>[39m
+        [36m<button[39m
+          [33maria-selected[39m=[32m"true"[39m
+          [33mrole[39m=[32m"tab"[39m
+          [33mtype[39m=[32m"button"[39m
+        [36m>[39m
+          [0m文字脚本[0m
+        [36m</button>[39m
+        [36m<button[39m
+          [33maria-selected[39m=[32m"false"[39m
+          [33mrole[39m=[32m"tab"[39m
+          [33mtype[39m=[32m"button"[39m
+        [36m>[39m
+          [0m结构化分镜[0m
+        [36m</button>[39m
+        [36m<button[39m
+          [33maria-selected[39m=[32m"false"[39m
+          [33mrole[39m=[32m"tab"[39m
+          [33mtype[39m=[32m"button"[39m
+        [36m>[39m
+          [0m拍摄清单[0m
+        [36m</button>[39m
+      [36m</div>[39m
+      [36m<div[39m
+        [33maria-label[39m=[32m"文字脚本"[39m
+        [33mrole[39m=[32m"tabpanel"[39m
+      [36m>[39m
+        [36m<fieldset>[39m
+          [36m<legend>[39m
+            [0m脚本 [0m
+            [0m1[0m
+          [36m</legend>[39m
+          [36m<label[39m
+            [33mclass[39m=[32m"planning-select"[39m
+          [36m>[39m
+            [36m<input[39m
+              [33mtype[39m=[32m"checkbox"[39m
+            [36m/>[39m
+            [0m选择[0m
+            [0m脚本 1[0m
+            [0m供 AI 修改[0m
+          [36m</label>[39m
+          [36m<label>[39m
+            [0m脚本 1 内容[0m
+            [36m<textarea[39m
+              [33mmaxlength[39m=[32m"8000"[39m
+              [33mrows[39m=[32m"3"[39m
+            [36m>[39m
+              [0m旧脚本[0m
+            [36m</textarea>[39m
+          [36m</label>[39m
+          [36m<p>[39m
+            [0m引用分镜：[0m
+            [0m1[0m
+          [36m</p>[39m
+        [36m</fieldset>[39m
+      [36m</div>[39m
+      [36m<div[39m
+        [33mclass[39m=[32m"planning-save"[39m
+      [36m>[39m
+        [36m<span>[39m
+          [0m3 个对象有未提交草稿[0m
+        [36m</span>[39m
+        [36m<button[39m
+          [33mclass[39m=[32m"button button-primary"[39m
+          [33mtype[39m=[32m"button"[39m
+        [36m>[39m
+          [0m保存手工修改[0m
+        [36m</button>[39m
+        [36m<button[39m
+          [33mtype[39m=[32m"button"[39m
+        [36m>[39m
+          [0m放弃草稿[0m
+        [36m</button>[39m
+      [36m</div>[39m
+      [36m<fieldset>[39m
+        [36m<legend>[39m
+          [0m只修改选中的内容[0m
+        [36m</legend>[39m
+        [36m<p>[39m
+          [0m已选 [0m
+          [0m0[0m
+          [0m 个对象。手改属性会自动保护；其他内容和对象 ID 保持不变。[0m
+        [36m</p>[39m
+        [36m<label>[39m
+          [0m自然语言修改要求[0m
+          [36m<textarea[39m
+            [33mmaxlength[39m=[32m"8000"[39m
+            [33mplaceholder[39m=[32m"例如：让镜头2改成低机位固定拍摄，突出进球后的动作"[39m
+            [33mrows[39m=[32m"3"[39m
+          [36m>[39m
+            [0m保留指令[0m
+          [36m</textarea>[39m
+        [36m</label>[39m
+        [36m<button[39m
+          [33mclass[39m=[32m"button button-primary"[39m
+          [33mdisabled[39m=[32m""[39m
+          [33mtype[39m=[32m"button"[39m
+        [36m>[39m
+          [0mAI 局部修改[0m
+        [36m</button>[39m
+        [36m<p>[39m
+          [0m请先保存或放弃手工草稿，再让 AI 修改。[0m
+        [36m</p>[39m
+      [36m</fieldset>[39m
+    [36m</section>[39m
+  [36m</div>[39m
+[36m</body>[39m
+
+Ignored nodes: comments, script, style
+[36m<body>[39m
+  [36m<div>[39m
+    [36m<section[39m
+      [33maria-busy[39m=[32m"false"[39m
+      [33maria-label[39m=[32m"拍摄规划工作区"[39m
+      [33mclass[39m=[32m"planning-panel"[39m
+    [36m>[39m
+      [36m<div[39m
+        [33mclass[39m=[32m"planning-heading"[39m
+      [36m>[39m
+        [36m<div>[39m
+          [36m<span[39m
+            [33mclass[39m=[32m"section-kicker"[39m
+          [36m>[39m
+            [0m从想法到现场[0m
+          [36m</span>[39m
+          [36m<h2>[39m
+            [0m拍摄计划[0m
+          [36m</h2>[39m
+        [36m</div>[39m
+        [36m<button[39m
+          [33mclass[39m=[32m"button button-secondary"[39m
+          [33mtype[39m=[32m"button"[39m
+        [36m>[39m
+          [0m使用已有素材，直接开剪[0m
+        [36m</button>[39m
+      [36m</div>[39m
+      [36m<div[39m
+        [33mclass[39m=[32m"planning-progress"[39m
+        [33mrole[39m=[32m"status"[39m
+      [36m>[39m
+        [36m<strong>[39m
+          [0m拍摄完成 [0m
+          [0m0[0m
+          [0m/[0m
+          [0m0[0m
+        [36m</strong>[39m
+        [36m<span>[39m
+          [0m必拍完成 [0m
+          [0m0[0m
+          [0m/[0m
+          [0m0[0m
+          [0m · 计划 v[0m
+          [0m1[0m
+        [36m</span>[39m
+      [36m</div>[39m
+      [36m<fieldset>[39m
+        [36m<legend>[39m
+          [0m创意与叙事[0m
+        [36m</legend>[39m
+        [36m<label[39m
+          [33mclass[39m=[32m"planning-select"[39m
+        [36m>[39m
+          [36m<input[39m
+            [33mtype[39m=[32m"checkbox"[39m
+          [36m/>[39m
+          [0m选择[0m
+          [0m创意与叙事[0m
+          [0m供 AI 修改[0m
+        [36m</label>[39m
+        [36m<label>[39m
+          [0m创作目标[0m
+          [36m<textarea[39m
+            [33mmaxlength[39m=[32m"4000"[39m
+            [33mrows[39m=[32m"3"[39m
+          [36m>[39m
+            [0m校园活动[0m
+          [36m</textarea>[39m
+        [36m</label>[39m
+        [36m<label>[39m
+          [0m叙事结构[0m
+          [36m<textarea[39m
+            [33mmaxlength[39m=[32m"4000"[39m
+            [33mrows[39m=[32m"3"[39m
+          [36m>[39m
+            [0m准备、经过、收尾[0m
+          [36m</textarea>[39m
+        [36m</label>[39m
+      [36m</fieldset>[39m
+      [36m<div[39m
+        [33maria-label[39m=[32m"规划产物"[39m
+        [33mclass[39m=[32m"planning-tabs"[39m
+        [33mrole[39m=[32m"tablist"[39m
+      [36m>[39m
+        [36m<button[39m
+          [33maria-selected[39m=[32m"true"[39m
+          [33mrole[39m=[32m"tab"[39m
+          [33mtype[39m=[32m"button"[39m
+        [36m>[39m
+          [0m文字脚本[0m
+        [36m</button>[39m
+        [36m<button[39m
+          [33maria-selected[39m=[32m"false"[39m
+          [33mrole[39m=[32m"tab"[39m
+          [33mtype[39m=[32m"button"[39m
+        [36m>[39m
+          [0m结构化分镜[0m
+        [36m</button>[39m
+        [36m<button[39m
+          [33maria-selected[39m=[32m"false"[39m
+          [33mrole[39m=[32m"tab"[39m
+          [33mtype[39m=[32m"button"[39m
+        [36m>[39m
+          [0m拍摄清单[0m
+        [36m</button>[39m
+      [36m</div>[39m
+      [36m<div[39m
+        [33maria-label[39m=[32m"文字脚本"[39m
+        [33mrole[39m=[32m"tabpanel"[39m
+      [36m>[39m
+        [36m<fieldset>[39m
+          [36m<legend>[39m
+            [0m脚本 [0m
+            [0m1[0m
+          [36m</legend>[39m
+          [36m<label[39m
+            [33mclass[39m=[32m"planning-select"[39m
+          [36m>[39m
+            [36m<input[39m
+              [33mtype[39m=[32m"checkbox"[39m
+            [36m/>[39m
+            [0m选择[0m
+            [0m脚本 1[0m
+            [0m供 AI 修改[0m
+          [36m</label>[39m
+          [36m<label>[39m
+            [0m脚本 1 内容[0m
+            [36m<textarea[39m
+              [33mmaxlength[39m=[32m"8000"[39m
+              [33mrows[39m=[32m"3"[39m
+            [36m>[39m
+              [0m旧脚本[0m
+            [36m</textarea>[39m
+          [36m</label>[39m
+          [36m<p>[39m
+            [0m引用分镜：[0m
+            [0m1[0m
+          [36m</p>[39m
+        [36m</fieldset>[39m
+      [36m</div>[39m
+      [36m<div[39m
+        [33mclass[39m=[32m"planning-save"[39m
+      [36m>[39m
+        [36m<span>[39m
+          [0m3 个对象有未提交草稿[0m
+        [36m</span>[39m
+        [36m<button[39m
+          [33mclass[39m=[32m"button button-primary"[39m
+          [33mtype[39m=[32m"button"[39m
+        [36m>[39m
+          [0m保存手工修改[0m
+        [36m</button>[39m
+        [36m<button[39m
+          [33mtype[39m=[32m"button"[39m
+        [36m>[39m
+          [0m放弃草稿[0m
+        [36m</button>[39m
+      [36m</div>[39m
+      [36m<fieldset>[39m
+        [36m<legend>[39m
+          [0m只修改选中的内容[0m
+        [36m</legend>[39m
+        [36m<p>[39m
+          [0m已选 [0m
+          [0m0[0m
+          [0m 个对象。手改属性会自动保护；其他内容和对象 ID 保持不变。[0m
+        [36m</p>[39m
+        [36m<label>[39m
+          [0m自然语言修改要求[0m
+          [36m<textarea[39m
+            [33mmaxlength[39m=[32m"8000"[39m
+            [33mplaceholder[39m=[32m"例如：让镜头2改成低机位固定拍摄，突出进球后的动作"[39m
+            [33mrows[39m=[32m"3"[39m
+          [36m>[39m
+            [0m保留指令[0m
+          [36m</textarea>[39m
+        [36m</label>[39m
+        [36m<button[39m
+          [33mclass[39m=[32m"button button-primary"[39m
+          [33mdisabled[39m=[32m""[39m
+          [33mtype[39m=[32m"button"[39m
+        [36m>[39m
+          [0mAI 局部修改[0m
+        [36m</button>[39m
+        [36m<p>[39m
+          [0m请先保存或放弃手工草稿，再让 AI 修改。[0m
+        [36m</p>[39m
+      [36m</fieldset>[39m
+    [36m</section>[39m
+  [36m</div>[39m
+[36m</body>[39m
+ ❯ waitForWrapper node_modules/@testing-library/dom/dist/wait-for.js:163:27
+ ❯ node_modules/@testing-library/dom/dist/query-helpers.js:86:33
+ ❯ src/components/PlanningPanel.test.tsx:93:27
+     91|       'shot:shot_1': { status: 'filmed', framing: '旧景别' }, 'checklist:…
+     92|     } }));
+     93|     setup(); await screen.findByText(/发现旧草稿/);
+       |                           ^
+     94|     expect(screen.getByRole('button', { name: '保存手工修改' })).toBeDisable…
+     95|     fireEvent.click(screen.getByRole('button', { name: `按${source}恢复进度…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/5]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  6 failed | 5 passed (11)
+   Start at  22:32:07
+   Duration  5.29s (tests 51%, environment 38%, setup 9%, transform 1%, import 1%)
+
+npm notice
+npm notice New major version of npm available! 11.19.0 -> 12.2.3
+npm notice Changelog: https://github.com/npm/cli/releases/tag/v12.2.3
+npm notice To update run: npm install -g npm@12.2.3
+npm notice
