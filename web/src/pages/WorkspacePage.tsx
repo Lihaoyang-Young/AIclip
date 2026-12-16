@@ -33,6 +33,7 @@ import {
 import { AssetPanel } from "../components/AssetPanel";
 import { WorkflowPanel } from "../components/WorkflowPanel";
 import { PlanningPanel } from "../components/PlanningPanel";
+import { acceptWorkspace, refreshWorkspaceSnapshot } from '../workspaceSnapshot';
 import { ConnectionError, ServiceBadge } from "../components/ServiceStatus";
 import { UserMenu } from "../components/UserMenu";
 import type { MetaState } from "../useAppMeta";
@@ -91,10 +92,12 @@ export function WorkspacePage({ meta }: Props) {
   const [workflowError, setWorkflowError] = useState<string | null>(null);
   const [workflowBusy, setWorkflowBusy] = useState(false);
   const saveLock = useRef(false);
+  const latestWorkspace = useRef<Workspace | null>(null);
 
   useEffect(() => {
     setSelectedAsset(null);
     setWorkflow(null);
+    latestWorkspace.current = null;
     setWorkflowError(null);
     setWorkflowBusy(false);
   }, [projectId]);
@@ -160,9 +163,9 @@ export function WorkspacePage({ meta }: Props) {
   async function refreshWorkflow(): Promise<Workspace> {
     if (!projectId) throw new Error("项目尚未加载，请稍后重试。");
     try {
-      const loaded = await getWorkspace(projectId);
-      setWorkflow((current) => current?.project.project_id === loaded.project.project_id
-        && current.project.project_revision > loaded.project.project_revision ? current : loaded);
+      const loaded = await refreshWorkspaceSnapshot(() => latestWorkspace.current, getWorkspace(projectId));
+      latestWorkspace.current = loaded;
+      setWorkflow(loaded);
       setWorkflowError(null);
       setProject((current) => (
         current?.project_id === loaded.project.project_id
@@ -182,10 +185,11 @@ export function WorkspacePage({ meta }: Props) {
     const controller = new AbortController();
     const load = async () => {
       try {
-        const loaded = await getWorkspace(projectId, controller.signal);
+        const response = await getWorkspace(projectId, controller.signal);
         if (controller.signal.aborted) return;
-        setWorkflow((current) => current?.project.project_id === loaded.project.project_id
-          && current.project.project_revision > loaded.project.project_revision ? current : loaded);
+        const loaded = acceptWorkspace(latestWorkspace.current, response);
+        latestWorkspace.current = loaded;
+        setWorkflow(loaded);
         setWorkflowError(null);
         setProject((current) => (
           current?.project_id === loaded.project.project_id
