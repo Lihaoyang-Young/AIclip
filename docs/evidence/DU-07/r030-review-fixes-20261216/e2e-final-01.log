@@ -1,0 +1,43 @@
+[WebServer] INFO:     Started server process [29292]
+[WebServer] INFO:     Waiting for application startup.
+[WebServer] INFO:     Application startup complete.
+[WebServer] INFO:     Uvicorn running on http://127.0.0.1:18602 (Press CTRL+C to quit)
+
+Running 1 test using 1 worker
+
+  x  1 e2e\du07.spec.ts:77:1 鈥?DU07 GUI audio fades + L/J-cut + crossfade real preview/export/undo (8.8s)
+
+
+  1) e2e\du07.spec.ts:77:1 鈥?DU07 GUI audio fades + L/J-cut + crossfade real preview/export/undo 鈹€鈹€鈹€
+
+    Error: expect(received).toBe(expected) // Object.is equality
+
+    Expected: 1024
+    Received: 0
+
+      65 |   const expectedDiscard = dataPackets * 1024 - expectedSamples;
+      66 |   for (let index = 1; index < packets.length; index++) {
+    > 67 |     expect(Number(packets[index].pts)).toBe(index * 1024);
+         |                                        ^
+      68 |     expect(Number(packets[index].duration)).toBe(1024);
+      69 |     const side = packets[index].side_data_list?.[0] ?? {};
+      70 |     expect(Number(side.skip_samples ?? 0)).toBe(0);
+        at assertExactAacPackets (C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-du07-r030-fixes-20261216\web\e2e\du07.spec.ts:67:40)
+        at C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-du07-r030-fixes-20261216\web\e2e\du07.spec.ts:195:26
+
+    attachment #1: screenshot (image/png) 鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€
+    test-results\du07-DU07-GUI-audio-fades--9e863-de-real-preview-export-undo\test-failed-1.png
+    鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€
+
+    Error Context: test-results\du07-DU07-GUI-audio-fades--9e863-de-real-preview-export-undo\error-context.md
+
+    attachment #3: trace (application/zip) 鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€
+    test-results\du07-DU07-GUI-audio-fades--9e863-de-real-preview-export-undo\trace.zip
+    Usage:
+
+        npx playwright show-trace test-results\du07-DU07-GUI-audio-fades--9e863-de-real-preview-export-undo\trace.zip
+
+    鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€
+
+  1 failed
+    e2e\du07.spec.ts:77:1 鈥?DU07 GUI audio fades + L/J-cut + crossfade real preview/export/undo 鈹€鈹€鈹€鈹€

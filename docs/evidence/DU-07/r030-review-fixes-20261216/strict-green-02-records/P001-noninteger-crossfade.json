@@ -1,0 +1,355 @@
+{
+  "timeline": {
+    "schema_version": 1,
+    "id": "timeline-d4ac22fd9cd4416298aab94c",
+    "project_id": "ad11758f-c579-48b2-a7e9-6de3344ba19f",
+    "revision": 7,
+    "timebase": 1000000,
+    "fps": {
+      "num": 30,
+      "den": 1
+    },
+    "canvas": {
+      "width": 1280,
+      "height": 720
+    },
+    "audio_sample_rate": 48000,
+    "tracks": [
+      {
+        "id": "video-v1",
+        "kind": "video",
+        "role": "video",
+        "name": "\u89c6\u9891 V1",
+        "z_order": 0,
+        "clips": [
+          {
+            "id": "clip-d4b661f396de49f1a8d4a014",
+            "asset_id": "656906541b9b431d9c42f8ff0483b7f6",
+            "track_id": "video-v1",
+            "source_in": 0,
+            "source_out": 2000000,
+            "timeline_start": 0,
+            "duration_us": 2000000,
+            "playback_rate": {
+              "num": 1,
+              "den": 1
+            },
+            "effects": [],
+            "linked_group_id": "link-c7f08b242bd642a387b88c90",
+            "protected_properties": [],
+            "locked": false,
+            "reason": "",
+            "source": {
+              "asset_id": "656906541b9b431d9c42f8ff0483b7f6",
+              "content_hash": "9ca73c9dc5b918a182122aa49cf0ceddb864e7fa5d720443efa3a8b426d4cbbd",
+              "media_type": "video"
+            },
+            "provenance": "user",
+            "text": null,
+            "volume": 1.0,
+            "muted": false,
+            "loop": false
+          },
+          {
+            "id": "clip-e07661fe84c14ce592c6ee84",
+            "asset_id": "db59bf64042d42459a21da3299a72f57",
+            "track_id": "video-v1",
+            "source_in": 0,
+            "source_out": 2000000,
+            "timeline_start": 2000000,
+            "duration_us": 2000000,
+            "playback_rate": {
+              "num": 1,
+              "den": 1
+            },
+            "effects": [],
+            "linked_group_id": "link-d9cd105ccebc4ebb9ed70b4f",
+            "protected_properties": [],
+            "locked": false,
+            "reason": "",
+            "source": {
+              "asset_id": "db59bf64042d42459a21da3299a72f57",
+              "content_hash": "9e4394f259897ccd4d13a10fa3b71c09ee5db885adf34b892c93fa85fccf600d",
+              "media_type": "video"
+            },
+            "provenance": "user",
+            "text": null,
+            "volume": 1.0,
+            "muted": false,
+            "loop": false
+          }
+        ]
+      },
+      {
+        "id": "audio-original",
+        "kind": "audio",
+        "role": "original",
+        "name": "\u539f\u58f0 A1",
+        "z_order": 0,
+        "clips": [
+          {
+            "id": "clip-dded201d467e4dbcaf15aa9b",
+            "asset_id": "656906541b9b431d9c42f8ff0483b7f6",
+            "track_id": "audio-original",
+            "source_in": 0,
+            "source_out": 2000000,
+            "timeline_start": 0,
+            "duration_us": 2000000,
+            "playback_rate": {
+              "num": 1,
+              "den": 1
+            },
+            "effects": [],
+            "linked_group_id": "link-c7f08b242bd642a387b88c90",
+            "protected_properties": [
+              "muted"
+            ],
+            "locked": false,
+            "reason": "",
+            "source": {
+              "asset_id": "656906541b9b431d9c42f8ff0483b7f6",
+              "content_hash": "9ca73c9dc5b918a182122aa49cf0ceddb864e7fa5d720443efa3a8b426d4cbbd",
+              "media_type": "video"
+            },
+            "provenance": "user",
+            "text": null,
+            "volume": 1.0,
+            "muted": true,
+            "loop": false
+          },
+          {
+            "id": "clip-9228faddd77c4f24908e0510",
+            "asset_id": "db59bf64042d42459a21da3299a72f57",
+            "track_id": "audio-original",
+            "source_in": 0,
+            "source_out": 2000000,
+            "timeline_start": 2000000,
+            "duration_us": 2000000,
+            "playback_rate": {
+              "num": 1,
+              "den": 1
+            },
+            "effects": [],
+            "linked_group_id": "link-d9cd105ccebc4ebb9ed70b4f",
+            "protected_properties": [
+              "muted"
+            ],
+            "locked": false,
+            "reason": "",
+            "source": {
+              "asset_id": "db59bf64042d42459a21da3299a72f57",
+              "content_hash": "9e4394f259897ccd4d13a10fa3b71c09ee5db885adf34b892c93fa85fccf600d",
+              "media_type": "video"
+            },
+            "provenance": "user",
+            "text": null,
+            "volume": 1.0,
+            "muted": true,
+            "loop": false
+          }
+        ]
+      },
+      {
+        "id": "audio-music",
+        "kind": "audio",
+        "role": "music",
+        "name": "\u97f3\u4e50 M1",
+        "z_order": 1,
+        "clips": [
+          {
+            "id": "clip-d4948d4a0b164519a2a780b6",
+            "asset_id": "5b11f249773e4c84beb49f413478ec94",
+            "track_id": "audio-music",
+            "source_in": 0,
+            "source_out": 2000000,
+            "timeline_start": 0,
+            "duration_us": 2000000,
+            "playback_rate": {
+              "num": 1,
+              "den": 1
+            },
+            "effects": [
+              {
+                "registry_id": "fade_out",
+                "version": 1,
+                "params": {
+                  "start_us": 1250000,
+                  "duration_us": 750000
+                },
+                "keyframes": []
+              }
+            ],
+            "linked_group_id": null,
+            "protected_properties": [
+              "effects.fade_out.duration_us",
+              "effects.fade_out.start_us"
+            ],
+            "locked": false,
+            "reason": "",
+            "source": {
+              "asset_id": "5b11f249773e4c84beb49f413478ec94",
+              "content_hash": "428808e69435386d15f1933384c670ae4fc3c7c8b46876991d5499e5ec4d2f53",
+              "media_type": "audio"
+            },
+            "provenance": "user",
+            "text": null,
+            "volume": 1.0,
+            "muted": false,
+            "loop": false
+          },
+          {
+            "id": "clip-70c9d31d67334374b0faf814",
+            "asset_id": "d4f00b0b94da4e2081feac06f129e9a3",
+            "track_id": "audio-music",
+            "source_in": 0,
+            "source_out": 3000000,
+            "timeline_start": 1250000,
+            "duration_us": 3000000,
+            "playback_rate": {
+              "num": 1,
+              "den": 1
+            },
+            "effects": [
+              {
+                "registry_id": "fade_in",
+                "version": 1,
+                "params": {
+                  "start_us": 0,
+                  "duration_us": 750000
+                },
+                "keyframes": []
+              }
+            ],
+            "linked_group_id": null,
+            "protected_properties": [
+              "effects.fade_in.duration_us",
+              "effects.fade_in.start_us",
+              "timeline_start"
+            ],
+            "locked": false,
+            "reason": "",
+            "source": {
+              "asset_id": "d4f00b0b94da4e2081feac06f129e9a3",
+              "content_hash": "8392af9c2fd95036738515d4e35c261bb870478a7a05404799620f29085d5f53",
+              "media_type": "audio"
+            },
+            "provenance": "user",
+            "text": null,
+            "volume": 1.0,
+            "muted": false,
+            "loop": false
+          }
+        ]
+      },
+      {
+        "id": "subtitle-s1",
+        "kind": "subtitle",
+        "role": "subtitle",
+        "name": "\u5b57\u5e55 S1",
+        "z_order": 0,
+        "clips": [
+          {
+            "id": "clip-4bb6dcba1042494fae6ceb63",
+            "asset_id": null,
+            "track_id": "subtitle-s1",
+            "source_in": 0,
+            "source_out": 1000000,
+            "timeline_start": 2000000,
+            "duration_us": 1000000,
+            "playback_rate": {
+              "num": 1,
+              "den": 1
+            },
+            "effects": [],
+            "linked_group_id": null,
+            "protected_properties": [
+              "text",
+              "timeline_start",
+              "source_in",
+              "source_out"
+            ],
+            "locked": false,
+            "reason": "",
+            "source": null,
+            "provenance": "user",
+            "text": "\u975e\u6574\u6570\u5e27\u4ea4\u53c9\u6de1\u5316\u5b57\u5e55",
+            "volume": 1.0,
+            "muted": false,
+            "loop": false
+          }
+        ]
+      }
+    ],
+    "transitions": [],
+    "duration_us": 4250000,
+    "metadata": {
+      "last_actor_id": "user:feaf5e29-7753-4039-a87b-c7c41c19e8ec",
+      "last_command_count": 3,
+      "origin": "user"
+    }
+  },
+  "records": [
+    {
+      "path": "C:\\Users\\lpp\\AppData\\Local\\Temp\\opencode\\AIclip-du07-r030-fixes-20261216\\runtime\\r030-review-fixes-20261216\\strict-green-02\\test_r030_p001_noninteger_fram0\\renders\\preview-0\\output.mp4",
+      "bytes": 115678,
+      "decoded_samples": 204800,
+      "expected_samples": 204800,
+      "packet_count": 201,
+      "data_packets": 200,
+      "first_pts": -1024,
+      "last_pts": 203776,
+      "all_duration_1024": true,
+      "pts_contiguous": true,
+      "last_discard_padding": 0,
+      "audio_duration_ts": 204800,
+      "duration_s": 4.266667
+    },
+    {
+      "path": "C:\\Users\\lpp\\AppData\\Local\\Temp\\opencode\\AIclip-du07-r030-fixes-20261216\\runtime\\r030-review-fixes-20261216\\strict-green-02\\test_r030_p001_noninteger_fram0\\renders\\preview-1\\output.mp4",
+      "bytes": 115678,
+      "decoded_samples": 204800,
+      "expected_samples": 204800,
+      "packet_count": 201,
+      "data_packets": 200,
+      "first_pts": -1024,
+      "last_pts": 203776,
+      "all_duration_1024": true,
+      "pts_contiguous": true,
+      "last_discard_padding": 0,
+      "audio_duration_ts": 204800,
+      "duration_s": 4.266667
+    },
+    {
+      "path": "C:\\Users\\lpp\\AppData\\Local\\Temp\\opencode\\AIclip-du07-r030-fixes-20261216\\runtime\\r030-review-fixes-20261216\\strict-green-02\\test_r030_p001_noninteger_fram0\\renders\\final-0\\output.mp4",
+      "bytes": 122333,
+      "decoded_samples": 204800,
+      "expected_samples": 204800,
+      "packet_count": 201,
+      "data_packets": 200,
+      "first_pts": -1024,
+      "last_pts": 203776,
+      "all_duration_1024": true,
+      "pts_contiguous": true,
+      "last_discard_padding": 0,
+      "audio_duration_ts": 204800,
+      "duration_s": 4.266667
+    },
+    {
+      "path": "C:\\Users\\lpp\\AppData\\Local\\Temp\\opencode\\AIclip-du07-r030-fixes-20261216\\runtime\\r030-review-fixes-20261216\\strict-green-02\\test_r030_p001_noninteger_fram0\\renders\\final-1\\output.mp4",
+      "bytes": 122333,
+      "decoded_samples": 204800,
+      "expected_samples": 204800,
+      "packet_count": 201,
+      "data_packets": 200,
+      "first_pts": -1024,
+      "last_pts": 203776,
+      "all_duration_1024": true,
+      "pts_contiguous": true,
+      "last_discard_padding": 0,
+      "audio_duration_ts": 204800,
+      "duration_s": 4.266667
+    }
+  ],
+  "expected_samples": 204800,
+  "quantized_frames": 128
+}

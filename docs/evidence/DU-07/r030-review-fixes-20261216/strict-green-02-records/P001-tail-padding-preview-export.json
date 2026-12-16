@@ -1,0 +1,313 @@
+{
+  "timeline": {
+    "schema_version": 1,
+    "id": "timeline-a71eea29293f424aad635c08",
+    "project_id": "6268b260-92ed-40ca-bb64-77342b4d52b9",
+    "revision": 5,
+    "timebase": 1000000,
+    "fps": {
+      "num": 30,
+      "den": 1
+    },
+    "canvas": {
+      "width": 1280,
+      "height": 720
+    },
+    "audio_sample_rate": 48000,
+    "tracks": [
+      {
+        "id": "video-v1",
+        "kind": "video",
+        "role": "video",
+        "name": "\u89c6\u9891 V1",
+        "z_order": 0,
+        "clips": [
+          {
+            "id": "clip-700b6ff9677541d4a62a700d",
+            "asset_id": "1d1726f9534342729c7506487016a192",
+            "track_id": "video-v1",
+            "source_in": 0,
+            "source_out": 2000000,
+            "timeline_start": 0,
+            "duration_us": 2000000,
+            "playback_rate": {
+              "num": 1,
+              "den": 1
+            },
+            "effects": [],
+            "linked_group_id": "link-5856079effa24653ac7db60d",
+            "protected_properties": [
+              "source_out"
+            ],
+            "locked": false,
+            "reason": "",
+            "source": {
+              "asset_id": "1d1726f9534342729c7506487016a192",
+              "content_hash": "1f36ed5d260994e0c2a82e3ba08cc2b62a6db02b9982c221692b625050942c06",
+              "media_type": "video"
+            },
+            "provenance": "user",
+            "text": null,
+            "volume": 1.0,
+            "muted": false,
+            "loop": false
+          },
+          {
+            "id": "clip-dfbb8a9e76994f2fa6477a7f",
+            "asset_id": "8217c2275f8744b3ad8878377d6a5178",
+            "track_id": "video-v1",
+            "source_in": 0,
+            "source_out": 3000000,
+            "timeline_start": 2000000,
+            "duration_us": 3000000,
+            "playback_rate": {
+              "num": 1,
+              "den": 1
+            },
+            "effects": [],
+            "linked_group_id": "link-ad66faec8522415d85829d00",
+            "protected_properties": [
+              "timeline_start"
+            ],
+            "locked": false,
+            "reason": "",
+            "source": {
+              "asset_id": "8217c2275f8744b3ad8878377d6a5178",
+              "content_hash": "8cbd5364d8859cd153ff59e1f720cf6b56676f306f99fedc835c12065131a514",
+              "media_type": "video"
+            },
+            "provenance": "user",
+            "text": null,
+            "volume": 1.0,
+            "muted": false,
+            "loop": false
+          }
+        ]
+      },
+      {
+        "id": "audio-original",
+        "kind": "audio",
+        "role": "original",
+        "name": "\u539f\u58f0 A1",
+        "z_order": 0,
+        "clips": [
+          {
+            "id": "clip-1df33c5556b84ccb85e394ac",
+            "asset_id": "1d1726f9534342729c7506487016a192",
+            "track_id": "audio-original",
+            "source_in": 0,
+            "source_out": 2500000,
+            "timeline_start": 0,
+            "duration_us": 2500000,
+            "playback_rate": {
+              "num": 1,
+              "den": 1
+            },
+            "effects": [
+              {
+                "registry_id": "fade_in",
+                "version": 1,
+                "params": {
+                  "start_us": 0,
+                  "duration_us": 250000
+                },
+                "keyframes": []
+              },
+              {
+                "registry_id": "fade_out",
+                "version": 1,
+                "params": {
+                  "start_us": 1500000,
+                  "duration_us": 1000000
+                },
+                "keyframes": []
+              }
+            ],
+            "linked_group_id": "link-5856079effa24653ac7db60d",
+            "protected_properties": [
+              "effects.fade_in.duration_us",
+              "effects.fade_in.start_us",
+              "effects.fade_out.duration_us",
+              "effects.fade_out.start_us",
+              "source_out"
+            ],
+            "locked": false,
+            "reason": "",
+            "source": {
+              "asset_id": "1d1726f9534342729c7506487016a192",
+              "content_hash": "1f36ed5d260994e0c2a82e3ba08cc2b62a6db02b9982c221692b625050942c06",
+              "media_type": "video"
+            },
+            "provenance": "user",
+            "text": null,
+            "volume": 1.0,
+            "muted": false,
+            "loop": false
+          },
+          {
+            "id": "clip-08ff63b8e4e94fbda35269d1",
+            "asset_id": "8217c2275f8744b3ad8878377d6a5178",
+            "track_id": "audio-original",
+            "source_in": 0,
+            "source_out": 3000000,
+            "timeline_start": 1500000,
+            "duration_us": 3000000,
+            "playback_rate": {
+              "num": 1,
+              "den": 1
+            },
+            "effects": [
+              {
+                "registry_id": "fade_in",
+                "version": 1,
+                "params": {
+                  "start_us": 0,
+                  "duration_us": 1000000
+                },
+                "keyframes": []
+              }
+            ],
+            "linked_group_id": "link-ad66faec8522415d85829d00",
+            "protected_properties": [
+              "effects.fade_in.duration_us",
+              "effects.fade_in.start_us",
+              "timeline_start"
+            ],
+            "locked": false,
+            "reason": "",
+            "source": {
+              "asset_id": "8217c2275f8744b3ad8878377d6a5178",
+              "content_hash": "8cbd5364d8859cd153ff59e1f720cf6b56676f306f99fedc835c12065131a514",
+              "media_type": "video"
+            },
+            "provenance": "user",
+            "text": null,
+            "volume": 1.0,
+            "muted": false,
+            "loop": false
+          }
+        ]
+      },
+      {
+        "id": "audio-music",
+        "kind": "audio",
+        "role": "music",
+        "name": "\u97f3\u4e50 M1",
+        "z_order": 1,
+        "clips": []
+      },
+      {
+        "id": "subtitle-s1",
+        "kind": "subtitle",
+        "role": "subtitle",
+        "name": "\u5b57\u5e55 S1",
+        "z_order": 0,
+        "clips": []
+      }
+    ],
+    "transitions": [],
+    "duration_us": 5000000,
+    "metadata": {
+      "last_actor_id": "user:dc2c02db-cd53-4f4a-b4c2-d04b814387a6",
+      "last_command_count": 3,
+      "origin": "user"
+    }
+  },
+  "records": [
+    {
+      "path": "C:\\Users\\lpp\\AppData\\Local\\Temp\\opencode\\AIclip-du07-r030-fixes-20261216\\runtime\\r030-review-fixes-20261216\\strict-green-02\\test_r030_p001_repeated_previe0\\renders\\preview-0\\output.mp4",
+      "bytes": 118194,
+      "decoded_samples": 240000,
+      "expected_samples": 240000,
+      "packet_count": 236,
+      "data_packets": 235,
+      "first_pts": -1024,
+      "last_pts": 239616,
+      "all_duration_1024": true,
+      "pts_contiguous": true,
+      "last_discard_padding": 640,
+      "audio_duration_ts": 240000,
+      "duration_s": 5.0
+    },
+    {
+      "path": "C:\\Users\\lpp\\AppData\\Local\\Temp\\opencode\\AIclip-du07-r030-fixes-20261216\\runtime\\r030-review-fixes-20261216\\strict-green-02\\test_r030_p001_repeated_previe0\\renders\\preview-1\\output.mp4",
+      "bytes": 118194,
+      "decoded_samples": 240000,
+      "expected_samples": 240000,
+      "packet_count": 236,
+      "data_packets": 235,
+      "first_pts": -1024,
+      "last_pts": 239616,
+      "all_duration_1024": true,
+      "pts_contiguous": true,
+      "last_discard_padding": 640,
+      "audio_duration_ts": 240000,
+      "duration_s": 5.0
+    },
+    {
+      "path": "C:\\Users\\lpp\\AppData\\Local\\Temp\\opencode\\AIclip-du07-r030-fixes-20261216\\runtime\\r030-review-fixes-20261216\\strict-green-02\\test_r030_p001_repeated_previe0\\renders\\preview-2\\output.mp4",
+      "bytes": 118194,
+      "decoded_samples": 240000,
+      "expected_samples": 240000,
+      "packet_count": 236,
+      "data_packets": 235,
+      "first_pts": -1024,
+      "last_pts": 239616,
+      "all_duration_1024": true,
+      "pts_contiguous": true,
+      "last_discard_padding": 640,
+      "audio_duration_ts": 240000,
+      "duration_s": 5.0
+    },
+    {
+      "path": "C:\\Users\\lpp\\AppData\\Local\\Temp\\opencode\\AIclip-du07-r030-fixes-20261216\\runtime\\r030-review-fixes-20261216\\strict-green-02\\test_r030_p001_repeated_previe0\\renders\\final-0\\output.mp4",
+      "bytes": 121107,
+      "decoded_samples": 240000,
+      "expected_samples": 240000,
+      "packet_count": 236,
+      "data_packets": 235,
+      "first_pts": -1024,
+      "last_pts": 239616,
+      "all_duration_1024": true,
+      "pts_contiguous": true,
+      "last_discard_padding": 640,
+      "audio_duration_ts": 240000,
+      "duration_s": 5.0
+    },
+    {
+      "path": "C:\\Users\\lpp\\AppData\\Local\\Temp\\opencode\\AIclip-du07-r030-fixes-20261216\\runtime\\r030-review-fixes-20261216\\strict-green-02\\test_r030_p001_repeated_previe0\\renders\\final-1\\output.mp4",
+      "bytes": 121107,
+      "decoded_samples": 240000,
+      "expected_samples": 240000,
+      "packet_count": 236,
+      "data_packets": 235,
+      "first_pts": -1024,
+      "last_pts": 239616,
+      "all_duration_1024": true,
+      "pts_contiguous": true,
+      "last_discard_padding": 640,
+      "audio_duration_ts": 240000,
+      "duration_s": 5.0
+    },
+    {
+      "path": "C:\\Users\\lpp\\AppData\\Local\\Temp\\opencode\\AIclip-du07-r030-fixes-20261216\\runtime\\r030-review-fixes-20261216\\strict-green-02\\test_r030_p001_repeated_previe0\\renders\\final-2\\output.mp4",
+      "bytes": 121107,
+      "decoded_samples": 240000,
+      "expected_samples": 240000,
+      "packet_count": 236,
+      "data_packets": 235,
+      "first_pts": -1024,
+      "last_pts": 239616,
+      "all_duration_1024": true,
+      "pts_contiguous": true,
+      "last_discard_padding": 640,
+      "audio_duration_ts": 240000,
+      "duration_s": 5.0
+    }
+  ],
+  "rms_preview": [
+    0.3537430118217141,
+    0.3526587028125949,
+    0.0
+  ]
+}
