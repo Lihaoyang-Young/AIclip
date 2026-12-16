@@ -11,7 +11,7 @@ def test_prompt_explains_required_flat_type_discriminator():
     assert '"type":"命令名"' in _AGENT_SYSTEM_PROMPT
     assert '禁止使用' in _AGENT_SYSTEM_PROMPT
     assert '{"set_audio":{' in _AGENT_SYSTEM_PROMPT
-    example = '{"summary":"请求调整音量，受保护时等待用户批准","commands":[{"type":"set_audio","clip_id":"上下文中的片段ID","volume":0.2}]}'
+    example = '{"summary":"请求调整音量，受保护时等待用户批准","commands":[{"type":"set_audio","clip_id":"clip-example","volume":0.2}]}'
     assert example in _AGENT_SYSTEM_PROMPT
     proposal = AgentProposal.model_validate(json.loads(example))
     assert proposal.commands[0].type == 'set_audio'
