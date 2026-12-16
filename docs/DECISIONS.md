@@ -36,6 +36,8 @@
 
 ## 关键补充与替代关系
 
+2026-12-16 DU06最小修复收敛：先取消_video_clip深process cwd依赖，crop/opacity命令文件用原生I/O和转义绝对sendcmd路径；再仅适配持久preview mkdir。最终db0c88f独立R3关闭已知High，父累计与新定向来源分开，不重复全量矩阵，不新增功能。未归因OBS01/proxy观察及正式模型/main/HC不强签关闭。
+
 2026-12-16 DU05集成High INT-F01最小修复：仅将timeline_subtitles恢复目录创建与metadata读取接入既有io_path，逻辑directory与公开返回不变；新深普通根回归复用原真实媒体/PCM/历史断言，不通过缩短root或放宽assert制造通过。产品e2d3c65仍待独立复查，不扩展功能或借机修无关Low。
 
 2026-12-16用户进一步纠正调度解释：主会话可同步开发，未要求全局一次只能一个任务。当前采用主会话Developer＋最多一个DeepSeek Flash Reviewer，不重启多路旧会话，不重复全量测试。优先隔离整合DU05既有F02/Storage修复，保持Reviewer固定目标、必要回归与最小范围；早先全局串行/主会话空闲规则失效。

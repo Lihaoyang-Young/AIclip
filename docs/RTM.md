@@ -1,5 +1,7 @@
 # 第三阶段需求追踪矩阵
 
+最新DU06收敛：db0c88f的R3 abdb791独立关闭深preview High，R2已关闭cwd High；正式preview两项与独立359字符全媒体控制通过，Developer3项通过；父4b5a8b5默认根380/3skip＋9通过。R026–029已有Windows本地工程范围可收敛，但OBS01/proxy未归因/Low/兼容/真实模型/main/HC仍未签。下方旧“退修/复核中”为历史，详见[恢复记录](evidence/RECOVERY_20261216.md)。
+
 最新DU06：R1 f792ed4新增High R06-INT-R1-F01，深process cwd导致导出/预览失败，累计3failed/376passed/3skip＋9；最小修复4b5a8b5定向4项过，新累计/R2中。原短根R026–029媒体/web/E2E22证据保留但不抵消深路径阻断，详见[恢复记录](evidence/RECOVERY_20261216.md)。
 
 当前增量：DU05固定e2d3c65工程收敛补充0152bf4已完成；DU06新隔离集成0fb26af继承修复，web91/check通过，原首红未归因、累计根与独立R06进行中，未签R026–029/HC通过。最新状态以[恢复记录](evidence/RECOVERY_20261216.md)为准，下方旧候选未修结论作为历史保留。
