@@ -1,5 +1,7 @@
 # AIclip · 新手视频创作工作台
 
+**最新验收入口：**[HC04组员明确补验通过](docs/evidence/DU-04/hc04-confirmed-20261216/human.md)（候选0fd0bae，PR23已合并）；[HC05草稿PR24](https://github.com/Lihaoyang-Young/AIclip/pull/24)和[HC06草稿PR25](https://github.com/Lihaoyang-Young/AIclip/pull/25)已发布但未通过，PR25依赖PR24。下文旧“HC04延期未过”属于编写时状态；本分支与最新main兼容尚未验证，不把人类通过外推到未集成候选。
+
 第三阶段使用 **React + TypeScript + FastAPI + SQLite**。DU-01～03已通过各自人类关卡；DU-04独立技术复审通过，但**HC-04已延期、未通过**。2026-12-16用户明确允许本开发线在隔离分支有条件提前推进DU-05，不代签验收或自动合并发布；DU-05的D1契约、实现与本地测试见[DU-05实现证据](docs/evidence/DU-05/implementation/summary.md)，**R-05与HC-05尚未执行**。DU-09仍由其他组员负责，进度以组员确认为准。
 
 DU-04在DU-03真实上传、持久Job/Worker和发布保护上新增：版本化多轨Timeline、旧EditPlan一次转换、稳定Clip/source hash、裁切/移动/排序/删除/替换、字幕与原声/音乐编辑、原片/代理即时预览、expected_revision CAS与整批幂等写入，以及从冻结IR执行的真实FFmpeg导出。删除保留黑色/静音空隙，排序只紧密重排联动组；正式成片经FFprobe和完整解码。[独立R2](docs/evidence/DU-04/flash-experiment/review-r2.md)对产品候选ad24d2f技术通过；人类HC-04尚未执行，不能把AI通过当作DU完成。

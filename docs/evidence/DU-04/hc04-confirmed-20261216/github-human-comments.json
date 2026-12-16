@@ -1,0 +1,44 @@
+{
+  "comments": [
+    {
+      "id": "IC_kwDOVwaKfM8AAAABzWaaLA",
+      "author": {
+        "login": "yi-1127"
+      },
+      "authorAssociation": "COLLABORATOR",
+      "body": "## 审核机独立测试复验及远端CI阻断反馈\n\n用户已明确授权发布。固定复验候选：`1d97431f7b6c0131624b2fae8ce1c735ef4b29ed`；本条不冒称最新HEAD复现，也不签署HC-04。\n\n### 本机实际执行\n\nWindows/Python3.13.9，独立worktree，复用先前安装的锁定Python依赖环境，npm ci重新安装前端依赖：\n\n- 后端累计214 passed，220.65s，无skip；一项Starlette/httpx弃用警告。XML保存在审核机 _scratch/pr23-pytest.xml。\n- 前端65 tests passed，typecheck/build通过。\n- 全套Chromium E2E18 passed，约1.4分钟，包含时间轴逐项编辑/真实FFmpeg导出、跨片段与空隙播放、音乐循环、WebAudio增益、409草稿恢复、代理切换。\n- OpenAPI23路径一致，54历史blob/62映射/14 DU/835活动链接检查通过。\n- 核对产品复审提交ad24d2f到该HEAD，在server/tests/contracts/web下无提交差异。\n\n模型自动化使用离线Provider，FFmpeg为真实运行。本轮尚未完成全部产品代码和媒体证据逐条审查，以上不替代HC-04看画面听声音，亦不代表完整审查已通过。\n\n### 远端累计CI仍阻断\n\nrun https://github.com/Lihaoyang-Young/AIclip/actions/runs/49571833067 的浏览器结果17通过、1失败。DU04六项浏览器用例通过；失败为旧DU03完整链路，定位web/e2e/du03.spec.ts:178，等待点击开始素材评估时超时90000ms。\n\n并行PR #22在固定0e90da5的run49565492196两次也失败在同一旧用例；第二次原始日志明确按钮持续disabled、评估尚未提交。PR #22诊断反馈：https://github.com/Lihaoyang-Young/AIclip/pull/22#issuecomment-7739960211 。两线卡点一致提示应交叉排查共同工作流/测试时序，但尚不能认定根因相同。该DU03用例本机在PR23候选5.9s通过，不足以将远端失败归为偶发环境问题。\n\n请核对上传后Asset/workspace刷新、goal及父级disabled/busy状态，保留失败trace、error-context、截图及必要响应/状态证据并在CI中上传，避免泄露凭据或私有数据。不要仅提高超时、删除/跳过旧测试或用本机通过替代远端累计结果。定位后提供固定修复SHA、独立复核与完整成功CI；两线共享诊断结果后仍须分别跑自身完整回归。\n\nHC-04尚未开始，未授权合并或启动DU05。请保留既有Low残余、首次失败及证据来源，并在修复后更新交接状态。",
+      "createdAt": "2026-12-15T15:56:50Z",
+      "includesCreatedEdit": false,
+      "isMinimized": false,
+      "minimizedReason": "",
+      "reactionGroups": [],
+      "url": "https://github.com/Lihaoyang-Young/AIclip/pull/23#issuecomment-7741020716",
+      "viewerDidAuthor": false
+    },
+    {
+      "id": "IC_kwDOVwaKfM8AAAABzpDslw",
+      "author": {
+        "login": "yi-1127"
+      },
+      "authorAssociation": "COLLABORATOR",
+      "body": "## HC-04 延期补验完成，人工验收通过\n\n2026-12-16，验收者在 Windows 本机实际操作并观看、试听了集成版本 `0fd0bae0b02b581f68e0889e3748fca53f76c320`。本次将 main 的 `ba674c3` 合入 `b136614`，解决 7 个文件冲突，保留 DU-04 时间轴和 DU-09 拍摄规划，重新生成 OpenAPI 和前端类型。已将同一提交同步至本 PR。\n\n- 使用两段校园活动视频和合成节拍音频，完成上传、重复加入同一素材、独立裁切、原声联动和紧密排序。\n- 另建项目验证替换和删除。删除后联动原声一并移除，空隙保留，后段位置不变，原素材仍可用。\n- 添加 0–3 秒字幕、调低配乐后播放，字幕和原声正常，视频衔接流畅。导出下载后确认顺序、裁切、字幕和音量符合预览，未反馈异常黑屏、卡顿或音画不同步。刷新复开后编辑及成片保留。\n\n两项非阻断体验建议：选中片段后自动显示或定位到编辑面板；导出完成后在时间轴附近明确提示，并提供下载入口。验收中这两处均需要额外指引。\n\n本机完整回归通过：宿主机 pytest 250 项及 9 个子测试、前端 87 项、Chromium 24 项、类型检查、构建和 25 条 OpenAPI 路径检查。自动化使用离线模型和真实 FFmpeg。此次仅确认 HC-04，DU-05 仍需独立验收。",
+      "createdAt": "2026-12-16T05:39:42Z",
+      "includesCreatedEdit": false,
+      "isMinimized": false,
+      "minimizedReason": "",
+      "reactionGroups": [],
+      "url": "https://github.com/Lihaoyang-Young/AIclip/pull/23#issuecomment-7760571543",
+      "viewerDidAuthor": false
+    }
+  ],
+  "headRefOid": "0fd0bae0b02b581f68e0889e3748fca53f76c320",
+  "mergeCommit": {
+    "oid": "2d9464107a7665b74891ed7f887747f521022a47"
+  },
+  "mergedAt": "2026-12-16T05:47:52Z",
+  "number": 23,
+  "reviews": [],
+  "state": "MERGED",
+  "url": "https://github.com/Lihaoyang-Young/AIclip/pull/23",
+  "observed_at_utc": "2026-12-16T11:45:31.622283+00:00"
+}
