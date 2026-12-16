@@ -173,6 +173,8 @@ def test_du08_playback_rate_retimes_linked_media_effects_and_subtitles(tmp_path,
             fast_video = _clips(fast["timeline"], "video")[0]
             fast_audio = _clips(fast["timeline"], "original")[0]
             assert fast_video["duration_us"] == fast_audio["duration_us"] == 2_000_000
+            assert "playback_rate" in fast_video["protected_properties"]
+            assert "playback_rate" in fast_audio["protected_properties"]
             rotate = next(effect for effect in fast_video["effects"] if effect["registry_id"] == "rotate")
             assert [point["time_us"] for point in rotate["keyframes"]] == [0, 1_000_000, 2_000_000]
             independent = next(clip for clip in _clips(fast["timeline"], "subtitle") if clip["text"] == "independent")
@@ -207,6 +209,14 @@ def test_du08_playback_rate_retimes_linked_media_effects_and_subtitles(tmp_path,
             assert mapped.timeline_start == 1_000_000
             assert mapped.duration_us == 2_000_000
             assert mapped.playback_rate.model_dump() == {"num": 1, "den": 2}
+            slow_dir = tmp_path / "slow"
+            slow_dir.mkdir()
+            slow_result = service.renderer()._render(candidate, slow_dir, RenderContext())
+            slow_output = Path(slow_result["output"])
+            _decode(slow_output)
+            assert int(next(s for s in _probe(slow_output)["streams"] if s["codec_type"] == "video")["nb_read_frames"]) == 240
+            assert _pcm_samples(slow_output) == 384_000
+            assert "00:00:01.000 --> 00:00:03.000" in slow_result["subtitles_vtt"]
             _agent_candidate, _agent_changes, agent_conflicts = service._prepare_candidate(
                 typed, [SetEffectCommand(
                     type="set_effect", clip_id=fast_video["id"],
@@ -275,6 +285,7 @@ def test_du08_multilayer_pip_audio_choice_and_z_order_real_render(tmp_path, monk
                               _project_get(client, pid)["project_revision"], key="overlay")
             current = _add(client, pid, current, base, key="add-base")
             current = _command(client, pid, current, [{"type": "add_video_track", "z_order": 1}], key="add-v2")
+            assert [track["id"] for track in current["timeline"]["tracks"][:2]] == ["video-v1", "video-v2"]
             current = _command(client, pid, current, [{
                 "type": "add_clip", "track_id": "video-v2", "asset_id": overlay["asset_id"],
                 "timeline_start": 0, "loop": False, "audio_mode": "muted",
@@ -302,6 +313,8 @@ def test_du08_multilayer_pip_audio_choice_and_z_order_real_render(tmp_path, monk
             lowered = _command(client, pid, current, [{
                 "type": "set_track_layer", "clip_id": base_clip["id"], "z_order": 2,
             }], key="lower-base")
+            lowered_base = next(track for track in lowered["timeline"]["tracks"] if track["id"] == "video-v1")["clips"][0]
+            assert "z_order" in lowered_base["protected_properties"]
             _result, swapped = _render(app, lowered, tmp_path / "swapped")
             swapped_frame = _frame_rgb(swapped, 1.0)
             assert swapped_frame[540, 1000, 0] > 220 and swapped_frame[540, 1000, 2] < 30

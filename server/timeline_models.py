@@ -472,10 +472,17 @@ class TimelineExportRequest(IRModel):
     normalization_authorization_id: ObjectId | None = None
 
 
+def source_offset_to_timeline_us(source_in: int, source_out: int, rate: Rational) -> int:
+    """Map a non-negative source offset to output time; zero remains exactly zero."""
+    if source_out < source_in:
+        raise ValueError("source offset must be non-negative")
+    offset = (source_out - source_in) * rate.den
+    return (offset + rate.num // 2) // rate.num
+
+
 def source_duration_to_timeline_us(source_in: int, source_out: int, rate: Rational) -> int:
-    """Map a half-open source range to output time without float accumulation."""
-    duration = (source_out - source_in) * rate.den
-    return max(1, (duration + rate.num // 2) // rate.num)
+    """Map a half-open source range to a non-empty output duration."""
+    return max(1, source_offset_to_timeline_us(source_in, source_out, rate))
 
 
 def source_time_at(clip: TimelineClip, output_time_us: int) -> int | None:

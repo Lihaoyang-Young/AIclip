@@ -410,3 +410,19 @@ describe("R031 ducking and normalization preview labeling", () => {
     expect(status).toHaveTextContent(/FFmpeg/);
   });
 });
+
+describe("DU08 preview labels preserve visual-only and extended-render semantics", () => {
+  it("keeps the DU06 visual-keyframe label without claiming audio fades", () => {
+    const visual = previewTimeline();
+    const transform = {
+      registry_id: "transform", version: 1, params: { scale: 1 }, keyframes: [
+        { property: "scale", time_us: 0, value: 1, interpolation: "linear", curve_start: 0, curve_end: 1 },
+      ],
+    } as unknown as Effect;
+    visual.tracks[0].clips[0].effects = [transform];
+    render(<TimelinePreview timeline={visual} assets={[asset]} />);
+    const status = document.querySelector(".preview-revision");
+    expect(status).toHaveTextContent("近似预览（关键帧）");
+    expect(status).not.toHaveTextContent("音频淡化");
+  });
+});

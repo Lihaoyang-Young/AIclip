@@ -1,5 +1,7 @@
 # AIclip · 新手视频创作工作台
 
+**当前本地交付：**DU07 R031固定c09a311/8e1c059已由独立R2 091067a通过（仅R031）；DU08在统一Timeline/Registry `du08.1`中实现五种扩展转场、0.5x/2x真实速度映射、动态旋转/亮度、调色/模糊、最多4层透明画中画、原声选择和层序。DU08 Developer累计105后端、107web及5条官方E2E通过，待独立Review，HC07/08未通过。保护全集60、容量60000。下文R031待审、HC05/06 Draft及旧计数为编写时历史；当前HC05人类通过与PR冲突状态见主恢复存档，不因本地工程结果自动合并或部署。
+
 第三阶段使用 **React + TypeScript + FastAPI + SQLite**。DU-01～03已通过各自人类关卡；DU-04候选`0fd0bae`已由PR #23的yi-1127补验通过HC-04（旧延期记录作为历史保留）。最新队列状态：**HC-05 Draft24、HC-06 Draft25依赖式已发布，但仍未通过**；DU-05/06的独立报告与修复证据保留，正式Qwen/HC未签。DU-09/10仍由其他组员负责，本开发线不触碰。
 
 当前本地分支为DU07 R031实现候选（基线R030修复`4683d90`/产品`efe004b`，R031 D1/补充、实现及本地实测证据见[docs/evidence/DU-07/r031-20261216](docs/evidence/DU-07/r031-20261216/implementation/summary.md)；API版本字符串仍`3.0.0-du06`，Registry为`du07.1`）。R030切片已由独立Reviewer R2通过（固定`efe004b`/证据`2103d56`，仅R030切片）；**R031、AT031、完整DU07及HC-07仍待独立Reviewer/人类验收，不自签**。R031新增music-only自动避让`ducking@1`、完整最终混音后的已审DSP响度归一化（线性默认/动态单次授权）、不可变AAC copy与最终容器严格样本/包/PCM复核、受保护覆盖范围确认与单次授权/发布fence，以及统一canonical旧快照hash兼容；未新增DDL/关系表/第二Timeline。真实Qwen/ASR/听感/服务器/POSIX/UNC/2h未验，这不是发布或第三阶段完成。

@@ -33,15 +33,18 @@ def test_du06_public_registry_schema_units_authorization_and_generated_contract(
             assert response.status_code == 200
             actual = response.json()
             assert actual == registry()
-            assert actual["version"] == REGISTRY_VERSION == "du07.1"
+            assert actual["version"] == REGISTRY_VERSION == "du08.1"
             assert [r["id"] for r in actual["effects"]] == [
-                "transform", "volume", "fade_in", "fade_out", "ducking",
+                "transform", "volume", "fade_in", "fade_out", "ducking", "rotate", "color", "blur",
             ]
             for definition in actual["effects"]:
                 schema = definition["parameters"]
                 assert schema["additionalProperties"] is False
                 assert set(schema["properties"]) == set(definition["units"])
-                allowed_units = {"microseconds", "ratio", "canvas_fraction"}
+                allowed_units = {
+                    "microseconds", "ratio", "canvas_fraction", "degrees", "pixels",
+                    "enum", "normalized_offset",
+                }
                 if definition["id"] == "ducking":
                     allowed_units |= {"boolean", "dBFS", "ms", "dB"}
                 for prop, rule in schema["properties"].items():
@@ -50,6 +53,8 @@ def test_du06_public_registry_schema_units_authorization_and_generated_contract(
                         assert rule["type"] == "boolean"
                     elif definition["id"] == "ducking" and prop == "ratio":
                         assert "exclusiveMinimum" in rule and "maximum" in rule
+                    elif definition["id"] == "color" and prop == "preset":
+                        assert set(rule["enum"]) == {"custom", "vivid", "mono", "soft"}
                     else:
                         assert "minimum" in rule and "maximum" in rule
                     assert definition["units"][prop] in allowed_units

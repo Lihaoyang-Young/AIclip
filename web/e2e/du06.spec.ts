@@ -95,13 +95,13 @@ test("DU06 GUI transition preflight + loopback Agent curves + real low-res previ
   expect(first.effects[0].keyframes).toHaveLength(6);
   await expect(page.locator(".preview-revision")).toContainText("近似预览（关键帧）");
   const provider = await (await page.request.get(`${PROVIDER_ORIGIN}/requests`)).json();
-  expect(provider.requests.at(-1).messages[1].content).toContain('"version":"du07.1"');
+  expect(provider.requests.at(-1).messages[1].content).toContain('"version":"du08.1"');
   await page.getByRole("button", { name: "渲染低清预览（640×360）" }).click();
   await expect(page.getByLabel("FFmpeg低清渲染预览")).toBeVisible({ timeout: 60_000 });
   state = await workspace(page, pid);
   const preview = state.jobs.find((j: any) => j.type === "timeline_preview");
   expect(preview.status).toBe("succeeded");
-  expect(state.effect_registry.version).toBe("du07.1");
+  expect(state.effect_registry.version).toBe("du08.1");
   expect(state.preview_artifacts.map((a: any) => a.artifact_id)).toContain(preview.result.artifact_id);
   expect(preview.result.config).toMatchObject({ width: 640, height: 360 });
   expect(state.artifacts).toHaveLength(0);

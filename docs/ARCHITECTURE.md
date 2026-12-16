@@ -112,7 +112,7 @@ DU-05在DU-04同一`TimelineService`上扩展而非另建写路径；SQLite sche
 
 `POST /api/projects/{id}/agent-tasks`先按`(project,owner,type=agent_edit,idempotency_key)`检查幂等：同键同`request_payload`重放直接返回原Job（200 created=false，不因后续project revision变化失效），同键不同体409 `idempotency_conflict`；新请求强制`expected_revision == 当前project_revision`（陈旧/未来值409 `revision_conflict`并返回当前项目revision），`jobs.create`在同一写事务按该expected_revision再次CAS，不把项目revision与Timeline revision混用。随后校验归属与上下文（项目、真实`active_stage`、`timeline_revision`、`playhead_us`、选中Clip/轨道、显式引用存在性；陈旧/已删除引用409 `context_stale`，不猜测替换）创建持久`agent_edit` Job，冻结指令、上下文、base Timeline ref/revision与Settings模型信息，202返回。Worker领取后在任何写事务之外通过既有Qwen兼容HTTP Settings（仅生产DashScope HTTPS或显式loopback）调用模型一次；失败/超时记录Job事件并以`provider_not_configured`/`provider_error`/`provider_timeout`失败，不吞错、不自动无限重试、不写Timeline。模型响应必须通过严格`{"summary","commands"}` Schema（extra forbid、仅8种编辑命令、禁止undo/redo/任意工具/代码/FFmpeg/文件字段）；上下文含`selected_clip_ids`时显式目标Clip必须在选中集合内，越界422 `outside_selected_scope`。候选在同一命令引擎的只读dry-run中整批执行与全量校验；任一命令失败整批不写。若改动/删除受保护属性且冲突数不超过`MAX_AUTHORIZATION_GRANTS`，`run_task`在单个`BEGIN IMMEDIATE`中原子复核Job running/lease_owner/lease_generation、`cancel_requested==0`、active Timeline ref/id/base_revision与项目active后写`waiting_approval`结果（含`candidate_fingerprint`与逐字段`conflicts`）及事件；若dry-run后Timeline已被推进，同事务把Job标记`cancelled/proposal_stale`并清空结果，不新产生过期提案。取消/lease丢失时旧Worker不能写待批准状态。冲突数理论受Timeline上限约束（`MAX_CLIPS × 受保护属性全集`）；若超过上限则在进入待批前明确413 `authorization_limit`。无受保护冲突时同样在单个`BEGIN IMMEDIATE`中复核lease/取消位与base revision CAS后整批提交、写Job成功结果与事件。手动编辑与Agent模型调用并发时不持有写锁；若期间发生手动编辑，迟到提交返回409 `revision_conflict`并记录失败事件，不覆盖新状态。
 
-`POST /api/projects/{id}/authorizations`（会话+CSRF）接收`{timeline_id, expected_revision, job_id, grants:[{clip_id, property}], idempotency_key}`：`grants`数量上界`MAX_AUTHORIZATION_GRANTS = MAX_CLIPS(1000) × len(PROTECTED_PROPERTIES)(48) = 48000`（DU05原8属性/8000，DU06增加效果/关键帧/物理策略投影后为41/41000，DU07 R031再增加6个ducking字段和1个全局audio_master_policy后重算；该上限只是capacity上界，单全局冲突仅占1条grant），覆盖受支持Agent提案（最多50命令、Timeline最多1000 Clip）可能产生的全部逐字段冲突全集；超过48000的请求由Schema `maxItems=48000`校验失败并由`/authorizations`端点映射为413 `authorization_limit`（`details.max_grants=48000`，不执行授权）。同一事务校验Job仍`waiting_approval`、提案base revision/候选指纹与当前Timeline一致、`grants`与重算冲突字段集合精确匹配（多列/少列/错对象/错属性/重复均拒绝409 `authorization_scope_mismatch`或422、错revision409）；随后写入`authorization`不可变授权文档（绑定owner_id、project_id、timeline_id、base_revision、job_id、clip_id、property、old_digest、new_digest、candidate_fingerprint），调用同一Agent提交路径核验并在同一事务写`authorization_consumption`消费事件（单次消费）、提交新revision与undo栈、更新Job succeeded并写`authorization_command`幂等收据；任一步失败整事务回滚，不留下授权或半提交。幂等重放返回原响应（200 `created=false`）；新幂等键或旧revision/被撤销提案返回409。`GET /api/projects/{id}/authorizations`由授权文档与消费事件派生consumed/invalidated/active状态。任何revision推进（含undo/redo、手动、Agent提交、旧字幕恢复）使旧提案失效，绑定旧revision的授权永久不可消费。
+`POST /api/projects/{id}/authorizations`（会话+CSRF）接收`{timeline_id, expected_revision, job_id, grants:[{clip_id, property}], idempotency_key}`：`grants`数量上界`MAX_AUTHORIZATION_GRANTS = MAX_CLIPS(1000) × len(PROTECTED_PROPERTIES)(60) = 60000`（DU05原8属性/8000，DU06为41/41000，DU07 R031为48/48000，DU08新增速度/层序/扩展效果与等效策略后为60/60000；该上限只是capacity上界，单全局冲突仅占1条grant），覆盖受支持Agent提案（最多50命令、Timeline最多1000 Clip）可能产生的全部逐字段冲突全集；超过60000的请求由Schema `maxItems=60000`校验失败并由`/authorizations`端点映射为413 `authorization_limit`（`details.max_grants=60000`，不执行授权）。同一事务校验Job仍`waiting_approval`、提案base revision/候选指纹与当前Timeline一致、`grants`与重算冲突字段集合精确匹配（多列/少列/错对象/错属性/重复均拒绝409 `authorization_scope_mismatch`或422、错revision409）；随后写入`authorization`不可变授权文档（绑定owner_id、project_id、timeline_id、base_revision、job_id、clip_id、property、old_digest、new_digest、candidate_fingerprint），调用同一Agent提交路径核验并在同一事务写`authorization_consumption`消费事件（单次消费）、提交新revision与undo栈、更新Job succeeded并写`authorization_command`幂等收据；任一步失败整事务回滚，不留下授权或半提交。幂等重放返回原响应（200 `created=false`）；新幂等键或旧revision/被撤销提案返回409。`GET /api/projects/{id}/authorizations`由授权文档与消费事件派生consumed/invalidated/active状态。任何revision推进（含undo/redo、手动、Agent提交、旧字幕恢复）使旧提案失效，绑定旧revision的授权永久不可消费。
 
 旧字幕恢复在DU-05运行期采用**系统基线事务+历史rebase**：恢复Job提交新revision时同事务写`timeline_command`收据（kind=`recovery`），不把恢复本身加入undo栈，把保留的undo/redo栈中每个历史快照副本合并恢复字幕Clip与恢复元数据后存为不可变`timeline_history`快照（`_load_ref`支持该kind），替换栈引用；恢复事务在history.transactions可查，新编辑照常清空redo，旧成功Artifact不变。DU-04历史receipt不回填；DU-05运行期的恢复写必须入历史。**已知High DU05-R2-F01仍开放**：当前实现仅volume-only无关编辑用例通过，尚未按每个历史parent/source/range/position映射恢复字幕；move/trim/replace/delete/redo可能错位或缺失，不能声称任意undo/redo均保留正确字幕或pending=false始终正确。主会话另分支修复后须整合固定SHA并实测媒体/VTT，本DU不抢修或假关闭。
 
@@ -131,7 +131,7 @@ artifacts/last_success）以及完整`effect_registry`。GUI属性面板优先�
 
 基线 `9f4c1f9`，API/build `3.0.0-du06`，IR仍为v1、SQLite仍为v2。
 无效果/转场的旧快照按兼容缺省值读取，不改写旧payload/hash。
-`server/effects.py`为Registry真源（DU06历史为`du06.1`，DU07 R031起为`du07.1`，见下节）；`GET /api/effects`鉴权返回
+`server/effects.py`为Registry真源（DU06历史为`du06.1`，DU07 R031为`du07.1`，DU08起为`du08.1`，见下节）；`GET /api/effects`鉴权返回
 各参数严格JSON Schema、默认/范围/单位/动态属性/两端能力/测试引用。
 transform注册scale、position_x/y（画布比例）、opacity、crop四边；
 volume注册gain（0～4）；fade_in/out注册Clip局部start_us/duration_us。
@@ -183,12 +183,12 @@ workflow_stage。旧预览只留历史，React按project/id/revision隔离并拒
 旧创建/轮询回包；正式成片仍1280×720 H264/yuv420p/AAC48k立体声。
 实际数据、失败与未测边界见[DU06证据](evidence/DU-06/implementation/summary.md)。
 
-## DU-07 R031 实际接入（Developer测试完成，待独立复核；HC-07未签）
+## DU-07 R031 实际接入（固定c09a311工程独立通过；完整DU07/HC-07未签）
 
 基线：R030修复固定产品`efe004b`/证据`4683d90`；D1与补充见
 [R031 D1](evidence/DU-07/r031-20261216/contract-d1.md)、
 [D1补充01](evidence/DU-07/r031-20261216/d1-addendum-01.md)及
-[实现证据](evidence/DU-07/r031-20261216/implementation/summary.md)。
+[实现证据](evidence/DU-07/r031-20261216/implementation/summary.md)。修复后固定产品/测试`c09a311`、证据`8e1c059`，独立R2 `091067a`关闭PRE01/UI01并仅签R031工程范围。
 DSP两模块及4份正式DSP tests保持已审`163a503`字节；不新增SQLite DDL/关系表/第二Timeline/调度器。
 
 - **旧快照/旧冻结Job兼容**：`TimelineService._timeline_payload/_timeline_serialized/_ref`
@@ -252,7 +252,19 @@ DSP两模块及4份正式DSP tests保持已审`163a503`字节；不新增SQLite 
   stems/loop源上界/mix f32/DSP不可变pair/视频暂存，并以Job入队时冻结的配额上限及磁盘预留
   预检，不足直接失败且零媒体写入；实际mix后保留精确复核与DSP逐写保护。验证仅限本机Windows临时目录、合成
   媒体、真实FFmpeg/loudnorm/模块；真实Qwen/ASR/听感、2h全规模/真实盘满、POSIX/UNC/
-  跨账号服务器和全播放器未验；独立Reviewer/HC-07未签。
+  跨账号服务器和全播放器未验；独立R2证据091067a已签固定R031工程范围，HC-07与完整DU07未签。
+
+## DU-08 实际接入（Developer累计完成，待独立Review/HC-08）
+
+本地D1/实现证据见[DU08契约](evidence/DU-08/local-20261216/contract-d1.md)、[补充](evidence/DU-08/local-20261216/d1-addendum-01.md)与[实现汇总](evidence/DU-08/local-20261216/implementation/summary.md)。复用同一Timeline命令、CAS、授权、undo/redo、preview/export和冻结IR，无新增DDL/第二真源。
+
+- **Registry du08.1与转场**：新增`fade_white/slide_left/wipe_left/zoom_in/blur`，固定映射`fadewhite/slideleft/wipeleft/zoomin/hblur`，均为同轨相邻Clip显式重叠；命令只扣一次时长并移动既定下游，renderer使用对应xfade，不再只支持fade。非法时长/短片/重叠/未知参数整批拒绝。
+- **速度与时间映射**：`set_playback_rate`支持0.25～4，GUI给0.5/1/2。source区间不变，`duration=round(source_span/rate)`；linked视频/原声/源引用字幕同批映射，独立音乐/字幕不动。`source_offset_to_timeline_us`允许零偏移，`source_duration_to_timeline_us`保证非空时长，二者分离避免零偏移+1us。效果曲线和fade按`old_rate/new_rate`重定时，插值/domain保留；碰撞/锁/超2h/保护冲突失败保旧。音视频沿用setpts/atempo，VTT使用新输出时间。
+- **扩展效果**：`rotate.angle_deg[-180,180]`与`color.brightness[-1,1]`使用既有linear/hold/smoothstep曲线；color另有contrast/saturation[0,2]及custom/vivid/mono/soft固定基值，blur.sigma[0,40]。只编译受控数值/枚举到rotate/eq/gblur，效果顺序固定，最多4效果/4096总关键帧不变。
+- **有限多层**：手动`add_video_track`最多4条视频轨，插入现有视频轨后；Track z_order唯一0～100，`set_track_layer(clip_id,z_order)`只解释目标Clip所属视频轨。最低z populated轨为基础顺序层，其余用qtrle/RGBA透明中间文件按z叠加；叠加轨支持transform scale/position/opacity和rotate/color/blur，crop/fade/transition明确`unsupported_overlay_*`，不静默忽略。
+- **原声选择**：`add_clip.audio_mode=linked|muted|none`默认linked保持旧行为；muted创建但静音联动原声，none不创建，后续仍走同一`set_audio`和最终mix/ducking/normalization。浏览器多层/扩展效果标渲染预览，真实低清与正式输出共用renderer。
+- **保护/兼容**：DU08保护全集60、授权容量60000，新增playback_rate/z_order、6静态效果、2动态曲线和2等效策略；每条仍精确Clip/property/digest，非 blanket grant。静态rotate/color与曲线互改由effective策略拦截。未新增Timeline默认字段，旧raw/hash/canonical边界不变；旧二进制前向读新效果/命令不在回滚承诺。
+- **实测边界**：最终Developer累计105后端、107 web、DU08/R031/R030/DU06官方E2E5通过；速度0.5x/2x、五转场固定帧、透明PIP/z互换、动态起中末与组合均真实媒体验证。未跑全仓三根/DSP245/其余E2E，未做真实2h/盘满/POSIX/UNC/服务器/全播放器、创作质量或HC08；独立Reviewer须另固定提交复核。
 
 ### DU05-R2-F01：恢复历史字幕契约修正
 

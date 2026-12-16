@@ -670,11 +670,11 @@ export function TimelineEditor({ workspace, disabled, onRefresh, onBusyChange, o
             <span>删除保留空隙；排序紧密重排；独立音乐和改时字幕不被暗中推动。</span>
           </div>
           <div className="timeline-content timeline-real-content">
-            <div className="track-labels">
+            <div className="track-labels" style={{ gridTemplateRows: `23px repeat(${timeline.tracks.length}, 53px)` }}>
               <div className="ruler-label">轨 / Clip</div>
               {timeline.tracks.map((track) => <div key={track.id}>{track.kind === "video" ? <Video size={15} /> : track.kind === "audio" ? <Music2 size={15} /> : <Captions size={15} />}<span>{track.name}{track.kind === "video" ? ` · 层${track.z_order}` : ""}</span></div>)}
             </div>
-            <div className="tracks-area">
+            <div className="tracks-area" style={{ gridTemplateRows: `23px repeat(${timeline.tracks.length}, 53px)` }}>
               <div className="time-ruler">{[0, 0.25, 0.5, 0.75, 1].map((ratio) => <span key={ratio}>{timeLabel(Math.round(timeline.duration_us * ratio))}</span>)}</div>
               {timeline.tracks.map((track) => (
                 <div

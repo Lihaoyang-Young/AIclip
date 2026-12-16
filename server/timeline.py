@@ -60,6 +60,7 @@ from server.timeline_models import (
     quantized_clip_frames,
     quantized_duration_us,
     source_duration_to_timeline_us,
+    source_offset_to_timeline_us,
 )
 from server.effects import (
     Effect, Keyframe, DEFAULTS, DUCKING_FIELDS, DYNAMIC_PROPERTIES, defaults,
@@ -999,7 +1000,8 @@ class TimelineService:
         track = TimelineTrack(
             id=f"video-v{index}", kind="video", role="video", name=name, z_order=z_order,
         )
-        timeline.tracks.append(track)
+        insert_at = max(index for index, item in enumerate(timeline.tracks) if item.kind == "video") + 1
+        timeline.tracks.insert(insert_at, track)
         return TimelineChange(
             command=command.type, clip_ids=[], summary=f"已新增{name}，层序{z_order}",
         )
@@ -1104,7 +1106,7 @@ class TimelineService:
                     for owner in timeline.tracks:
                         owner.clips = [item for item in owner.clips if item.id != cue.id]
                     continue
-                cue.timeline_start = clip.timeline_start + source_duration_to_timeline_us(
+                cue.timeline_start = clip.timeline_start + source_offset_to_timeline_us(
                     source_in, new_start, clip.playback_rate,
                 )
                 cue.source_in, cue.source_out = new_start, new_end
@@ -1303,7 +1305,7 @@ class TimelineService:
             if item.track_id == "subtitle-s1" and item.source is not None:
                 if not clip.source_in <= item.source_in < item.source_out <= clip.source_out:
                     raise ServiceError(422, "invalid_subtitle_rate_mapping", "联动字幕源区间超出视频片段")
-                item.timeline_start = clip.timeline_start + source_duration_to_timeline_us(
+                item.timeline_start = clip.timeline_start + source_offset_to_timeline_us(
                     clip.source_in, item.source_in, new_rate,
                 )
                 item.duration_us = source_duration_to_timeline_us(
