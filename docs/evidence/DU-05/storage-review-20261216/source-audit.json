@@ -1,0 +1,690 @@
+{
+  "source": "fixed c7a01 committed evidence, not reviewer test results",
+  "records": [
+    {
+      "file": "docs\\evidence\\DU-05\\storage-long-paths-20261216\\commands.log",
+      "bytes": 4544,
+      "sha256": "d229aa5973b6887e7f886e3ae63e5291a8915ba4cf7b27d061092670e719d016",
+      "tail": [
+        "  -> exit 0 (compare script subsequently executed successfully after CRLF fix)",
+        "",
+        "git add -- <explicit product/test/three original logs/new evidence directory>",
+        "git diff --cached --check",
+        "  -> nonzero: preserved raw traceback whitespace / XML CRLF, NOT product code.",
+        "Directory-local .gitattributes added only to the two evidence directories:",
+        "  * -text (preserve raw bytes and published hashes; no global Git/OS change).",
+        "Then re-add exactly the same explicit scope, including both local attributes."
+      ]
+    },
+    {
+      "file": "docs\\evidence\\DU-05\\storage-long-paths-20261216\\compare_failures.py",
+      "bytes": 3364,
+      "sha256": "04115407d4803a1e145880360d1d92ecfa37fdfca6bd2dde52e4014b9e03ab39"
+    },
+    {
+      "file": "docs\\evidence\\DU-05\\storage-long-paths-20261216\\contract.md",
+      "bytes": 3635,
+      "sha256": "41c765cdfe346d5df9906d28a0419bd84ad3dd30a64f2b3afedd1ec1448c94b5"
+    },
+    {
+      "file": "docs\\evidence\\DU-05\\storage-long-paths-20261216\\default-du03-01.log",
+      "bytes": 8298,
+      "sha256": "4730d0bc07a87e445080b0edb78e9fa8fb04ca8297df85635fd532c4f249f243",
+      "tail": [
+        "PASSED tests/p3/test_du03_workflow.py::test_delete_cancels_queued_or_waiting_job_and_reclaims_only_target_project[True]",
+        "PASSED tests/p3/test_du03_workflow.py::test_running_worker_delete_waits_for_cancellation_and_late_reply_cannot_resurrect",
+        "PASSED tests/p3/test_du03_workflow.py::test_delete_completed_project_removes_approvals_artifact_and_media",
+        "PASSED tests/p3/test_du03_workflow.py::test_fade_single_or_too_short_clips_have_visible_safe_fallback[single-clips0-\\u53ea\\u6709\\u4e00\\u4e2a\\u7247\\u6bb5]",
+        "PASSED tests/p3/test_du03_workflow.py::test_fade_single_or_too_short_clips_have_visible_safe_fallback[short-clips1-\\u592a\\u77ed]",
+        "PASSED tests/p3/test_du03_workflow.py::test_music_mix_fade_and_missing_or_corrupt_music_fallback[missing]",
+        "PASSED tests/p3/test_du03_workflow.py::test_music_mix_fade_and_missing_or_corrupt_music_fallback[corrupt]",
+        "49 passed, 1 warning in 198.15s (0:03:18)"
+      ]
+    },
+    {
+      "file": "docs\\evidence\\DU-05\\storage-long-paths-20261216\\default-du03-01.xml",
+      "bytes": 7331,
+      "sha256": "11a76a28a34edd0dbe3f7e92e319de131534f7b37f8aaad657183a0ee1bbcc3c",
+      "suites": [
+        {
+          "name": "pytest",
+          "errors": "0",
+          "failures": "0",
+          "skipped": "0",
+          "tests": "49",
+          "time": "198.133",
+          "timestamp": "2026-12-16T10:26:10.103516+08:00",
+          "hostname": "RedmiBook14pro2026"
+        }
+      ],
+      "failures": []
+    },
+    {
+      "file": "docs\\evidence\\DU-05\\storage-long-paths-20261216\\default-storage-01.log",
+      "bytes": 5244,
+      "sha256": "768e6a07779bf47345182e50185b56d21c1575dc4432a3dfc639f353842e5c34",
+      "tail": [
+        "PASSED tests/p3/test_storage_long_paths.py::test_windows_io_path_vectors[relative\\\\file-relative\\\\file]",
+        "PASSED tests/p3/test_storage_long_paths.py::test_windows_junction_container_boundary[True]",
+        "PASSED tests/p3/test_storage_long_paths.py::test_windows_junction_container_boundary[False]",
+        "PASSED tests/p3/test_du02.py::test_consistent_backup_atomic_write_and_immutable_publication",
+        "SKIPPED [1] tests\\p3\\test_storage_long_paths.py:212: OS cannot create directory symlink: [WinError 1314] 客户端没有所需的特权。: 'C:\\\\Users\\\\lpp\\\\AppData\\\\Local\\\\Temp\\\\pytest-of-lpp\\\\pytest-365\\\\test_symlink_container_boundar0\\\\outside' -> 'C:\\\\Users\\\\lpp\\\\AppData\\\\Local\\\\Temp\\\\pytest-of-lpp\\\\pytest-365\\\\test_symlink_container_boundar0\\\\store\\\\alias'",
+        "SKIPPED [1] tests\\p3\\test_storage_long_paths.py:212: OS cannot create directory symlink: [WinError 1314] 客户端没有所需的特权。: 'C:\\\\Users\\\\lpp\\\\AppData\\\\Local\\\\Temp\\\\pytest-of-lpp\\\\pytest-365\\\\test_symlink_container_boundar1\\\\store\\\\inside' -> 'C:\\\\Users\\\\lpp\\\\AppData\\\\Local\\\\Temp\\\\pytest-of-lpp\\\\pytest-365\\\\test_symlink_container_boundar1\\\\store\\\\alias'",
+        "SKIPPED [1] tests\\p3\\test_storage_long_paths.py:253: POSIX host required; no os/pathlib platform monkeypatch",
+        "37 passed, 3 skipped, 1 warning in 2.78s"
+      ]
+    },
+    {
+      "file": "docs\\evidence\\DU-05\\storage-long-paths-20261216\\default-storage-01.xml",
+      "bytes": 7272,
+      "sha256": "5d26a6801ddfee2136121bff4e84d972e5e05fb140abaf7d2b55c5dff95105b5",
+      "suites": [
+        {
+          "name": "pytest",
+          "errors": "0",
+          "failures": "0",
+          "skipped": "3",
+          "tests": "40",
+          "time": "2.533",
+          "timestamp": "2026-12-16T10:21:32.174957+08:00",
+          "hostname": "RedmiBook14pro2026"
+        }
+      ],
+      "failures": []
+    },
+    {
+      "file": "docs\\evidence\\DU-05\\storage-long-paths-20261216\\design.md",
+      "bytes": 1949,
+      "sha256": "a4689ffb44368655337f8a9a83039cd713615edd129fedd372bcb0251a6630a9"
+    },
+    {
+      "file": "docs\\evidence\\DU-05\\storage-long-paths-20261216\\du03-20261216-101922-590b797f.json",
+      "bytes": 1698,
+      "sha256": "6f8f535326a7af6fedaed5c37b5f7abc65da5c495b42bf5965868ddb23fc54e6"
+    },
+    {
+      "file": "docs\\evidence\\DU-05\\storage-long-paths-20261216\\du03-20261216-101922-590b797f.log",
+      "bytes": 41902,
+      "sha256": "ae9663230f7191b8184ec9ef449b5efeffc702eb992ebeffdc375413f7ffa951",
+      "tail": [
+        "FAILED tests/p3/test_du03_workflow.py::test_new_assessment_immediately_fences_old_selection_and_render[render]",
+        "FAILED tests/p3/test_du03_workflow.py::test_running_old_render_can_only_be_historical_after_goal_change",
+        "FAILED tests/p3/test_du03_workflow.py::test_delete_completed_project_removes_approvals_artifact_and_media",
+        "FAILED tests/p3/test_du03_workflow.py::test_fade_single_or_too_short_clips_have_visible_safe_fallback[single-clips0-\\u53ea\\u6709\\u4e00\\u4e2a\\u7247\\u6bb5]",
+        "FAILED tests/p3/test_du03_workflow.py::test_fade_single_or_too_short_clips_have_visible_safe_fallback[short-clips1-\\u592a\\u77ed]",
+        "FAILED tests/p3/test_du03_workflow.py::test_music_mix_fade_and_missing_or_corrupt_music_fallback[missing]",
+        "FAILED tests/p3/test_du03_workflow.py::test_music_mix_fade_and_missing_or_corrupt_music_fallback[corrupt]",
+        "26 failed, 23 passed, 1 warning in 146.31s (0:02:26)"
+      ]
+    },
+    {
+      "file": "docs\\evidence\\DU-05\\storage-long-paths-20261216\\du03-20261216-101922-590b797f.xml",
+      "bytes": 53538,
+      "sha256": "675bdd9bc54fea6c28a76ad6a21bcb35bca1b7242e95b1ff906bf4fb553a34d8",
+      "suites": [
+        {
+          "name": "pytest",
+          "errors": "0",
+          "failures": "26",
+          "skipped": "0",
+          "tests": "49",
+          "time": "146.314",
+          "timestamp": "2026-12-16T10:19:23.708343+08:00",
+          "hostname": "RedmiBook14pro2026"
+        }
+      ],
+      "failures": [
+        {
+          "node": "tests.p3.test_du03::test_v1_to_v2_preserves_related_data_backup_and_failed_upgrade_rolls_back",
+          "detail": "server\\database.py:532: in _backup_locked\n    destination = sqlite3.connect(temporary, isolation_level=None)\n                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nE   sqlite3.OperationalError: unable to open database file\n\nThe above exception was the direct cause of the following exception:\ntests\\p3\\test_du03.py:138: in test_v1_to_v2_preserves_related_data_backup_and_failed_upgrade_rolls_back\n    database.initialize()\nserver\\database.py:458: in initialize\n    self._migrate(\nserver\\database.py:491: in _migrate\n    backup_path = self._backup_locked(\nserver\\database.py:557: in _backup_locked\n    raise MigrationError(\"Consistent pre-"
+        },
+        {
+          "node": "tests.p3.test_du03_workflow::test_collaborative_real_api_local_provider_ffmpeg_cache_and_failure_recovery",
+          "detail": "tests\\p3\\test_du03_workflow.py:522: in test_collaborative_real_api_local_provider_ffmpeg_cache_and_failure_recovery\n    assert selection[\"status\"] == \"waiting_approval\", (\nE   AssertionError: ('internal_error', '任务执行失败，可安全重试')\nE   assert 'failed' == 'waiting_approval'\nE     \nE     - waiting_approval\nE     + failed"
+        },
+        {
+          "node": "tests.p3.test_du03_workflow::test_auto_mode_uses_server_side_approvals_without_waiting",
+          "detail": "tests\\p3\\test_du03_workflow.py:723: in test_auto_mode_uses_server_side_approvals_without_waiting\n    assert worker.run_once() and worker.run_once() and worker.run_once()\nE   assert (True and True and False)\nE    +  where True = run_once()\nE    +    where run_once = <server.worker.Worker object at 0x0000021B46B6BE10>.run_once\nE    +  and   True = run_once()\nE    +    where run_once = <server.worker.Worker object at 0x0000021B46B6BE10>.run_once\nE    +  and   False = run_once()\nE    +    where run_once = <server.worker.Worker object at 0x0000021B46B6BE10>.run_once"
+        },
+        {
+          "node": "tests.p3.test_du03_workflow::test_fine_mode_requires_preference_before_cut_and_render",
+          "detail": "tests\\p3\\test_du03_workflow.py:756: in test_fine_mode_requires_preference_before_cut_and_render\n    assert workspace[\"workflow_stage\"] == \"preference_review\", workspace[\"jobs\"]\nE   AssertionError: [{'job_id': '3f7cb1cb0fbc4d2492f8b16c31ab46ee', 'project_id': 'da2ba899-05c1-49ab-9e33-8e68081dcc1f', 'type': 'assessm...bd84f3c19a196b8b', 'project_id': 'da2ba899-05c1-49ab-9e33-8e68081dcc1f', 'type': 'selection', 'status': 'failed', ...}]\nE   assert 'prepare_edit' == 'preference_review'\nE     \nE     - preference_review\nE     + prepare_edit"
+        },
+        {
+          "node": "tests.p3.test_du03_workflow::test_server_subtitles_persist_mapped_vtt_and_are_burned_into_real_frames",
+          "detail": "tests\\p3\\test_du03_workflow.py:789: in test_server_subtitles_persist_mapped_vtt_and_are_burned_into_real_frames\n    workspace = _finish_collaborative_render(client, worker, project[\"project_id\"])\n                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\ntests\\p3\\test_du03_workflow.py:395: in _finish_collaborative_render\n    _approve(client, project_id, \"cut\")\ntests\\p3\\test_du03_workflow.py:330: in _approve\n    assert ref, json.dumps(workspace[\"jobs\"], ensure_ascii=False)\nE   AssertionError: [{\"job_id\": \"eb1d1bee155f4cff8703b41506876b00\", \"project_id\": \"96c97332-e441-483a-8711-6d34c43fb70f\", \"type\": \"assessment\", \"sta"
+        },
+        {
+          "node": "tests.p3.test_du03_workflow::test_server_silent_input_skips_asr_and_exports_legal_silent_audio",
+          "detail": "tests\\p3\\test_du03_workflow.py:830: in test_server_silent_input_skips_asr_and_exports_legal_silent_audio\n    workspace = _finish_collaborative_render(client, worker, project[\"project_id\"])\n                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\ntests\\p3\\test_du03_workflow.py:395: in _finish_collaborative_render\n    _approve(client, project_id, \"cut\")\ntests\\p3\\test_du03_workflow.py:330: in _approve\n    assert ref, json.dumps(workspace[\"jobs\"], ensure_ascii=False)\nE   AssertionError: [{\"job_id\": \"3a83d86efc694ca3b431dd817bb2abe3\", \"project_id\": \"0c02c1b1-fb88-42e3-a505-8a05cf02c9b5\", \"type\": \"assessment\", \"status\": \""
+        },
+        {
+          "node": "tests.p3.test_du03_workflow::test_server_asr_failure_warns_and_preserves_decodable_original_audio",
+          "detail": "tests\\p3\\test_du03_workflow.py:871: in test_server_asr_failure_warns_and_preserves_decodable_original_audio\n    workspace = _finish_collaborative_render(client, worker, project[\"project_id\"])\n                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\ntests\\p3\\test_du03_workflow.py:395: in _finish_collaborative_render\n    _approve(client, project_id, \"cut\")\ntests\\p3\\test_du03_workflow.py:330: in _approve\n    assert ref, json.dumps(workspace[\"jobs\"], ensure_ascii=False)\nE   AssertionError: [{\"job_id\": \"e8a3602dc90b41f281e7ca9b9fe73a02\", \"project_id\": \"ddb97955-4d10-42d0-80ca-3f1f26c4e8f2\", \"type\": \"assessment\", \"status\""
+        },
+        {
+          "node": "tests.p3.test_du03_workflow::test_short_music_loops_and_muting_original_removes_its_tone",
+          "detail": "tests\\p3\\test_du03_workflow.py:924: in test_short_music_loops_and_muting_original_removes_its_tone\n    workspace = _finish_collaborative_render(client, worker, project[\"project_id\"])\n                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\ntests\\p3\\test_du03_workflow.py:395: in _finish_collaborative_render\n    _approve(client, project_id, \"cut\")\ntests\\p3\\test_du03_workflow.py:330: in _approve\n    assert ref, json.dumps(workspace[\"jobs\"], ensure_ascii=False)\nE   AssertionError: [{\"job_id\": \"0fadcb9c224e428cb1bab487de94e559\", \"project_id\": \"98cde2b1-b3c9-4d02-a4ff-aa1a44de47a5\", \"type\": \"assessment\", \"status\": \"succee"
+        },
+        {
+          "node": "tests.p3.test_du03_workflow::test_complete_workspace_restart_preserves_current_artifact_and_download",
+          "detail": "tests\\p3\\test_du03_workflow.py:1184: in test_complete_workspace_restart_preserves_current_artifact_and_download\n    before = _finish_collaborative_render(client, worker, project[\"project_id\"])\n             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\ntests\\p3\\test_du03_workflow.py:395: in _finish_collaborative_render\n    _approve(client, project_id, \"cut\")\ntests\\p3\\test_du03_workflow.py:330: in _approve\n    assert ref, json.dumps(workspace[\"jobs\"], ensure_ascii=False)\nE   AssertionError: [{\"job_id\": \"1c11b62292814e3ba629b56c6b7e81d4\", \"project_id\": \"524fe713-d538-44ec-8ae9-7b35aa14e2f7\", \"type\": \"assessment\", \"status\": "
+        },
+        {
+          "node": "tests.p3.test_du03_workflow::test_selection_cache_uses_semantic_plan_and_supersedes_old_waiting_job[same-second_options0]",
+          "detail": "tests\\p3\\test_du03_workflow.py:1232: in test_selection_cache_uses_semantic_plan_and_supersedes_old_waiting_job\n    assert old_selection[\"status\"] == \"waiting_approval\"\nE   AssertionError: assert 'failed' == 'waiting_approval'\nE     \nE     - waiting_approval\nE     + failed"
+        },
+        {
+          "node": "tests.p3.test_du03_workflow::test_selection_cache_uses_semantic_plan_and_supersedes_old_waiting_job[fade-second_options1]",
+          "detail": "tests\\p3\\test_du03_workflow.py:1232: in test_selection_cache_uses_semantic_plan_and_supersedes_old_waiting_job\n    assert old_selection[\"status\"] == \"waiting_approval\"\nE   AssertionError: assert 'failed' == 'waiting_approval'\nE     \nE     - waiting_approval\nE     + failed"
+        },
+        {
+          "node": "tests.p3.test_du03_workflow::test_selection_cache_uses_semantic_plan_and_supersedes_old_waiting_job[mode-second_options2]",
+          "detail": "tests\\p3\\test_du03_workflow.py:1232: in test_selection_cache_uses_semantic_plan_and_supersedes_old_waiting_job\n    assert old_selection[\"status\"] == \"waiting_approval\"\nE   AssertionError: assert 'failed' == 'waiting_approval'\nE     \nE     - waiting_approval\nE     + failed"
+        },
+        {
+          "node": "tests.p3.test_du03_workflow::test_server_validator_boundary_rounding_is_repaired_reviewed_and_rendered",
+          "detail": "tests\\p3\\test_du03_workflow.py:1508: in test_server_validator_boundary_rounding_is_repaired_reviewed_and_rendered\n    assert selection[\"status\"] == \"waiting_approval\"\nE   AssertionError: assert 'failed' == 'waiting_approval'\nE     \nE     - waiting_approval\nE     + failed"
+        },
+        {
+          "node": "tests.p3.test_du03_workflow::test_server_validator_submicrosecond_boundary_round_trip_renders",
+          "detail": "tests\\p3\\test_du03_workflow.py:1567: in test_server_validator_submicrosecond_boundary_round_trip_renders\n    assert workspace[\"edit_plan\"][\"clips\"][0][\"end_us\"] == 2_000_000\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nE   TypeError: 'NoneType' object is not subscriptable"
+        },
+        {
+          "node": "tests.p3.test_du03_workflow::test_server_validator_exhaustion_preserves_previous_artifact_and_events[unknown-invalid_clip0-SOURCE_UNKNOWN]",
+          "detail": "tests\\p3\\test_du03_workflow.py:1604: in test_server_validator_exhaustion_preserves_previous_artifact_and_events\n    initial = _finish_collaborative_render(client, worker, project[\"project_id\"])\n              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\ntests\\p3\\test_du03_workflow.py:395: in _finish_collaborative_render\n    _approve(client, project_id, \"cut\")\ntests\\p3\\test_du03_workflow.py:330: in _approve\n    assert ref, json.dumps(workspace[\"jobs\"], ensure_ascii=False)\nE   AssertionError: [{\"job_id\": \"2357832c8c0c408d8b295de698ae28d1\", \"project_id\": \"b72ec03a-905f-47ec-9561-d1ade7efd1f2\", \"type\": \"assessment\", \"status\""
+        },
+        {
+          "node": "tests.p3.test_du03_workflow::test_server_validator_exhaustion_preserves_previous_artifact_and_events[nan-invalid_clip1-TIME_FINITE]",
+          "detail": "tests\\p3\\test_du03_workflow.py:1604: in test_server_validator_exhaustion_preserves_previous_artifact_and_events\n    initial = _finish_collaborative_render(client, worker, project[\"project_id\"])\n              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\ntests\\p3\\test_du03_workflow.py:395: in _finish_collaborative_render\n    _approve(client, project_id, \"cut\")\ntests\\p3\\test_du03_workflow.py:330: in _approve\n    assert ref, json.dumps(workspace[\"jobs\"], ensure_ascii=False)\nE   AssertionError: [{\"job_id\": \"22a4ebcd09a546efa34c1bc4ce852341\", \"project_id\": \"e14384ba-e017-41c6-bfb5-8cb3b4dce9f5\", \"type\": \"assessment\", \"status\""
+        },
+        {
+          "node": "tests.p3.test_du03_workflow::test_server_validator_exhaustion_preserves_previous_artifact_and_events[range-invalid_clip2-TIME_RANGE]",
+          "detail": "tests\\p3\\test_du03_workflow.py:1604: in test_server_validator_exhaustion_preserves_previous_artifact_and_events\n    initial = _finish_collaborative_render(client, worker, project[\"project_id\"])\n              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\ntests\\p3\\test_du03_workflow.py:395: in _finish_collaborative_render\n    _approve(client, project_id, \"cut\")\ntests\\p3\\test_du03_workflow.py:330: in _approve\n    assert ref, json.dumps(workspace[\"jobs\"], ensure_ascii=False)\nE   AssertionError: [{\"job_id\": \"a99cb06e98964dedbe688d5cad33c446\", \"project_id\": \"812ba0a9-8043-4e05-8b32-148938422314\", \"type\": \"assessment\", \"status\""
+        },
+        {
+          "node": "tests.p3.test_du03_workflow::test_server_selection_cannot_invoke_render_tool_outside_stage",
+          "detail": "tests\\p3\\test_du03_workflow.py:1668: in test_server_selection_cannot_invoke_render_tool_outside_stage\n    assert selection[\"status\"] == \"failed\" and selection[\"error_code\"] == \"invalid_edit_plan\"\nE   AssertionError: assert ('failed' == 'failed'\nE     \nE       failed and 'internal_error' == 'invalid_edit_plan'\nE     \nE     - invalid_edit_plan\nE     + internal_error)"
+        },
+        {
+          "node": "tests.p3.test_du03_workflow::test_retry_of_waiting_analysis_job_is_completed_by_current_approval[selection]",
+          "detail": "tests\\p3\\test_du03_workflow.py:1954: in test_retry_of_waiting_analysis_job_is_completed_by_current_approval\n    assert waiting[\"status\"] == \"waiting_approval\", json.dumps(waiting)\nE   AssertionError: {\"job_id\": \"99c7f4984edd4cc892d50fefd65711af\", \"project_id\": \"2313c2a3-77d2-4eec-a48a-89d05d8fbaf2\", \"type\": \"selection\", \"status\": \"failed\", \"input_revision\": 8, \"input_hash\": \"5a548f526acafa6601f977909ff4017245e60fbd8b6512a06e4414799454b829\", \"attempt\": 2, \"progress\": 0.0, \"cancel_requested\": false, \"result\": null, \"error_code\": \"internal_error\", \"error_message\": \"\\u4efb\\u52a1\\u6267\\u884c\\u5931\\u8d25\\uff0c\\u53ef\\u5b89\\u5168\\u91cd\\u8bd5\", \"retry"
+        },
+        {
+          "node": "tests.p3.test_du03_workflow::test_new_assessment_immediately_fences_old_selection_and_render[render]",
+          "detail": "tests\\p3\\test_du03_workflow.py:1991: in test_new_assessment_immediately_fences_old_selection_and_render\n    _approve(client, project[\"project_id\"], \"cut\")\ntests\\p3\\test_du03_workflow.py:330: in _approve\n    assert ref, json.dumps(workspace[\"jobs\"], ensure_ascii=False)\nE   AssertionError: [{\"job_id\": \"0333720e3f8542a1b10d48f0263b6df5\", \"project_id\": \"698506be-ba4f-4625-96de-78b08f614287\", \"type\": \"assessment\", \"status\": \"succeeded\", \"input_revision\": 4, \"input_hash\": \"76daad2203a133586aec79f0b0ecf1af63e18368e33590d01b92ab4242b385c1\", \"attempt\": 1, \"progress\": 1.0, \"cancel_requested\": false, \"result\": {\"cached\": false, \"creation_plan_ref\": {\"ha"
+        },
+        {
+          "node": "tests.p3.test_du03_workflow::test_running_old_render_can_only_be_historical_after_goal_change",
+          "detail": "tests\\p3\\test_du03_workflow.py:2047: in test_running_old_render_can_only_be_historical_after_goal_change\n    _approve(client, project[\"project_id\"], \"cut\")\ntests\\p3\\test_du03_workflow.py:330: in _approve\n    assert ref, json.dumps(workspace[\"jobs\"], ensure_ascii=False)\nE   AssertionError: [{\"job_id\": \"87f5f0b8aee9431e974cf9b85e9d4a6c\", \"project_id\": \"8d0de84f-73a9-4a3b-996d-45c4a0b91fe2\", \"type\": \"assessment\", \"status\": \"succeeded\", \"input_revision\": 4, \"input_hash\": \"04a003bb2147c4e5e7fd5a4ffdfd491b3efb9640007863271ae108a2414eb94a\", \"attempt\": 1, \"progress\": 1.0, \"cancel_requested\": false, \"result\": {\"cached\": false, \"creation_plan_ref\": {\"h"
+        },
+        {
+          "node": "tests.p3.test_du03_workflow::test_delete_completed_project_removes_approvals_artifact_and_media",
+          "detail": "tests\\p3\\test_du03_workflow.py:2220: in test_delete_completed_project_removes_approvals_artifact_and_media\n    workspace = _finish_collaborative_render(client, worker, project[\"project_id\"])\n                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\ntests\\p3\\test_du03_workflow.py:395: in _finish_collaborative_render\n    _approve(client, project_id, \"cut\")\ntests\\p3\\test_du03_workflow.py:330: in _approve\n    assert ref, json.dumps(workspace[\"jobs\"], ensure_ascii=False)\nE   AssertionError: [{\"job_id\": \"7104acb3fce648afabf8123993bb0a8e\", \"project_id\": \"95420331-4949-4bf7-bee4-3e685b8a3fe2\", \"type\": \"assessment\", \"status\":"
+        },
+        {
+          "node": "tests.p3.test_du03_workflow::test_fade_single_or_too_short_clips_have_visible_safe_fallback[single-clips0-\\u53ea\\u6709\\u4e00\\u4e2a\\u7247\\u6bb5]",
+          "detail": "tests\\p3\\test_du03_workflow.py:2280: in test_fade_single_or_too_short_clips_have_visible_safe_fallback\n    workspace = _finish_collaborative_render(client, worker, project[\"project_id\"])\n                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\ntests\\p3\\test_du03_workflow.py:395: in _finish_collaborative_render\n    _approve(client, project_id, \"cut\")\ntests\\p3\\test_du03_workflow.py:330: in _approve\n    assert ref, json.dumps(workspace[\"jobs\"], ensure_ascii=False)\nE   AssertionError: [{\"job_id\": \"ec66a09184924f25bfd7cf603ebebbb8\", \"project_id\": \"75993aa1-f989-433a-8440-3a98270f6d1c\", \"type\": \"assessment\", \"status\": \"su"
+        },
+        {
+          "node": "tests.p3.test_du03_workflow::test_fade_single_or_too_short_clips_have_visible_safe_fallback[short-clips1-\\u592a\\u77ed]",
+          "detail": "tests\\p3\\test_du03_workflow.py:2280: in test_fade_single_or_too_short_clips_have_visible_safe_fallback\n    workspace = _finish_collaborative_render(client, worker, project[\"project_id\"])\n                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\ntests\\p3\\test_du03_workflow.py:395: in _finish_collaborative_render\n    _approve(client, project_id, \"cut\")\ntests\\p3\\test_du03_workflow.py:330: in _approve\n    assert ref, json.dumps(workspace[\"jobs\"], ensure_ascii=False)\nE   AssertionError: [{\"job_id\": \"b7263efbd0db4d6b94f069410cb10411\", \"project_id\": \"65d4d090-52a6-4e04-a81f-9f7c772ace9a\", \"type\": \"assessment\", \"status\": \"su"
+        },
+        {
+          "node": "tests.p3.test_du03_workflow::test_music_mix_fade_and_missing_or_corrupt_music_fallback[missing]",
+          "detail": "tests\\p3\\test_du03_workflow.py:2330: in test_music_mix_fade_and_missing_or_corrupt_music_fallback\n    _approve(client, project[\"project_id\"], \"cut\")\ntests\\p3\\test_du03_workflow.py:330: in _approve\n    assert ref, json.dumps(workspace[\"jobs\"], ensure_ascii=False)\nE   AssertionError: [{\"job_id\": \"69115cdc04fb4535a81114cdc400ab65\", \"project_id\": \"7a738c53-a4c6-44df-bb5e-6353faab6f42\", \"type\": \"assessment\", \"status\": \"succeeded\", \"input_revision\": 5, \"input_hash\": \"3c987114ed19b437135640ffd71e0b41c92bfd863065aa8f2cb059dfaa9e63e1\", \"attempt\": 1, \"progress\": 1.0, \"cancel_requested\": false, \"result\": {\"cached\": false, \"creation_plan_ref\": {\"hash\": \""
+        },
+        {
+          "node": "tests.p3.test_du03_workflow::test_music_mix_fade_and_missing_or_corrupt_music_fallback[corrupt]",
+          "detail": "tests\\p3\\test_du03_workflow.py:2330: in test_music_mix_fade_and_missing_or_corrupt_music_fallback\n    _approve(client, project[\"project_id\"], \"cut\")\ntests\\p3\\test_du03_workflow.py:330: in _approve\n    assert ref, json.dumps(workspace[\"jobs\"], ensure_ascii=False)\nE   AssertionError: [{\"job_id\": \"602183f9e0d24d769fd2e0003e3e9e87\", \"project_id\": \"dc0a0aa1-7c0d-4493-b454-0a78c61c3c96\", \"type\": \"assessment\", \"status\": \"succeeded\", \"input_revision\": 5, \"input_hash\": \"46bdd0d1065fc0503a92c909f0cab5468d9f5c527547eaa0df291a2332c90aa8\", \"attempt\": 1, \"progress\": 1.0, \"cancel_requested\": false, \"result\": {\"cached\": false, \"creation_plan_ref\": {\"hash\": \""
+        }
+      ]
+    },
+    {
+      "file": "docs\\evidence\\DU-05\\storage-long-paths-20261216\\followup-01.md",
+      "bytes": 1529,
+      "sha256": "0ba7e91bdfb210ff21130addd0ffb88b0785e92cf688d4538ddc41bf8fbe77c7"
+    },
+    {
+      "file": "docs\\evidence\\DU-05\\storage-long-paths-20261216\\human.md",
+      "bytes": 294,
+      "sha256": "ecf7160d8fd06f17d00558539e4b69682c83db33f10df4d675f1d0613ab720ce"
+    },
+    {
+      "file": "docs\\evidence\\DU-05\\storage-long-paths-20261216\\INDEX.md",
+      "bytes": 2143,
+      "sha256": "c3a3c1885edf70bf8e2cd6fe9f7036c816c289fbb5aa3b6e537c68b3de54c71d"
+    },
+    {
+      "file": "docs\\evidence\\DU-05\\storage-long-paths-20261216\\inputs-manifest.json",
+      "bytes": 1201,
+      "sha256": "04ce3616c7d63247afa366347a3c22296de291a15c08b570c1e024a5dbb3bbb3"
+    },
+    {
+      "file": "docs\\evidence\\DU-05\\storage-long-paths-20261216\\limitations.md",
+      "bytes": 2838,
+      "sha256": "2bf53c7245d622d0f390d2e55866daf7111900696f21c7ff355094424fed0209"
+    },
+    {
+      "file": "docs\\evidence\\DU-05\\storage-long-paths-20261216\\observe_io_errors.py",
+      "bytes": 1568,
+      "sha256": "50748c8a2d28d76a56f8fc5146c1e01731ab76faeca86f745e1a196ad1d326a3"
+    },
+    {
+      "file": "docs\\evidence\\DU-05\\storage-long-paths-20261216\\official-20261216-101707-48bfe312.json",
+      "bytes": 1874,
+      "sha256": "eaafa2faabd470c428290ab15b7bd3501d1ba01da5b75337884864ca45e552a4"
+    },
+    {
+      "file": "docs\\evidence\\DU-05\\storage-long-paths-20261216\\official-20261216-101707-48bfe312.log",
+      "bytes": 1595,
+      "sha256": "a2b61cc6f458954a18bfb2d05c55b1fea8694211a76658c7973b49f333a09f4a",
+      "tail": [
+        "  C:\\Users\\lpp\\AppData\\Local\\Temp\\opencode\\AIclip-phase3-du05\\.venv\\Lib\\site-packages\\fastapi\\testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.",
+        "    from starlette.testclient import TestClient as TestClient  # noqa",
+        "",
+        "-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html",
+        "=========================== short test summary info ===========================",
+        "FAILED tests/p3/test_du03.py::test_audio_asset_upload_probe_and_media_download",
+        "FAILED tests/p3/test_du03_workflow.py::test_custom_assessment_prompt_keeps_goal_and_exact_skill_nodes",
+        "2 failed, 1 warning in 5.67s"
+      ]
+    },
+    {
+      "file": "docs\\evidence\\DU-05\\storage-long-paths-20261216\\official-20261216-101707-48bfe312.xml",
+      "bytes": 1213,
+      "sha256": "2ac3ab5367ec0b1c5e908790b0ec78046f5a6e974249c24658421f529a3f4300",
+      "suites": [
+        {
+          "name": "pytest",
+          "errors": "0",
+          "failures": "2",
+          "skipped": "0",
+          "tests": "2",
+          "time": "5.679",
+          "timestamp": "2026-12-16T10:17:08.715783+08:00",
+          "hostname": "RedmiBook14pro2026"
+        }
+      ],
+      "failures": [
+        {
+          "node": "tests.p3.test_du03::test_audio_asset_upload_probe_and_media_download",
+          "detail": "tests\\p3\\test_du03.py:625: in test_audio_asset_upload_probe_and_media_download\n    assert media.status_code == 200\nE   assert 410 == 200\nE    +  where 410 = <Response [410 Gone]>.status_code"
+        },
+        {
+          "node": "tests.p3.test_du03_workflow::test_custom_assessment_prompt_keeps_goal_and_exact_skill_nodes",
+          "detail": "tests\\p3\\test_du03_workflow.py:440: in test_custom_assessment_prompt_keeps_goal_and_exact_skill_nodes\n    assert job[\"status\"] == \"waiting_approval\"\nE   AssertionError: assert 'failed' == 'waiting_approval'\nE     \nE     - waiting_approval\nE     + failed"
+        }
+      ]
+    },
+    {
+      "file": "docs\\evidence\\DU-05\\storage-long-paths-20261216\\official-20261216-102004-fce9230d.json",
+      "bytes": 1822,
+      "sha256": "d1bd131e843bb2e93994cf345326dcd496e9326e7279dd8efcb7f1c5253edf6d"
+    },
+    {
+      "file": "docs\\evidence\\DU-05\\storage-long-paths-20261216\\official-20261216-102004-fce9230d.log",
+      "bytes": 978,
+      "sha256": "8e17871258d3b1adeddabe0bd6dbd6e473c0e6d521c2a8f5ef452cddf04e35b5",
+      "tail": [
+        "    from starlette.testclient import TestClient as TestClient  # noqa",
+        "",
+        "-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html",
+        "=================================== PASSES ====================================",
+        "=========================== short test summary info ===========================",
+        "PASSED tests/p3/test_du03.py::test_audio_asset_upload_probe_and_media_download",
+        "PASSED tests/p3/test_du03_workflow.py::test_custom_assessment_prompt_keeps_goal_and_exact_skill_nodes",
+        "2 passed, 1 warning in 5.77s"
+      ]
+    },
+    {
+      "file": "docs\\evidence\\DU-05\\storage-long-paths-20261216\\official-20261216-102004-fce9230d.xml",
+      "bytes": 501,
+      "sha256": "61514b3d511918c04ea8db3ef7a4892a9e0b20c67816924cb299f583d1846a60",
+      "suites": [
+        {
+          "name": "pytest",
+          "errors": "0",
+          "failures": "0",
+          "skipped": "0",
+          "tests": "2",
+          "time": "5.770",
+          "timestamp": "2026-12-16T10:20:05.471067+08:00",
+          "hostname": "RedmiBook14pro2026"
+        }
+      ],
+      "failures": []
+    },
+    {
+      "file": "docs\\evidence\\DU-05\\storage-long-paths-20261216\\previous-43-comparison-02.json",
+      "bytes": 24384,
+      "sha256": "7c7fae5401abe3876ac7905f39d6abc86448c158bc0b7dfe58573f2851d77a16"
+    },
+    {
+      "file": "docs\\evidence\\DU-05\\storage-long-paths-20261216\\previous-43-comparison-02.md",
+      "bytes": 8286,
+      "sha256": "4e8d52c0c03e072d5e599117ec536090590c1d204e1af40a5b6e8ab44c7ece80"
+    },
+    {
+      "file": "docs\\evidence\\DU-05\\storage-long-paths-20261216\\previous-43-comparison.json",
+      "bytes": 20582,
+      "sha256": "e3c2aee49bd48b43fb9b6eba8322869ed6e219239ff716b4d80ce9c652977072"
+    },
+    {
+      "file": "docs\\evidence\\DU-05\\storage-long-paths-20261216\\previous-43-comparison.md",
+      "bytes": 16120,
+      "sha256": "22ee37cfe8d431282feaff1e2e5d5804779a4084341d3effccd683d7173627de"
+    },
+    {
+      "file": "docs\\evidence\\DU-05\\storage-long-paths-20261216\\red-01.log",
+      "bytes": 42888,
+      "sha256": "7e87a1d162356dcbe70929c8a4d68c0f6b7f19ca123f29628872ccf63b2bffa1",
+      "tail": [
+        "FAILED tests/p3/test_storage_long_paths.py::test_atomic_readback_failure_preserves_old",
+        "FAILED tests/p3/test_storage_long_paths.py::test_concurrent_immutable_publishers[False]",
+        "FAILED tests/p3/test_storage_long_paths.py::test_concurrent_immutable_publishers[True]",
+        "FAILED tests/p3/test_storage_long_paths.py::test_invalid_storage_keys_do_not_write[.]",
+        "FAILED tests/p3/test_storage_long_paths.py::test_invalid_storage_keys_do_not_write[p//file]",
+        "FAILED tests/p3/test_storage_long_paths.py::test_invalid_storage_keys_do_not_write[p/./file]",
+        "FAILED tests/p3/test_storage_long_paths.py::test_invalid_storage_keys_do_not_write[p/file/]",
+        "17 failed, 11 passed, 2 skipped in 2.78s"
+      ]
+    },
+    {
+      "file": "docs\\evidence\\DU-05\\storage-long-paths-20261216\\remaining-io-observer-01.log",
+      "bytes": 1883,
+      "sha256": "8ef72be9ce0861f5a522de2b92cd4c80bb985e0f50ce5b8dd56a0db4bcf6edd1",
+      "tail": [
+        "  C:\\Users\\lpp\\AppData\\Local\\Temp\\opencode\\AIclip-phase3-du05\\.venv\\Lib\\site-packages\\fastapi\\testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.",
+        "    from starlette.testclient import TestClient as TestClient  # noqa",
+        "",
+        "-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html",
+        "=========================== short test summary info ===========================",
+        "FAILED tests/p3/test_du03_workflow.py::test_collaborative_real_api_local_provider_ffmpeg_cache_and_failure_recovery",
+        "FAILED tests/p3/test_du04.py::test_real_proxy_fallback_is_decodable_cached_and_owner_scoped",
+        "2 failed, 1 warning in 6.90s"
+      ]
+    },
+    {
+      "file": "docs\\evidence\\DU-05\\storage-long-paths-20261216\\review.md",
+      "bytes": 1420,
+      "sha256": "7616254c5a2440b72e1293bbe6f2056b5c64649ca8e926cbf1ce600990f98f6d"
+    },
+    {
+      "file": "docs\\evidence\\DU-05\\storage-long-paths-20261216\\root-20261216-101922-41eb9368.json",
+      "bytes": 1629,
+      "sha256": "7ff5b168c48b711af69b4b4af1acb847f04ebbf720441a1a218fc89b71d0099e"
+    },
+    {
+      "file": "docs\\evidence\\DU-05\\storage-long-paths-20261216\\root-20261216-101922-41eb9368.log",
+      "bytes": 81067,
+      "sha256": "545c11474f98c1ee213e345850ae1fea499473d00be77cd2d81b441770793d32",
+      "tail": [
+        "FAILED tests/p3/test_du03_workflow.py::test_music_mix_fade_and_missing_or_corrupt_music_fallback[corrupt]",
+        "FAILED tests/p3/test_du04.py::test_real_proxy_fallback_is_decodable_cached_and_owner_scoped",
+        "FAILED tests/p3/test_du04_boundaries.py::test_two_user_permissions_media_ranges_and_idempotency_scope",
+        "FAILED tests/p3/test_du04_proxy_recovery.py::test_corrupt_and_zero_byte_proxy_caches_are_repaired_with_real_media",
+        "FAILED tests/p3/test_du04_proxy_recovery.py::test_proxy_concurrent_cold_and_corrupt_cache_requests_are_consistent",
+        "FAILED tests/p3/test_du04_proxy_recovery.py::test_proxy_staging_recovery_preserves_live_staging_active_producer_and_artifacts",
+        "FAILED tests/p3/test_du04_proxy_recovery.py::test_project_delete_reclaims_project_proxy_staging_and_cache_only",
+        "34 failed, 243 passed, 3 skipped, 1 warning, 9 subtests passed in 479.80s (0:07:59)"
+      ]
+    },
+    {
+      "file": "docs\\evidence\\DU-05\\storage-long-paths-20261216\\root-20261216-101922-41eb9368.xml",
+      "bytes": 92147,
+      "sha256": "2925ea2a48651f3a14a2cae595e21bff6990caf7378664923a393b99d8c8e6e0",
+      "suites": [
+        {
+          "name": "pytest",
+          "errors": "0",
+          "failures": "34",
+          "skipped": "3",
+          "tests": "289",
+          "time": "479.744",
+          "timestamp": "2026-12-16T10:19:23.807970+08:00",
+          "hostname": "RedmiBook14pro2026"
+        }
+      ],
+      "failures": [
+        {
+          "node": "tests.p3.test_du02::test_migration_checksum_future_version_partial_rollback_and_backup_failure",
+          "detail": "server\\database.py:532: in _backup_locked\n    destination = sqlite3.connect(temporary, isolation_level=None)\n                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nE   sqlite3.OperationalError: unable to open database file\n\nThe above exception was the direct cause of the following exception:\ntests\\p3\\test_du02.py:1009: in test_migration_checksum_future_version_partial_rollback_and_backup_failure\n    backup_db.initialize()\nserver\\database.py:458: in initialize\n    self._migrate(\nserver\\database.py:491: in _migrate\n    backup_path = self._backup_locked(\nserver\\database.py:557: in _backup_locked\n    raise MigrationError(\"Consistent p"
+        },
+        {
+          "node": "tests.p3.test_du02::test_consistent_backup_atomic_write_and_immutable_publication",
+          "detail": "server\\database.py:532: in _backup_locked\n    destination = sqlite3.connect(temporary, isolation_level=None)\n                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nE   sqlite3.OperationalError: unable to open database file\n\nThe above exception was the direct cause of the following exception:\ntests\\p3\\test_du02.py:1059: in test_consistent_backup_atomic_write_and_immutable_publication\n    backup = database.create_backup()\n             ^^^^^^^^^^^^^^^^^^^^^^^^\nserver\\database.py:566: in create_backup\n    backup = self._backup_locked(connection, target_version=SCHEMA_VERSION + 1)\n             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^"
+        },
+        {
+          "node": "tests.p3.test_du03::test_v1_to_v2_preserves_related_data_backup_and_failed_upgrade_rolls_back",
+          "detail": "server\\database.py:532: in _backup_locked\n    destination = sqlite3.connect(temporary, isolation_level=None)\n                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nE   sqlite3.OperationalError: unable to open database file\n\nThe above exception was the direct cause of the following exception:\ntests\\p3\\test_du03.py:138: in test_v1_to_v2_preserves_related_data_backup_and_failed_upgrade_rolls_back\n    database.initialize()\nserver\\database.py:458: in initialize\n    self._migrate(\nserver\\database.py:491: in _migrate\n    backup_path = self._backup_locked(\nserver\\database.py:557: in _backup_locked\n    raise MigrationError(\"Consistent pre-"
+        },
+        {
+          "node": "tests.p3.test_du03_workflow::test_collaborative_real_api_local_provider_ffmpeg_cache_and_failure_recovery",
+          "detail": "tests\\p3\\test_du03_workflow.py:522: in test_collaborative_real_api_local_provider_ffmpeg_cache_and_failure_recovery\n    assert selection[\"status\"] == \"waiting_approval\", (\nE   AssertionError: ('internal_error', '任务执行失败，可安全重试')\nE   assert 'failed' == 'waiting_approval'\nE     \nE     - waiting_approval\nE     + failed"
+        },
+        {
+          "node": "tests.p3.test_du03_workflow::test_auto_mode_uses_server_side_approvals_without_waiting",
+          "detail": "tests\\p3\\test_du03_workflow.py:723: in test_auto_mode_uses_server_side_approvals_without_waiting\n    assert worker.run_once() and worker.run_once() and worker.run_once()\nE   assert (True and True and False)\nE    +  where True = run_once()\nE    +    where run_once = <server.worker.Worker object at 0x0000011F7EF04C00>.run_once\nE    +  and   True = run_once()\nE    +    where run_once = <server.worker.Worker object at 0x0000011F7EF04C00>.run_once\nE    +  and   False = run_once()\nE    +    where run_once = <server.worker.Worker object at 0x0000011F7EF04C00>.run_once"
+        },
+        {
+          "node": "tests.p3.test_du03_workflow::test_fine_mode_requires_preference_before_cut_and_render",
+          "detail": "tests\\p3\\test_du03_workflow.py:756: in test_fine_mode_requires_preference_before_cut_and_render\n    assert workspace[\"workflow_stage\"] == \"preference_review\", workspace[\"jobs\"]\nE   AssertionError: [{'job_id': '15347e820a48418c82f8c0e51c8eee6d', 'project_id': 'f9718c47-72e6-4eb2-b558-28c2739cda57', 'type': 'assessm...951e33d541e07e89', 'project_id': 'f9718c47-72e6-4eb2-b558-28c2739cda57', 'type': 'selection', 'status': 'failed', ...}]\nE   assert 'prepare_edit' == 'preference_review'\nE     \nE     - preference_review\nE     + prepare_edit"
+        },
+        {
+          "node": "tests.p3.test_du03_workflow::test_server_subtitles_persist_mapped_vtt_and_are_burned_into_real_frames",
+          "detail": "tests\\p3\\test_du03_workflow.py:789: in test_server_subtitles_persist_mapped_vtt_and_are_burned_into_real_frames\n    workspace = _finish_collaborative_render(client, worker, project[\"project_id\"])\n                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\ntests\\p3\\test_du03_workflow.py:395: in _finish_collaborative_render\n    _approve(client, project_id, \"cut\")\ntests\\p3\\test_du03_workflow.py:330: in _approve\n    assert ref, json.dumps(workspace[\"jobs\"], ensure_ascii=False)\nE   AssertionError: [{\"job_id\": \"4e28e491942b44bfa7b3e36c5641baab\", \"project_id\": \"a723b870-f0e2-4c23-bd9c-3fdedacda72c\", \"type\": \"assessment\", \"sta"
+        },
+        {
+          "node": "tests.p3.test_du03_workflow::test_server_silent_input_skips_asr_and_exports_legal_silent_audio",
+          "detail": "tests\\p3\\test_du03_workflow.py:830: in test_server_silent_input_skips_asr_and_exports_legal_silent_audio\n    workspace = _finish_collaborative_render(client, worker, project[\"project_id\"])\n                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\ntests\\p3\\test_du03_workflow.py:395: in _finish_collaborative_render\n    _approve(client, project_id, \"cut\")\ntests\\p3\\test_du03_workflow.py:330: in _approve\n    assert ref, json.dumps(workspace[\"jobs\"], ensure_ascii=False)\nE   AssertionError: [{\"job_id\": \"24eeb0a0a32145249060a47e3fb0db07\", \"project_id\": \"486c4bdb-dd2b-4094-a2fd-ff65bcadc127\", \"type\": \"assessment\", \"status\": \""
+        },
+        {
+          "node": "tests.p3.test_du03_workflow::test_server_asr_failure_warns_and_preserves_decodable_original_audio",
+          "detail": "tests\\p3\\test_du03_workflow.py:871: in test_server_asr_failure_warns_and_preserves_decodable_original_audio\n    workspace = _finish_collaborative_render(client, worker, project[\"project_id\"])\n                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\ntests\\p3\\test_du03_workflow.py:395: in _finish_collaborative_render\n    _approve(client, project_id, \"cut\")\ntests\\p3\\test_du03_workflow.py:330: in _approve\n    assert ref, json.dumps(workspace[\"jobs\"], ensure_ascii=False)\nE   AssertionError: [{\"job_id\": \"b0f47977617f4256ae599b583a279067\", \"project_id\": \"0deea47b-1a46-4ac4-9f56-65346d7c225b\", \"type\": \"assessment\", \"status\""
+        },
+        {
+          "node": "tests.p3.test_du03_workflow::test_short_music_loops_and_muting_original_removes_its_tone",
+          "detail": "tests\\p3\\test_du03_workflow.py:924: in test_short_music_loops_and_muting_original_removes_its_tone\n    workspace = _finish_collaborative_render(client, worker, project[\"project_id\"])\n                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\ntests\\p3\\test_du03_workflow.py:395: in _finish_collaborative_render\n    _approve(client, project_id, \"cut\")\ntests\\p3\\test_du03_workflow.py:330: in _approve\n    assert ref, json.dumps(workspace[\"jobs\"], ensure_ascii=False)\nE   AssertionError: [{\"job_id\": \"9258876cf0394b9c88522c358419dc67\", \"project_id\": \"f0254761-c294-4917-8f77-54b465f95235\", \"type\": \"assessment\", \"status\": \"succee"
+        },
+        {
+          "node": "tests.p3.test_du03_workflow::test_complete_workspace_restart_preserves_current_artifact_and_download",
+          "detail": "tests\\p3\\test_du03_workflow.py:1184: in test_complete_workspace_restart_preserves_current_artifact_and_download\n    before = _finish_collaborative_render(client, worker, project[\"project_id\"])\n             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\ntests\\p3\\test_du03_workflow.py:395: in _finish_collaborative_render\n    _approve(client, project_id, \"cut\")\ntests\\p3\\test_du03_workflow.py:330: in _approve\n    assert ref, json.dumps(workspace[\"jobs\"], ensure_ascii=False)\nE   AssertionError: [{\"job_id\": \"ace26e1b81be4c62b2b924ee9eb42de7\", \"project_id\": \"94d9df8b-1d33-4e53-a62b-9edae68def30\", \"type\": \"assessment\", \"status\": "
+        },
+        {
+          "node": "tests.p3.test_du03_workflow::test_selection_cache_uses_semantic_plan_and_supersedes_old_waiting_job[same-second_options0]",
+          "detail": "tests\\p3\\test_du03_workflow.py:1232: in test_selection_cache_uses_semantic_plan_and_supersedes_old_waiting_job\n    assert old_selection[\"status\"] == \"waiting_approval\"\nE   AssertionError: assert 'failed' == 'waiting_approval'\nE     \nE     - waiting_approval\nE     + failed"
+        },
+        {
+          "node": "tests.p3.test_du03_workflow::test_selection_cache_uses_semantic_plan_and_supersedes_old_waiting_job[fade-second_options1]",
+          "detail": "tests\\p3\\test_du03_workflow.py:1232: in test_selection_cache_uses_semantic_plan_and_supersedes_old_waiting_job\n    assert old_selection[\"status\"] == \"waiting_approval\"\nE   AssertionError: assert 'failed' == 'waiting_approval'\nE     \nE     - waiting_approval\nE     + failed"
+        },
+        {
+          "node": "tests.p3.test_du03_workflow::test_selection_cache_uses_semantic_plan_and_supersedes_old_waiting_job[mode-second_options2]",
+          "detail": "tests\\p3\\test_du03_workflow.py:1232: in test_selection_cache_uses_semantic_plan_and_supersedes_old_waiting_job\n    assert old_selection[\"status\"] == \"waiting_approval\"\nE   AssertionError: assert 'failed' == 'waiting_approval'\nE     \nE     - waiting_approval\nE     + failed"
+        },
+        {
+          "node": "tests.p3.test_du03_workflow::test_server_validator_boundary_rounding_is_repaired_reviewed_and_rendered",
+          "detail": "tests\\p3\\test_du03_workflow.py:1508: in test_server_validator_boundary_rounding_is_repaired_reviewed_and_rendered\n    assert selection[\"status\"] == \"waiting_approval\"\nE   AssertionError: assert 'failed' == 'waiting_approval'\nE     \nE     - waiting_approval\nE     + failed"
+        },
+        {
+          "node": "tests.p3.test_du03_workflow::test_server_validator_submicrosecond_boundary_round_trip_renders",
+          "detail": "tests\\p3\\test_du03_workflow.py:1567: in test_server_validator_submicrosecond_boundary_round_trip_renders\n    assert workspace[\"edit_plan\"][\"clips\"][0][\"end_us\"] == 2_000_000\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nE   TypeError: 'NoneType' object is not subscriptable"
+        },
+        {
+          "node": "tests.p3.test_du03_workflow::test_server_validator_exhaustion_preserves_previous_artifact_and_events[unknown-invalid_clip0-SOURCE_UNKNOWN]",
+          "detail": "tests\\p3\\test_du03_workflow.py:1604: in test_server_validator_exhaustion_preserves_previous_artifact_and_events\n    initial = _finish_collaborative_render(client, worker, project[\"project_id\"])\n              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\ntests\\p3\\test_du03_workflow.py:395: in _finish_collaborative_render\n    _approve(client, project_id, \"cut\")\ntests\\p3\\test_du03_workflow.py:330: in _approve\n    assert ref, json.dumps(workspace[\"jobs\"], ensure_ascii=False)\nE   AssertionError: [{\"job_id\": \"55db7424cfae465c9bb8d68713a9b6ea\", \"project_id\": \"6e0afd26-dddf-4ade-919a-007627c6c5b2\", \"type\": \"assessment\", \"status\""
+        },
+        {
+          "node": "tests.p3.test_du03_workflow::test_server_validator_exhaustion_preserves_previous_artifact_and_events[nan-invalid_clip1-TIME_FINITE]",
+          "detail": "tests\\p3\\test_du03_workflow.py:1604: in test_server_validator_exhaustion_preserves_previous_artifact_and_events\n    initial = _finish_collaborative_render(client, worker, project[\"project_id\"])\n              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\ntests\\p3\\test_du03_workflow.py:395: in _finish_collaborative_render\n    _approve(client, project_id, \"cut\")\ntests\\p3\\test_du03_workflow.py:330: in _approve\n    assert ref, json.dumps(workspace[\"jobs\"], ensure_ascii=False)\nE   AssertionError: [{\"job_id\": \"ebce43501183471186a13b8f91a69a6b\", \"project_id\": \"d4816b7c-b967-46bd-85a0-ffa141e78473\", \"type\": \"assessment\", \"status\""
+        },
+        {
+          "node": "tests.p3.test_du03_workflow::test_server_validator_exhaustion_preserves_previous_artifact_and_events[range-invalid_clip2-TIME_RANGE]",
+          "detail": "tests\\p3\\test_du03_workflow.py:1604: in test_server_validator_exhaustion_preserves_previous_artifact_and_events\n    initial = _finish_collaborative_render(client, worker, project[\"project_id\"])\n              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\ntests\\p3\\test_du03_workflow.py:395: in _finish_collaborative_render\n    _approve(client, project_id, \"cut\")\ntests\\p3\\test_du03_workflow.py:330: in _approve\n    assert ref, json.dumps(workspace[\"jobs\"], ensure_ascii=False)\nE   AssertionError: [{\"job_id\": \"1e337d0920314ff794031e4c214efd6e\", \"project_id\": \"b4549f1f-5877-4e45-b086-dc5ac3203d7c\", \"type\": \"assessment\", \"status\""
+        },
+        {
+          "node": "tests.p3.test_du03_workflow::test_server_selection_cannot_invoke_render_tool_outside_stage",
+          "detail": "tests\\p3\\test_du03_workflow.py:1668: in test_server_selection_cannot_invoke_render_tool_outside_stage\n    assert selection[\"status\"] == \"failed\" and selection[\"error_code\"] == \"invalid_edit_plan\"\nE   AssertionError: assert ('failed' == 'failed'\nE     \nE       failed and 'internal_error' == 'invalid_edit_plan'\nE     \nE     - invalid_edit_plan\nE     + internal_error)"
+        },
+        {
+          "node": "tests.p3.test_du03_workflow::test_retry_of_waiting_analysis_job_is_completed_by_current_approval[selection]",
+          "detail": "tests\\p3\\test_du03_workflow.py:1954: in test_retry_of_waiting_analysis_job_is_completed_by_current_approval\n    assert waiting[\"status\"] == \"waiting_approval\", json.dumps(waiting)\nE   AssertionError: {\"job_id\": \"40a69a1fa9e449b1bd2a9469e2c774a9\", \"project_id\": \"bef9094d-0116-4d71-921c-582b216079e9\", \"type\": \"selection\", \"status\": \"failed\", \"input_revision\": 8, \"input_hash\": \"6a885e6d5c2db999bc6e0fc2a02a5ee266ed7126a4b492793880983951d268fa\", \"attempt\": 2, \"progress\": 0.0, \"cancel_requested\": false, \"result\": null, \"error_code\": \"internal_error\", \"error_message\": \"\\u4efb\\u52a1\\u6267\\u884c\\u5931\\u8d25\\uff0c\\u53ef\\u5b89\\u5168\\u91cd\\u8bd5\", \"retry"
+        },
+        {
+          "node": "tests.p3.test_du03_workflow::test_new_assessment_immediately_fences_old_selection_and_render[render]",
+          "detail": "tests\\p3\\test_du03_workflow.py:1991: in test_new_assessment_immediately_fences_old_selection_and_render\n    _approve(client, project[\"project_id\"], \"cut\")\ntests\\p3\\test_du03_workflow.py:330: in _approve\n    assert ref, json.dumps(workspace[\"jobs\"], ensure_ascii=False)\nE   AssertionError: [{\"job_id\": \"9335f1bcd75d4aa09630fc62f17c0a78\", \"project_id\": \"b6399364-f9bf-46e0-be79-c576dcbb1078\", \"type\": \"assessment\", \"status\": \"succeeded\", \"input_revision\": 4, \"input_hash\": \"fe4770c15b0aeb644d698d8a254cede26b5ba21fdd50114c807c5ec6a6193c38\", \"attempt\": 1, \"progress\": 1.0, \"cancel_requested\": false, \"result\": {\"cached\": false, \"creation_plan_ref\": {\"ha"
+        },
+        {
+          "node": "tests.p3.test_du03_workflow::test_running_old_render_can_only_be_historical_after_goal_change",
+          "detail": "tests\\p3\\test_du03_workflow.py:2047: in test_running_old_render_can_only_be_historical_after_goal_change\n    _approve(client, project[\"project_id\"], \"cut\")\ntests\\p3\\test_du03_workflow.py:330: in _approve\n    assert ref, json.dumps(workspace[\"jobs\"], ensure_ascii=False)\nE   AssertionError: [{\"job_id\": \"6480d52bf73d410286fecb4e895b4c34\", \"project_id\": \"697b9a54-b7c9-4093-af67-903c291a19da\", \"type\": \"assessment\", \"status\": \"succeeded\", \"input_revision\": 4, \"input_hash\": \"72bcf6568879cb24fdaddb5aea2ab1b6aeee3d85268811c6b1528cc8e9b2f35e\", \"attempt\": 1, \"progress\": 1.0, \"cancel_requested\": false, \"result\": {\"cached\": false, \"creation_plan_ref\": {\"h"
+        },
+        {
+          "node": "tests.p3.test_du03_workflow::test_delete_completed_project_removes_approvals_artifact_and_media",
+          "detail": "tests\\p3\\test_du03_workflow.py:2220: in test_delete_completed_project_removes_approvals_artifact_and_media\n    workspace = _finish_collaborative_render(client, worker, project[\"project_id\"])\n                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\ntests\\p3\\test_du03_workflow.py:395: in _finish_collaborative_render\n    _approve(client, project_id, \"cut\")\ntests\\p3\\test_du03_workflow.py:330: in _approve\n    assert ref, json.dumps(workspace[\"jobs\"], ensure_ascii=False)\nE   AssertionError: [{\"job_id\": \"b22e84e93a414a74a6c8291c164dcc2a\", \"project_id\": \"2436f788-8529-4514-b413-a64dc9690110\", \"type\": \"assessment\", \"status\":"
+        },
+        {
+          "node": "tests.p3.test_du03_workflow::test_fade_single_or_too_short_clips_have_visible_safe_fallback[single-clips0-\\u53ea\\u6709\\u4e00\\u4e2a\\u7247\\u6bb5]",
+          "detail": "tests\\p3\\test_du03_workflow.py:2280: in test_fade_single_or_too_short_clips_have_visible_safe_fallback\n    workspace = _finish_collaborative_render(client, worker, project[\"project_id\"])\n                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\ntests\\p3\\test_du03_workflow.py:395: in _finish_collaborative_render\n    _approve(client, project_id, \"cut\")\ntests\\p3\\test_du03_workflow.py:330: in _approve\n    assert ref, json.dumps(workspace[\"jobs\"], ensure_ascii=False)\nE   AssertionError: [{\"job_id\": \"0ed77de6ff374555b31be9650dac7bd6\", \"project_id\": \"99f8a5e0-18ed-4601-b1c5-be8cf929f2fd\", \"type\": \"assessment\", \"status\": \"su"
+        },
+        {
+          "node": "tests.p3.test_du03_workflow::test_fade_single_or_too_short_clips_have_visible_safe_fallback[short-clips1-\\u592a\\u77ed]",
+          "detail": "tests\\p3\\test_du03_workflow.py:2280: in test_fade_single_or_too_short_clips_have_visible_safe_fallback\n    workspace = _finish_collaborative_render(client, worker, project[\"project_id\"])\n                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\ntests\\p3\\test_du03_workflow.py:395: in _finish_collaborative_render\n    _approve(client, project_id, \"cut\")\ntests\\p3\\test_du03_workflow.py:330: in _approve\n    assert ref, json.dumps(workspace[\"jobs\"], ensure_ascii=False)\nE   AssertionError: [{\"job_id\": \"9489635ea0f1458abd76c94c4942d022\", \"project_id\": \"a292ce05-d96b-4989-b7b3-75f3d01a6791\", \"type\": \"assessment\", \"status\": \"su"
+        },
+        {
+          "node": "tests.p3.test_du03_workflow::test_music_mix_fade_and_missing_or_corrupt_music_fallback[missing]",
+          "detail": "tests\\p3\\test_du03_workflow.py:2330: in test_music_mix_fade_and_missing_or_corrupt_music_fallback\n    _approve(client, project[\"project_id\"], \"cut\")\ntests\\p3\\test_du03_workflow.py:330: in _approve\n    assert ref, json.dumps(workspace[\"jobs\"], ensure_ascii=False)\nE   AssertionError: [{\"job_id\": \"37270b732b164f18ba6ab0271ac68033\", \"project_id\": \"7c631adb-6225-4e09-8567-f7faedee2c93\", \"type\": \"assessment\", \"status\": \"succeeded\", \"input_revision\": 5, \"input_hash\": \"3221d62583938ce0b0516b156e0b5e628334ddcd6e391695ddaf24f9e6d73e3a\", \"attempt\": 1, \"progress\": 1.0, \"cancel_requested\": false, \"result\": {\"cached\": false, \"creation_plan_ref\": {\"hash\": \""
+        },
+        {
+          "node": "tests.p3.test_du03_workflow::test_music_mix_fade_and_missing_or_corrupt_music_fallback[corrupt]",
+          "detail": "tests\\p3\\test_du03_workflow.py:2330: in test_music_mix_fade_and_missing_or_corrupt_music_fallback\n    _approve(client, project[\"project_id\"], \"cut\")\ntests\\p3\\test_du03_workflow.py:330: in _approve\n    assert ref, json.dumps(workspace[\"jobs\"], ensure_ascii=False)\nE   AssertionError: [{\"job_id\": \"714df56463044d64ada2ecc4af6543cf\", \"project_id\": \"82b3f485-1fdf-4d68-973f-c98224346c2f\", \"type\": \"assessment\", \"status\": \"succeeded\", \"input_revision\": 5, \"input_hash\": \"5106d5e54e69ffa59c9fbceda2656abb6817ea4cfe67e7b584664ebbb1acd7cf\", \"attempt\": 1, \"progress\": 1.0, \"cancel_requested\": false, \"result\": {\"cached\": false, \"creation_plan_ref\": {\"hash\": \""
+        },
+        {
+          "node": "tests.p3.test_du04::test_real_proxy_fallback_is_decodable_cached_and_owner_scoped",
+          "detail": "tests\\p3\\test_du04.py:545: in test_real_proxy_fallback_is_decodable_cached_and_owner_scoped\n    assert response.status_code == 200, response.text\nE   AssertionError: {\"code\":\"proxy_failed\",\"message\":\"浏览器代理暂时生成失败，请重试\",\"retryable\":true,\"trace_id\":\"910e5459d8c540c2bff8660be4a73335\"}\nE   assert 503 == 200\nE    +  where 503 = <Response [503 Service Unavailable]>.status_code"
+        },
+        {
+          "node": "tests.p3.test_du04_boundaries::test_two_user_permissions_media_ranges_and_idempotency_scope",
+          "detail": "tests\\p3\\test_du04_boundaries.py:529: in test_two_user_permissions_media_ranges_and_idempotency_scope\n    assert proxy.status_code == 200, proxy.text\nE   AssertionError: {\"code\":\"proxy_failed\",\"message\":\"浏览器代理暂时生成失败，请重试\",\"retryable\":true,\"trace_id\":\"7e5d8466bb884ac2b8f619d8d65af894\"}\nE   assert 503 == 200\nE    +  where 503 = <Response [503 Service Unavailable]>.status_code"
+        },
+        {
+          "node": "tests.p3.test_du04_proxy_recovery::test_corrupt_and_zero_byte_proxy_caches_are_repaired_with_real_media",
+          "detail": "tests\\p3\\test_du04_proxy_recovery.py:228: in test_corrupt_and_zero_byte_proxy_caches_are_repaired_with_real_media\n    assert first.status_code == 200, first.text\nE   AssertionError: {\"code\":\"proxy_failed\",\"message\":\"浏览器代理暂时生成失败，请重试\",\"retryable\":true,\"trace_id\":\"c8414bfd15f24e70994e3b01331dfda6\"}\nE   assert 503 == 200\nE    +  where 503 = <Response [503 Service Unavailable]>.status_code"
+        },
+        {
+          "node": "tests.p3.test_du04_proxy_recovery::test_proxy_concurrent_cold_and_corrupt_cache_requests_are_consistent",
+          "detail": "tests\\p3\\test_du04_proxy_recovery.py:310: in test_proxy_concurrent_cold_and_corrupt_cache_requests_are_consistent\n    assert all(item[0] == 200 for item in results), results\nE   AssertionError: [(503, 144, 'cc76efc06e84e223a3237d8dd72f4f2c4ce1ccca5f1ac1367a3898106e3ed4d2', '{\"code\":\"proxy_failed\",\"message\":\"浏览器... '{\"code\":\"proxy_failed\",\"message\":\"浏览器代理暂时生成失败，请重试\",\"retryable\":true,\"trace_id\":\"2e5fc879972c405c97a8b7307dfdf3cc\"}')]\nE   assert False\nE    +  where False = all(<generator object test_proxy_concurrent_cold_and_corrupt_cache_requests_are_consistent.<locals>.<genexpr> at 0x0000011F14984FB0>)"
+        },
+        {
+          "node": "tests.p3.test_du04_proxy_recovery::test_proxy_staging_recovery_preserves_live_staging_active_producer_and_artifacts",
+          "detail": "tests\\p3\\test_du04_proxy_recovery.py:374: in test_proxy_staging_recovery_preserves_live_staging_active_producer_and_artifacts\n    assert proxy.status_code == 200, proxy.text\nE   AssertionError: {\"code\":\"proxy_failed\",\"message\":\"浏览器代理暂时生成失败，请重试\",\"retryable\":true,\"trace_id\":\"006eea9e78da4975bff8c99ff8362e0e\"}\nE   assert 503 == 200\nE    +  where 503 = <Response [503 Service Unavailable]>.status_code"
+        },
+        {
+          "node": "tests.p3.test_du04_proxy_recovery::test_project_delete_reclaims_project_proxy_staging_and_cache_only",
+          "detail": "tests\\p3\\test_du04_proxy_recovery.py:491: in test_project_delete_reclaims_project_proxy_staging_and_cache_only\n    assert proxy_a.status_code == 200 and proxy_b.status_code == 200\nE   assert (503 == 200)\nE    +  where 503 = <Response [503 Service Unavailable]>.status_code"
+        }
+      ]
+    },
+    {
+      "file": "docs\\evidence\\DU-05\\storage-long-paths-20261216\\run_checks.py",
+      "bytes": 3475,
+      "sha256": "b4895d8998c1f02f6af54cb78aaf18bb34e4126818d3182bd100a1068d0181f0"
+    },
+    {
+      "file": "docs\\evidence\\DU-05\\storage-long-paths-20261216\\staging-verification.json",
+      "bytes": 527,
+      "sha256": "27c45dae8d5596605dc9a0f640666cf8c63d7981fcaac52c505e29ccdc1b343b"
+    },
+    {
+      "file": "docs\\evidence\\DU-05\\storage-long-paths-20261216\\storage-20261216-101631-51c3b48b.json",
+      "bytes": 1823,
+      "sha256": "f2019e522b558b442ac36aa90ab9fd5c55e83403dd127107ac143fd6d79542b2"
+    },
+    {
+      "file": "docs\\evidence\\DU-05\\storage-long-paths-20261216\\storage-20261216-101631-51c3b48b.log",
+      "bytes": 6651,
+      "sha256": "970ff5a6e415bf42c611c0ef3df851bbee37ecea47c15501ebd15d2ba2171fe1",
+      "tail": [
+        "PASSED tests/p3/test_storage_long_paths.py::test_windows_io_path_vectors[relative\\\\file-relative\\\\file]",
+        "PASSED tests/p3/test_storage_long_paths.py::test_windows_junction_container_boundary[True]",
+        "PASSED tests/p3/test_storage_long_paths.py::test_windows_junction_container_boundary[False]",
+        "SKIPPED [1] tests\\p3\\test_storage_long_paths.py:212: OS cannot create directory symlink: [WinError 1314] 客户端没有所需的特权。: 'C:\\\\Users\\\\lpp\\\\AppData\\\\Local\\\\Temp\\\\opencode\\\\AIclip-recovery-diagnostics-20261216\\\\runtime\\\\du05-review-r2\\\\storage-storage-20261216-101631-51c3b48b\\\\test_symlink_container_boundar0\\\\outside' -> 'C:\\\\Users\\\\lpp\\\\AppData\\\\Local\\\\Temp\\\\opencode\\\\AIclip-recovery-diagnostics-20261216\\\\runtime\\\\du05-review-r2\\\\storage-storage-20261216-101631-51c3b48b\\\\test_symlink_container_boundar0\\\\store\\\\alias'",
+        "SKIPPED [1] tests\\p3\\test_storage_long_paths.py:212: OS cannot create directory symlink: [WinError 1314] 客户端没有所需的特权。: 'C:\\\\Users\\\\lpp\\\\AppData\\\\Local\\\\Temp\\\\opencode\\\\AIclip-recovery-diagnostics-20261216\\\\runtime\\\\du05-review-r2\\\\storage-storage-20261216-101631-51c3b48b\\\\test_symlink_container_boundar1\\\\store\\\\inside' -> 'C:\\\\Users\\\\lpp\\\\AppData\\\\Local\\\\Temp\\\\opencode\\\\AIclip-recovery-diagnostics-20261216\\\\runtime\\\\du05-review-r2\\\\storage-storage-20261216-101631-51c3b48b\\\\test_symlink_container_boundar1\\\\store\\\\alias'",
+        "SKIPPED [1] tests\\p3\\test_storage_long_paths.py:253: POSIX host required; no os/pathlib platform monkeypatch",
+        "FAILED tests/p3/test_du02.py::test_consistent_backup_atomic_write_and_immutable_publication",
+        "1 failed, 36 passed, 3 skipped, 1 warning in 3.19s"
+      ]
+    },
+    {
+      "file": "docs\\evidence\\DU-05\\storage-long-paths-20261216\\storage-20261216-101631-51c3b48b.xml",
+      "bytes": 8966,
+      "sha256": "e19cda142ec9c5dbc0ca3efb3c383681f4c7914aed2f75f20b84718fe21ffcbe",
+      "suites": [
+        {
+          "name": "pytest",
+          "errors": "0",
+          "failures": "1",
+          "skipped": "3",
+          "tests": "40",
+          "time": "3.161",
+          "timestamp": "2026-12-16T10:16:32.968482+08:00",
+          "hostname": "RedmiBook14pro2026"
+        }
+      ],
+      "failures": [
+        {
+          "node": "tests.p3.test_du02::test_consistent_backup_atomic_write_and_immutable_publication",
+          "detail": "server\\database.py:532: in _backup_locked\n    destination = sqlite3.connect(temporary, isolation_level=None)\n                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nE   sqlite3.OperationalError: unable to open database file\n\nThe above exception was the direct cause of the following exception:\ntests\\p3\\test_du02.py:1059: in test_consistent_backup_atomic_write_and_immutable_publication\n    backup = database.create_backup()\n             ^^^^^^^^^^^^^^^^^^^^^^^^\nserver\\database.py:566: in create_backup\n    backup = self._backup_locked(connection, target_version=SCHEMA_VERSION + 1)\n             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^"
+        }
+      ]
+    },
+    {
+      "file": "docs\\evidence\\DU-05\\storage-long-paths-20261216\\storage-20261216-102004-ec597d2f.json",
+      "bytes": 1772,
+      "sha256": "33d021f739fbb1d4698057692f1a58e4d370233456a01edd8b9ec355a0155abc"
+    },
+    {
+      "file": "docs\\evidence\\DU-05\\storage-long-paths-20261216\\storage-20261216-102004-ec597d2f.log",
+      "bytes": 6551,
+      "sha256": "6ae4d4fa978420f449b440c93cf8bfc42fc4383a20084212b18d8ea39b857309",
+      "tail": [
+        "PASSED tests/p3/test_storage_long_paths.py::test_windows_io_path_vectors[relative\\\\file-relative\\\\file]",
+        "PASSED tests/p3/test_storage_long_paths.py::test_windows_junction_container_boundary[True]",
+        "PASSED tests/p3/test_storage_long_paths.py::test_windows_junction_container_boundary[False]",
+        "SKIPPED [1] tests\\p3\\test_storage_long_paths.py:212: OS cannot create directory symlink: [WinError 1314] 客户端没有所需的特权。: 'C:\\\\Users\\\\lpp\\\\AppData\\\\Local\\\\Temp\\\\opencode\\\\AIclip-recovery-diagnostics-20261216\\\\runtime\\\\du05-review-r2\\\\length-cf64a9e1\\\\test_symlink_container_boundar0\\\\outside' -> 'C:\\\\Users\\\\lpp\\\\AppData\\\\Local\\\\Temp\\\\opencode\\\\AIclip-recovery-diagnostics-20261216\\\\runtime\\\\du05-review-r2\\\\length-cf64a9e1\\\\test_symlink_container_boundar0\\\\store\\\\alias'",
+        "SKIPPED [1] tests\\p3\\test_storage_long_paths.py:212: OS cannot create directory symlink: [WinError 1314] 客户端没有所需的特权。: 'C:\\\\Users\\\\lpp\\\\AppData\\\\Local\\\\Temp\\\\opencode\\\\AIclip-recovery-diagnostics-20261216\\\\runtime\\\\du05-review-r2\\\\length-cf64a9e1\\\\test_symlink_container_boundar1\\\\store\\\\inside' -> 'C:\\\\Users\\\\lpp\\\\AppData\\\\Local\\\\Temp\\\\opencode\\\\AIclip-recovery-diagnostics-20261216\\\\runtime\\\\du05-review-r2\\\\length-cf64a9e1\\\\test_symlink_container_boundar1\\\\store\\\\alias'",
+        "SKIPPED [1] tests\\p3\\test_storage_long_paths.py:253: POSIX host required; no os/pathlib platform monkeypatch",
+        "FAILED tests/p3/test_du02.py::test_consistent_backup_atomic_write_and_immutable_publication",
+        "1 failed, 36 passed, 3 skipped, 1 warning in 3.12s"
+      ]
+    },
+    {
+      "file": "docs\\evidence\\DU-05\\storage-long-paths-20261216\\storage-20261216-102004-ec597d2f.xml",
+      "bytes": 8766,
+      "sha256": "1bca11939b5362e057dbdd21d4a8a819b7df503cfe8ee5b3e42c35c95163ac53",
+      "suites": [
+        {
+          "name": "pytest",
+          "errors": "0",
+          "failures": "1",
+          "skipped": "3",
+          "tests": "40",
+          "time": "3.122",
+          "timestamp": "2026-12-16T10:20:05.476584+08:00",
+          "hostname": "RedmiBook14pro2026"
+        }
+      ],
+      "failures": [
+        {
+          "node": "tests.p3.test_du02::test_consistent_backup_atomic_write_and_immutable_publication",
+          "detail": "server\\database.py:532: in _backup_locked\n    destination = sqlite3.connect(temporary, isolation_level=None)\n                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nE   sqlite3.OperationalError: unable to open database file\n\nThe above exception was the direct cause of the following exception:\ntests\\p3\\test_du02.py:1059: in test_consistent_backup_atomic_write_and_immutable_publication\n    backup = database.create_backup()\n             ^^^^^^^^^^^^^^^^^^^^^^^^\nserver\\database.py:566: in create_backup\n    backup = self._backup_locked(connection, target_version=SCHEMA_VERSION + 1)\n             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^"
+        }
+      ]
+    },
+    {
+      "file": "docs\\evidence\\DU-05\\storage-long-paths-20261216\\summary.md",
+      "bytes": 4035,
+      "sha256": "72fec1e6e55066d2bae46ff28b6ec12b1530b6443676df8eb21e0538dc808295"
+    }
+  ]
+}

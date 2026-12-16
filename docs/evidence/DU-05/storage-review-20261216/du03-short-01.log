@@ -1,0 +1,85 @@
+..................----------------------------------------
+Exception occurred during processing of request from ('127.0.0.1', 51425)
+Traceback (most recent call last):
+  File "C:\Program Files\WindowsApps\PythonSoftwareFoundation.Python.3.13_3.13.3824.0_x64__qbz5n2kfra8p0\Lib\socketserver.py", line 697, in process_request_thread
+    self.finish_request(request, client_address)
+    ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Program Files\WindowsApps\PythonSoftwareFoundation.Python.3.13_3.13.3824.0_x64__qbz5n2kfra8p0\Lib\socketserver.py", line 362, in finish_request
+    self.RequestHandlerClass(request, client_address, self)
+    ~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Program Files\WindowsApps\PythonSoftwareFoundation.Python.3.13_3.13.3824.0_x64__qbz5n2kfra8p0\Lib\socketserver.py", line 766, in __init__
+    self.handle()
+    ~~~~~~~~~~~^^
+  File "C:\Program Files\WindowsApps\PythonSoftwareFoundation.Python.3.13_3.13.3824.0_x64__qbz5n2kfra8p0\Lib\http\server.py", line 447, in handle
+    self.handle_one_request()
+    ~~~~~~~~~~~~~~~~~~~~~~~^^
+  File "C:\Program Files\WindowsApps\PythonSoftwareFoundation.Python.3.13_3.13.3824.0_x64__qbz5n2kfra8p0\Lib\http\server.py", line 435, in handle_one_request
+    method()
+    ~~~~~~^^
+  File "C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-recovery-storage-review-20261216\tests\p3\test_du03_workflow.py", line 139, in do_POST
+    self.wfile.write(body)
+    ~~~~~~~~~~~~~~~~^^^^^^
+  File "C:\Program Files\WindowsApps\PythonSoftwareFoundation.Python.3.13_3.13.3824.0_x64__qbz5n2kfra8p0\Lib\socketserver.py", line 845, in write
+    self._sock.sendall(b)
+    ~~~~~~~~~~~~~~~~~~^^^
+ConnectionAbortedError: [WinError 10053] 你的主机中的软件中止了一个已建立的连接。
+----------------------------------------
+...............................
+============================== warnings summary ===============================
+..\AIclip-phase3-du05\.venv\Lib\site-packages\fastapi\testclient.py:1
+  C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-phase3-du05\.venv\Lib\site-packages\fastapi\testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.
+    from starlette.testclient import TestClient as TestClient  # noqa
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=================================== PASSES ====================================
+=========================== short test summary info ===========================
+PASSED tests/p3/test_du03.py::test_v1_to_v2_preserves_related_data_backup_and_failed_upgrade_rolls_back
+PASSED tests/p3/test_du03.py::test_asset_upload_idempotency_stable_append_range_and_permissions
+PASSED tests/p3/test_du03.py::test_asset_upload_rejects_bad_input_and_rolls_back_orphan_file
+PASSED tests/p3/test_du03.py::test_asset_probe_preserves_short_video_dual_stream_and_no_audio
+PASSED tests/p3/test_du03.py::test_asset_upload_concurrent_idempotency_and_cas_retry
+PASSED tests/p3/test_du03.py::test_audio_asset_upload_probe_and_media_download
+PASSED tests/p3/test_du03.py::test_worker_recovers_stale_upload_and_media_orphans_with_live_grace
+PASSED tests/p3/test_du03_workflow.py::test_custom_assessment_prompt_keeps_goal_and_exact_skill_nodes
+PASSED tests/p3/test_du03_workflow.py::test_default_assessment_prompt_grounding_and_preset_metadata
+PASSED tests/p3/test_du03_workflow.py::test_collaborative_real_api_local_provider_ffmpeg_cache_and_failure_recovery
+PASSED tests/p3/test_du03_workflow.py::test_auto_mode_uses_server_side_approvals_without_waiting
+PASSED tests/p3/test_du03_workflow.py::test_fine_mode_requires_preference_before_cut_and_render
+PASSED tests/p3/test_du03_workflow.py::test_server_subtitles_persist_mapped_vtt_and_are_burned_into_real_frames
+PASSED tests/p3/test_du03_workflow.py::test_server_silent_input_skips_asr_and_exports_legal_silent_audio
+PASSED tests/p3/test_du03_workflow.py::test_server_asr_failure_warns_and_preserves_decodable_original_audio
+PASSED tests/p3/test_du03_workflow.py::test_short_music_loops_and_muting_original_removes_its_tone
+PASSED tests/p3/test_du03_workflow.py::test_concurrent_identical_assessment_submission_creates_one_job_and_conversation
+PASSED tests/p3/test_du03_workflow.py::test_simultaneous_fresh_key_assessments_share_one_atomic_job
+PASSED tests/p3/test_du03_workflow.py::test_analysis_timeout_is_visible_and_retry_succeeds_without_stale_pointer
+PASSED tests/p3/test_du03_workflow.py::test_complete_workspace_restart_preserves_current_artifact_and_download
+PASSED tests/p3/test_du03_workflow.py::test_selection_cache_uses_semantic_plan_and_supersedes_old_waiting_job[same-second_options0]
+PASSED tests/p3/test_du03_workflow.py::test_selection_cache_uses_semantic_plan_and_supersedes_old_waiting_job[fade-second_options1]
+PASSED tests/p3/test_du03_workflow.py::test_selection_cache_uses_semantic_plan_and_supersedes_old_waiting_job[mode-second_options2]
+PASSED tests/p3/test_du03_workflow.py::test_new_assessment_supersedes_old_waiting_and_goal_aba_stays_consistent
+PASSED tests/p3/test_du03_workflow.py::test_analysis_cache_restart_and_semantic_invalidation_matrix
+PASSED tests/p3/test_du03_workflow.py::test_analysis_cache_does_not_reanalyze_render_only_or_project_metadata_changes
+PASSED tests/p3/test_du03_workflow.py::test_server_validator_boundary_rounding_is_repaired_reviewed_and_rendered
+PASSED tests/p3/test_du03_workflow.py::test_server_validator_submicrosecond_boundary_round_trip_renders
+PASSED tests/p3/test_du03_workflow.py::test_server_validator_exhaustion_preserves_previous_artifact_and_events[unknown-invalid_clip0-SOURCE_UNKNOWN]
+PASSED tests/p3/test_du03_workflow.py::test_server_validator_exhaustion_preserves_previous_artifact_and_events[nan-invalid_clip1-TIME_FINITE]
+PASSED tests/p3/test_du03_workflow.py::test_server_validator_exhaustion_preserves_previous_artifact_and_events[range-invalid_clip2-TIME_RANGE]
+PASSED tests/p3/test_du03_workflow.py::test_server_selection_cannot_invoke_render_tool_outside_stage
+PASSED tests/p3/test_du03_workflow.py::test_existing_but_stale_approval_is_rejected_before_job_queue[False]
+PASSED tests/p3/test_du03_workflow.py::test_existing_but_stale_approval_is_rejected_before_job_queue[True]
+PASSED tests/p3/test_du03_workflow.py::test_s2_gap_pickup_traceability_and_scoped_cache_invalidation
+PASSED tests/p3/test_du03_workflow.py::test_s2_assessment_rejects_fabricated_evidence_for_missing_footage
+PASSED tests/p3/test_du03_workflow.py::test_retry_of_waiting_analysis_job_is_completed_by_current_approval[assessment]
+PASSED tests/p3/test_du03_workflow.py::test_retry_of_waiting_analysis_job_is_completed_by_current_approval[selection]
+PASSED tests/p3/test_du03_workflow.py::test_new_assessment_immediately_fences_old_selection_and_render[selection]
+PASSED tests/p3/test_du03_workflow.py::test_new_assessment_immediately_fences_old_selection_and_render[render]
+PASSED tests/p3/test_du03_workflow.py::test_running_old_render_can_only_be_historical_after_goal_change
+PASSED tests/p3/test_du03_workflow.py::test_delete_cancels_queued_or_waiting_job_and_reclaims_only_target_project[False]
+PASSED tests/p3/test_du03_workflow.py::test_delete_cancels_queued_or_waiting_job_and_reclaims_only_target_project[True]
+PASSED tests/p3/test_du03_workflow.py::test_running_worker_delete_waits_for_cancellation_and_late_reply_cannot_resurrect
+PASSED tests/p3/test_du03_workflow.py::test_delete_completed_project_removes_approvals_artifact_and_media
+PASSED tests/p3/test_du03_workflow.py::test_fade_single_or_too_short_clips_have_visible_safe_fallback[single-clips0-\u53ea\u6709\u4e00\u4e2a\u7247\u6bb5]
+PASSED tests/p3/test_du03_workflow.py::test_fade_single_or_too_short_clips_have_visible_safe_fallback[short-clips1-\u592a\u77ed]
+PASSED tests/p3/test_du03_workflow.py::test_music_mix_fade_and_missing_or_corrupt_music_fallback[missing]
+PASSED tests/p3/test_du03_workflow.py::test_music_mix_fade_and_missing_or_corrupt_music_fallback[corrupt]
+49 passed, 1 warning in 243.30s (0:04:03)

@@ -1,0 +1,65 @@
+All pytest cwd:
+C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-recovery-storage-review-20261216
+Python:
+C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-phase3-du05\.venv\Scripts\python.exe
+
+Read-only initial inspection in original DU05 workspace:
+git status --short
+git rev-parse HEAD -> 8b97e74b24b1c11e7639d7e10742c3784c713125
+git worktree list
+Get-Content AGENTS.md/docs/ROADMAP.md
+Initial mistaken PROJECT_PLAN.md location did not exist; corrected to docs/PROJECT_PLAN.md.
+
+git worktree add -b review/phase3-storage-longpaths-20261216
+  C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-recovery-storage-review-20261216
+  c7a01c49eb21ad1aa15df72a172f84c3ca83538e
+-> newly created, no prior work overwritten.
+
+git diff 5fbdd26774ea6bf8f42df3e1059464762c1ad30e
+  c7a01c49eb21ad1aa15df72a172f84c3ca83538e -- server/storage.py
+Read formal docs, new test file, fixed raw evidence and associated callers.
+
+PYTHONDONTWRITEBYTECODE=1, PYTHONUTF8=1, PYTHONIOENCODING=utf-8
+python docs/evidence/DU-05/storage-review-20261216/run_review.py
+-> four independent pytest processes in parallel.
+-> exact argv/base/returncode/time in runs-01.json and each label.json.
+-> storage-short-01 37 passed / 3 skipped.
+-> independent-01 59 passed / 1 failed.
+-> official-equal-length-01 2 passed.
+-> du03-short-01 49 passed.
+Runner returned 0 after collecting all subprocess results, NOT a pytest-green assertion.
+First run exceeded shell 120s and was notified completed at 245s; not polled/restarted.
+
+python docs/evidence/DU-05/storage-review-20261216/run_remaining.py
+-> unicode-01 2 failed.
+-> residual-deeper-official-01 2 failed.
+-> residual-backup-01 1 failed.
+Runner records nonzero pytest results; does not transform them into passes.
+
+python docs/evidence/DU-05/storage-review-20261216/collect_review.py
+-> first attempt failed: old interrupted log is not committed in fixed worktree:
+FileNotFoundError: ...AIclip-recovery-storage-review-20261216\
+docs\evidence\DU-05\review-r2-interrupted\root-pytest-2.txt
+-> changed reviewer collector only, to explicitly recorded original read-only path.
+-> next attempt/output documented in verification-01.json if successful.
+-> corrected second attempt succeeded, exit 0:
+   4 real asset files native size/hash match SQLite;
+   deeper raw existence false, Unicode old files retained, no staging;
+   old raw log hash/current root XML hash match; independent recount 18/25/9.
+
+git diff --exit-code 5fbdd26774ea6bf8f42df3e1059464762c1ad30e HEAD
+  -- server/assets.py server/artifacts.py server/database.py
+-> exit 0, residual call sites unchanged relative to baseline.
+
+No dependency installation, credentials/.env, provider billing, 18004/E2E port,
+private media, registry/permission change, commit, push, PR or subagents.
+Per-run .log/.xml/.json are new, old evidence never overwritten.
+
+Final safety check:
+git diff --exit-code HEAD -- server tests docs/PRD.md docs/ARCHITECTURE.md
+  docs/ROADMAP.md docs/RTM.md tasks
+-> exit 0, no product/test/shared-document diff.
+git branch --show-current -> review/phase3-storage-longpaths-20261216
+git rev-parse HEAD -> c7a01c49eb21ad1aa15df72a172f84c3ca83538e
+Final sha256 manifest generated after report/summary additions.
+sha256-01.json is a prior snapshot, not the post-addition current manifest.

@@ -1,0 +1,76 @@
+..................F{"target_length": 352, "returned": "C:\\Users\\lpp\\AppData\\Local\\Temp\\opencode\\AIclip-recovery-storage-review-20261216\\runtime\\sr-6ab6fe1f\\independent\\test_real_long_paths_logical_r0\\independent-ntfs-long-path\\independent-ntfs-long-path\\independent-ntfs-long-path\\independent-ntfs-long-path\\independent-ntfs-long-path\\independent-ntfs-long-path\\independent-ntfs-long-path\\project\\object.mp4"}
+...............[(b'same', True, None), (b'same', False, None), (b'same', False, None), (b'same', False, None)]
+.[(b'\x00\x00\x00\x00\x00\x00\x00\x00', False, 'immutable target already exists with different content'), (b'\x01\x01\x01\x01\x01\x01\x01\x01', True, None), (b'\x02\x02\x02\x02\x02\x02\x02\x02', False, 'immutable target already exists with different content'), (b'\x03\x03\x03\x03\x03\x03\x03\x03', False, 'immutable target already exists with different content')]
+.....................{"raw_consumer": {"exception": "FileNotFoundError", "winerror": null}, "length": 351}
+..[{"key": ".", "baseline_accepts": "C:\\Users\\lpp\\AppData\\Local\\Temp\\opencode\\AIclip-recovery-storage-review-20261216\\runtime\\sr-6ab6fe1f\\independent\\test_compatibility_against_fro0", "target_rejects": true}, {"key": "p//file", "baseline_accepts": "C:\\Users\\lpp\\AppData\\Local\\Temp\\opencode\\AIclip-recovery-storage-review-20261216\\runtime\\sr-6ab6fe1f\\independent\\test_compatibility_against_fro0\\p\\file", "target_rejects": true}, {"key": "p/./file", "baseline_accepts": "C:\\Users\\lpp\\AppData\\Local\\Temp\\opencode\\AIclip-recovery-storage-review-20261216\\runtime\\sr-6ab6fe1f\\independent\\test_compatibility_against_fro0\\p\\file", "target_rejects": true}, {"key": "p/file/", "baseline_accepts": "C:\\Users\\lpp\\AppData\\Local\\Temp\\opencode\\AIclip-recovery-storage-review-20261216\\runtime\\sr-6ab6fe1f\\independent\\test_compatibility_against_fro0\\p\\file", "target_rejects": true}]
+..
+================================== FAILURES ===================================
+_____________________ test_long_relative_helper_contract ______________________
+docs\evidence\DU-05\storage-review-20261216\test_independent_storage.py:70: in test_long_relative_helper_contract
+    assert storage._io_path(path) == path
+E   AssertionError: assert WindowsPath('//?/C:/Users/lpp/AppData/Local/Temp/opencode/AIclip-recovery-storage-review-20261216/segment/segment/segm.../segment/segment/segment/segment/segment/segment/segment/segment/segment/segment/segment/segment/segment/segment/file') == WindowsPath('segment/segment/segment/segment/segment/segment/segment/segment/segment/segment/segment/segment/segment/s.../segment/segment/segment/segment/segment/segment/segment/segment/segment/segment/segment/segment/segment/segment/file')
+E    +  where WindowsPath('//?/C:/Users/lpp/AppData/Local/Temp/opencode/AIclip-recovery-storage-review-20261216/segment/segment/segm.../segment/segment/segment/segment/segment/segment/segment/segment/segment/segment/segment/segment/segment/segment/file') = <function _io_path at 0x000002DFE57D5260>(WindowsPath('segment/segment/segment/segment/segment/segment/segment/segment/segment/segment/segment/segment/segment/s.../segment/segment/segment/segment/segment/segment/segment/segment/segment/segment/segment/segment/segment/segment/file'))
+E    +    where <function _io_path at 0x000002DFE57D5260> = storage._io_path
+=================================== PASSES ====================================
+=========================== short test summary info ===========================
+PASSED docs/evidence/DU-05/storage-review-20261216/test_independent_storage.py::test_exact_helper_boundaries[drive-247]
+PASSED docs/evidence/DU-05/storage-review-20261216/test_independent_storage.py::test_exact_helper_boundaries[drive-248]
+PASSED docs/evidence/DU-05/storage-review-20261216/test_independent_storage.py::test_exact_helper_boundaries[drive-249]
+PASSED docs/evidence/DU-05/storage-review-20261216/test_independent_storage.py::test_exact_helper_boundaries[drive-259]
+PASSED docs/evidence/DU-05/storage-review-20261216/test_independent_storage.py::test_exact_helper_boundaries[drive-260]
+PASSED docs/evidence/DU-05/storage-review-20261216/test_independent_storage.py::test_exact_helper_boundaries[drive-301]
+PASSED docs/evidence/DU-05/storage-review-20261216/test_independent_storage.py::test_exact_helper_boundaries[unc-247]
+PASSED docs/evidence/DU-05/storage-review-20261216/test_independent_storage.py::test_exact_helper_boundaries[unc-248]
+PASSED docs/evidence/DU-05/storage-review-20261216/test_independent_storage.py::test_exact_helper_boundaries[unc-249]
+PASSED docs/evidence/DU-05/storage-review-20261216/test_independent_storage.py::test_exact_helper_boundaries[unc-259]
+PASSED docs/evidence/DU-05/storage-review-20261216/test_independent_storage.py::test_exact_helper_boundaries[unc-260]
+PASSED docs/evidence/DU-05/storage-review-20261216/test_independent_storage.py::test_exact_helper_boundaries[unc-301]
+PASSED docs/evidence/DU-05/storage-review-20261216/test_independent_storage.py::test_short_relative_and_prefixed_unchanged[relative/file]
+PASSED docs/evidence/DU-05/storage-review-20261216/test_independent_storage.py::test_short_relative_and_prefixed_unchanged[.]
+PASSED docs/evidence/DU-05/storage-review-20261216/test_independent_storage.py::test_short_relative_and_prefixed_unchanged[../relative/file]
+PASSED docs/evidence/DU-05/storage-review-20261216/test_independent_storage.py::test_short_relative_and_prefixed_unchanged[C:\\review\\file]
+PASSED docs/evidence/DU-05/storage-review-20261216/test_independent_storage.py::test_short_relative_and_prefixed_unchanged[\\\\?\\C:\\review\\file]
+PASSED docs/evidence/DU-05/storage-review-20261216/test_independent_storage.py::test_short_relative_and_prefixed_unchanged[\\\\?\\UNC\\review-server\\share\\file]
+PASSED docs/evidence/DU-05/storage-review-20261216/test_independent_storage.py::test_real_long_paths_logical_returns
+PASSED docs/evidence/DU-05/storage-review-20261216/test_independent_storage.py::test_real_staging_failures[mkdir-metadata]
+PASSED docs/evidence/DU-05/storage-review-20261216/test_independent_storage.py::test_real_staging_failures[mkdir-immutable]
+PASSED docs/evidence/DU-05/storage-review-20261216/test_independent_storage.py::test_real_staging_failures[open-metadata]
+PASSED docs/evidence/DU-05/storage-review-20261216/test_independent_storage.py::test_real_staging_failures[open-immutable]
+PASSED docs/evidence/DU-05/storage-review-20261216/test_independent_storage.py::test_real_staging_failures[write-metadata]
+PASSED docs/evidence/DU-05/storage-review-20261216/test_independent_storage.py::test_real_staging_failures[write-immutable]
+PASSED docs/evidence/DU-05/storage-review-20261216/test_independent_storage.py::test_real_staging_failures[flush-metadata]
+PASSED docs/evidence/DU-05/storage-review-20261216/test_independent_storage.py::test_real_staging_failures[flush-immutable]
+PASSED docs/evidence/DU-05/storage-review-20261216/test_independent_storage.py::test_real_staging_failures[fsync-metadata]
+PASSED docs/evidence/DU-05/storage-review-20261216/test_independent_storage.py::test_real_staging_failures[fsync-immutable]
+PASSED docs/evidence/DU-05/storage-review-20261216/test_independent_storage.py::test_real_staging_failures[read-metadata]
+PASSED docs/evidence/DU-05/storage-review-20261216/test_independent_storage.py::test_real_staging_failures[read-immutable]
+PASSED docs/evidence/DU-05/storage-review-20261216/test_independent_storage.py::test_real_staging_failures[final-metadata]
+PASSED docs/evidence/DU-05/storage-review-20261216/test_independent_storage.py::test_real_staging_failures[final-immutable]
+PASSED docs/evidence/DU-05/storage-review-20261216/test_independent_storage.py::test_ntfs_race[True]
+PASSED docs/evidence/DU-05/storage-review-20261216/test_independent_storage.py::test_ntfs_race[False]
+PASSED docs/evidence/DU-05/storage-review-20261216/test_independent_storage.py::test_reject_before_ntfs_write[]
+PASSED docs/evidence/DU-05/storage-review-20261216/test_independent_storage.py::test_reject_before_ntfs_write[.]
+PASSED docs/evidence/DU-05/storage-review-20261216/test_independent_storage.py::test_reject_before_ntfs_write[..]
+PASSED docs/evidence/DU-05/storage-review-20261216/test_independent_storage.py::test_reject_before_ntfs_write[p/../outside]
+PASSED docs/evidence/DU-05/storage-review-20261216/test_independent_storage.py::test_reject_before_ntfs_write[p//x]
+PASSED docs/evidence/DU-05/storage-review-20261216/test_independent_storage.py::test_reject_before_ntfs_write[p/./x]
+PASSED docs/evidence/DU-05/storage-review-20261216/test_independent_storage.py::test_reject_before_ntfs_write[p/x/]
+PASSED docs/evidence/DU-05/storage-review-20261216/test_independent_storage.py::test_reject_before_ntfs_write[/x]
+PASSED docs/evidence/DU-05/storage-review-20261216/test_independent_storage.py::test_reject_before_ntfs_write[C:/x]
+PASSED docs/evidence/DU-05/storage-review-20261216/test_independent_storage.py::test_reject_before_ntfs_write[C:x]
+PASSED docs/evidence/DU-05/storage-review-20261216/test_independent_storage.py::test_reject_before_ntfs_write[p/x:ads]
+PASSED docs/evidence/DU-05/storage-review-20261216/test_independent_storage.py::test_reject_before_ntfs_write[//server/share/x]
+PASSED docs/evidence/DU-05/storage-review-20261216/test_independent_storage.py::test_reject_before_ntfs_write[p\\x]
+PASSED docs/evidence/DU-05/storage-review-20261216/test_independent_storage.py::test_reject_before_ntfs_write[p/\x00x]
+PASSED docs/evidence/DU-05/storage-review-20261216/test_independent_storage.py::test_reject_before_ntfs_write[p/..]
+PASSED docs/evidence/DU-05/storage-review-20261216/test_independent_storage.py::test_reject_before_ntfs_write[./p]
+PASSED docs/evidence/DU-05/storage-review-20261216/test_independent_storage.py::test_reject_before_ntfs_write[p///x]
+PASSED docs/evidence/DU-05/storage-review-20261216/test_independent_storage.py::test_reject_before_ntfs_write[\\\\?\\C:\\x]
+PASSED docs/evidence/DU-05/storage-review-20261216/test_independent_storage.py::test_actual_junction[True]
+PASSED docs/evidence/DU-05/storage-review-20261216/test_independent_storage.py::test_actual_junction[False]
+PASSED docs/evidence/DU-05/storage-review-20261216/test_independent_storage.py::test_short_vs_long_consumer_boundary
+PASSED docs/evidence/DU-05/storage-review-20261216/test_independent_storage.py::test_relative_metadata_return
+PASSED docs/evidence/DU-05/storage-review-20261216/test_independent_storage.py::test_compatibility_against_frozen_baseline
+PASSED docs/evidence/DU-05/storage-review-20261216/test_independent_storage.py::test_posix_branch_static_only
+FAILED docs/evidence/DU-05/storage-review-20261216/test_independent_storage.py::test_long_relative_helper_contract
+1 failed, 59 passed in 3.21s

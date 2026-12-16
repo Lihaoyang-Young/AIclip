@@ -1,0 +1,27 @@
+F
+================================== FAILURES ===================================
+________ test_consistent_backup_atomic_write_and_immutable_publication ________
+server\database.py:532: in _backup_locked
+    destination = sqlite3.connect(temporary, isolation_level=None)
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   sqlite3.OperationalError: unable to open database file
+
+The above exception was the direct cause of the following exception:
+tests\p3\test_du02.py:1059: in test_consistent_backup_atomic_write_and_immutable_publication
+    backup = database.create_backup()
+             ^^^^^^^^^^^^^^^^^^^^^^^^
+server\database.py:566: in create_backup
+    backup = self._backup_locked(connection, target_version=SCHEMA_VERSION + 1)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+server\database.py:557: in _backup_locked
+    raise MigrationError("Consistent pre-migration backup failed") from exc
+E   server.database.MigrationError: Consistent pre-migration backup failed
+============================== warnings summary ===============================
+..\AIclip-phase3-du05\.venv\Lib\site-packages\fastapi\testclient.py:1
+  C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-phase3-du05\.venv\Lib\site-packages\fastapi\testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.
+    from starlette.testclient import TestClient as TestClient  # noqa
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ===========================
+FAILED tests/p3/test_du02.py::test_consistent_backup_atomic_write_and_immutable_publication
+1 failed, 1 warning in 2.09s

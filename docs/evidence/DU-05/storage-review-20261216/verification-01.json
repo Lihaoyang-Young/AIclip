@@ -1,0 +1,238 @@
+{
+  "sha": "c7a01c49eb21ad1aa15df72a172f84c3ca83538e",
+  "reports": {
+    "du03-short-01.xml": {
+      "suites": [
+        {
+          "name": "pytest",
+          "errors": "0",
+          "failures": "0",
+          "skipped": "0",
+          "tests": "49",
+          "time": "243.291",
+          "timestamp": "2026-12-16T10:48:27.444758+08:00",
+          "hostname": "RedmiBook14pro2026"
+        }
+      ],
+      "failed": [],
+      "skips": []
+    },
+    "independent-01.xml": {
+      "suites": [
+        {
+          "name": "pytest",
+          "errors": "0",
+          "failures": "1",
+          "skipped": "0",
+          "tests": "60",
+          "time": "3.213",
+          "timestamp": "2026-12-16T10:48:27.124600+08:00",
+          "hostname": "RedmiBook14pro2026"
+        }
+      ],
+      "failed": [
+        "test_long_relative_helper_contract"
+      ],
+      "skips": []
+    },
+    "official-equal-length-01.xml": {
+      "suites": [
+        {
+          "name": "pytest",
+          "errors": "0",
+          "failures": "0",
+          "skipped": "0",
+          "tests": "2",
+          "time": "7.076",
+          "timestamp": "2026-12-16T10:48:27.433605+08:00",
+          "hostname": "RedmiBook14pro2026"
+        }
+      ],
+      "failed": [],
+      "skips": []
+    },
+    "residual-backup-01.xml": {
+      "suites": [
+        {
+          "name": "pytest",
+          "errors": "0",
+          "failures": "1",
+          "skipped": "0",
+          "tests": "1",
+          "time": "2.087",
+          "timestamp": "2026-12-16T10:53:17.945692+08:00",
+          "hostname": "RedmiBook14pro2026"
+        }
+      ],
+      "failed": [
+        "test_consistent_backup_atomic_write_and_immutable_publication"
+      ],
+      "skips": []
+    },
+    "residual-deeper-official-01.xml": {
+      "suites": [
+        {
+          "name": "pytest",
+          "errors": "0",
+          "failures": "2",
+          "skipped": "0",
+          "tests": "2",
+          "time": "6.391",
+          "timestamp": "2026-12-16T10:53:18.182610+08:00",
+          "hostname": "RedmiBook14pro2026"
+        }
+      ],
+      "failed": [
+        "test_audio_asset_upload_probe_and_media_download",
+        "test_custom_assessment_prompt_keeps_goal_and_exact_skill_nodes"
+      ],
+      "skips": []
+    },
+    "storage-short-01.xml": {
+      "suites": [
+        {
+          "name": "pytest",
+          "errors": "0",
+          "failures": "0",
+          "skipped": "3",
+          "tests": "40",
+          "time": "2.956",
+          "timestamp": "2026-12-16T10:48:27.143335+08:00",
+          "hostname": "RedmiBook14pro2026"
+        }
+      ],
+      "failed": [],
+      "skips": [
+        {
+          "type": "pytest.skip",
+          "message": "OS cannot create directory symlink: [WinError 1314] 客户端没有所需的特权。: 'C:\\\\Users\\\\lpp\\\\AppData\\\\Local\\\\Temp\\\\opencode\\\\sr-6ab6fe1f\\\\s\\\\test_symlink_container_boundar0\\\\outside' -> 'C:\\\\Users\\\\lpp\\\\AppData\\\\Local\\\\Temp\\\\opencode\\\\sr-6ab6fe1f\\\\s\\\\test_symlink_container_boundar0\\\\store\\\\alias'"
+        },
+        {
+          "type": "pytest.skip",
+          "message": "OS cannot create directory symlink: [WinError 1314] 客户端没有所需的特权。: 'C:\\\\Users\\\\lpp\\\\AppData\\\\Local\\\\Temp\\\\opencode\\\\sr-6ab6fe1f\\\\s\\\\test_symlink_container_boundar1\\\\store\\\\inside' -> 'C:\\\\Users\\\\lpp\\\\AppData\\\\Local\\\\Temp\\\\opencode\\\\sr-6ab6fe1f\\\\s\\\\test_symlink_container_boundar1\\\\store\\\\alias'"
+        },
+        {
+          "type": "pytest.skip",
+          "message": "POSIX host required; no os/pathlib platform monkeypatch"
+        }
+      ]
+    },
+    "unicode-01.xml": {
+      "suites": [
+        {
+          "name": "pytest",
+          "errors": "0",
+          "failures": "2",
+          "skipped": "0",
+          "tests": "2",
+          "time": "1.934",
+          "timestamp": "2026-12-16T10:53:17.947649+08:00",
+          "hostname": "RedmiBook14pro2026"
+        }
+      ],
+      "failed": [
+        "test_valid_astral_root_crosses_native_limit[metadata]",
+        "test_valid_astral_root_crosses_native_limit[immutable]"
+      ],
+      "skips": []
+    }
+  },
+  "real_media": [
+    {
+      "asset_id": "b31565f5b48f4878b2273d0841c7776e",
+      "storage_key": "7bcbacf2-c44e-47f8-820b-5c116eb4ec73/b31565f5b48f4878b2273d0841c7776e.mp4",
+      "size_bytes": 12430,
+      "content_hash": "ef0f04907982c50ca90d8888c12f7d505bf34c9b1cc475a27299fe44c9979b34",
+      "probe_json": "{\"audio_channels\":1,\"audio_codec\":\"aac\",\"audio_sample_rate\":48000,\"audio_stream_index\":1,\"container_duration_us\":1000000,\"frame_rate\":\"30/1\",\"has_audio\":true,\"height\":180,\"pix_fmt\":\"yuv420p\",\"raw\":{\"format\":{\"duration\":\"1.000000\",\"start_time\":\"0.000000\"},\"streams\":[{\"codec_name\":\"h264\",\"codec_type\":\"video\",\"disposition\":{\"attached_pic\":0},\"duration\":\"1.000000\",\"height\":180,\"index\":0,\"pix_fmt\":\"yuv420p\",\"r_frame_rate\":\"30/1\",\"start_time\":\"0.000000\",\"width\":320},{\"channels\":1,\"codec_name\":\"aac\",\"codec_type\":\"audio\",\"disposition\":{\"attached_pic\":0},\"duration\":\"1.000000\",\"index\":1,\"r_frame_rate\":\"0/0\",\"sample_rate\":\"48000\",\"start_time\":\"0.000000\"}]},\"schema_version\":1,\"video_codec\":\"h264\",\"video_end_us\":1000000,\"video_start_us\":0,\"video_stream_index\":0,\"width\":320}",
+      "label": "official-equal-length-01",
+      "logical_path": "C:\\Users\\lpp\\AppData\\Local\\Temp\\opencode\\AIclip-recovery-storage-review-20261216\\runtime\\sr-6ab6fe1f\\l\\xxxxxxxxxxxxx\\test_custom_assessment_prompt_0\\workflow-data\\media\\7bcbacf2-c44e-47f8-820b-5c116eb4ec73\\b31565f5b48f4878b2273d0841c7776e.mp4",
+      "logical_characters": 242,
+      "native_exists": true,
+      "raw_exists": true,
+      "native_size": 12430,
+      "native_sha256": "ef0f04907982c50ca90d8888c12f7d505bf34c9b1cc475a27299fe44c9979b34",
+      "native_matches_db": true
+    },
+    {
+      "asset_id": "b10b958fe92949549f0faf76303fc548",
+      "storage_key": "fc9d8531-e396-42fd-b3d6-cfee4a0daeef/b10b958fe92949549f0faf76303fc548.audio",
+      "size_bytes": 96078,
+      "content_hash": "c242183f46fef8812e093b49a0c9e881c91af2a6b1138e321cd464c89c6f7555",
+      "probe_json": "{\"audio_channels\":1,\"audio_codec\":\"pcm_s16le\",\"audio_sample_rate\":48000,\"audio_stream_index\":0,\"container_duration_us\":1000000,\"frame_rate\":null,\"has_audio\":true,\"height\":null,\"pix_fmt\":null,\"raw\":{\"format\":{\"duration\":\"1.000000\",\"format_name\":\"wav\"},\"streams\":[{\"channels\":1,\"codec_name\":\"pcm_s16le\",\"codec_type\":\"audio\",\"duration\":\"1.000000\",\"index\":0,\"sample_rate\":\"48000\"}]},\"schema_version\":1,\"video_codec\":null,\"video_end_us\":null,\"video_start_us\":null,\"video_stream_index\":null,\"width\":null}",
+      "label": "official-equal-length-01",
+      "logical_path": "C:\\Users\\lpp\\AppData\\Local\\Temp\\opencode\\AIclip-recovery-storage-review-20261216\\runtime\\sr-6ab6fe1f\\l\\xxxxxxxxxxxxx\\test_audio_asset_upload_probe_0\\asset-data\\media\\fc9d8531-e396-42fd-b3d6-cfee4a0daeef\\b10b958fe92949549f0faf76303fc548.audio",
+      "logical_characters": 241,
+      "native_exists": true,
+      "raw_exists": true,
+      "native_size": 96078,
+      "native_sha256": "c242183f46fef8812e093b49a0c9e881c91af2a6b1138e321cd464c89c6f7555",
+      "native_matches_db": true
+    },
+    {
+      "asset_id": "b3de0dcbc8344eaf860c0481b80d4152",
+      "storage_key": "4efa70c4-bbde-4ff7-a991-8061ac782cfa/b3de0dcbc8344eaf860c0481b80d4152.mp4",
+      "size_bytes": 12430,
+      "content_hash": "ef0f04907982c50ca90d8888c12f7d505bf34c9b1cc475a27299fe44c9979b34",
+      "probe_json": "{\"audio_channels\":1,\"audio_codec\":\"aac\",\"audio_sample_rate\":48000,\"audio_stream_index\":1,\"container_duration_us\":1000000,\"frame_rate\":\"30/1\",\"has_audio\":true,\"height\":180,\"pix_fmt\":\"yuv420p\",\"raw\":{\"format\":{\"duration\":\"1.000000\",\"start_time\":\"0.000000\"},\"streams\":[{\"codec_name\":\"h264\",\"codec_type\":\"video\",\"disposition\":{\"attached_pic\":0},\"duration\":\"1.000000\",\"height\":180,\"index\":0,\"pix_fmt\":\"yuv420p\",\"r_frame_rate\":\"30/1\",\"start_time\":\"0.000000\",\"width\":320},{\"channels\":1,\"codec_name\":\"aac\",\"codec_type\":\"audio\",\"disposition\":{\"attached_pic\":0},\"duration\":\"1.000000\",\"index\":1,\"r_frame_rate\":\"0/0\",\"sample_rate\":\"48000\",\"start_time\":\"0.000000\"}]},\"schema_version\":1,\"video_codec\":\"h264\",\"video_end_us\":1000000,\"video_start_us\":0,\"video_stream_index\":0,\"width\":320}",
+      "label": "residual-deeper-official-01",
+      "logical_path": "C:\\Users\\lpp\\AppData\\Local\\Temp\\opencode\\AIclip-recovery-storage-review-20261216\\runtime\\sr2-91ef372c\\d\\xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\\test_custom_assessment_prompt_0\\workflow-data\\media\\4efa70c4-bbde-4ff7-a991-8061ac782cfa\\b3de0dcbc8344eaf860c0481b80d4152.mp4",
+      "logical_characters": 268,
+      "native_exists": true,
+      "raw_exists": false,
+      "native_size": 12430,
+      "native_sha256": "ef0f04907982c50ca90d8888c12f7d505bf34c9b1cc475a27299fe44c9979b34",
+      "native_matches_db": true
+    },
+    {
+      "asset_id": "f609da45605f47de84a6ee21ba48e0ff",
+      "storage_key": "d23091af-5933-4a3b-9f68-1ccfaf5a4d77/f609da45605f47de84a6ee21ba48e0ff.audio",
+      "size_bytes": 96078,
+      "content_hash": "c242183f46fef8812e093b49a0c9e881c91af2a6b1138e321cd464c89c6f7555",
+      "probe_json": "{\"audio_channels\":1,\"audio_codec\":\"pcm_s16le\",\"audio_sample_rate\":48000,\"audio_stream_index\":0,\"container_duration_us\":1000000,\"frame_rate\":null,\"has_audio\":true,\"height\":null,\"pix_fmt\":null,\"raw\":{\"format\":{\"duration\":\"1.000000\",\"format_name\":\"wav\"},\"streams\":[{\"channels\":1,\"codec_name\":\"pcm_s16le\",\"codec_type\":\"audio\",\"duration\":\"1.000000\",\"index\":0,\"sample_rate\":\"48000\"}]},\"schema_version\":1,\"video_codec\":null,\"video_end_us\":null,\"video_start_us\":null,\"video_stream_index\":null,\"width\":null}",
+      "label": "residual-deeper-official-01",
+      "logical_path": "C:\\Users\\lpp\\AppData\\Local\\Temp\\opencode\\AIclip-recovery-storage-review-20261216\\runtime\\sr2-91ef372c\\d\\xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\\test_audio_asset_upload_probe_0\\asset-data\\media\\d23091af-5933-4a3b-9f68-1ccfaf5a4d77\\f609da45605f47de84a6ee21ba48e0ff.audio",
+      "logical_characters": 267,
+      "native_exists": true,
+      "raw_exists": false,
+      "native_size": 96078,
+      "native_sha256": "c242183f46fef8812e093b49a0c9e881c91af2a6b1138e321cd464c89c6f7555",
+      "native_matches_db": true
+    }
+  ],
+  "developer_comparison_recount": {
+    "old_nodes": 43,
+    "old_sha256": "24f801857c8a916b6685fd3dc792320c6c13c02d2ae1880ed071dfa8ae4fb22b",
+    "current_sha256": "2925ea2a48651f3a14a2cae595e21bff6990caf7378664923a393b99d8c8e6e0",
+    "previous_passed": 18,
+    "previous_failed": 25,
+    "additional_failed": [
+      "tests/p3/test_du02.py::test_consistent_backup_atomic_write_and_immutable_publication",
+      "tests/p3/test_du02.py::test_migration_checksum_future_version_partial_rollback_and_backup_failure",
+      "tests/p3/test_du03.py::test_v1_to_v2_preserves_related_data_backup_and_failed_upgrade_rolls_back",
+      "tests/p3/test_du04.py::test_real_proxy_fallback_is_decodable_cached_and_owner_scoped",
+      "tests/p3/test_du04_boundaries.py::test_two_user_permissions_media_ranges_and_idempotency_scope",
+      "tests/p3/test_du04_proxy_recovery.py::test_corrupt_and_zero_byte_proxy_caches_are_repaired_with_real_media",
+      "tests/p3/test_du04_proxy_recovery.py::test_project_delete_reclaims_project_proxy_staging_and_cache_only",
+      "tests/p3/test_du04_proxy_recovery.py::test_proxy_concurrent_cold_and_corrupt_cache_requests_are_consistent",
+      "tests/p3/test_du04_proxy_recovery.py::test_proxy_staging_recovery_preserves_live_staging_active_producer_and_artifacts"
+    ],
+    "old_hash_matches_developer_record": true,
+    "current_hash_matches_developer_record": true
+  },
+  "unicode_post_failure_old_files": [
+    {
+      "path": "\\\\?\\C:\\Users\\lpp\\AppData\\Local\\Temp\\opencode\\AIclip-recovery-storage-review-20261216\\runtime\\sr2-91ef372c\\unicode\\test_valid_astral_root_crosses1\\🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\\asset.dat",
+      "bytes": "old",
+      "siblings": [
+        "asset.dat"
+      ]
+    },
+    {
+      "path": "\\\\?\\C:\\Users\\lpp\\AppData\\Local\\Temp\\opencode\\AIclip-recovery-storage-review-20261216\\runtime\\sr2-91ef372c\\unicode\\test_valid_astral_root_crosses0\\🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\\asset.dat",
+      "bytes": "old",
+      "siblings": [
+        "asset.dat"
+      ]
+    }
+  ]
+}

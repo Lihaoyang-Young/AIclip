@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="2" skipped="0" tests="2" time="6.391" timestamp="2026-12-16T10:53:18.182610+08:00" hostname="RedmiBook14pro2026"><testcase classname="tests.p3.test_du03" name="test_audio_asset_upload_probe_and_media_download" time="1.260"><failure message="assert 410 == 200&#10; +  where 410 = &lt;Response [410 Gone]&gt;.status_code">tests\p3\test_du03.py:625: in test_audio_asset_upload_probe_and_media_download
+    assert media.status_code == 200
+E   assert 410 == 200
+E    +  where 410 = &lt;Response [410 Gone]&gt;.status_code</failure></testcase><testcase classname="tests.p3.test_du03_workflow" name="test_custom_assessment_prompt_keeps_goal_and_exact_skill_nodes" time="1.700"><failure message="AssertionError: assert 'failed' == 'waiting_approval'&#10;  &#10;  - waiting_approval&#10;  + failed">tests\p3\test_du03_workflow.py:440: in test_custom_assessment_prompt_keeps_goal_and_exact_skill_nodes
+    assert job["status"] == "waiting_approval"
+E   AssertionError: assert 'failed' == 'waiting_approval'
+E     
+E     - waiting_approval
+E     + failed</failure></testcase></testsuite></testsuites>

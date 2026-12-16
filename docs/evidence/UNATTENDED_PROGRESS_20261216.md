@@ -1,5 +1,9 @@
 # 无人值守运行交接（持续更新）
 
+### 最新：Storage 独立复核暂不批准
+
+固定 c7a01c4 的独立复核发现 SR-STOR-01 Medium（UTF-16 长度漏判，真实 astral Unicode metadata/publish 失败）与 SR-STOR-02 Low（长 relative helper 契约不一致），专项59/1红、Unicode2红；已有等长正式2绿、DU03短根49绿。存储不通过，已启动独立修复；SQLite backup、raw consumer、workflow/proxy 深层失败另行记录，未混算。详见 [storage review](DU-05/storage-review-20261216/report.md) 与 [恢复记录](RECOVERY_20261216.md)。
+
 ### 最新：DU-05 F01 新固定候选 4180285，独立复审中
 
 产品 b8a51fd、归档 HEAD `4180285ed15f71de72684827aa22ce0e1317ad76` 已核对并 push/回读独立修复分支。Developer 新增14/定向45、短目录根255＋9、前端81/check及7种真实导出有结果；长目录141红保留，不能当成长路径已修复。46份证据已按固定Git blob核验归档。新独立R2 `ses_d833b4d83ffeGfITVczV13X8UG`固定4180285执行，F01未签关闭；DU06已收到安全整合通知，默认E2E端口当前给R2。详见[恢复记录](RECOVERY_20261216.md)与[修复摘要](DU-05/review-r2-fixes/summary.md)。

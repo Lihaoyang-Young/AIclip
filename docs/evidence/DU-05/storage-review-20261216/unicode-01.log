@@ -1,0 +1,39 @@
+{'operation': 'metadata', 'python_characters': 238, 'utf16_units': 288, 'root_component_utf16_units': 136}
+F{'operation': 'immutable', 'python_characters': 238, 'utf16_units': 288, 'root_component_utf16_units': 136}
+F
+================================== FAILURES ===================================
+____________ test_valid_astral_root_crosses_native_limit[metadata] ____________
+C:\Program Files\WindowsApps\PythonSoftwareFoundation.Python.3.13_3.13.3824.0_x64__qbz5n2kfra8p0\Lib\pathlib\_local.py:722: in mkdir
+    os.mkdir(self, mode)
+E   FileNotFoundError: [WinError 3] 系统找不到指定的路径。: 'C:\\Users\\lpp\\AppData\\Local\\Temp\\opencode\\AIclip-recovery-storage-review-20261216\\runtime\\sr2-91ef372c\\unicode\\test_valid_astral_root_crosses0\\🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx'
+
+During handling of the above exception, another exception occurred:
+docs\evidence\DU-05\storage-review-20261216\test_unicode_storage.py:34: in test_valid_astral_root_crosses_native_limit
+    assert storage.atomic_write_bytes(target, b"new") == target
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+server\storage.py:67: in atomic_write_bytes
+    _io_path(target.parent).mkdir(parents=True, exist_ok=True)
+C:\Program Files\WindowsApps\PythonSoftwareFoundation.Python.3.13_3.13.3824.0_x64__qbz5n2kfra8p0\Lib\pathlib\_local.py:727: in mkdir
+    self.mkdir(mode, parents=False, exist_ok=exist_ok)
+C:\Program Files\WindowsApps\PythonSoftwareFoundation.Python.3.13_3.13.3824.0_x64__qbz5n2kfra8p0\Lib\pathlib\_local.py:722: in mkdir
+    os.mkdir(self, mode)
+E   FileNotFoundError: [WinError 3] 系统找不到指定的路径。: 'C:\\Users\\lpp\\AppData\\Local\\Temp\\opencode\\AIclip-recovery-storage-review-20261216\\runtime\\sr2-91ef372c\\unicode\\test_valid_astral_root_crosses0\\🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx'
+___________ test_valid_astral_root_crosses_native_limit[immutable] ____________
+C:\Program Files\WindowsApps\PythonSoftwareFoundation.Python.3.13_3.13.3824.0_x64__qbz5n2kfra8p0\Lib\pathlib\_local.py:722: in mkdir
+    os.mkdir(self, mode)
+E   FileNotFoundError: [WinError 3] 系统找不到指定的路径。: 'C:\\Users\\lpp\\AppData\\Local\\Temp\\opencode\\AIclip-recovery-storage-review-20261216\\runtime\\sr2-91ef372c\\unicode\\test_valid_astral_root_crosses1\\🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx'
+
+During handling of the above exception, another exception occurred:
+docs\evidence\DU-05\storage-review-20261216\test_unicode_storage.py:39: in test_valid_astral_root_crosses_native_limit
+    published, created = store.publish(
+server\storage.py:132: in publish
+    _io_path(target.parent).mkdir(parents=True, exist_ok=True)
+C:\Program Files\WindowsApps\PythonSoftwareFoundation.Python.3.13_3.13.3824.0_x64__qbz5n2kfra8p0\Lib\pathlib\_local.py:727: in mkdir
+    self.mkdir(mode, parents=False, exist_ok=exist_ok)
+C:\Program Files\WindowsApps\PythonSoftwareFoundation.Python.3.13_3.13.3824.0_x64__qbz5n2kfra8p0\Lib\pathlib\_local.py:722: in mkdir
+    os.mkdir(self, mode)
+E   FileNotFoundError: [WinError 3] 系统找不到指定的路径。: 'C:\\Users\\lpp\\AppData\\Local\\Temp\\opencode\\AIclip-recovery-storage-review-20261216\\runtime\\sr2-91ef372c\\unicode\\test_valid_astral_root_crosses1\\🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx'
+=========================== short test summary info ===========================
+FAILED docs/evidence/DU-05/storage-review-20261216/test_unicode_storage.py::test_valid_astral_root_crosses_native_limit[metadata]
+FAILED docs/evidence/DU-05/storage-review-20261216/test_unicode_storage.py::test_valid_astral_root_crosses_native_limit[immutable]
+2 failed in 1.93s

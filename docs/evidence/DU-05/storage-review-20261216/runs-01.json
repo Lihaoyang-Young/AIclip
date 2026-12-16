@@ -1,0 +1,90 @@
+{
+  "python": "3.13.14 (tags/v3.13.14:fd17997, Jun 10 2026, 13:03:48) [MSC v.1944 64 bit (AMD64)]",
+  "platform": "Windows-11-10.0.26300-SP0",
+  "sha": "c7a01c49eb21ad1aa15df72a172f84c3ca83538e",
+  "results": [
+    {
+      "command": [
+        "C:\\Users\\lpp\\AppData\\Local\\Temp\\opencode\\AIclip-phase3-du05\\.venv\\Scripts\\python.exe",
+        "-m",
+        "pytest",
+        "C:\\Users\\lpp\\AppData\\Local\\Temp\\opencode\\AIclip-recovery-storage-review-20261216\\docs\\evidence\\DU-05\\storage-review-20261216\\test_independent_storage.py",
+        "-q",
+        "-s",
+        "--tb=short",
+        "-rA",
+        "--basetemp=C:\\Users\\lpp\\AppData\\Local\\Temp\\opencode\\AIclip-recovery-storage-review-20261216\\runtime\\sr-6ab6fe1f\\independent",
+        "--junitxml=C:\\Users\\lpp\\AppData\\Local\\Temp\\opencode\\AIclip-recovery-storage-review-20261216\\docs\\evidence\\DU-05\\storage-review-20261216\\independent-01.xml"
+      ],
+      "cwd": "C:\\Users\\lpp\\AppData\\Local\\Temp\\opencode\\AIclip-recovery-storage-review-20261216",
+      "sha": "c7a01c49eb21ad1aa15df72a172f84c3ca83538e",
+      "returncode": 1,
+      "elapsed_seconds": 4.418,
+      "basetemp_length": 112
+    },
+    {
+      "command": [
+        "C:\\Users\\lpp\\AppData\\Local\\Temp\\opencode\\AIclip-phase3-du05\\.venv\\Scripts\\python.exe",
+        "-m",
+        "pytest",
+        "tests/p3/test_storage_long_paths.py",
+        "tests/p3/test_du02.py::test_consistent_backup_atomic_write_and_immutable_publication",
+        "-q",
+        "-s",
+        "--tb=short",
+        "-rA",
+        "--basetemp=C:\\Users\\lpp\\AppData\\Local\\Temp\\opencode\\sr-6ab6fe1f\\s",
+        "--junitxml=C:\\Users\\lpp\\AppData\\Local\\Temp\\opencode\\AIclip-recovery-storage-review-20261216\\docs\\evidence\\DU-05\\storage-review-20261216\\storage-short-01.xml"
+      ],
+      "cwd": "C:\\Users\\lpp\\AppData\\Local\\Temp\\opencode\\AIclip-recovery-storage-review-20261216",
+      "sha": "c7a01c49eb21ad1aa15df72a172f84c3ca83538e",
+      "returncode": 0,
+      "elapsed_seconds": 4.244,
+      "basetemp_length": 54
+    },
+    {
+      "command": [
+        "C:\\Users\\lpp\\AppData\\Local\\Temp\\opencode\\AIclip-phase3-du05\\.venv\\Scripts\\python.exe",
+        "-m",
+        "pytest",
+        "tests/p3/test_du03.py::test_audio_asset_upload_probe_and_media_download",
+        "tests/p3/test_du03_workflow.py::test_custom_assessment_prompt_keeps_goal_and_exact_skill_nodes",
+        "-q",
+        "-s",
+        "--tb=short",
+        "-rA",
+        "--basetemp=C:\\Users\\lpp\\AppData\\Local\\Temp\\opencode\\AIclip-recovery-storage-review-20261216\\runtime\\sr-6ab6fe1f\\l\\xxxxxxxxxxxxx",
+        "--junitxml=C:\\Users\\lpp\\AppData\\Local\\Temp\\opencode\\AIclip-recovery-storage-review-20261216\\docs\\evidence\\DU-05\\storage-review-20261216\\official-equal-length-01.xml"
+      ],
+      "cwd": "C:\\Users\\lpp\\AppData\\Local\\Temp\\opencode\\AIclip-recovery-storage-review-20261216",
+      "sha": "c7a01c49eb21ad1aa15df72a172f84c3ca83538e",
+      "returncode": 0,
+      "elapsed_seconds": 8.93,
+      "basetemp_length": 116
+    },
+    {
+      "command": [
+        "C:\\Users\\lpp\\AppData\\Local\\Temp\\opencode\\AIclip-phase3-du05\\.venv\\Scripts\\python.exe",
+        "-m",
+        "pytest",
+        "tests/p3/test_du03.py",
+        "tests/p3/test_du03_workflow.py",
+        "-q",
+        "-s",
+        "--tb=short",
+        "-rA",
+        "--basetemp=C:\\Users\\lpp\\AppData\\Local\\Temp\\opencode\\sr-6ab6fe1f\\d",
+        "--junitxml=C:\\Users\\lpp\\AppData\\Local\\Temp\\opencode\\AIclip-recovery-storage-review-20261216\\docs\\evidence\\DU-05\\storage-review-20261216\\du03-short-01.xml"
+      ],
+      "cwd": "C:\\Users\\lpp\\AppData\\Local\\Temp\\opencode\\AIclip-recovery-storage-review-20261216",
+      "sha": "c7a01c49eb21ad1aa15df72a172f84c3ca83538e",
+      "returncode": 0,
+      "elapsed_seconds": 245.216,
+      "basetemp_length": 54
+    }
+  ],
+  "runtime": [
+    "C:\\Users\\lpp\\AppData\\Local\\Temp\\opencode\\AIclip-recovery-storage-review-20261216\\runtime\\sr-6ab6fe1f",
+    "C:\\Users\\lpp\\AppData\\Local\\Temp\\opencode\\sr-6ab6fe1f"
+  ]
+}
