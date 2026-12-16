@@ -1,18 +1,15 @@
 {
-  "status": "du08_fixed_candidate_independent_review",
-  "authority": "user 2026-12-16 continue local DU07/DU08 with one DeepSeek Flash",
+  "status": "du08_r2_fix_independent_recheck",
   "max_active_subagents": 1,
-  "main_development_during_child_review": true,
-  "parallel_bulk_test_suites": false,
   "collaboration_model": "deepseek/deepseek-flash",
   "automation_restart_authorized": false,
   "queue": [
-    "R031 c09a311/8e1c059 independently passed fixed scope at091067a; full DU07/HC07 not passed",
-    "DU08 fixed product/tests46646c2 evidence31dbaa4, clean and no product diff after evidence",
-    "DU08 final Developer105 backend/378.78s,107 web+check/build,official DU08/R031/R030/DU06 E2E5 passed",
-    "Real0.5x/2x,five transitions,dynamic effects,transparent PIP/z-order,GUI row16px and zero-offset1us regressions fixed with first red retained",
-    "Single active DeepSeek Reviewer ses_d83645471ffeCuYhCV7dnhiPLQ independently reviews DU08 fixed candidate",
-    "No full root/DSP245/other E2E/real2h/server/latest-main/formal Provider/HC08 claim; no DU09/DU10/main merge/deployment"
+    "R031 fixed scope independently passed091067a; full DU07/HC07 not passed",
+    "DU08 original46646c2/31dbaa4 independently rejected c322bf: SPEED01 and AGENT01 Medium, BOUND01 Low",
+    "R2 product/tests12f8ddd evidencea047fbd: per-item old rate, JSON-safe playback_rate exact authorization, integer rational bounds",
+    "Original3 probes passed, new2 formal passed, cumulative107 passed, DU08 E2E1 passed; original first red retained",
+    "Single active DeepSeek Reviewer ses_d83645471ffeCuYhCV7dnhiPLQ independently rechecks DU08 R2",
+    "No DU08/AT032-034/HC08 approval yet; no DU09/DU10/main merge/deployment"
   ],
   "human_checkpoints": {
     "HC04": "passed_PR23_0fd0bae",

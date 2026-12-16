@@ -1,6 +1,6 @@
 # 第三阶段需求追踪矩阵
 
-DU08固定46646c2/31dbaa4完成Developer累计：105后端、107web、官方DU08/R031/R030/DU06 E2E5通过，真实0.5x/2x、五转场、动态效果、透明PIP/z互换及GUI行高已验；独立Reviewer复核中，不提前签AT032～034/DU08/HC08。R031 c09a311/8e1c059独立R2 091067a仅R031通过；完整DU07/HC07未签。HC04/05明确人类通过，HC06草稿PR25未过且冲突。
+DU08原46646c2/31dbaa4独立c322bf退修SPEED01/AGENT01 Medium和BOUND01 Low，主要真实媒体、预设、透明PIP与GUI通过。R2固定12f8ddd/a047fbd完成对象自身时钟、JSON-safe playback_rate精确授权和整数边界；原3反例、新2、累计107及DU08 E2E1通过，原Reviewer R2中，尚不签AT032～034/DU08/HC08。R031固定通过仅R031，完整DU07/HC07未签。
 
 最新R030独立R2 2103d56通过固定efe004b，P001～003关闭（有效45项分两次、web97/check、严格E2E1和真实完整PCM/packet/0延迟）；仅最短产品切片范围，非完整AT/DU07/HC。R031仅最小接入D1中、未开启产品处理，详见[恢复记录](evidence/RECOVERY_20261216.md)。
 
