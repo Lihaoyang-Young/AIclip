@@ -47,10 +47,10 @@ import tempfile
 import threading
 import time
 import uuid
-from contextlib import contextmanager
+from contextlib import ExitStack, contextmanager
 from dataclasses import dataclass
 from pathlib import Path
-from typing import Any, Iterable, Literal
+from typing import Any, Callable, Iterable, Literal
 
 LOGGER = logging.getLogger(__name__)
 
@@ -111,6 +111,9 @@ MAX_STDOUT_CAPTURE_BYTES = 64 * 1024
 MAX_INPUT_BYTES = 8 * 1024**3
 MAX_MANIFEST_BYTES = 16 * 1024
 VERSION_DIRECTORY = ".audio-versions"
+MAX_PAIR_READ_BYTES = 128 + MAX_NORMALIZATION_SAMPLES * 8 + math.ceil(0.75 * MAX_NORMALIZATION_SAMPLES) + 65536 + MAX_MANIFEST_BYTES
+_ACTIVE_WORKDIRS: set[tuple[int, int]] = set()
+_ACTIVE_WORKDIRS_LOCK = threading.Lock()
 MIN_10MS_WINDOW_FRAMES = SAMPLE_RATE // 100
 HOP_5MS_FRAMES = SAMPLE_RATE // 200
 STAGING_PREFIX = ".audio-dsp-"
@@ -666,6 +669,7 @@ class _ExecutionContext:
         self.media_sink: tuple[str, Path, int] | None = None
         self.published_pair: tuple[Path, Path, Path] | None = None
         self.validated_pair_hashes: tuple[str, str] | None = None
+        self.result_factory: Callable[[Path, Path, Path], NormalizationResult] | None = None
         self._input_tokens = {str(input_path), str(input_path.resolve())}
         self._workdir_tokens = {str(workdir), str(workdir.resolve())}
 
@@ -914,11 +918,77 @@ class _CommandStream:
 # ---------------------------------------------------------------------------
 
 
+def _ordinary_path(raw: Any) -> Path:
+    """Unify ordinary/extended Windows spellings before any side effects."""
+    text = os.fspath(raw)
+    if os.name == "nt":
+        if text.startswith("\\\\?\\UNC\\"):
+            text = "\\\\" + text[8:]
+        elif text.startswith("\\\\?\\"):
+            text = text[4:]
+        if text.startswith(("\\\\.\\", "\\??\\")):
+            raise AudioDspValidationError("invalid_output_path", "不支持设备命名空间路径")
+        candidate = Path(text)
+        if any(part.endswith((" ", ".")) and part not in (".", "..") for part in candidate.parts[1:]):
+            raise AudioDspValidationError("invalid_output_path", "不支持有歧义的Windows路径")
+    return Path(text)
+
+
+def _same_path(left: Path, right: Path) -> bool:
+    if os.path.normcase(str(left)) == os.path.normcase(str(right)):
+        return True
+    try:
+        return os.path.samefile(left, right)
+    except FileNotFoundError:
+        return False
+    except OSError as exc:
+        # Cannot prove disjointness: do not publish under ambiguous identities.
+        raise AudioDspValidationError("output_namespace_collision", "无法安全核对音频路径身份") from exc
+
+
+@dataclass(frozen=True, slots=True)
+class _PathPlan:
+    reference: Path
+    versions: Path
+
+
+def _path_plan(source: Path, workdir: Path, pcm: Path, aac: Path) -> _PathPlan:
+    reference = pcm.with_name(pcm.name + ".pair.json")
+    reference = _validate_output_target(reference, workdir, source, reference.name)
+    paths = (source, pcm, aac, reference)
+    for index, left in enumerate(paths):
+        if any(_same_path(left, right) for right in paths[index + 1:]):
+            raise AudioDspValidationError("output_namespace_collision", "输入、逻辑输出和版本引用路径存在别名冲突")
+    for path in (pcm, aac, reference):
+        parts = path.relative_to(workdir).parts
+        if any(part.casefold() == VERSION_DIRECTORY or
+               part.casefold().startswith((STAGING_PREFIX, ".audio-ref-")) for part in parts):
+            raise AudioDspValidationError("output_namespace_collision", "逻辑输出不能占用DSP私有版本或暂存命名空间")
+    try:
+        source_parts = source.relative_to(workdir).parts
+    except ValueError:
+        source_parts = ()
+    if any(part.casefold().startswith((STAGING_PREFIX, ".audio-ref-")) for part in source_parts):
+        raise AudioDspValidationError("output_namespace_collision", "输入不能占用活动DSP暂存命名空间")
+    if reference.exists():
+        try:
+            _load_pair_reference(reference)
+        except (OSError, KeyError, TypeError, ValueError, RecursionError) as exc:
+            raise AudioDspValidationError("output_namespace_collision", "已有引用路径包含未知或无效内容，拒绝接管") from exc
+    versions = pcm.parent / VERSION_DIRECTORY
+    if versions.is_symlink() or (versions.exists() and
+                                 (not versions.is_dir() or versions.resolve() != versions.absolute())):
+        raise AudioDspValidationError("output_namespace_collision", "版本命名空间已被未知文件或别名占用")
+    # Sources in old immutable versions are deliberately allowed, read-only.
+    # There is no filesystem guard path: .audio.lock is ordinary user content.
+    return _PathPlan(reference, versions)
+
+
 def _validate_input_path(raw: Any) -> Path:
     if isinstance(raw, bool) or not isinstance(raw, (str, os.PathLike)):
         raise AudioDspValidationError("invalid_argument", "输入音频路径无效")
     try:
-        path = Path(raw)
+        path = _ordinary_path(raw)
     except (TypeError, ValueError) as exc:
         raise AudioDspValidationError("invalid_argument", "输入音频路径无效") from exc
     if not path.exists() or not path.is_file():
@@ -930,7 +1000,7 @@ def _validate_workdir(raw: Any) -> Path:
     if isinstance(raw, bool) or not isinstance(raw, (str, os.PathLike)):
         raise AudioDspValidationError("invalid_workdir", "工作目录路径无效")
     try:
-        path = Path(raw)
+        path = _ordinary_path(raw)
     except (TypeError, ValueError) as exc:
         raise AudioDspValidationError("invalid_workdir", "工作目录路径无效") from exc
     if not path.exists() or not path.is_dir():
@@ -947,7 +1017,7 @@ def _validate_output_target(
         if isinstance(raw, bool) or not isinstance(raw, (str, os.PathLike)):
             raise AudioDspValidationError("invalid_output_path", "输出路径无效")
         try:
-            candidate = Path(raw)
+            candidate = _ordinary_path(raw)
         except (TypeError, ValueError) as exc:
             raise AudioDspValidationError("invalid_output_path", "输出路径无效") from exc
     if candidate.is_symlink():
@@ -1462,40 +1532,50 @@ def _verify_source(ctx: _ExecutionContext) -> None:
 
 @contextmanager
 def _workdir_guard(workdir: Path):
-    """Kernel-owned lock: released on process death, no stale-lock deletion."""
-    if os.name == "nt":
-        import ctypes
-        kernel = ctypes.WinDLL("kernel32", use_last_error=True)
-        kernel.CreateFileW.argtypes = [ctypes.c_wchar_p, ctypes.c_ulong, ctypes.c_ulong,
-                                      ctypes.c_void_p, ctypes.c_ulong, ctypes.c_ulong, ctypes.c_void_p]
-        kernel.CreateFileW.restype = ctypes.c_void_p
-        kernel.CloseHandle.argtypes = [ctypes.c_void_p]
-        lock_path = workdir / ".audio.lock"
-        if lock_path.is_symlink():
-            raise AudioDspResourceError("workdir_lock_failed", "音频目录锁路径无效")
-        # No sharing, delete on close/process death, open reparse point itself.
-        # Unlike a recursive named mutex, this also rejects same-thread reentry
-        # and works across Windows logon sessions without a stale-lock protocol.
-        handle = kernel.CreateFileW(str(lock_path), 0xc0010000, 0, None, 4,
-                                    0x04000000 | 0x00200000 | 0x100, None)
-        if handle == ctypes.c_void_p(-1).value:
-            code = "workdir_busy" if ctypes.get_last_error() in (32, 33) else "workdir_lock_failed"
-            raise AudioDspResourceError(code, "无法独占隔离音频工作目录")
-        try:
-            yield
-        finally:
-            kernel.CloseHandle(handle)
-    else:
-        import fcntl
-        with (workdir / ".audio.lock").open("a+b") as handle:
+    """Own only kernel handles, NEVER open/adopt/delete a disk lock filename."""
+    info = workdir.stat()
+    key = (info.st_dev, info.st_ino)
+    with _ACTIVE_WORKDIRS_LOCK:
+        if key in _ACTIVE_WORKDIRS:
+            raise AudioDspResourceError("workdir_busy", "隔离音频工作目录正被使用")
+        _ACTIVE_WORKDIRS.add(key)
+    try:
+        if os.name == "nt":
+            import ctypes
+            kernel = ctypes.WinDLL("kernel32", use_last_error=True)
+            kernel.CreateMutexW.argtypes = [ctypes.c_void_p, ctypes.c_int, ctypes.c_wchar_p]
+            kernel.CreateMutexW.restype = ctypes.c_void_p
+            kernel.WaitForSingleObject.argtypes = [ctypes.c_void_p, ctypes.c_ulong]
+            kernel.ReleaseMutex.argtypes = [ctypes.c_void_p]
+            kernel.CloseHandle.argtypes = [ctypes.c_void_p]
+            name = "Local\\AIclip-DSP-Directory-" + hashlib.sha256(repr(key).encode("ascii")).hexdigest()
+            handle = kernel.CreateMutexW(None, False, name)
+            if not handle:
+                raise AudioDspResourceError("workdir_lock_failed", "无法锁定隔离音频工作目录")
+            acquired = False
             try:
-                fcntl.flock(handle, fcntl.LOCK_EX | fcntl.LOCK_NB)
-            except OSError as exc:
-                raise AudioDspResourceError("workdir_busy", "隔离音频工作目录正被使用") from exc
-            try:
+                acquired = kernel.WaitForSingleObject(handle, 0) in (0, 0x80)
+                if not acquired:
+                    raise AudioDspResourceError("workdir_busy", "隔离音频工作目录正被使用")
                 yield
             finally:
-                fcntl.flock(handle, fcntl.LOCK_UN)
+                if acquired:
+                    kernel.ReleaseMutex(handle)
+                kernel.CloseHandle(handle)
+        else:
+            import fcntl
+            fd = os.open(workdir, os.O_RDONLY)
+            try:
+                try:
+                    fcntl.flock(fd, fcntl.LOCK_EX | fcntl.LOCK_NB)
+                except OSError as exc:
+                    raise AudioDspResourceError("workdir_busy", "隔离音频工作目录正被使用") from exc
+                yield
+            finally:
+                os.close(fd)
+    finally:
+        with _ACTIVE_WORKDIRS_LOCK:
+            _ACTIVE_WORKDIRS.discard(key)
 
 
 # ---------------------------------------------------------------------------
@@ -1987,6 +2067,7 @@ def _make_result(
     dynamic_processing: dict[str, Any],
     pcm_output: Path | None = None,
     aac_output: Path | None = None,
+    pair_manifest: Path | None = None,
     pipeline_failure_code: str | None = None,
     diagnostics_extra: dict[str, Any] | None = None,
     timeout_for_off: float | None = None,
@@ -1996,6 +2077,8 @@ def _make_result(
         diagnostics["pipeline_error_code"] = pipeline_failure_code
     if diagnostics_extra:
         diagnostics.update(diagnostics_extra)
+    if outputs_published:
+        diagnostics["result_prepared_before_commit"] = True
     attempt_tuple = tuple(attempts or [])
     return NormalizationResult(
         schema_version=SCHEMA_VERSION,
@@ -2025,9 +2108,9 @@ def _make_result(
         output_aac_decoded_samples=output_aac_decoded_samples,
         dynamic_processing=_json_safe(dynamic_processing),
         diagnostics=_json_safe(diagnostics),
-        pcm_output=ctx.published_pair[0] if ctx and ctx.published_pair else pcm_output,
-        aac_output=ctx.published_pair[1] if ctx and ctx.published_pair else aac_output,
-        pair_manifest=ctx.published_pair[2] if ctx and ctx.published_pair else None,
+        pcm_output=pcm_output,
+        aac_output=aac_output,
+        pair_manifest=pair_manifest,
     )
 
 
@@ -2049,6 +2132,12 @@ def _source_commit_guard(ctx: _ExecutionContext):
     POSIX callers must coordinate source writers; POSIX advisory locks cannot
     fence an uncooperative atomic path replacement.
     """
+    with _file_read_fence(ctx.input_path):
+        yield
+
+
+@contextmanager
+def _file_read_fence(path: Path):
     if os.name != "nt":
         yield
         return
@@ -2059,7 +2148,7 @@ def _source_commit_guard(ctx: _ExecutionContext):
     kernel.CreateFileW.restype = ctypes.c_void_p
     kernel.CloseHandle.argtypes = [ctypes.c_void_p]
     # GENERIC_READ, FILE_SHARE_READ only, OPEN_EXISTING.
-    handle = kernel.CreateFileW(str(ctx.input_path), 0x80000000, 1, None, 3, 0x80, None)
+    handle = kernel.CreateFileW(str(path), 0x80000000, 1, None, 3, 0x80, None)
     if handle == ctypes.c_void_p(-1).value:
         raise _source_changed()
     try:
@@ -2068,35 +2157,126 @@ def _source_commit_guard(ctx: _ExecutionContext):
         kernel.CloseHandle(handle)  # Cleanup cannot turn a committed pair into failure.
 
 
-def resolve_audio_pair(manifest: str | os.PathLike[str]) -> tuple[Path, Path]:
-    """Resolve one bounded immutable pair reference."""
-    ref = Path(manifest)
+def _strict_object(items: list[tuple[str, Any]]) -> dict[str, Any]:
+    result: dict[str, Any] = {}
+    for key, value in items:
+        if key in result:
+            raise ValueError("duplicate reference field")
+        result[key] = value
+    return result
+
+
+def _no_json_constant(value: str) -> Any:
+    raise ValueError("non-finite reference field")
+
+
+def _load_pair_reference(ref: Path) -> tuple[dict[str, Any], tuple[Path, Path], int]:
+    """Bounded strict v2 schema; no coercion and no optional integrity fields."""
+    if ref.is_symlink() or ref.parent.resolve() != ref.parent.absolute():
+        raise ValueError("aliased reference")
+    with ref.open("rb") as handle:
+        raw = handle.read(MAX_MANIFEST_BYTES + 1)
+    if len(raw) > MAX_MANIFEST_BYTES:
+        raise ValueError("reference too large")
+    data = json.loads(raw, object_pairs_hook=_strict_object, parse_constant=_no_json_constant)
+    if type(data) is not dict or set(data) != {"schema", "version", "input_sha256", "samples", "pcm", "aac"}:
+        raise ValueError("reference fields")
+    if data["schema"] != "du07.audio_pair.v2":
+        raise ValueError("reference schema")
+    if type(data["version"]) is not str or not re.fullmatch(r"[0-9a-f]{32}", data["version"]):
+        raise ValueError("reference version")
+    if type(data["input_sha256"]) is not str or not re.fullmatch(r"[0-9a-f]{64}", data["input_sha256"]):
+        raise ValueError("input digest")
+    n = data["samples"]
+    if type(n) is not int or not 1 <= n <= MAX_NORMALIZATION_SAMPLES:
+        raise ValueError("reference samples")
+    for kind, cap in (("pcm", 128 + n * PCM_FRAME_BYTES),
+                      ("aac", max(4096, math.ceil(.75 * n)) + 65536)):
+        member = data[kind]
+        if type(member) is not dict or set(member) != {"bytes", "sha256"}:
+            raise ValueError("member fields")
+        if type(member["bytes"]) is not int or not 1 <= member["bytes"] <= cap:
+            raise ValueError("member bytes")
+        if type(member["sha256"]) is not str or not re.fullmatch(r"[0-9a-f]{64}", member["sha256"]):
+            raise ValueError("member digest")
+    root = ref.parent / VERSION_DIRECTORY / data["version"]
+    if root.is_symlink() or not root.is_dir() or root.resolve() != root.absolute():
+        raise ValueError("version namespace")
+    pair = (root / "pcm.wav", root / "aac.m4a")
+    for kind, path in zip(("pcm", "aac"), pair):
+        if path.is_symlink() or not path.is_file() or path.stat().st_size != data[kind]["bytes"]:
+            raise ValueError("incomplete version")
+    return data, pair, len(raw)
+
+
+def resolve_audio_pair(
+    manifest: str | os.PathLike[str], *,
+    cancel_event: Any = None,
+    timeout_s: float = DEFAULT_TIMEOUT_S,
+    max_bytes: int = MAX_PAIR_READ_BYTES,
+    workdir: str | os.PathLike[str] | None = None,
+) -> tuple[Path, Path]:
+    """Read ONE reference, verify both digests and decode under bounded budgets.
+
+    Integrity is not authentication. A fully rewritten matching reference/media
+    set is not an owner/project authorization proof. No files are ever modified.
+    """
+    timeout = _validate_timeout(timeout_s)
+    cancel = _validate_cancel_event(cancel_event)
+    budget = _strict_int("max_bytes", max_bytes, code="invalid_argument", minimum=1, maximum=MAX_PAIR_READ_BYTES)
     try:
-        if ref.is_symlink():
-            raise ValueError("reference is a symlink")
-        with ref.open("rb") as handle:
-            raw = handle.read(MAX_MANIFEST_BYTES + 1)
-        if len(raw) > MAX_MANIFEST_BYTES:
-            raise ValueError("manifest too large")
-        data = json.loads(raw)
-        version = data["version"]
-        if data["schema"] != "du07.audio_pair.v2" or not re.fullmatch(r"[0-9a-f]{32}", version):
-            raise ValueError("manifest schema")
-        root = ref.parent / VERSION_DIRECTORY / version
-        if root.is_symlink() or not root.is_dir() or root.resolve() != root.absolute():
-            raise ValueError("invalid immutable version")
-        pair = (root / "pcm.wav", root / "aac.m4a")
-        for kind, path in zip(("pcm", "aac"), pair):
-            if path.is_symlink() or not path.is_file():
-                raise ValueError("incomplete immutable version")
-            if path.stat().st_size != data[kind]["bytes"]:
-                raise ValueError("incomplete immutable version")
+        ref = _ordinary_path(manifest).absolute()
+        ctx = _ExecutionContext(cancel_event=cancel, timeout_s=timeout, workdir=ref.parent, input_path=ref)
+        ctx.check()
+        if workdir is not None:
+            ref.relative_to(_validate_workdir(workdir))
+        data, pair, manifest_bytes = _load_pair_reference(ref)
+        if manifest_bytes + sum(data[k]["bytes"] for k in ("pcm", "aac")) > budget:
+            raise AudioDspResourceError("reader_budget_exceeded", "音频版本读取超过字节预算")
+        ctx.expected_samples = data["samples"]
+        with ExitStack() as stack:
+            for path in pair:
+                stack.enter_context(_file_read_fence(path))
+            identities = {}
+            for kind, path in zip(("pcm", "aac"), pair):
+                with path.open("rb") as handle:
+                    before = _fingerprint(os.fstat(handle.fileno()))
+                    digest = hashlib.sha256()
+                    count = 0
+                    while True:
+                        ctx.check()
+                        chunk = handle.read(min(FILE_HASH_CHUNK_BYTES, data[kind]["bytes"] - count + 1))
+                        if not chunk:
+                            break
+                        count += len(chunk)
+                        if count > data[kind]["bytes"]:
+                            raise ValueError("growing member")
+                        digest.update(chunk)
+                    if count != data[kind]["bytes"] or digest.hexdigest() != data[kind]["sha256"]:
+                        raise ValueError("member digest mismatch")
+                    if before != _fingerprint(os.fstat(handle.fileno())) or before != _fingerprint(path.stat()):
+                        raise ValueError("changed member")
+                    identities[path] = before
+            pcm_probe, channels, rate = _probe_input(ctx, pair[0], ["-f", "wav"])
+            if pcm_probe["audio"]["codec_name"] != "pcm_f32le" or channels != CHANNELS or rate != SAMPLE_RATE:
+                raise ValueError("PCM format")
+            _aac_probe, checks = _probe_aac(ctx, pair[1], data["samples"])
+            if not checks["aac_probe_ok"]:
+                raise ValueError("AAC format/sample duration")
+            for kind, args in (("pcm", _scan_rendered_args(pair[0])), ("aac", _scan_aac_args(pair[1]))):
+                stats = _scan_pcm_stream(ctx, "resolve_" + kind, args)
+                if stats["samples"] != data["samples"]:
+                    raise ValueError("decoded sample count")
+            for path in pair:
+                if _fingerprint(path.stat()) != identities[path]:
+                    raise ValueError("member changed during decode")
+            ctx.check()
         return pair
-    except (OSError, KeyError, TypeError, ValueError) as exc:
+    except (OSError, KeyError, TypeError, ValueError, RecursionError, _PipelineFailure, AudioDspValidationError) as exc:
         raise AudioDspValidationError("invalid_pair_reference", "音频版本引用无效或不完整") from exc
 
 
-def _publish_pair(ctx: _ExecutionContext, staging_pcm: Path, staging_aac: Path, output_pcm: Path, output_aac: Path) -> None:
+def _publish_pair(ctx: _ExecutionContext, staging_pcm: Path, staging_aac: Path, output_pcm: Path, output_aac: Path) -> NormalizationResult:
     ctx.check()
     if not staging_pcm.is_file() or not staging_aac.is_file():
         raise AudioDspError("publish_failed", "归一化输出文件不完整，未发布")
@@ -2108,14 +2288,26 @@ def _publish_pair(ctx: _ExecutionContext, staging_pcm: Path, staging_aac: Path, 
     reference = output_pcm.with_name(output_pcm.name + ".pair.json")
     temporary_reference = output_pcm.parent / (".audio-ref-" + version)
     committed = False
+    owned_destination = False
+    owned_reference = False
     try:
+        plan = _path_plan(ctx.input_path, ctx.workdir, output_pcm, output_aac)
+        assert plan.reference == reference and plan.versions == root
         for target in (output_pcm, output_aac, reference):
             if _validate_output_target(target, ctx.workdir, ctx.input_path, target.name) != target:
                 raise AudioDspValidationError("invalid_output_path", "音频输出父目录在处理期间发生变化")
         if root.is_symlink() or reference.is_symlink():
             raise AudioDspValidationError("invalid_output_path", "音频版本目录或引用不能是符号链接")
+        if reference.exists():
+            # Do not adopt/overwrite unknown content under a reference-shaped name.
+            try:
+                resolve_audio_pair(reference, timeout_s=max(.001, ctx.deadline - time.perf_counter()),
+                                   cancel_event=ctx.cancel_event, workdir=ctx.workdir)
+            except AudioDspValidationError as exc:
+                raise AudioDspError("publish_failed", "已有音频引用不完整，拒绝覆盖") from exc
         root.mkdir(exist_ok=True)
         destination.mkdir()
+        owned_destination = True
         pcm, aac = destination / "pcm.wav", destination / "aac.m4a"
         os.replace(staging_pcm, pcm)
         ctx.check()
@@ -2137,10 +2329,14 @@ def _publish_pair(ctx: _ExecutionContext, staging_pcm: Path, staging_aac: Path, 
         if len(payload) > MAX_MANIFEST_BYTES:
             raise AudioDspError("publish_failed", "音频版本引用超过固定大小上限")
         with temporary_reference.open("xb", buffering=0) as handle:
+            owned_reference = True
             _write_checked(ctx, handle, payload, MAX_MANIFEST_BYTES)
             os.fsync(handle.fileno())
         if ctx.snapshot_path is None or _hash_file_streaming(ctx, ctx.snapshot_path) != ctx.source_sha256:
             raise _source_changed()
+        assert ctx.result_factory is not None
+        prepared_result = ctx.result_factory(pcm, aac, reference)
+        prepared_result.to_json()  # Validate ALL public serialization before commit.
         with _source_commit_guard(ctx):
             _verify_source(ctx)
             ctx.check()  # Last cancellable operation; the following syscall wins a race.
@@ -2148,15 +2344,18 @@ def _publish_pair(ctx: _ExecutionContext, staging_pcm: Path, staging_aac: Path, 
             committed = True
             ctx.published_pair = (pcm, aac, reference)
             # There is intentionally no fallible/cancellable media work after commit.
+        return prepared_result
     except OSError as exc:
         raise AudioDspError("publish_failed", "无法原子发布音频版本引用，旧版本保持不变") from exc
     finally:
         if not committed:
             try:
-                temporary_reference.unlink(missing_ok=True)
+                if owned_reference:
+                    temporary_reference.unlink(missing_ok=True)
             except OSError:
                 pass  # A crash/locked orphan is never a consumable reference.
-            shutil.rmtree(destination, ignore_errors=True)
+            if owned_destination:
+                shutil.rmtree(destination, ignore_errors=True)
 
 
 # ---------------------------------------------------------------------------
@@ -2202,6 +2401,17 @@ def normalize_audio(
     cancel = _validate_cancel_event(cancel_event)
     preset = _preset_diagnostics()
     config_dict = _config_dict(config)
+    try:
+        _path_plan(input_p, workdir_p, output_pcm, output_aac)
+    except AudioDspValidationError as exc:
+        if exc.code != "output_namespace_collision":
+            raise
+        report = _base_processing_report(applied=False, mode="none", failure_reason=exc.code,
+                                         status="normalization_target_unmet")
+        return _make_result(ctx=None, preset=preset, config_dict=config_dict,
+                            status="normalization_target_unmet", mode="none",
+                            failure_reason=exc.code, expected_samples=expected,
+                            dynamic_processing=report, timeout_for_off=timeout)
     if config.mode == "off":
         report = _base_processing_report(
             applied=False, mode="off", failure_reason=None, status="off",
@@ -2406,9 +2616,8 @@ def normalize_audio(
                     "bypass_canonical_stream_match": True,
                 }
                 ctx.validated_pair_hashes = (pcm_file_sha, aac_file_sha)
-                _publish_pair(ctx, slot_pcm, slot_aac, output_pcm, output_aac)
                 final_output["published"] = True
-                return _make_result(
+                ctx.result_factory = lambda pcm, aac, reference: _make_result(
                     ctx=ctx, preset=preset, config_dict=config_dict,
                     status="silence_or_below_gate", mode="bypass_silence_or_below_gate",
                     target_met=False, failure_reason=None, bypass_reason=bypass_reason,
@@ -2416,9 +2625,10 @@ def normalize_audio(
                     output_pcm_sha256=pcm_file_sha, output_aac_sha256=aac_file_sha,
                     output_pcm_samples=pcm_stats["samples"],
                     output_aac_decoded_samples=aac_stats["samples"],
-                    dynamic_processing=report, pcm_output=output_pcm, aac_output=output_aac,
+                    dynamic_processing=report, pcm_output=pcm, aac_output=aac, pair_manifest=reference,
                     **common,
                 )
+                return _publish_pair(ctx, slot_pcm, slot_aac, output_pcm, output_aac)
             except _PipelineFailure as exc:
                 LOGGER.debug("bypass pipeline failure: %s", exc.code)
                 fail_report = _base_processing_report(
@@ -2805,9 +3015,8 @@ def normalize_audio(
             "aac_samples": last_attempt["aac_samples"],
         }
         ctx.validated_pair_hashes = (last_attempt["pcm_file_sha256"], last_attempt["aac_file_sha256"])
-        _publish_pair(ctx, last_slot_pcm, last_slot_aac, output_pcm, output_aac)
         final_output["published"] = True
-        return _make_result(
+        ctx.result_factory = lambda pcm, aac, reference: _make_result(
             ctx=ctx, preset=preset, config_dict=config_dict,
             status="target_met", mode=result_mode, target_met=True,
             failure_reason=None, mode_selection=mode_selection,
@@ -2816,9 +3025,10 @@ def normalize_audio(
             output_aac_sha256=last_attempt["aac_file_sha256"],
             output_pcm_samples=last_attempt["pcm_samples"],
             output_aac_decoded_samples=last_attempt["aac_samples"],
-            dynamic_processing=report, pcm_output=output_pcm, aac_output=output_aac,
+            dynamic_processing=report, pcm_output=pcm, aac_output=aac, pair_manifest=reference,
             pipeline_failure_code=pipeline_failure_code, **common,
         )
+        return _publish_pair(ctx, last_slot_pcm, last_slot_aac, output_pcm, output_aac)
     finally:
         if staging_dir is not None:
             shutil.rmtree(staging_dir, ignore_errors=True)
