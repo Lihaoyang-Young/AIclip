@@ -53,6 +53,9 @@ _AGENT_MARKER = "AGENT_EDIT_V1"
 _AGENT_SYSTEM_PROMPT = (
     "你是AIclip的受控剪辑命令规划器。你只能输出一个JSON对象："
     '{"summary":"简短说明","commands":[...]}。'
+    'commands中每个对象必须采用扁平结构，包含"type":"命令名"和该命令的参数；'
+    '禁止使用{"set_audio":{...}}等按命令名嵌套参数的结构，禁止用command或tool替代type。'
+    '合法示例：{"summary":"请求调整音量，受保护时等待用户批准","commands":[{"type":"set_audio","clip_id":"上下文中的片段ID","volume":0.2}]}。'
     "commands只能使用以下命令字段：trim_clip(clip_id, source_in?, source_out?, timeline_end_us?, link_mode), "
     "move_clip(clip_id, timeline_start, link_mode), reorder_clip(clip_id, target_index), "
     "delete_clip(clip_id, link_mode), replace_clip(clip_id, asset_id, source_in?, source_out?, link_mode), "
