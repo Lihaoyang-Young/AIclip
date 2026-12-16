@@ -1,5 +1,7 @@
 # 第三阶段需求追踪矩阵
 
+最新R030修复efe004b/4683d90已冻结，Developer精确PCM/packet、后端74/web97/E2E1通过，原Reviewer独立R2中；旧P001～003不由Developer自签关闭，AT/HC/R031仍未通过，来源见[恢复记录](evidence/RECOVERY_20261216.md)。
+
 当前R030独立退修2b02d12：P001 High精确AAC样本/PTS端点异常、P002 Medium预览能力声明、P003 Low非边界fade重存；最小隔离修复中，不由原66/web95/E2E绿签AT030。DSP模块结论不回写，不外推产品通过，详见[恢复记录](evidence/RECOVERY_20261216.md)。
 
 最新R030：产品b795f98/证据57834c2最短音频衔接Developer切片完成（后端66/web95/E2E1），独立产品复核中，不签AT030/听感/HC。R031产品避让/归一化仍未实现；DSP模块独立通过不替代产品验收。见[恢复记录](evidence/RECOVERY_20261216.md)。
