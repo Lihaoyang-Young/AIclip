@@ -1,0 +1,674 @@
+C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-phase3-du05\.venv\Lib\site-packages\fastapi\testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.
+  from starlette.testclient import TestClient as TestClient  # noqa
+CWD C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-recovery-du05-20261216 product root C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-recovery-du05-20261216
+{
+  "mode": "move",
+  "recovery_status": "succeeded",
+  "before_edit": {
+    "revision": 1,
+    "pending": true,
+    "video": [
+      {
+        "id": "clip-59771cdb10b19d9d03562abf",
+        "asset_id": "8b87012ce1024cfd85dc7ee504a21292",
+        "start": 0,
+        "in": 0,
+        "out": 1000000,
+        "group": "link-fa88bbf917a1061f7a99481b"
+      }
+    ],
+    "subs": []
+  },
+  "edited": {
+    "revision": 2,
+    "pending": true,
+    "video": [
+      {
+        "id": "clip-59771cdb10b19d9d03562abf",
+        "asset_id": "8b87012ce1024cfd85dc7ee504a21292",
+        "start": 1000000,
+        "in": 0,
+        "out": 1000000,
+        "group": "link-fa88bbf917a1061f7a99481b"
+      }
+    ],
+    "subs": []
+  },
+  "restored": {
+    "revision": 3,
+    "pending": false,
+    "video": [
+      {
+        "id": "clip-59771cdb10b19d9d03562abf",
+        "asset_id": "8b87012ce1024cfd85dc7ee504a21292",
+        "start": 1000000,
+        "in": 0,
+        "out": 1000000,
+        "group": "link-fa88bbf917a1061f7a99481b"
+      }
+    ],
+    "subs": [
+      {
+        "id": "clip-283ebc5e0411354c2ee4ca81",
+        "asset_id": "8b87012ce1024cfd85dc7ee504a21292",
+        "start": 1000000,
+        "in": 0,
+        "out": 900000,
+        "duration": 900000,
+        "group": "link-fa88bbf917a1061f7a99481b",
+        "text": "Test dialogue"
+      }
+    ]
+  },
+  "after_undo": {
+    "revision": 4,
+    "pending": false,
+    "video": [
+      {
+        "id": "clip-59771cdb10b19d9d03562abf",
+        "asset_id": "8b87012ce1024cfd85dc7ee504a21292",
+        "start": 0,
+        "in": 0,
+        "out": 1000000,
+        "group": "link-fa88bbf917a1061f7a99481b"
+      }
+    ],
+    "subs": [
+      {
+        "id": "clip-283ebc5e0411354c2ee4ca81",
+        "asset_id": "8b87012ce1024cfd85dc7ee504a21292",
+        "start": 1000000,
+        "in": 0,
+        "out": 900000,
+        "duration": 900000,
+        "group": "link-fa88bbf917a1061f7a99481b",
+        "text": "Test dialogue"
+      }
+    ]
+  },
+  "export": {
+    "job_status": "succeeded",
+    "error": null,
+    "result": {
+      "artifact_id": "8d7ede87564e43aea3bfd6c456b71988",
+      "effects": [
+        "��Ļ��д�뻭�棬����ʱֱ����ʾ"
+      ],
+      "expected_duration_us": 1900000,
+      "subtitles_vtt": "WEBVTT\n\n00:00:01.000 --> 00:00:01.900\nTest dialogue\n",
+      "timeline_id": "timeline-3362f783b2f64239bcfef535",
+      "timeline_revision": 4,
+      "warnings": []
+    },
+    "path": "runtime\\du05-recovery-r2\\100948952811\\r2move\\after-history-export.mp4",
+    "sha256": "8af8d441db241c10ed070978a2bf2c29f075c6af2ebbd2034fb8e979487a76a8"
+  },
+  "asr_calls": 1
+}
+{
+  "mode": "trim",
+  "recovery_status": "succeeded",
+  "before_edit": {
+    "revision": 1,
+    "pending": true,
+    "video": [
+      {
+        "id": "clip-df17e7004935090cc085e801",
+        "asset_id": "79e9a0d20cbb426182a4ba7e6dd1dbba",
+        "start": 0,
+        "in": 0,
+        "out": 1000000,
+        "group": "link-0b4ce491b4c52ec4825e3fa0"
+      }
+    ],
+    "subs": []
+  },
+  "edited": {
+    "revision": 2,
+    "pending": true,
+    "video": [
+      {
+        "id": "clip-df17e7004935090cc085e801",
+        "asset_id": "79e9a0d20cbb426182a4ba7e6dd1dbba",
+        "start": 0,
+        "in": 500000,
+        "out": 1000000,
+        "group": "link-0b4ce491b4c52ec4825e3fa0"
+      }
+    ],
+    "subs": []
+  },
+  "restored": {
+    "revision": 3,
+    "pending": false,
+    "video": [
+      {
+        "id": "clip-df17e7004935090cc085e801",
+        "asset_id": "79e9a0d20cbb426182a4ba7e6dd1dbba",
+        "start": 0,
+        "in": 500000,
+        "out": 1000000,
+        "group": "link-0b4ce491b4c52ec4825e3fa0"
+      }
+    ],
+    "subs": [
+      {
+        "id": "clip-614609943bf4d779d0cbecae",
+        "asset_id": "79e9a0d20cbb426182a4ba7e6dd1dbba",
+        "start": 0,
+        "in": 500000,
+        "out": 1000000,
+        "duration": 500000,
+        "group": "link-0b4ce491b4c52ec4825e3fa0",
+        "text": "Test dialogue"
+      }
+    ]
+  },
+  "after_undo": {
+    "revision": 4,
+    "pending": false,
+    "video": [
+      {
+        "id": "clip-df17e7004935090cc085e801",
+        "asset_id": "79e9a0d20cbb426182a4ba7e6dd1dbba",
+        "start": 0,
+        "in": 0,
+        "out": 1000000,
+        "group": "link-0b4ce491b4c52ec4825e3fa0"
+      }
+    ],
+    "subs": [
+      {
+        "id": "clip-614609943bf4d779d0cbecae",
+        "asset_id": "79e9a0d20cbb426182a4ba7e6dd1dbba",
+        "start": 0,
+        "in": 500000,
+        "out": 1000000,
+        "duration": 500000,
+        "group": "link-0b4ce491b4c52ec4825e3fa0",
+        "text": "Test dialogue"
+      }
+    ]
+  },
+  "export": {
+    "job_status": "succeeded",
+    "error": null,
+    "result": {
+      "artifact_id": "e588027a48a14c4a9d9afeca399a9cad",
+      "effects": [
+        "��Ļ��д�뻭�棬����ʱֱ����ʾ"
+      ],
+      "expected_duration_us": 1000000,
+      "subtitles_vtt": "WEBVTT\n\n00:00:00.000 --> 00:00:00.500\nTest dialogue\n",
+      "timeline_id": "timeline-1cdca972c1b140d8abfe0bd6",
+      "timeline_revision": 4,
+      "warnings": []
+    },
+    "path": "runtime\\du05-recovery-r2\\100948952811\\r2trim\\after-history-export.mp4",
+    "sha256": "36703e999a2337d2dad17b5806d3b2b49a060c098964ab8175e4231bd97423ee"
+  },
+  "asr_calls": 1
+}
+{
+  "mode": "replace",
+  "recovery_status": "succeeded",
+  "before_edit": {
+    "revision": 1,
+    "pending": true,
+    "video": [
+      {
+        "id": "clip-1fe13c41cac9e5619534df20",
+        "asset_id": "bdcd4e5e91e440c7b468f5590223cfc9",
+        "start": 0,
+        "in": 0,
+        "out": 1000000,
+        "group": "link-1e4ee4be1cf3443284116108"
+      }
+    ],
+    "subs": []
+  },
+  "edited": {
+    "revision": 2,
+    "pending": true,
+    "video": [
+      {
+        "id": "clip-1fe13c41cac9e5619534df20",
+        "asset_id": "0de7518230da4cc98ccb02bd486cd710",
+        "start": 0,
+        "in": 0,
+        "out": 1000000,
+        "group": "link-1e4ee4be1cf3443284116108"
+      }
+    ],
+    "subs": []
+  },
+  "restored": {
+    "revision": 3,
+    "pending": false,
+    "video": [
+      {
+        "id": "clip-1fe13c41cac9e5619534df20",
+        "asset_id": "0de7518230da4cc98ccb02bd486cd710",
+        "start": 0,
+        "in": 0,
+        "out": 1000000,
+        "group": "link-1e4ee4be1cf3443284116108"
+      }
+    ],
+    "subs": [
+      {
+        "id": "clip-0acb3da7f7b2eaafa0b408f4",
+        "asset_id": "0de7518230da4cc98ccb02bd486cd710",
+        "start": 0,
+        "in": 0,
+        "out": 900000,
+        "duration": 900000,
+        "group": "link-1e4ee4be1cf3443284116108",
+        "text": "Test dialogue"
+      }
+    ]
+  },
+  "after_undo": {
+    "revision": 4,
+    "pending": false,
+    "video": [
+      {
+        "id": "clip-1fe13c41cac9e5619534df20",
+        "asset_id": "bdcd4e5e91e440c7b468f5590223cfc9",
+        "start": 0,
+        "in": 0,
+        "out": 1000000,
+        "group": "link-1e4ee4be1cf3443284116108"
+      }
+    ],
+    "subs": [
+      {
+        "id": "clip-0acb3da7f7b2eaafa0b408f4",
+        "asset_id": "0de7518230da4cc98ccb02bd486cd710",
+        "start": 0,
+        "in": 0,
+        "out": 900000,
+        "duration": 900000,
+        "group": "link-1e4ee4be1cf3443284116108",
+        "text": "Test dialogue"
+      }
+    ]
+  },
+  "export": {
+    "job_status": "succeeded",
+    "error": null,
+    "result": {
+      "artifact_id": "f5f1aad6a7e54d2f960e4e67159bfb63",
+      "effects": [
+        "��Ļ��д�뻭�棬����ʱֱ����ʾ"
+      ],
+      "expected_duration_us": 1000000,
+      "subtitles_vtt": "WEBVTT\n\n00:00:00.000 --> 00:00:00.900\nTest dialogue\n",
+      "timeline_id": "timeline-e813754e27554498ab03fc4e",
+      "timeline_revision": 4,
+      "warnings": []
+    },
+    "path": "runtime\\du05-recovery-r2\\100948952811\\r2replace\\after-history-export.mp4",
+    "sha256": "5721ef7100ca891ee8a727a01ea0efcdc3017aa9384ced13074720f346fb1cae"
+  },
+  "asr_calls": 1
+}
+{
+  "mode": "delete",
+  "recovery_status": "succeeded",
+  "before_edit": {
+    "revision": 2,
+    "pending": true,
+    "video": [
+      {
+        "id": "clip-8a76911b12c6a4fa5a394954",
+        "asset_id": "620f0895030c4e8ca882639f13534216",
+        "start": 0,
+        "in": 0,
+        "out": 1000000,
+        "group": "link-417066f2a7a0c600cfed6a59"
+      },
+      {
+        "id": "clip-257783ee77da4f3b9839c9b8",
+        "asset_id": "de7dee6d5b6d451690d97c41365ef096",
+        "start": 1000000,
+        "in": 0,
+        "out": 1000000,
+        "group": "link-77d89e51de4d46e0ad4717de"
+      }
+    ],
+    "subs": []
+  },
+  "edited": {
+    "revision": 3,
+    "pending": true,
+    "video": [
+      {
+        "id": "clip-257783ee77da4f3b9839c9b8",
+        "asset_id": "de7dee6d5b6d451690d97c41365ef096",
+        "start": 1000000,
+        "in": 0,
+        "out": 1000000,
+        "group": "link-77d89e51de4d46e0ad4717de"
+      }
+    ],
+    "subs": []
+  },
+  "restored": {
+    "revision": 4,
+    "pending": false,
+    "video": [
+      {
+        "id": "clip-257783ee77da4f3b9839c9b8",
+        "asset_id": "de7dee6d5b6d451690d97c41365ef096",
+        "start": 1000000,
+        "in": 0,
+        "out": 1000000,
+        "group": "link-77d89e51de4d46e0ad4717de"
+      }
+    ],
+    "subs": [
+      {
+        "id": "clip-e1e3393e6eb92fe5bac62e88",
+        "asset_id": "de7dee6d5b6d451690d97c41365ef096",
+        "start": 1000000,
+        "in": 0,
+        "out": 900000,
+        "duration": 900000,
+        "group": "link-77d89e51de4d46e0ad4717de",
+        "text": "Test dialogue"
+      }
+    ]
+  },
+  "after_undo": {
+    "revision": 5,
+    "pending": false,
+    "video": [
+      {
+        "id": "clip-8a76911b12c6a4fa5a394954",
+        "asset_id": "620f0895030c4e8ca882639f13534216",
+        "start": 0,
+        "in": 0,
+        "out": 1000000,
+        "group": "link-417066f2a7a0c600cfed6a59"
+      },
+      {
+        "id": "clip-257783ee77da4f3b9839c9b8",
+        "asset_id": "de7dee6d5b6d451690d97c41365ef096",
+        "start": 1000000,
+        "in": 0,
+        "out": 1000000,
+        "group": "link-77d89e51de4d46e0ad4717de"
+      }
+    ],
+    "subs": [
+      {
+        "id": "clip-e1e3393e6eb92fe5bac62e88",
+        "asset_id": "de7dee6d5b6d451690d97c41365ef096",
+        "start": 1000000,
+        "in": 0,
+        "out": 900000,
+        "duration": 900000,
+        "group": "link-77d89e51de4d46e0ad4717de",
+        "text": "Test dialogue"
+      }
+    ]
+  },
+  "asr_calls": 1
+}
+{
+  "mode": "redo",
+  "recovery_status": "succeeded",
+  "before_edit": {
+    "revision": 2,
+    "pending": true,
+    "video": [
+      {
+        "id": "clip-f3d10a1961cf3332e6ec7cda",
+        "asset_id": "d25273b00d22413c9049c1904070baa4",
+        "start": 0,
+        "in": 0,
+        "out": 1000000,
+        "group": "link-67f983849ced4dd99141e26f"
+      },
+      {
+        "id": "clip-bf95a49212034f169ccb0eb6",
+        "asset_id": "c8a21447480b407297c2ea9cdda2b9e2",
+        "start": 1000000,
+        "in": 0,
+        "out": 1000000,
+        "group": "link-922f682ec7514a4192bb9bf2"
+      }
+    ],
+    "subs": []
+  },
+  "edited": {
+    "revision": 4,
+    "pending": true,
+    "video": [
+      {
+        "id": "clip-f3d10a1961cf3332e6ec7cda",
+        "asset_id": "d25273b00d22413c9049c1904070baa4",
+        "start": 0,
+        "in": 0,
+        "out": 1000000,
+        "group": "link-67f983849ced4dd99141e26f"
+      },
+      {
+        "id": "clip-bf95a49212034f169ccb0eb6",
+        "asset_id": "c8a21447480b407297c2ea9cdda2b9e2",
+        "start": 1000000,
+        "in": 0,
+        "out": 1000000,
+        "group": "link-922f682ec7514a4192bb9bf2"
+      }
+    ],
+    "subs": []
+  },
+  "restored": {
+    "revision": 5,
+    "pending": false,
+    "video": [
+      {
+        "id": "clip-f3d10a1961cf3332e6ec7cda",
+        "asset_id": "d25273b00d22413c9049c1904070baa4",
+        "start": 0,
+        "in": 0,
+        "out": 1000000,
+        "group": "link-67f983849ced4dd99141e26f"
+      },
+      {
+        "id": "clip-bf95a49212034f169ccb0eb6",
+        "asset_id": "c8a21447480b407297c2ea9cdda2b9e2",
+        "start": 1000000,
+        "in": 0,
+        "out": 1000000,
+        "group": "link-922f682ec7514a4192bb9bf2"
+      }
+    ],
+    "subs": [
+      {
+        "id": "clip-4f6069a42e953662d45cdab0",
+        "asset_id": "d25273b00d22413c9049c1904070baa4",
+        "start": 0,
+        "in": 0,
+        "out": 900000,
+        "duration": 900000,
+        "group": "link-67f983849ced4dd99141e26f",
+        "text": "Test dialogue"
+      },
+      {
+        "id": "clip-c17e21a3035c012d5ea19873",
+        "asset_id": "c8a21447480b407297c2ea9cdda2b9e2",
+        "start": 1000000,
+        "in": 0,
+        "out": 900000,
+        "duration": 900000,
+        "group": "link-922f682ec7514a4192bb9bf2",
+        "text": "Test dialogue"
+      }
+    ]
+  },
+  "after_redo": {
+    "revision": 6,
+    "pending": false,
+    "video": [
+      {
+        "id": "clip-bf95a49212034f169ccb0eb6",
+        "asset_id": "c8a21447480b407297c2ea9cdda2b9e2",
+        "start": 1000000,
+        "in": 0,
+        "out": 1000000,
+        "group": "link-922f682ec7514a4192bb9bf2"
+      }
+    ],
+    "subs": [
+      {
+        "id": "clip-4f6069a42e953662d45cdab0",
+        "asset_id": "d25273b00d22413c9049c1904070baa4",
+        "start": 0,
+        "in": 0,
+        "out": 900000,
+        "duration": 900000,
+        "group": "link-67f983849ced4dd99141e26f",
+        "text": "Test dialogue"
+      },
+      {
+        "id": "clip-c17e21a3035c012d5ea19873",
+        "asset_id": "c8a21447480b407297c2ea9cdda2b9e2",
+        "start": 1000000,
+        "in": 0,
+        "out": 900000,
+        "duration": 900000,
+        "group": "link-922f682ec7514a4192bb9bf2",
+        "text": "Test dialogue"
+      }
+    ]
+  },
+  "export": {
+    "job_status": "succeeded",
+    "error": null,
+    "result": {
+      "artifact_id": "2a87b1acdc99449f9e1cb006a9fe8191",
+      "effects": [
+        "��Ļ��д�뻭�棬����ʱֱ����ʾ"
+      ],
+      "expected_duration_us": 2000000,
+      "subtitles_vtt": "WEBVTT\n\n00:00:00.000 --> 00:00:00.900\nTest dialogue\n\n00:00:01.000 --> 00:00:01.900\nTest dialogue\n",
+      "timeline_id": "timeline-a9894894ac4a415d82df62ae",
+      "timeline_revision": 6,
+      "warnings": []
+    },
+    "path": "runtime\\du05-recovery-r2\\100948952811\\r2redo\\after-history-export.mp4",
+    "sha256": "5e5ca2ad4b44752c48d74540528aa37828079d7a7a916a615ad323415bd5a633"
+  },
+  "asr_calls": 2
+}
+{
+  "mode": "manual",
+  "recovery_status": "succeeded",
+  "before_edit": {
+    "revision": 1,
+    "pending": true,
+    "video": [
+      {
+        "id": "clip-b12cf80e1d0d2fcc89123e76",
+        "asset_id": "539ceebd34e84a9894c70ffd5ad41e04",
+        "start": 0,
+        "in": 0,
+        "out": 1000000,
+        "group": "link-022c869bc332b78be0f8441b"
+      }
+    ],
+    "subs": []
+  },
+  "edited": {
+    "revision": 2,
+    "pending": true,
+    "video": [
+      {
+        "id": "clip-b12cf80e1d0d2fcc89123e76",
+        "asset_id": "539ceebd34e84a9894c70ffd5ad41e04",
+        "start": 0,
+        "in": 0,
+        "out": 1000000,
+        "group": "link-022c869bc332b78be0f8441b"
+      }
+    ],
+    "subs": [
+      {
+        "id": "clip-1dc05c439b234833960b0d01",
+        "asset_id": null,
+        "start": 100000,
+        "in": 0,
+        "out": 500000,
+        "duration": 500000,
+        "group": null,
+        "text": "MANUAL"
+      }
+    ]
+  },
+  "restored": {
+    "revision": 3,
+    "pending": false,
+    "video": [
+      {
+        "id": "clip-b12cf80e1d0d2fcc89123e76",
+        "asset_id": "539ceebd34e84a9894c70ffd5ad41e04",
+        "start": 0,
+        "in": 0,
+        "out": 1000000,
+        "group": "link-022c869bc332b78be0f8441b"
+      }
+    ],
+    "subs": [
+      {
+        "id": "clip-35aa786f1789056fbc1677df",
+        "asset_id": "539ceebd34e84a9894c70ffd5ad41e04",
+        "start": 0,
+        "in": 0,
+        "out": 900000,
+        "duration": 900000,
+        "group": "link-022c869bc332b78be0f8441b",
+        "text": "Test dialogue"
+      },
+      {
+        "id": "clip-1dc05c439b234833960b0d01",
+        "asset_id": null,
+        "start": 100000,
+        "in": 0,
+        "out": 500000,
+        "duration": 500000,
+        "group": null,
+        "text": "MANUAL"
+      }
+    ]
+  },
+  "after_undo": {
+    "revision": 4,
+    "pending": false,
+    "video": [
+      {
+        "id": "clip-b12cf80e1d0d2fcc89123e76",
+        "asset_id": "539ceebd34e84a9894c70ffd5ad41e04",
+        "start": 0,
+        "in": 0,
+        "out": 1000000,
+        "group": "link-022c869bc332b78be0f8441b"
+      }
+    ],
+    "subs": [
+      {
+        "id": "clip-35aa786f1789056fbc1677df",
+        "asset_id": "539ceebd34e84a9894c70ffd5ad41e04",
+        "start": 0,
+        "in": 0,
+        "out": 900000,
+        "duration": 900000,
+        "group": "link-022c869bc332b78be0f8441b",
+        "text": "Test dialogue"
+      }
+    ]
+  },
+  "asr_calls": 1
+}

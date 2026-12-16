@@ -233,6 +233,9 @@ test("Chromium edits each Timeline operation with immediate preview and real FFm
   await page.getByRole("button", { name: /视频 V1 edit-red\.mp4 0\.000秒/ }).click();
   await page.getByLabel("成片位置（秒）").fill("0.25");
   await page.getByRole("button", { name: "保存位置" }).click();
+  // Wait for the actual edit acknowledgement before freezing the export
+  // expectation; clicking export itself waits until the save lock releases.
+  await expect(page.getByRole("button", { name: /视频 V1 edit-red\.mp4 0\.250秒/ })).toBeVisible();
   const final = await exportAndDecode(page, "11-video-move", testInfo, outputDir);
   expect(exportRequests).toHaveLength(10);
   const finalWorkspace = await workspace(page);
