@@ -1,0 +1,48 @@
+........................................................................ [ 53%]
+......................................F.......ss...............          [100%]
+================================== FAILURES ===================================
+__ test_interprocess_guard_rejects_writers_and_recovers_after_process_death ___
+
+case = (WindowsPath('C:/Users/lpp/AppData/Local/Temp/opencode/AIclip-recovery-du07-fixes-20261216/runtime/dsp-review-fixes-20.../AIclip-recovery-du07-fixes-20261216/runtime/dsp-review-fixes-20261216/final-01/test_interprocess_guard_reject0/work'))
+
+>   ???
+
+tests\p3\test_du07_dsp_review_fixes.py:494: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+server\audio_dsp.py:2191: in normalize_audio
+    if not isinstance(config, NormalizationConfig):
+        ^^^^^^^^^^^^^^^^^
+C:\Program Files\WindowsApps\PythonSoftwareFoundation.Python.3.13_3.13.3824.0_x64__qbz5n2kfra8p0\Lib\contextlib.py:141: in __enter__
+    return next(self.gen)
+           ^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+workdir = WindowsPath('C:/Users/lpp/AppData/Local/Temp/opencode/AIclip-recovery-du07-fixes-20261216/runtime/dsp-review-fixes-20261216/final-01/test_interprocess_guard_reject0/work')
+
+    @contextmanager
+    def _workdir_guard(workdir: Path):
+        """Kernel-owned lock: released on process death, no stale-lock deletion."""
+        if os.name == "nt":
+            import ctypes
+            kernel = ctypes.WinDLL("kernel32", use_last_error=True)
+            kernel.CreateFileW.argtypes = [ctypes.c_wchar_p, ctypes.c_ulong, ctypes.c_ulong,
+                                          ctypes.c_void_p, ctypes.c_ulong, ctypes.c_ulong, ctypes.c_void_p]
+            kernel.CreateFileW.restype = ctypes.c_void_p
+            kernel.CloseHandle.argtypes = [ctypes.c_void_p]
+            lock_path = workdir / ".audio.lock"
+            if lock_path.is_symlink():
+                raise AudioDspResourceError("workdir_lock_failed", "闊抽鐩綍閿佽矾寰勬棤鏁?)
+            # No sharing, delete on close/process death, open reparse point itself.
+            # Unlike a recursive named mutex, this also rejects same-thread reentry
+            # and works across Windows logon sessions without a stale-lock protocol.
+            handle = kernel.CreateFileW(str(lock_path), 0xc0010000, 0, None, 4,
+                                        0x04000000 | 0x00200000 | 0x100, None)
+            if handle == ctypes.c_void_p(-1).value:
+                code = "workdir_busy" if ctypes.get_last_error() in (32, 33) else "workdir_lock_failed"
+>               raise AudioDspResourceError(code, "鏃犳硶鐙崰闅旂闊抽宸ヤ綔鐩綍")
+E               server.audio_dsp.AudioDspResourceError: 鏃犳硶鐙崰闅旂闊抽宸ヤ綔鐩綍
+
+server\audio_dsp.py:1483: AudioDspResourceError
+=========================== short test summary info ===========================
+FAILED tests/p3/test_du07_dsp_review_fixes.py::test_interprocess_guard_rejects_writers_and_recovers_after_process_death
+1 failed, 132 passed, 2 skipped, 9 deselected in 489.00s (0:08:09)

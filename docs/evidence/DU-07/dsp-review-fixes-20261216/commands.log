@@ -1,0 +1,74 @@
+# DU07 internal DSP review repairs — local commands, Windows / 2026-12-16
+# cwd for every test: C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-recovery-du07-fixes-20261216
+# PY = C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-phase3-du05\.venv\Scripts\python.exe
+# E = docs/evidence/DU-07/dsp-review-fixes-20261216
+# R = runtime/dsp-review-fixes-20261216
+# No dependencies installed. No push, PR, merge, providers, ports, private media or .env.
+
+git worktree add -b fix/phase3-du07-dsp-review-20261216 C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-recovery-du07-fixes-20261216 f3492b6af78f26bc59a1a1865d587ee0c8009c3c
+git diff 659497f474beba3eaf870c6a4ad808170671e2c2 f3492b6 -- server/audio_dsp.py tests/p3/test_du07_dsp_helpers.py tests/p3/test_du07_dsp_normalize.py
+# Saved baseline-product.diff; read all source/tests, D1, requirements and original logs.
+
+PY -m pytest -q E/test_independent.py E/test_followup.py --basetemp=R/baseline
+# baseline-red.log: 2 failed / 27 errors (missing basetemp parent). Preserved.
+New-Item -ItemType Directory -Force runtime/dsp-review-fixes-20261216
+PY -m pytest -q E/test_independent.py E/test_followup.py --basetemp=R/baseline-02 --junitxml=E/baseline-red-02.xml
+# baseline-red-02.log: 10 failed / 17 passed / 2 skipped, 87.42s.
+# Exact original five red cases repeat twice. baseline-red-records/ preserves raw JSON
+# BEFORE later unaffected original cases were rerun. Original scripts byte-identical.
+
+# Smoke iterations before frozen repair commit; failures retained in smoke-01/02/03.log:
+# - Windows stat vs fstat ctime differ (creation vs change), use identity/mtime + SHA.
+# - nonseekable WAV headers need fixed RIFF/data/fact sizes for strict -xerror reads.
+# - Windows fsync requires writable media handle (r+b).
+PY -m pytest -q tests/p3/test_du07_dsp_helpers.py tests/p3/test_du07_dsp_normalize.py -k "half_second or n04 or duplicate_stereo or pure or curve or crossfade or config" --basetemp=R/smoke-01
+PY -m pytest -q tests/p3/test_du07_dsp_helpers.py tests/p3/test_du07_dsp_normalize.py -k "half_second or n04 or duplicate_stereo or curve or crossfade or config" --basetemp=R/smoke-02
+PY -m pytest -q tests/p3/test_du07_dsp_helpers.py tests/p3/test_du07_dsp_normalize.py -k "half_second or n04 or duplicate_stereo or curve or crossfade or config" --basetemp=R/smoke-03
+
+PY -m pytest -q tests/p3/test_du07_dsp_review_fixes.py tests/p3/test_du07_dsp_helpers.py tests/p3/test_du07_dsp_normalize.py -k "review_fixes or half_second or n04 or duplicate_stereo" --basetemp=R/fixes-01 --junitxml=E/fixes-01.xml
+# 1 failed / 71 passed / 12 teardown errors, 119.13s.
+# Test instrumentation repairs, NOT protection-assert weakening:
+# Windows OS deny-delete maps to error 5 OR 32; raw original replace still fails.
+# Numeric test IDs/evidence filenames must not contain a 1001-digit parameter.
+
+PY -m pytest -q tests/p3/test_du07_dsp_helpers.py tests/p3/test_du07_dsp_normalize.py --basetemp=R/formal-01 --junitxml=E/formal-01.xml
+# formal-01.log: 42 passed, 195.85s.
+PY -m pytest -q tests/p3/test_du07_dsp_review_fixes.py -k "r003 or high_volume" --basetemp=R/fixes-02 --junitxml=E/fixes-02.xml
+# fixes-02.log: 37 passed / 31 deselected, 1.86s.
+
+PY -m pytest -q tests/p3/test_du07_dsp_helpers.py tests/p3/test_du07_dsp_normalize.py tests/p3/test_du07_dsp_review_fixes.py E/test_independent.py E/test_followup.py -k "not test_locked_second_destination_preserves_both_previous_outputs and not test_locked_first_destination_leaves_previous_outputs_unchanged and not test_cancel_between_pair_replacements_does_not_publish_success and not test_source_replacement_cannot_publish_under_old_input_digest and not test_source_growth_is_stopped_before_exceeding_reserved_disk_budget" --basetemp=R/final-01 --junitxml=E/final-01.xml
+# final-01.log: 1 failed / 132 passed / 2 skipped / 9 deselected, 489.00s.
+# This INTERMEDIATE run deliberately excluded obsolete v1 API expectations,
+# NOT accepted as final repair coverage. All are migrated in test_reviewer_v2.py.
+# Worker-crash instrumentation killed only Windows venv launcher, not its actual
+# interpreter; corrected using the exact child handshake PID + TerminateProcess.
+# Code/test edits occurred while this intermediate run was alive; do NOT treat it
+# as a fixed-SHA proof. The later final-02 is the fixed-SHA full no-deselection run.
+
+PY -m pytest -q tests/p3/test_du07_dsp_review_fixes.py -k "commit_fence or permission_failure or defined_commit_boundary or guard_rejects" --basetemp=R/fence-01 --junitxml=E/fence-01.xml
+# fence-01.log: 2 failed / 6 passed / 67 deselected, 25.44s.
+# Final source fence really rejected in-place write as PermissionError errno13
+# (CPython did not attach winerror). Launcher/worker PID instrumentation above fixed.
+PY -m pytest -q tests/p3/test_du07_dsp_review_fixes.py -k "interprocess_guard or commit_fence" --basetemp=R/fence-02
+# fence-02.log: 3 passed / 72 deselected, 12.09s.
+
+PY -m pytest -q tests/p3/test_du07_dsp_review_fixes.py E/test_reviewer_v2.py -k "test_locked or cancel_between or source_replacement or source_growth or commit_fence or concurrent_mutation or real_first" --basetemp=R/migration-01 --junitxml=E/migration-01.xml
+# migration-01.log: 18 passed / 96 deselected, 70.94s.
+
+git diff --check
+PY -m py_compile server/audio_dsp.py server/audio_dsp_mux.py tests/p3/test_du07_dsp_review_fixes.py
+git commit -m "fix: bind DU07 DSP to frozen input and atomic pair references"
+# Fixed product/tests SHA: d7b6123 (full SHA in target-commit.txt).
+
+# FINAL fixed-SHA run. AICLIP_DSP_FIX_EVIDENCE=E/final-02-records; PYTHONUTF8=1.
+PY -m pytest -q tests/p3/test_du07_dsp_helpers.py tests/p3/test_du07_dsp_normalize.py tests/p3/test_du07_dsp_review_fixes.py E/test_reviewer_v2.py --basetemp=R/final-02 --junitxml=E/final-02.xml
+# Final result belongs ONLY to final-02.log/XML and generated final-02-records/.
+# ALL original reviewer cases included via explicit v2 adapters. No deselection.
+# Actual final result: 154 passed / 2 skipped, 576.77s; fixed d7b6123.
+# Raw actual child commands/PIDs/rc are in final-02-records/commands-*.json and
+# final-02-records/reviewer-v2/followup-raw-commands.jsonl.
+PY E/audit_final.py
+# final-audit.json/log: 42 formal + 81 strict + 31 migrated Reviewer passed,
+# 2 original Windows symlink privilege skips, 177 strict JSONs, 1694 reaped
+# recorded child commands, 452 synthetic media hash records / 571605992 bytes.
+# No product/test delta since target fixed SHA. No independent R2 claim.

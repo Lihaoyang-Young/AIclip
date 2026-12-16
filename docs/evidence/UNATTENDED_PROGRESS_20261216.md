@@ -1,5 +1,9 @@
 # 无人值守运行交接（持续更新）
 
+### 最新：DSP修复候选d7b6123已归档，独立R2中
+
+已核对产品d7b6123、证据65f0d13及空产品差异。Developer154过/2skip，修复原子pair发布、冻结输入/在线硬配额、超大整数及有界日志；原红保留，2h/POSIX/产品集成未验。原Reviewer在新隔离worktree固定65f0d13复审，替换已完成Developer，不增加并发。当前不关闭R001～R003或签DU07通过。详见[恢复记录](RECOVERY_20261216.md)和[修复摘要](DU-07/dsp-review-fixes-20261216/summary.md)。
+
 ### 当前状态：DU05 F02退修；DU06与Storage审查均已安全暂挂
 
 DU05固定4180285独立R2不通过：新增F02 High（null-group恢复字幕无法随linked move/delete，真实黑场/VTT确认）；原F01六变体过但E6整体不关闭。原Developer已在新F02修复工作区续修。DU06固定72871b1独立根295＋9过、664.78秒；前端90过/1失败保留、build未执行，R1未完成。DU06与Storage Unicode Reviewer均已结束在途命令并暂挂，不补开任务；主1＋F02/DSP/消费链修复3路逐步收敛总并发4。详见[恢复记录](RECOVERY_20261216.md)；下方“复审中”等是先前时点，不替代最新暂挂/退修状态。
