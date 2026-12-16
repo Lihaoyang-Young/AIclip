@@ -45,7 +45,7 @@ def main():
         "head": subprocess.check_output(["git", "rev-parse", "HEAD"], text=True).strip(),
         "files_sha256": {
             str(path.relative_to(ROOT)): hashlib.sha256(path.read_bytes()).hexdigest()
-            for pattern in ["server/*.py", "core/*.py", "tests/p3/test_storage*paths.py"]
+            for pattern in ["server/*.py", "core/*.py", "tests/**/*.py"]
             for path in ROOT.glob(pattern)
         },
     }

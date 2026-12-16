@@ -616,7 +616,7 @@ class AssetService:
                     args.extend(["-c:a", "aac", "-ar", "48000", "-ac", "2"])
                 else:
                     args.append("-an")
-                args.append(str(staging))
+                args.append(str(io_path(staging)))
                 _run("ffmpeg", "生成浏览器代理", args)
                 _run("ffmpeg", "完整解码浏览器代理", [
                     "-v", "error", "-xerror", "-i", str(staging), "-f", "null", "-",

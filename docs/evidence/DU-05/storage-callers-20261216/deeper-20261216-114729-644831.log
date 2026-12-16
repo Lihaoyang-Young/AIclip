@@ -1,0 +1,26 @@
+......                                                                   [100%]
+============================== warnings summary ===============================
+..\AIclip-phase3-du05\.venv\Lib\site-packages\fastapi\testclient.py:1
+  C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-phase3-du05\.venv\Lib\site-packages\fastapi\testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.
+    from starlette.testclient import TestClient as TestClient  # noqa
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=================================== PASSES ====================================
+_________ test_workspace_reassesses_after_chat_and_keeps_previous_mp4 _________
+---------------------------- Captured stderr call -----------------------------
+2026-12-16 11:47:34.380 WARNING streamlit.runtime.scriptrunner_utils.script_run_context: Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+------------------------------ Captured log call ------------------------------
+WARNING  streamlit.runtime.scriptrunner_utils.script_run_context:script_run_context.py:542 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+_____________ test_switching_to_auto_continues_pending_workspace ______________
+---------------------------- Captured stderr call -----------------------------
+2026-12-16 11:47:37.889 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+------------------------------ Captured log call ------------------------------
+WARNING  streamlit.runtime.scriptrunner_utils.script_run_context:script_run_context.py:542 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+=========================== short test summary info ===========================
+PASSED tests/test_app.py::test_workspace_reassesses_after_chat_and_keeps_previous_mp4
+PASSED tests/test_app.py::test_switching_to_auto_continues_pending_workspace
+PASSED tests/p3/test_du03_workflow.py::test_delete_completed_project_removes_approvals_artifact_and_media
+PASSED tests/p3/test_du03_workflow.py::test_music_mix_fade_and_missing_or_corrupt_music_fallback[missing]
+PASSED tests/p3/test_du03_workflow.py::test_music_mix_fade_and_missing_or_corrupt_music_fallback[corrupt]
+PASSED tests/p3/test_du04_boundaries.py::test_asset_missing_corrupt_changed_export_failure_and_legacy_rejection
+6 passed, 1 warning in 34.92s

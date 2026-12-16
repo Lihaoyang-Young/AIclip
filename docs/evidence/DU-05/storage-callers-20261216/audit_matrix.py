@@ -50,19 +50,20 @@ def main():
             "xml": str(path), "mode": metadata["mode"],
             "basetemp": metadata["basetemp"], "elapsed_s": metadata["elapsed_s"],
             "returncode": metadata["returncode"],
-            "junit_status_counts_including_subtests": dict(Counter(values.values())),
+            "case_status_counts": dict(Counter(values.values())),
+            "junit_declared_tests_including_subtests": int(ET.parse(path).find("testsuite").attrib["tests"]),
             "not_passed": [{"node": node, "status": status} for node, status in values.items() if status != "passed"],
         })
     assert collections[0] == collections[1] == collections[2], "collection drift"
     assert hashes[0] == hashes[1] == hashes[2], "different tested source bytes"
     baseline = ROOT / "docs/evidence/DU-05/storage-long-paths-20261216"
-    original = json.loads((baseline / "previous-43-comparison-02.json").read_text())
+    original = json.loads((baseline / "previous-43-comparison-02.json").read_text(encoding="utf-8"))
     c7, _ = rows(baseline / "root-20261216-101922-41eb9368.xml")
     old34 = [node for node, status in c7.items() if status in {"failure", "error"}]
     old43 = [row["node"] for row in original["comparison"]]
     result = {
         "same_complete_collection": True, "same_final_source_bytes": True,
-        "collection_entries_including_subtests": sum(collections[0].values()),
+        "collection_case_nodes": sum(collections[0].values()),
         "runs": runs,
         "original_43": [{"node": node, "statuses": [rows(path)[0].get(node, "not_collected") for path in paths]} for node in old43],
         "c7a01_34": [{"node": node, "statuses": [rows(path)[0].get(node, "not_collected") for path in paths]} for node in old34],

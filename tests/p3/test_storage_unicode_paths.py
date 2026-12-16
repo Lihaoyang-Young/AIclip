@@ -50,11 +50,15 @@ def only(target, body):
 @pytest.fixture
 def astral_root(tmp_path):
     # Match Reviewer's 238-code-point / 288-unit target, not a shorter workaround.
-    padding = 228 - len(str(tmp_path)) - 1 - 50
-    assert padding >= 0, "run this targeted check with a short, fresh basetemp"
+    # Keep the Reviewer's EXACT 238/288 case whenever the unchanged tmp_path
+    # permits it. A deeper root must test a LONGER path, never relocate/shorten.
+    target_characters = max(238, len(str(tmp_path)) + 1 + 50 + len("/asset.dat") + 1)
+    padding = target_characters - len("/asset.dat") - len(str(tmp_path)) - 1 - 50
+    assert padding >= 0
     root = tmp_path / ("\U0001f3ac" * 50 + "x" * padding)
     target = root / "asset.dat"
-    assert len(str(target)) == 238 and units(target) == 288
+    assert len(str(target)) == target_characters and units(target) == target_characters + 50
+    assert target_characters >= 238 and units(target) >= 288
     assert all(units(part) <= 255 for part in root.parts)
     print({"target_characters": len(str(target)), "target_utf16_units": units(target),
            "root_characters": len(str(root)), "root_utf16_units": units(root),

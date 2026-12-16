@@ -12,7 +12,7 @@ from threading import RLock
 from typing import Literal
 
 from .analyzer import analyze
-from .filesystem import io_path
+from .filesystem import comparison_path, io_path
 from .creation import ASSESSMENT_CONTRACT, CreationPlan, parse_creation
 from .pipeline import probe_uploads, publish_plan
 from .scene import SceneSkill
@@ -339,7 +339,9 @@ class Workspace:
             self.last_success = result
             self.artifact_revision = validation.revision
             self.stage = "complete"
-            self._event("publish", "completed", artifact=str(result.output_path.relative_to(self.directory)))
+            self._event("publish", "completed", artifact=str(
+                comparison_path(result.output_path).relative_to(comparison_path(self.directory))
+            ))
             return result
 
     def advance(self) -> None:
