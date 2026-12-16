@@ -1,4 +1,4 @@
-# DU-07 R031 实现与本地实测证据（固定产品/测试 SHA 087b0d5）
+# DU-07 R031 实现与本地实测证据（固定产品/测试 SHA 77a1e0a）
 
 日期：2026-12-16  
 状态：**Developer 实现与本地实测完成，待独立 Reviewer 对固定新 SHA 复查；不自签 R031、AT031、完整 DU-07、HC-07。** 仅收敛 R031（自动避让+最终混音归一化+用户手改保护），未扩 R031/DU08/高级DSP/新关系表/新模型/独立调度器；未操作 DU09/DU10/main；未 push/PR/合并/公网/付费Provider/读取 `.env` 旧Key/私有媒体/18004/陌生进程。
@@ -7,9 +7,9 @@
 
 - 基线：`4683d900238948679f4f389b66836c7c470535bf`（R030 R2固定证据，产品 `efe004b`；R030切片独立R2证据 `2103d56` 仅R030，不等同完整DU07）。
 - D1原契约：`3b0d6bad1d2178f6d211eb0ce9496cfe5678cd93`；D1补充01（实现前提交，纠正旧hash/stale/重试/同意scope/全局目标/侧链保护）：`9989a7a0dc84ca97a464c3189fc8d9b9f0533992`；原 `contract-d1.md`/`probes/` 首红未覆盖。
-- **最终固定产品/测试 SHA：`087b0d5f3a0f865ed675e2f52ac00562e1d038ab`**（branch `feat/phase3-du07-r031-20261216`，worktree `C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-du07-r031-20261216`）。
+- **最终固定产品/测试 SHA：`77a1e0a77e2ca20d5e1e331cfa346439199398ae`**（branch `feat/phase3-du07-r031-20261216`，worktree `C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-du07-r031-20261216`）。
 - 验证使用原 DU05 venv 绝对路径、`PYTHONPATH=<worktree>`、已有 PATH FFmpeg/FFprobe，`web/node_modules` 为本地 junction 指向既有锁一致副本，无安装新依赖。E2E 端口15673/18602/19691启动前查无占用、`reuseExistingServer=false`，结束后无残留。
-- 固定 SHA 后仅新增本 `implementation/` 证据文件；`git diff 087b0d5 -- server tests/p3 web/src web/e2e contracts docs/ARCHITECTURE.md docs/RTM.md docs/ROADMAP.md docs/DECISIONS.md README.md` 为空。DSP两模块及4份正式DSP tests相对`4683d90`（已审`163a503`字节）diff为空。
+- 固定 SHA 后仅新增本 `implementation/` 证据文件；`git diff 77a1e0a -- server tests/p3 web/src web/e2e contracts docs/ARCHITECTURE.md docs/RTM.md docs/ROADMAP.md docs/DECISIONS.md README.md` 为空。DSP两模块及4份正式DSP tests相对`4683d90`（已审`163a503`字节）diff为空。
 
 ## 实现摘要
 
@@ -37,7 +37,7 @@
    - ducking或normalize开启时 TimelinePreview/WorkspacePage 标“渲染预览”，RenderedPreview使用低清真实任务并复用相同renderer/Registry/preset；低清preview缓存键含canonical timeline/ref/assets/Registry du07.1/config(compiler+normalization preset/algorithm)/permission；旧du06.1预览config stale。
    - 文档同步：`docs/ARCHITECTURE.md`新增R031实际接入；`README.md`、`docs/README.md`、`docs/RTM.md`、`docs/ROADMAP.md`、`docs/DECISIONS.md`更新当前状态（HC-04已PR23 yi-1127补验通过候选0fd0bae；HC-05 Draft24/HC-06 Draft25依赖式已发仍未过；R030仅切片独立R2通过；R031待独立Reviewer；HC-07未签）及验证上限/说明。
 
-## 实际验证（全部在固定 SHA `087b0d5` 或标明首红）
+## 实际验证（全部在固定 SHA `77a1e0a` 或标明首红）
 
 ### 首红/中间失败与设置失败（原样保留，不覆盖）
 
@@ -49,18 +49,22 @@
 
 ### 固定 SHA 后最终结果
 
-- **后端累计** `final-backend-01.log/xml`：**95 passed, 1 warning in 334.60s (5:34)**，串行有界未跑DSP245/全仓三根/其余E2E。分模块：
+- **后端累计** `final-backend-02.log/xml`：**95 passed, 1 warning in 336.12s (5:36)**，串行有界未跑DSP245/全仓三根/其余E2E。分模块：
   test_du07_r031 18 + test_du07 6 + test_du07_r030_review_fixes 5 + test_du06 11 + test_du06_media 12 + test_du06_contract 12 + test_du06_boundaries 4 + test_du06_recovery 1 + test_du06_preview_long_paths 1 + test_du04_contract_fixes 6 + test_du05_contract 3 + test_du05_boundaries 5 + test_du05_review_contract 5 + test_du05 6 = 95 passed。
   覆盖：旧raw/旧Job兼容、canonical篡改拒绝、ducking 6s真实288000样本包络/纯静音/无原声/loop/44.1k/多music/极端release2000/amount24、normalize线性5s真实MP4、动态20s真实MP4独立loudnorm与DSP AAC解码hash逐位、动态未授权4s保旧、权限scope ack/单次消费/缓存不消费/旧rev拒绝、全局保护1 grant/exact/跨表示/侧链控制、publish fence在mix/DSP/发布前3边界及preview fence、失败/取消/资源/未达保旧/retry guard、silence bypass、深含引号/方括号/分号数据根preview/export、OpenAPI/TS/真实API/GUI。
-- **Web** `web-check-final-01.log`：`npm run check` typecheck通过、**18 test files / 100 tests passed**（含新增`NormalizationConsent.test.tsx`3项）、vite build通过；耗时约10.35s测试。
-- **真实浏览器E2E R031** `e2e-r031-final.log`：**1 passed (32.9s，test 12.7s)**（端口15673/18602/19691启动前查空、结束后无残留）：上传含原声视频与配乐WAV→GUI加轨→设置music ducking并保存→开启归一化→对话框显示当前受保护music Clip/ducking字段/scope摘要→分别确认preview/export两次不同purpose单次授权→preview/final真实FFmpeg Job成功；最终JSON `final-e2e-r031-metrics.json`：preview/final均 **96000样本（2s×48k）**、95 AAC包、data94、首pts-1024、末pts95232、末discard256、priming1024、`linear_gain` target_met=true、preview/final解码PCM最大差≤1e-5；两个receipt/authorization_id按purpose分离；媒体hash见`media-manifest.json`（视频/截图仅留ignored runtime，未提交）。
-- **受影响R030 E2E** `e2e-r030-affected-final.log`：**1 passed (32.0s，test 11.6s)**，端口无残留；保持R030 5s/240000样本、连续AAC包、正确priming/discard640、preview/final全长一致与撤销语义；媒体hash见manifest。
+- **Web** `web-check-final-02.log`：`npm run check` typecheck通过、**18 test files / 100 tests passed**（含新增`NormalizationConsent.test.tsx`3项）、vite build通过；耗时约9.90s测试、build约930ms。
+- **真实浏览器E2E R031** `e2e-r031-final-02.log`：**1 passed (32.7s，test 12.7s)**（端口15673/18602/19691启动前查空、结束后无残留）：上传含原声视频与配乐WAV→GUI加轨→设置music ducking并保存→开启归一化→对话框显示当前受保护music Clip/ducking字段/scope摘要→分别确认preview/export两次不同purpose单次授权→preview/final真实FFmpeg Job成功；最终JSON `final-e2e-r031-metrics.json`：preview/final均 **96000样本（2s×48k）**、95 AAC包、data94、首pts-1024、末pts95232、末discard256、priming1024、`linear_gain` target_met=true、preview/final解码PCM最大差≤1e-5；两个receipt/authorization_id按purpose分离；媒体hash见`media-manifest.json`（视频/截图仅留ignored runtime，未提交）。
+- **受影响R030 E2E** `e2e-r030-affected-final-02.log`：**1 passed (32.7s，test 12.5s)**，端口无残留；保持R030 5s/240000样本、连续AAC包、正确priming/discard640、preview/final全长一致与撤销语义；媒体hash见manifest。
 - **OpenAPI/文档** `openapi-check-final.log` **CHECK OK paths=31**；`docs-check-final.log` 通过（54历史blob、62映射、14 DU、1038活动链接）；`media-manifest.json`记录最终合成媒体/截图/JSON的运行路径、bytes、sha256；未提交媒体/Base64/秘密。
-- **不变量核对**：`git diff --exit-code 4683d90 -- server/audio_dsp.py server/audio_dsp_mux.py tests/p3/test_du07_dsp_helpers.py tests/p3/test_du07_dsp_normalize.py tests/p3/test_du07_dsp_review_fixes.py tests/p3/test_du07_dsp_r2_fixes.py` = 0（DSP两模块与4份正式DSP tests全未变）；`git diff --name-only 087b0d5 -- server tests/p3 web/src web/e2e contracts docs/ARCHITECTURE.md docs/RTM.md docs/ROADMAP.md docs/DECISIONS.md README.md` = 空。
+- **不变量核对**：`git diff --exit-code 4683d90 -- server/audio_dsp.py server/audio_dsp_mux.py tests/p3/test_du07_dsp_helpers.py tests/p3/test_du07_dsp_normalize.py tests/p3/test_du07_dsp_review_fixes.py tests/p3/test_du07_dsp_r2_fixes.py` = 0（DSP两模块与4份正式DSP tests全未变）；`git diff --name-only 77a1e0a -- server tests/p3 web/src web/e2e contracts docs/ARCHITECTURE.md docs/RTM.md docs/ROADMAP.md docs/DECISIONS.md README.md` = 空。
+
+### 最终固定前后的唯一测试收紧
+
+首次固定候选 `087b0d5` 后，为满足纯静音/静音原声±0.3dB定向验收，进一步收紧 `test_r031_ducking_real...` 的初静音/尾窗断言至±0.3dB、`test_r031_ducking_muted_original...` 音乐幅度相对0.20在±0.3dB内（不放宽任何门槛），形成最终固定 `77a1e0a`；`087b0d5` 的95项后端日志保留为 `intermediate/final-backend-before-test-tighten.log/xml`，随后全部最终后端/Web/E2E均在 `77a1e0a` 重新实跑通过。
 
 ## 未运行/限制/待独立复核
 
-- **独立Reviewer未执行**：不自签 R031/AT031/完整 DU07。待独立 Reviewer 读取D1/补充、固定产品`087b0d5`与最终证据HEAD，亲自复测真实媒体包络/最终MP4样本/LUFS/TP/授权/consent/fence/旧snapshot。
+- **独立Reviewer未执行**：不自签 R031/AT031/完整 DU07。待独立 Reviewer 读取D1/补充、固定产品`77a1e0a`与最终证据HEAD，亲自复测真实媒体包络/最终MP4样本/LUFS/TP/授权/consent/fence/旧snapshot。
 - 未运行真实 Qwen/Agent/ASR 或任何付费 Provider；Agent命令/授权使用既有loopback测试；无 `.env`/旧Key/私有媒体/新依赖/新模型。
 - 未做人类试听/创作质量/HC-07；未验证真实语音/环境声误触发、听感、动态限幅听感与创作取舍；HC-04已由PR23候选0fd0bae补验通过（用户提供状态），HC-05 Draft24/HC-06 Draft25依赖式已发仍未过；R030仅切片独立R2通过。
 - 未真实运行2h全规模/真实磁盘写满/长时取消、POSIX/Linux/UNC/网络盘/跨登录会话服务器（DSP workdir guard仅同Windows登录会话Local mutex；短临时工作区跨盘fallback copy与配额预检未在真实2h盘验证）、全播放器/硬件兼容/AAC true-peak绝对保证；`normalization_type`仅loudnorm测量元数据，不作为模式依据。

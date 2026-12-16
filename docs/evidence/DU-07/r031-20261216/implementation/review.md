@@ -3,7 +3,7 @@
 Developer evidence only; NOT independent R031/AT031/full DU-07/HC-07 approval.
 Original R030/Reviewer/DSP/DU06/DU09 scenes and D1 probes remain read-only.
 
-Fixed product/tests SHA: `087b0d5f3a0f865ed675e2f52ac00562e1d038ab`.
+Fixed product/tests SHA: `77a1e0a77e2ca20d5e1e331cfa346439199398ae`.
 Base: `4683d900238948679f4f389b66836c7c470535bf` (R030 source slice passed R2
 evidence `2103d56`, only R030 slice). D1 addendum: `9989a7a...`.
 DSP modules `server/audio_dsp.py`, `server/audio_dsp_mux.py` and 4 formal
