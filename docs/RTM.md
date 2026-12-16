@@ -1,6 +1,6 @@
 # 第三阶段需求追踪矩阵
 
-当前用户已要求保存暂停；本表所有未完成项保持原验收状态，不因暂停或保存改为通过。禁止据下方旧“复核中/续修”自动启动工作，恢复先读[暂停检查点](evidence/PAUSE_20261216.md)，等待用户明确恢复。
+当前用户已明确恢复但禁止并发，采用[串行恢复安排](evidence/RESUME_SERIAL_20261216.md)，先Storage后F02；本表所有未完成项保持原验收状态，不因恢复改为通过。历史暂停快照保留。
 
 最新Storage调用链增量：3f6494e/f40b7c6已归档，Developer同317-case三根314过/3skip＋9，旧43/34节点逐项过；原Reviewer正独立审完整调用链与fixture断言增量，未签SR/LP关闭。候选未包含F01/F02新产品或DU06效果，不能替代相应累计/AT/HC。见[调用链证据](evidence/DU-05/storage-callers-20261216/summary.md)与[恢复记录](evidence/RECOVERY_20261216.md)。
 

@@ -1,0 +1,17 @@
+{
+  "status": "resumed_serial_by_explicit_user_instruction",
+  "authority": "RESUME_SERIAL_20261216.md",
+  "supersedes_execution_state": "PAUSE_STATE_20261216.json",
+  "max_simultaneous_execution_tasks": 1,
+  "parallel_development_or_test_suites": false,
+  "main_must_idle_while_child_executes": true,
+  "collaboration_model": "deepseek/deepseek-flash",
+  "automation_restart_authorized": false,
+  "queue": [
+    "Storage independent review resume, fixed 3f6494e",
+    "F02 independent review, fixed bfa5df1 / product 6812971",
+    "DU05 fixes, integration and cumulative regression"
+  ],
+  "other_existing_workers": "remain_paused",
+  "human_checkpoints_04_to_08": "deferred_not_passed"
+}
