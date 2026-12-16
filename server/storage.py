@@ -26,6 +26,26 @@ def _comparison_path(path: Path) -> Path:
     return path
 
 
+def _io_path(path: Path) -> Path:
+    """Adapt only long Windows filesystem operands, not logical/public paths.
+
+    Use the directory-safe MAX_PATH boundary (260 - 12), including for parents
+    of not-yet-created files.  Temporary names can cross this boundary even
+    when the destination does not.  Keep short/relative and POSIX I/O unchanged.
+    abspath is lexical: containment/symlink resolution remains resolve()'s job.
+    """
+    if os.name != "nt":
+        return path
+    value = os.path.abspath(path)
+    if value.startswith("\\\\?\\"):
+        return Path(value)
+    if len(value) < 248:
+        return path
+    if value.startswith("\\\\"):
+        return Path("\\\\?\\UNC\\" + value[2:])
+    return Path("\\\\?\\" + value)
+
+
 def _fsync_directory(path: Path) -> None:
     if os.name != "posix":
         return
@@ -44,22 +64,23 @@ def atomic_write_bytes(path: Path | str, payload: bytes) -> Path:
     for internal metadata only, not a second project-state source.
     """
     target = Path(path)
-    target.parent.mkdir(parents=True, exist_ok=True)
+    _io_path(target.parent).mkdir(parents=True, exist_ok=True)
     temporary = target.with_name(f".{target.name}.tmp-{uuid.uuid4().hex}")
+    temporary_io = _io_path(temporary)
     try:
-        with temporary.open("xb") as stream:
+        with temporary_io.open("xb") as stream:
             stream.write(payload)
             stream.flush()
             os.fsync(stream.fileno())
-        with temporary.open("rb") as stream:
+        with temporary_io.open("rb") as stream:
             observed = stream.read()
         if observed != payload:
             raise OSError("atomic write readback mismatch")
-        os.replace(temporary, target)
+        os.replace(temporary_io, _io_path(target))
         _fsync_directory(target.parent)
         return target
     finally:
-        temporary.unlink(missing_ok=True)
+        temporary_io.unlink(missing_ok=True)
 
 
 class AtomicFileStore:
@@ -72,7 +93,9 @@ class AtomicFileStore:
         if not storage_key or "\\" in storage_key or "\x00" in storage_key:
             raise ValueError("invalid storage key")
         pure = PurePosixPath(storage_key)
-        if pure.is_absolute() or any(part in {"", ".", ".."} for part in pure.parts):
+        if pure.is_absolute() or any(
+            part in {"", ".", ".."} for part in storage_key.split("/")
+        ):
             raise ValueError("storage key must be a clean relative POSIX path")
         if any(":" in part for part in pure.parts):
             raise ValueError("drive/ADS syntax is not allowed in storage keys")
@@ -106,12 +129,14 @@ class AtomicFileStore:
         if expected_size < 0 or chunk_size <= 0:
             raise ValueError("invalid size/chunk_size")
         target = self.resolve(storage_key)
-        target.parent.mkdir(parents=True, exist_ok=True)
+        _io_path(target.parent).mkdir(parents=True, exist_ok=True)
         temporary = target.with_name(f".{target.name}.pending-{uuid.uuid4().hex}")
+        temporary_io = _io_path(temporary)
+        target_io = _io_path(target)
         digest = hashlib.sha256()
         size = 0
         try:
-            with temporary.open("xb") as output:
+            with temporary_io.open("xb") as output:
                 while True:
                     chunk = source.read(chunk_size)
                     if not chunk:
@@ -127,19 +152,19 @@ class AtomicFileStore:
             if size != expected_size or actual_hash != expected_sha256.lower():
                 raise OSError("published content does not match its declared size/hash")
             # Independent streaming readback catches incomplete/corrupt staging.
-            if hash_file(temporary, chunk_size=chunk_size) != actual_hash:
+            if hash_file(temporary_io, chunk_size=chunk_size) != actual_hash:
                 raise OSError("published content readback hash mismatch")
             try:
-                os.link(temporary, target)
+                os.link(temporary_io, target_io)
                 published = True
             except FileExistsError:
                 if (
-                    target.stat().st_size != expected_size
-                    or hash_file(target, chunk_size=chunk_size) != expected_sha256.lower()
+                    target_io.stat().st_size != expected_size
+                    or hash_file(target_io, chunk_size=chunk_size) != expected_sha256.lower()
                 ):
                     raise OSError("immutable target already exists with different content")
                 published = False
             _fsync_directory(target.parent)
             return target, published
         finally:
-            temporary.unlink(missing_ok=True)
+            temporary_io.unlink(missing_ok=True)
