@@ -269,8 +269,8 @@ def test_r031_ducking_real_6s_preview_final_envelope_and_exact_packets(tmp_path,
             assert -12.6 <= g_dialogue_1 <= -6.0, g_dialogue_1
             assert -12.6 <= g_dialogue_2 <= -6.0, g_dialogue_2
             assert abs(g_gap) <= 0.5, g_gap
-            assert abs(g_tail) <= 0.5, g_tail
-            assert abs(g_initial) <= 0.5, g_initial
+            assert abs(g_tail) <= 0.3, g_tail
+            assert abs(g_initial) <= 0.3, g_initial
             # Video/subtitles/timeline fields were not changed by ducking.
             after = _timeline(client, pid)["timeline"]
             assert _clips(after, "video")[0]["source_in"] == 0
@@ -1154,7 +1154,8 @@ def test_r031_ducking_muted_original_does_not_duck(tmp_path, monkeypatch):
             out = app.state.timeline_service.renderer()._render(ir, outdir, RenderContext())
             pcm, facts = audit_aac_output(Path(out["output"]), 96_000)
             assert facts["packet_count"] == 95 and facts["last_discard_padding"] == 256
-            assert _tone_amp(pcm, 0.5, 1.0, 440.0) > 0.15
+            amp = _tone_amp(pcm, 0.5, 1.0, 440.0)
+            assert abs(20.0 * math.log10(amp / 0.20)) <= 0.3, amp
 
 
 def test_r031_normalized_cancel_resource_failure_keep_old_and_retry_guard(tmp_path, monkeypatch):
