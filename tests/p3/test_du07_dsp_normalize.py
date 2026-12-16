@@ -314,6 +314,9 @@ def assert_success_checks(result, expected_samples: int) -> None:
     assert result.outputs_published is True
     assert result.pcm_output is not None and result.pcm_output.exists()
     assert result.aac_output is not None and result.aac_output.exists()
+    assert result.pair_manifest is not None
+    assert audio_dsp.resolve_audio_pair(result.pair_manifest) == (result.pcm_output, result.aac_output)
+    assert result.pcm_output.parent == result.aac_output.parent
     fo = result.final_output
     assert fo is not None
     assert fo["pcm_samples"] == expected_samples
@@ -1054,15 +1057,16 @@ def test_resource_estimate_and_observed_staging_peak_are_bounded(media_root, tmp
     assert result.status == "target_met"
     resource = result.diagnostics["resource"]
     n = result.input_samples
-    expected_estimate = 128 + 8 * n + max(4096, math.ceil(0.75 * n)) + 65536
+    expected_estimate = source.stat().st_size + 128 + 8 * n + max(4096, math.ceil(0.75 * n)) + 65536 + audio_dsp.MAX_MANIFEST_BYTES
     assert resource["estimated_peak_bytes"] == expected_estimate
-    assert resource["observed_staging_files_peak"] == 2
+    assert resource["observed_staging_files_peak"] == 3
+    assert resource["snapshot_bytes"] == source.stat().st_size
     assert 0 < resource["observed_staging_bytes_peak"] <= resource["estimated_peak_bytes"]
     total = sum(float(p.stat().st_size) for p in (result.pcm_output, result.aac_output))
     assert resource["observed_staging_bytes_peak"] >= max(
         result.pcm_output.stat().st_size, result.aac_output.stat().st_size
     )
-    assert resource["observed_staging_bytes_peak"] <= total + 1024
+    assert resource["observed_staging_bytes_peak"] <= total + source.stat().st_size + 1024
     assert total <= resource["estimated_peak_bytes"] + 1024 * 1024
 
 

@@ -25,8 +25,8 @@ All processing uses real FFmpeg/FFprobe from PATH, strict finite typed inputs
 known-format forced demuxers, bounded attempts/gain/ceiling, independent
 PCM/AAC R128 remeasurement, strict JSON-safe public diagnostics (no bare
 NaN/Infinity, no paths, no stderr/secrets), cancellation/timeout checks, a
-single rotated working pair in the caller's isolated workdir, and atomic
-publication only after validation.  ``normalization_type`` from loudnorm is
+private frozen source and rotated working pair, and one atomic reference
+publication after validation. ``normalization_type`` from loudnorm is
 recorded as measurement metadata only and never used as the processing mode.
 """
 from __future__ import annotations
@@ -40,18 +40,21 @@ import os
 import queue
 import re
 import shutil
+import struct
 import subprocess
 import sys
 import tempfile
 import threading
 import time
+import uuid
+from contextlib import contextmanager
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any, Iterable, Literal
 
 LOGGER = logging.getLogger(__name__)
 
-SCHEMA_VERSION = "du07.audio_dsp.v1"
+SCHEMA_VERSION = "du07.audio_dsp.v2"
 ALGORITHM_VERSION = "bounded_crest_normalizer_v2"
 PRESET_ID = "du07_frozen_v1"
 
@@ -104,6 +107,10 @@ STREAM_QUEUE_CHUNKS = 4
 COMPARE_CHUNK_FRAMES = STREAM_CHUNK_BYTES // PCM_FRAME_BYTES
 FILE_HASH_CHUNK_BYTES = 1024 * 1024
 MAX_STDERR_CAPTURE_BYTES = 64 * 1024
+MAX_STDOUT_CAPTURE_BYTES = 64 * 1024
+MAX_INPUT_BYTES = 8 * 1024**3
+MAX_MANIFEST_BYTES = 16 * 1024
+VERSION_DIRECTORY = ".audio-versions"
 MIN_10MS_WINDOW_FRAMES = SAMPLE_RATE // 100
 HOP_5MS_FRAMES = SAMPLE_RATE // 200
 STAGING_PREFIX = ".audio-dsp-"
@@ -169,7 +176,10 @@ def _finite_number(
 ) -> float:
     if isinstance(value, bool) or not isinstance(value, (int, float)):
         raise AudioDspValidationError(code, f"{name}必须为有限数值")
-    parsed = float(value)
+    try:
+        parsed = float(value)
+    except (OverflowError, ValueError) as exc:
+        raise AudioDspValidationError(code, f"{name}必须为有限数值") from exc
     if not math.isfinite(parsed):
         raise AudioDspValidationError(code, f"{name}必须为有限数值")
     if minimum is not None:
@@ -203,7 +213,10 @@ def _parse_finite(value: Any) -> float | None:
     if isinstance(value, bool):
         return None
     if isinstance(value, (int, float)):
-        parsed = float(value)
+        try:
+            parsed = float(value)
+        except (OverflowError, ValueError):
+            return None
         return parsed if math.isfinite(parsed) else None
     if isinstance(value, str):
         text = value.strip()
@@ -531,13 +544,20 @@ def _preset_diagnostics() -> dict[str, Any]:
     }
 
 
-def estimate_work_bytes(samples: int) -> int:
-    """Conservative peak bytes for one rotated PCM+AAC working pair."""
+def estimate_work_bytes(samples: int, *, input_bytes: int | None = None) -> int:
+    """Peak additional disk: frozen source, rotated pair and bounded reference.
+
+    Retained versions/orphans are counted separately as existing workdir bytes.
+    Without source size, assume canonical float stereo WAV size for planning.
+    """
 
     samples = _strict_int(
         "samples", samples, code="invalid_argument", minimum=1, maximum=MAX_NORMALIZATION_SAMPLES,
     )
-    return 128 + samples * 8 + max(4096, math.ceil(0.75 * samples)) + 65536
+    if input_bytes is None:
+        input_bytes = 128 + samples * PCM_FRAME_BYTES
+    _strict_int("input_bytes", input_bytes, code="invalid_argument", minimum=0, maximum=MAX_INPUT_BYTES)
+    return input_bytes + 128 + samples * 8 + max(4096, math.ceil(0.75 * samples)) + 65536 + MAX_MANIFEST_BYTES
 
 
 @dataclass(frozen=True, slots=True)
@@ -571,6 +591,7 @@ class NormalizationResult:
     diagnostics: dict[str, Any]
     pcm_output: Path | None = None
     aac_output: Path | None = None
+    pair_manifest: Path | None = None
 
     def to_dict(self) -> dict[str, Any]:
         return _json_safe({
@@ -635,6 +656,16 @@ class _ExecutionContext:
         self.disk_free_bytes_checked: int | None = None
         self.observed_staging_bytes_peak = 0
         self.observed_staging_files_peak = 0
+        self.staging: Path | None = None
+        self.scan_limit = MAX_NORMALIZATION_SAMPLES
+        self.expected_samples: int | None = None
+        self.source_fingerprint: tuple[int, ...] | None = None
+        self.source_sha256: str | None = None
+        self.snapshot_path: Path | None = None
+        self.snapshot_bytes = 0
+        self.media_sink: tuple[str, Path, int] | None = None
+        self.published_pair: tuple[Path, Path, Path] | None = None
+        self.validated_pair_hashes: tuple[str, str] | None = None
         self._input_tokens = {str(input_path), str(input_path.resolve())}
         self._workdir_tokens = {str(workdir), str(workdir.resolve())}
 
@@ -672,61 +703,21 @@ class _ExecutionContext:
         return sanitized
 
     def run_tool(self, stage: str, program: str, args: list[str]) -> _ToolResult:
-        self.check()
-        argv = [program, *[str(item) for item in args]]
-        record = {
-            "stage": stage,
-            "tool": program,
-            "argv": self.sanitize_argv(argv),
-            "ok": False,
-            "returncode": None,
-            "elapsed_ms": 0.0,
-        }
-        started = time.perf_counter()
-        try:
-            proc = subprocess.Popen(
-                argv,
-                stdin=subprocess.DEVNULL,
-                stdout=subprocess.PIPE,
-                stderr=subprocess.PIPE,
-                cwd=str(self.workdir),
-            )
-        except FileNotFoundError as exc:
-            raise AudioDspValidationError(
-                "ffmpeg_unavailable", "缺少FFmpeg或FFprobe，无法执行音频处理",
-            ) from exc
-        except OSError as exc:
-            raise AudioDspValidationError(
-                "ffmpeg_unavailable", "无法启动FFmpeg或FFprobe",
-            ) from exc
-        try:
-            while True:
-                self.check()
-                try:
-                    stdout, stderr = proc.communicate(timeout=0.05)
-                    break
-                except subprocess.TimeoutExpired:
-                    continue
-        except BaseException:
-            if proc.poll() is None:
-                proc.kill()
-            try:
-                proc.communicate(timeout=1.0)
-            except Exception:
-                pass
-            record["returncode"] = proc.returncode
-            record["elapsed_ms"] = round((time.perf_counter() - started) * 1000.0, 3)
-            self.commands.append(record)
-            raise
-        record["returncode"] = proc.returncode
-        record["ok"] = proc.returncode == 0
-        record["elapsed_ms"] = round((time.perf_counter() - started) * 1000.0, 3)
-        self.commands.append(record)
-        if proc.returncode != 0:
-            detail = stderr.decode("utf-8", "replace")[-2000:]
-            LOGGER.debug("audio_dsp stage %s failed rc=%s: %s", stage, proc.returncode, detail)
-            raise _PipelineFailure(stage, detail=detail)
-        return _ToolResult(stdout or b"", stderr or b"", proc.returncode)
+        # Diagnostic stdout fails closed; stderr keeps a bounded tail including
+        # loudnorm JSON. Media stdout is drained by the checked disk writer.
+        output = bytearray()
+        sink = self.media_sink if self.media_sink and self.media_sink[0] == stage else None
+        with self.open_stream(stage, program, args) as stream:
+            if sink:
+                with sink[1].open("wb", buffering=0) as handle:
+                    while chunk := stream.read(STREAM_CHUNK_BYTES):
+                        _write_checked(self, handle, chunk, sink[2])
+            else:
+                while chunk := stream.read(STREAM_CHUNK_BYTES):
+                    if len(output) + len(chunk) > MAX_STDOUT_CAPTURE_BYTES:
+                        raise _PipelineFailure("tool_stdout_limit")
+                    output.extend(chunk)
+        return _ToolResult(bytes(output), bytes(stream._stderr), stream._proc.returncode)
 
     def open_stream(self, stage: str, program: str, args: list[str]) -> "_CommandStream":
         return _CommandStream(self, stage, program, [str(item) for item in args])
@@ -740,6 +731,10 @@ class _ExecutionContext:
             "disk_reserve_bytes": DISK_RESERVE_BYTES,
             "observed_staging_bytes_peak": self.observed_staging_bytes_peak,
             "observed_staging_files_peak": self.observed_staging_files_peak,
+            "snapshot_bytes": self.snapshot_bytes,
+            "max_input_bytes": MAX_INPUT_BYTES,
+            "max_manifest_bytes": MAX_MANIFEST_BYTES,
+            "hard_write_policy": "checked_before_each_write",
         }
 
     def diagnostics(self) -> dict[str, Any]:
@@ -835,9 +830,9 @@ class _CommandStream:
                 chunk = self._proc.stderr.read(4096)
                 if not chunk:
                     break
-                if len(self._stderr) < MAX_STDERR_CAPTURE_BYTES:
-                    remaining = MAX_STDERR_CAPTURE_BYTES - len(self._stderr)
-                    self._stderr.extend(chunk[:remaining])
+                self._stderr.extend(chunk)
+                if len(self._stderr) > MAX_STDERR_CAPTURE_BYTES:
+                    del self._stderr[:-MAX_STDERR_CAPTURE_BYTES]
         except Exception:
             pass
 
@@ -874,6 +869,9 @@ class _CommandStream:
         self._finished = True
         self._stdout_thread.join(timeout=1.0)
         self._stderr_thread.join(timeout=1.0)
+        for handle in (self._proc.stdout, self._proc.stderr):
+            if handle is not None:
+                handle.close()
         elapsed = round((time.perf_counter() - self._started) * 1000.0, 3)
         self.record["returncode"] = self._proc.returncode
         self.record["ok"] = self._proc.returncode == 0
@@ -1265,20 +1263,59 @@ def _render_attempt(
         "-hide_banner", "-nostdin", "-y", "-v", "error", "-xerror",
         *demux_args, "-i", str(input_path), "-map", "0:a:0", "-vn", "-sn", "-dn",
         "-af", filters, "-ar", str(SAMPLE_RATE), "-ac", str(CHANNELS),
-        "-c:a", "pcm_f32le", "-f", "wav", str(output_pcm),
+        "-map_metadata", "-1", "-c:a", "pcm_f32le", "-f", "wav", "pipe:1",
     ]
-    ctx.run_tool(stage, "ffmpeg", args)
+    assert ctx.expected_samples is not None
+    ctx.media_sink = (stage, output_pcm, 128 + ctx.expected_samples * PCM_FRAME_BYTES)
+    try:
+        ctx.run_tool(stage, "ffmpeg", args)
+    finally:
+        ctx.media_sink = None
+    # FFmpeg cannot seek pipe:1: finalize RIFF/data/fact lengths ourselves,
+    # through the same checked writer, before any strict (-xerror) re-read.
+    with output_pcm.open("r+b", buffering=0) as handle:
+        head = handle.read(128)
+        size = os.fstat(handle.fileno()).st_size
+        if head[:4] != b"RIFF" or head[8:12] != b"WAVE":
+            raise _PipelineFailure("pcm_wave_header")
+        offset = 12
+        while offset + 8 <= len(head):
+            kind = head[offset:offset + 4]
+            chunk_size = struct.unpack_from("<I", head, offset + 4)[0]
+            if kind == b"data":
+                if size - offset - 8 != ctx.expected_samples * PCM_FRAME_BYTES:
+                    raise _PipelineFailure("pcm_sample_count_mismatch")
+                handle.seek(offset + 4)
+                _write_checked(ctx, handle, struct.pack("<I", size - offset - 8), size)
+                break
+            if kind == b"fact" and chunk_size >= 4:
+                handle.seek(offset + 8)
+                _write_checked(ctx, handle, struct.pack("<I", ctx.expected_samples), size)
+            offset += 8 + chunk_size + (chunk_size & 1)
+        else:
+            raise _PipelineFailure("pcm_wave_header")
+        handle.seek(4)
+        _write_checked(ctx, handle, struct.pack("<I", size - 8), size)
     return filters
 
 
 def _encode_aac(ctx: _ExecutionContext, pcm_path: Path, aac_path: Path) -> None:
+    from server.audio_dsp_mux import package_aac
+
+    assert ctx.expected_samples is not None
     args = [
         "-hide_banner", "-nostdin", "-y", "-v", "error", "-xerror",
         "-f", "wav", "-i", str(pcm_path), "-map", "0:a:0", "-vn", "-sn", "-dn",
         "-c:a", "aac", "-b:a", AAC_BITRATE, "-ar", str(SAMPLE_RATE), "-ac", str(CHANNELS),
-        "-f", "ipod", str(aac_path),
+        "-map_metadata", "-1", "-profile:a", "aac_low", "-f", "adts", "pipe:1",
     ]
-    ctx.run_tool("encode_aac", "ffmpeg", args)
+    cap = max(4096, math.ceil(0.75 * ctx.expected_samples)) + 65536
+    try:
+        with ctx.open_stream("encode_aac", "ffmpeg", args) as stream, aac_path.open("wb", buffering=0) as handle:
+            package_aac(stream, handle, ctx.expected_samples,
+                        lambda f, data: _write_checked(ctx, f, data, cap))
+    except ValueError as exc:
+        raise _PipelineFailure("aac_packaging", detail="invalid bounded AAC packets") from exc
 
 
 def _hash_file_streaming(ctx: _ExecutionContext, path: Path) -> str:
@@ -1327,13 +1364,138 @@ def _track_staging(
             raise _PipelineFailure("staging_stat", detail="cannot stat staging file") from exc
     ctx.observed_staging_files_peak = max(ctx.observed_staging_files_peak, len(files))
     ctx.observed_staging_bytes_peak = max(ctx.observed_staging_bytes_peak, total)
-    if len(files) > 2:
+    if len(files) > 3:
         raise _PipelineFailure("work_files_exceeded")
     if existing_bytes_before + total > quota_bytes:
         raise AudioDspResourceError(
             "workdir_quota_exceeded", "工作目录配额不足，已中止归一化",
         )
     return total
+
+
+def _write_checked(ctx: _ExecutionContext, handle: Any, data: bytes, cap: int) -> None:
+    """Only disk writer: reject BEFORE extending any file."""
+    ctx.check()
+    size = os.fstat(handle.fileno()).st_size
+    end = handle.tell() + len(data)
+    if end > cap:
+        raise AudioDspResourceError("output_size_limit", "音频输出超过已验证内容的硬上限")
+    growth = max(0, end - size)
+    if ctx.quota_bytes is not None and _directory_size(ctx.workdir) + growth > ctx.quota_bytes:
+        raise AudioDspResourceError("workdir_quota_exceeded", "工作目录配额不足，未写入超额内容")
+    if _disk_free_bytes(ctx.workdir) < growth + DISK_RESERVE_BYTES:
+        raise AudioDspResourceError("insufficient_disk_space", "磁盘剩余空间不足，已停止写入")
+    try:
+        written = handle.write(data)
+        if written != len(data):
+            raise OSError("short write")
+    except OSError as exc:
+        raise AudioDspResourceError("write_failed", "无法写入私有音频工作文件") from exc
+    if ctx.staging is not None and ctx.quota_bytes is not None:
+        _track_staging(ctx, ctx.staging, ctx.workdir, 0, ctx.quota_bytes)
+
+
+def _fingerprint(stat: os.stat_result) -> tuple[int, ...]:
+    # Python/Windows stat and fstat disagree about ctime (creation vs change).
+    # Use file identity, size and nanosecond mtime AND the full bounded SHA below.
+    return (stat.st_dev, stat.st_ino, stat.st_size, stat.st_mtime_ns)
+
+
+def _source_changed() -> AudioDspValidationError:
+    return AudioDspValidationError("input_changed", "输入音频在处理期间发生变化，未发布输出")
+
+
+def _freeze_source(ctx: _ExecutionContext, destination: Path, size: int) -> str:
+    digest = hashlib.sha256()
+    try:
+        with ctx.input_path.open("rb") as source, destination.open("xb", buffering=0) as target:
+            fingerprint = _fingerprint(os.fstat(source.fileno()))
+            if fingerprint != _fingerprint(ctx.input_path.stat()) or fingerprint[2] != size:
+                raise _source_changed()
+            copied = 0
+            while chunk := source.read(min(FILE_HASH_CHUNK_BYTES, size - copied + 1)):
+                if copied + len(chunk) > size:
+                    raise _source_changed()
+                _write_checked(ctx, target, chunk, size)
+                copied += len(chunk)
+                digest.update(chunk)
+            if copied != size or _fingerprint(os.fstat(source.fileno())) != fingerprint:
+                raise _source_changed()
+            if _fingerprint(ctx.input_path.stat()) != fingerprint:
+                raise _source_changed()
+        ctx.source_fingerprint = fingerprint
+        ctx.source_sha256 = digest.hexdigest()
+        ctx.snapshot_bytes = size
+        ctx.snapshot_path = destination
+        _verify_source(ctx)
+        return digest.hexdigest()
+    except OSError as exc:
+        raise AudioDspValidationError("media_unreadable", "无法安全冻结输入音频") from exc
+
+
+def _verify_source(ctx: _ExecutionContext) -> None:
+    """Identity and bounded full digest recheck; only the snapshot is processed."""
+    digest = hashlib.sha256()
+    try:
+        with ctx.input_path.open("rb") as source:
+            if _fingerprint(os.fstat(source.fileno())) != ctx.source_fingerprint:
+                raise _source_changed()
+            if _fingerprint(ctx.input_path.stat()) != ctx.source_fingerprint:
+                raise _source_changed()
+            count = 0
+            assert ctx.source_fingerprint is not None
+            size = ctx.source_fingerprint[2]
+            while chunk := source.read(min(FILE_HASH_CHUNK_BYTES, size - count + 1)):
+                ctx.check()
+                count += len(chunk)
+                if count > size:
+                    raise _source_changed()
+                digest.update(chunk)
+            if count != size or digest.hexdigest() != ctx.source_sha256:
+                raise _source_changed()
+            if (_fingerprint(os.fstat(source.fileno())) != ctx.source_fingerprint
+                    or _fingerprint(ctx.input_path.stat()) != ctx.source_fingerprint):
+                raise _source_changed()
+    except OSError as exc:
+        raise _source_changed() from exc
+
+
+@contextmanager
+def _workdir_guard(workdir: Path):
+    """Kernel-owned lock: released on process death, no stale-lock deletion."""
+    if os.name == "nt":
+        import ctypes
+        kernel = ctypes.WinDLL("kernel32", use_last_error=True)
+        kernel.CreateFileW.argtypes = [ctypes.c_wchar_p, ctypes.c_ulong, ctypes.c_ulong,
+                                      ctypes.c_void_p, ctypes.c_ulong, ctypes.c_ulong, ctypes.c_void_p]
+        kernel.CreateFileW.restype = ctypes.c_void_p
+        kernel.CloseHandle.argtypes = [ctypes.c_void_p]
+        lock_path = workdir / ".audio.lock"
+        if lock_path.is_symlink():
+            raise AudioDspResourceError("workdir_lock_failed", "音频目录锁路径无效")
+        # No sharing, delete on close/process death, open reparse point itself.
+        # Unlike a recursive named mutex, this also rejects same-thread reentry
+        # and works across Windows logon sessions without a stale-lock protocol.
+        handle = kernel.CreateFileW(str(lock_path), 0xc0010000, 0, None, 4,
+                                    0x04000000 | 0x00200000 | 0x100, None)
+        if handle == ctypes.c_void_p(-1).value:
+            code = "workdir_busy" if ctypes.get_last_error() in (32, 33) else "workdir_lock_failed"
+            raise AudioDspResourceError(code, "无法独占隔离音频工作目录")
+        try:
+            yield
+        finally:
+            kernel.CloseHandle(handle)
+    else:
+        import fcntl
+        with (workdir / ".audio.lock").open("a+b") as handle:
+            try:
+                fcntl.flock(handle, fcntl.LOCK_EX | fcntl.LOCK_NB)
+            except OSError as exc:
+                raise AudioDspResourceError("workdir_busy", "隔离音频工作目录正被使用") from exc
+            try:
+                yield
+            finally:
+                fcntl.flock(handle, fcntl.LOCK_UN)
 
 
 # ---------------------------------------------------------------------------
@@ -1374,6 +1536,12 @@ def _scan_pcm_stream(
                 break
             if len(raw) % PCM_FRAME_BYTES:
                 raise _PipelineFailure(stage, detail="odd raw PCM frame bytes")
+            limit = ctx.scan_limit if stage == "scan_input_canonical" else (ctx.expected_samples or MAX_NORMALIZATION_SAMPLES) + 2048
+            if acc["samples"] + len(raw) // PCM_FRAME_BYTES > limit:
+                if stage == "scan_input_canonical":
+                    code = "input_too_long" if limit == MAX_NORMALIZATION_SAMPLES else "input_sample_count_mismatch"
+                    raise AudioDspValidationError(code, "输入音频解码样本超过允许上限")
+                raise _PipelineFailure("decoded_sample_limit")
             digest.update(raw)
             values = array.array("f")
             values.frombytes(raw)
@@ -1857,20 +2025,138 @@ def _make_result(
         output_aac_decoded_samples=output_aac_decoded_samples,
         dynamic_processing=_json_safe(dynamic_processing),
         diagnostics=_json_safe(diagnostics),
-        pcm_output=pcm_output,
-        aac_output=aac_output,
+        pcm_output=ctx.published_pair[0] if ctx and ctx.published_pair else pcm_output,
+        aac_output=ctx.published_pair[1] if ctx and ctx.published_pair else aac_output,
+        pair_manifest=ctx.published_pair[2] if ctx and ctx.published_pair else None,
     )
+
+
+def _sync_directory(path: Path) -> None:
+    if os.name != "nt":
+        fd = os.open(path, os.O_RDONLY)
+        try:
+            os.fsync(fd)
+        finally:
+            os.close(fd)
+
+
+@contextmanager
+def _source_commit_guard(ctx: _ExecutionContext):
+    """Fence source writes/deletes during final verification + commit on Windows.
+
+    Processing always uses the private snapshot. This short guard additionally
+    closes the final source-verification/commit race on the tested NTFS platform.
+    POSIX callers must coordinate source writers; POSIX advisory locks cannot
+    fence an uncooperative atomic path replacement.
+    """
+    if os.name != "nt":
+        yield
+        return
+    import ctypes
+    kernel = ctypes.WinDLL("kernel32", use_last_error=True)
+    kernel.CreateFileW.argtypes = [ctypes.c_wchar_p, ctypes.c_ulong, ctypes.c_ulong,
+                                  ctypes.c_void_p, ctypes.c_ulong, ctypes.c_ulong, ctypes.c_void_p]
+    kernel.CreateFileW.restype = ctypes.c_void_p
+    kernel.CloseHandle.argtypes = [ctypes.c_void_p]
+    # GENERIC_READ, FILE_SHARE_READ only, OPEN_EXISTING.
+    handle = kernel.CreateFileW(str(ctx.input_path), 0x80000000, 1, None, 3, 0x80, None)
+    if handle == ctypes.c_void_p(-1).value:
+        raise _source_changed()
+    try:
+        yield
+    finally:
+        kernel.CloseHandle(handle)  # Cleanup cannot turn a committed pair into failure.
+
+
+def resolve_audio_pair(manifest: str | os.PathLike[str]) -> tuple[Path, Path]:
+    """Resolve one bounded immutable pair reference."""
+    ref = Path(manifest)
+    try:
+        if ref.is_symlink():
+            raise ValueError("reference is a symlink")
+        with ref.open("rb") as handle:
+            raw = handle.read(MAX_MANIFEST_BYTES + 1)
+        if len(raw) > MAX_MANIFEST_BYTES:
+            raise ValueError("manifest too large")
+        data = json.loads(raw)
+        version = data["version"]
+        if data["schema"] != "du07.audio_pair.v2" or not re.fullmatch(r"[0-9a-f]{32}", version):
+            raise ValueError("manifest schema")
+        root = ref.parent / VERSION_DIRECTORY / version
+        if root.is_symlink() or not root.is_dir() or root.resolve() != root.absolute():
+            raise ValueError("invalid immutable version")
+        pair = (root / "pcm.wav", root / "aac.m4a")
+        for kind, path in zip(("pcm", "aac"), pair):
+            if path.is_symlink() or not path.is_file():
+                raise ValueError("incomplete immutable version")
+            if path.stat().st_size != data[kind]["bytes"]:
+                raise ValueError("incomplete immutable version")
+        return pair
+    except (OSError, KeyError, TypeError, ValueError) as exc:
+        raise AudioDspValidationError("invalid_pair_reference", "音频版本引用无效或不完整") from exc
 
 
 def _publish_pair(ctx: _ExecutionContext, staging_pcm: Path, staging_aac: Path, output_pcm: Path, output_aac: Path) -> None:
     ctx.check()
     if not staging_pcm.is_file() or not staging_aac.is_file():
         raise AudioDspError("publish_failed", "归一化输出文件不完整，未发布")
+    # The legacy destination names are logical names only. They and any old
+    # files remain untouched. Only the small reference is replaceable.
+    version = uuid.uuid4().hex
+    root = output_pcm.parent / VERSION_DIRECTORY
+    destination = root / version
+    reference = output_pcm.with_name(output_pcm.name + ".pair.json")
+    temporary_reference = output_pcm.parent / (".audio-ref-" + version)
+    committed = False
     try:
-        os.replace(staging_pcm, output_pcm)
-        os.replace(staging_aac, output_aac)
+        for target in (output_pcm, output_aac, reference):
+            if _validate_output_target(target, ctx.workdir, ctx.input_path, target.name) != target:
+                raise AudioDspValidationError("invalid_output_path", "音频输出父目录在处理期间发生变化")
+        if root.is_symlink() or reference.is_symlink():
+            raise AudioDspValidationError("invalid_output_path", "音频版本目录或引用不能是符号链接")
+        root.mkdir(exist_ok=True)
+        destination.mkdir()
+        pcm, aac = destination / "pcm.wav", destination / "aac.m4a"
+        os.replace(staging_pcm, pcm)
+        ctx.check()
+        os.replace(staging_aac, aac)
+        members: dict[str, dict[str, Any]] = {}
+        for kind, path in (("pcm", pcm), ("aac", aac)):
+            with path.open("r+b") as handle:
+                os.fsync(handle.fileno())
+            members[kind] = {"bytes": path.stat().st_size, "sha256": _hash_file_streaming(ctx, path)}
+        if ctx.validated_pair_hashes != (members["pcm"]["sha256"], members["aac"]["sha256"]):
+            raise AudioDspError("publish_failed", "已验证音频内容在发布前发生变化")
+        _sync_directory(destination)
+        _sync_directory(root)
+        payload = json.dumps(
+            {"schema": "du07.audio_pair.v2", "version": version,
+             "input_sha256": ctx.source_sha256, "samples": ctx.expected_samples, **members},
+            allow_nan=False, separators=(",", ":"),
+        ).encode("utf-8")
+        if len(payload) > MAX_MANIFEST_BYTES:
+            raise AudioDspError("publish_failed", "音频版本引用超过固定大小上限")
+        with temporary_reference.open("xb", buffering=0) as handle:
+            _write_checked(ctx, handle, payload, MAX_MANIFEST_BYTES)
+            os.fsync(handle.fileno())
+        if ctx.snapshot_path is None or _hash_file_streaming(ctx, ctx.snapshot_path) != ctx.source_sha256:
+            raise _source_changed()
+        with _source_commit_guard(ctx):
+            _verify_source(ctx)
+            ctx.check()  # Last cancellable operation; the following syscall wins a race.
+            os.replace(temporary_reference, reference)  # THE linearization point.
+            committed = True
+            ctx.published_pair = (pcm, aac, reference)
+            # There is intentionally no fallible/cancellable media work after commit.
     except OSError as exc:
-        raise AudioDspError("publish_failed", "无法将归一化输出写入目标位置") from exc
+        raise AudioDspError("publish_failed", "无法原子发布音频版本引用，旧版本保持不变") from exc
+    finally:
+        if not committed:
+            try:
+                temporary_reference.unlink(missing_ok=True)
+            except OSError:
+                pass  # A crash/locked orphan is never a consumable reference.
+            shutil.rmtree(destination, ignore_errors=True)
 
 
 # ---------------------------------------------------------------------------
@@ -1892,10 +2178,12 @@ def normalize_audio(
 ) -> NormalizationResult:
     """Normalize one audio file into validated 48 kHz stereo PCM+AAC outputs.
 
-    See the module docstring and ``docs/evidence/DU-07/dsp-implementation/contract.md``
-    for the frozen algorithm, safety gates, authorization boundary and result
-    schema.  Failed/unauthorised/unmeasurable/over-limit runs never publish or
-    overwrite existing output targets.
+    The original D1 algorithm remains frozen. The internal v2 publication,
+    snapshot, quota and migration addendum is in
+    ``docs/evidence/DU-07/dsp-review-fixes-20261216/contract-v2.md``.
+    Output path arguments are logical naming hints, NEVER mutable destinations.
+    Consume result.pcm_output/result.aac_output or resolve ONE result.pair_manifest
+    read. Failures never change the prior reference or any historical media.
     """
 
     input_p = _validate_input_path(input_path)
@@ -1930,7 +2218,23 @@ def normalize_audio(
         cancel_event=cancel, timeout_s=timeout, workdir=workdir_p, input_path=input_p,
     )
     staging_dir: Path | None = None
+    guard = _workdir_guard(workdir_p)
+    guard_entered = False
     try:
+        guard.__enter__()
+        guard_entered = True
+        ctx.check()
+        existing_bytes = _directory_size(workdir_p)
+        source_bytes = input_p.stat().st_size
+        if source_bytes > MAX_INPUT_BYTES:
+            raise AudioDspValidationError("input_too_large", "输入音频超过固定字节上限")
+        if existing_bytes + source_bytes + MAX_MANIFEST_BYTES > quota:
+            raise AudioDspResourceError("workdir_quota_exceeded", "工作目录剩余配额不足以冻结输入")
+        if _disk_free_bytes(workdir_p) < source_bytes + DISK_RESERVE_BYTES:
+            raise AudioDspResourceError("insufficient_disk_space", "磁盘剩余空间不足以冻结输入")
+        ctx.quota_bytes = quota
+        ctx.existing_bytes_before = existing_bytes
+        ctx.scan_limit = expected if expected is not None else MAX_NORMALIZATION_SAMPLES
         for tool_name, stage in (("ffmpeg", "version_ffmpeg"), ("ffprobe", "version_ffprobe")):
             version_result = ctx.run_tool(stage, tool_name, ["-version"])
             first_line = (
@@ -1939,12 +2243,11 @@ def normalize_audio(
             )
             ctx.tool_versions[tool_name] = first_line
 
-        try:
-            input_sha256 = _hash_file_streaming(ctx, input_p)
-        except _PipelineFailure as exc:
-            raise AudioDspValidationError(
-                "media_unreadable", "无法读取输入音频或缺少可用音轨",
-            ) from exc
+        staging_dir = Path(tempfile.mkdtemp(prefix=STAGING_PREFIX, dir=str(workdir_p)))
+        ctx.staging = staging_dir
+        snapshot = staging_dir / ("source" + input_p.suffix)
+        input_sha256 = _freeze_source(ctx, snapshot, source_bytes)
+        input_p = snapshot  # All later probes/scans/renders read ONLY this content.
         demux_args = _input_demux_args(input_p)
         try:
             input_probe, channels, _input_rate = _probe_input(ctx, input_p, demux_args)
@@ -1971,16 +2274,16 @@ def normalize_audio(
                 "input_sample_count_mismatch", "输入音频规范化后的样本数与预期不一致",
             )
         expected_n = input_samples if expected is None else expected
+        ctx.expected_samples = expected_n
         canonical_sha = input_stats["stream_sha256"]
 
-        existing_bytes = _directory_size(workdir_p)
-        estimated = estimate_work_bytes(input_samples)
+        estimated = estimate_work_bytes(input_samples, input_bytes=source_bytes)
         disk_free = _disk_free_bytes(workdir_p)
         if existing_bytes + estimated > quota:
             raise AudioDspResourceError(
                 "workdir_quota_exceeded", "工作目录剩余配额不足以安全完成归一化",
             )
-        if disk_free < estimated + DISK_RESERVE_BYTES:
+        if disk_free < estimated - source_bytes + DISK_RESERVE_BYTES:
             raise AudioDspResourceError(
                 "insufficient_disk_space", "磁盘可用空间不足以安全完成归一化",
             )
@@ -2050,7 +2353,6 @@ def normalize_audio(
             report["fidelity_claim"] = "bypass_no_gain_no_limiter"
             report["limiter_parameters"] = None
             report["bypass_reason"] = bypass_reason
-            staging_dir = Path(tempfile.mkdtemp(prefix=STAGING_PREFIX, dir=str(workdir_p)))
             slot_pcm = staging_dir / "attempt-a.wav"
             slot_aac = staging_dir / "attempt-a.m4a"
             try:
@@ -2103,6 +2405,7 @@ def normalize_audio(
                     "aac_samples": aac_stats["samples"],
                     "bypass_canonical_stream_match": True,
                 }
+                ctx.validated_pair_hashes = (pcm_file_sha, aac_file_sha)
                 _publish_pair(ctx, slot_pcm, slot_aac, output_pcm, output_aac)
                 final_output["published"] = True
                 return _make_result(
@@ -2167,7 +2470,6 @@ def normalize_audio(
                 **common,
             )
 
-        staging_dir = Path(tempfile.mkdtemp(prefix=STAGING_PREFIX, dir=str(workdir_p)))
         attempts: list[dict[str, Any]] = []
         mode = requested_mode
         if mode == "linear_gain":
@@ -2502,6 +2804,7 @@ def normalize_audio(
             "aac_decoded_stream_sha256": last_attempt["aac_decoded_stream_sha256"],
             "aac_samples": last_attempt["aac_samples"],
         }
+        ctx.validated_pair_hashes = (last_attempt["pcm_file_sha256"], last_attempt["aac_file_sha256"])
         _publish_pair(ctx, last_slot_pcm, last_slot_aac, output_pcm, output_aac)
         final_output["published"] = True
         return _make_result(
@@ -2519,3 +2822,5 @@ def normalize_audio(
     finally:
         if staging_dir is not None:
             shutil.rmtree(staging_dir, ignore_errors=True)
+        if guard_entered:
+            guard.__exit__(None, None, None)
