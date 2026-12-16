@@ -1,0 +1,421 @@
+FFFFFFFFFFFFF.F.........FFFss.                                           [100%]
+================================== FAILURES ===================================
+__________________ test_atomic_write_long_target_and_cleanup __________________
+C:\Program Files\WindowsApps\PythonSoftwareFoundation.Python.3.13_3.13.3824.0_x64__qbz5n2kfra8p0\Lib\pathlib\_local.py:722: in mkdir
+    os.mkdir(self, mode)
+E   FileNotFoundError: [WinError 3] 系统找不到指定的路径。: 'C:\\Users\\lpp\\AppData\\Local\\Temp\\pytest-of-lpp\\pytest-361\\test_atomic_write_long_target_0\\long-storage-segment-0123456789\\long-storage-segment-0123456789\\long-storage-segment-0123456789\\long-storage-segment-0123456789\\long-storage-segment-0123456789\\long-storage-segment-0123456789\\long-storage-segment-0123456789'
+
+During handling of the above exception, another exception occurred:
+C:\Program Files\WindowsApps\PythonSoftwareFoundation.Python.3.13_3.13.3824.0_x64__qbz5n2kfra8p0\Lib\pathlib\_local.py:722: in mkdir
+    os.mkdir(self, mode)
+E   FileNotFoundError: [WinError 3] 系统找不到指定的路径。: 'C:\\Users\\lpp\\AppData\\Local\\Temp\\pytest-of-lpp\\pytest-361\\test_atomic_write_long_target_0\\long-storage-segment-0123456789\\long-storage-segment-0123456789\\long-storage-segment-0123456789\\long-storage-segment-0123456789\\long-storage-segment-0123456789\\long-storage-segment-0123456789'
+
+During handling of the above exception, another exception occurred:
+C:\Program Files\WindowsApps\PythonSoftwareFoundation.Python.3.13_3.13.3824.0_x64__qbz5n2kfra8p0\Lib\pathlib\_local.py:722: in mkdir
+    os.mkdir(self, mode)
+E   FileNotFoundError: [WinError 206] 文件名或扩展名太长。: 'C:\\Users\\lpp\\AppData\\Local\\Temp\\pytest-of-lpp\\pytest-361\\test_atomic_write_long_target_0\\long-storage-segment-0123456789\\long-storage-segment-0123456789\\long-storage-segment-0123456789\\long-storage-segment-0123456789\\long-storage-segment-0123456789'
+
+During handling of the above exception, another exception occurred:
+tests\p3\test_storage_long_paths.py:62: in test_atomic_write_long_target_and_cleanup
+    assert storage.atomic_write_bytes(target, b"old") == target
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+server\storage.py:47: in atomic_write_bytes
+    target.parent.mkdir(parents=True, exist_ok=True)
+C:\Program Files\WindowsApps\PythonSoftwareFoundation.Python.3.13_3.13.3824.0_x64__qbz5n2kfra8p0\Lib\pathlib\_local.py:726: in mkdir
+    self.parent.mkdir(parents=True, exist_ok=True)
+C:\Program Files\WindowsApps\PythonSoftwareFoundation.Python.3.13_3.13.3824.0_x64__qbz5n2kfra8p0\Lib\pathlib\_local.py:726: in mkdir
+    self.parent.mkdir(parents=True, exist_ok=True)
+C:\Program Files\WindowsApps\PythonSoftwareFoundation.Python.3.13_3.13.3824.0_x64__qbz5n2kfra8p0\Lib\pathlib\_local.py:727: in mkdir
+    self.mkdir(mode, parents=False, exist_ok=exist_ok)
+C:\Program Files\WindowsApps\PythonSoftwareFoundation.Python.3.13_3.13.3824.0_x64__qbz5n2kfra8p0\Lib\pathlib\_local.py:722: in mkdir
+    os.mkdir(self, mode)
+E   FileNotFoundError: [WinError 206] 文件名或扩展名太长。: 'C:\\Users\\lpp\\AppData\\Local\\Temp\\pytest-of-lpp\\pytest-361\\test_atomic_write_long_target_0\\long-storage-segment-0123456789\\long-storage-segment-0123456789\\long-storage-segment-0123456789\\long-storage-segment-0123456789\\long-storage-segment-0123456789'
+______________ test_publish_long_target_idempotence_and_conflict ______________
+C:\Program Files\WindowsApps\PythonSoftwareFoundation.Python.3.13_3.13.3824.0_x64__qbz5n2kfra8p0\Lib\pathlib\_local.py:722: in mkdir
+    os.mkdir(self, mode)
+E   FileNotFoundError: [WinError 3] 系统找不到指定的路径。: 'C:\\Users\\lpp\\AppData\\Local\\Temp\\pytest-of-lpp\\pytest-361\\test_publish_long_target_idemp0\\long-storage-segment-0123456789\\long-storage-segment-0123456789\\long-storage-segment-0123456789\\long-storage-segment-0123456789\\long-storage-segment-0123456789\\long-storage-segment-0123456789\\long-storage-segment-0123456789\\project'
+
+During handling of the above exception, another exception occurred:
+C:\Program Files\WindowsApps\PythonSoftwareFoundation.Python.3.13_3.13.3824.0_x64__qbz5n2kfra8p0\Lib\pathlib\_local.py:722: in mkdir
+    os.mkdir(self, mode)
+E   FileNotFoundError: [WinError 3] 系统找不到指定的路径。: 'C:\\Users\\lpp\\AppData\\Local\\Temp\\pytest-of-lpp\\pytest-361\\test_publish_long_target_idemp0\\long-storage-segment-0123456789\\long-storage-segment-0123456789\\long-storage-segment-0123456789\\long-storage-segment-0123456789\\long-storage-segment-0123456789\\long-storage-segment-0123456789\\long-storage-segment-0123456789'
+
+During handling of the above exception, another exception occurred:
+C:\Program Files\WindowsApps\PythonSoftwareFoundation.Python.3.13_3.13.3824.0_x64__qbz5n2kfra8p0\Lib\pathlib\_local.py:722: in mkdir
+    os.mkdir(self, mode)
+E   FileNotFoundError: [WinError 3] 系统找不到指定的路径。: 'C:\\Users\\lpp\\AppData\\Local\\Temp\\pytest-of-lpp\\pytest-361\\test_publish_long_target_idemp0\\long-storage-segment-0123456789\\long-storage-segment-0123456789\\long-storage-segment-0123456789\\long-storage-segment-0123456789\\long-storage-segment-0123456789\\long-storage-segment-0123456789'
+
+During handling of the above exception, another exception occurred:
+C:\Program Files\WindowsApps\PythonSoftwareFoundation.Python.3.13_3.13.3824.0_x64__qbz5n2kfra8p0\Lib\pathlib\_local.py:722: in mkdir
+    os.mkdir(self, mode)
+E   FileNotFoundError: [WinError 206] 文件名或扩展名太长。: 'C:\\Users\\lpp\\AppData\\Local\\Temp\\pytest-of-lpp\\pytest-361\\test_publish_long_target_idemp0\\long-storage-segment-0123456789\\long-storage-segment-0123456789\\long-storage-segment-0123456789\\long-storage-segment-0123456789\\long-storage-segment-0123456789'
+
+During handling of the above exception, another exception occurred:
+tests\p3\test_storage_long_paths.py:78: in test_publish_long_target_idempotence_and_conflict
+    target, created = publish(store, key, b"original")
+                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests\p3\test_storage_long_paths.py:49: in publish
+    return store.publish(
+server\storage.py:109: in publish
+    target.parent.mkdir(parents=True, exist_ok=True)
+C:\Program Files\WindowsApps\PythonSoftwareFoundation.Python.3.13_3.13.3824.0_x64__qbz5n2kfra8p0\Lib\pathlib\_local.py:726: in mkdir
+    self.parent.mkdir(parents=True, exist_ok=True)
+C:\Program Files\WindowsApps\PythonSoftwareFoundation.Python.3.13_3.13.3824.0_x64__qbz5n2kfra8p0\Lib\pathlib\_local.py:726: in mkdir
+    self.parent.mkdir(parents=True, exist_ok=True)
+C:\Program Files\WindowsApps\PythonSoftwareFoundation.Python.3.13_3.13.3824.0_x64__qbz5n2kfra8p0\Lib\pathlib\_local.py:726: in mkdir
+    self.parent.mkdir(parents=True, exist_ok=True)
+C:\Program Files\WindowsApps\PythonSoftwareFoundation.Python.3.13_3.13.3824.0_x64__qbz5n2kfra8p0\Lib\pathlib\_local.py:727: in mkdir
+    self.mkdir(mode, parents=False, exist_ok=exist_ok)
+C:\Program Files\WindowsApps\PythonSoftwareFoundation.Python.3.13_3.13.3824.0_x64__qbz5n2kfra8p0\Lib\pathlib\_local.py:722: in mkdir
+    os.mkdir(self, mode)
+E   FileNotFoundError: [WinError 206] 文件名或扩展名太长。: 'C:\\Users\\lpp\\AppData\\Local\\Temp\\pytest-of-lpp\\pytest-361\\test_publish_long_target_idemp0\\long-storage-segment-0123456789\\long-storage-segment-0123456789\\long-storage-segment-0123456789\\long-storage-segment-0123456789\\long-storage-segment-0123456789'
+_____________ test_temporary_only_crosses_windows_limit[metadata] _____________
+tests\p3\test_storage_long_paths.py:99: in test_temporary_only_crosses_windows_limit
+    assert storage.atomic_write_bytes(target, b"small") == target
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+server\storage.py:50: in atomic_write_bytes
+    with temporary.open("xb") as stream:
+         ^^^^^^^^^^^^^^^^^^^^
+C:\Program Files\WindowsApps\PythonSoftwareFoundation.Python.3.13_3.13.3824.0_x64__qbz5n2kfra8p0\Lib\pathlib\_local.py:537: in open
+    return io.open(self, mode, buffering, encoding, errors, newline)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   FileNotFoundError: [Errno 2] No such file or directory: 'C:\\Users\\lpp\\AppData\\Local\\Temp\\pytest-of-lpp\\pytest-361\\test_temporary_only_crosses_wi0\\segment-012345\\segment-012345\\segment-012345\\segment-012345\\segment-012345\\segment-012345\\segment-012345\\segment-012345\\.asset-xxxxxxxxxxxxxxxxxxxxx.tmp-d896e06b050e4401b69a864a6adbfccf'
+____________ test_temporary_only_crosses_windows_limit[immutable] _____________
+tests\p3\test_storage_long_paths.py:101: in test_temporary_only_crosses_windows_limit
+    result, created = publish(storage.AtomicFileStore(root), target.name, b"small")
+                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests\p3\test_storage_long_paths.py:49: in publish
+    return store.publish(
+server\storage.py:114: in publish
+    with temporary.open("xb") as output:
+         ^^^^^^^^^^^^^^^^^^^^
+C:\Program Files\WindowsApps\PythonSoftwareFoundation.Python.3.13_3.13.3824.0_x64__qbz5n2kfra8p0\Lib\pathlib\_local.py:537: in open
+    return io.open(self, mode, buffering, encoding, errors, newline)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   FileNotFoundError: [Errno 2] No such file or directory: 'C:\\Users\\lpp\\AppData\\Local\\Temp\\pytest-of-lpp\\pytest-361\\test_temporary_only_crosses_wi1\\segment-012345\\segment-012345\\segment-012345\\segment-012345\\segment-012345\\segment-012345\\segment-012345\\segment-012345\\.asset-xxxxxxxxxxxxxxxxxxxxx.pending-6f414fe700e34d9ba74d2a8e5084bc69'
+_________ test_publish_failure_retains_old_and_cleans_pending[stream] _________
+C:\Program Files\WindowsApps\PythonSoftwareFoundation.Python.3.13_3.13.3824.0_x64__qbz5n2kfra8p0\Lib\pathlib\_local.py:722: in mkdir
+    os.mkdir(self, mode)
+E   FileNotFoundError: [WinError 3] 系统找不到指定的路径。: 'C:\\Users\\lpp\\AppData\\Local\\Temp\\pytest-of-lpp\\pytest-361\\test_publish_failure_retains_o0\\long-storage-segment-0123456789\\long-storage-segment-0123456789\\long-storage-segment-0123456789\\long-storage-segment-0123456789\\long-storage-segment-0123456789\\long-storage-segment-0123456789\\long-storage-segment-0123456789\\p'
+
+During handling of the above exception, another exception occurred:
+C:\Program Files\WindowsApps\PythonSoftwareFoundation.Python.3.13_3.13.3824.0_x64__qbz5n2kfra8p0\Lib\pathlib\_local.py:722: in mkdir
+    os.mkdir(self, mode)
+E   FileNotFoundError: [WinError 3] 系统找不到指定的路径。: 'C:\\Users\\lpp\\AppData\\Local\\Temp\\pytest-of-lpp\\pytest-361\\test_publish_failure_retains_o0\\long-storage-segment-0123456789\\long-storage-segment-0123456789\\long-storage-segment-0123456789\\long-storage-segment-0123456789\\long-storage-segment-0123456789\\long-storage-segment-0123456789\\long-storage-segment-0123456789'
+
+During handling of the above exception, another exception occurred:
+C:\Program Files\WindowsApps\PythonSoftwareFoundation.Python.3.13_3.13.3824.0_x64__qbz5n2kfra8p0\Lib\pathlib\_local.py:722: in mkdir
+    os.mkdir(self, mode)
+E   FileNotFoundError: [WinError 3] 系统找不到指定的路径。: 'C:\\Users\\lpp\\AppData\\Local\\Temp\\pytest-of-lpp\\pytest-361\\test_publish_failure_retains_o0\\long-storage-segment-0123456789\\long-storage-segment-0123456789\\long-storage-segment-0123456789\\long-storage-segment-0123456789\\long-storage-segment-0123456789\\long-storage-segment-0123456789'
+
+During handling of the above exception, another exception occurred:
+C:\Program Files\WindowsApps\PythonSoftwareFoundation.Python.3.13_3.13.3824.0_x64__qbz5n2kfra8p0\Lib\pathlib\_local.py:722: in mkdir
+    os.mkdir(self, mode)
+E   FileNotFoundError: [WinError 206] 文件名或扩展名太长。: 'C:\\Users\\lpp\\AppData\\Local\\Temp\\pytest-of-lpp\\pytest-361\\test_publish_failure_retains_o0\\long-storage-segment-0123456789\\long-storage-segment-0123456789\\long-storage-segment-0123456789\\long-storage-segment-0123456789\\long-storage-segment-0123456789'
+
+During handling of the above exception, another exception occurred:
+tests\p3\test_storage_long_paths.py:111: in test_publish_failure_retains_old_and_cleans_pending
+    target, _ = publish(store, "p/asset.mp4", b"old")
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests\p3\test_storage_long_paths.py:49: in publish
+    return store.publish(
+server\storage.py:109: in publish
+    target.parent.mkdir(parents=True, exist_ok=True)
+C:\Program Files\WindowsApps\PythonSoftwareFoundation.Python.3.13_3.13.3824.0_x64__qbz5n2kfra8p0\Lib\pathlib\_local.py:726: in mkdir
+    self.parent.mkdir(parents=True, exist_ok=True)
+C:\Program Files\WindowsApps\PythonSoftwareFoundation.Python.3.13_3.13.3824.0_x64__qbz5n2kfra8p0\Lib\pathlib\_local.py:726: in mkdir
+    self.parent.mkdir(parents=True, exist_ok=True)
+C:\Program Files\WindowsApps\PythonSoftwareFoundation.Python.3.13_3.13.3824.0_x64__qbz5n2kfra8p0\Lib\pathlib\_local.py:726: in mkdir
+    self.parent.mkdir(parents=True, exist_ok=True)
+C:\Program Files\WindowsApps\PythonSoftwareFoundation.Python.3.13_3.13.3824.0_x64__qbz5n2kfra8p0\Lib\pathlib\_local.py:727: in mkdir
+    self.mkdir(mode, parents=False, exist_ok=exist_ok)
+C:\Program Files\WindowsApps\PythonSoftwareFoundation.Python.3.13_3.13.3824.0_x64__qbz5n2kfra8p0\Lib\pathlib\_local.py:722: in mkdir
+    os.mkdir(self, mode)
+E   FileNotFoundError: [WinError 206] 文件名或扩展名太长。: 'C:\\Users\\lpp\\AppData\\Local\\Temp\\pytest-of-lpp\\pytest-361\\test_publish_failure_retains_o0\\long-storage-segment-0123456789\\long-storage-segment-0123456789\\long-storage-segment-0123456789\\long-storage-segment-0123456789\\long-storage-segment-0123456789'
+__________ test_publish_failure_retains_old_and_cleans_pending[type] __________
+C:\Program Files\WindowsApps\PythonSoftwareFoundation.Python.3.13_3.13.3824.0_x64__qbz5n2kfra8p0\Lib\pathlib\_local.py:722: in mkdir
+    os.mkdir(self, mode)
+E   FileNotFoundError: [WinError 3] 系统找不到指定的路径。: 'C:\\Users\\lpp\\AppData\\Local\\Temp\\pytest-of-lpp\\pytest-361\\test_publish_failure_retains_o1\\long-storage-segment-0123456789\\long-storage-segment-0123456789\\long-storage-segment-0123456789\\long-storage-segment-0123456789\\long-storage-segment-0123456789\\long-storage-segment-0123456789\\long-storage-segment-0123456789\\p'
+
+During handling of the above exception, another exception occurred:
+C:\Program Files\WindowsApps\PythonSoftwareFoundation.Python.3.13_3.13.3824.0_x64__qbz5n2kfra8p0\Lib\pathlib\_local.py:722: in mkdir
+    os.mkdir(self, mode)
+E   FileNotFoundError: [WinError 3] 系统找不到指定的路径。: 'C:\\Users\\lpp\\AppData\\Local\\Temp\\pytest-of-lpp\\pytest-361\\test_publish_failure_retains_o1\\long-storage-segment-0123456789\\long-storage-segment-0123456789\\long-storage-segment-0123456789\\long-storage-segment-0123456789\\long-storage-segment-0123456789\\long-storage-segment-0123456789\\long-storage-segment-0123456789'
+
+During handling of the above exception, another exception occurred:
+C:\Program Files\WindowsApps\PythonSoftwareFoundation.Python.3.13_3.13.3824.0_x64__qbz5n2kfra8p0\Lib\pathlib\_local.py:722: in mkdir
+    os.mkdir(self, mode)
+E   FileNotFoundError: [WinError 3] 系统找不到指定的路径。: 'C:\\Users\\lpp\\AppData\\Local\\Temp\\pytest-of-lpp\\pytest-361\\test_publish_failure_retains_o1\\long-storage-segment-0123456789\\long-storage-segment-0123456789\\long-storage-segment-0123456789\\long-storage-segment-0123456789\\long-storage-segment-0123456789\\long-storage-segment-0123456789'
+
+During handling of the above exception, another exception occurred:
+C:\Program Files\WindowsApps\PythonSoftwareFoundation.Python.3.13_3.13.3824.0_x64__qbz5n2kfra8p0\Lib\pathlib\_local.py:722: in mkdir
+    os.mkdir(self, mode)
+E   FileNotFoundError: [WinError 206] 文件名或扩展名太长。: 'C:\\Users\\lpp\\AppData\\Local\\Temp\\pytest-of-lpp\\pytest-361\\test_publish_failure_retains_o1\\long-storage-segment-0123456789\\long-storage-segment-0123456789\\long-storage-segment-0123456789\\long-storage-segment-0123456789\\long-storage-segment-0123456789'
+
+During handling of the above exception, another exception occurred:
+tests\p3\test_storage_long_paths.py:111: in test_publish_failure_retains_old_and_cleans_pending
+    target, _ = publish(store, "p/asset.mp4", b"old")
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests\p3\test_storage_long_paths.py:49: in publish
+    return store.publish(
+server\storage.py:109: in publish
+    target.parent.mkdir(parents=True, exist_ok=True)
+C:\Program Files\WindowsApps\PythonSoftwareFoundation.Python.3.13_3.13.3824.0_x64__qbz5n2kfra8p0\Lib\pathlib\_local.py:726: in mkdir
+    self.parent.mkdir(parents=True, exist_ok=True)
+C:\Program Files\WindowsApps\PythonSoftwareFoundation.Python.3.13_3.13.3824.0_x64__qbz5n2kfra8p0\Lib\pathlib\_local.py:726: in mkdir
+    self.parent.mkdir(parents=True, exist_ok=True)
+C:\Program Files\WindowsApps\PythonSoftwareFoundation.Python.3.13_3.13.3824.0_x64__qbz5n2kfra8p0\Lib\pathlib\_local.py:726: in mkdir
+    self.parent.mkdir(parents=True, exist_ok=True)
+C:\Program Files\WindowsApps\PythonSoftwareFoundation.Python.3.13_3.13.3824.0_x64__qbz5n2kfra8p0\Lib\pathlib\_local.py:727: in mkdir
+    self.mkdir(mode, parents=False, exist_ok=exist_ok)
+C:\Program Files\WindowsApps\PythonSoftwareFoundation.Python.3.13_3.13.3824.0_x64__qbz5n2kfra8p0\Lib\pathlib\_local.py:722: in mkdir
+    os.mkdir(self, mode)
+E   FileNotFoundError: [WinError 206] 文件名或扩展名太长。: 'C:\\Users\\lpp\\AppData\\Local\\Temp\\pytest-of-lpp\\pytest-361\\test_publish_failure_retains_o1\\long-storage-segment-0123456789\\long-storage-segment-0123456789\\long-storage-segment-0123456789\\long-storage-segment-0123456789\\long-storage-segment-0123456789'
+__________ test_publish_failure_retains_old_and_cleans_pending[hash] __________
+C:\Program Files\WindowsApps\PythonSoftwareFoundation.Python.3.13_3.13.3824.0_x64__qbz5n2kfra8p0\Lib\pathlib\_local.py:722: in mkdir
+    os.mkdir(self, mode)
+E   FileNotFoundError: [WinError 3] 系统找不到指定的路径。: 'C:\\Users\\lpp\\AppData\\Local\\Temp\\pytest-of-lpp\\pytest-361\\test_publish_failure_retains_o2\\long-storage-segment-0123456789\\long-storage-segment-0123456789\\long-storage-segment-0123456789\\long-storage-segment-0123456789\\long-storage-segment-0123456789\\long-storage-segment-0123456789\\long-storage-segment-0123456789\\p'
+
+During handling of the above exception, another exception occurred:
+C:\Program Files\WindowsApps\PythonSoftwareFoundation.Python.3.13_3.13.3824.0_x64__qbz5n2kfra8p0\Lib\pathlib\_local.py:722: in mkdir
+    os.mkdir(self, mode)
+E   FileNotFoundError: [WinError 3] 系统找不到指定的路径。: 'C:\\Users\\lpp\\AppData\\Local\\Temp\\pytest-of-lpp\\pytest-361\\test_publish_failure_retains_o2\\long-storage-segment-0123456789\\long-storage-segment-0123456789\\long-storage-segment-0123456789\\long-storage-segment-0123456789\\long-storage-segment-0123456789\\long-storage-segment-0123456789\\long-storage-segment-0123456789'
+
+During handling of the above exception, another exception occurred:
+C:\Program Files\WindowsApps\PythonSoftwareFoundation.Python.3.13_3.13.3824.0_x64__qbz5n2kfra8p0\Lib\pathlib\_local.py:722: in mkdir
+    os.mkdir(self, mode)
+E   FileNotFoundError: [WinError 3] 系统找不到指定的路径。: 'C:\\Users\\lpp\\AppData\\Local\\Temp\\pytest-of-lpp\\pytest-361\\test_publish_failure_retains_o2\\long-storage-segment-0123456789\\long-storage-segment-0123456789\\long-storage-segment-0123456789\\long-storage-segment-0123456789\\long-storage-segment-0123456789\\long-storage-segment-0123456789'
+
+During handling of the above exception, another exception occurred:
+C:\Program Files\WindowsApps\PythonSoftwareFoundation.Python.3.13_3.13.3824.0_x64__qbz5n2kfra8p0\Lib\pathlib\_local.py:722: in mkdir
+    os.mkdir(self, mode)
+E   FileNotFoundError: [WinError 206] 文件名或扩展名太长。: 'C:\\Users\\lpp\\AppData\\Local\\Temp\\pytest-of-lpp\\pytest-361\\test_publish_failure_retains_o2\\long-storage-segment-0123456789\\long-storage-segment-0123456789\\long-storage-segment-0123456789\\long-storage-segment-0123456789\\long-storage-segment-0123456789'
+
+During handling of the above exception, another exception occurred:
+tests\p3\test_storage_long_paths.py:111: in test_publish_failure_retains_old_and_cleans_pending
+    target, _ = publish(store, "p/asset.mp4", b"old")
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests\p3\test_storage_long_paths.py:49: in publish
+    return store.publish(
+server\storage.py:109: in publish
+    target.parent.mkdir(parents=True, exist_ok=True)
+C:\Program Files\WindowsApps\PythonSoftwareFoundation.Python.3.13_3.13.3824.0_x64__qbz5n2kfra8p0\Lib\pathlib\_local.py:726: in mkdir
+    self.parent.mkdir(parents=True, exist_ok=True)
+C:\Program Files\WindowsApps\PythonSoftwareFoundation.Python.3.13_3.13.3824.0_x64__qbz5n2kfra8p0\Lib\pathlib\_local.py:726: in mkdir
+    self.parent.mkdir(parents=True, exist_ok=True)
+C:\Program Files\WindowsApps\PythonSoftwareFoundation.Python.3.13_3.13.3824.0_x64__qbz5n2kfra8p0\Lib\pathlib\_local.py:726: in mkdir
+    self.parent.mkdir(parents=True, exist_ok=True)
+C:\Program Files\WindowsApps\PythonSoftwareFoundation.Python.3.13_3.13.3824.0_x64__qbz5n2kfra8p0\Lib\pathlib\_local.py:727: in mkdir
+    self.mkdir(mode, parents=False, exist_ok=exist_ok)
+C:\Program Files\WindowsApps\PythonSoftwareFoundation.Python.3.13_3.13.3824.0_x64__qbz5n2kfra8p0\Lib\pathlib\_local.py:722: in mkdir
+    os.mkdir(self, mode)
+E   FileNotFoundError: [WinError 206] 文件名或扩展名太长。: 'C:\\Users\\lpp\\AppData\\Local\\Temp\\pytest-of-lpp\\pytest-361\\test_publish_failure_retains_o2\\long-storage-segment-0123456789\\long-storage-segment-0123456789\\long-storage-segment-0123456789\\long-storage-segment-0123456789\\long-storage-segment-0123456789'
+__________ test_publish_failure_retains_old_and_cleans_pending[size] __________
+C:\Program Files\WindowsApps\PythonSoftwareFoundation.Python.3.13_3.13.3824.0_x64__qbz5n2kfra8p0\Lib\pathlib\_local.py:722: in mkdir
+    os.mkdir(self, mode)
+E   FileNotFoundError: [WinError 3] 系统找不到指定的路径。: 'C:\\Users\\lpp\\AppData\\Local\\Temp\\pytest-of-lpp\\pytest-361\\test_publish_failure_retains_o3\\long-storage-segment-0123456789\\long-storage-segment-0123456789\\long-storage-segment-0123456789\\long-storage-segment-0123456789\\long-storage-segment-0123456789\\long-storage-segment-0123456789\\long-storage-segment-0123456789\\p'
+
+During handling of the above exception, another exception occurred:
+C:\Program Files\WindowsApps\PythonSoftwareFoundation.Python.3.13_3.13.3824.0_x64__qbz5n2kfra8p0\Lib\pathlib\_local.py:722: in mkdir
+    os.mkdir(self, mode)
+E   FileNotFoundError: [WinError 3] 系统找不到指定的路径。: 'C:\\Users\\lpp\\AppData\\Local\\Temp\\pytest-of-lpp\\pytest-361\\test_publish_failure_retains_o3\\long-storage-segment-0123456789\\long-storage-segment-0123456789\\long-storage-segment-0123456789\\long-storage-segment-0123456789\\long-storage-segment-0123456789\\long-storage-segment-0123456789\\long-storage-segment-0123456789'
+
+During handling of the above exception, another exception occurred:
+C:\Program Files\WindowsApps\PythonSoftwareFoundation.Python.3.13_3.13.3824.0_x64__qbz5n2kfra8p0\Lib\pathlib\_local.py:722: in mkdir
+    os.mkdir(self, mode)
+E   FileNotFoundError: [WinError 3] 系统找不到指定的路径。: 'C:\\Users\\lpp\\AppData\\Local\\Temp\\pytest-of-lpp\\pytest-361\\test_publish_failure_retains_o3\\long-storage-segment-0123456789\\long-storage-segment-0123456789\\long-storage-segment-0123456789\\long-storage-segment-0123456789\\long-storage-segment-0123456789\\long-storage-segment-0123456789'
+
+During handling of the above exception, another exception occurred:
+C:\Program Files\WindowsApps\PythonSoftwareFoundation.Python.3.13_3.13.3824.0_x64__qbz5n2kfra8p0\Lib\pathlib\_local.py:722: in mkdir
+    os.mkdir(self, mode)
+E   FileNotFoundError: [WinError 206] 文件名或扩展名太长。: 'C:\\Users\\lpp\\AppData\\Local\\Temp\\pytest-of-lpp\\pytest-361\\test_publish_failure_retains_o3\\long-storage-segment-0123456789\\long-storage-segment-0123456789\\long-storage-segment-0123456789\\long-storage-segment-0123456789\\long-storage-segment-0123456789'
+
+During handling of the above exception, another exception occurred:
+tests\p3\test_storage_long_paths.py:111: in test_publish_failure_retains_old_and_cleans_pending
+    target, _ = publish(store, "p/asset.mp4", b"old")
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests\p3\test_storage_long_paths.py:49: in publish
+    return store.publish(
+server\storage.py:109: in publish
+    target.parent.mkdir(parents=True, exist_ok=True)
+C:\Program Files\WindowsApps\PythonSoftwareFoundation.Python.3.13_3.13.3824.0_x64__qbz5n2kfra8p0\Lib\pathlib\_local.py:726: in mkdir
+    self.parent.mkdir(parents=True, exist_ok=True)
+C:\Program Files\WindowsApps\PythonSoftwareFoundation.Python.3.13_3.13.3824.0_x64__qbz5n2kfra8p0\Lib\pathlib\_local.py:726: in mkdir
+    self.parent.mkdir(parents=True, exist_ok=True)
+C:\Program Files\WindowsApps\PythonSoftwareFoundation.Python.3.13_3.13.3824.0_x64__qbz5n2kfra8p0\Lib\pathlib\_local.py:726: in mkdir
+    self.parent.mkdir(parents=True, exist_ok=True)
+C:\Program Files\WindowsApps\PythonSoftwareFoundation.Python.3.13_3.13.3824.0_x64__qbz5n2kfra8p0\Lib\pathlib\_local.py:727: in mkdir
+    self.mkdir(mode, parents=False, exist_ok=exist_ok)
+C:\Program Files\WindowsApps\PythonSoftwareFoundation.Python.3.13_3.13.3824.0_x64__qbz5n2kfra8p0\Lib\pathlib\_local.py:722: in mkdir
+    os.mkdir(self, mode)
+E   FileNotFoundError: [WinError 206] 文件名或扩展名太长。: 'C:\\Users\\lpp\\AppData\\Local\\Temp\\pytest-of-lpp\\pytest-361\\test_publish_failure_retains_o3\\long-storage-segment-0123456789\\long-storage-segment-0123456789\\long-storage-segment-0123456789\\long-storage-segment-0123456789\\long-storage-segment-0123456789'
+________ test_publish_failure_retains_old_and_cleans_pending[readback] ________
+C:\Program Files\WindowsApps\PythonSoftwareFoundation.Python.3.13_3.13.3824.0_x64__qbz5n2kfra8p0\Lib\pathlib\_local.py:722: in mkdir
+    os.mkdir(self, mode)
+E   FileNotFoundError: [WinError 3] 系统找不到指定的路径。: 'C:\\Users\\lpp\\AppData\\Local\\Temp\\pytest-of-lpp\\pytest-361\\test_publish_failure_retains_o4\\long-storage-segment-0123456789\\long-storage-segment-0123456789\\long-storage-segment-0123456789\\long-storage-segment-0123456789\\long-storage-segment-0123456789\\long-storage-segment-0123456789\\long-storage-segment-0123456789\\p'
+
+During handling of the above exception, another exception occurred:
+C:\Program Files\WindowsApps\PythonSoftwareFoundation.Python.3.13_3.13.3824.0_x64__qbz5n2kfra8p0\Lib\pathlib\_local.py:722: in mkdir
+    os.mkdir(self, mode)
+E   FileNotFoundError: [WinError 3] 系统找不到指定的路径。: 'C:\\Users\\lpp\\AppData\\Local\\Temp\\pytest-of-lpp\\pytest-361\\test_publish_failure_retains_o4\\long-storage-segment-0123456789\\long-storage-segment-0123456789\\long-storage-segment-0123456789\\long-storage-segment-0123456789\\long-storage-segment-0123456789\\long-storage-segment-0123456789\\long-storage-segment-0123456789'
+
+During handling of the above exception, another exception occurred:
+C:\Program Files\WindowsApps\PythonSoftwareFoundation.Python.3.13_3.13.3824.0_x64__qbz5n2kfra8p0\Lib\pathlib\_local.py:722: in mkdir
+    os.mkdir(self, mode)
+E   FileNotFoundError: [WinError 3] 系统找不到指定的路径。: 'C:\\Users\\lpp\\AppData\\Local\\Temp\\pytest-of-lpp\\pytest-361\\test_publish_failure_retains_o4\\long-storage-segment-0123456789\\long-storage-segment-0123456789\\long-storage-segment-0123456789\\long-storage-segment-0123456789\\long-storage-segment-0123456789\\long-storage-segment-0123456789'
+
+During handling of the above exception, another exception occurred:
+C:\Program Files\WindowsApps\PythonSoftwareFoundation.Python.3.13_3.13.3824.0_x64__qbz5n2kfra8p0\Lib\pathlib\_local.py:722: in mkdir
+    os.mkdir(self, mode)
+E   FileNotFoundError: [WinError 206] 文件名或扩展名太长。: 'C:\\Users\\lpp\\AppData\\Local\\Temp\\pytest-of-lpp\\pytest-361\\test_publish_failure_retains_o4\\long-storage-segment-0123456789\\long-storage-segment-0123456789\\long-storage-segment-0123456789\\long-storage-segment-0123456789\\long-storage-segment-0123456789'
+
+During handling of the above exception, another exception occurred:
+tests\p3\test_storage_long_paths.py:111: in test_publish_failure_retains_old_and_cleans_pending
+    target, _ = publish(store, "p/asset.mp4", b"old")
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests\p3\test_storage_long_paths.py:49: in publish
+    return store.publish(
+server\storage.py:109: in publish
+    target.parent.mkdir(parents=True, exist_ok=True)
+C:\Program Files\WindowsApps\PythonSoftwareFoundation.Python.3.13_3.13.3824.0_x64__qbz5n2kfra8p0\Lib\pathlib\_local.py:726: in mkdir
+    self.parent.mkdir(parents=True, exist_ok=True)
+C:\Program Files\WindowsApps\PythonSoftwareFoundation.Python.3.13_3.13.3824.0_x64__qbz5n2kfra8p0\Lib\pathlib\_local.py:726: in mkdir
+    self.parent.mkdir(parents=True, exist_ok=True)
+C:\Program Files\WindowsApps\PythonSoftwareFoundation.Python.3.13_3.13.3824.0_x64__qbz5n2kfra8p0\Lib\pathlib\_local.py:726: in mkdir
+    self.parent.mkdir(parents=True, exist_ok=True)
+C:\Program Files\WindowsApps\PythonSoftwareFoundation.Python.3.13_3.13.3824.0_x64__qbz5n2kfra8p0\Lib\pathlib\_local.py:727: in mkdir
+    self.mkdir(mode, parents=False, exist_ok=exist_ok)
+C:\Program Files\WindowsApps\PythonSoftwareFoundation.Python.3.13_3.13.3824.0_x64__qbz5n2kfra8p0\Lib\pathlib\_local.py:722: in mkdir
+    os.mkdir(self, mode)
+E   FileNotFoundError: [WinError 206] 文件名或扩展名太长。: 'C:\\Users\\lpp\\AppData\\Local\\Temp\\pytest-of-lpp\\pytest-361\\test_publish_failure_retains_o4\\long-storage-segment-0123456789\\long-storage-segment-0123456789\\long-storage-segment-0123456789\\long-storage-segment-0123456789\\long-storage-segment-0123456789'
+__________ test_publish_failure_retains_old_and_cleans_pending[link] __________
+C:\Program Files\WindowsApps\PythonSoftwareFoundation.Python.3.13_3.13.3824.0_x64__qbz5n2kfra8p0\Lib\pathlib\_local.py:722: in mkdir
+    os.mkdir(self, mode)
+E   FileNotFoundError: [WinError 3] 系统找不到指定的路径。: 'C:\\Users\\lpp\\AppData\\Local\\Temp\\pytest-of-lpp\\pytest-361\\test_publish_failure_retains_o5\\long-storage-segment-0123456789\\long-storage-segment-0123456789\\long-storage-segment-0123456789\\long-storage-segment-0123456789\\long-storage-segment-0123456789\\long-storage-segment-0123456789\\long-storage-segment-0123456789\\p'
+
+During handling of the above exception, another exception occurred:
+C:\Program Files\WindowsApps\PythonSoftwareFoundation.Python.3.13_3.13.3824.0_x64__qbz5n2kfra8p0\Lib\pathlib\_local.py:722: in mkdir
+    os.mkdir(self, mode)
+E   FileNotFoundError: [WinError 3] 系统找不到指定的路径。: 'C:\\Users\\lpp\\AppData\\Local\\Temp\\pytest-of-lpp\\pytest-361\\test_publish_failure_retains_o5\\long-storage-segment-0123456789\\long-storage-segment-0123456789\\long-storage-segment-0123456789\\long-storage-segment-0123456789\\long-storage-segment-0123456789\\long-storage-segment-0123456789\\long-storage-segment-0123456789'
+
+During handling of the above exception, another exception occurred:
+C:\Program Files\WindowsApps\PythonSoftwareFoundation.Python.3.13_3.13.3824.0_x64__qbz5n2kfra8p0\Lib\pathlib\_local.py:722: in mkdir
+    os.mkdir(self, mode)
+E   FileNotFoundError: [WinError 3] 系统找不到指定的路径。: 'C:\\Users\\lpp\\AppData\\Local\\Temp\\pytest-of-lpp\\pytest-361\\test_publish_failure_retains_o5\\long-storage-segment-0123456789\\long-storage-segment-0123456789\\long-storage-segment-0123456789\\long-storage-segment-0123456789\\long-storage-segment-0123456789\\long-storage-segment-0123456789'
+
+During handling of the above exception, another exception occurred:
+C:\Program Files\WindowsApps\PythonSoftwareFoundation.Python.3.13_3.13.3824.0_x64__qbz5n2kfra8p0\Lib\pathlib\_local.py:722: in mkdir
+    os.mkdir(self, mode)
+E   FileNotFoundError: [WinError 206] 文件名或扩展名太长。: 'C:\\Users\\lpp\\AppData\\Local\\Temp\\pytest-of-lpp\\pytest-361\\test_publish_failure_retains_o5\\long-storage-segment-0123456789\\long-storage-segment-0123456789\\long-storage-segment-0123456789\\long-storage-segment-0123456789\\long-storage-segment-0123456789'
+
+During handling of the above exception, another exception occurred:
+tests\p3\test_storage_long_paths.py:111: in test_publish_failure_retains_old_and_cleans_pending
+    target, _ = publish(store, "p/asset.mp4", b"old")
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests\p3\test_storage_long_paths.py:49: in publish
+    return store.publish(
+server\storage.py:109: in publish
+    target.parent.mkdir(parents=True, exist_ok=True)
+C:\Program Files\WindowsApps\PythonSoftwareFoundation.Python.3.13_3.13.3824.0_x64__qbz5n2kfra8p0\Lib\pathlib\_local.py:726: in mkdir
+    self.parent.mkdir(parents=True, exist_ok=True)
+C:\Program Files\WindowsApps\PythonSoftwareFoundation.Python.3.13_3.13.3824.0_x64__qbz5n2kfra8p0\Lib\pathlib\_local.py:726: in mkdir
+    self.parent.mkdir(parents=True, exist_ok=True)
+C:\Program Files\WindowsApps\PythonSoftwareFoundation.Python.3.13_3.13.3824.0_x64__qbz5n2kfra8p0\Lib\pathlib\_local.py:726: in mkdir
+    self.parent.mkdir(parents=True, exist_ok=True)
+C:\Program Files\WindowsApps\PythonSoftwareFoundation.Python.3.13_3.13.3824.0_x64__qbz5n2kfra8p0\Lib\pathlib\_local.py:727: in mkdir
+    self.mkdir(mode, parents=False, exist_ok=exist_ok)
+C:\Program Files\WindowsApps\PythonSoftwareFoundation.Python.3.13_3.13.3824.0_x64__qbz5n2kfra8p0\Lib\pathlib\_local.py:722: in mkdir
+    os.mkdir(self, mode)
+E   FileNotFoundError: [WinError 206] 文件名或扩展名太长。: 'C:\\Users\\lpp\\AppData\\Local\\Temp\\pytest-of-lpp\\pytest-361\\test_publish_failure_retains_o5\\long-storage-segment-0123456789\\long-storage-segment-0123456789\\long-storage-segment-0123456789\\long-storage-segment-0123456789\\long-storage-segment-0123456789'
+_________________ test_atomic_readback_failure_preserves_old __________________
+C:\Program Files\WindowsApps\PythonSoftwareFoundation.Python.3.13_3.13.3824.0_x64__qbz5n2kfra8p0\Lib\pathlib\_local.py:722: in mkdir
+    os.mkdir(self, mode)
+E   FileNotFoundError: [WinError 3] 系统找不到指定的路径。: 'C:\\Users\\lpp\\AppData\\Local\\Temp\\pytest-of-lpp\\pytest-361\\test_atomic_readback_failure_p0\\long-storage-segment-0123456789\\long-storage-segment-0123456789\\long-storage-segment-0123456789\\long-storage-segment-0123456789\\long-storage-segment-0123456789\\long-storage-segment-0123456789\\long-storage-segment-0123456789'
+
+During handling of the above exception, another exception occurred:
+C:\Program Files\WindowsApps\PythonSoftwareFoundation.Python.3.13_3.13.3824.0_x64__qbz5n2kfra8p0\Lib\pathlib\_local.py:722: in mkdir
+    os.mkdir(self, mode)
+E   FileNotFoundError: [WinError 3] 系统找不到指定的路径。: 'C:\\Users\\lpp\\AppData\\Local\\Temp\\pytest-of-lpp\\pytest-361\\test_atomic_readback_failure_p0\\long-storage-segment-0123456789\\long-storage-segment-0123456789\\long-storage-segment-0123456789\\long-storage-segment-0123456789\\long-storage-segment-0123456789\\long-storage-segment-0123456789'
+
+During handling of the above exception, another exception occurred:
+C:\Program Files\WindowsApps\PythonSoftwareFoundation.Python.3.13_3.13.3824.0_x64__qbz5n2kfra8p0\Lib\pathlib\_local.py:722: in mkdir
+    os.mkdir(self, mode)
+E   FileNotFoundError: [WinError 206] 文件名或扩展名太长。: 'C:\\Users\\lpp\\AppData\\Local\\Temp\\pytest-of-lpp\\pytest-361\\test_atomic_readback_failure_p0\\long-storage-segment-0123456789\\long-storage-segment-0123456789\\long-storage-segment-0123456789\\long-storage-segment-0123456789\\long-storage-segment-0123456789'
+
+During handling of the above exception, another exception occurred:
+tests\p3\test_storage_long_paths.py:144: in test_atomic_readback_failure_preserves_old
+    storage.atomic_write_bytes(target, b"old")
+server\storage.py:47: in atomic_write_bytes
+    target.parent.mkdir(parents=True, exist_ok=True)
+C:\Program Files\WindowsApps\PythonSoftwareFoundation.Python.3.13_3.13.3824.0_x64__qbz5n2kfra8p0\Lib\pathlib\_local.py:726: in mkdir
+    self.parent.mkdir(parents=True, exist_ok=True)
+C:\Program Files\WindowsApps\PythonSoftwareFoundation.Python.3.13_3.13.3824.0_x64__qbz5n2kfra8p0\Lib\pathlib\_local.py:726: in mkdir
+    self.parent.mkdir(parents=True, exist_ok=True)
+C:\Program Files\WindowsApps\PythonSoftwareFoundation.Python.3.13_3.13.3824.0_x64__qbz5n2kfra8p0\Lib\pathlib\_local.py:727: in mkdir
+    self.mkdir(mode, parents=False, exist_ok=exist_ok)
+C:\Program Files\WindowsApps\PythonSoftwareFoundation.Python.3.13_3.13.3824.0_x64__qbz5n2kfra8p0\Lib\pathlib\_local.py:722: in mkdir
+    os.mkdir(self, mode)
+E   FileNotFoundError: [WinError 206] 文件名或扩展名太长。: 'C:\\Users\\lpp\\AppData\\Local\\Temp\\pytest-of-lpp\\pytest-361\\test_atomic_readback_failure_p0\\long-storage-segment-0123456789\\long-storage-segment-0123456789\\long-storage-segment-0123456789\\long-storage-segment-0123456789\\long-storage-segment-0123456789'
+_________________ test_concurrent_immutable_publishers[False] _________________
+tests\p3\test_storage_long_paths.py:181: in test_concurrent_immutable_publishers
+    assert len(winners) == 1
+E   assert 0 == 1
+E    +  where 0 = len([])
+_________________ test_concurrent_immutable_publishers[True] __________________
+tests\p3\test_storage_long_paths.py:181: in test_concurrent_immutable_publishers
+    assert len(winners) == 1
+E   assert 0 == 1
+E    +  where 0 = len([])
+__________________ test_invalid_storage_keys_do_not_write[.] __________________
+tests\p3\test_storage_long_paths.py:196: in test_invalid_storage_keys_do_not_write
+    with pytest.raises(ValueError):
+         ^^^^^^^^^^^^^^^^^^^^^^^^^
+E   Failed: DID NOT RAISE ValueError
+_______________ test_invalid_storage_keys_do_not_write[p//file] _______________
+tests\p3\test_storage_long_paths.py:196: in test_invalid_storage_keys_do_not_write
+    with pytest.raises(ValueError):
+         ^^^^^^^^^^^^^^^^^^^^^^^^^
+E   Failed: DID NOT RAISE ValueError
+______________ test_invalid_storage_keys_do_not_write[p/./file] _______________
+tests\p3\test_storage_long_paths.py:196: in test_invalid_storage_keys_do_not_write
+    with pytest.raises(ValueError):
+         ^^^^^^^^^^^^^^^^^^^^^^^^^
+E   Failed: DID NOT RAISE ValueError
+_______________ test_invalid_storage_keys_do_not_write[p/file/] _______________
+tests\p3\test_storage_long_paths.py:196: in test_invalid_storage_keys_do_not_write
+    with pytest.raises(ValueError):
+         ^^^^^^^^^^^^^^^^^^^^^^^^^
+E   Failed: DID NOT RAISE ValueError
+=================================== PASSES ====================================
+=========================== short test summary info ===========================
+PASSED tests/p3/test_storage_long_paths.py::test_invalid_storage_keys_do_not_write[]
+PASSED tests/p3/test_storage_long_paths.py::test_invalid_storage_keys_do_not_write[..]
+PASSED tests/p3/test_storage_long_paths.py::test_invalid_storage_keys_do_not_write[../outside]
+PASSED tests/p3/test_storage_long_paths.py::test_invalid_storage_keys_do_not_write[/absolute]
+PASSED tests/p3/test_storage_long_paths.py::test_invalid_storage_keys_do_not_write[p/../../outside]
+PASSED tests/p3/test_storage_long_paths.py::test_invalid_storage_keys_do_not_write[p\\file]
+PASSED tests/p3/test_storage_long_paths.py::test_invalid_storage_keys_do_not_write[p/\x00file]
+PASSED tests/p3/test_storage_long_paths.py::test_invalid_storage_keys_do_not_write[C:/drive]
+PASSED tests/p3/test_storage_long_paths.py::test_invalid_storage_keys_do_not_write[p/file:stream]
+PASSED tests/p3/test_storage_long_paths.py::test_invalid_storage_keys_do_not_write[//server/share]
+PASSED tests/p3/test_storage_long_paths.py::test_already_extended_root
+SKIPPED [1] tests\p3\test_storage_long_paths.py:211: OS cannot create directory symlink: [WinError 1314] 客户端没有所需的特权。: 'C:\\Users\\lpp\\AppData\\Local\\Temp\\pytest-of-lpp\\pytest-361\\test_symlink_container_boundar0\\outside' -> 'C:\\Users\\lpp\\AppData\\Local\\Temp\\pytest-of-lpp\\pytest-361\\test_symlink_container_boundar0\\store\\alias'
+SKIPPED [1] tests\p3\test_storage_long_paths.py:211: OS cannot create directory symlink: [WinError 1314] 客户端没有所需的特权。: 'C:\\Users\\lpp\\AppData\\Local\\Temp\\pytest-of-lpp\\pytest-361\\test_symlink_container_boundar1\\store\\inside' -> 'C:\\Users\\lpp\\AppData\\Local\\Temp\\pytest-of-lpp\\pytest-361\\test_symlink_container_boundar1\\store\\alias'
+FAILED tests/p3/test_storage_long_paths.py::test_atomic_write_long_target_and_cleanup
+FAILED tests/p3/test_storage_long_paths.py::test_publish_long_target_idempotence_and_conflict
+FAILED tests/p3/test_storage_long_paths.py::test_temporary_only_crosses_windows_limit[metadata]
+FAILED tests/p3/test_storage_long_paths.py::test_temporary_only_crosses_windows_limit[immutable]
+FAILED tests/p3/test_storage_long_paths.py::test_publish_failure_retains_old_and_cleans_pending[stream]
+FAILED tests/p3/test_storage_long_paths.py::test_publish_failure_retains_old_and_cleans_pending[type]
+FAILED tests/p3/test_storage_long_paths.py::test_publish_failure_retains_old_and_cleans_pending[hash]
+FAILED tests/p3/test_storage_long_paths.py::test_publish_failure_retains_old_and_cleans_pending[size]
+FAILED tests/p3/test_storage_long_paths.py::test_publish_failure_retains_old_and_cleans_pending[readback]
+FAILED tests/p3/test_storage_long_paths.py::test_publish_failure_retains_old_and_cleans_pending[link]
+FAILED tests/p3/test_storage_long_paths.py::test_atomic_readback_failure_preserves_old
+FAILED tests/p3/test_storage_long_paths.py::test_concurrent_immutable_publishers[False]
+FAILED tests/p3/test_storage_long_paths.py::test_concurrent_immutable_publishers[True]
+FAILED tests/p3/test_storage_long_paths.py::test_invalid_storage_keys_do_not_write[.]
+FAILED tests/p3/test_storage_long_paths.py::test_invalid_storage_keys_do_not_write[p//file]
+FAILED tests/p3/test_storage_long_paths.py::test_invalid_storage_keys_do_not_write[p/./file]
+FAILED tests/p3/test_storage_long_paths.py::test_invalid_storage_keys_do_not_write[p/file/]
+17 failed, 11 passed, 2 skipped in 2.78s

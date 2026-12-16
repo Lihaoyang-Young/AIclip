@@ -1,5 +1,10 @@
 # 第三阶段路线图
 
+**F02最新恢复补充：**新独立R2对`4180285`明确不通过（F02 High、长根L01未关闭）。
+本轮[Developer修复与累计实值](evidence/DU-05/review-f02-fixes-20261216/summary.md)，
+新独立复审仍待主会话安排，不宣称DU05完成。DU06同步使用新的隔离候选，
+不修改既有DU06/Reviewer现场；同步SHA/测试见[下游记录](evidence/DU-05/review-f02-fixes-20261216/downstream-sync.md)。
+
 **2026-12-16恢复补充：**DU05固定`5fbdd26`的独立R2中断确认F01 High。
 新隔离Developer修复与实际测试见[review-r2-fixes](evidence/DU-05/review-r2-fixes/summary.md)，
 独立复审待主会话另派；R2未通过，HC04～08仍延期未通过。

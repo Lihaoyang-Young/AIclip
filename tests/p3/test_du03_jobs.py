@@ -12,6 +12,7 @@ import threading
 import time
 from dataclasses import replace
 from pathlib import Path
+from core.filesystem import io_path
 
 import pytest
 
@@ -282,11 +283,11 @@ def test_recovery_preserves_ready_artifact_and_removes_pending_or_orphan_files(
                     len(payload), status, now, now,
                 ),
             )
-        return path
+        return io_path(path)
 
     ready_path = add_file("a" * 32, ready_job.job_id, b"verified-ready", "ready")
     pending_path = add_file("b" * 32, pending_job.job_id, b"incomplete-pending", "pending")
-    orphan_path = artifacts.store.resolve(f"{project['project_id']}/orphan.mp4")
+    orphan_path = io_path(artifacts.store.resolve(f"{project['project_id']}/orphan.mp4"))
     orphan_path.parent.mkdir(parents=True, exist_ok=True)
     orphan_path.write_bytes(b"unregistered-orphan")
 
@@ -299,6 +300,7 @@ def test_recovery_preserves_ready_artifact_and_removes_pending_or_orphan_files(
     listed = artifacts.list(owner, project["project_id"]).artifacts
     assert [artifact.artifact_id for artifact in listed] == ["a" * 32]
     downloaded, _ = artifacts.download_path(owner, project["project_id"], "a" * 32)
+    downloaded = io_path(downloaded)
     assert downloaded.read_bytes() == b"verified-ready"
     with pytest.raises(ServiceError) as unavailable:
         artifacts.download_path(owner, project["project_id"], "b" * 32)

@@ -1,5 +1,10 @@
 # 第三阶段需求追踪矩阵
 
+当前隔离集成：DU06既有977171f合入DU05冻结4cde044/产品e2d3c65。
+上游Storage/F02/INT-F01已有相应独立关闭证据，不能据此签本DU06集成通过；
+保留Low SR-CALLER-01、正式模型/HC与main新变化未整合限制。
+下方为各候选形成时的历史状态，不再代表上游发现仍未修。
+
 2026-12-16恢复状态优先说明：R018/R022关联**DU05-R2-F01候选4180285已整合，
 High仍待独立R2结论**，volume-only E6回归不证明历史move/trim/replace/delete/redo映射正确；
 Windows长路径上传500另由主会话修复，短路径回归不等于修复通过。
@@ -9,6 +14,12 @@ R026–029恢复整合、单快照Registry/preview与全量复跑见
 R026–029最新工程证据对应c4460b3：根295+9、定向67、web91/check、
 官方E2E21，详见[最终汇总](evidence/DU-06/recovery-20261216/summary.md)。
 这不关闭共享长路径/代理500或取代独立R2/R06与人类验收。
+
+2026-12-16最新补充：P3-R018/R022累计的新独立R2对4180285不通过（F02 High、L01）。
+原R1 E1/E2/E5/E7/E8已独立技术验证不代表整体验收；本轮Developer新候选6812971，
+新增9项、DU05/旧恢复60项、完整默认短目录根264项＋9子测试、web81、累计E2E20项通过，
+详见[F02修复证据](evidence/DU-05/review-f02-fixes-20261216/summary.md)。
+长目录原141红未关闭；新独立复审/HC/正式模型仍未通过，不用短目录绿色抵消红色。
 
 PRD为需求权威、ACCEPTANCE为用例权威。本表维护关联与**实际状态**，初始均未实现/未执行；不得继承P2“通过”。测试文件名称为建议落点，Coding Agent可调整路径但不得丢ID映射。
 
@@ -31,11 +42,11 @@ PRD为需求权威、ACCEPTANCE为用例权威。本表维护关联与**实际�
 | [P3-R015](PRD.md#p3-r015) | [DU-03](../tasks/DU-03.md) | [P3-AT015](ACCEPTANCE.md#p3-at015) | tests/p3/test_du03*.py；web/e2e/du03.spec.ts | [DU-03离线矩阵](evidence/DU-03/dc81538/boundary-matrix.md)；[离线R2](evidence/DU-03/dd18ea7/review-r2-closure.md)；[原子并发关闭](evidence/DU-03/8eff7bc/review.md) | [HC-03 通过](evidence/DU-03/ddb0034/human.md) | 通过（AI+HC-03） |
 | [P3-R016](PRD.md#p3-r016) | [DU-04](../tasks/DU-04.md) | [P3-AT016](ACCEPTANCE.md#p3-at016) | tests/p3/test_du04*.py；web/e2e/du04.spec.ts | [独立R2](evidence/DU-04/flash-experiment/review-r2.md) | [HC-04延期、未通过](evidence/DU-04/flash-experiment/human.md) | IR/迁移技术通过；Agent同revision子项在有条件提前开发的DU-05累计验证 |
 | [P3-R017](PRD.md#p3-r017) | [DU-04](../tasks/DU-04.md) | [P3-AT017](ACCEPTANCE.md#p3-at017) | tests/p3/test_du04*.py；web/e2e/du04.spec.ts | [独立R2](evidence/DU-04/flash-experiment/review-r2.md) | [HC-04延期、未通过](evidence/DU-04/flash-experiment/human.md) | GUI逐项编辑真实导出技术通过；人审保留待补验 |
-| [P3-R018](PRD.md#p3-r018) | [DU-04](../tasks/DU-04.md) | [P3-AT018](ACCEPTANCE.md#p3-at018) | tests/p3/test_du04*.py；tests/p3/test_du05_recovery_mapping.py；web/e2e/du04.spec.ts | [DU04独立R2](evidence/DU-04/flash-experiment/review-r2.md)；[DU05-R2-F01修复](evidence/DU-05/review-r2-fixes/summary.md) | [HC-04延期、未通过](evidence/DU-04/flash-experiment/human.md) | DU04技术记录保留；DU05累计发现历史字幕映射High，Developer修复，待独立复审，正式ASR未验收 |
+| [P3-R018](PRD.md#p3-r018) | [DU-04](../tasks/DU-04.md) | [P3-AT018](ACCEPTANCE.md#p3-at018) | tests/p3/test_du04*.py；tests/p3/test_du05_recovery*.py；web/e2e/du05-recovery.spec.ts | [DU04独立R2](evidence/DU-04/flash-experiment/review-r2.md)；[F01修复](evidence/DU-05/review-r2-fixes/summary.md)；[F02修复](evidence/DU-05/review-f02-fixes-20261216/summary.md) | [HC-04延期、未通过](evidence/DU-04/flash-experiment/human.md) | F02新候选linked移动/裁切/删除、旧独立音频PCM及手改语义Developer实测通过；待独立复审，长根L01/正式ASR未通过 |
 | [P3-R019](PRD.md#p3-r019) | [DU-04](../tasks/DU-04.md) | [P3-AT019](ACCEPTANCE.md#p3-at019) | TimelinePreview/Editor/WorkspacePage.test.tsx；web/e2e/du04*.spec.ts | [独立R2](evidence/DU-04/flash-experiment/review-r2.md) | [HC-04延期、未通过](evidence/DU-04/flash-experiment/human.md) | 即时预览/实际PCM增益/代理技术通过；保留代理删除窄窗口Low延迟回收 |
 | [P3-R020](PRD.md#p3-r020) | [DU-05](../tasks/DU-05.md) | [P3-AT020](ACCEPTANCE.md#p3-at020) | tests/p3/test_du05*.py；AgentAssistant/TimelineEditor/WorkspacePage.du05测试；web/e2e/du05.spec.ts | [Developer实现](evidence/DU-05/implementation/summary.md)；[独立R1](evidence/DU-05/review-r1-resumed/review.md)；[R1修复证据](evidence/DU-05/review-fixes/summary.md) | HC-05 延期未通过 | 同引擎/allowlist工程定向通过；R1修复完成待R2，正式模型阻塞，未验收 |
 | [P3-R021](PRD.md#p3-r021) | [DU-05](../tasks/DU-05.md) | [P3-AT021](ACCEPTANCE.md#p3-at021) | tests/p3/test_du05*.py；web/e2e/du05.spec.ts | [Developer实现](evidence/DU-05/implementation/summary.md)；[独立R1](evidence/DU-05/review-r1-resumed/review.md)；[R1修复证据](evidence/DU-05/review-fixes/summary.md) | HC-05 延期未通过 | 正常原子批次/回滚通过；R1-E8逐字段上限8000与21冲突全批准已修待R2，未验收 |
-| [P3-R022](PRD.md#p3-r022) | [DU-05](../tasks/DU-05.md) | [P3-AT022](ACCEPTANCE.md#p3-at022) | tests/p3/test_du05*.py；TimelineEditor.du05测试；web/e2e/du05.spec.ts | [独立R1](evidence/DU-05/review-r1-resumed/review.md)；[R1修复证据](evidence/DU-05/review-fixes/summary.md)；[R2-F01修复](evidence/DU-05/review-r2-fixes/summary.md) | HC-05 延期未通过 | 独立R2中断发现F01 High；Developer按实例/源覆盖修复，缺覆盖显式pending可恢复；待独立复审，未验收 |
+| [P3-R022](PRD.md#p3-r022) | [DU-05](../tasks/DU-05.md) | [P3-AT022](ACCEPTANCE.md#p3-at022) | tests/p3/test_du05*.py；TimelineEditor.du05测试；web/e2e/du05-recovery.spec.ts | [独立R1](evidence/DU-05/review-r1-resumed/review.md)；[F01修复](evidence/DU-05/review-r2-fixes/summary.md)；[F02修复](evidence/DU-05/review-f02-fixes-20261216/summary.md) | HC-05 延期未通过 | 新独立R2对4180285不通过；新候选6812971恢复/历史/undo/原子回滚及E2E Developer通过，待复审，长根L01未关闭 |
 | [P3-R023](PRD.md#p3-r023) | [DU-05](../tasks/DU-05.md) | [P3-AT023](ACCEPTANCE.md#p3-at023) | tests/p3/test_du05*.py；WorkspacePage.du05测试；web/e2e/du05.spec.ts | [Developer实现](evidence/DU-05/implementation/summary.md)；[独立R1](evidence/DU-05/review-r1-resumed/review.md)；[R1修复证据](evidence/DU-05/review-fixes/summary.md) | HC-05 延期未通过 | R1-E1项目CAS/E7显式读事务快照与前端终态防护已修待R2，未验收 |
 | [P3-R024](PRD.md#p3-r024) | [DU-05](../tasks/DU-05.md) | [P3-AT024](ACCEPTANCE.md#p3-at024) | tests/p3/test_du05*.py；AgentAssistant.du05测试；web/e2e/du05.spec.ts | [Developer实现](evidence/DU-05/implementation/summary.md)；[独立R1](evidence/DU-05/review-r1-resumed/review.md)；[R1修复证据](evidence/DU-05/review-fixes/summary.md) | HC-05 延期未通过 | R1-E2循环时长保护/E5待批原子复核/E8授权上限已修待R2，未验收 |
 | [P3-R025](PRD.md#p3-r025) | [DU-05](../tasks/DU-05.md) | [P3-AT025](ACCEPTANCE.md#p3-at025) | tests/p3/test_du05*.py；AgentAssistant/WorkspacePage.du05测试；web/e2e/du05.spec.ts | [Developer实现](evidence/DU-05/implementation/summary.md)；[独立R1](evidence/DU-05/review-r1-resumed/review.md)；[R1修复证据](evidence/DU-05/review-fixes/summary.md) | HC-05 延期未通过 | 上下文工程定向通过；R1整体退修项已修待R2，正式模型/人类仍未验收 |

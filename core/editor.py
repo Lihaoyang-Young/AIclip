@@ -10,10 +10,25 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 
 from .schemas import Clip, EditPlan, RenderOptions, Source
+from .filesystem import comparison_path, io_path
 
 _WIDTH, _HEIGHT = 1280, 720
 _FPS, _SAMPLE_RATE = 30, 48_000
 _FADE_FRAMES = 6
+
+
+def _ffmpeg_path(path: Path) -> str:
+    """FFmpeg URL/concat syntax needs normal absolute slash-separated names."""
+    return comparison_path(path.absolute()).as_posix()
+
+
+def _subtitles_filter(path: Path) -> str:
+    """Escape filename option and filtergraph separately; argv has no shell."""
+    value = _ffmpeg_path(path)
+    value = value.replace("\\", "\\\\").replace("'", "\\'").replace(":", "\\:")
+    for character in ("\\", "'", "[", "]", ",", ";"):
+        value = value.replace(character, "\\" + character)
+    return "subtitles=filename=" + value
 
 
 @dataclass(frozen=True)
@@ -32,6 +47,8 @@ def _run(
     cwd: Path | None = None,
     cancel_event: threading.Event | None = None,
 ) -> str:
+    # CreateProcess cwd rejects extended syntax. Renderers use absolute inputs.
+    cwd = comparison_path(cwd) if cwd is not None else None
     if cancel_event is None:
         # Preserve the exact legacy path for existing callers and fault injection.
         try:
@@ -208,7 +225,7 @@ def _prepare_music(
     source: Path, target: Path, duration: float,
     *, cancel_event: threading.Event | None = None,
 ) -> bool:
-    if not source.is_file():
+    if not io_path(source).is_file():
         return False
     try:
         _run("ffmpeg", "读取配乐", [
@@ -229,7 +246,7 @@ def _mux(
     *, cancel_event: threading.Event | None = None,
 ) -> None:
     args = [
-        "-hide_banner", "-loglevel", "error", "-xerror", "-f", "concat", "-i", str(manifest),
+        "-hide_banner", "-loglevel", "error", "-xerror", "-f", "concat", "-i", _ffmpeg_path(manifest),
     ]
     audio = ["-map", "0:a:0"]
     video = ["-c:v", "copy"]
@@ -243,11 +260,11 @@ def _mux(
         ]
     if vtt is not None:
         # 使用内部文件名，避免 Windows 盘符及目录名进入 FFmpeg 滤镜表达式。
-        video = ["-vf", f"subtitles={vtt.name}", "-c:v", "libx264", "-preset", "veryfast", "-crf", "20"]
+        video = ["-vf", _subtitles_filter(vtt), "-c:v", "libx264", "-preset", "veryfast", "-crf", "20"]
     _run("ffmpeg", "拼接成片", [
         *args, "-map", "0:v:0", *audio, *video,
         "-c:a", "aac", "-b:a", "192k", "-movflags", "+faststart", str(pending),
-    ], cwd=manifest.parent, cancel_event=cancel_event)
+    ], cancel_event=cancel_event)
 
 
 def _check_output(
@@ -269,7 +286,7 @@ def render_with_options(
     """按已校验的顺序渲染，在探测通过后发布 MP4。"""
     if cancel_event is not None and cancel_event.is_set():
         raise RuntimeError("任务已取消，当前渲染未发布")
-    job_dir.mkdir(parents=True, exist_ok=True)
+    io_path(job_dir).mkdir(parents=True, exist_ok=True)
     output = job_dir / "output.mp4"
     output_path = output.resolve()
     if any(source.path.resolve() == output_path for source in sources) or (
@@ -306,7 +323,7 @@ def render_with_options(
             effects.append("字幕已写入画面，播放时直接显示")
 
     boundaries = [0, *fades, 0]
-    with TemporaryDirectory(prefix=".render-", dir=job_dir.resolve()) as directory:
+    with TemporaryDirectory(prefix=".render-", dir=io_path(job_dir.resolve(), force_extended=True)) as directory:
         temp = Path(directory)
         files = []
         for index, (clip, frames) in enumerate(zip(plan.clips, lengths)):
@@ -324,7 +341,7 @@ def render_with_options(
             files.append(f"file '{name}'")
 
         manifest = temp / "clips.ffconcat"
-        manifest.write_text("\n".join(files) + "\n", encoding="ascii")
+        io_path(manifest).write_text("\n".join(files) + "\n", encoding="ascii")
         music = None
         if options.music is not None:
             if _prepare_music(
@@ -337,13 +354,13 @@ def render_with_options(
         vtt = None
         if subtitles is not None:
             vtt = temp / "subtitles.vtt"
-            vtt.write_text(subtitles, encoding="utf-8")
+            io_path(vtt).write_text(subtitles, encoding="utf-8")
         pending = temp / "pending.mp4"
         _mux(manifest, pending, music, vtt, duration, cancel_event=cancel_event)
         _check_output(pending, duration, cancel_event=cancel_event)
         if cancel_event is not None and cancel_event.is_set():
             raise RuntimeError("任务已取消，当前渲染未发布")
-        pending.replace(output)
+        io_path(pending).replace(io_path(output))
     return RenderedMedia(output, subtitles, tuple(warnings), tuple(effects))
 
 

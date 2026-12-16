@@ -20,6 +20,7 @@ from urllib.parse import urlsplit
 from fastapi import Depends, FastAPI, Query, Request, Response
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import FileResponse, JSONResponse
+from core.filesystem import io_path
 from starlette.datastructures import UploadFile
 from starlette.exceptions import HTTPException as StarletteHTTPException
 from starlette.staticfiles import StaticFiles
@@ -628,7 +629,7 @@ def create_app(
         else:
             path, asset = assets.media_path(principal.user_id, project_id, asset_id)
         return FileResponse(
-            path,
+            io_path(path),
             media_type="video/mp4" if proxy else asset["mime_type"],
             filename=asset["display_name"],
             content_disposition_type="attachment" if download else "inline",
@@ -935,7 +936,7 @@ def create_app(
             principal.user_id, project_id, artifact_id,
         )
         return FileResponse(
-            path,
+            io_path(path),
             media_type=artifact["mime_type"] or "video/mp4",
             filename=f"aiclip-revision-{artifact['revision']}.mp4",
             content_disposition_type="inline" if inline else "attachment",

@@ -1,0 +1,87 @@
+{
+  "same_complete_collection": true,
+  "same_final_source_bytes": true,
+  "collection_case_nodes": 317,
+  "runs": [
+    {
+      "xml": "docs\\evidence\\DU-05\\storage-callers-20261216\\default-20261216-114844-c5467d.xml",
+      "mode": "default",
+      "basetemp": "pytest default",
+      "elapsed_s": 541.842,
+      "returncode": 0,
+      "case_status_counts": {
+        "passed": 314,
+        "skipped": 3
+      },
+      "junit_declared_tests_including_subtests": 326,
+      "not_passed": [
+        {
+          "node": "tests/p3/test_storage_long_paths.py::test_symlink_container_boundary[True]",
+          "status": "skipped"
+        },
+        {
+          "node": "tests/p3/test_storage_long_paths.py::test_symlink_container_boundary[False]",
+          "status": "skipped"
+        },
+        {
+          "node": "tests/p3/test_storage_long_paths.py::test_posix_io_path_unchanged",
+          "status": "skipped"
+        }
+      ]
+    },
+    {
+      "xml": "docs\\evidence\\DU-05\\storage-callers-20261216\\long-20261216-114844-91bda4.xml",
+      "mode": "long",
+      "basetemp": "C:\\Users\\lpp\\AppData\\Local\\Temp\\opencode\\AIclip-recovery-diagnostics-20261216\\runtime\\du05-review-r2\\length-147006fe",
+      "elapsed_s": 536.169,
+      "returncode": 0,
+      "case_status_counts": {
+        "passed": 314,
+        "skipped": 3
+      },
+      "junit_declared_tests_including_subtests": 326,
+      "not_passed": [
+        {
+          "node": "tests/p3/test_storage_long_paths.py::test_symlink_container_boundary[True]",
+          "status": "skipped"
+        },
+        {
+          "node": "tests/p3/test_storage_long_paths.py::test_symlink_container_boundary[False]",
+          "status": "skipped"
+        },
+        {
+          "node": "tests/p3/test_storage_long_paths.py::test_posix_io_path_unchanged",
+          "status": "skipped"
+        }
+      ]
+    },
+    {
+      "xml": "docs\\evidence\\DU-05\\storage-callers-20261216\\deeper-20261216-114844-4ea492.xml",
+      "mode": "deeper",
+      "basetemp": "C:\\Users\\lpp\\AppData\\Local\\Temp\\opencode\\AIclip-recovery-diagnostics-20261216\\runtime\\du05-review-r2\\length-1da344d1-deeper-than-first-a6cebaedca11",
+      "elapsed_s": 536.62,
+      "returncode": 0,
+      "case_status_counts": {
+        "passed": 314,
+        "skipped": 3
+      },
+      "junit_declared_tests_including_subtests": 326,
+      "not_passed": [
+        {
+          "node": "tests/p3/test_storage_long_paths.py::test_symlink_container_boundary[True]",
+          "status": "skipped"
+        },
+        {
+          "node": "tests/p3/test_storage_long_paths.py::test_symlink_container_boundary[False]",
+          "status": "skipped"
+        },
+        {
+          "node": "tests/p3/test_storage_long_paths.py::test_posix_io_path_unchanged",
+          "status": "skipped"
+        }
+      ]
+    }
+  ]
+}
+old43 all passed: True
+c7 34 all passed: True

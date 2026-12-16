@@ -1,0 +1,55 @@
+{
+  "tests/p3/test_du02.py": {
+    "old_assert_count": 170,
+    "new_assert_count": 170,
+    "same_assert_AST": true,
+    "changed_original_assertions": [],
+    "new_or_adjusted_assertions": []
+  },
+  "tests/p3/test_du03.py": {
+    "old_assert_count": 127,
+    "new_assert_count": 127,
+    "same_assert_AST": true,
+    "changed_original_assertions": [],
+    "new_or_adjusted_assertions": []
+  },
+  "tests/p3/test_du03_jobs.py": {
+    "old_assert_count": 66,
+    "new_assert_count": 66,
+    "same_assert_AST": true,
+    "changed_original_assertions": [],
+    "new_or_adjusted_assertions": []
+  },
+  "tests/p3/test_du03_workflow.py": {
+    "old_assert_count": 360,
+    "new_assert_count": 360,
+    "same_assert_AST": true,
+    "changed_original_assertions": [],
+    "new_or_adjusted_assertions": []
+  },
+  "tests/p3/test_du04_proxy_recovery.py": {
+    "old_assert_count": 102,
+    "new_assert_count": 102,
+    "same_assert_AST": false,
+    "changed_original_assertions": [
+      "Assert(test=Compare(left=Attribute(value=Call(func=Attribute(value=Name(id='staging', ctx=Load()), attr='resolve', ctx=Load())), attr='parent', ctx=Load()), ops=[Eq()], comparators=[Call(func=Attribute(value=BinOp(left=BinOp(left=Attribute(value=Attribute(value=Attribute(value=Name(id='app', ctx=Load()), attr='state', ctx=Load()), attr='settings', ctx=Load()), attr='work_root', ctx=Load()), op=Div(), right=Constant(value='proxies')), op=Div(), right=Name(id='project_id', ctx=Load())), attr='resolve', ctx=Load()))]))"
+    ],
+    "new_or_adjusted_assertions": [
+      "Assert(test=Compare(left=Call(func=Name(id='comparison_path', ctx=Load()), args=[Attribute(value=Call(func=Attribute(value=Name(id='staging', ctx=Load()), attr='resolve', ctx=Load())), attr='parent', ctx=Load())]), ops=[Eq()], comparators=[Call(func=Name(id='comparison_path', ctx=Load()), args=[Call(func=Attribute(value=BinOp(left=BinOp(left=Attribute(value=Attribute(value=Attribute(value=Name(id='app', ctx=Load()), attr='state', ctx=Load()), attr='settings', ctx=Load()), attr='work_root', ctx=Load()), op=Div(), right=Constant(value='proxies')), op=Div(), right=Name(id='project_id', ctx=Load())), attr='resolve', ctx=Load()))])]))"
+    ]
+  },
+  "tests/p3/test_storage_unicode_paths.py": {
+    "old_assert_count": 26,
+    "new_assert_count": 27,
+    "same_assert_AST": false,
+    "changed_original_assertions": [
+      "Assert(test=Compare(left=Name(id='padding', ctx=Load()), ops=[GtE()], comparators=[Constant(value=0)]), msg=Constant(value='run this targeted check with a short, fresh basetemp'))",
+      "Assert(test=BoolOp(op=And(), values=[Compare(left=Call(func=Name(id='len', ctx=Load()), args=[Call(func=Name(id='str', ctx=Load()), args=[Name(id='target', ctx=Load())])]), ops=[Eq()], comparators=[Constant(value=238)]), Compare(left=Call(func=Name(id='units', ctx=Load()), args=[Name(id='target', ctx=Load())]), ops=[Eq()], comparators=[Constant(value=288)])]))"
+    ],
+    "new_or_adjusted_assertions": [
+      "Assert(test=Compare(left=Name(id='padding', ctx=Load()), ops=[GtE()], comparators=[Constant(value=0)]))",
+      "Assert(test=BoolOp(op=And(), values=[Compare(left=Call(func=Name(id='len', ctx=Load()), args=[Call(func=Name(id='str', ctx=Load()), args=[Name(id='target', ctx=Load())])]), ops=[Eq()], comparators=[Name(id='target_characters', ctx=Load())]), Compare(left=Call(func=Name(id='units', ctx=Load()), args=[Name(id='target', ctx=Load())]), ops=[Eq()], comparators=[BinOp(left=Name(id='target_characters', ctx=Load()), op=Add(), right=Constant(value=50))])]))",
+      "Assert(test=BoolOp(op=And(), values=[Compare(left=Name(id='target_characters', ctx=Load()), ops=[GtE()], comparators=[Constant(value=238)]), Compare(left=Call(func=Name(id='units', ctx=Load()), args=[Name(id='target', ctx=Load())]), ops=[GtE()], comparators=[Constant(value=288)])]))"
+    ]
+  }
+}

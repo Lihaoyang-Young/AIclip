@@ -19,6 +19,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Iterator, Sequence
 
+from core.filesystem import io_path
 from server.config import Settings
 
 SCHEMA_VERSION = 2
@@ -338,7 +339,7 @@ class Database:
 
     def _connect_raw(self) -> sqlite3.Connection:
         connection = sqlite3.connect(
-            self.path,
+            io_path(self.path),
             timeout=5.0,
             isolation_level=None,
             check_same_thread=False,
@@ -449,7 +450,7 @@ class Database:
         with self._init_lock:
             if self._initialized:
                 return
-            self.settings.data_dir.mkdir(parents=True, exist_ok=True)
+            io_path(self.settings.data_dir).mkdir(parents=True, exist_ok=True)
             connection = self._connect_raw()
             try:
                 version, _, tables = self._inspect(connection)
@@ -520,7 +521,7 @@ class Database:
         The source transaction remains open.  A temporary backup is never exposed
         as a completed restore point, and a failed backup aborts before any DDL.
         """
-        self.settings.backups_dir.mkdir(parents=True, exist_ok=True)
+        io_path(self.settings.backups_dir).mkdir(parents=True, exist_ok=True)
         stamp = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%S%fZ")
         final = self.settings.backups_dir / (
             f"pre-v{target_version}-{stamp}-{uuid.uuid4().hex}.sqlite3"
@@ -529,7 +530,7 @@ class Database:
         destination: sqlite3.Connection | None = None
         snapshot: sqlite3.Connection | None = None
         try:
-            destination = sqlite3.connect(temporary, isolation_level=None)
+            destination = sqlite3.connect(io_path(temporary), isolation_level=None)
             # sqlite3.Connection.backup() on the same connection that holds an
             # open write transaction can wait indefinitely.  Keep ``source`` as
             # the BEGIN IMMEDIATE writer guard, and take the consistent snapshot
@@ -544,14 +545,14 @@ class Database:
             snapshot = None
             destination.close()
             destination = None
-            os.replace(temporary, final)
+            os.replace(io_path(temporary), io_path(final))
             return final
         except BaseException as exc:
             if snapshot is not None:
                 snapshot.close()
             if destination is not None:
                 destination.close()
-            temporary.unlink(missing_ok=True)
+            io_path(temporary).unlink(missing_ok=True)
             if isinstance(exc, MigrationError):
                 raise
             raise MigrationError("Consistent pre-migration backup failed") from exc

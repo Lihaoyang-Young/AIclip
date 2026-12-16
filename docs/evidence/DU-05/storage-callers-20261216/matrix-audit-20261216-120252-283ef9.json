@@ -1,0 +1,705 @@
+{
+  "same_complete_collection": true,
+  "same_final_source_bytes": true,
+  "collection_case_nodes": 317,
+  "runs": [
+    {
+      "xml": "docs\\evidence\\DU-05\\storage-callers-20261216\\default-20261216-114844-c5467d.xml",
+      "mode": "default",
+      "basetemp": "pytest default",
+      "elapsed_s": 541.842,
+      "returncode": 0,
+      "case_status_counts": {
+        "passed": 314,
+        "skipped": 3
+      },
+      "junit_declared_tests_including_subtests": 326,
+      "not_passed": [
+        {
+          "node": "tests/p3/test_storage_long_paths.py::test_symlink_container_boundary[True]",
+          "status": "skipped"
+        },
+        {
+          "node": "tests/p3/test_storage_long_paths.py::test_symlink_container_boundary[False]",
+          "status": "skipped"
+        },
+        {
+          "node": "tests/p3/test_storage_long_paths.py::test_posix_io_path_unchanged",
+          "status": "skipped"
+        }
+      ]
+    },
+    {
+      "xml": "docs\\evidence\\DU-05\\storage-callers-20261216\\long-20261216-114844-91bda4.xml",
+      "mode": "long",
+      "basetemp": "C:\\Users\\lpp\\AppData\\Local\\Temp\\opencode\\AIclip-recovery-diagnostics-20261216\\runtime\\du05-review-r2\\length-147006fe",
+      "elapsed_s": 536.169,
+      "returncode": 0,
+      "case_status_counts": {
+        "passed": 314,
+        "skipped": 3
+      },
+      "junit_declared_tests_including_subtests": 326,
+      "not_passed": [
+        {
+          "node": "tests/p3/test_storage_long_paths.py::test_symlink_container_boundary[True]",
+          "status": "skipped"
+        },
+        {
+          "node": "tests/p3/test_storage_long_paths.py::test_symlink_container_boundary[False]",
+          "status": "skipped"
+        },
+        {
+          "node": "tests/p3/test_storage_long_paths.py::test_posix_io_path_unchanged",
+          "status": "skipped"
+        }
+      ]
+    },
+    {
+      "xml": "docs\\evidence\\DU-05\\storage-callers-20261216\\deeper-20261216-114844-4ea492.xml",
+      "mode": "deeper",
+      "basetemp": "C:\\Users\\lpp\\AppData\\Local\\Temp\\opencode\\AIclip-recovery-diagnostics-20261216\\runtime\\du05-review-r2\\length-1da344d1-deeper-than-first-a6cebaedca11",
+      "elapsed_s": 536.62,
+      "returncode": 0,
+      "case_status_counts": {
+        "passed": 314,
+        "skipped": 3
+      },
+      "junit_declared_tests_including_subtests": 326,
+      "not_passed": [
+        {
+          "node": "tests/p3/test_storage_long_paths.py::test_symlink_container_boundary[True]",
+          "status": "skipped"
+        },
+        {
+          "node": "tests/p3/test_storage_long_paths.py::test_symlink_container_boundary[False]",
+          "status": "skipped"
+        },
+        {
+          "node": "tests/p3/test_storage_long_paths.py::test_posix_io_path_unchanged",
+          "status": "skipped"
+        }
+      ]
+    }
+  ],
+  "original_43": [
+    {
+      "node": "tests/p3/test_du03.py::test_audio_asset_upload_probe_and_media_download",
+      "statuses": [
+        "passed",
+        "passed",
+        "passed"
+      ]
+    },
+    {
+      "node": "tests/p3/test_du03_workflow.py::test_custom_assessment_prompt_keeps_goal_and_exact_skill_nodes",
+      "statuses": [
+        "passed",
+        "passed",
+        "passed"
+      ]
+    },
+    {
+      "node": "tests/p3/test_du03_workflow.py::test_default_assessment_prompt_grounding_and_preset_metadata",
+      "statuses": [
+        "passed",
+        "passed",
+        "passed"
+      ]
+    },
+    {
+      "node": "tests/p3/test_du03_workflow.py::test_collaborative_real_api_local_provider_ffmpeg_cache_and_failure_recovery",
+      "statuses": [
+        "passed",
+        "passed",
+        "passed"
+      ]
+    },
+    {
+      "node": "tests/p3/test_du03_workflow.py::test_auto_mode_uses_server_side_approvals_without_waiting",
+      "statuses": [
+        "passed",
+        "passed",
+        "passed"
+      ]
+    },
+    {
+      "node": "tests/p3/test_du03_workflow.py::test_fine_mode_requires_preference_before_cut_and_render",
+      "statuses": [
+        "passed",
+        "passed",
+        "passed"
+      ]
+    },
+    {
+      "node": "tests/p3/test_du03_workflow.py::test_server_subtitles_persist_mapped_vtt_and_are_burned_into_real_frames",
+      "statuses": [
+        "passed",
+        "passed",
+        "passed"
+      ]
+    },
+    {
+      "node": "tests/p3/test_du03_workflow.py::test_server_silent_input_skips_asr_and_exports_legal_silent_audio",
+      "statuses": [
+        "passed",
+        "passed",
+        "passed"
+      ]
+    },
+    {
+      "node": "tests/p3/test_du03_workflow.py::test_server_asr_failure_warns_and_preserves_decodable_original_audio",
+      "statuses": [
+        "passed",
+        "passed",
+        "passed"
+      ]
+    },
+    {
+      "node": "tests/p3/test_du03_workflow.py::test_short_music_loops_and_muting_original_removes_its_tone",
+      "statuses": [
+        "passed",
+        "passed",
+        "passed"
+      ]
+    },
+    {
+      "node": "tests/p3/test_du03_workflow.py::test_concurrent_identical_assessment_submission_creates_one_job_and_conversation",
+      "statuses": [
+        "passed",
+        "passed",
+        "passed"
+      ]
+    },
+    {
+      "node": "tests/p3/test_du03_workflow.py::test_simultaneous_fresh_key_assessments_share_one_atomic_job",
+      "statuses": [
+        "passed",
+        "passed",
+        "passed"
+      ]
+    },
+    {
+      "node": "tests/p3/test_du03_workflow.py::test_analysis_timeout_is_visible_and_retry_succeeds_without_stale_pointer",
+      "statuses": [
+        "passed",
+        "passed",
+        "passed"
+      ]
+    },
+    {
+      "node": "tests/p3/test_du03_workflow.py::test_complete_workspace_restart_preserves_current_artifact_and_download",
+      "statuses": [
+        "passed",
+        "passed",
+        "passed"
+      ]
+    },
+    {
+      "node": "tests/p3/test_du03_workflow.py::test_selection_cache_uses_semantic_plan_and_supersedes_old_waiting_job[same-second_options0]",
+      "statuses": [
+        "passed",
+        "passed",
+        "passed"
+      ]
+    },
+    {
+      "node": "tests/p3/test_du03_workflow.py::test_selection_cache_uses_semantic_plan_and_supersedes_old_waiting_job[fade-second_options1]",
+      "statuses": [
+        "passed",
+        "passed",
+        "passed"
+      ]
+    },
+    {
+      "node": "tests/p3/test_du03_workflow.py::test_selection_cache_uses_semantic_plan_and_supersedes_old_waiting_job[mode-second_options2]",
+      "statuses": [
+        "passed",
+        "passed",
+        "passed"
+      ]
+    },
+    {
+      "node": "tests/p3/test_du03_workflow.py::test_new_assessment_supersedes_old_waiting_and_goal_aba_stays_consistent",
+      "statuses": [
+        "passed",
+        "passed",
+        "passed"
+      ]
+    },
+    {
+      "node": "tests/p3/test_du03_workflow.py::test_analysis_cache_restart_and_semantic_invalidation_matrix",
+      "statuses": [
+        "passed",
+        "passed",
+        "passed"
+      ]
+    },
+    {
+      "node": "tests/p3/test_du03_workflow.py::test_analysis_cache_does_not_reanalyze_render_only_or_project_metadata_changes",
+      "statuses": [
+        "passed",
+        "passed",
+        "passed"
+      ]
+    },
+    {
+      "node": "tests/p3/test_du03_workflow.py::test_server_validator_boundary_rounding_is_repaired_reviewed_and_rendered",
+      "statuses": [
+        "passed",
+        "passed",
+        "passed"
+      ]
+    },
+    {
+      "node": "tests/p3/test_du03_workflow.py::test_server_validator_submicrosecond_boundary_round_trip_renders",
+      "statuses": [
+        "passed",
+        "passed",
+        "passed"
+      ]
+    },
+    {
+      "node": "tests/p3/test_du03_workflow.py::test_server_validator_exhaustion_preserves_previous_artifact_and_events[unknown-invalid_clip0-SOURCE_UNKNOWN]",
+      "statuses": [
+        "passed",
+        "passed",
+        "passed"
+      ]
+    },
+    {
+      "node": "tests/p3/test_du03_workflow.py::test_server_validator_exhaustion_preserves_previous_artifact_and_events[nan-invalid_clip1-TIME_FINITE]",
+      "statuses": [
+        "passed",
+        "passed",
+        "passed"
+      ]
+    },
+    {
+      "node": "tests/p3/test_du03_workflow.py::test_server_validator_exhaustion_preserves_previous_artifact_and_events[range-invalid_clip2-TIME_RANGE]",
+      "statuses": [
+        "passed",
+        "passed",
+        "passed"
+      ]
+    },
+    {
+      "node": "tests/p3/test_du03_workflow.py::test_server_selection_cannot_invoke_render_tool_outside_stage",
+      "statuses": [
+        "passed",
+        "passed",
+        "passed"
+      ]
+    },
+    {
+      "node": "tests/p3/test_du03_workflow.py::test_existing_but_stale_approval_is_rejected_before_job_queue[False]",
+      "statuses": [
+        "passed",
+        "passed",
+        "passed"
+      ]
+    },
+    {
+      "node": "tests/p3/test_du03_workflow.py::test_existing_but_stale_approval_is_rejected_before_job_queue[True]",
+      "statuses": [
+        "passed",
+        "passed",
+        "passed"
+      ]
+    },
+    {
+      "node": "tests/p3/test_du03_workflow.py::test_s2_gap_pickup_traceability_and_scoped_cache_invalidation",
+      "statuses": [
+        "passed",
+        "passed",
+        "passed"
+      ]
+    },
+    {
+      "node": "tests/p3/test_du03_workflow.py::test_s2_assessment_rejects_fabricated_evidence_for_missing_footage",
+      "statuses": [
+        "passed",
+        "passed",
+        "passed"
+      ]
+    },
+    {
+      "node": "tests/p3/test_du03_workflow.py::test_retry_of_waiting_analysis_job_is_completed_by_current_approval[assessment]",
+      "statuses": [
+        "passed",
+        "passed",
+        "passed"
+      ]
+    },
+    {
+      "node": "tests/p3/test_du03_workflow.py::test_retry_of_waiting_analysis_job_is_completed_by_current_approval[selection]",
+      "statuses": [
+        "passed",
+        "passed",
+        "passed"
+      ]
+    },
+    {
+      "node": "tests/p3/test_du03_workflow.py::test_new_assessment_immediately_fences_old_selection_and_render[selection]",
+      "statuses": [
+        "passed",
+        "passed",
+        "passed"
+      ]
+    },
+    {
+      "node": "tests/p3/test_du03_workflow.py::test_new_assessment_immediately_fences_old_selection_and_render[render]",
+      "statuses": [
+        "passed",
+        "passed",
+        "passed"
+      ]
+    },
+    {
+      "node": "tests/p3/test_du03_workflow.py::test_running_old_render_can_only_be_historical_after_goal_change",
+      "statuses": [
+        "passed",
+        "passed",
+        "passed"
+      ]
+    },
+    {
+      "node": "tests/p3/test_du03_workflow.py::test_delete_cancels_queued_or_waiting_job_and_reclaims_only_target_project[False]",
+      "statuses": [
+        "passed",
+        "passed",
+        "passed"
+      ]
+    },
+    {
+      "node": "tests/p3/test_du03_workflow.py::test_delete_cancels_queued_or_waiting_job_and_reclaims_only_target_project[True]",
+      "statuses": [
+        "passed",
+        "passed",
+        "passed"
+      ]
+    },
+    {
+      "node": "tests/p3/test_du03_workflow.py::test_running_worker_delete_waits_for_cancellation_and_late_reply_cannot_resurrect",
+      "statuses": [
+        "passed",
+        "passed",
+        "passed"
+      ]
+    },
+    {
+      "node": "tests/p3/test_du03_workflow.py::test_delete_completed_project_removes_approvals_artifact_and_media",
+      "statuses": [
+        "passed",
+        "passed",
+        "passed"
+      ]
+    },
+    {
+      "node": "tests/p3/test_du03_workflow.py::test_fade_single_or_too_short_clips_have_visible_safe_fallback[single-clips0-\\u53ea\\u6709\\u4e00\\u4e2a\\u7247\\u6bb5]",
+      "statuses": [
+        "passed",
+        "passed",
+        "passed"
+      ]
+    },
+    {
+      "node": "tests/p3/test_du03_workflow.py::test_fade_single_or_too_short_clips_have_visible_safe_fallback[short-clips1-\\u592a\\u77ed]",
+      "statuses": [
+        "passed",
+        "passed",
+        "passed"
+      ]
+    },
+    {
+      "node": "tests/p3/test_du03_workflow.py::test_music_mix_fade_and_missing_or_corrupt_music_fallback[missing]",
+      "statuses": [
+        "passed",
+        "passed",
+        "passed"
+      ]
+    },
+    {
+      "node": "tests/p3/test_du03_workflow.py::test_music_mix_fade_and_missing_or_corrupt_music_fallback[corrupt]",
+      "statuses": [
+        "passed",
+        "passed",
+        "passed"
+      ]
+    }
+  ],
+  "c7a01_34": [
+    {
+      "node": "tests/p3/test_du02.py::test_migration_checksum_future_version_partial_rollback_and_backup_failure",
+      "statuses": [
+        "passed",
+        "passed",
+        "passed"
+      ]
+    },
+    {
+      "node": "tests/p3/test_du02.py::test_consistent_backup_atomic_write_and_immutable_publication",
+      "statuses": [
+        "passed",
+        "passed",
+        "passed"
+      ]
+    },
+    {
+      "node": "tests/p3/test_du03.py::test_v1_to_v2_preserves_related_data_backup_and_failed_upgrade_rolls_back",
+      "statuses": [
+        "passed",
+        "passed",
+        "passed"
+      ]
+    },
+    {
+      "node": "tests/p3/test_du03_workflow.py::test_collaborative_real_api_local_provider_ffmpeg_cache_and_failure_recovery",
+      "statuses": [
+        "passed",
+        "passed",
+        "passed"
+      ]
+    },
+    {
+      "node": "tests/p3/test_du03_workflow.py::test_auto_mode_uses_server_side_approvals_without_waiting",
+      "statuses": [
+        "passed",
+        "passed",
+        "passed"
+      ]
+    },
+    {
+      "node": "tests/p3/test_du03_workflow.py::test_fine_mode_requires_preference_before_cut_and_render",
+      "statuses": [
+        "passed",
+        "passed",
+        "passed"
+      ]
+    },
+    {
+      "node": "tests/p3/test_du03_workflow.py::test_server_subtitles_persist_mapped_vtt_and_are_burned_into_real_frames",
+      "statuses": [
+        "passed",
+        "passed",
+        "passed"
+      ]
+    },
+    {
+      "node": "tests/p3/test_du03_workflow.py::test_server_silent_input_skips_asr_and_exports_legal_silent_audio",
+      "statuses": [
+        "passed",
+        "passed",
+        "passed"
+      ]
+    },
+    {
+      "node": "tests/p3/test_du03_workflow.py::test_server_asr_failure_warns_and_preserves_decodable_original_audio",
+      "statuses": [
+        "passed",
+        "passed",
+        "passed"
+      ]
+    },
+    {
+      "node": "tests/p3/test_du03_workflow.py::test_short_music_loops_and_muting_original_removes_its_tone",
+      "statuses": [
+        "passed",
+        "passed",
+        "passed"
+      ]
+    },
+    {
+      "node": "tests/p3/test_du03_workflow.py::test_complete_workspace_restart_preserves_current_artifact_and_download",
+      "statuses": [
+        "passed",
+        "passed",
+        "passed"
+      ]
+    },
+    {
+      "node": "tests/p3/test_du03_workflow.py::test_selection_cache_uses_semantic_plan_and_supersedes_old_waiting_job[same-second_options0]",
+      "statuses": [
+        "passed",
+        "passed",
+        "passed"
+      ]
+    },
+    {
+      "node": "tests/p3/test_du03_workflow.py::test_selection_cache_uses_semantic_plan_and_supersedes_old_waiting_job[fade-second_options1]",
+      "statuses": [
+        "passed",
+        "passed",
+        "passed"
+      ]
+    },
+    {
+      "node": "tests/p3/test_du03_workflow.py::test_selection_cache_uses_semantic_plan_and_supersedes_old_waiting_job[mode-second_options2]",
+      "statuses": [
+        "passed",
+        "passed",
+        "passed"
+      ]
+    },
+    {
+      "node": "tests/p3/test_du03_workflow.py::test_server_validator_boundary_rounding_is_repaired_reviewed_and_rendered",
+      "statuses": [
+        "passed",
+        "passed",
+        "passed"
+      ]
+    },
+    {
+      "node": "tests/p3/test_du03_workflow.py::test_server_validator_submicrosecond_boundary_round_trip_renders",
+      "statuses": [
+        "passed",
+        "passed",
+        "passed"
+      ]
+    },
+    {
+      "node": "tests/p3/test_du03_workflow.py::test_server_validator_exhaustion_preserves_previous_artifact_and_events[unknown-invalid_clip0-SOURCE_UNKNOWN]",
+      "statuses": [
+        "passed",
+        "passed",
+        "passed"
+      ]
+    },
+    {
+      "node": "tests/p3/test_du03_workflow.py::test_server_validator_exhaustion_preserves_previous_artifact_and_events[nan-invalid_clip1-TIME_FINITE]",
+      "statuses": [
+        "passed",
+        "passed",
+        "passed"
+      ]
+    },
+    {
+      "node": "tests/p3/test_du03_workflow.py::test_server_validator_exhaustion_preserves_previous_artifact_and_events[range-invalid_clip2-TIME_RANGE]",
+      "statuses": [
+        "passed",
+        "passed",
+        "passed"
+      ]
+    },
+    {
+      "node": "tests/p3/test_du03_workflow.py::test_server_selection_cannot_invoke_render_tool_outside_stage",
+      "statuses": [
+        "passed",
+        "passed",
+        "passed"
+      ]
+    },
+    {
+      "node": "tests/p3/test_du03_workflow.py::test_retry_of_waiting_analysis_job_is_completed_by_current_approval[selection]",
+      "statuses": [
+        "passed",
+        "passed",
+        "passed"
+      ]
+    },
+    {
+      "node": "tests/p3/test_du03_workflow.py::test_new_assessment_immediately_fences_old_selection_and_render[render]",
+      "statuses": [
+        "passed",
+        "passed",
+        "passed"
+      ]
+    },
+    {
+      "node": "tests/p3/test_du03_workflow.py::test_running_old_render_can_only_be_historical_after_goal_change",
+      "statuses": [
+        "passed",
+        "passed",
+        "passed"
+      ]
+    },
+    {
+      "node": "tests/p3/test_du03_workflow.py::test_delete_completed_project_removes_approvals_artifact_and_media",
+      "statuses": [
+        "passed",
+        "passed",
+        "passed"
+      ]
+    },
+    {
+      "node": "tests/p3/test_du03_workflow.py::test_fade_single_or_too_short_clips_have_visible_safe_fallback[single-clips0-\\u53ea\\u6709\\u4e00\\u4e2a\\u7247\\u6bb5]",
+      "statuses": [
+        "passed",
+        "passed",
+        "passed"
+      ]
+    },
+    {
+      "node": "tests/p3/test_du03_workflow.py::test_fade_single_or_too_short_clips_have_visible_safe_fallback[short-clips1-\\u592a\\u77ed]",
+      "statuses": [
+        "passed",
+        "passed",
+        "passed"
+      ]
+    },
+    {
+      "node": "tests/p3/test_du03_workflow.py::test_music_mix_fade_and_missing_or_corrupt_music_fallback[missing]",
+      "statuses": [
+        "passed",
+        "passed",
+        "passed"
+      ]
+    },
+    {
+      "node": "tests/p3/test_du03_workflow.py::test_music_mix_fade_and_missing_or_corrupt_music_fallback[corrupt]",
+      "statuses": [
+        "passed",
+        "passed",
+        "passed"
+      ]
+    },
+    {
+      "node": "tests/p3/test_du04.py::test_real_proxy_fallback_is_decodable_cached_and_owner_scoped",
+      "statuses": [
+        "passed",
+        "passed",
+        "passed"
+      ]
+    },
+    {
+      "node": "tests/p3/test_du04_boundaries.py::test_two_user_permissions_media_ranges_and_idempotency_scope",
+      "statuses": [
+        "passed",
+        "passed",
+        "passed"
+      ]
+    },
+    {
+      "node": "tests/p3/test_du04_proxy_recovery.py::test_corrupt_and_zero_byte_proxy_caches_are_repaired_with_real_media",
+      "statuses": [
+        "passed",
+        "passed",
+        "passed"
+      ]
+    },
+    {
+      "node": "tests/p3/test_du04_proxy_recovery.py::test_proxy_concurrent_cold_and_corrupt_cache_requests_are_consistent",
+      "statuses": [
+        "passed",
+        "passed",
+        "passed"
+      ]
+    },
+    {
+      "node": "tests/p3/test_du04_proxy_recovery.py::test_proxy_staging_recovery_preserves_live_staging_active_producer_and_artifacts",
+      "statuses": [
+        "passed",
+        "passed",
+        "passed"
+      ]
+    },
+    {
+      "node": "tests/p3/test_du04_proxy_recovery.py::test_project_delete_reclaims_project_proxy_staging_and_cache_only",
+      "statuses": [
+        "passed",
+        "passed",
+        "passed"
+      ]
+    }
+  ]
+}

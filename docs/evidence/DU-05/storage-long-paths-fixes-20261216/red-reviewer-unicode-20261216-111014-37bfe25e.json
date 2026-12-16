@@ -1,0 +1,48 @@
+{
+  "command": [
+    "C:\\Users\\lpp\\AppData\\Local\\Temp\\opencode\\AIclip-phase3-du05\\.venv\\Scripts\\python.exe",
+    "-m",
+    "pytest",
+    "C:\\Users\\lpp\\AppData\\Local\\Temp\\opencode\\AIclip-recovery-storage-review-20261216\\docs\\evidence\\DU-05\\storage-review-20261216\\test_unicode_storage.py",
+    "-q",
+    "-s",
+    "--tb=short",
+    "-rA",
+    "-p",
+    "no:cacheprovider",
+    "--rootdir=C:\\Users\\lpp\\AppData\\Local\\Temp\\opencode\\AIclip-recovery-storage-fixes-20261216",
+    "--basetemp=C:\\Users\\lpp\\AppData\\Local\\Temp\\opencode\\AIclip-recovery-storage-fixes-20261216\\runtime\\a8928a42\\xxxxxxxxxxxx",
+    "--junitxml=C:\\Users\\lpp\\AppData\\Local\\Temp\\opencode\\AIclip-recovery-storage-fixes-20261216\\docs\\evidence\\DU-05\\storage-long-paths-fixes-20261216\\red-reviewer-unicode-20261216-111014-37bfe25e.xml"
+  ],
+  "cwd": "C:\\Users\\lpp\\AppData\\Local\\Temp\\opencode\\AIclip-recovery-storage-fixes-20261216",
+  "basetemp": "C:\\Users\\lpp\\AppData\\Local\\Temp\\opencode\\AIclip-recovery-storage-fixes-20261216\\runtime\\a8928a42\\xxxxxxxxxxxx",
+  "basetemp_python_characters": 109,
+  "basetemp_utf16_units": 109,
+  "head": "c7a01c49eb21ad1aa15df72a172f84c3ca83538e",
+  "working_tree": "?? docs/evidence/DU-05/storage-long-paths-fixes-20261216/\n?? tests/p3/test_storage_unicode_paths.py\n",
+  "files_sha256": {
+    "server/storage.py": "ba115799ec2f1ce5b03fd7ce1d36f25b7f448396b1b5b935627b5320bccc9233",
+    "tests/p3/test_storage_long_paths.py": "bad4461e4a2105c7508bdc9d0303da7a3e2490e536e5e618b899e7250e5a5d36",
+    "tests/p3/test_storage_unicode_paths.py": "07154784902b7fbfe7a257ea4cba914841e82b083afde8f1c88bdbbc88c7c3eb"
+  },
+  "python": "3.13.14 (tags/v3.13.14:fd17997, Jun 10 2026, 13:03:48) [MSC v.1944 64 bit (AMD64)]",
+  "platform": "Windows-11-10.0.26300-SP0",
+  "phase": "red",
+  "reviewer_test_sha256": "04b0e522a40deba70cb341bb0c6f5fee8b96073174e2e1142679ce32951bb118",
+  "returncode": 1,
+  "elapsed_seconds": 3.205,
+  "suites": [
+    {
+      "name": "pytest",
+      "errors": "0",
+      "failures": "2",
+      "skipped": "0",
+      "tests": "2",
+      "time": "2.188",
+      "timestamp": "2026-12-16T11:10:16.091922+08:00",
+      "hostname": "RedmiBook14pro2026"
+    }
+  ],
+  "log_sha256": "0d1a2f8039dbb3b493028ec320d01a1a8711ebd7e2277917dcb39eb30639a212",
+  "junit_sha256": "5b256af73cf598d510eb9fe65f747990aaaff8c2e06292ec3b57d14f9fcdc0f1"
+}

@@ -1,0 +1,636 @@
+[
+  {
+    "mode": "move",
+    "recovery_status": "succeeded",
+    "before_edit": {
+      "revision": 1,
+      "pending": true,
+      "video": [
+        {
+          "id": "clip-ca50ab473ca38881e7e91f68",
+          "asset_id": "92c4f8aec675407d89df75f706115cc7",
+          "start": 0,
+          "in": 0,
+          "out": 1000000,
+          "group": "link-e74d72a08232023b4a2a40c1"
+        }
+      ],
+      "subs": []
+    },
+    "edited": {
+      "revision": 2,
+      "pending": true,
+      "video": [
+        {
+          "id": "clip-ca50ab473ca38881e7e91f68",
+          "asset_id": "92c4f8aec675407d89df75f706115cc7",
+          "start": 1000000,
+          "in": 0,
+          "out": 1000000,
+          "group": "link-e74d72a08232023b4a2a40c1"
+        }
+      ],
+      "subs": []
+    },
+    "restored": {
+      "revision": 3,
+      "pending": false,
+      "video": [
+        {
+          "id": "clip-ca50ab473ca38881e7e91f68",
+          "asset_id": "92c4f8aec675407d89df75f706115cc7",
+          "start": 1000000,
+          "in": 0,
+          "out": 1000000,
+          "group": "link-e74d72a08232023b4a2a40c1"
+        }
+      ],
+      "subs": [
+        {
+          "id": "clip-958e843e0234465a132fa951",
+          "asset_id": "92c4f8aec675407d89df75f706115cc7",
+          "start": 1000000,
+          "in": 0,
+          "out": 900000,
+          "duration": 900000,
+          "group": "link-e74d72a08232023b4a2a40c1",
+          "text": "Test dialogue"
+        }
+      ]
+    },
+    "after_undo": {
+      "revision": 4,
+      "pending": false,
+      "video": [
+        {
+          "id": "clip-ca50ab473ca38881e7e91f68",
+          "asset_id": "92c4f8aec675407d89df75f706115cc7",
+          "start": 0,
+          "in": 0,
+          "out": 1000000,
+          "group": "link-e74d72a08232023b4a2a40c1"
+        }
+      ],
+      "subs": [
+        {
+          "id": "clip-958e843e0234465a132fa951",
+          "asset_id": "92c4f8aec675407d89df75f706115cc7",
+          "start": 0,
+          "in": 0,
+          "out": 900000,
+          "duration": 900000,
+          "group": "link-e74d72a08232023b4a2a40c1",
+          "text": "Test dialogue"
+        }
+      ]
+    },
+    "export": {
+      "job_status": "succeeded",
+      "error": null,
+      "result": {
+        "artifact_id": "ab3a23d4f538469e8cd49e9f51237795",
+        "effects": [
+          "字幕已写入画面，播放时直接显示"
+        ],
+        "expected_duration_us": 1000000,
+        "subtitles_vtt": "WEBVTT\n\n00:00:00.000 --> 00:00:00.900\nTest dialogue\n",
+        "timeline_id": "timeline-17159b4cb83e45a6b69e61de",
+        "timeline_revision": 4,
+        "warnings": []
+      },
+      "path": "runtime\\f02-f01-final\\114846774009\\r2move\\after-history-export.mp4",
+      "sha256": "5721ef7100ca891ee8a727a01ea0efcdc3017aa9384ced13074720f346fb1cae"
+    },
+    "asr_calls": 1
+  },
+  {
+    "mode": "trim",
+    "recovery_status": "succeeded",
+    "before_edit": {
+      "revision": 1,
+      "pending": true,
+      "video": [
+        {
+          "id": "clip-2d91f10e7d16dda64c9849fd",
+          "asset_id": "1ca7a4fe5edc4ff7898afddca88c13fb",
+          "start": 0,
+          "in": 0,
+          "out": 1000000,
+          "group": "link-de3ff620f32e971df23eb51a"
+        }
+      ],
+      "subs": []
+    },
+    "edited": {
+      "revision": 2,
+      "pending": true,
+      "video": [
+        {
+          "id": "clip-2d91f10e7d16dda64c9849fd",
+          "asset_id": "1ca7a4fe5edc4ff7898afddca88c13fb",
+          "start": 0,
+          "in": 500000,
+          "out": 1000000,
+          "group": "link-de3ff620f32e971df23eb51a"
+        }
+      ],
+      "subs": []
+    },
+    "restored": {
+      "revision": 3,
+      "pending": false,
+      "video": [
+        {
+          "id": "clip-2d91f10e7d16dda64c9849fd",
+          "asset_id": "1ca7a4fe5edc4ff7898afddca88c13fb",
+          "start": 0,
+          "in": 500000,
+          "out": 1000000,
+          "group": "link-de3ff620f32e971df23eb51a"
+        }
+      ],
+      "subs": [
+        {
+          "id": "clip-a07c0e6bbf10f071aa3035bf",
+          "asset_id": "1ca7a4fe5edc4ff7898afddca88c13fb",
+          "start": 0,
+          "in": 500000,
+          "out": 1000000,
+          "duration": 500000,
+          "group": "link-de3ff620f32e971df23eb51a",
+          "text": "Test dialogue"
+        }
+      ]
+    },
+    "after_undo": {
+      "revision": 4,
+      "pending": true,
+      "video": [
+        {
+          "id": "clip-2d91f10e7d16dda64c9849fd",
+          "asset_id": "1ca7a4fe5edc4ff7898afddca88c13fb",
+          "start": 0,
+          "in": 0,
+          "out": 1000000,
+          "group": "link-de3ff620f32e971df23eb51a"
+        }
+      ],
+      "subs": [
+        {
+          "id": "clip-a07c0e6bbf10f071aa3035bf",
+          "asset_id": "1ca7a4fe5edc4ff7898afddca88c13fb",
+          "start": 500000,
+          "in": 500000,
+          "out": 1000000,
+          "duration": 500000,
+          "group": "link-de3ff620f32e971df23eb51a",
+          "text": "Test dialogue"
+        }
+      ]
+    },
+    "export": {
+      "http": 409,
+      "body": {
+        "code": "legacy_subtitles_pending",
+        "message": "旧计划字幕尚待恢复，请先在素材准备确认开剪，后台会先保存字幕再导出",
+        "retryable": false,
+        "trace_id": "3b16ec4ea7ab49478a1f704fb36e409f"
+      }
+    },
+    "asr_calls": 1
+  },
+  {
+    "mode": "replace",
+    "recovery_status": "succeeded",
+    "before_edit": {
+      "revision": 1,
+      "pending": true,
+      "video": [
+        {
+          "id": "clip-cb780d468264e54befe0f701",
+          "asset_id": "70e6ad5f78ac4e7c938cc6cd25efc87a",
+          "start": 0,
+          "in": 0,
+          "out": 1000000,
+          "group": "link-bae45a4e3bb5eb254f8ff903"
+        }
+      ],
+      "subs": []
+    },
+    "edited": {
+      "revision": 2,
+      "pending": true,
+      "video": [
+        {
+          "id": "clip-cb780d468264e54befe0f701",
+          "asset_id": "c2da404a9baf467b89c5109c0d9d6daf",
+          "start": 0,
+          "in": 0,
+          "out": 1000000,
+          "group": "link-bae45a4e3bb5eb254f8ff903"
+        }
+      ],
+      "subs": []
+    },
+    "restored": {
+      "revision": 3,
+      "pending": false,
+      "video": [
+        {
+          "id": "clip-cb780d468264e54befe0f701",
+          "asset_id": "c2da404a9baf467b89c5109c0d9d6daf",
+          "start": 0,
+          "in": 0,
+          "out": 1000000,
+          "group": "link-bae45a4e3bb5eb254f8ff903"
+        }
+      ],
+      "subs": [
+        {
+          "id": "clip-a6fb5dabc1aec48005d2871b",
+          "asset_id": "c2da404a9baf467b89c5109c0d9d6daf",
+          "start": 0,
+          "in": 0,
+          "out": 900000,
+          "duration": 900000,
+          "group": "link-bae45a4e3bb5eb254f8ff903",
+          "text": "Test dialogue"
+        }
+      ]
+    },
+    "after_undo": {
+      "revision": 4,
+      "pending": true,
+      "video": [
+        {
+          "id": "clip-cb780d468264e54befe0f701",
+          "asset_id": "70e6ad5f78ac4e7c938cc6cd25efc87a",
+          "start": 0,
+          "in": 0,
+          "out": 1000000,
+          "group": "link-bae45a4e3bb5eb254f8ff903"
+        }
+      ],
+      "subs": []
+    },
+    "export": {
+      "http": 409,
+      "body": {
+        "code": "legacy_subtitles_pending",
+        "message": "旧计划字幕尚待恢复，请先在素材准备确认开剪，后台会先保存字幕再导出",
+        "retryable": false,
+        "trace_id": "6b648fca7844423cb95b3bc31de45ef2"
+      }
+    },
+    "asr_calls": 1
+  },
+  {
+    "mode": "delete",
+    "recovery_status": "succeeded",
+    "before_edit": {
+      "revision": 2,
+      "pending": true,
+      "video": [
+        {
+          "id": "clip-bf83c1d6acb6492271ff5b11",
+          "asset_id": "ba21f7171052438c9144758b3f1d305c",
+          "start": 0,
+          "in": 0,
+          "out": 1000000,
+          "group": "link-e366adc21ec20d0d79d11a7c"
+        },
+        {
+          "id": "clip-99e50dd94ab8476caa2ed1be",
+          "asset_id": "1087c9f062d94f309f7753edbe92cdd4",
+          "start": 1000000,
+          "in": 0,
+          "out": 1000000,
+          "group": "link-996dd3c035d845508094437c"
+        }
+      ],
+      "subs": []
+    },
+    "edited": {
+      "revision": 3,
+      "pending": true,
+      "video": [
+        {
+          "id": "clip-99e50dd94ab8476caa2ed1be",
+          "asset_id": "1087c9f062d94f309f7753edbe92cdd4",
+          "start": 1000000,
+          "in": 0,
+          "out": 1000000,
+          "group": "link-996dd3c035d845508094437c"
+        }
+      ],
+      "subs": []
+    },
+    "restored": {
+      "revision": 4,
+      "pending": false,
+      "video": [
+        {
+          "id": "clip-99e50dd94ab8476caa2ed1be",
+          "asset_id": "1087c9f062d94f309f7753edbe92cdd4",
+          "start": 1000000,
+          "in": 0,
+          "out": 1000000,
+          "group": "link-996dd3c035d845508094437c"
+        }
+      ],
+      "subs": [
+        {
+          "id": "clip-609fa178cc5105c379836b50",
+          "asset_id": "1087c9f062d94f309f7753edbe92cdd4",
+          "start": 1000000,
+          "in": 0,
+          "out": 900000,
+          "duration": 900000,
+          "group": "link-996dd3c035d845508094437c",
+          "text": "Test dialogue"
+        }
+      ]
+    },
+    "after_undo": {
+      "revision": 5,
+      "pending": true,
+      "video": [
+        {
+          "id": "clip-bf83c1d6acb6492271ff5b11",
+          "asset_id": "ba21f7171052438c9144758b3f1d305c",
+          "start": 0,
+          "in": 0,
+          "out": 1000000,
+          "group": "link-e366adc21ec20d0d79d11a7c"
+        },
+        {
+          "id": "clip-99e50dd94ab8476caa2ed1be",
+          "asset_id": "1087c9f062d94f309f7753edbe92cdd4",
+          "start": 1000000,
+          "in": 0,
+          "out": 1000000,
+          "group": "link-996dd3c035d845508094437c"
+        }
+      ],
+      "subs": [
+        {
+          "id": "clip-609fa178cc5105c379836b50",
+          "asset_id": "1087c9f062d94f309f7753edbe92cdd4",
+          "start": 1000000,
+          "in": 0,
+          "out": 900000,
+          "duration": 900000,
+          "group": "link-996dd3c035d845508094437c",
+          "text": "Test dialogue"
+        }
+      ]
+    },
+    "asr_calls": 1
+  },
+  {
+    "mode": "redo",
+    "recovery_status": "succeeded",
+    "before_edit": {
+      "revision": 2,
+      "pending": true,
+      "video": [
+        {
+          "id": "clip-d2cd43bfdf3b83d8ce336930",
+          "asset_id": "70c2cb7364424576a677d118405d0b77",
+          "start": 0,
+          "in": 0,
+          "out": 1000000,
+          "group": "link-11e8f86980c113db513ed5aa"
+        },
+        {
+          "id": "clip-61bbc758081f4b4daf763954",
+          "asset_id": "291bff3b70cf488e80919ad9776fab1b",
+          "start": 1000000,
+          "in": 0,
+          "out": 1000000,
+          "group": "link-5c95feb3fba64f2e946800a3"
+        }
+      ],
+      "subs": []
+    },
+    "edited": {
+      "revision": 4,
+      "pending": true,
+      "video": [
+        {
+          "id": "clip-d2cd43bfdf3b83d8ce336930",
+          "asset_id": "70c2cb7364424576a677d118405d0b77",
+          "start": 0,
+          "in": 0,
+          "out": 1000000,
+          "group": "link-11e8f86980c113db513ed5aa"
+        },
+        {
+          "id": "clip-61bbc758081f4b4daf763954",
+          "asset_id": "291bff3b70cf488e80919ad9776fab1b",
+          "start": 1000000,
+          "in": 0,
+          "out": 1000000,
+          "group": "link-5c95feb3fba64f2e946800a3"
+        }
+      ],
+      "subs": []
+    },
+    "restored": {
+      "revision": 5,
+      "pending": false,
+      "video": [
+        {
+          "id": "clip-d2cd43bfdf3b83d8ce336930",
+          "asset_id": "70c2cb7364424576a677d118405d0b77",
+          "start": 0,
+          "in": 0,
+          "out": 1000000,
+          "group": "link-11e8f86980c113db513ed5aa"
+        },
+        {
+          "id": "clip-61bbc758081f4b4daf763954",
+          "asset_id": "291bff3b70cf488e80919ad9776fab1b",
+          "start": 1000000,
+          "in": 0,
+          "out": 1000000,
+          "group": "link-5c95feb3fba64f2e946800a3"
+        }
+      ],
+      "subs": [
+        {
+          "id": "clip-2df7c03a7e04201c2d1c161e",
+          "asset_id": "70c2cb7364424576a677d118405d0b77",
+          "start": 0,
+          "in": 0,
+          "out": 900000,
+          "duration": 900000,
+          "group": "link-11e8f86980c113db513ed5aa",
+          "text": "Test dialogue"
+        },
+        {
+          "id": "clip-783e8c29de49b926193968b3",
+          "asset_id": "291bff3b70cf488e80919ad9776fab1b",
+          "start": 1000000,
+          "in": 0,
+          "out": 900000,
+          "duration": 900000,
+          "group": "link-5c95feb3fba64f2e946800a3",
+          "text": "Test dialogue"
+        }
+      ]
+    },
+    "after_redo": {
+      "revision": 6,
+      "pending": false,
+      "video": [
+        {
+          "id": "clip-61bbc758081f4b4daf763954",
+          "asset_id": "291bff3b70cf488e80919ad9776fab1b",
+          "start": 1000000,
+          "in": 0,
+          "out": 1000000,
+          "group": "link-5c95feb3fba64f2e946800a3"
+        }
+      ],
+      "subs": [
+        {
+          "id": "clip-783e8c29de49b926193968b3",
+          "asset_id": "291bff3b70cf488e80919ad9776fab1b",
+          "start": 1000000,
+          "in": 0,
+          "out": 900000,
+          "duration": 900000,
+          "group": "link-5c95feb3fba64f2e946800a3",
+          "text": "Test dialogue"
+        }
+      ]
+    },
+    "export": {
+      "job_status": "succeeded",
+      "error": null,
+      "result": {
+        "artifact_id": "7fe9e78b49074617aaafb341a9bae3d7",
+        "effects": [
+          "字幕已写入画面，播放时直接显示"
+        ],
+        "expected_duration_us": 2000000,
+        "subtitles_vtt": "WEBVTT\n\n00:00:01.000 --> 00:00:01.900\nTest dialogue\n",
+        "timeline_id": "timeline-7a6c214fb70c48c18efc9a18",
+        "timeline_revision": 6,
+        "warnings": []
+      },
+      "path": "runtime\\f02-f01-final\\114846774009\\r2redo\\after-history-export.mp4",
+      "sha256": "06982bfc0a1f086591d1d0f2617d89f99d466bb8bfe3eb684923f338bf1c2a74"
+    },
+    "asr_calls": 2
+  },
+  {
+    "mode": "manual",
+    "recovery_status": "succeeded",
+    "before_edit": {
+      "revision": 1,
+      "pending": true,
+      "video": [
+        {
+          "id": "clip-11a195cf3410edb27bf0c438",
+          "asset_id": "ff6629018f4848a4bb7bd0697513d2d9",
+          "start": 0,
+          "in": 0,
+          "out": 1000000,
+          "group": "link-5580b6269fa7a5885cb1060e"
+        }
+      ],
+      "subs": []
+    },
+    "edited": {
+      "revision": 2,
+      "pending": true,
+      "video": [
+        {
+          "id": "clip-11a195cf3410edb27bf0c438",
+          "asset_id": "ff6629018f4848a4bb7bd0697513d2d9",
+          "start": 0,
+          "in": 0,
+          "out": 1000000,
+          "group": "link-5580b6269fa7a5885cb1060e"
+        }
+      ],
+      "subs": [
+        {
+          "id": "clip-a056e923d7304e74900e0309",
+          "asset_id": null,
+          "start": 100000,
+          "in": 0,
+          "out": 500000,
+          "duration": 500000,
+          "group": null,
+          "text": "MANUAL"
+        }
+      ]
+    },
+    "restored": {
+      "revision": 3,
+      "pending": false,
+      "video": [
+        {
+          "id": "clip-11a195cf3410edb27bf0c438",
+          "asset_id": "ff6629018f4848a4bb7bd0697513d2d9",
+          "start": 0,
+          "in": 0,
+          "out": 1000000,
+          "group": "link-5580b6269fa7a5885cb1060e"
+        }
+      ],
+      "subs": [
+        {
+          "id": "clip-2d8f2a8a0f2b04ecf5b3a392",
+          "asset_id": "ff6629018f4848a4bb7bd0697513d2d9",
+          "start": 0,
+          "in": 0,
+          "out": 900000,
+          "duration": 900000,
+          "group": "link-5580b6269fa7a5885cb1060e",
+          "text": "Test dialogue"
+        },
+        {
+          "id": "clip-a056e923d7304e74900e0309",
+          "asset_id": null,
+          "start": 100000,
+          "in": 0,
+          "out": 500000,
+          "duration": 500000,
+          "group": null,
+          "text": "MANUAL"
+        }
+      ]
+    },
+    "after_undo": {
+      "revision": 4,
+      "pending": false,
+      "video": [
+        {
+          "id": "clip-11a195cf3410edb27bf0c438",
+          "asset_id": "ff6629018f4848a4bb7bd0697513d2d9",
+          "start": 0,
+          "in": 0,
+          "out": 1000000,
+          "group": "link-5580b6269fa7a5885cb1060e"
+        }
+      ],
+      "subs": [
+        {
+          "id": "clip-2d8f2a8a0f2b04ecf5b3a392",
+          "asset_id": "ff6629018f4848a4bb7bd0697513d2d9",
+          "start": 0,
+          "in": 0,
+          "out": 900000,
+          "duration": 900000,
+          "group": "link-5580b6269fa7a5885cb1060e",
+          "text": "Test dialogue"
+        }
+      ]
+    },
+    "asr_calls": 1
+  }
+]
