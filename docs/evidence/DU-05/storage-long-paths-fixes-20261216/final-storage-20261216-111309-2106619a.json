@@ -1,0 +1,48 @@
+{
+  "command": [
+    "C:\\Users\\lpp\\AppData\\Local\\Temp\\opencode\\AIclip-phase3-du05\\.venv\\Scripts\\python.exe",
+    "-m",
+    "pytest",
+    "tests/p3/test_storage_long_paths.py",
+    "tests/p3/test_du02.py::test_consistent_backup_atomic_write_and_immutable_publication",
+    "-q",
+    "-s",
+    "--tb=short",
+    "-rA",
+    "-p",
+    "no:cacheprovider",
+    "--rootdir=C:\\Users\\lpp\\AppData\\Local\\Temp\\opencode\\AIclip-recovery-storage-fixes-20261216",
+    "--basetemp=C:\\Users\\lpp\\AppData\\Local\\Temp\\opencode\\sf-8b4fbaa0\\storage",
+    "--junitxml=C:\\Users\\lpp\\AppData\\Local\\Temp\\opencode\\AIclip-recovery-storage-fixes-20261216\\docs\\evidence\\DU-05\\storage-long-paths-fixes-20261216\\final-storage-20261216-111309-2106619a.xml"
+  ],
+  "cwd": "C:\\Users\\lpp\\AppData\\Local\\Temp\\opencode\\AIclip-recovery-storage-fixes-20261216",
+  "basetemp": "C:\\Users\\lpp\\AppData\\Local\\Temp\\opencode\\sf-8b4fbaa0\\storage",
+  "basetemp_python_characters": 60,
+  "basetemp_utf16_units": 60,
+  "head": "710d8b0da12f1f4a7d04d9489d38a568830fec39",
+  "working_tree": "",
+  "files_sha256": {
+    "server/storage.py": "a6149b575d63587e68cf0540c8a4e5558bb930d5ebe2ebf8a5efd2b01050f559",
+    "tests/p3/test_storage_long_paths.py": "bad4461e4a2105c7508bdc9d0303da7a3e2490e536e5e618b899e7250e5a5d36",
+    "tests/p3/test_storage_unicode_paths.py": "07154784902b7fbfe7a257ea4cba914841e82b083afde8f1c88bdbbc88c7c3eb"
+  },
+  "python": "3.13.14 (tags/v3.13.14:fd17997, Jun 10 2026, 13:03:48) [MSC v.1944 64 bit (AMD64)]",
+  "platform": "Windows-11-10.0.26300-SP0",
+  "phase": "final",
+  "returncode": 0,
+  "elapsed_seconds": 5.829,
+  "suites": [
+    {
+      "name": "pytest",
+      "errors": "0",
+      "failures": "0",
+      "skipped": "3",
+      "tests": "40",
+      "time": "3.762",
+      "timestamp": "2026-12-16T11:13:11.283087+08:00",
+      "hostname": "RedmiBook14pro2026"
+    }
+  ],
+  "log_sha256": "0bb1e2dc263b0ab867eb5bd9bb0876be1f93540a6e046395902c3785b9369634",
+  "junit_sha256": "2f051a2f5bc97c44111c044fa01d848498ecd7ad2192722b12b2f69702cc4d6b"
+}

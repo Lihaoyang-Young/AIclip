@@ -40,3 +40,16 @@ python docs/evidence/DU-05/storage-long-paths-fixes-20261216/run_checks.py final
 Unrun: full root/deeper workflow/proxy, POSIX host, real UNC share, frontend/
 E2E/server/deployment, real paid model, human check, independent new Reviewer.
 Historical c7a01 34 root failures remain known, not reclassified or fixed here.
+
+Static checks:
+git diff --check -- server/storage.py tests/p3/test_storage_unicode_paths.py docs/evidence/DU-05/storage-long-paths-fixes-20261216/run_checks.py docs/evidence/DU-05/storage-long-paths-fixes-20261216/collect_results.py docs/evidence/DU-05/storage-long-paths-fixes-20261216/review.md
+  -> exit 0
+python -m py_compile server/storage.py tests/p3/test_storage_unicode_paths.py docs/evidence/DU-05/storage-long-paths-fixes-20261216/run_checks.py docs/evidence/DU-05/storage-long-paths-fixes-20261216/collect_results.py
+  -> exit 0
+git diff --exit-code c7a01c49eb21ad1aa15df72a172f84c3ca83538e -- tests/p3/test_storage_long_paths.py tests/p3/test_du02.py tests/p3/test_du03.py tests/p3/test_du03_workflow.py server/database.py server/assets.py server/artifacts.py
+  -> exit 0; existing formal tests and out-of-scope products unchanged.
+
+Read attempts for PROJECT_PLAN.md at repo root, pyproject.toml and earlier
+evidence contract-delta.md were absent-path lookup errors, not product/test
+failures. The actual docs/PROJECT_PLAN.md, prior design.md, original reviewer
+report/raw scripts and formal requirements/acceptance/RTM were read instead.

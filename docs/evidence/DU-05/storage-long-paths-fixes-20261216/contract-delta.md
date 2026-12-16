@@ -29,6 +29,13 @@ Containment and symlink resolution still belong to resolve(), not abspath().
 
 ## Verification / scope
 
+Traceability: P3-R004/AT004 (root isolation and key/containment constraints),
+P3-R006/AT006 (metadata and persistent storage failure safety),
+P3-R007/AT007 (stable immutable media), P3-R014/AT014 (last success retained);
+DU05 P3-R020--025 are not being reaccepted by this infrastructure increment.
+Existing schema-v2/atomic-publication contracts remain unchanged. This scoped
+evidence is a handoff supplement, not an update claiming RTM/ROADMAP completion.
+
 First reproduce the original Reviewer's two real astral failures from its
 read-only test file with unique logs and fresh temp paths. Then add real
 astral metadata/immutable creation, replacement/idempotence, failed publish,
