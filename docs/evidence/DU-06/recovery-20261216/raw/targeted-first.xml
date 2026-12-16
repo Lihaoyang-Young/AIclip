@@ -1,0 +1,144 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="2" skipped="0" tests="47" time="120.668" timestamp="2026-12-16T10:11:05.443815+08:00" hostname="RedmiBook14pro2026"><testcase classname="tests.p3.test_du05_review_contract" name="test_review_e7_workspace_snapshot_consistent_under_concurrent_agent_commit" time="2.395" /><testcase classname="tests.p3.test_du05_review_contract" name="test_review_e8_twenty_one_conflicts_can_be_fully_approved_exact_scope" time="5.223"><failure message="assert 41000 == 8000">tmp_path = WindowsPath('C:/Users/lpp/AppData/Local/Temp/pytest-of-lpp/pytest-359/test_review_e8_twenty_one_conf0')
+monkeypatch = &lt;_pytest.monkeypatch.MonkeyPatch object at 0x0000023A5EB3AC40&gt;
+
+    def test_review_e8_twenty_one_conflicts_can_be_fully_approved_exact_scope(
+        tmp_path: Path, monkeypatch: pytest.MonkeyPatch,
+    ) -&gt; None:
+        with AgentProvider() as provider:
+            app, client, worker, project_id, assets, current = _prepare_stack(
+                tmp_path, monkeypatch, provider, name="ReviewE8",
+            )
+            with client:
+                asset_id = assets[0]["asset_id"]
+                for index in range(21):
+                    current = _add(client, project_id, current, assets[0], key=f"e8-add-{index}")
+                timeline = current["timeline"]
+                videos = _clips(timeline, "video")
+                assert len(videos) == 21
+                for index, video in enumerate(videos):
+                    current = _command(client, project_id, current, [{
+                        "type": "trim_clip", "clip_id": video["id"],
+                        "source_out": 1_500_000, "link_mode": "current",
+                    }], key=f"e8-trim-{index}")
+                timeline = _current_tl = _workspace(client, project_id)["timeline"]
+                videos = _clips(timeline, "video")
+                protected = [
+                    next(c for t in timeline["tracks"] for c in t["clips"] if c["id"] == video["id"])["protected_properties"]
+                    for video in videos
+                ]
+                assert all(props == ["source_out"] for props in protected)
+                provider.agent_commands = [{
+                    "type": "trim_clip", "clip_id": video["id"],
+                    "source_out": 1_200_000, "link_mode": "current",
+                } for video in videos]
+                project = _project_get(client, project_id)
+                task_response = client.post(
+                    f"/api/projects/{project_id}/agent-tasks",
+                    json={
+                        "instruction": "21个受保护冲突",
+                        "context": _context(project_id, timeline["revision"]),
+                        "expected_revision": project["project_revision"], "idempotency_key": "e8-task",
+                    },
+                    headers=_csrf(client),
+                )
+                assert task_response.status_code == 202, task_response.text
+                job_id = task_response.json()["job"]["job_id"]
+                assert worker.run_once() is True
+                job = _job_by_id(_workspace(client, project_id), job_id)
+                assert job["status"] == "waiting_approval", job
+                conflicts = job["result"]["conflicts"]
+                assert len(conflicts) == 21
+                grants = [{"clip_id": conflict["clip_id"], "property": conflict["property"]} for conflict in conflicts]
+    
+                def approve(selected_grants: list[dict[str, str]], key: str) -&gt; Any:
+                    return client.post(
+                        f"/api/projects/{project_id}/authorizations",
+                        json={
+                            "timeline_id": timeline["id"], "expected_revision": timeline["revision"],
+                            "job_id": job_id, "grants": selected_grants, "idempotency_key": key,
+                        },
+                        headers=_csrf(client),
+                    )
+    
+                # Omitting one field is still an exact-scope conflict (not relaxed authorization).
+                partial = approve(grants[:20], "e8-approve-20")
+                assert partial.status_code == 409, partial.text
+                assert partial.json()["code"] == "authorization_scope_mismatch"
+                # Duplicate grants are rejected by the strict schema.
+                duplicate = approve([grants[0], grants[0]], "e8-approve-duplicate")
+                assert duplicate.status_code == 422, duplicate.text
+                assert duplicate.json()["code"] == "validation_failed"
+                # Extra fields, wrong objects and wrong timeline revision are still rejected.
+                extra = approve([*grants, {"clip_id": videos[0]["id"], "property": "volume"}], "e8-approve-extra")
+                assert extra.status_code == 409, extra.text
+                assert extra.json()["code"] == "authorization_scope_mismatch"
+                wrong_object = approve(
+                    [{"clip_id": "clip-not-in-proposal", "property": "source_out"}, *grants[1:]],
+                    "e8-approve-wrong-object",
+                )
+                assert wrong_object.status_code == 409, wrong_object.text
+                assert wrong_object.json()["code"] == "authorization_scope_mismatch"
+                wrong_revision = client.post(
+                    f"/api/projects/{project_id}/authorizations",
+                    json={
+                        "timeline_id": timeline["id"], "expected_revision": timeline["revision"] - 1,
+                        "job_id": job_id, "grants": grants, "idempotency_key": "e8-approve-wrong-revision",
+                    },
+                    headers=_csrf(client),
+                )
+                assert wrong_revision.status_code == 409, wrong_revision.text
+                assert wrong_revision.json()["code"] == "revision_conflict"
+                assert _doc_payloads(app, project_id, "authorization") == []
+                assert _doc_payloads(app, project_id, "authorization_consumption") == []
+                # All 21 explicit fields are accepted, consumed once and applied atomically.
+                approved = approve(grants, "e8-approve-all")
+                assert approved.status_code == 201, approved.text
+                body = approved.json()
+                assert body["new_revision"] == timeline["revision"] + 1
+                assert len(body["authorizations"]) == 21
+                assert all(record["status"] == "consumed" for record in body["authorizations"])
+                assert len(_doc_payloads(app, project_id, "authorization")) == 21
+                assert len(_doc_payloads(app, project_id, "authorization_consumption")) == 21
+                applied_videos = _clips(body["timeline"], "video")
+                assert all(clip["source_out"] == 1_200_000 for clip in applied_videos)
+                assert provider.agent_calls == 1
+                # One undo reverses the complete 21-conflict Agent batch; redo creates a new revision.
+                undone = _command(
+                    client, project_id, {"timeline": body["timeline"]},
+                    [{"type": "undo"}], key="e8-undo",
+                )
+                assert undone["new_revision"] == body["new_revision"] + 1
+                assert all(clip["source_out"] == 1_500_000 for clip in _clips(undone["timeline"], "video"))
+                redone = _command(
+                    client, project_id, {"timeline": undone["timeline"]},
+                    [{"type": "redo"}], key="e8-redo",
+                )
+                assert redone["new_revision"] == body["new_revision"] + 2
+                assert all(clip["source_out"] == 1_200_000 for clip in _clips(redone["timeline"], "video"))
+                assert len(_doc_payloads(app, project_id, "authorization_consumption")) == 21
+                # A truly over-limit request (&gt; MAX_AUTHORIZATION_GRANTS) gets an explicit
+                # resource error (413 authorization_limit), not an unapprovable pending proposal.
+                over_limit = client.post(
+                    f"/api/projects/{project_id}/authorizations",
+                    json={
+                        "timeline_id": timeline["id"], "expected_revision": redone["new_revision"],
+                        "job_id": job_id,
+                        "grants": [
+                            {"clip_id": f"clip-{index}", "property": "source_out"}
+                            for index in range(timeline_models.MAX_AUTHORIZATION_GRANTS + 1)
+                        ],
+                        "idempotency_key": "e8-over-limit",
+                    },
+                    headers=_csrf(client),
+                )
+                assert over_limit.status_code == 413, over_limit.text
+                assert over_limit.json()["code"] == "authorization_limit"
+&gt;               assert over_limit.json()["details"]["max_grants"] == 8000
+E               assert 41000 == 8000
+
+tests\p3\test_du05_review_contract.py:297: AssertionError</failure></testcase><testcase classname="tests.p3.test_du05_review_contract" name="test_review_e8_authorization_grant_schema_bound_matches_ir_ceiling" time="0.001"><failure message="assert 41000 == 8000">def test_review_e8_authorization_grant_schema_bound_matches_ir_ceiling() -&gt; None:
+        expected_bound = timeline_models.MAX_CLIPS * len(timeline_models.PROTECTED_PROPERTIES)
+&gt;       assert expected_bound == 8_000
+E       assert 41000 == 8000
+
+tests\p3\test_du05_review_contract.py:304: AssertionError</failure></testcase><testcase classname="tests.p3.test_du05_review_contract" name="test_review_e8_multi_property_linked_conflicts_approve_and_single_undo" time="2.265" /><testcase classname="tests.p3.test_du05_review_contract" name="test_review_e4_authorization_commit_fault_rolls_back_and_remains_retryable" time="1.982" /><testcase classname="tests.p3.test_du05_review_findings" name="test_review_e1_agent_task_project_expected_revision_cas_and_idempotency" time="2.403" /><testcase classname="tests.p3.test_du05_review_findings" name="test_review_e2_loop_music_duration_protection_and_agent_approval" time="2.391" /><testcase classname="tests.p3.test_du05_review_findings" name="test_review_e2_loop_multicommand_batch_protection_undo_and_single_use" time="2.056" /><testcase classname="tests.p3.test_du05_review_findings" name="test_review_e5_atomic_waiting_approval_rechecks_revision_after_dry_run" time="2.815" /><testcase classname="tests.p3.test_du05_review_findings" name="test_review_e5_waiting_approval_atomic_checks_cancel_during_dry_run" time="2.374" /><testcase classname="tests.p3.test_du05_review_findings" name="test_review_e5_waiting_approval_fences_lost_lease_during_dry_run" time="2.176" /><testcase classname="tests.p3.test_du05_review_findings" name="test_review_e6_legacy_subtitle_recovery_rebases_history_and_preserves_subtitles" time="2.380" /><testcase classname="tests.p3.test_du05_review_findings" name="test_review_e6_recovery_mixed_history_restart_export_and_old_artifact" time="7.775" /><testcase classname="tests.p3.test_du06" name="test_du06_registry_strict_invalid[params0]" time="0.001" /><testcase classname="tests.p3.test_du06" name="test_du06_registry_strict_invalid[params1]" time="0.001" /><testcase classname="tests.p3.test_du06" name="test_du06_registry_strict_invalid[params2]" time="0.001" /><testcase classname="tests.p3.test_du06" name="test_du06_registry_strict_invalid[params3]" time="0.001" /><testcase classname="tests.p3.test_du06" name="test_du06_registry_strict_invalid[params4]" time="0.001" /><testcase classname="tests.p3.test_du06" name="test_du06_registry_strict_invalid[params5]" time="0.001" /><testcase classname="tests.p3.test_du06" name="test_du06_curves_and_trim_preserve_function[linear]" time="0.003" /><testcase classname="tests.p3.test_du06" name="test_du06_curves_and_trim_preserve_function[hold]" time="0.001" /><testcase classname="tests.p3.test_du06" name="test_du06_curves_and_trim_preserve_function[smoothstep]" time="0.005" /><testcase classname="tests.p3.test_du06" name="test_du06_command_schema_rejects_unknown_dynamic_and_times" time="0.001" /><testcase classname="tests.p3.test_du06" name="test_du06_vertical_cross_dissolve_preview_export_agent_batch_undo" time="11.173" /><testcase classname="tests.p3.test_du06_contract" name="test_du06_effect_strict_version_capability_and_type[effect0]" time="0.002" /><testcase classname="tests.p3.test_du06_contract" name="test_du06_effect_strict_version_capability_and_type[effect1]" time="0.001" /><testcase classname="tests.p3.test_du06_contract" name="test_du06_effect_strict_version_capability_and_type[effect2]" time="0.002" /><testcase classname="tests.p3.test_du06_contract" name="test_du06_effect_strict_version_capability_and_type[effect3]" time="0.001" /><testcase classname="tests.p3.test_du06_contract" name="test_du06_effect_strict_version_capability_and_type[effect4]" time="0.001" /><testcase classname="tests.p3.test_du06_contract" name="test_du06_effect_strict_version_capability_and_type[effect5]" time="0.002" /><testcase classname="tests.p3.test_du06_contract" name="test_du06_effect_strict_version_capability_and_type[effect6]" time="0.001" /><testcase classname="tests.p3.test_du06_contract" name="test_du06_effect_strict_version_capability_and_type[effect7]" time="0.001" /><testcase classname="tests.p3.test_du06_contract" name="test_du06_public_registry_schema_units_authorization_and_generated_contract" time="2.050" /><testcase classname="tests.p3.test_du06_contract" name="test_du06_api_trim_remaps_local_curve_and_undo_restores_original_points[linear]" time="1.564" /><testcase classname="tests.p3.test_du06_contract" name="test_du06_api_trim_remaps_local_curve_and_undo_restores_original_points[hold]" time="1.523" /><testcase classname="tests.p3.test_du06_contract" name="test_du06_api_trim_remaps_local_curve_and_undo_restores_original_points[smoothstep]" time="2.011" /><testcase classname="tests.p3.test_du06_boundaries" name="test_du06_effect_protection_authorization_atomicity_and_no_indirect_audio_bypass" time="3.160" /><testcase classname="tests.p3.test_du06_boundaries" name="test_du06_preview_permissions_stale_cache_corrupt_media_and_old_export_preservation" time="7.578" /><testcase classname="tests.p3.test_du06_boundaries" name="test_du06_preview_restart_cancel_and_lease_fencing_preserves_formal_output" time="7.095" /><testcase classname="tests.p3.test_du06_boundaries" name="test_du06_transition_rejects_short_multi_adjacency_and_explicit_ripple" time="2.038" /><testcase classname="tests.p3.test_du06_media" name="test_du06_transform_scale_position_crop_and_opacity_real_frames" time="15.224" /><testcase classname="tests.p3.test_du06_media" name="test_du06_audio_keyframes_sample_exact_stereo_and_static_multiplier[1-linear]" time="3.110" /><testcase classname="tests.p3.test_du06_media" name="test_du06_audio_keyframes_sample_exact_stereo_and_static_multiplier[1-hold]" time="3.070" /><testcase classname="tests.p3.test_du06_media" name="test_du06_audio_keyframes_sample_exact_stereo_and_static_multiplier[1-smoothstep]" time="3.558" /><testcase classname="tests.p3.test_du06_media" name="test_du06_audio_keyframes_sample_exact_stereo_and_static_multiplier[2-linear]" time="3.083" /><testcase classname="tests.p3.test_du06_media" name="test_du06_audio_keyframes_sample_exact_stereo_and_static_multiplier[2-hold]" time="3.099" /><testcase classname="tests.p3.test_du06_media" name="test_du06_audio_keyframes_sample_exact_stereo_and_static_multiplier[2-smoothstep]" time="3.078" /><testcase time="0.003" /></testsuite></testsuites>

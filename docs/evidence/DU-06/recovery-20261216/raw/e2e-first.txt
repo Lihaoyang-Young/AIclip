@@ -1,0 +1,50 @@
+
+> aiclip-web@3.0.0-du06 test:e2e
+> playwright test du06.spec.ts -g GUI transition --output=../docs/evidence/DU-06/recovery-20261216/e2e-first
+
+[WebServer] INFO:     Started server process [22844]
+[WebServer] INFO:     Waiting for application startup.
+[WebServer] INFO:     Application startup complete.
+[WebServer] INFO:     Uvicorn running on http://127.0.0.1:18602 (Press CTRL+C to quit)
+
+Running 1 test using 1 worker
+
+  x  1 e2e\du06.spec.ts:35:1 鈥?DU06 GUI transition preflight + loopback Agent curves + real low-res preview/export + one undo (30.2s)
+
+
+  1) e2e\du06.spec.ts:35:1 鈥?DU06 GUI transition preflight + loopback Agent curves + real low-res preview/export + one undo 
+
+    Error: expect(received).toBe(expected) // Object.is equality
+
+    Expected: 5
+    Received: 4
+
+    Call Log:
+    - Timeout 25000ms exceeded while waiting on the predicate
+
+      66 |   await assistant.getByLabel("鍛婅瘔 AI 鎯虫€庝箞鏀?).fill("E2E_DU06_EFFECTS 缁欏綋鍓嶉暅澶存帹杩戝拰閫忔槑搴﹀彉鍖?);
+      67 |   await assistant.getByRole("button", { name: "鍙戦€佺粰 AI" }).click();
+    > 68 |   await expect.poll(async () => (await workspace(page, pid)).timeline.revision, { timeout: 25_000 }).toBe(5);
+         |                                                                                                      ^
+      69 |   let state = await workspace(page, pid);
+      70 |   const agent = state.jobs.find((j: any) => j.type === "agent_edit");
+      71 |   expect(agent.status).toBe("succeeded");
+        at C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-recovery-du06-20261216\web\e2e\du06.spec.ts:68:102
+
+    attachment #1: screenshot (image/png) 鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€
+    ..\docs\evidence\DU-06\recovery-20261216\e2e-first\du06-DU06-GUI-transition-p-0ec93-res-preview-export-one-undo\test-failed-1.png
+    鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€
+
+    Error Context: ..\docs\evidence\DU-06\recovery-20261216\e2e-first\du06-DU06-GUI-transition-p-0ec93-res-preview-export-one-undo\error-context.md
+
+    attachment #3: trace (application/zip) 鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€
+    ..\docs\evidence\DU-06\recovery-20261216\e2e-first\du06-DU06-GUI-transition-p-0ec93-res-preview-export-one-undo\trace.zip
+    Usage:
+
+        npx playwright show-trace ..\docs\evidence\DU-06\recovery-20261216\e2e-first\du06-DU06-GUI-transition-p-0ec93-res-preview-export-one-undo\trace.zip
+
+    鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€
+
+  1 failed
+    e2e\du06.spec.ts:35:1 鈥?DU06 GUI transition preflight + loopback Agent curves + real low-res preview/export + one undo 
+exit=1

@@ -1,0 +1,3 @@
+stable=true; before/after and snapshot SHA256 equal for all 142 manifest paths
+history and server/storage.py: no diff from f2f187056889ee8fed1e712dd99b5c668bb487fd
+Earlier audit used invalid HEAD^4 (fourth parent, not fourth ancestor); corrected to explicit baseline SHA. No product failure.
