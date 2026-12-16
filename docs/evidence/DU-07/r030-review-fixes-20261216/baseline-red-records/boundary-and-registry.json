@@ -1,0 +1,23 @@
+{
+  "stale_code": "revision_conflict",
+  "rollback_code": "invalid_fade",
+  "other_status": 404,
+  "registry_preview": {
+    "transform": "approximate",
+    "volume": "approximate",
+    "fade_in": "immediate",
+    "fade_out": "immediate"
+  },
+  "fade_tests": {
+    "fade_in": [
+      "tests/p3/test_du06.py"
+    ],
+    "fade_out": [
+      "tests/p3/test_du06.py"
+    ]
+  },
+  "fade_renderer": {
+    "fade_in": "ffmpeg-du06",
+    "fade_out": "ffmpeg-du06"
+  }
+}
