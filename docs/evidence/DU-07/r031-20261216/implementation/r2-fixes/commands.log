@@ -1,0 +1,114 @@
+# DU-07 R031 Developer R2 commands and actual results
+# Windows PowerShell; cwd = C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-du07-r031-20261216
+# branch = feat/phase3-du07-r031-20261216
+# PY = C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-phase3-du05\.venv\Scripts\python.exe
+# E = docs/evidence/DU-07/r031-20261216/implementation/r2-fixes
+# Environment for Python: PYTHONUTF8=1, PYTHONDONTWRITEBYTECODE=1, PYTHONPATH=<worktree>
+# Reviewer worktree C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-du07-r031-review-20261216 read-only.
+# No paid provider/.env/private media/new dependencies/push/PR/merge/remote operations.
+
+# Inspect start state (expected clean @ 16ac1aa)
+git status --short
+git rev-parse HEAD
+git branch --show-current
+git log -3 --oneline
+
+# Read Reviewer report, extra script, logs/JSON (read-only)
+# docs/evidence/DU-07/review-r031-20261216/report.md
+# docs/evidence/DU-07/review-r031-20261216/test_review_r031_extra.py
+# docs/evidence/DU-07/review-r031-20261216/independent-01.log/XML/records
+
+# 1) FIRST RED before any product fix: Reviewer extra counterexample on old 16ac1aa
+$env:AICLIP_R031_REVIEW_RECORDS = <worktree>/docs/evidence/DU-07/r031-20261216/implementation/r2-fixes/first-red-reviewer-extra-records
+& $PY -m pytest -q `
+  'C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-du07-r031-review-20261216\docs\evidence\DU-07\review-r031-20261216\test_review_r031_extra.py' `
+  --basetemp=runtime/r031-20261216/r2-first-red `
+  --junitxml=docs/evidence/DU-07/r031-20261216/implementation/r2-fixes/first-red-reviewer-extra.xml `
+  *> docs/evidence/DU-07/r031-20261216/implementation/r2-fixes/first-red-reviewer-extra.log
+# ACTUAL: 1 failed, 1 warning in 5.40s
+# Resource-precheck-stage-order.json: failed/normalization_resource_limit/artifacts=0,
+# stages already included 渲染Timeline片段, 合成Timeline画面, 渲染音频片段, 混合Timeline音频;
+# mix_stages showed audio-mix.wav exists_before=false.
+
+# 2) FIRST RED: add new formal R2 tests (and UI tests) before product fix
+& $PY -m pytest -q `
+  tests/p3/test_du07_r031.py::test_r031_r2_precheck_rejects_before_media_writes_and_preserves_old `
+  tests/p3/test_du07_r031.py::test_r031_r2_frozen_quota_and_low_disk_reject_before_writes_and_preserve_old `
+  tests/p3/test_du07_r031.py::test_r031_r2_budget_covers_multitrack_loop_and_2h_boundary `
+  tests/p3/test_du07_r031.py::test_r031_r2_exact_budget_boundary_still_renders_real_normalization `
+  --basetemp=runtime/r031-20261216/r2-first-red-formal `
+  --junitxml=$E/first-red-r2-formal.xml *> $E/first-red-r2-formal.log
+# ACTUAL: 4 failed, 1 warning in 15.43s (old implementation lacked new helper/frozen quota; oversize reached media stages).
+
+(cd web; npx vitest run src/components/TimelinePreview.test.tsx) *> ..\docs\evidence\DU-07\r031-20261216\implementation\r2-fixes\first-red-ui-preview.log
+# ACTUAL: 2 failed | 13 passed (15), duration 3.64s; both ducking-only and normalize-only showed 即时预览.
+
+# 3) Product fix edits (server/timeline_render.py, server/timeline.py, server/preview.py,
+#    web/src/components/TimelinePreview.tsx, docs/ARCHITECTURE.md; tests updated).
+# Product commit: 2e9c5d08f136262b77f0d6a131f62a9b4e57ba78
+git add server/timeline_render.py server/preview.py server/timeline.py `
+  web/src/components/TimelinePreview.tsx web/src/components/TimelinePreview.test.tsx `
+  tests/p3/test_du07_r031.py docs/ARCHITECTURE.md
+git commit -m 'fix(du07): preflight normalization resources before writes and align render preview label'
+
+# 4) Post-fix targeted runs before final commit
+& $PY -m pytest -q <4 new R2 tests> --basetemp=runtime/r031-20261216/r2-fix-tests-01 ...
+# ACTUAL: 3 passed, 1 failed (test stage-name assertion lacked clip-id suffix; product real render ran).
+& $PY -m pytest -q <4 new R2 tests> --basetemp=runtime/r031-20261216/r2-fix-tests-02 ...
+# ACTUAL: 4 passed, 1 warning in 18.72s.
+(cd web; npx vitest run src/components/TimelinePreview.test.tsx)
+# ACTUAL: 15 passed, duration 3.49s.
+
+# Reviewer extra script also run precommit on fixed product: ACTUAL 1 passed in 4.50s, stages=[] etc.
+# Precommit key R031 tests (cancel/resource, deep path, linear final, mix/dsp/prepublish fence, preview fence):
+& $PY -m pytest -q tests/p3/test_du07_r031.py::test_r031_normalized_cancel_resource_failure_keep_old_and_retry_guard `
+  tests/p3/test_du07_r031.py::test_r031_deep_data_root_quote_bracket_semicolon_preview_export `
+  tests/p3/test_du07_r031.py::test_r031_normalization_linear_final_export_preview_aac_copy_and_dsp_audit `
+  tests/p3/test_du07_r031.py::test_r031_publish_fence_advances_during_mix_dsp_and_before_publish `
+  tests/p3/test_du07_r031.py::test_r031_normalized_preview_publish_fence_stale_not_ready ...
+# ACTUAL: 5 passed, 1 warning in 53.94s.
+
+# First web full check after product fix failed tsc on new test type indexing
+# (Vitest logic passed earlier); preserved intermediate/final-web-check-typecheck-fail.log.
+# Fixed test-only type import Effect -> follow-up commit:
+git add web/src/components/TimelinePreview.test.tsx
+git commit -m 'test(web): fix R031 TimelinePreview effect typing'
+# FINAL PRODUCT/TESTS SHA = c09a311ffe16a98d654fc1fc00757ae0192e7029
+
+# 5) FINAL checks on exact fixed SHA c09a311
+# Preserve earlier same-Python-tree final run on 2e9c5d0 under intermediate/.
+& $PY -m pytest -q tests/p3/test_du07_r031.py `
+  --basetemp=runtime/r031-20261216/r2-final-r031-c09a311 `
+  --junitxml=$E/final-r031.xml *> $E/final-r031.log
+# ACTUAL: 22 passed, 1 warning in 155.83s (2:35).
+
+& $PY -m pytest -q tests/p3/test_du07_r030_review_fixes.py `
+  --basetemp=runtime/r031-20261216/r2-final-r030 `
+  --junitxml=$E/final-r030-sample.xml *> $E/final-r030-sample.log
+# ACTUAL: 5 passed, 1 warning in 32.54s.
+
+(cd web; npm run check) *> ..\docs\evidence\DU-07\r031-20261216\implementation\r2-fixes\final-web-check.log
+# ACTUAL: tsc --noEmit passed; 18 test files / 102 tests passed (12.41s); vite build passed (1.21s).
+
+$env:AICLIP_R031_REVIEW_RECORDS = <worktree>/docs/evidence/DU-07/r031-20261216/implementation/r2-fixes/reviewer-extra-final-records
+& $PY -m pytest -q 'C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-du07-r031-review-20261216\docs\evidence\DU-07\review-r031-20261216\test_review_r031_extra.py' `
+  --basetemp=runtime/r031-20261216/r2-reviewer-extra-final `
+  --junitxml=$E/reviewer-extra-final.xml *> $E/reviewer-extra-final.log
+# ACTUAL: 1 passed, 1 warning in 4.29s.
+# reviewer-extra-final-records/resource-precheck-stage-order.json:
+# {"job_status":"failed","error_code":"normalization_resource_limit","stages":[],"mix_stages":[],"artifacts":0}
+
+& $PY scripts/export_openapi.py --check *> $E/openapi-check.log
+# ACTUAL: CHECK OK ... 一致 (paths=31)
+& $PY scripts/check_phase3.py *> $E/docs-check.log
+# ACTUAL: passed; 54 history blobs, 62 mappings, 14 DU, 1038 active links.
+
+# 6) Invariants / evidence
+git diff --exit-code 4683d900238948679f4f389b66836c7c470535bf c09a311ffe16a98d654fc1fc00757ae0192e7029 `
+  -- server/audio_dsp.py server/audio_dsp_mux.py tests/p3/test_du07_dsp_helpers.py `
+     tests/p3/test_du07_dsp_normalize.py tests/p3/test_du07_dsp_review_fixes.py tests/p3/test_du07_dsp_r2_fixes.py
+# ACTUAL: empty (exit 0)
+# Runtime synthetic media remain ignored; runtime-media-manifest.json hashes final media.
+# NOT RUN in R2: E2E suites (per instruction no E2E matrix), DSP245, DSP formal tests,
+# whole-repo roots, other 22 E2E, real Qwen/ASR/paid provider/human listening,
+# real 2h disk fill/POSIX/UNC/cross-account/all players, push/PR/merge/remote/DU08-10/main.
