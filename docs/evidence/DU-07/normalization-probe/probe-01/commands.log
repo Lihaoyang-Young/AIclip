@@ -1,0 +1,1076 @@
+2026-12-15T17:43:49.725624+00:00 elapsed_ms=61.800
+git rev-parse HEAD
+exit=0 stdout_bytes=41 binary_stdout=False stderr=001-git.stderr.log
+
+2026-12-15T17:43:49.790723+00:00 elapsed_ms=83.054
+git status --short
+exit=0 stdout_bytes=44 binary_stdout=False stderr=002-git.stderr.log
+
+2026-12-15T17:43:49.876787+00:00 elapsed_ms=55.578
+ffmpeg -version
+exit=0 stdout_bytes=2297 binary_stdout=False stderr=003-ffmpeg.stderr.log
+
+2026-12-15T17:43:49.936421+00:00 elapsed_ms=56.659
+ffprobe -version
+exit=0 stdout_bytes=2270 binary_stdout=False stderr=004-ffprobe.stderr.log
+
+2026-12-15T17:43:49.997651+00:00 elapsed_ms=478.429
+ffmpeg -hide_banner -nostdin -y -v error -f lavfi -i 'aevalsrc='"'"'0.025*sin(2*PI*440*t)+0.015*sin(2*PI*1000*t)|0.025*sin(2*PI*440*t)+0.015*sin(2*PI*1000*t)'"'"':s=48000:d=20:c=stereo' -c:a pcm_f32le 'C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-phase3-du05\runtime\du07-normalization-probe\probe-01\N01.wav'
+exit=0 stdout_bytes=0 binary_stdout=False stderr=005-ffmpeg.stderr.log
+
+2026-12-15T17:43:50.493688+00:00 elapsed_ms=69.619
+ffprobe -v error -show_streams -show_format -of json 'C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-phase3-du05\runtime\du07-normalization-probe\probe-01\N01.wav'
+exit=0 stdout_bytes=1929 binary_stdout=False stderr=006-ffprobe.stderr.log
+
+2026-12-15T17:43:50.571626+00:00 elapsed_ms=78.634
+ffmpeg -hide_banner -nostdin -y -v error -i 'C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-phase3-du05\runtime\du07-normalization-probe\probe-01\N01.wav' -map 0:a:0 -af 'pan=stereo|c0=c0|c1=c1,aresample=48000' -ar 48000 -ac 2 -c:a pcm_f32le 'C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-phase3-du05\runtime\du07-normalization-probe\probe-01\N01-canonical.wav'
+exit=0 stdout_bytes=0 binary_stdout=False stderr=007-ffmpeg.stderr.log
+
+2026-12-15T17:43:50.664316+00:00 elapsed_ms=66.637
+ffprobe -v error -show_streams -show_format -of json 'C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-phase3-du05\runtime\du07-normalization-probe\probe-01\N01-canonical.wav'
+exit=0 stdout_bytes=1939 binary_stdout=False stderr=008-ffprobe.stderr.log
+
+2026-12-15T17:43:50.734179+00:00 elapsed_ms=96.969
+ffmpeg -hide_banner -nostdin -y -v error -i 'C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-phase3-du05\runtime\du07-normalization-probe\probe-01\N01-canonical.wav' -map 0:a:0 -af 'pan=stereo|c0=c0|c1=c1' -ar 48000 -c:a pcm_f32le -f f32le pipe:1
+exit=0 stdout_bytes=7680000 binary_stdout=True stderr=009-ffmpeg.stderr.log
+
+2026-12-15T17:43:51.519490+00:00 elapsed_ms=975.983
+ffmpeg -hide_banner -nostdin -y -v info -i 'C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-phase3-du05\runtime\du07-normalization-probe\probe-01\N01-canonical.wav' -af loudnorm=I=-16:TP=-1.5:LRA=11:print_format=json -f null -
+exit=0 stdout_bytes=0 binary_stdout=False stderr=010-ffmpeg.stderr.log
+
+2026-12-15T17:43:52.500254+00:00 elapsed_ms=82.232
+ffmpeg -hide_banner -nostdin -y -v error -i 'C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-phase3-du05\runtime\du07-normalization-probe\probe-01\N01-canonical.wav' -af 'volume=5.787619883491,pan=stereo|c0=c0|c1=c1' -ar 48000 -ac 2 -c:a pcm_f32le 'C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-phase3-du05\runtime\du07-normalization-probe\probe-01\N01-attempt01.wav'
+exit=0 stdout_bytes=0 binary_stdout=False stderr=011-ffmpeg.stderr.log
+
+2026-12-15T17:43:52.587430+00:00 elapsed_ms=93.383
+ffmpeg -hide_banner -nostdin -y -v error -i 'C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-phase3-du05\runtime\du07-normalization-probe\probe-01\N01-attempt01.wav' -map 0:a:0 -af 'pan=stereo|c0=c0|c1=c1' -ar 48000 -c:a pcm_f32le -f f32le pipe:1
+exit=0 stdout_bytes=7680000 binary_stdout=True stderr=012-ffmpeg.stderr.log
+
+2026-12-15T17:43:52.699584+00:00 elapsed_ms=974.002
+ffmpeg -hide_banner -nostdin -y -v info -i 'C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-phase3-du05\runtime\du07-normalization-probe\probe-01\N01-attempt01.wav' -af loudnorm=I=-16:TP=-1.5:LRA=11:print_format=json -f null -
+exit=0 stdout_bytes=0 binary_stdout=False stderr=013-ffmpeg.stderr.log
+
+2026-12-15T17:43:53.676182+00:00 elapsed_ms=428.658
+ffmpeg -hide_banner -nostdin -y -v error -i 'C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-phase3-du05\runtime\du07-normalization-probe\probe-01\N01-attempt01.wav' -vn -c:a aac -b:a 192k -ar 48000 -ac 2 'C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-phase3-du05\runtime\du07-normalization-probe\probe-01\N01-attempt01.m4a'
+exit=0 stdout_bytes=0 binary_stdout=False stderr=014-ffmpeg.stderr.log
+
+2026-12-15T17:43:54.107679+00:00 elapsed_ms=985.489
+ffmpeg -hide_banner -nostdin -y -v info -i 'C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-phase3-du05\runtime\du07-normalization-probe\probe-01\N01-attempt01.m4a' -af loudnorm=I=-16:TP=-1.5:LRA=11:print_format=json -f null -
+exit=0 stdout_bytes=0 binary_stdout=False stderr=015-ffmpeg.stderr.log
+
+2026-12-15T17:43:55.110336+00:00 elapsed_ms=73.308
+ffmpeg -hide_banner -nostdin -y -v error -xerror -i 'C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-phase3-du05\runtime\du07-normalization-probe\probe-01\N01-attempt01.wav' -f null -
+exit=0 stdout_bytes=0 binary_stdout=False stderr=016-ffmpeg.stderr.log
+
+2026-12-15T17:43:55.189635+00:00 elapsed_ms=98.125
+ffmpeg -hide_banner -nostdin -y -v error -xerror -i 'C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-phase3-du05\runtime\du07-normalization-probe\probe-01\N01-attempt01.m4a' -f null -
+exit=0 stdout_bytes=0 binary_stdout=False stderr=017-ffmpeg.stderr.log
+
+2026-12-15T17:43:55.290298+00:00 elapsed_ms=81.889
+ffmpeg -hide_banner -nostdin -y -v error -i 'C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-phase3-du05\runtime\du07-normalization-probe\probe-01\N01-attempt01.wav' -map 0:a:0 -af 'pan=stereo|c0=c0|c1=c1' -ar 48000 -c:a pcm_f32le -f f32le pipe:1
+exit=0 stdout_bytes=7680000 binary_stdout=True stderr=018-ffmpeg.stderr.log
+
+2026-12-15T17:43:55.388446+00:00 elapsed_ms=106.185
+ffmpeg -hide_banner -nostdin -y -v error -i 'C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-phase3-du05\runtime\du07-normalization-probe\probe-01\N01-attempt01.m4a' -map 0:a:0 -af 'pan=stereo|c0=c0|c1=c1' -ar 48000 -c:a pcm_f32le -f f32le pipe:1
+exit=0 stdout_bytes=7680000 binary_stdout=True stderr=019-ffmpeg.stderr.log
+
+2026-12-15T17:43:55.507051+00:00 elapsed_ms=973.203
+ffmpeg -hide_banner -nostdin -y -v info -i 'C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-phase3-du05\runtime\du07-normalization-probe\probe-01\N01-attempt01.wav' -af loudnorm=I=-16:TP=-1.5:LRA=11:print_format=json -f null -
+exit=0 stdout_bytes=0 binary_stdout=False stderr=020-ffmpeg.stderr.log
+
+2026-12-15T17:43:56.484149+00:00 elapsed_ms=989.105
+ffmpeg -hide_banner -nostdin -y -v info -i 'C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-phase3-du05\runtime\du07-normalization-probe\probe-01\N01-attempt01.m4a' -af loudnorm=I=-16:TP=-1.5:LRA=11:print_format=json -f null -
+exit=0 stdout_bytes=0 binary_stdout=False stderr=021-ffmpeg.stderr.log
+
+2026-12-15T17:43:57.489388+00:00 elapsed_ms=65.556
+ffprobe -v error -show_streams -show_format -of json 'C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-phase3-du05\runtime\du07-normalization-probe\probe-01\N01-attempt01.wav'
+exit=0 stdout_bytes=1939 binary_stdout=False stderr=022-ffprobe.stderr.log
+
+2026-12-15T17:43:57.561678+00:00 elapsed_ms=69.928
+ffprobe -v error -show_streams -show_format -of json 'C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-phase3-du05\runtime\du07-normalization-probe\probe-01\N01-attempt01.m4a'
+exit=0 stdout_bytes=2486 binary_stdout=False stderr=023-ffprobe.stderr.log
+
+2026-12-15T17:43:59.747001+00:00 elapsed_ms=621.772
+ffmpeg -hide_banner -nostdin -y -v error -f lavfi -i 'aevalsrc='"'"'0.005*sin(2*PI*440*t)+0.8*sin(2*PI*11000*t)*gte(mod(t,2),1)*lt(mod(t,2),1.002)|0.005*sin(2*PI*440*t)+0.8*sin(2*PI*11000*t)*gte(mod(t,2),1)*lt(mod(t,2),1.002)'"'"':s=48000:d=20:c=stereo' -c:a pcm_f32le 'C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-phase3-du05\runtime\du07-normalization-probe\probe-01\N02.wav'
+exit=0 stdout_bytes=0 binary_stdout=False stderr=024-ffmpeg.stderr.log
+
+2026-12-15T17:44:00.382831+00:00 elapsed_ms=63.493
+ffprobe -v error -show_streams -show_format -of json 'C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-phase3-du05\runtime\du07-normalization-probe\probe-01\N02.wav'
+exit=0 stdout_bytes=1929 binary_stdout=False stderr=025-ffprobe.stderr.log
+
+2026-12-15T17:44:00.451860+00:00 elapsed_ms=80.786
+ffmpeg -hide_banner -nostdin -y -v error -i 'C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-phase3-du05\runtime\du07-normalization-probe\probe-01\N02.wav' -map 0:a:0 -af 'pan=stereo|c0=c0|c1=c1,aresample=48000' -ar 48000 -ac 2 -c:a pcm_f32le 'C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-phase3-du05\runtime\du07-normalization-probe\probe-01\N02-canonical.wav'
+exit=0 stdout_bytes=0 binary_stdout=False stderr=026-ffmpeg.stderr.log
+
+2026-12-15T17:44:00.545562+00:00 elapsed_ms=67.797
+ffprobe -v error -show_streams -show_format -of json 'C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-phase3-du05\runtime\du07-normalization-probe\probe-01\N02-canonical.wav'
+exit=0 stdout_bytes=1939 binary_stdout=False stderr=027-ffprobe.stderr.log
+
+2026-12-15T17:44:00.616771+00:00 elapsed_ms=93.979
+ffmpeg -hide_banner -nostdin -y -v error -i 'C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-phase3-du05\runtime\du07-normalization-probe\probe-01\N02-canonical.wav' -map 0:a:0 -af 'pan=stereo|c0=c0|c1=c1' -ar 48000 -c:a pcm_f32le -f f32le pipe:1
+exit=0 stdout_bytes=7680000 binary_stdout=True stderr=028-ffmpeg.stderr.log
+
+2026-12-15T17:44:01.336970+00:00 elapsed_ms=982.956
+ffmpeg -hide_banner -nostdin -y -v info -i 'C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-phase3-du05\runtime\du07-normalization-probe\probe-01\N02-canonical.wav' -af loudnorm=I=-16:TP=-1.5:LRA=11:print_format=json -f null -
+exit=0 stdout_bytes=0 binary_stdout=False stderr=029-ffmpeg.stderr.log
+
+2026-12-15T17:44:02.325010+00:00 elapsed_ms=100.982
+ffmpeg -hide_banner -nostdin -y -v error -i 'C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-phase3-du05\runtime\du07-normalization-probe\probe-01\N02-canonical.wav' -af 'volume=1.916461062735,alimiter=limit=0.794328234724:attack=1.0:release=25.0:level=0:latency=1,pan=stereo|c0=c0|c1=c1' -ar 48000 -ac 2 -c:a pcm_f32le 'C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-phase3-du05\runtime\du07-normalization-probe\probe-01\N02-attempt01.wav'
+exit=0 stdout_bytes=0 binary_stdout=False stderr=030-ffmpeg.stderr.log
+
+2026-12-15T17:44:02.430100+00:00 elapsed_ms=94.182
+ffmpeg -hide_banner -nostdin -y -v error -i 'C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-phase3-du05\runtime\du07-normalization-probe\probe-01\N02-attempt01.wav' -map 0:a:0 -af 'pan=stereo|c0=c0|c1=c1' -ar 48000 -c:a pcm_f32le -f f32le pipe:1
+exit=0 stdout_bytes=7680000 binary_stdout=True stderr=031-ffmpeg.stderr.log
+
+2026-12-15T17:44:02.539756+00:00 elapsed_ms=956.317
+ffmpeg -hide_banner -nostdin -y -v info -i 'C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-phase3-du05\runtime\du07-normalization-probe\probe-01\N02-attempt01.wav' -af loudnorm=I=-16:TP=-1.5:LRA=11:print_format=json -f null -
+exit=0 stdout_bytes=0 binary_stdout=False stderr=032-ffmpeg.stderr.log
+
+2026-12-15T17:44:03.510999+00:00 elapsed_ms=106.049
+ffmpeg -hide_banner -nostdin -y -v error -i 'C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-phase3-du05\runtime\du07-normalization-probe\probe-01\N02-canonical.wav' -af 'volume=3.672823004981,alimiter=limit=0.794328234724:attack=1.0:release=25.0:level=0:latency=1,pan=stereo|c0=c0|c1=c1' -ar 48000 -ac 2 -c:a pcm_f32le 'C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-phase3-du05\runtime\du07-normalization-probe\probe-01\N02-attempt02.wav'
+exit=0 stdout_bytes=0 binary_stdout=False stderr=033-ffmpeg.stderr.log
+
+2026-12-15T17:44:03.620696+00:00 elapsed_ms=86.311
+ffmpeg -hide_banner -nostdin -y -v error -i 'C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-phase3-du05\runtime\du07-normalization-probe\probe-01\N02-attempt02.wav' -map 0:a:0 -af 'pan=stereo|c0=c0|c1=c1' -ar 48000 -c:a pcm_f32le -f f32le pipe:1
+exit=0 stdout_bytes=7680000 binary_stdout=True stderr=034-ffmpeg.stderr.log
+
+2026-12-15T17:44:03.725324+00:00 elapsed_ms=957.729
+ffmpeg -hide_banner -nostdin -y -v info -i 'C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-phase3-du05\runtime\du07-normalization-probe\probe-01\N02-attempt02.wav' -af loudnorm=I=-16:TP=-1.5:LRA=11:print_format=json -f null -
+exit=0 stdout_bytes=0 binary_stdout=False stderr=035-ffmpeg.stderr.log
+
+2026-12-15T17:44:04.701726+00:00 elapsed_ms=100.753
+ffmpeg -hide_banner -nostdin -y -v error -i 'C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-phase3-du05\runtime\du07-normalization-probe\probe-01\N02-canonical.wav' -af 'volume=14.588142602753,alimiter=limit=0.794328234724:attack=1.0:release=25.0:level=0:latency=1,pan=stereo|c0=c0|c1=c1' -ar 48000 -ac 2 -c:a pcm_f32le 'C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-phase3-du05\runtime\du07-normalization-probe\probe-01\N02-attempt03.wav'
+exit=0 stdout_bytes=0 binary_stdout=False stderr=036-ffmpeg.stderr.log
+
+2026-12-15T17:44:04.805785+00:00 elapsed_ms=86.448
+ffmpeg -hide_banner -nostdin -y -v error -i 'C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-phase3-du05\runtime\du07-normalization-probe\probe-01\N02-attempt03.wav' -map 0:a:0 -af 'pan=stereo|c0=c0|c1=c1' -ar 48000 -c:a pcm_f32le -f f32le pipe:1
+exit=0 stdout_bytes=7680000 binary_stdout=True stderr=037-ffmpeg.stderr.log
+
+2026-12-15T17:44:04.912587+00:00 elapsed_ms=956.648
+ffmpeg -hide_banner -nostdin -y -v info -i 'C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-phase3-du05\runtime\du07-normalization-probe\probe-01\N02-attempt03.wav' -af loudnorm=I=-16:TP=-1.5:LRA=11:print_format=json -f null -
+exit=0 stdout_bytes=0 binary_stdout=False stderr=038-ffmpeg.stderr.log
+
+2026-12-15T17:44:05.885435+00:00 elapsed_ms=104.674
+ffmpeg -hide_banner -nostdin -y -v error -i 'C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-phase3-du05\runtime\du07-normalization-probe\probe-01\N02-canonical.wav' -af 'volume=30.373860919461,alimiter=limit=0.794328234724:attack=1.0:release=25.0:level=0:latency=1,pan=stereo|c0=c0|c1=c1' -ar 48000 -ac 2 -c:a pcm_f32le 'C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-phase3-du05\runtime\du07-normalization-probe\probe-01\N02-attempt04.wav'
+exit=0 stdout_bytes=0 binary_stdout=False stderr=039-ffmpeg.stderr.log
+
+2026-12-15T17:44:05.993460+00:00 elapsed_ms=86.335
+ffmpeg -hide_banner -nostdin -y -v error -i 'C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-phase3-du05\runtime\du07-normalization-probe\probe-01\N02-attempt04.wav' -map 0:a:0 -af 'pan=stereo|c0=c0|c1=c1' -ar 48000 -c:a pcm_f32le -f f32le pipe:1
+exit=0 stdout_bytes=7680000 binary_stdout=True stderr=040-ffmpeg.stderr.log
+
+2026-12-15T17:44:06.096617+00:00 elapsed_ms=967.846
+ffmpeg -hide_banner -nostdin -y -v info -i 'C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-phase3-du05\runtime\du07-normalization-probe\probe-01\N02-attempt04.wav' -af loudnorm=I=-16:TP=-1.5:LRA=11:print_format=json -f null -
+exit=0 stdout_bytes=0 binary_stdout=False stderr=041-ffmpeg.stderr.log
+
+2026-12-15T17:44:07.080282+00:00 elapsed_ms=107.356
+ffmpeg -hide_banner -nostdin -y -v error -i 'C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-phase3-du05\runtime\du07-normalization-probe\probe-01\N02-canonical.wav' -af 'volume=33.342641276323,alimiter=limit=0.794328234724:attack=1.0:release=25.0:level=0:latency=1,pan=stereo|c0=c0|c1=c1' -ar 48000 -ac 2 -c:a pcm_f32le 'C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-phase3-du05\runtime\du07-normalization-probe\probe-01\N02-attempt05.wav'
+exit=0 stdout_bytes=0 binary_stdout=False stderr=042-ffmpeg.stderr.log
+
+2026-12-15T17:44:07.190899+00:00 elapsed_ms=90.286
+ffmpeg -hide_banner -nostdin -y -v error -i 'C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-phase3-du05\runtime\du07-normalization-probe\probe-01\N02-attempt05.wav' -map 0:a:0 -af 'pan=stereo|c0=c0|c1=c1' -ar 48000 -c:a pcm_f32le -f f32le pipe:1
+exit=0 stdout_bytes=7680000 binary_stdout=True stderr=043-ffmpeg.stderr.log
+
+2026-12-15T17:44:07.300312+00:00 elapsed_ms=974.157
+ffmpeg -hide_banner -nostdin -y -v info -i 'C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-phase3-du05\runtime\du07-normalization-probe\probe-01\N02-attempt05.wav' -af loudnorm=I=-16:TP=-1.5:LRA=11:print_format=json -f null -
+exit=0 stdout_bytes=0 binary_stdout=False stderr=044-ffmpeg.stderr.log
+
+2026-12-15T17:44:08.277766+00:00 elapsed_ms=436.060
+ffmpeg -hide_banner -nostdin -y -v error -i 'C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-phase3-du05\runtime\du07-normalization-probe\probe-01\N02-attempt05.wav' -vn -c:a aac -b:a 192k -ar 48000 -ac 2 'C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-phase3-du05\runtime\du07-normalization-probe\probe-01\N02-attempt05.m4a'
+exit=0 stdout_bytes=0 binary_stdout=False stderr=045-ffmpeg.stderr.log
+
+2026-12-15T17:44:08.718088+00:00 elapsed_ms=986.929
+ffmpeg -hide_banner -nostdin -y -v info -i 'C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-phase3-du05\runtime\du07-normalization-probe\probe-01\N02-attempt05.m4a' -af loudnorm=I=-16:TP=-1.5:LRA=11:print_format=json -f null -
+exit=0 stdout_bytes=0 binary_stdout=False stderr=046-ffmpeg.stderr.log
+
+2026-12-15T17:44:09.722622+00:00 elapsed_ms=78.541
+ffmpeg -hide_banner -nostdin -y -v error -xerror -i 'C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-phase3-du05\runtime\du07-normalization-probe\probe-01\N02-attempt05.wav' -f null -
+exit=0 stdout_bytes=0 binary_stdout=False stderr=047-ffmpeg.stderr.log
+
+2026-12-15T17:44:09.804250+00:00 elapsed_ms=99.514
+ffmpeg -hide_banner -nostdin -y -v error -xerror -i 'C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-phase3-du05\runtime\du07-normalization-probe\probe-01\N02-attempt05.m4a' -f null -
+exit=0 stdout_bytes=0 binary_stdout=False stderr=048-ffmpeg.stderr.log
+
+2026-12-15T17:44:09.906177+00:00 elapsed_ms=92.811
+ffmpeg -hide_banner -nostdin -y -v error -i 'C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-phase3-du05\runtime\du07-normalization-probe\probe-01\N02-attempt05.wav' -map 0:a:0 -af 'pan=stereo|c0=c0|c1=c1' -ar 48000 -c:a pcm_f32le -f f32le pipe:1
+exit=0 stdout_bytes=7680000 binary_stdout=True stderr=049-ffmpeg.stderr.log
+
+2026-12-15T17:44:10.019980+00:00 elapsed_ms=107.582
+ffmpeg -hide_banner -nostdin -y -v error -i 'C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-phase3-du05\runtime\du07-normalization-probe\probe-01\N02-attempt05.m4a' -map 0:a:0 -af 'pan=stereo|c0=c0|c1=c1' -ar 48000 -c:a pcm_f32le -f f32le pipe:1
+exit=0 stdout_bytes=7680000 binary_stdout=True stderr=050-ffmpeg.stderr.log
+
+2026-12-15T17:44:10.139104+00:00 elapsed_ms=975.590
+ffmpeg -hide_banner -nostdin -y -v info -i 'C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-phase3-du05\runtime\du07-normalization-probe\probe-01\N02-attempt05.wav' -af loudnorm=I=-16:TP=-1.5:LRA=11:print_format=json -f null -
+exit=0 stdout_bytes=0 binary_stdout=False stderr=051-ffmpeg.stderr.log
+
+2026-12-15T17:44:11.118027+00:00 elapsed_ms=988.348
+ffmpeg -hide_banner -nostdin -y -v info -i 'C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-phase3-du05\runtime\du07-normalization-probe\probe-01\N02-attempt05.m4a' -af loudnorm=I=-16:TP=-1.5:LRA=11:print_format=json -f null -
+exit=0 stdout_bytes=0 binary_stdout=False stderr=052-ffmpeg.stderr.log
+
+2026-12-15T17:44:12.119989+00:00 elapsed_ms=69.783
+ffprobe -v error -show_streams -show_format -of json 'C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-phase3-du05\runtime\du07-normalization-probe\probe-01\N02-attempt05.wav'
+exit=0 stdout_bytes=1939 binary_stdout=False stderr=053-ffprobe.stderr.log
+
+2026-12-15T17:44:12.193860+00:00 elapsed_ms=66.427
+ffprobe -v error -show_streams -show_format -of json 'C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-phase3-du05\runtime\du07-normalization-probe\probe-01\N02-attempt05.m4a'
+exit=0 stdout_bytes=2486 binary_stdout=False stderr=054-ffprobe.stderr.log
+
+2026-12-15T17:44:14.084146+00:00 elapsed_ms=705.086
+ffmpeg -hide_banner -nostdin -y -v error -f lavfi -i 'aevalsrc='"'"'0.005*sin(2*PI*330*t)+0.95*sin(2*PI*13000*t)*gte(t-floor(t),0.5)*lt(t-floor(t),0.5015)|0.005*sin(2*PI*330*t)+0.95*sin(2*PI*13000*t)*gte(t-floor(t),0.5)*lt(t-floor(t),0.5015)'"'"':s=48000:d=20:c=stereo' -c:a pcm_f32le 'C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-phase3-du05\runtime\du07-normalization-probe\probe-01\N03.wav'
+exit=0 stdout_bytes=0 binary_stdout=False stderr=055-ffmpeg.stderr.log
+
+2026-12-15T17:44:14.803123+00:00 elapsed_ms=66.494
+ffprobe -v error -show_streams -show_format -of json 'C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-phase3-du05\runtime\du07-normalization-probe\probe-01\N03.wav'
+exit=0 stdout_bytes=1929 binary_stdout=False stderr=056-ffprobe.stderr.log
+
+2026-12-15T17:44:14.874512+00:00 elapsed_ms=83.149
+ffmpeg -hide_banner -nostdin -y -v error -i 'C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-phase3-du05\runtime\du07-normalization-probe\probe-01\N03.wav' -map 0:a:0 -af 'pan=stereo|c0=c0|c1=c1,aresample=48000' -ar 48000 -ac 2 -c:a pcm_f32le 'C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-phase3-du05\runtime\du07-normalization-probe\probe-01\N03-canonical.wav'
+exit=0 stdout_bytes=0 binary_stdout=False stderr=057-ffmpeg.stderr.log
+
+2026-12-15T17:44:14.971737+00:00 elapsed_ms=65.728
+ffprobe -v error -show_streams -show_format -of json 'C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-phase3-du05\runtime\du07-normalization-probe\probe-01\N03-canonical.wav'
+exit=0 stdout_bytes=1939 binary_stdout=False stderr=058-ffprobe.stderr.log
+
+2026-12-15T17:44:15.041750+00:00 elapsed_ms=94.318
+ffmpeg -hide_banner -nostdin -y -v error -i 'C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-phase3-du05\runtime\du07-normalization-probe\probe-01\N03-canonical.wav' -map 0:a:0 -af 'pan=stereo|c0=c0|c1=c1' -ar 48000 -c:a pcm_f32le -f f32le pipe:1
+exit=0 stdout_bytes=7680000 binary_stdout=True stderr=059-ffmpeg.stderr.log
+
+2026-12-15T17:44:15.798425+00:00 elapsed_ms=994.139
+ffmpeg -hide_banner -nostdin -y -v info -i 'C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-phase3-du05\runtime\du07-normalization-probe\probe-01\N03-canonical.wav' -af loudnorm=I=-16:TP=-1.5:LRA=11:print_format=json -f null -
+exit=0 stdout_bytes=0 binary_stdout=False stderr=060-ffmpeg.stderr.log
+
+2026-12-15T17:44:16.797922+00:00 elapsed_ms=106.656
+ffmpeg -hide_banner -nostdin -y -v error -i 'C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-phase3-du05\runtime\du07-normalization-probe\probe-01\N03-canonical.wav' -af 'volume=1.851398894205,alimiter=limit=0.794328234724:attack=1.0:release=25.0:level=0:latency=1,pan=stereo|c0=c0|c1=c1' -ar 48000 -ac 2 -c:a pcm_f32le 'C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-phase3-du05\runtime\du07-normalization-probe\probe-01\N03-attempt01.wav'
+exit=0 stdout_bytes=0 binary_stdout=False stderr=061-ffmpeg.stderr.log
+
+2026-12-15T17:44:16.908697+00:00 elapsed_ms=95.826
+ffmpeg -hide_banner -nostdin -y -v error -i 'C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-phase3-du05\runtime\du07-normalization-probe\probe-01\N03-attempt01.wav' -map 0:a:0 -af 'pan=stereo|c0=c0|c1=c1' -ar 48000 -c:a pcm_f32le -f f32le pipe:1
+exit=0 stdout_bytes=7680000 binary_stdout=True stderr=062-ffmpeg.stderr.log
+
+2026-12-15T17:44:17.021883+00:00 elapsed_ms=965.822
+ffmpeg -hide_banner -nostdin -y -v info -i 'C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-phase3-du05\runtime\du07-normalization-probe\probe-01\N03-attempt01.wav' -af loudnorm=I=-16:TP=-1.5:LRA=11:print_format=json -f null -
+exit=0 stdout_bytes=0 binary_stdout=False stderr=063-ffmpeg.stderr.log
+
+2026-12-15T17:44:18.004092+00:00 elapsed_ms=100.169
+ffmpeg -hide_banner -nostdin -y -v error -i 'C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-phase3-du05\runtime\du07-normalization-probe\probe-01\N03-canonical.wav' -af 'volume=4.073802778041,alimiter=limit=0.794328234724:attack=1.0:release=25.0:level=0:latency=1,pan=stereo|c0=c0|c1=c1' -ar 48000 -ac 2 -c:a pcm_f32le 'C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-phase3-du05\runtime\du07-normalization-probe\probe-01\N03-attempt02.wav'
+exit=0 stdout_bytes=0 binary_stdout=False stderr=064-ffmpeg.stderr.log
+
+2026-12-15T17:44:18.107366+00:00 elapsed_ms=86.760
+ffmpeg -hide_banner -nostdin -y -v error -i 'C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-phase3-du05\runtime\du07-normalization-probe\probe-01\N03-attempt02.wav' -map 0:a:0 -af 'pan=stereo|c0=c0|c1=c1' -ar 48000 -c:a pcm_f32le -f f32le pipe:1
+exit=0 stdout_bytes=7680000 binary_stdout=True stderr=065-ffmpeg.stderr.log
+
+2026-12-15T17:44:18.210134+00:00 elapsed_ms=970.524
+ffmpeg -hide_banner -nostdin -y -v info -i 'C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-phase3-du05\runtime\du07-normalization-probe\probe-01\N03-attempt02.wav' -af loudnorm=I=-16:TP=-1.5:LRA=11:print_format=json -f null -
+exit=0 stdout_bytes=0 binary_stdout=False stderr=066-ffmpeg.stderr.log
+
+2026-12-15T17:44:19.194752+00:00 elapsed_ms=105.808
+ffmpeg -hide_banner -nostdin -y -v error -i 'C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-phase3-du05\runtime\du07-normalization-probe\probe-01\N03-canonical.wav' -af 'volume=13.137114949601,alimiter=limit=0.794328234724:attack=1.0:release=25.0:level=0:latency=1,pan=stereo|c0=c0|c1=c1' -ar 48000 -ac 2 -c:a pcm_f32le 'C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-phase3-du05\runtime\du07-normalization-probe\probe-01\N03-attempt03.wav'
+exit=0 stdout_bytes=0 binary_stdout=False stderr=067-ffmpeg.stderr.log
+
+2026-12-15T17:44:19.303854+00:00 elapsed_ms=84.119
+ffmpeg -hide_banner -nostdin -y -v error -i 'C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-phase3-du05\runtime\du07-normalization-probe\probe-01\N03-attempt03.wav' -map 0:a:0 -af 'pan=stereo|c0=c0|c1=c1' -ar 48000 -c:a pcm_f32le -f f32le pipe:1
+exit=0 stdout_bytes=7680000 binary_stdout=True stderr=068-ffmpeg.stderr.log
+
+2026-12-15T17:44:19.407669+00:00 elapsed_ms=958.415
+ffmpeg -hide_banner -nostdin -y -v info -i 'C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-phase3-du05\runtime\du07-normalization-probe\probe-01\N03-attempt03.wav' -af loudnorm=I=-16:TP=-1.5:LRA=11:print_format=json -f null -
+exit=0 stdout_bytes=0 binary_stdout=False stderr=069-ffmpeg.stderr.log
+
+2026-12-15T17:44:20.381331+00:00 elapsed_ms=111.373
+ffmpeg -hide_banner -nostdin -y -v error -i 'C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-phase3-du05\runtime\du07-normalization-probe\probe-01\N03-canonical.wav' -af 'volume=27.925438412373,alimiter=limit=0.794328234724:attack=1.0:release=25.0:level=0:latency=1,pan=stereo|c0=c0|c1=c1' -ar 48000 -ac 2 -c:a pcm_f32le 'C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-phase3-du05\runtime\du07-normalization-probe\probe-01\N03-attempt04.wav'
+exit=0 stdout_bytes=0 binary_stdout=False stderr=070-ffmpeg.stderr.log
+
+2026-12-15T17:44:20.495873+00:00 elapsed_ms=84.067
+ffmpeg -hide_banner -nostdin -y -v error -i 'C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-phase3-du05\runtime\du07-normalization-probe\probe-01\N03-attempt04.wav' -map 0:a:0 -af 'pan=stereo|c0=c0|c1=c1' -ar 48000 -c:a pcm_f32le -f f32le pipe:1
+exit=0 stdout_bytes=7680000 binary_stdout=True stderr=071-ffmpeg.stderr.log
+
+2026-12-15T17:44:20.597521+00:00 elapsed_ms=969.310
+ffmpeg -hide_banner -nostdin -y -v info -i 'C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-phase3-du05\runtime\du07-normalization-probe\probe-01\N03-attempt04.wav' -af loudnorm=I=-16:TP=-1.5:LRA=11:print_format=json -f null -
+exit=0 stdout_bytes=0 binary_stdout=False stderr=072-ffmpeg.stderr.log
+
+2026-12-15T17:44:21.581464+00:00 elapsed_ms=111.160
+ffmpeg -hide_banner -nostdin -y -v error -i 'C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-phase3-du05\runtime\du07-normalization-probe\probe-01\N03-canonical.wav' -af 'volume=32.847324430307,alimiter=limit=0.794328234724:attack=1.0:release=25.0:level=0:latency=1,pan=stereo|c0=c0|c1=c1' -ar 48000 -ac 2 -c:a pcm_f32le 'C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-phase3-du05\runtime\du07-normalization-probe\probe-01\N03-attempt05.wav'
+exit=0 stdout_bytes=0 binary_stdout=False stderr=073-ffmpeg.stderr.log
+
+2026-12-15T17:44:21.696680+00:00 elapsed_ms=90.194
+ffmpeg -hide_banner -nostdin -y -v error -i 'C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-phase3-du05\runtime\du07-normalization-probe\probe-01\N03-attempt05.wav' -map 0:a:0 -af 'pan=stereo|c0=c0|c1=c1' -ar 48000 -c:a pcm_f32le -f f32le pipe:1
+exit=0 stdout_bytes=7680000 binary_stdout=True stderr=074-ffmpeg.stderr.log
+
+2026-12-15T17:44:21.806682+00:00 elapsed_ms=961.123
+ffmpeg -hide_banner -nostdin -y -v info -i 'C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-phase3-du05\runtime\du07-normalization-probe\probe-01\N03-attempt05.wav' -af loudnorm=I=-16:TP=-1.5:LRA=11:print_format=json -f null -
+exit=0 stdout_bytes=0 binary_stdout=False stderr=075-ffmpeg.stderr.log
+
+2026-12-15T17:44:22.771557+00:00 elapsed_ms=448.579
+ffmpeg -hide_banner -nostdin -y -v error -i 'C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-phase3-du05\runtime\du07-normalization-probe\probe-01\N03-attempt05.wav' -vn -c:a aac -b:a 192k -ar 48000 -ac 2 'C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-phase3-du05\runtime\du07-normalization-probe\probe-01\N03-attempt05.m4a'
+exit=0 stdout_bytes=0 binary_stdout=False stderr=076-ffmpeg.stderr.log
+
+2026-12-15T17:44:23.222500+00:00 elapsed_ms=995.995
+ffmpeg -hide_banner -nostdin -y -v info -i 'C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-phase3-du05\runtime\du07-normalization-probe\probe-01\N03-attempt05.m4a' -af loudnorm=I=-16:TP=-1.5:LRA=11:print_format=json -f null -
+exit=0 stdout_bytes=0 binary_stdout=False stderr=077-ffmpeg.stderr.log
+
+2026-12-15T17:44:24.236594+00:00 elapsed_ms=74.585
+ffmpeg -hide_banner -nostdin -y -v error -xerror -i 'C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-phase3-du05\runtime\du07-normalization-probe\probe-01\N03-attempt05.wav' -f null -
+exit=0 stdout_bytes=0 binary_stdout=False stderr=078-ffmpeg.stderr.log
+
+2026-12-15T17:44:24.315349+00:00 elapsed_ms=99.250
+ffmpeg -hide_banner -nostdin -y -v error -xerror -i 'C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-phase3-du05\runtime\du07-normalization-probe\probe-01\N03-attempt05.m4a' -f null -
+exit=0 stdout_bytes=0 binary_stdout=False stderr=079-ffmpeg.stderr.log
+
+2026-12-15T17:44:24.417290+00:00 elapsed_ms=98.540
+ffmpeg -hide_banner -nostdin -y -v error -i 'C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-phase3-du05\runtime\du07-normalization-probe\probe-01\N03-attempt05.wav' -map 0:a:0 -af 'pan=stereo|c0=c0|c1=c1' -ar 48000 -c:a pcm_f32le -f f32le pipe:1
+exit=0 stdout_bytes=7680000 binary_stdout=True stderr=080-ffmpeg.stderr.log
+
+2026-12-15T17:44:24.536795+00:00 elapsed_ms=109.850
+ffmpeg -hide_banner -nostdin -y -v error -i 'C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-phase3-du05\runtime\du07-normalization-probe\probe-01\N03-attempt05.m4a' -map 0:a:0 -af 'pan=stereo|c0=c0|c1=c1' -ar 48000 -c:a pcm_f32le -f f32le pipe:1
+exit=0 stdout_bytes=7680000 binary_stdout=True stderr=081-ffmpeg.stderr.log
+
+2026-12-15T17:44:24.660583+00:00 elapsed_ms=986.388
+ffmpeg -hide_banner -nostdin -y -v info -i 'C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-phase3-du05\runtime\du07-normalization-probe\probe-01\N03-attempt05.wav' -af loudnorm=I=-16:TP=-1.5:LRA=11:print_format=json -f null -
+exit=0 stdout_bytes=0 binary_stdout=False stderr=082-ffmpeg.stderr.log
+
+2026-12-15T17:44:25.650224+00:00 elapsed_ms=993.215
+ffmpeg -hide_banner -nostdin -y -v info -i 'C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-phase3-du05\runtime\du07-normalization-probe\probe-01\N03-attempt05.m4a' -af loudnorm=I=-16:TP=-1.5:LRA=11:print_format=json -f null -
+exit=0 stdout_bytes=0 binary_stdout=False stderr=083-ffmpeg.stderr.log
+
+2026-12-15T17:44:26.658591+00:00 elapsed_ms=60.059
+ffprobe -v error -show_streams -show_format -of json 'C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-phase3-du05\runtime\du07-normalization-probe\probe-01\N03-attempt05.wav'
+exit=0 stdout_bytes=1939 binary_stdout=False stderr=084-ffprobe.stderr.log
+
+2026-12-15T17:44:26.722755+00:00 elapsed_ms=71.085
+ffprobe -v error -show_streams -show_format -of json 'C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-phase3-du05\runtime\du07-normalization-probe\probe-01\N03-attempt05.m4a'
+exit=0 stdout_bytes=2486 binary_stdout=False stderr=085-ffprobe.stderr.log
+
+2026-12-15T17:44:28.627754+00:00 elapsed_ms=72.776
+ffmpeg -hide_banner -nostdin -y -v error -f lavfi -i anullsrc=r=48000:cl=stereo -t 4 -c:a pcm_f32le 'C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-phase3-du05\runtime\du07-normalization-probe\probe-01\N04a_silence.wav'
+exit=0 stdout_bytes=0 binary_stdout=False stderr=086-ffmpeg.stderr.log
+
+2026-12-15T17:44:28.708207+00:00 elapsed_ms=64.952
+ffprobe -v error -show_streams -show_format -of json 'C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-phase3-du05\runtime\du07-normalization-probe\probe-01\N04a_silence.wav'
+exit=0 stdout_bytes=1936 binary_stdout=False stderr=087-ffprobe.stderr.log
+
+2026-12-15T17:44:28.778980+00:00 elapsed_ms=85.068
+ffmpeg -hide_banner -nostdin -y -v error -i 'C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-phase3-du05\runtime\du07-normalization-probe\probe-01\N04a_silence.wav' -map 0:a:0 -af 'pan=stereo|c0=c0|c1=c1,aresample=48000' -ar 48000 -ac 2 -c:a pcm_f32le 'C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-phase3-du05\runtime\du07-normalization-probe\probe-01\N04a_silence-canonical.wav'
+exit=0 stdout_bytes=0 binary_stdout=False stderr=088-ffmpeg.stderr.log
+
+2026-12-15T17:44:28.870719+00:00 elapsed_ms=67.087
+ffprobe -v error -show_streams -show_format -of json 'C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-phase3-du05\runtime\du07-normalization-probe\probe-01\N04a_silence-canonical.wav'
+exit=0 stdout_bytes=1946 binary_stdout=False stderr=089-ffprobe.stderr.log
+
+2026-12-15T17:44:28.941857+00:00 elapsed_ms=75.926
+ffmpeg -hide_banner -nostdin -y -v error -i 'C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-phase3-du05\runtime\du07-normalization-probe\probe-01\N04a_silence-canonical.wav' -map 0:a:0 -af 'pan=stereo|c0=c0|c1=c1' -ar 48000 -c:a pcm_f32le -f f32le pipe:1
+exit=0 stdout_bytes=1536000 binary_stdout=True stderr=090-ffmpeg.stderr.log
+
+2026-12-15T17:44:29.147136+00:00 elapsed_ms=248.543
+ffmpeg -hide_banner -nostdin -y -v info -i 'C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-phase3-du05\runtime\du07-normalization-probe\probe-01\N04a_silence-canonical.wav' -af loudnorm=I=-16:TP=-1.5:LRA=11:print_format=json -f null -
+exit=0 stdout_bytes=0 binary_stdout=False stderr=091-ffmpeg.stderr.log
+
+2026-12-15T17:44:29.403961+00:00 elapsed_ms=89.478
+ffmpeg -hide_banner -nostdin -y -v error -i 'C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-phase3-du05\runtime\du07-normalization-probe\probe-01\N04a_silence-output.wav' -vn -c:a aac -b:a 192k -ar 48000 -ac 2 'C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-phase3-du05\runtime\du07-normalization-probe\probe-01\N04a_silence-output.m4a'
+exit=0 stdout_bytes=0 binary_stdout=False stderr=092-ffmpeg.stderr.log
+
+2026-12-15T17:44:29.498190+00:00 elapsed_ms=67.588
+ffmpeg -hide_banner -nostdin -y -v error -xerror -i 'C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-phase3-du05\runtime\du07-normalization-probe\probe-01\N04a_silence-output.wav' -f null -
+exit=0 stdout_bytes=0 binary_stdout=False stderr=093-ffmpeg.stderr.log
+
+2026-12-15T17:44:29.570643+00:00 elapsed_ms=73.593
+ffmpeg -hide_banner -nostdin -y -v error -xerror -i 'C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-phase3-du05\runtime\du07-normalization-probe\probe-01\N04a_silence-output.m4a' -f null -
+exit=0 stdout_bytes=0 binary_stdout=False stderr=094-ffmpeg.stderr.log
+
+2026-12-15T17:44:29.648759+00:00 elapsed_ms=74.890
+ffmpeg -hide_banner -nostdin -y -v error -i 'C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-phase3-du05\runtime\du07-normalization-probe\probe-01\N04a_silence-output.wav' -map 0:a:0 -af 'pan=stereo|c0=c0|c1=c1' -ar 48000 -c:a pcm_f32le -f f32le pipe:1
+exit=0 stdout_bytes=1536000 binary_stdout=True stderr=095-ffmpeg.stderr.log
+
+2026-12-15T17:44:29.728344+00:00 elapsed_ms=71.552
+ffmpeg -hide_banner -nostdin -y -v error -i 'C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-phase3-du05\runtime\du07-normalization-probe\probe-01\N04a_silence-output.m4a' -map 0:a:0 -af 'pan=stereo|c0=c0|c1=c1' -ar 48000 -c:a pcm_f32le -f f32le pipe:1
+exit=0 stdout_bytes=1536000 binary_stdout=True stderr=096-ffmpeg.stderr.log
+
+2026-12-15T17:44:29.804843+00:00 elapsed_ms=255.573
+ffmpeg -hide_banner -nostdin -y -v info -i 'C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-phase3-du05\runtime\du07-normalization-probe\probe-01\N04a_silence-output.wav' -af loudnorm=I=-16:TP=-1.5:LRA=11:print_format=json -f null -
+exit=0 stdout_bytes=0 binary_stdout=False stderr=097-ffmpeg.stderr.log
+
+2026-12-15T17:44:30.064211+00:00 elapsed_ms=252.074
+ffmpeg -hide_banner -nostdin -y -v info -i 'C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-phase3-du05\runtime\du07-normalization-probe\probe-01\N04a_silence-output.m4a' -af loudnorm=I=-16:TP=-1.5:LRA=11:print_format=json -f null -
+exit=0 stdout_bytes=0 binary_stdout=False stderr=098-ffmpeg.stderr.log
+
+2026-12-15T17:44:30.322474+00:00 elapsed_ms=62.590
+ffprobe -v error -show_streams -show_format -of json 'C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-phase3-du05\runtime\du07-normalization-probe\probe-01\N04a_silence-output.wav'
+exit=0 stdout_bytes=1943 binary_stdout=False stderr=099-ffprobe.stderr.log
+
+2026-12-15T17:44:30.389375+00:00 elapsed_ms=67.960
+ffprobe -v error -show_streams -show_format -of json 'C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-phase3-du05\runtime\du07-normalization-probe\probe-01\N04a_silence-output.m4a'
+exit=0 stdout_bytes=2484 binary_stdout=False stderr=100-ffprobe.stderr.log
+
+2026-12-15T17:44:30.466114+00:00 elapsed_ms=110.185
+ffmpeg -hide_banner -nostdin -y -v error -f lavfi -i 'aevalsrc='"'"'0.000031622777*sin(2*PI*400*t)|0.000031622777*sin(2*PI*400*t)'"'"':s=48000:d=4:c=stereo' -c:a pcm_f32le 'C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-phase3-du05\runtime\du07-normalization-probe\probe-01\N04b_below_gate.wav'
+exit=0 stdout_bytes=0 binary_stdout=False stderr=101-ffmpeg.stderr.log
+
+2026-12-15T17:44:30.582710+00:00 elapsed_ms=62.463
+ffprobe -v error -show_streams -show_format -of json 'C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-phase3-du05\runtime\du07-normalization-probe\probe-01\N04b_below_gate.wav'
+exit=0 stdout_bytes=1939 binary_stdout=False stderr=102-ffprobe.stderr.log
+
+2026-12-15T17:44:30.650100+00:00 elapsed_ms=78.054
+ffmpeg -hide_banner -nostdin -y -v error -i 'C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-phase3-du05\runtime\du07-normalization-probe\probe-01\N04b_below_gate.wav' -map 0:a:0 -af 'pan=stereo|c0=c0|c1=c1,aresample=48000' -ar 48000 -ac 2 -c:a pcm_f32le 'C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-phase3-du05\runtime\du07-normalization-probe\probe-01\N04b_below_gate-canonical.wav'
+exit=0 stdout_bytes=0 binary_stdout=False stderr=103-ffmpeg.stderr.log
+
+2026-12-15T17:44:30.733623+00:00 elapsed_ms=65.499
+ffprobe -v error -show_streams -show_format -of json 'C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-phase3-du05\runtime\du07-normalization-probe\probe-01\N04b_below_gate-canonical.wav'
+exit=0 stdout_bytes=1949 binary_stdout=False stderr=104-ffprobe.stderr.log
+
+2026-12-15T17:44:30.801610+00:00 elapsed_ms=70.285
+ffmpeg -hide_banner -nostdin -y -v error -i 'C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-phase3-du05\runtime\du07-normalization-probe\probe-01\N04b_below_gate-canonical.wav' -map 0:a:0 -af 'pan=stereo|c0=c0|c1=c1' -ar 48000 -c:a pcm_f32le -f f32le pipe:1
+exit=0 stdout_bytes=1536000 binary_stdout=True stderr=105-ffmpeg.stderr.log
+
+2026-12-15T17:44:31.004769+00:00 elapsed_ms=258.984
+ffmpeg -hide_banner -nostdin -y -v info -i 'C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-phase3-du05\runtime\du07-normalization-probe\probe-01\N04b_below_gate-canonical.wav' -af loudnorm=I=-16:TP=-1.5:LRA=11:print_format=json -f null -
+exit=0 stdout_bytes=0 binary_stdout=False stderr=106-ffmpeg.stderr.log
+
+2026-12-15T17:44:31.271919+00:00 elapsed_ms=119.657
+ffmpeg -hide_banner -nostdin -y -v error -i 'C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-phase3-du05\runtime\du07-normalization-probe\probe-01\N04b_below_gate-output.wav' -vn -c:a aac -b:a 192k -ar 48000 -ac 2 'C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-phase3-du05\runtime\du07-normalization-probe\probe-01\N04b_below_gate-output.m4a'
+exit=0 stdout_bytes=0 binary_stdout=False stderr=107-ffmpeg.stderr.log
+
+2026-12-15T17:44:31.396145+00:00 elapsed_ms=70.770
+ffmpeg -hide_banner -nostdin -y -v error -xerror -i 'C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-phase3-du05\runtime\du07-normalization-probe\probe-01\N04b_below_gate-output.wav' -f null -
+exit=0 stdout_bytes=0 binary_stdout=False stderr=108-ffmpeg.stderr.log
+
+2026-12-15T17:44:31.469191+00:00 elapsed_ms=67.341
+ffmpeg -hide_banner -nostdin -y -v error -xerror -i 'C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-phase3-du05\runtime\du07-normalization-probe\probe-01\N04b_below_gate-output.m4a' -f null -
+exit=0 stdout_bytes=0 binary_stdout=False stderr=109-ffmpeg.stderr.log
+
+2026-12-15T17:44:31.539811+00:00 elapsed_ms=68.895
+ffmpeg -hide_banner -nostdin -y -v error -i 'C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-phase3-du05\runtime\du07-normalization-probe\probe-01\N04b_below_gate-output.wav' -map 0:a:0 -af 'pan=stereo|c0=c0|c1=c1' -ar 48000 -c:a pcm_f32le -f f32le pipe:1
+exit=0 stdout_bytes=1536000 binary_stdout=True stderr=110-ffmpeg.stderr.log
+
+2026-12-15T17:44:31.612968+00:00 elapsed_ms=78.482
+ffmpeg -hide_banner -nostdin -y -v error -i 'C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-phase3-du05\runtime\du07-normalization-probe\probe-01\N04b_below_gate-output.m4a' -map 0:a:0 -af 'pan=stereo|c0=c0|c1=c1' -ar 48000 -c:a pcm_f32le -f f32le pipe:1
+exit=0 stdout_bytes=1536000 binary_stdout=True stderr=111-ffmpeg.stderr.log
+
+2026-12-15T17:44:31.695773+00:00 elapsed_ms=254.366
+ffmpeg -hide_banner -nostdin -y -v info -i 'C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-phase3-du05\runtime\du07-normalization-probe\probe-01\N04b_below_gate-output.wav' -af loudnorm=I=-16:TP=-1.5:LRA=11:print_format=json -f null -
+exit=0 stdout_bytes=0 binary_stdout=False stderr=112-ffmpeg.stderr.log
+
+2026-12-15T17:44:31.953704+00:00 elapsed_ms=251.748
+ffmpeg -hide_banner -nostdin -y -v info -i 'C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-phase3-du05\runtime\du07-normalization-probe\probe-01\N04b_below_gate-output.m4a' -af loudnorm=I=-16:TP=-1.5:LRA=11:print_format=json -f null -
+exit=0 stdout_bytes=0 binary_stdout=False stderr=113-ffmpeg.stderr.log
+
+2026-12-15T17:44:32.211959+00:00 elapsed_ms=64.076
+ffprobe -v error -show_streams -show_format -of json 'C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-phase3-du05\runtime\du07-normalization-probe\probe-01\N04b_below_gate-output.wav'
+exit=0 stdout_bytes=1946 binary_stdout=False stderr=114-ffprobe.stderr.log
+
+2026-12-15T17:44:32.280043+00:00 elapsed_ms=70.171
+ffprobe -v error -show_streams -show_format -of json 'C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-phase3-du05\runtime\du07-normalization-probe\probe-01\N04b_below_gate-output.m4a'
+exit=0 stdout_bytes=2490 binary_stdout=False stderr=115-ffprobe.stderr.log
+
+2026-12-15T17:44:32.360472+00:00 elapsed_ms=282.328
+ffmpeg -hide_banner -nostdin -y -v error -f lavfi -i 'aevalsrc='"'"'0.8*sin(2*PI*400*t)*if(lt(t,0.5),t/0.5,if(lt(t,4),1,if(lt(t,4.5),(4.5-t)/0.5,if(lt(t,5.5),0,if(lt(t,6),(t-5.5)/0.5,if(lt(t,9.5),1,(10-t)/0.5))))))|0.8*sin(2*PI*400*t)*if(lt(t,0.5),t/0.5,if(lt(t,4),1,if(lt(t,4.5),(4.5-t)/0.5,if(lt(t,5.5),0,if(lt(t,6),(t-5.5)/0.5,if(lt(t,9.5),1,(10-t)/0.5))))))'"'"':s=48000:d=10:c=stereo' -c:a pcm_f32le 'C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-phase3-du05\runtime\du07-normalization-probe\probe-01\N05.wav'
+exit=0 stdout_bytes=0 binary_stdout=False stderr=116-ffmpeg.stderr.log
+
+2026-12-15T17:44:32.651632+00:00 elapsed_ms=68.450
+ffprobe -v error -show_streams -show_format -of json 'C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-phase3-du05\runtime\du07-normalization-probe\probe-01\N05.wav'
+exit=0 stdout_bytes=1929 binary_stdout=False stderr=117-ffprobe.stderr.log
+
+2026-12-15T17:44:32.724924+00:00 elapsed_ms=78.992
+ffmpeg -hide_banner -nostdin -y -v error -i 'C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-phase3-du05\runtime\du07-normalization-probe\probe-01\N05.wav' -map 0:a:0 -af 'pan=stereo|c0=c0|c1=c1,aresample=48000' -ar 48000 -ac 2 -c:a pcm_f32le 'C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-phase3-du05\runtime\du07-normalization-probe\probe-01\N05-canonical.wav'
+exit=0 stdout_bytes=0 binary_stdout=False stderr=118-ffmpeg.stderr.log
+
+2026-12-15T17:44:32.812732+00:00 elapsed_ms=69.352
+ffprobe -v error -show_streams -show_format -of json 'C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-phase3-du05\runtime\du07-normalization-probe\probe-01\N05-canonical.wav'
+exit=0 stdout_bytes=1939 binary_stdout=False stderr=119-ffprobe.stderr.log
+
+2026-12-15T17:44:32.886790+00:00 elapsed_ms=83.381
+ffmpeg -hide_banner -nostdin -y -v error -i 'C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-phase3-du05\runtime\du07-normalization-probe\probe-01\N05-canonical.wav' -map 0:a:0 -af 'pan=stereo|c0=c0|c1=c1' -ar 48000 -c:a pcm_f32le -f f32le pipe:1
+exit=0 stdout_bytes=3840000 binary_stdout=True stderr=120-ffmpeg.stderr.log
+
+2026-12-15T17:44:33.310761+00:00 elapsed_ms=529.801
+ffmpeg -hide_banner -nostdin -y -v info -i 'C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-phase3-du05\runtime\du07-normalization-probe\probe-01\N05-canonical.wav' -af loudnorm=I=-16:TP=-1.5:LRA=11:print_format=json -f null -
+exit=0 stdout_bytes=0 binary_stdout=False stderr=121-ffmpeg.stderr.log
+
+2026-12-15T17:44:33.845536+00:00 elapsed_ms=73.680
+ffmpeg -hide_banner -nostdin -y -v error -i 'C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-phase3-du05\runtime\du07-normalization-probe\probe-01\N05-canonical.wav' -af 'volume=0.228559880338,pan=stereo|c0=c0|c1=c1' -ar 48000 -ac 2 -c:a pcm_f32le 'C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-phase3-du05\runtime\du07-normalization-probe\probe-01\N05-attempt01.wav'
+exit=0 stdout_bytes=0 binary_stdout=False stderr=122-ffmpeg.stderr.log
+
+2026-12-15T17:44:33.922770+00:00 elapsed_ms=81.878
+ffmpeg -hide_banner -nostdin -y -v error -i 'C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-phase3-du05\runtime\du07-normalization-probe\probe-01\N05-attempt01.wav' -map 0:a:0 -af 'pan=stereo|c0=c0|c1=c1' -ar 48000 -c:a pcm_f32le -f f32le pipe:1
+exit=0 stdout_bytes=3840000 binary_stdout=True stderr=123-ffmpeg.stderr.log
+
+2026-12-15T17:44:34.014924+00:00 elapsed_ms=504.212
+ffmpeg -hide_banner -nostdin -y -v info -i 'C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-phase3-du05\runtime\du07-normalization-probe\probe-01\N05-attempt01.wav' -af loudnorm=I=-16:TP=-1.5:LRA=11:print_format=json -f null -
+exit=0 stdout_bytes=0 binary_stdout=False stderr=124-ffmpeg.stderr.log
+
+2026-12-15T17:44:34.523285+00:00 elapsed_ms=225.409
+ffmpeg -hide_banner -nostdin -y -v error -i 'C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-phase3-du05\runtime\du07-normalization-probe\probe-01\N05-attempt01.wav' -vn -c:a aac -b:a 192k -ar 48000 -ac 2 'C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-phase3-du05\runtime\du07-normalization-probe\probe-01\N05-attempt01.m4a'
+exit=0 stdout_bytes=0 binary_stdout=False stderr=125-ffmpeg.stderr.log
+
+2026-12-15T17:44:34.751737+00:00 elapsed_ms=528.898
+ffmpeg -hide_banner -nostdin -y -v info -i 'C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-phase3-du05\runtime\du07-normalization-probe\probe-01\N05-attempt01.m4a' -af loudnorm=I=-16:TP=-1.5:LRA=11:print_format=json -f null -
+exit=0 stdout_bytes=0 binary_stdout=False stderr=126-ffmpeg.stderr.log
+
+2026-12-15T17:44:35.297131+00:00 elapsed_ms=100.844
+ffmpeg -hide_banner -nostdin -y -v error -xerror -i 'C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-phase3-du05\runtime\du07-normalization-probe\probe-01\N05-attempt01.wav' -f null -
+exit=0 stdout_bytes=0 binary_stdout=False stderr=127-ffmpeg.stderr.log
+
+2026-12-15T17:44:35.400941+00:00 elapsed_ms=83.391
+ffmpeg -hide_banner -nostdin -y -v error -xerror -i 'C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-phase3-du05\runtime\du07-normalization-probe\probe-01\N05-attempt01.m4a' -f null -
+exit=0 stdout_bytes=0 binary_stdout=False stderr=128-ffmpeg.stderr.log
+
+2026-12-15T17:44:35.486880+00:00 elapsed_ms=73.798
+ffmpeg -hide_banner -nostdin -y -v error -i 'C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-phase3-du05\runtime\du07-normalization-probe\probe-01\N05-attempt01.wav' -map 0:a:0 -af 'pan=stereo|c0=c0|c1=c1' -ar 48000 -c:a pcm_f32le -f f32le pipe:1
+exit=0 stdout_bytes=3840000 binary_stdout=True stderr=129-ffmpeg.stderr.log
+
+2026-12-15T17:44:35.570311+00:00 elapsed_ms=97.298
+ffmpeg -hide_banner -nostdin -y -v error -i 'C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-phase3-du05\runtime\du07-normalization-probe\probe-01\N05-attempt01.m4a' -map 0:a:0 -af 'pan=stereo|c0=c0|c1=c1' -ar 48000 -c:a pcm_f32le -f f32le pipe:1
+exit=0 stdout_bytes=3840000 binary_stdout=True stderr=130-ffmpeg.stderr.log
+
+2026-12-15T17:44:35.678225+00:00 elapsed_ms=501.298
+ffmpeg -hide_banner -nostdin -y -v info -i 'C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-phase3-du05\runtime\du07-normalization-probe\probe-01\N05-attempt01.wav' -af loudnorm=I=-16:TP=-1.5:LRA=11:print_format=json -f null -
+exit=0 stdout_bytes=0 binary_stdout=False stderr=131-ffmpeg.stderr.log
+
+2026-12-15T17:44:36.181984+00:00 elapsed_ms=523.152
+ffmpeg -hide_banner -nostdin -y -v info -i 'C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-phase3-du05\runtime\du07-normalization-probe\probe-01\N05-attempt01.m4a' -af loudnorm=I=-16:TP=-1.5:LRA=11:print_format=json -f null -
+exit=0 stdout_bytes=0 binary_stdout=False stderr=132-ffmpeg.stderr.log
+
+2026-12-15T17:44:36.717397+00:00 elapsed_ms=62.906
+ffprobe -v error -show_streams -show_format -of json 'C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-phase3-du05\runtime\du07-normalization-probe\probe-01\N05-attempt01.wav'
+exit=0 stdout_bytes=1939 binary_stdout=False stderr=133-ffprobe.stderr.log
+
+2026-12-15T17:44:36.784007+00:00 elapsed_ms=69.285
+ffprobe -v error -show_streams -show_format -of json 'C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-phase3-du05\runtime\du07-normalization-probe\probe-01\N05-attempt01.m4a'
+exit=0 stdout_bytes=2486 binary_stdout=False stderr=134-ffprobe.stderr.log
+
+2026-12-15T17:44:37.868664+00:00 elapsed_ms=320.873
+ffmpeg -hide_banner -nostdin -y -v error -f lavfi -i 'aevalsrc='"'"'0.005*sin(2*PI*440*t)+0.8*sin(2*PI*11000*t)*gte(mod(t,2),1)*lt(mod(t,2),1.002)|0.003*sin(2*PI*1000*t)'"'"':s=48000:d=12:c=stereo' -c:a pcm_f32le 'C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-phase3-du05\runtime\du07-normalization-probe\probe-01\N06.wav'
+exit=0 stdout_bytes=0 binary_stdout=False stderr=135-ffmpeg.stderr.log
+
+2026-12-15T17:44:38.198365+00:00 elapsed_ms=67.530
+ffprobe -v error -show_streams -show_format -of json 'C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-phase3-du05\runtime\du07-normalization-probe\probe-01\N06.wav'
+exit=0 stdout_bytes=1929 binary_stdout=False stderr=136-ffprobe.stderr.log
+
+2026-12-15T17:44:38.272326+00:00 elapsed_ms=84.599
+ffmpeg -hide_banner -nostdin -y -v error -i 'C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-phase3-du05\runtime\du07-normalization-probe\probe-01\N06.wav' -map 0:a:0 -af 'pan=stereo|c0=c0|c1=c1,aresample=48000' -ar 48000 -ac 2 -c:a pcm_f32le 'C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-phase3-du05\runtime\du07-normalization-probe\probe-01\N06-canonical.wav'
+exit=0 stdout_bytes=0 binary_stdout=False stderr=137-ffmpeg.stderr.log
+
+2026-12-15T17:44:38.366987+00:00 elapsed_ms=65.968
+ffprobe -v error -show_streams -show_format -of json 'C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-phase3-du05\runtime\du07-normalization-probe\probe-01\N06-canonical.wav'
+exit=0 stdout_bytes=1939 binary_stdout=False stderr=138-ffprobe.stderr.log
+
+2026-12-15T17:44:38.435646+00:00 elapsed_ms=79.069
+ffmpeg -hide_banner -nostdin -y -v error -i 'C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-phase3-du05\runtime\du07-normalization-probe\probe-01\N06-canonical.wav' -map 0:a:0 -af 'pan=stereo|c0=c0|c1=c1' -ar 48000 -c:a pcm_f32le -f f32le pipe:1
+exit=0 stdout_bytes=4608000 binary_stdout=True stderr=139-ffmpeg.stderr.log
+
+2026-12-15T17:44:38.915966+00:00 elapsed_ms=619.897
+ffmpeg -hide_banner -nostdin -y -v info -i 'C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-phase3-du05\runtime\du07-normalization-probe\probe-01\N06-canonical.wav' -af loudnorm=I=-16:TP=-1.5:LRA=11:print_format=json -f null -
+exit=0 stdout_bytes=0 binary_stdout=False stderr=140-ffmpeg.stderr.log
+
+2026-12-15T17:44:39.540915+00:00 elapsed_ms=95.189
+ffmpeg -hide_banner -nostdin -y -v error -i 'C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-phase3-du05\runtime\du07-normalization-probe\probe-01\N06-canonical.wav' -af 'volume=2.707073203921,alimiter=limit=0.794328234724:attack=1.0:release=25.0:level=0:latency=1,pan=stereo|c0=c0|c1=c1' -ar 48000 -ac 2 -c:a pcm_f32le 'C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-phase3-du05\runtime\du07-normalization-probe\probe-01\N06-attempt01.wav'
+exit=0 stdout_bytes=0 binary_stdout=False stderr=141-ffmpeg.stderr.log
+
+2026-12-15T17:44:39.638798+00:00 elapsed_ms=82.601
+ffmpeg -hide_banner -nostdin -y -v error -i 'C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-phase3-du05\runtime\du07-normalization-probe\probe-01\N06-attempt01.wav' -map 0:a:0 -af 'pan=stereo|c0=c0|c1=c1' -ar 48000 -c:a pcm_f32le -f f32le pipe:1
+exit=0 stdout_bytes=4608000 binary_stdout=True stderr=142-ffmpeg.stderr.log
+
+2026-12-15T17:44:39.733705+00:00 elapsed_ms=622.712
+ffmpeg -hide_banner -nostdin -y -v info -i 'C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-phase3-du05\runtime\du07-normalization-probe\probe-01\N06-attempt01.wav' -af loudnorm=I=-16:TP=-1.5:LRA=11:print_format=json -f null -
+exit=0 stdout_bytes=0 binary_stdout=False stderr=143-ffmpeg.stderr.log
+
+2026-12-15T17:44:40.367525+00:00 elapsed_ms=90.207
+ffmpeg -hide_banner -nostdin -y -v error -i 'C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-phase3-du05\runtime\du07-normalization-probe\probe-01\N06-canonical.wav' -af 'volume=15.541752907716,alimiter=limit=0.794328234724:attack=1.0:release=25.0:level=0:latency=1,pan=stereo|c0=c0|c1=c1' -ar 48000 -ac 2 -c:a pcm_f32le 'C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-phase3-du05\runtime\du07-normalization-probe\probe-01\N06-attempt02.wav'
+exit=0 stdout_bytes=0 binary_stdout=False stderr=144-ffmpeg.stderr.log
+
+2026-12-15T17:44:40.461872+00:00 elapsed_ms=77.482
+ffmpeg -hide_banner -nostdin -y -v error -i 'C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-phase3-du05\runtime\du07-normalization-probe\probe-01\N06-attempt02.wav' -map 0:a:0 -af 'pan=stereo|c0=c0|c1=c1' -ar 48000 -c:a pcm_f32le -f f32le pipe:1
+exit=0 stdout_bytes=4608000 binary_stdout=True stderr=145-ffmpeg.stderr.log
+
+2026-12-15T17:44:40.551937+00:00 elapsed_ms=607.185
+ffmpeg -hide_banner -nostdin -y -v info -i 'C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-phase3-du05\runtime\du07-normalization-probe\probe-01\N06-attempt02.wav' -af loudnorm=I=-16:TP=-1.5:LRA=11:print_format=json -f null -
+exit=0 stdout_bytes=0 binary_stdout=False stderr=146-ffmpeg.stderr.log
+
+2026-12-15T17:44:41.172243+00:00 elapsed_ms=94.823
+ffmpeg -hide_banner -nostdin -y -v error -i 'C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-phase3-du05\runtime\du07-normalization-probe\probe-01\N06-canonical.wav' -af 'volume=37.670379898391,alimiter=limit=0.794328234724:attack=1.0:release=25.0:level=0:latency=1,pan=stereo|c0=c0|c1=c1' -ar 48000 -ac 2 -c:a pcm_f32le 'C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-phase3-du05\runtime\du07-normalization-probe\probe-01\N06-attempt03.wav'
+exit=0 stdout_bytes=0 binary_stdout=False stderr=147-ffmpeg.stderr.log
+
+2026-12-15T17:44:41.270278+00:00 elapsed_ms=81.120
+ffmpeg -hide_banner -nostdin -y -v error -i 'C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-phase3-du05\runtime\du07-normalization-probe\probe-01\N06-attempt03.wav' -map 0:a:0 -af 'pan=stereo|c0=c0|c1=c1' -ar 48000 -c:a pcm_f32le -f f32le pipe:1
+exit=0 stdout_bytes=4608000 binary_stdout=True stderr=148-ffmpeg.stderr.log
+
+2026-12-15T17:44:41.362530+00:00 elapsed_ms=606.847
+ffmpeg -hide_banner -nostdin -y -v info -i 'C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-phase3-du05\runtime\du07-normalization-probe\probe-01\N06-attempt03.wav' -af loudnorm=I=-16:TP=-1.5:LRA=11:print_format=json -f null -
+exit=0 stdout_bytes=0 binary_stdout=False stderr=149-ffmpeg.stderr.log
+
+2026-12-15T17:44:41.981676+00:00 elapsed_ms=88.993
+ffmpeg -hide_banner -nostdin -y -v error -i 'C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-phase3-du05\runtime\du07-normalization-probe\probe-01\N06-canonical.wav' -af 'volume=40.271703432546,alimiter=limit=0.794328234724:attack=1.0:release=25.0:level=0:latency=1,pan=stereo|c0=c0|c1=c1' -ar 48000 -ac 2 -c:a pcm_f32le 'C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-phase3-du05\runtime\du07-normalization-probe\probe-01\N06-attempt04.wav'
+exit=0 stdout_bytes=0 binary_stdout=False stderr=150-ffmpeg.stderr.log
+
+2026-12-15T17:44:42.074170+00:00 elapsed_ms=76.978
+ffmpeg -hide_banner -nostdin -y -v error -i 'C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-phase3-du05\runtime\du07-normalization-probe\probe-01\N06-attempt04.wav' -map 0:a:0 -af 'pan=stereo|c0=c0|c1=c1' -ar 48000 -c:a pcm_f32le -f f32le pipe:1
+exit=0 stdout_bytes=4608000 binary_stdout=True stderr=151-ffmpeg.stderr.log
+
+2026-12-15T17:44:42.164348+00:00 elapsed_ms=599.664
+ffmpeg -hide_banner -nostdin -y -v info -i 'C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-phase3-du05\runtime\du07-normalization-probe\probe-01\N06-attempt04.wav' -af loudnorm=I=-16:TP=-1.5:LRA=11:print_format=json -f null -
+exit=0 stdout_bytes=0 binary_stdout=False stderr=152-ffmpeg.stderr.log
+
+2026-12-15T17:44:42.766546+00:00 elapsed_ms=406.923
+ffmpeg -hide_banner -nostdin -y -v error -i 'C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-phase3-du05\runtime\du07-normalization-probe\probe-01\N06-attempt04.wav' -vn -c:a aac -b:a 192k -ar 48000 -ac 2 'C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-phase3-du05\runtime\du07-normalization-probe\probe-01\N06-attempt04.m4a'
+exit=0 stdout_bytes=0 binary_stdout=False stderr=153-ffmpeg.stderr.log
+
+2026-12-15T17:44:43.175723+00:00 elapsed_ms=627.463
+ffmpeg -hide_banner -nostdin -y -v info -i 'C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-phase3-du05\runtime\du07-normalization-probe\probe-01\N06-attempt04.m4a' -af loudnorm=I=-16:TP=-1.5:LRA=11:print_format=json -f null -
+exit=0 stdout_bytes=0 binary_stdout=False stderr=154-ffmpeg.stderr.log
+
+2026-12-15T17:44:43.817642+00:00 elapsed_ms=81.866
+ffmpeg -hide_banner -nostdin -y -v error -xerror -i 'C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-phase3-du05\runtime\du07-normalization-probe\probe-01\N06-attempt04.wav' -f null -
+exit=0 stdout_bytes=0 binary_stdout=False stderr=155-ffmpeg.stderr.log
+
+2026-12-15T17:44:43.903321+00:00 elapsed_ms=95.171
+ffmpeg -hide_banner -nostdin -y -v error -xerror -i 'C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-phase3-du05\runtime\du07-normalization-probe\probe-01\N06-attempt04.m4a' -f null -
+exit=0 stdout_bytes=0 binary_stdout=False stderr=156-ffmpeg.stderr.log
+
+2026-12-15T17:44:44.001833+00:00 elapsed_ms=77.855
+ffmpeg -hide_banner -nostdin -y -v error -i 'C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-phase3-du05\runtime\du07-normalization-probe\probe-01\N06-attempt04.wav' -map 0:a:0 -af 'pan=stereo|c0=c0|c1=c1' -ar 48000 -c:a pcm_f32le -f f32le pipe:1
+exit=0 stdout_bytes=4608000 binary_stdout=True stderr=157-ffmpeg.stderr.log
+
+2026-12-15T17:44:44.090281+00:00 elapsed_ms=88.424
+ffmpeg -hide_banner -nostdin -y -v error -i 'C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-phase3-du05\runtime\du07-normalization-probe\probe-01\N06-attempt04.m4a' -map 0:a:0 -af 'pan=stereo|c0=c0|c1=c1' -ar 48000 -c:a pcm_f32le -f f32le pipe:1
+exit=0 stdout_bytes=4608000 binary_stdout=True stderr=158-ffmpeg.stderr.log
+
+2026-12-15T17:44:44.189577+00:00 elapsed_ms=606.686
+ffmpeg -hide_banner -nostdin -y -v info -i 'C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-phase3-du05\runtime\du07-normalization-probe\probe-01\N06-attempt04.wav' -af loudnorm=I=-16:TP=-1.5:LRA=11:print_format=json -f null -
+exit=0 stdout_bytes=0 binary_stdout=False stderr=159-ffmpeg.stderr.log
+
+2026-12-15T17:44:44.798777+00:00 elapsed_ms=629.825
+ffmpeg -hide_banner -nostdin -y -v info -i 'C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-phase3-du05\runtime\du07-normalization-probe\probe-01\N06-attempt04.m4a' -af loudnorm=I=-16:TP=-1.5:LRA=11:print_format=json -f null -
+exit=0 stdout_bytes=0 binary_stdout=False stderr=160-ffmpeg.stderr.log
+
+2026-12-15T17:44:45.437962+00:00 elapsed_ms=65.860
+ffprobe -v error -show_streams -show_format -of json 'C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-phase3-du05\runtime\du07-normalization-probe\probe-01\N06-attempt04.wav'
+exit=0 stdout_bytes=1939 binary_stdout=False stderr=161-ffprobe.stderr.log
+
+2026-12-15T17:44:45.507735+00:00 elapsed_ms=68.725
+ffprobe -v error -show_streams -show_format -of json 'C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-phase3-du05\runtime\du07-normalization-probe\probe-01\N06-attempt04.m4a'
+exit=0 stdout_bytes=2486 binary_stdout=False stderr=162-ffprobe.stderr.log
+
+2026-12-15T17:44:47.446526+00:00 elapsed_ms=175.370
+ffmpeg -hide_banner -nostdin -y -v error -f lavfi -i 'aevalsrc='"'"'0.03*sin(2*PI*440*t)+0.02*sin(2*PI*1000*t)|0.03*sin(2*PI*440*t)+0.02*sin(2*PI*1000*t)'"'"':s=32000:d=8:c=stereo' -c:a pcm_f32le 'C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-phase3-du05\runtime\du07-normalization-probe\probe-01\N07_32000.wav'
+exit=0 stdout_bytes=0 binary_stdout=False stderr=163-ffmpeg.stderr.log
+
+2026-12-15T17:44:47.628084+00:00 elapsed_ms=68.108
+ffprobe -v error -show_streams -show_format -of json 'C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-phase3-du05\runtime\du07-normalization-probe\probe-01\N07_32000.wav'
+exit=0 stdout_bytes=1933 binary_stdout=False stderr=164-ffprobe.stderr.log
+
+2026-12-15T17:44:47.700943+00:00 elapsed_ms=76.597
+ffmpeg -hide_banner -nostdin -y -v error -i 'C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-phase3-du05\runtime\du07-normalization-probe\probe-01\N07_32000.wav' -map 0:a:0 -af 'pan=stereo|c0=c0|c1=c1,aresample=48000' -ar 48000 -ac 2 -c:a pcm_f32le 'C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-phase3-du05\runtime\du07-normalization-probe\probe-01\N07_32000-canonical.wav'
+exit=0 stdout_bytes=0 binary_stdout=False stderr=165-ffmpeg.stderr.log
+
+2026-12-15T17:44:47.785025+00:00 elapsed_ms=68.950
+ffprobe -v error -show_streams -show_format -of json 'C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-phase3-du05\runtime\du07-normalization-probe\probe-01\N07_32000-canonical.wav'
+exit=0 stdout_bytes=1943 binary_stdout=False stderr=166-ffprobe.stderr.log
+
+2026-12-15T17:44:47.857769+00:00 elapsed_ms=86.506
+ffmpeg -hide_banner -nostdin -y -v error -i 'C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-phase3-du05\runtime\du07-normalization-probe\probe-01\N07_32000-canonical.wav' -map 0:a:0 -af 'pan=stereo|c0=c0|c1=c1' -ar 48000 -c:a pcm_f32le -f f32le pipe:1
+exit=0 stdout_bytes=3072000 binary_stdout=True stderr=167-ffmpeg.stderr.log
+
+2026-12-15T17:44:48.207379+00:00 elapsed_ms=422.178
+ffmpeg -hide_banner -nostdin -y -v info -i 'C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-phase3-du05\runtime\du07-normalization-probe\probe-01\N07_32000-canonical.wav' -af loudnorm=I=-16:TP=-1.5:LRA=11:print_format=json -f null -
+exit=0 stdout_bytes=0 binary_stdout=False stderr=168-ffmpeg.stderr.log
+
+2026-12-15T17:44:48.634402+00:00 elapsed_ms=76.405
+ffmpeg -hide_banner -nostdin -y -v error -i 'C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-phase3-du05\runtime\du07-normalization-probe\probe-01\N07_32000-canonical.wav' -af 'volume=4.650503761666,pan=stereo|c0=c0|c1=c1' -ar 48000 -ac 2 -c:a pcm_f32le 'C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-phase3-du05\runtime\du07-normalization-probe\probe-01\N07_32000-attempt01.wav'
+exit=0 stdout_bytes=0 binary_stdout=False stderr=169-ffmpeg.stderr.log
+
+2026-12-15T17:44:48.714174+00:00 elapsed_ms=81.168
+ffmpeg -hide_banner -nostdin -y -v error -i 'C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-phase3-du05\runtime\du07-normalization-probe\probe-01\N07_32000-attempt01.wav' -map 0:a:0 -af 'pan=stereo|c0=c0|c1=c1' -ar 48000 -c:a pcm_f32le -f f32le pipe:1
+exit=0 stdout_bytes=3072000 binary_stdout=True stderr=170-ffmpeg.stderr.log
+
+2026-12-15T17:44:48.804809+00:00 elapsed_ms=418.378
+ffmpeg -hide_banner -nostdin -y -v info -i 'C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-phase3-du05\runtime\du07-normalization-probe\probe-01\N07_32000-attempt01.wav' -af loudnorm=I=-16:TP=-1.5:LRA=11:print_format=json -f null -
+exit=0 stdout_bytes=0 binary_stdout=False stderr=171-ffmpeg.stderr.log
+
+2026-12-15T17:44:49.226452+00:00 elapsed_ms=227.390
+ffmpeg -hide_banner -nostdin -y -v error -i 'C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-phase3-du05\runtime\du07-normalization-probe\probe-01\N07_32000-attempt01.wav' -vn -c:a aac -b:a 192k -ar 48000 -ac 2 'C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-phase3-du05\runtime\du07-normalization-probe\probe-01\N07_32000-attempt01.m4a'
+exit=0 stdout_bytes=0 binary_stdout=False stderr=172-ffmpeg.stderr.log
+
+2026-12-15T17:44:49.456136+00:00 elapsed_ms=425.056
+ffmpeg -hide_banner -nostdin -y -v info -i 'C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-phase3-du05\runtime\du07-normalization-probe\probe-01\N07_32000-attempt01.m4a' -af loudnorm=I=-16:TP=-1.5:LRA=11:print_format=json -f null -
+exit=0 stdout_bytes=0 binary_stdout=False stderr=173-ffmpeg.stderr.log
+
+2026-12-15T17:44:49.897186+00:00 elapsed_ms=68.171
+ffmpeg -hide_banner -nostdin -y -v error -xerror -i 'C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-phase3-du05\runtime\du07-normalization-probe\probe-01\N07_32000-attempt01.wav' -f null -
+exit=0 stdout_bytes=0 binary_stdout=False stderr=174-ffmpeg.stderr.log
+
+2026-12-15T17:44:49.968657+00:00 elapsed_ms=78.184
+ffmpeg -hide_banner -nostdin -y -v error -xerror -i 'C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-phase3-du05\runtime\du07-normalization-probe\probe-01\N07_32000-attempt01.m4a' -f null -
+exit=0 stdout_bytes=0 binary_stdout=False stderr=175-ffmpeg.stderr.log
+
+2026-12-15T17:44:50.049673+00:00 elapsed_ms=72.082
+ffmpeg -hide_banner -nostdin -y -v error -i 'C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-phase3-du05\runtime\du07-normalization-probe\probe-01\N07_32000-attempt01.wav' -map 0:a:0 -af 'pan=stereo|c0=c0|c1=c1' -ar 48000 -c:a pcm_f32le -f f32le pipe:1
+exit=0 stdout_bytes=3072000 binary_stdout=True stderr=176-ffmpeg.stderr.log
+
+2026-12-15T17:44:50.129917+00:00 elapsed_ms=82.390
+ffmpeg -hide_banner -nostdin -y -v error -i 'C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-phase3-du05\runtime\du07-normalization-probe\probe-01\N07_32000-attempt01.m4a' -map 0:a:0 -af 'pan=stereo|c0=c0|c1=c1' -ar 48000 -c:a pcm_f32le -f f32le pipe:1
+exit=0 stdout_bytes=3072000 binary_stdout=True stderr=177-ffmpeg.stderr.log
+
+2026-12-15T17:44:50.220260+00:00 elapsed_ms=415.676
+ffmpeg -hide_banner -nostdin -y -v info -i 'C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-phase3-du05\runtime\du07-normalization-probe\probe-01\N07_32000-attempt01.wav' -af loudnorm=I=-16:TP=-1.5:LRA=11:print_format=json -f null -
+exit=0 stdout_bytes=0 binary_stdout=False stderr=178-ffmpeg.stderr.log
+
+2026-12-15T17:44:50.638595+00:00 elapsed_ms=428.423
+ffmpeg -hide_banner -nostdin -y -v info -i 'C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-phase3-du05\runtime\du07-normalization-probe\probe-01\N07_32000-attempt01.m4a' -af loudnorm=I=-16:TP=-1.5:LRA=11:print_format=json -f null -
+exit=0 stdout_bytes=0 binary_stdout=False stderr=179-ffmpeg.stderr.log
+
+2026-12-15T17:44:51.076482+00:00 elapsed_ms=68.727
+ffprobe -v error -show_streams -show_format -of json 'C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-phase3-du05\runtime\du07-normalization-probe\probe-01\N07_32000-attempt01.wav'
+exit=0 stdout_bytes=1943 binary_stdout=False stderr=180-ffprobe.stderr.log
+
+2026-12-15T17:44:51.149561+00:00 elapsed_ms=67.316
+ffprobe -v error -show_streams -show_format -of json 'C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-phase3-du05\runtime\du07-normalization-probe\probe-01\N07_32000-attempt01.m4a'
+exit=0 stdout_bytes=2490 binary_stdout=False stderr=181-ffprobe.stderr.log
+
+2026-12-15T17:44:52.100442+00:00 elapsed_ms=219.389
+ffmpeg -hide_banner -nostdin -y -v error -f lavfi -i 'aevalsrc='"'"'0.03*sin(2*PI*440*t)+0.02*sin(2*PI*1000*t)|0.03*sin(2*PI*440*t)+0.02*sin(2*PI*1000*t)'"'"':s=44100:d=8:c=stereo' -c:a pcm_f32le 'C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-phase3-du05\runtime\du07-normalization-probe\probe-01\N07_44100.wav'
+exit=0 stdout_bytes=0 binary_stdout=False stderr=182-ffmpeg.stderr.log
+
+2026-12-15T17:44:52.327581+00:00 elapsed_ms=61.537
+ffprobe -v error -show_streams -show_format -of json 'C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-phase3-du05\runtime\du07-normalization-probe\probe-01\N07_44100.wav'
+exit=0 stdout_bytes=1933 binary_stdout=False stderr=183-ffprobe.stderr.log
+
+2026-12-15T17:44:52.394052+00:00 elapsed_ms=78.637
+ffmpeg -hide_banner -nostdin -y -v error -i 'C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-phase3-du05\runtime\du07-normalization-probe\probe-01\N07_44100.wav' -map 0:a:0 -af 'pan=stereo|c0=c0|c1=c1,aresample=48000' -ar 48000 -ac 2 -c:a pcm_f32le 'C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-phase3-du05\runtime\du07-normalization-probe\probe-01\N07_44100-canonical.wav'
+exit=0 stdout_bytes=0 binary_stdout=False stderr=184-ffmpeg.stderr.log
+
+2026-12-15T17:44:52.481205+00:00 elapsed_ms=66.376
+ffprobe -v error -show_streams -show_format -of json 'C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-phase3-du05\runtime\du07-normalization-probe\probe-01\N07_44100-canonical.wav'
+exit=0 stdout_bytes=1943 binary_stdout=False stderr=185-ffprobe.stderr.log
+
+2026-12-15T17:44:52.550995+00:00 elapsed_ms=78.807
+ffmpeg -hide_banner -nostdin -y -v error -i 'C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-phase3-du05\runtime\du07-normalization-probe\probe-01\N07_44100-canonical.wav' -map 0:a:0 -af 'pan=stereo|c0=c0|c1=c1' -ar 48000 -c:a pcm_f32le -f f32le pipe:1
+exit=0 stdout_bytes=3072000 binary_stdout=True stderr=186-ffmpeg.stderr.log
+
+2026-12-15T17:44:52.887095+00:00 elapsed_ms=412.963
+ffmpeg -hide_banner -nostdin -y -v info -i 'C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-phase3-du05\runtime\du07-normalization-probe\probe-01\N07_44100-canonical.wav' -af loudnorm=I=-16:TP=-1.5:LRA=11:print_format=json -f null -
+exit=0 stdout_bytes=0 binary_stdout=False stderr=187-ffmpeg.stderr.log
+
+2026-12-15T17:44:53.306331+00:00 elapsed_ms=74.987
+ffmpeg -hide_banner -nostdin -y -v error -i 'C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-phase3-du05\runtime\du07-normalization-probe\probe-01\N07_44100-canonical.wav' -af 'volume=4.650503761666,pan=stereo|c0=c0|c1=c1' -ar 48000 -ac 2 -c:a pcm_f32le 'C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-phase3-du05\runtime\du07-normalization-probe\probe-01\N07_44100-attempt01.wav'
+exit=0 stdout_bytes=0 binary_stdout=False stderr=188-ffmpeg.stderr.log
+
+2026-12-15T17:44:53.384302+00:00 elapsed_ms=76.260
+ffmpeg -hide_banner -nostdin -y -v error -i 'C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-phase3-du05\runtime\du07-normalization-probe\probe-01\N07_44100-attempt01.wav' -map 0:a:0 -af 'pan=stereo|c0=c0|c1=c1' -ar 48000 -c:a pcm_f32le -f f32le pipe:1
+exit=0 stdout_bytes=3072000 binary_stdout=True stderr=189-ffmpeg.stderr.log
+
+2026-12-15T17:44:53.469855+00:00 elapsed_ms=425.564
+ffmpeg -hide_banner -nostdin -y -v info -i 'C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-phase3-du05\runtime\du07-normalization-probe\probe-01\N07_44100-attempt01.wav' -af loudnorm=I=-16:TP=-1.5:LRA=11:print_format=json -f null -
+exit=0 stdout_bytes=0 binary_stdout=False stderr=190-ffmpeg.stderr.log
+
+2026-12-15T17:44:53.899419+00:00 elapsed_ms=215.830
+ffmpeg -hide_banner -nostdin -y -v error -i 'C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-phase3-du05\runtime\du07-normalization-probe\probe-01\N07_44100-attempt01.wav' -vn -c:a aac -b:a 192k -ar 48000 -ac 2 'C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-phase3-du05\runtime\du07-normalization-probe\probe-01\N07_44100-attempt01.m4a'
+exit=0 stdout_bytes=0 binary_stdout=False stderr=191-ffmpeg.stderr.log
+
+2026-12-15T17:44:54.118761+00:00 elapsed_ms=435.391
+ffmpeg -hide_banner -nostdin -y -v info -i 'C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-phase3-du05\runtime\du07-normalization-probe\probe-01\N07_44100-attempt01.m4a' -af loudnorm=I=-16:TP=-1.5:LRA=11:print_format=json -f null -
+exit=0 stdout_bytes=0 binary_stdout=False stderr=192-ffmpeg.stderr.log
+
+2026-12-15T17:44:54.567043+00:00 elapsed_ms=71.283
+ffmpeg -hide_banner -nostdin -y -v error -xerror -i 'C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-phase3-du05\runtime\du07-normalization-probe\probe-01\N07_44100-attempt01.wav' -f null -
+exit=0 stdout_bytes=0 binary_stdout=False stderr=193-ffmpeg.stderr.log
+
+2026-12-15T17:44:54.641128+00:00 elapsed_ms=83.298
+ffmpeg -hide_banner -nostdin -y -v error -xerror -i 'C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-phase3-du05\runtime\du07-normalization-probe\probe-01\N07_44100-attempt01.m4a' -f null -
+exit=0 stdout_bytes=0 binary_stdout=False stderr=194-ffmpeg.stderr.log
+
+2026-12-15T17:44:54.727376+00:00 elapsed_ms=69.792
+ffmpeg -hide_banner -nostdin -y -v error -i 'C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-phase3-du05\runtime\du07-normalization-probe\probe-01\N07_44100-attempt01.wav' -map 0:a:0 -af 'pan=stereo|c0=c0|c1=c1' -ar 48000 -c:a pcm_f32le -f f32le pipe:1
+exit=0 stdout_bytes=3072000 binary_stdout=True stderr=195-ffmpeg.stderr.log
+
+2026-12-15T17:44:54.807139+00:00 elapsed_ms=82.374
+ffmpeg -hide_banner -nostdin -y -v error -i 'C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-phase3-du05\runtime\du07-normalization-probe\probe-01\N07_44100-attempt01.m4a' -map 0:a:0 -af 'pan=stereo|c0=c0|c1=c1' -ar 48000 -c:a pcm_f32le -f f32le pipe:1
+exit=0 stdout_bytes=3072000 binary_stdout=True stderr=196-ffmpeg.stderr.log
+
+2026-12-15T17:44:54.897658+00:00 elapsed_ms=426.256
+ffmpeg -hide_banner -nostdin -y -v info -i 'C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-phase3-du05\runtime\du07-normalization-probe\probe-01\N07_44100-attempt01.wav' -af loudnorm=I=-16:TP=-1.5:LRA=11:print_format=json -f null -
+exit=0 stdout_bytes=0 binary_stdout=False stderr=197-ffmpeg.stderr.log
+
+2026-12-15T17:44:55.331436+00:00 elapsed_ms=428.301
+ffmpeg -hide_banner -nostdin -y -v info -i 'C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-phase3-du05\runtime\du07-normalization-probe\probe-01\N07_44100-attempt01.m4a' -af loudnorm=I=-16:TP=-1.5:LRA=11:print_format=json -f null -
+exit=0 stdout_bytes=0 binary_stdout=False stderr=198-ffmpeg.stderr.log
+
+2026-12-15T17:44:55.768017+00:00 elapsed_ms=63.235
+ffprobe -v error -show_streams -show_format -of json 'C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-phase3-du05\runtime\du07-normalization-probe\probe-01\N07_44100-attempt01.wav'
+exit=0 stdout_bytes=1943 binary_stdout=False stderr=199-ffprobe.stderr.log
+
+2026-12-15T17:44:55.835549+00:00 elapsed_ms=74.294
+ffprobe -v error -show_streams -show_format -of json 'C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-phase3-du05\runtime\du07-normalization-probe\probe-01\N07_44100-attempt01.m4a'
+exit=0 stdout_bytes=2490 binary_stdout=False stderr=200-ffprobe.stderr.log
+
+2026-12-15T17:44:56.792187+00:00 elapsed_ms=223.307
+ffmpeg -hide_banner -nostdin -y -v error -f lavfi -i 'aevalsrc='"'"'0.03*sin(2*PI*440*t)+0.02*sin(2*PI*1000*t)|0.03*sin(2*PI*440*t)+0.02*sin(2*PI*1000*t)'"'"':s=48000:d=8:c=stereo' -c:a pcm_f32le 'C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-phase3-du05\runtime\du07-normalization-probe\probe-01\N07_48000.wav'
+exit=0 stdout_bytes=0 binary_stdout=False stderr=201-ffmpeg.stderr.log
+
+2026-12-15T17:44:57.023096+00:00 elapsed_ms=68.824
+ffprobe -v error -show_streams -show_format -of json 'C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-phase3-du05\runtime\du07-normalization-probe\probe-01\N07_48000.wav'
+exit=0 stdout_bytes=1933 binary_stdout=False stderr=202-ffprobe.stderr.log
+
+2026-12-15T17:44:57.098860+00:00 elapsed_ms=77.130
+ffmpeg -hide_banner -nostdin -y -v error -i 'C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-phase3-du05\runtime\du07-normalization-probe\probe-01\N07_48000.wav' -map 0:a:0 -af 'pan=stereo|c0=c0|c1=c1,aresample=48000' -ar 48000 -ac 2 -c:a pcm_f32le 'C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-phase3-du05\runtime\du07-normalization-probe\probe-01\N07_48000-canonical.wav'
+exit=0 stdout_bytes=0 binary_stdout=False stderr=203-ffmpeg.stderr.log
+
+2026-12-15T17:44:57.183639+00:00 elapsed_ms=65.833
+ffprobe -v error -show_streams -show_format -of json 'C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-phase3-du05\runtime\du07-normalization-probe\probe-01\N07_48000-canonical.wav'
+exit=0 stdout_bytes=1943 binary_stdout=False stderr=204-ffprobe.stderr.log
+
+2026-12-15T17:44:57.252141+00:00 elapsed_ms=78.447
+ffmpeg -hide_banner -nostdin -y -v error -i 'C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-phase3-du05\runtime\du07-normalization-probe\probe-01\N07_48000-canonical.wav' -map 0:a:0 -af 'pan=stereo|c0=c0|c1=c1' -ar 48000 -c:a pcm_f32le -f f32le pipe:1
+exit=0 stdout_bytes=3072000 binary_stdout=True stderr=205-ffmpeg.stderr.log
+
+2026-12-15T17:44:57.593940+00:00 elapsed_ms=416.927
+ffmpeg -hide_banner -nostdin -y -v info -i 'C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-phase3-du05\runtime\du07-normalization-probe\probe-01\N07_48000-canonical.wav' -af loudnorm=I=-16:TP=-1.5:LRA=11:print_format=json -f null -
+exit=0 stdout_bytes=0 binary_stdout=False stderr=206-ffmpeg.stderr.log
+
+2026-12-15T17:44:58.015771+00:00 elapsed_ms=71.968
+ffmpeg -hide_banner -nostdin -y -v error -i 'C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-phase3-du05\runtime\du07-normalization-probe\probe-01\N07_48000-canonical.wav' -af 'volume=4.650503761666,pan=stereo|c0=c0|c1=c1' -ar 48000 -ac 2 -c:a pcm_f32le 'C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-phase3-du05\runtime\du07-normalization-probe\probe-01\N07_48000-attempt01.wav'
+exit=0 stdout_bytes=0 binary_stdout=False stderr=207-ffmpeg.stderr.log
+
+2026-12-15T17:44:58.091231+00:00 elapsed_ms=76.533
+ffmpeg -hide_banner -nostdin -y -v error -i 'C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-phase3-du05\runtime\du07-normalization-probe\probe-01\N07_48000-attempt01.wav' -map 0:a:0 -af 'pan=stereo|c0=c0|c1=c1' -ar 48000 -c:a pcm_f32le -f f32le pipe:1
+exit=0 stdout_bytes=3072000 binary_stdout=True stderr=208-ffmpeg.stderr.log
+
+2026-12-15T17:44:58.177629+00:00 elapsed_ms=412.795
+ffmpeg -hide_banner -nostdin -y -v info -i 'C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-phase3-du05\runtime\du07-normalization-probe\probe-01\N07_48000-attempt01.wav' -af loudnorm=I=-16:TP=-1.5:LRA=11:print_format=json -f null -
+exit=0 stdout_bytes=0 binary_stdout=False stderr=209-ffmpeg.stderr.log
+
+2026-12-15T17:44:58.594830+00:00 elapsed_ms=217.508
+ffmpeg -hide_banner -nostdin -y -v error -i 'C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-phase3-du05\runtime\du07-normalization-probe\probe-01\N07_48000-attempt01.wav' -vn -c:a aac -b:a 192k -ar 48000 -ac 2 'C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-phase3-du05\runtime\du07-normalization-probe\probe-01\N07_48000-attempt01.m4a'
+exit=0 stdout_bytes=0 binary_stdout=False stderr=210-ffmpeg.stderr.log
+
+2026-12-15T17:44:58.816172+00:00 elapsed_ms=422.061
+ffmpeg -hide_banner -nostdin -y -v info -i 'C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-phase3-du05\runtime\du07-normalization-probe\probe-01\N07_48000-attempt01.m4a' -af loudnorm=I=-16:TP=-1.5:LRA=11:print_format=json -f null -
+exit=0 stdout_bytes=0 binary_stdout=False stderr=211-ffmpeg.stderr.log
+
+2026-12-15T17:44:59.253952+00:00 elapsed_ms=71.480
+ffmpeg -hide_banner -nostdin -y -v error -xerror -i 'C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-phase3-du05\runtime\du07-normalization-probe\probe-01\N07_48000-attempt01.wav' -f null -
+exit=0 stdout_bytes=0 binary_stdout=False stderr=212-ffmpeg.stderr.log
+
+2026-12-15T17:44:59.327721+00:00 elapsed_ms=79.974
+ffmpeg -hide_banner -nostdin -y -v error -xerror -i 'C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-phase3-du05\runtime\du07-normalization-probe\probe-01\N07_48000-attempt01.m4a' -f null -
+exit=0 stdout_bytes=0 binary_stdout=False stderr=213-ffmpeg.stderr.log
+
+2026-12-15T17:44:59.410532+00:00 elapsed_ms=69.743
+ffmpeg -hide_banner -nostdin -y -v error -i 'C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-phase3-du05\runtime\du07-normalization-probe\probe-01\N07_48000-attempt01.wav' -map 0:a:0 -af 'pan=stereo|c0=c0|c1=c1' -ar 48000 -c:a pcm_f32le -f f32le pipe:1
+exit=0 stdout_bytes=3072000 binary_stdout=True stderr=214-ffmpeg.stderr.log
+
+2026-12-15T17:44:59.488843+00:00 elapsed_ms=85.307
+ffmpeg -hide_banner -nostdin -y -v error -i 'C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-phase3-du05\runtime\du07-normalization-probe\probe-01\N07_48000-attempt01.m4a' -map 0:a:0 -af 'pan=stereo|c0=c0|c1=c1' -ar 48000 -c:a pcm_f32le -f f32le pipe:1
+exit=0 stdout_bytes=3072000 binary_stdout=True stderr=215-ffmpeg.stderr.log
+
+2026-12-15T17:44:59.581733+00:00 elapsed_ms=421.669
+ffmpeg -hide_banner -nostdin -y -v info -i 'C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-phase3-du05\runtime\du07-normalization-probe\probe-01\N07_48000-attempt01.wav' -af loudnorm=I=-16:TP=-1.5:LRA=11:print_format=json -f null -
+exit=0 stdout_bytes=0 binary_stdout=False stderr=216-ffmpeg.stderr.log
+
+2026-12-15T17:45:00.007578+00:00 elapsed_ms=433.946
+ffmpeg -hide_banner -nostdin -y -v info -i 'C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-phase3-du05\runtime\du07-normalization-probe\probe-01\N07_48000-attempt01.m4a' -af loudnorm=I=-16:TP=-1.5:LRA=11:print_format=json -f null -
+exit=0 stdout_bytes=0 binary_stdout=False stderr=217-ffmpeg.stderr.log
+
+2026-12-15T17:45:00.450607+00:00 elapsed_ms=66.848
+ffprobe -v error -show_streams -show_format -of json 'C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-phase3-du05\runtime\du07-normalization-probe\probe-01\N07_48000-attempt01.wav'
+exit=0 stdout_bytes=1943 binary_stdout=False stderr=218-ffprobe.stderr.log
+
+2026-12-15T17:45:00.520906+00:00 elapsed_ms=72.012
+ffprobe -v error -show_streams -show_format -of json 'C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-phase3-du05\runtime\du07-normalization-probe\probe-01\N07_48000-attempt01.m4a'
+exit=0 stdout_bytes=2490 binary_stdout=False stderr=219-ffprobe.stderr.log
+
+2026-12-15T17:45:01.467656+00:00 elapsed_ms=380.761
+ffmpeg -hide_banner -nostdin -y -v error -f lavfi -i 'aevalsrc='"'"'0.03*sin(2*PI*440*t)+0.02*sin(2*PI*1000*t)|0.03*sin(2*PI*440*t)+0.02*sin(2*PI*1000*t)'"'"':s=96000:d=8:c=stereo' -c:a pcm_f32le 'C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-phase3-du05\runtime\du07-normalization-probe\probe-01\N07_96000.wav'
+exit=0 stdout_bytes=0 binary_stdout=False stderr=220-ffmpeg.stderr.log
+
+2026-12-15T17:45:01.860853+00:00 elapsed_ms=65.181
+ffprobe -v error -show_streams -show_format -of json 'C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-phase3-du05\runtime\du07-normalization-probe\probe-01\N07_96000.wav'
+exit=0 stdout_bytes=1974 binary_stdout=False stderr=221-ffprobe.stderr.log
+
+2026-12-15T17:45:01.930796+00:00 elapsed_ms=83.690
+ffmpeg -hide_banner -nostdin -y -v error -i 'C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-phase3-du05\runtime\du07-normalization-probe\probe-01\N07_96000.wav' -map 0:a:0 -af 'pan=stereo|c0=c0|c1=c1,aresample=48000' -ar 48000 -ac 2 -c:a pcm_f32le 'C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-phase3-du05\runtime\du07-normalization-probe\probe-01\N07_96000-canonical.wav'
+exit=0 stdout_bytes=0 binary_stdout=False stderr=222-ffmpeg.stderr.log
+
+2026-12-15T17:45:02.022968+00:00 elapsed_ms=61.870
+ffprobe -v error -show_streams -show_format -of json 'C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-phase3-du05\runtime\du07-normalization-probe\probe-01\N07_96000-canonical.wav'
+exit=0 stdout_bytes=1943 binary_stdout=False stderr=223-ffprobe.stderr.log
+
+2026-12-15T17:45:02.087396+00:00 elapsed_ms=75.904
+ffmpeg -hide_banner -nostdin -y -v error -i 'C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-phase3-du05\runtime\du07-normalization-probe\probe-01\N07_96000-canonical.wav' -map 0:a:0 -af 'pan=stereo|c0=c0|c1=c1' -ar 48000 -c:a pcm_f32le -f f32le pipe:1
+exit=0 stdout_bytes=3072000 binary_stdout=True stderr=224-ffmpeg.stderr.log
+
+2026-12-15T17:45:02.409494+00:00 elapsed_ms=420.501
+ffmpeg -hide_banner -nostdin -y -v info -i 'C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-phase3-du05\runtime\du07-normalization-probe\probe-01\N07_96000-canonical.wav' -af loudnorm=I=-16:TP=-1.5:LRA=11:print_format=json -f null -
+exit=0 stdout_bytes=0 binary_stdout=False stderr=225-ffmpeg.stderr.log
+
+2026-12-15T17:45:02.834928+00:00 elapsed_ms=77.059
+ffmpeg -hide_banner -nostdin -y -v error -i 'C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-phase3-du05\runtime\du07-normalization-probe\probe-01\N07_96000-canonical.wav' -af 'volume=4.650503761666,pan=stereo|c0=c0|c1=c1' -ar 48000 -ac 2 -c:a pcm_f32le 'C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-phase3-du05\runtime\du07-normalization-probe\probe-01\N07_96000-attempt01.wav'
+exit=0 stdout_bytes=0 binary_stdout=False stderr=226-ffmpeg.stderr.log
+
+2026-12-15T17:45:02.915271+00:00 elapsed_ms=73.700
+ffmpeg -hide_banner -nostdin -y -v error -i 'C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-phase3-du05\runtime\du07-normalization-probe\probe-01\N07_96000-attempt01.wav' -map 0:a:0 -af 'pan=stereo|c0=c0|c1=c1' -ar 48000 -c:a pcm_f32le -f f32le pipe:1
+exit=0 stdout_bytes=3072000 binary_stdout=True stderr=227-ffmpeg.stderr.log
+
+2026-12-15T17:45:02.997968+00:00 elapsed_ms=418.389
+ffmpeg -hide_banner -nostdin -y -v info -i 'C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-phase3-du05\runtime\du07-normalization-probe\probe-01\N07_96000-attempt01.wav' -af loudnorm=I=-16:TP=-1.5:LRA=11:print_format=json -f null -
+exit=0 stdout_bytes=0 binary_stdout=False stderr=228-ffmpeg.stderr.log
+
+2026-12-15T17:45:03.419639+00:00 elapsed_ms=217.622
+ffmpeg -hide_banner -nostdin -y -v error -i 'C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-phase3-du05\runtime\du07-normalization-probe\probe-01\N07_96000-attempt01.wav' -vn -c:a aac -b:a 192k -ar 48000 -ac 2 'C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-phase3-du05\runtime\du07-normalization-probe\probe-01\N07_96000-attempt01.m4a'
+exit=0 stdout_bytes=0 binary_stdout=False stderr=229-ffmpeg.stderr.log
+
+2026-12-15T17:45:03.640610+00:00 elapsed_ms=424.218
+ffmpeg -hide_banner -nostdin -y -v info -i 'C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-phase3-du05\runtime\du07-normalization-probe\probe-01\N07_96000-attempt01.m4a' -af loudnorm=I=-16:TP=-1.5:LRA=11:print_format=json -f null -
+exit=0 stdout_bytes=0 binary_stdout=False stderr=230-ffmpeg.stderr.log
+
+2026-12-15T17:45:04.078222+00:00 elapsed_ms=73.484
+ffmpeg -hide_banner -nostdin -y -v error -xerror -i 'C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-phase3-du05\runtime\du07-normalization-probe\probe-01\N07_96000-attempt01.wav' -f null -
+exit=0 stdout_bytes=0 binary_stdout=False stderr=231-ffmpeg.stderr.log
+
+2026-12-15T17:45:04.154988+00:00 elapsed_ms=77.651
+ffmpeg -hide_banner -nostdin -y -v error -xerror -i 'C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-phase3-du05\runtime\du07-normalization-probe\probe-01\N07_96000-attempt01.m4a' -f null -
+exit=0 stdout_bytes=0 binary_stdout=False stderr=232-ffmpeg.stderr.log
+
+2026-12-15T17:45:04.236151+00:00 elapsed_ms=73.746
+ffmpeg -hide_banner -nostdin -y -v error -i 'C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-phase3-du05\runtime\du07-normalization-probe\probe-01\N07_96000-attempt01.wav' -map 0:a:0 -af 'pan=stereo|c0=c0|c1=c1' -ar 48000 -c:a pcm_f32le -f f32le pipe:1
+exit=0 stdout_bytes=3072000 binary_stdout=True stderr=233-ffmpeg.stderr.log
+
+2026-12-15T17:45:04.318161+00:00 elapsed_ms=85.624
+ffmpeg -hide_banner -nostdin -y -v error -i 'C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-phase3-du05\runtime\du07-normalization-probe\probe-01\N07_96000-attempt01.m4a' -map 0:a:0 -af 'pan=stereo|c0=c0|c1=c1' -ar 48000 -c:a pcm_f32le -f f32le pipe:1
+exit=0 stdout_bytes=3072000 binary_stdout=True stderr=234-ffmpeg.stderr.log
+
+2026-12-15T17:45:04.411439+00:00 elapsed_ms=417.197
+ffmpeg -hide_banner -nostdin -y -v info -i 'C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-phase3-du05\runtime\du07-normalization-probe\probe-01\N07_96000-attempt01.wav' -af loudnorm=I=-16:TP=-1.5:LRA=11:print_format=json -f null -
+exit=0 stdout_bytes=0 binary_stdout=False stderr=235-ffmpeg.stderr.log
+
+2026-12-15T17:45:04.832480+00:00 elapsed_ms=433.752
+ffmpeg -hide_banner -nostdin -y -v info -i 'C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-phase3-du05\runtime\du07-normalization-probe\probe-01\N07_96000-attempt01.m4a' -af loudnorm=I=-16:TP=-1.5:LRA=11:print_format=json -f null -
+exit=0 stdout_bytes=0 binary_stdout=False stderr=236-ffmpeg.stderr.log
+
+2026-12-15T17:45:05.276345+00:00 elapsed_ms=68.619
+ffprobe -v error -show_streams -show_format -of json 'C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-phase3-du05\runtime\du07-normalization-probe\probe-01\N07_96000-attempt01.wav'
+exit=0 stdout_bytes=1943 binary_stdout=False stderr=237-ffprobe.stderr.log
+
+2026-12-15T17:45:05.348505+00:00 elapsed_ms=65.032
+ffprobe -v error -show_streams -show_format -of json 'C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-phase3-du05\runtime\du07-normalization-probe\probe-01\N07_96000-attempt01.m4a'
+exit=0 stdout_bytes=2490 binary_stdout=False stderr=238-ffprobe.stderr.log
+
+2026-12-15T17:45:06.268861+00:00 elapsed_ms=369.037
+ffmpeg -hide_banner -nostdin -y -v error -f lavfi -i 'aevalsrc='"'"'0.005*sin(2*PI*440*t)+0.8*sin(2*PI*11000*t)*gte(mod(t,2),1)*lt(mod(t,2),1.002)|0.005*sin(2*PI*440*t)+0.8*sin(2*PI*11000*t)*gte(mod(t,2),1)*lt(mod(t,2),1.002)'"'"':s=44100:d=12:c=stereo' -c:a pcm_f32le 'C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-phase3-du05\runtime\du07-normalization-probe\probe-01\N07_44100_high_crest.wav'
+exit=0 stdout_bytes=0 binary_stdout=False stderr=239-ffmpeg.stderr.log
+
+2026-12-15T17:45:06.648070+00:00 elapsed_ms=60.761
+ffprobe -v error -show_streams -show_format -of json 'C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-phase3-du05\runtime\du07-normalization-probe\probe-01\N07_44100_high_crest.wav'
+exit=0 stdout_bytes=1946 binary_stdout=False stderr=240-ffprobe.stderr.log
+
+2026-12-15T17:45:06.715033+00:00 elapsed_ms=81.679
+ffmpeg -hide_banner -nostdin -y -v error -i 'C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-phase3-du05\runtime\du07-normalization-probe\probe-01\N07_44100_high_crest.wav' -map 0:a:0 -af 'pan=stereo|c0=c0|c1=c1,aresample=48000' -ar 48000 -ac 2 -c:a pcm_f32le 'C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-phase3-du05\runtime\du07-normalization-probe\probe-01\N07_44100_high_crest-canonical.wav'
+exit=0 stdout_bytes=0 binary_stdout=False stderr=241-ffmpeg.stderr.log
+
+2026-12-15T17:45:06.806020+00:00 elapsed_ms=68.736
+ffprobe -v error -show_streams -show_format -of json 'C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-phase3-du05\runtime\du07-normalization-probe\probe-01\N07_44100_high_crest-canonical.wav'
+exit=0 stdout_bytes=1956 binary_stdout=False stderr=242-ffprobe.stderr.log
+
+2026-12-15T17:45:06.877346+00:00 elapsed_ms=85.456
+ffmpeg -hide_banner -nostdin -y -v error -i 'C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-phase3-du05\runtime\du07-normalization-probe\probe-01\N07_44100_high_crest-canonical.wav' -map 0:a:0 -af 'pan=stereo|c0=c0|c1=c1' -ar 48000 -c:a pcm_f32le -f f32le pipe:1
+exit=0 stdout_bytes=4608000 binary_stdout=True stderr=243-ffmpeg.stderr.log
+
+2026-12-15T17:45:07.360783+00:00 elapsed_ms=610.130
+ffmpeg -hide_banner -nostdin -y -v info -i 'C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-phase3-du05\runtime\du07-normalization-probe\probe-01\N07_44100_high_crest-canonical.wav' -af loudnorm=I=-16:TP=-1.5:LRA=11:print_format=json -f null -
+exit=0 stdout_bytes=0 binary_stdout=False stderr=244-ffmpeg.stderr.log
+
+2026-12-15T17:45:07.975812+00:00 elapsed_ms=91.980
+ffmpeg -hide_banner -nostdin -y -v error -i 'C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-phase3-du05\runtime\du07-normalization-probe\probe-01\N07_44100_high_crest-canonical.wav' -af 'volume=1.916461062735,alimiter=limit=0.794328234724:attack=1.0:release=25.0:level=0:latency=1,pan=stereo|c0=c0|c1=c1' -ar 48000 -ac 2 -c:a pcm_f32le 'C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-phase3-du05\runtime\du07-normalization-probe\probe-01\N07_44100_high_crest-attempt01.wav'
+exit=0 stdout_bytes=0 binary_stdout=False stderr=245-ffmpeg.stderr.log
+
+2026-12-15T17:45:08.071079+00:00 elapsed_ms=79.101
+ffmpeg -hide_banner -nostdin -y -v error -i 'C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-phase3-du05\runtime\du07-normalization-probe\probe-01\N07_44100_high_crest-attempt01.wav' -map 0:a:0 -af 'pan=stereo|c0=c0|c1=c1' -ar 48000 -c:a pcm_f32le -f f32le pipe:1
+exit=0 stdout_bytes=4608000 binary_stdout=True stderr=246-ffmpeg.stderr.log
+
+2026-12-15T17:45:08.160969+00:00 elapsed_ms=609.629
+ffmpeg -hide_banner -nostdin -y -v info -i 'C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-phase3-du05\runtime\du07-normalization-probe\probe-01\N07_44100_high_crest-attempt01.wav' -af loudnorm=I=-16:TP=-1.5:LRA=11:print_format=json -f null -
+exit=0 stdout_bytes=0 binary_stdout=False stderr=247-ffmpeg.stderr.log
+
+2026-12-15T17:45:08.781845+00:00 elapsed_ms=95.450
+ffmpeg -hide_banner -nostdin -y -v error -i 'C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-phase3-du05\runtime\du07-normalization-probe\probe-01\N07_44100_high_crest-canonical.wav' -af 'volume=3.672823004981,alimiter=limit=0.794328234724:attack=1.0:release=25.0:level=0:latency=1,pan=stereo|c0=c0|c1=c1' -ar 48000 -ac 2 -c:a pcm_f32le 'C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-phase3-du05\runtime\du07-normalization-probe\probe-01\N07_44100_high_crest-attempt02.wav'
+exit=0 stdout_bytes=0 binary_stdout=False stderr=248-ffmpeg.stderr.log
+
+2026-12-15T17:45:08.880791+00:00 elapsed_ms=74.922
+ffmpeg -hide_banner -nostdin -y -v error -i 'C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-phase3-du05\runtime\du07-normalization-probe\probe-01\N07_44100_high_crest-attempt02.wav' -map 0:a:0 -af 'pan=stereo|c0=c0|c1=c1' -ar 48000 -c:a pcm_f32le -f f32le pipe:1
+exit=0 stdout_bytes=4608000 binary_stdout=True stderr=249-ffmpeg.stderr.log
+
+2026-12-15T17:45:08.968131+00:00 elapsed_ms=598.995
+ffmpeg -hide_banner -nostdin -y -v info -i 'C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-phase3-du05\runtime\du07-normalization-probe\probe-01\N07_44100_high_crest-attempt02.wav' -af loudnorm=I=-16:TP=-1.5:LRA=11:print_format=json -f null -
+exit=0 stdout_bytes=0 binary_stdout=False stderr=250-ffmpeg.stderr.log
+
+2026-12-15T17:45:09.579577+00:00 elapsed_ms=89.067
+ffmpeg -hide_banner -nostdin -y -v error -i 'C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-phase3-du05\runtime\du07-normalization-probe\probe-01\N07_44100_high_crest-canonical.wav' -af 'volume=14.537843856077,alimiter=limit=0.794328234724:attack=1.0:release=25.0:level=0:latency=1,pan=stereo|c0=c0|c1=c1' -ar 48000 -ac 2 -c:a pcm_f32le 'C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-phase3-du05\runtime\du07-normalization-probe\probe-01\N07_44100_high_crest-attempt03.wav'
+exit=0 stdout_bytes=0 binary_stdout=False stderr=251-ffmpeg.stderr.log
+
+2026-12-15T17:45:09.671733+00:00 elapsed_ms=78.251
+ffmpeg -hide_banner -nostdin -y -v error -i 'C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-phase3-du05\runtime\du07-normalization-probe\probe-01\N07_44100_high_crest-attempt03.wav' -map 0:a:0 -af 'pan=stereo|c0=c0|c1=c1' -ar 48000 -c:a pcm_f32le -f f32le pipe:1
+exit=0 stdout_bytes=4608000 binary_stdout=True stderr=252-ffmpeg.stderr.log
+
+2026-12-15T17:45:09.761671+00:00 elapsed_ms=610.312
+ffmpeg -hide_banner -nostdin -y -v info -i 'C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-phase3-du05\runtime\du07-normalization-probe\probe-01\N07_44100_high_crest-attempt03.wav' -af loudnorm=I=-16:TP=-1.5:LRA=11:print_format=json -f null -
+exit=0 stdout_bytes=0 binary_stdout=False stderr=253-ffmpeg.stderr.log
+
+2026-12-15T17:45:10.387017+00:00 elapsed_ms=93.689
+ffmpeg -hide_banner -nostdin -y -v error -i 'C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-phase3-du05\runtime\du07-normalization-probe\probe-01\N07_44100_high_crest-canonical.wav' -af 'volume=30.304002977884,alimiter=limit=0.794328234724:attack=1.0:release=25.0:level=0:latency=1,pan=stereo|c0=c0|c1=c1' -ar 48000 -ac 2 -c:a pcm_f32le 'C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-phase3-du05\runtime\du07-normalization-probe\probe-01\N07_44100_high_crest-attempt04.wav'
+exit=0 stdout_bytes=0 binary_stdout=False stderr=254-ffmpeg.stderr.log
+
+2026-12-15T17:45:10.483719+00:00 elapsed_ms=83.769
+ffmpeg -hide_banner -nostdin -y -v error -i 'C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-phase3-du05\runtime\du07-normalization-probe\probe-01\N07_44100_high_crest-attempt04.wav' -map 0:a:0 -af 'pan=stereo|c0=c0|c1=c1' -ar 48000 -c:a pcm_f32le -f f32le pipe:1
+exit=0 stdout_bytes=4608000 binary_stdout=True stderr=255-ffmpeg.stderr.log
+
+2026-12-15T17:45:10.580063+00:00 elapsed_ms=614.238
+ffmpeg -hide_banner -nostdin -y -v info -i 'C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-phase3-du05\runtime\du07-normalization-probe\probe-01\N07_44100_high_crest-attempt04.wav' -af loudnorm=I=-16:TP=-1.5:LRA=11:print_format=json -f null -
+exit=0 stdout_bytes=0 binary_stdout=False stderr=256-ffmpeg.stderr.log
+
+2026-12-15T17:45:11.205666+00:00 elapsed_ms=86.915
+ffmpeg -hide_banner -nostdin -y -v error -i 'C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-phase3-du05\runtime\du07-normalization-probe\probe-01\N07_44100_high_crest-canonical.wav' -af 'volume=33.573761424295,alimiter=limit=0.794328234724:attack=1.0:release=25.0:level=0:latency=1,pan=stereo|c0=c0|c1=c1' -ar 48000 -ac 2 -c:a pcm_f32le 'C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-phase3-du05\runtime\du07-normalization-probe\probe-01\N07_44100_high_crest-attempt05.wav'
+exit=0 stdout_bytes=0 binary_stdout=False stderr=257-ffmpeg.stderr.log
+
+2026-12-15T17:45:11.296175+00:00 elapsed_ms=81.161
+ffmpeg -hide_banner -nostdin -y -v error -i 'C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-phase3-du05\runtime\du07-normalization-probe\probe-01\N07_44100_high_crest-attempt05.wav' -map 0:a:0 -af 'pan=stereo|c0=c0|c1=c1' -ar 48000 -c:a pcm_f32le -f f32le pipe:1
+exit=0 stdout_bytes=4608000 binary_stdout=True stderr=258-ffmpeg.stderr.log
+
+2026-12-15T17:45:11.389929+00:00 elapsed_ms=594.691
+ffmpeg -hide_banner -nostdin -y -v info -i 'C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-phase3-du05\runtime\du07-normalization-probe\probe-01\N07_44100_high_crest-attempt05.wav' -af loudnorm=I=-16:TP=-1.5:LRA=11:print_format=json -f null -
+exit=0 stdout_bytes=0 binary_stdout=False stderr=259-ffmpeg.stderr.log
+
+2026-12-15T17:45:11.989611+00:00 elapsed_ms=294.228
+ffmpeg -hide_banner -nostdin -y -v error -i 'C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-phase3-du05\runtime\du07-normalization-probe\probe-01\N07_44100_high_crest-attempt05.wav' -vn -c:a aac -b:a 192k -ar 48000 -ac 2 'C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-phase3-du05\runtime\du07-normalization-probe\probe-01\N07_44100_high_crest-attempt05.m4a'
+exit=0 stdout_bytes=0 binary_stdout=False stderr=260-ffmpeg.stderr.log
+
+2026-12-15T17:45:12.286184+00:00 elapsed_ms=616.971
+ffmpeg -hide_banner -nostdin -y -v info -i 'C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-phase3-du05\runtime\du07-normalization-probe\probe-01\N07_44100_high_crest-attempt05.m4a' -af loudnorm=I=-16:TP=-1.5:LRA=11:print_format=json -f null -
+exit=0 stdout_bytes=0 binary_stdout=False stderr=261-ffmpeg.stderr.log
+
+2026-12-15T17:45:12.922236+00:00 elapsed_ms=70.372
+ffmpeg -hide_banner -nostdin -y -v error -xerror -i 'C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-phase3-du05\runtime\du07-normalization-probe\probe-01\N07_44100_high_crest-attempt05.wav' -f null -
+exit=0 stdout_bytes=0 binary_stdout=False stderr=262-ffmpeg.stderr.log
+
+2026-12-15T17:45:12.994980+00:00 elapsed_ms=81.484
+ffmpeg -hide_banner -nostdin -y -v error -xerror -i 'C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-phase3-du05\runtime\du07-normalization-probe\probe-01\N07_44100_high_crest-attempt05.m4a' -f null -
+exit=0 stdout_bytes=0 binary_stdout=False stderr=263-ffmpeg.stderr.log
+
+2026-12-15T17:45:13.079951+00:00 elapsed_ms=76.463
+ffmpeg -hide_banner -nostdin -y -v error -i 'C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-phase3-du05\runtime\du07-normalization-probe\probe-01\N07_44100_high_crest-attempt05.wav' -map 0:a:0 -af 'pan=stereo|c0=c0|c1=c1' -ar 48000 -c:a pcm_f32le -f f32le pipe:1
+exit=0 stdout_bytes=4608000 binary_stdout=True stderr=264-ffmpeg.stderr.log
+
+2026-12-15T17:45:13.167102+00:00 elapsed_ms=81.320
+ffmpeg -hide_banner -nostdin -y -v error -i 'C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-phase3-du05\runtime\du07-normalization-probe\probe-01\N07_44100_high_crest-attempt05.m4a' -map 0:a:0 -af 'pan=stereo|c0=c0|c1=c1' -ar 48000 -c:a pcm_f32le -f f32le pipe:1
+exit=0 stdout_bytes=4608000 binary_stdout=True stderr=265-ffmpeg.stderr.log
+
+2026-12-15T17:45:13.258833+00:00 elapsed_ms=601.449
+ffmpeg -hide_banner -nostdin -y -v info -i 'C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-phase3-du05\runtime\du07-normalization-probe\probe-01\N07_44100_high_crest-attempt05.wav' -af loudnorm=I=-16:TP=-1.5:LRA=11:print_format=json -f null -
+exit=0 stdout_bytes=0 binary_stdout=False stderr=266-ffmpeg.stderr.log
+
+2026-12-15T17:45:13.862953+00:00 elapsed_ms=617.545
+ffmpeg -hide_banner -nostdin -y -v info -i 'C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-phase3-du05\runtime\du07-normalization-probe\probe-01\N07_44100_high_crest-attempt05.m4a' -af loudnorm=I=-16:TP=-1.5:LRA=11:print_format=json -f null -
+exit=0 stdout_bytes=0 binary_stdout=False stderr=267-ffmpeg.stderr.log
+
+2026-12-15T17:45:14.492451+00:00 elapsed_ms=66.599
+ffprobe -v error -show_streams -show_format -of json 'C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-phase3-du05\runtime\du07-normalization-probe\probe-01\N07_44100_high_crest-attempt05.wav'
+exit=0 stdout_bytes=1956 binary_stdout=False stderr=268-ffprobe.stderr.log
+
+2026-12-15T17:45:14.563267+00:00 elapsed_ms=70.136
+ffprobe -v error -show_streams -show_format -of json 'C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-phase3-du05\runtime\du07-normalization-probe\probe-01\N07_44100_high_crest-attempt05.m4a'
+exit=0 stdout_bytes=2503 binary_stdout=False stderr=269-ffprobe.stderr.log
+

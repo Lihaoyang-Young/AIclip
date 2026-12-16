@@ -1,0 +1,643 @@
+..F............................E.E.E.E.E.E.E.E.E.E.E.E.................. [ 83%]
+............                                                             [100%]
+=================================== ERRORS ====================================
+_ ERROR at teardown of test_r003_all_numeric_entrypoints_raise_typed_finite_errors[10000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000-target_i_lufs] _
+
+request = <SubRequest 'capture_commands' for <Function test_r003_all_numeric_entrypoints_raise_typed_finite_errors[1000000000000...000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000-target_i_lufs]>>
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x000001DC07F23150>
+
+    @pytest.fixture(autouse=True)
+    def capture_commands(request, monkeypatch):
+        popen = subprocess.Popen
+        children = []
+    
+        def track(*args, **kwargs):
+            child = popen(*args, **kwargs)
+            children.append((args[0] if args else kwargs["args"], child))
+            return child
+    
+        monkeypatch.setattr(subprocess, "Popen", track)
+        yield
+>       emit("commands-" + request.node.name,
+             children=[dict(argv=[str(t) for t in argv], pid=child.pid, rc=child.poll())
+                       for argv, child in children])
+
+tests\p3\test_du07_dsp_review_fixes.py:50: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+tests\p3\test_du07_dsp_review_fixes.py:34: in emit
+    (directory / (re.sub(r"[^a-zA-Z0-9_.-]", "_", name) + ".json")).write_text(
+C:\Program Files\WindowsApps\PythonSoftwareFoundation.Python.3.13_3.13.3824.0_x64__qbz5n2kfra8p0\Lib\pathlib\_local.py:555: in write_text
+    return PathBase.write_text(self, data, encoding, errors, newline)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+C:\Program Files\WindowsApps\PythonSoftwareFoundation.Python.3.13_3.13.3824.0_x64__qbz5n2kfra8p0\Lib\pathlib\_abc.py:651: in write_text
+    with self.open(mode='w', encoding=encoding, errors=errors, newline=newline) as f:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = WindowsPath('docs/evidence/DU-07/dsp-review-fixes-20261216/fixes-01-records/commands-test_r003_all_numeric_entrypoints...0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000-target_i_lufs_.json')
+mode = 'w', buffering = -1, encoding = 'utf-8', errors = None, newline = None
+
+    def open(self, mode='r', buffering=-1, encoding=None,
+             errors=None, newline=None):
+        """
+        Open the file pointed to by this path and return a file object, as
+        the built-in open() function does.
+        """
+        if "b" not in mode:
+            encoding = io.text_encoding(encoding)
+>       return io.open(self, mode, buffering, encoding, errors, newline)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       FileNotFoundError: [Errno 2] No such file or directory: 'docs\\evidence\\DU-07\\dsp-review-fixes-20261216\\fixes-01-records\\commands-test_r003_all_numeric_entrypoints_raise_typed_finite_errors_10000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000-target_i_lufs_.json'
+
+C:\Program Files\WindowsApps\PythonSoftwareFoundation.Python.3.13_3.13.3824.0_x64__qbz5n2kfra8p0\Lib\pathlib\_local.py:537: FileNotFoundError
+_ ERROR at teardown of test_r003_all_numeric_entrypoints_raise_typed_finite_errors[10000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000-target_tp_dbtp] _
+
+request = <SubRequest 'capture_commands' for <Function test_r003_all_numeric_entrypoints_raise_typed_finite_errors[1000000000000...00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000-target_tp_dbtp]>>
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x000001DC08D17E70>
+
+    @pytest.fixture(autouse=True)
+    def capture_commands(request, monkeypatch):
+        popen = subprocess.Popen
+        children = []
+    
+        def track(*args, **kwargs):
+            child = popen(*args, **kwargs)
+            children.append((args[0] if args else kwargs["args"], child))
+            return child
+    
+        monkeypatch.setattr(subprocess, "Popen", track)
+        yield
+>       emit("commands-" + request.node.name,
+             children=[dict(argv=[str(t) for t in argv], pid=child.pid, rc=child.poll())
+                       for argv, child in children])
+
+tests\p3\test_du07_dsp_review_fixes.py:50: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+tests\p3\test_du07_dsp_review_fixes.py:34: in emit
+    (directory / (re.sub(r"[^a-zA-Z0-9_.-]", "_", name) + ".json")).write_text(
+C:\Program Files\WindowsApps\PythonSoftwareFoundation.Python.3.13_3.13.3824.0_x64__qbz5n2kfra8p0\Lib\pathlib\_local.py:555: in write_text
+    return PathBase.write_text(self, data, encoding, errors, newline)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+C:\Program Files\WindowsApps\PythonSoftwareFoundation.Python.3.13_3.13.3824.0_x64__qbz5n2kfra8p0\Lib\pathlib\_abc.py:651: in write_text
+    with self.open(mode='w', encoding=encoding, errors=errors, newline=newline) as f:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = WindowsPath('docs/evidence/DU-07/dsp-review-fixes-20261216/fixes-01-records/commands-test_r003_all_numeric_entrypoints...000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000-target_tp_dbtp_.json')
+mode = 'w', buffering = -1, encoding = 'utf-8', errors = None, newline = None
+
+    def open(self, mode='r', buffering=-1, encoding=None,
+             errors=None, newline=None):
+        """
+        Open the file pointed to by this path and return a file object, as
+        the built-in open() function does.
+        """
+        if "b" not in mode:
+            encoding = io.text_encoding(encoding)
+>       return io.open(self, mode, buffering, encoding, errors, newline)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       FileNotFoundError: [Errno 2] No such file or directory: 'docs\\evidence\\DU-07\\dsp-review-fixes-20261216\\fixes-01-records\\commands-test_r003_all_numeric_entrypoints_raise_typed_finite_errors_10000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000-target_tp_dbtp_.json'
+
+C:\Program Files\WindowsApps\PythonSoftwareFoundation.Python.3.13_3.13.3824.0_x64__qbz5n2kfra8p0\Lib\pathlib\_local.py:537: FileNotFoundError
+_ ERROR at teardown of test_r003_all_numeric_entrypoints_raise_typed_finite_errors[10000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000-target_lra_lu] _
+
+request = <SubRequest 'capture_commands' for <Function test_r003_all_numeric_entrypoints_raise_typed_finite_errors[1000000000000...000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000-target_lra_lu]>>
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x000001DC08D17C40>
+
+    @pytest.fixture(autouse=True)
+    def capture_commands(request, monkeypatch):
+        popen = subprocess.Popen
+        children = []
+    
+        def track(*args, **kwargs):
+            child = popen(*args, **kwargs)
+            children.append((args[0] if args else kwargs["args"], child))
+            return child
+    
+        monkeypatch.setattr(subprocess, "Popen", track)
+        yield
+>       emit("commands-" + request.node.name,
+             children=[dict(argv=[str(t) for t in argv], pid=child.pid, rc=child.poll())
+                       for argv, child in children])
+
+tests\p3\test_du07_dsp_review_fixes.py:50: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+tests\p3\test_du07_dsp_review_fixes.py:34: in emit
+    (directory / (re.sub(r"[^a-zA-Z0-9_.-]", "_", name) + ".json")).write_text(
+C:\Program Files\WindowsApps\PythonSoftwareFoundation.Python.3.13_3.13.3824.0_x64__qbz5n2kfra8p0\Lib\pathlib\_local.py:555: in write_text
+    return PathBase.write_text(self, data, encoding, errors, newline)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+C:\Program Files\WindowsApps\PythonSoftwareFoundation.Python.3.13_3.13.3824.0_x64__qbz5n2kfra8p0\Lib\pathlib\_abc.py:651: in write_text
+    with self.open(mode='w', encoding=encoding, errors=errors, newline=newline) as f:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = WindowsPath('docs/evidence/DU-07/dsp-review-fixes-20261216/fixes-01-records/commands-test_r003_all_numeric_entrypoints...0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000-target_lra_lu_.json')
+mode = 'w', buffering = -1, encoding = 'utf-8', errors = None, newline = None
+
+    def open(self, mode='r', buffering=-1, encoding=None,
+             errors=None, newline=None):
+        """
+        Open the file pointed to by this path and return a file object, as
+        the built-in open() function does.
+        """
+        if "b" not in mode:
+            encoding = io.text_encoding(encoding)
+>       return io.open(self, mode, buffering, encoding, errors, newline)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       FileNotFoundError: [Errno 2] No such file or directory: 'docs\\evidence\\DU-07\\dsp-review-fixes-20261216\\fixes-01-records\\commands-test_r003_all_numeric_entrypoints_raise_typed_finite_errors_10000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000-target_lra_lu_.json'
+
+C:\Program Files\WindowsApps\PythonSoftwareFoundation.Python.3.13_3.13.3824.0_x64__qbz5n2kfra8p0\Lib\pathlib\_local.py:537: FileNotFoundError
+_ ERROR at teardown of test_r003_all_numeric_entrypoints_raise_typed_finite_errors[10000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000-timeout] _
+
+request = <SubRequest 'capture_commands' for <Function test_r003_all_numeric_entrypoints_raise_typed_finite_errors[1000000000000...000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000-timeout]>>
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x000001DC07F23EE0>
+
+    @pytest.fixture(autouse=True)
+    def capture_commands(request, monkeypatch):
+        popen = subprocess.Popen
+        children = []
+    
+        def track(*args, **kwargs):
+            child = popen(*args, **kwargs)
+            children.append((args[0] if args else kwargs["args"], child))
+            return child
+    
+        monkeypatch.setattr(subprocess, "Popen", track)
+        yield
+>       emit("commands-" + request.node.name,
+             children=[dict(argv=[str(t) for t in argv], pid=child.pid, rc=child.poll())
+                       for argv, child in children])
+
+tests\p3\test_du07_dsp_review_fixes.py:50: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+tests\p3\test_du07_dsp_review_fixes.py:34: in emit
+    (directory / (re.sub(r"[^a-zA-Z0-9_.-]", "_", name) + ".json")).write_text(
+C:\Program Files\WindowsApps\PythonSoftwareFoundation.Python.3.13_3.13.3824.0_x64__qbz5n2kfra8p0\Lib\pathlib\_local.py:555: in write_text
+    return PathBase.write_text(self, data, encoding, errors, newline)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+C:\Program Files\WindowsApps\PythonSoftwareFoundation.Python.3.13_3.13.3824.0_x64__qbz5n2kfra8p0\Lib\pathlib\_abc.py:651: in write_text
+    with self.open(mode='w', encoding=encoding, errors=errors, newline=newline) as f:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = WindowsPath('docs/evidence/DU-07/dsp-review-fixes-20261216/fixes-01-records/commands-test_r003_all_numeric_entrypoints...0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000-timeout_.json')
+mode = 'w', buffering = -1, encoding = 'utf-8', errors = None, newline = None
+
+    def open(self, mode='r', buffering=-1, encoding=None,
+             errors=None, newline=None):
+        """
+        Open the file pointed to by this path and return a file object, as
+        the built-in open() function does.
+        """
+        if "b" not in mode:
+            encoding = io.text_encoding(encoding)
+>       return io.open(self, mode, buffering, encoding, errors, newline)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       FileNotFoundError: [Errno 2] No such file or directory: 'docs\\evidence\\DU-07\\dsp-review-fixes-20261216\\fixes-01-records\\commands-test_r003_all_numeric_entrypoints_raise_typed_finite_errors_10000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000-timeout_.json'
+
+C:\Program Files\WindowsApps\PythonSoftwareFoundation.Python.3.13_3.13.3824.0_x64__qbz5n2kfra8p0\Lib\pathlib\_local.py:537: FileNotFoundError
+_ ERROR at teardown of test_r003_all_numeric_entrypoints_raise_typed_finite_errors[10000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000-keyframe] _
+
+request = <SubRequest 'capture_commands' for <Function test_r003_all_numeric_entrypoints_raise_typed_finite_errors[1000000000000...00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000-keyframe]>>
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x000001DC08D156A0>
+
+    @pytest.fixture(autouse=True)
+    def capture_commands(request, monkeypatch):
+        popen = subprocess.Popen
+        children = []
+    
+        def track(*args, **kwargs):
+            child = popen(*args, **kwargs)
+            children.append((args[0] if args else kwargs["args"], child))
+            return child
+    
+        monkeypatch.setattr(subprocess, "Popen", track)
+        yield
+>       emit("commands-" + request.node.name,
+             children=[dict(argv=[str(t) for t in argv], pid=child.pid, rc=child.poll())
+                       for argv, child in children])
+
+tests\p3\test_du07_dsp_review_fixes.py:50: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+tests\p3\test_du07_dsp_review_fixes.py:34: in emit
+    (directory / (re.sub(r"[^a-zA-Z0-9_.-]", "_", name) + ".json")).write_text(
+C:\Program Files\WindowsApps\PythonSoftwareFoundation.Python.3.13_3.13.3824.0_x64__qbz5n2kfra8p0\Lib\pathlib\_local.py:555: in write_text
+    return PathBase.write_text(self, data, encoding, errors, newline)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+C:\Program Files\WindowsApps\PythonSoftwareFoundation.Python.3.13_3.13.3824.0_x64__qbz5n2kfra8p0\Lib\pathlib\_abc.py:651: in write_text
+    with self.open(mode='w', encoding=encoding, errors=errors, newline=newline) as f:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = WindowsPath('docs/evidence/DU-07/dsp-review-fixes-20261216/fixes-01-records/commands-test_r003_all_numeric_entrypoints...000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000-keyframe_.json')
+mode = 'w', buffering = -1, encoding = 'utf-8', errors = None, newline = None
+
+    def open(self, mode='r', buffering=-1, encoding=None,
+             errors=None, newline=None):
+        """
+        Open the file pointed to by this path and return a file object, as
+        the built-in open() function does.
+        """
+        if "b" not in mode:
+            encoding = io.text_encoding(encoding)
+>       return io.open(self, mode, buffering, encoding, errors, newline)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       FileNotFoundError: [Errno 2] No such file or directory: 'docs\\evidence\\DU-07\\dsp-review-fixes-20261216\\fixes-01-records\\commands-test_r003_all_numeric_entrypoints_raise_typed_finite_errors_10000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000-keyframe_.json'
+
+C:\Program Files\WindowsApps\PythonSoftwareFoundation.Python.3.13_3.13.3824.0_x64__qbz5n2kfra8p0\Lib\pathlib\_local.py:537: FileNotFoundError
+_ ERROR at teardown of test_r003_all_numeric_entrypoints_raise_typed_finite_errors[10000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000-default_gain] _
+
+request = <SubRequest 'capture_commands' for <Function test_r003_all_numeric_entrypoints_raise_typed_finite_errors[1000000000000...0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000-default_gain]>>
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x000001DC07F231C0>
+
+    @pytest.fixture(autouse=True)
+    def capture_commands(request, monkeypatch):
+        popen = subprocess.Popen
+        children = []
+    
+        def track(*args, **kwargs):
+            child = popen(*args, **kwargs)
+            children.append((args[0] if args else kwargs["args"], child))
+            return child
+    
+        monkeypatch.setattr(subprocess, "Popen", track)
+        yield
+>       emit("commands-" + request.node.name,
+             children=[dict(argv=[str(t) for t in argv], pid=child.pid, rc=child.poll())
+                       for argv, child in children])
+
+tests\p3\test_du07_dsp_review_fixes.py:50: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+tests\p3\test_du07_dsp_review_fixes.py:34: in emit
+    (directory / (re.sub(r"[^a-zA-Z0-9_.-]", "_", name) + ".json")).write_text(
+C:\Program Files\WindowsApps\PythonSoftwareFoundation.Python.3.13_3.13.3824.0_x64__qbz5n2kfra8p0\Lib\pathlib\_local.py:555: in write_text
+    return PathBase.write_text(self, data, encoding, errors, newline)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+C:\Program Files\WindowsApps\PythonSoftwareFoundation.Python.3.13_3.13.3824.0_x64__qbz5n2kfra8p0\Lib\pathlib\_abc.py:651: in write_text
+    with self.open(mode='w', encoding=encoding, errors=errors, newline=newline) as f:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = WindowsPath('docs/evidence/DU-07/dsp-review-fixes-20261216/fixes-01-records/commands-test_r003_all_numeric_entrypoints...00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000-default_gain_.json')
+mode = 'w', buffering = -1, encoding = 'utf-8', errors = None, newline = None
+
+    def open(self, mode='r', buffering=-1, encoding=None,
+             errors=None, newline=None):
+        """
+        Open the file pointed to by this path and return a file object, as
+        the built-in open() function does.
+        """
+        if "b" not in mode:
+            encoding = io.text_encoding(encoding)
+>       return io.open(self, mode, buffering, encoding, errors, newline)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       FileNotFoundError: [Errno 2] No such file or directory: 'docs\\evidence\\DU-07\\dsp-review-fixes-20261216\\fixes-01-records\\commands-test_r003_all_numeric_entrypoints_raise_typed_finite_errors_10000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000-default_gain_.json'
+
+C:\Program Files\WindowsApps\PythonSoftwareFoundation.Python.3.13_3.13.3824.0_x64__qbz5n2kfra8p0\Lib\pathlib\_local.py:537: FileNotFoundError
+_ ERROR at teardown of test_r003_all_numeric_entrypoints_raise_typed_finite_errors[-10000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000-target_i_lufs] _
+
+request = <SubRequest 'capture_commands' for <Function test_r003_all_numeric_entrypoints_raise_typed_finite_errors[-100000000000...000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000-target_i_lufs]>>
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x000001DC07F22C10>
+
+    @pytest.fixture(autouse=True)
+    def capture_commands(request, monkeypatch):
+        popen = subprocess.Popen
+        children = []
+    
+        def track(*args, **kwargs):
+            child = popen(*args, **kwargs)
+            children.append((args[0] if args else kwargs["args"], child))
+            return child
+    
+        monkeypatch.setattr(subprocess, "Popen", track)
+        yield
+>       emit("commands-" + request.node.name,
+             children=[dict(argv=[str(t) for t in argv], pid=child.pid, rc=child.poll())
+                       for argv, child in children])
+
+tests\p3\test_du07_dsp_review_fixes.py:50: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+tests\p3\test_du07_dsp_review_fixes.py:34: in emit
+    (directory / (re.sub(r"[^a-zA-Z0-9_.-]", "_", name) + ".json")).write_text(
+C:\Program Files\WindowsApps\PythonSoftwareFoundation.Python.3.13_3.13.3824.0_x64__qbz5n2kfra8p0\Lib\pathlib\_local.py:555: in write_text
+    return PathBase.write_text(self, data, encoding, errors, newline)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+C:\Program Files\WindowsApps\PythonSoftwareFoundation.Python.3.13_3.13.3824.0_x64__qbz5n2kfra8p0\Lib\pathlib\_abc.py:651: in write_text
+    with self.open(mode='w', encoding=encoding, errors=errors, newline=newline) as f:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = WindowsPath('docs/evidence/DU-07/dsp-review-fixes-20261216/fixes-01-records/commands-test_r003_all_numeric_entrypoints...0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000-target_i_lufs_.json')
+mode = 'w', buffering = -1, encoding = 'utf-8', errors = None, newline = None
+
+    def open(self, mode='r', buffering=-1, encoding=None,
+             errors=None, newline=None):
+        """
+        Open the file pointed to by this path and return a file object, as
+        the built-in open() function does.
+        """
+        if "b" not in mode:
+            encoding = io.text_encoding(encoding)
+>       return io.open(self, mode, buffering, encoding, errors, newline)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       FileNotFoundError: [Errno 2] No such file or directory: 'docs\\evidence\\DU-07\\dsp-review-fixes-20261216\\fixes-01-records\\commands-test_r003_all_numeric_entrypoints_raise_typed_finite_errors_-10000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000-target_i_lufs_.json'
+
+C:\Program Files\WindowsApps\PythonSoftwareFoundation.Python.3.13_3.13.3824.0_x64__qbz5n2kfra8p0\Lib\pathlib\_local.py:537: FileNotFoundError
+_ ERROR at teardown of test_r003_all_numeric_entrypoints_raise_typed_finite_errors[-10000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000-target_tp_dbtp] _
+
+request = <SubRequest 'capture_commands' for <Function test_r003_all_numeric_entrypoints_raise_typed_finite_errors[-100000000000...00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000-target_tp_dbtp]>>
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x000001DC08D141A0>
+
+    @pytest.fixture(autouse=True)
+    def capture_commands(request, monkeypatch):
+        popen = subprocess.Popen
+        children = []
+    
+        def track(*args, **kwargs):
+            child = popen(*args, **kwargs)
+            children.append((args[0] if args else kwargs["args"], child))
+            return child
+    
+        monkeypatch.setattr(subprocess, "Popen", track)
+        yield
+>       emit("commands-" + request.node.name,
+             children=[dict(argv=[str(t) for t in argv], pid=child.pid, rc=child.poll())
+                       for argv, child in children])
+
+tests\p3\test_du07_dsp_review_fixes.py:50: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+tests\p3\test_du07_dsp_review_fixes.py:34: in emit
+    (directory / (re.sub(r"[^a-zA-Z0-9_.-]", "_", name) + ".json")).write_text(
+C:\Program Files\WindowsApps\PythonSoftwareFoundation.Python.3.13_3.13.3824.0_x64__qbz5n2kfra8p0\Lib\pathlib\_local.py:555: in write_text
+    return PathBase.write_text(self, data, encoding, errors, newline)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+C:\Program Files\WindowsApps\PythonSoftwareFoundation.Python.3.13_3.13.3824.0_x64__qbz5n2kfra8p0\Lib\pathlib\_abc.py:651: in write_text
+    with self.open(mode='w', encoding=encoding, errors=errors, newline=newline) as f:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = WindowsPath('docs/evidence/DU-07/dsp-review-fixes-20261216/fixes-01-records/commands-test_r003_all_numeric_entrypoints...000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000-target_tp_dbtp_.json')
+mode = 'w', buffering = -1, encoding = 'utf-8', errors = None, newline = None
+
+    def open(self, mode='r', buffering=-1, encoding=None,
+             errors=None, newline=None):
+        """
+        Open the file pointed to by this path and return a file object, as
+        the built-in open() function does.
+        """
+        if "b" not in mode:
+            encoding = io.text_encoding(encoding)
+>       return io.open(self, mode, buffering, encoding, errors, newline)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       FileNotFoundError: [Errno 2] No such file or directory: 'docs\\evidence\\DU-07\\dsp-review-fixes-20261216\\fixes-01-records\\commands-test_r003_all_numeric_entrypoints_raise_typed_finite_errors_-10000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000-target_tp_dbtp_.json'
+
+C:\Program Files\WindowsApps\PythonSoftwareFoundation.Python.3.13_3.13.3824.0_x64__qbz5n2kfra8p0\Lib\pathlib\_local.py:537: FileNotFoundError
+_ ERROR at teardown of test_r003_all_numeric_entrypoints_raise_typed_finite_errors[-10000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000-target_lra_lu] _
+
+request = <SubRequest 'capture_commands' for <Function test_r003_all_numeric_entrypoints_raise_typed_finite_errors[-100000000000...000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000-target_lra_lu]>>
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x000001DC08D154E0>
+
+    @pytest.fixture(autouse=True)
+    def capture_commands(request, monkeypatch):
+        popen = subprocess.Popen
+        children = []
+    
+        def track(*args, **kwargs):
+            child = popen(*args, **kwargs)
+            children.append((args[0] if args else kwargs["args"], child))
+            return child
+    
+        monkeypatch.setattr(subprocess, "Popen", track)
+        yield
+>       emit("commands-" + request.node.name,
+             children=[dict(argv=[str(t) for t in argv], pid=child.pid, rc=child.poll())
+                       for argv, child in children])
+
+tests\p3\test_du07_dsp_review_fixes.py:50: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+tests\p3\test_du07_dsp_review_fixes.py:34: in emit
+    (directory / (re.sub(r"[^a-zA-Z0-9_.-]", "_", name) + ".json")).write_text(
+C:\Program Files\WindowsApps\PythonSoftwareFoundation.Python.3.13_3.13.3824.0_x64__qbz5n2kfra8p0\Lib\pathlib\_local.py:555: in write_text
+    return PathBase.write_text(self, data, encoding, errors, newline)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+C:\Program Files\WindowsApps\PythonSoftwareFoundation.Python.3.13_3.13.3824.0_x64__qbz5n2kfra8p0\Lib\pathlib\_abc.py:651: in write_text
+    with self.open(mode='w', encoding=encoding, errors=errors, newline=newline) as f:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = WindowsPath('docs/evidence/DU-07/dsp-review-fixes-20261216/fixes-01-records/commands-test_r003_all_numeric_entrypoints...0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000-target_lra_lu_.json')
+mode = 'w', buffering = -1, encoding = 'utf-8', errors = None, newline = None
+
+    def open(self, mode='r', buffering=-1, encoding=None,
+             errors=None, newline=None):
+        """
+        Open the file pointed to by this path and return a file object, as
+        the built-in open() function does.
+        """
+        if "b" not in mode:
+            encoding = io.text_encoding(encoding)
+>       return io.open(self, mode, buffering, encoding, errors, newline)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       FileNotFoundError: [Errno 2] No such file or directory: 'docs\\evidence\\DU-07\\dsp-review-fixes-20261216\\fixes-01-records\\commands-test_r003_all_numeric_entrypoints_raise_typed_finite_errors_-10000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000-target_lra_lu_.json'
+
+C:\Program Files\WindowsApps\PythonSoftwareFoundation.Python.3.13_3.13.3824.0_x64__qbz5n2kfra8p0\Lib\pathlib\_local.py:537: FileNotFoundError
+_ ERROR at teardown of test_r003_all_numeric_entrypoints_raise_typed_finite_errors[-10000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000-timeout] _
+
+request = <SubRequest 'capture_commands' for <Function test_r003_all_numeric_entrypoints_raise_typed_finite_errors[-100000000000...000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000-timeout]>>
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x000001DC08D17E00>
+
+    @pytest.fixture(autouse=True)
+    def capture_commands(request, monkeypatch):
+        popen = subprocess.Popen
+        children = []
+    
+        def track(*args, **kwargs):
+            child = popen(*args, **kwargs)
+            children.append((args[0] if args else kwargs["args"], child))
+            return child
+    
+        monkeypatch.setattr(subprocess, "Popen", track)
+        yield
+>       emit("commands-" + request.node.name,
+             children=[dict(argv=[str(t) for t in argv], pid=child.pid, rc=child.poll())
+                       for argv, child in children])
+
+tests\p3\test_du07_dsp_review_fixes.py:50: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+tests\p3\test_du07_dsp_review_fixes.py:34: in emit
+    (directory / (re.sub(r"[^a-zA-Z0-9_.-]", "_", name) + ".json")).write_text(
+C:\Program Files\WindowsApps\PythonSoftwareFoundation.Python.3.13_3.13.3824.0_x64__qbz5n2kfra8p0\Lib\pathlib\_local.py:555: in write_text
+    return PathBase.write_text(self, data, encoding, errors, newline)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+C:\Program Files\WindowsApps\PythonSoftwareFoundation.Python.3.13_3.13.3824.0_x64__qbz5n2kfra8p0\Lib\pathlib\_abc.py:651: in write_text
+    with self.open(mode='w', encoding=encoding, errors=errors, newline=newline) as f:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = WindowsPath('docs/evidence/DU-07/dsp-review-fixes-20261216/fixes-01-records/commands-test_r003_all_numeric_entrypoints...0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000-timeout_.json')
+mode = 'w', buffering = -1, encoding = 'utf-8', errors = None, newline = None
+
+    def open(self, mode='r', buffering=-1, encoding=None,
+             errors=None, newline=None):
+        """
+        Open the file pointed to by this path and return a file object, as
+        the built-in open() function does.
+        """
+        if "b" not in mode:
+            encoding = io.text_encoding(encoding)
+>       return io.open(self, mode, buffering, encoding, errors, newline)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       FileNotFoundError: [Errno 2] No such file or directory: 'docs\\evidence\\DU-07\\dsp-review-fixes-20261216\\fixes-01-records\\commands-test_r003_all_numeric_entrypoints_raise_typed_finite_errors_-10000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000-timeout_.json'
+
+C:\Program Files\WindowsApps\PythonSoftwareFoundation.Python.3.13_3.13.3824.0_x64__qbz5n2kfra8p0\Lib\pathlib\_local.py:537: FileNotFoundError
+_ ERROR at teardown of test_r003_all_numeric_entrypoints_raise_typed_finite_errors[-10000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000-keyframe] _
+
+request = <SubRequest 'capture_commands' for <Function test_r003_all_numeric_entrypoints_raise_typed_finite_errors[-100000000000...00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000-keyframe]>>
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x000001DC07FC3F50>
+
+    @pytest.fixture(autouse=True)
+    def capture_commands(request, monkeypatch):
+        popen = subprocess.Popen
+        children = []
+    
+        def track(*args, **kwargs):
+            child = popen(*args, **kwargs)
+            children.append((args[0] if args else kwargs["args"], child))
+            return child
+    
+        monkeypatch.setattr(subprocess, "Popen", track)
+        yield
+>       emit("commands-" + request.node.name,
+             children=[dict(argv=[str(t) for t in argv], pid=child.pid, rc=child.poll())
+                       for argv, child in children])
+
+tests\p3\test_du07_dsp_review_fixes.py:50: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+tests\p3\test_du07_dsp_review_fixes.py:34: in emit
+    (directory / (re.sub(r"[^a-zA-Z0-9_.-]", "_", name) + ".json")).write_text(
+C:\Program Files\WindowsApps\PythonSoftwareFoundation.Python.3.13_3.13.3824.0_x64__qbz5n2kfra8p0\Lib\pathlib\_local.py:555: in write_text
+    return PathBase.write_text(self, data, encoding, errors, newline)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+C:\Program Files\WindowsApps\PythonSoftwareFoundation.Python.3.13_3.13.3824.0_x64__qbz5n2kfra8p0\Lib\pathlib\_abc.py:651: in write_text
+    with self.open(mode='w', encoding=encoding, errors=errors, newline=newline) as f:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = WindowsPath('docs/evidence/DU-07/dsp-review-fixes-20261216/fixes-01-records/commands-test_r003_all_numeric_entrypoints...000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000-keyframe_.json')
+mode = 'w', buffering = -1, encoding = 'utf-8', errors = None, newline = None
+
+    def open(self, mode='r', buffering=-1, encoding=None,
+             errors=None, newline=None):
+        """
+        Open the file pointed to by this path and return a file object, as
+        the built-in open() function does.
+        """
+        if "b" not in mode:
+            encoding = io.text_encoding(encoding)
+>       return io.open(self, mode, buffering, encoding, errors, newline)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       FileNotFoundError: [Errno 2] No such file or directory: 'docs\\evidence\\DU-07\\dsp-review-fixes-20261216\\fixes-01-records\\commands-test_r003_all_numeric_entrypoints_raise_typed_finite_errors_-10000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000-keyframe_.json'
+
+C:\Program Files\WindowsApps\PythonSoftwareFoundation.Python.3.13_3.13.3824.0_x64__qbz5n2kfra8p0\Lib\pathlib\_local.py:537: FileNotFoundError
+_ ERROR at teardown of test_r003_all_numeric_entrypoints_raise_typed_finite_errors[-10000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000-default_gain] _
+
+request = <SubRequest 'capture_commands' for <Function test_r003_all_numeric_entrypoints_raise_typed_finite_errors[-100000000000...0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000-default_gain]>>
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x000001DC08D141A0>
+
+    @pytest.fixture(autouse=True)
+    def capture_commands(request, monkeypatch):
+        popen = subprocess.Popen
+        children = []
+    
+        def track(*args, **kwargs):
+            child = popen(*args, **kwargs)
+            children.append((args[0] if args else kwargs["args"], child))
+            return child
+    
+        monkeypatch.setattr(subprocess, "Popen", track)
+        yield
+>       emit("commands-" + request.node.name,
+             children=[dict(argv=[str(t) for t in argv], pid=child.pid, rc=child.poll())
+                       for argv, child in children])
+
+tests\p3\test_du07_dsp_review_fixes.py:50: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+tests\p3\test_du07_dsp_review_fixes.py:34: in emit
+    (directory / (re.sub(r"[^a-zA-Z0-9_.-]", "_", name) + ".json")).write_text(
+C:\Program Files\WindowsApps\PythonSoftwareFoundation.Python.3.13_3.13.3824.0_x64__qbz5n2kfra8p0\Lib\pathlib\_local.py:555: in write_text
+    return PathBase.write_text(self, data, encoding, errors, newline)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+C:\Program Files\WindowsApps\PythonSoftwareFoundation.Python.3.13_3.13.3824.0_x64__qbz5n2kfra8p0\Lib\pathlib\_abc.py:651: in write_text
+    with self.open(mode='w', encoding=encoding, errors=errors, newline=newline) as f:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = WindowsPath('docs/evidence/DU-07/dsp-review-fixes-20261216/fixes-01-records/commands-test_r003_all_numeric_entrypoints...00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000-default_gain_.json')
+mode = 'w', buffering = -1, encoding = 'utf-8', errors = None, newline = None
+
+    def open(self, mode='r', buffering=-1, encoding=None,
+             errors=None, newline=None):
+        """
+        Open the file pointed to by this path and return a file object, as
+        the built-in open() function does.
+        """
+        if "b" not in mode:
+            encoding = io.text_encoding(encoding)
+>       return io.open(self, mode, buffering, encoding, errors, newline)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       FileNotFoundError: [Errno 2] No such file or directory: 'docs\\evidence\\DU-07\\dsp-review-fixes-20261216\\fixes-01-records\\commands-test_r003_all_numeric_entrypoints_raise_typed_finite_errors_-10000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000-default_gain_.json'
+
+C:\Program Files\WindowsApps\PythonSoftwareFoundation.Python.3.13_3.13.3824.0_x64__qbz5n2kfra8p0\Lib\pathlib\_local.py:537: FileNotFoundError
+================================== FAILURES ===================================
+___________ test_r001_real_second_new_destination_sharing_violation ___________
+
+published = (WindowsPath('C:/Users/lpp/AppData/Local/Temp/opencode/AIclip-recovery-du07-fixes-20261216/runtime/dsp-review-fixes-20...4a9fa3564478076d6a885a70422810b0fcfacffe2c221265', '316411768fba9b27fbca16f21279057f82eb0ce44b3cb9cb8f61bbaa4bcbf47e'))
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x000001DC07F31FD0>
+
+    def test_r001_real_second_new_destination_sharing_violation(published, monkeypatch):
+        source, work, old, _, _ = published
+        original = os.replace
+        handles, faults = [], []
+    
+        def replace(src, dst):
+            destination = Path(dst)
+            if destination.name == "pcm.wav":
+                original(src, dst)
+                second = destination.with_name("aac.m4a")
+                second.write_bytes(b"locked-unpublished-destination")
+                handles.append(second.open("rb"))  # Actual Windows deny-delete handle.
+                return
+            try:
+                return original(src, dst)
+            except OSError as exc:
+                faults.append(dict(winerror=getattr(exc, "winerror", None), errno=exc.errno))
+                raise
+    
+        monkeypatch.setattr(dsp.os, "replace", replace)
+        try:
+            with pytest.raises(dsp.AudioDspError) as raised:
+                dsp.normalize_audio(source, work, CONFIG)
+        finally:
+            for handle in handles:
+                handle.close()
+        assert raised.value.code == "publish_failed"
+>       assert faults and faults[-1]["winerror"] == 32
+E       AssertionError: assert ([{'winerror': 5, 'errno': 13}] and 5 == 32)
+
+tests\p3\test_du07_dsp_review_fixes.py:146: AssertionError
+=========================== short test summary info ===========================
+FAILED tests/p3/test_du07_dsp_review_fixes.py::test_r001_real_second_new_destination_sharing_violation
+ERROR tests/p3/test_du07_dsp_review_fixes.py::test_r003_all_numeric_entrypoints_raise_typed_finite_errors[10000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000-target_i_lufs]
+ERROR tests/p3/test_du07_dsp_review_fixes.py::test_r003_all_numeric_entrypoints_raise_typed_finite_errors[10000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000-target_tp_dbtp]
+ERROR tests/p3/test_du07_dsp_review_fixes.py::test_r003_all_numeric_entrypoints_raise_typed_finite_errors[10000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000-target_lra_lu]
+ERROR tests/p3/test_du07_dsp_review_fixes.py::test_r003_all_numeric_entrypoints_raise_typed_finite_errors[10000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000-timeout]
+ERROR tests/p3/test_du07_dsp_review_fixes.py::test_r003_all_numeric_entrypoints_raise_typed_finite_errors[10000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000-keyframe]
+ERROR tests/p3/test_du07_dsp_review_fixes.py::test_r003_all_numeric_entrypoints_raise_typed_finite_errors[10000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000-default_gain]
+ERROR tests/p3/test_du07_dsp_review_fixes.py::test_r003_all_numeric_entrypoints_raise_typed_finite_errors[-10000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000-target_i_lufs]
+ERROR tests/p3/test_du07_dsp_review_fixes.py::test_r003_all_numeric_entrypoints_raise_typed_finite_errors[-10000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000-target_tp_dbtp]
+ERROR tests/p3/test_du07_dsp_review_fixes.py::test_r003_all_numeric_entrypoints_raise_typed_finite_errors[-10000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000-target_lra_lu]
+ERROR tests/p3/test_du07_dsp_review_fixes.py::test_r003_all_numeric_entrypoints_raise_typed_finite_errors[-10000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000-timeout]
+ERROR tests/p3/test_du07_dsp_review_fixes.py::test_r003_all_numeric_entrypoints_raise_typed_finite_errors[-10000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000-keyframe]
+ERROR tests/p3/test_du07_dsp_review_fixes.py::test_r003_all_numeric_entrypoints_raise_typed_finite_errors[-10000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000-default_gain]
+1 failed, 71 passed, 38 deselected, 12 errors in 119.13s (0:01:59)

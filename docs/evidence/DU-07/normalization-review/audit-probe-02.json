@@ -1,0 +1,1547 @@
+{
+  "started_utc": "2026-12-15T17:58:00.735684+00:00",
+  "probe02_results_sha256": "fe8585c98bb7048c98abc3a05754bf10947cac934759cada57545e78b72c3a17",
+  "strict_json_no_nan_infinity": true,
+  "case_names": [
+    "N01",
+    "N02",
+    "N03",
+    "N04a_silence",
+    "N04b_below_gate",
+    "N05",
+    "N06",
+    "N07_32000",
+    "N07_44100",
+    "N07_48000",
+    "N07_96000",
+    "N07_44100_high_crest"
+  ],
+  "statuses": {
+    "N01": "passed_native_only",
+    "N02": "passed_native_only",
+    "N03": "passed_native_only",
+    "N04a_silence": "passed_native_only",
+    "N04b_below_gate": "passed_native_only",
+    "N05": "passed_native_only",
+    "N06": "passed_native_only",
+    "N07_32000": "passed_native_only",
+    "N07_44100": "passed_native_only",
+    "N07_48000": "passed_native_only",
+    "N07_96000": "passed_native_only",
+    "N07_44100_high_crest": "passed_native_only"
+  },
+  "all_cases_passed_native_only": true,
+  "media_manifest": {
+    "entries": 63,
+    "bad_entries": [],
+    "all_match": true,
+    "total_bytes": 252466947,
+    "max_file": {
+      "path": "runtime/du07-normalization-probe/probe-02/N01-attempt01.wav",
+      "bytes": 7680092
+    }
+  },
+  "reference_hashes": {
+    "mismatches": [],
+    "all_match": true
+  },
+  "value_checks": {
+    "failures": [],
+    "all_pass": true
+  },
+  "n04_bypass": {
+    "N04a_silence": {
+      "status": "silence_or_below_gate",
+      "target_met": false,
+      "attempts_used": 0,
+      "input_measurement": {
+        "input_i": "-inf",
+        "input_tp": "-inf",
+        "input_lra": "0.00",
+        "input_thresh": "-70.00",
+        "output_i": "-inf",
+        "output_tp": "-inf",
+        "output_lra": "0.00",
+        "output_thresh": "-70.00",
+        "normalization_type": "dynamic",
+        "target_offset": "inf"
+      },
+      "final_pcm_measurement": {
+        "input_i": "-inf",
+        "input_tp": "-inf",
+        "input_lra": "0.00",
+        "input_thresh": "-70.00",
+        "output_i": "-inf",
+        "output_tp": "-inf",
+        "output_lra": "0.00",
+        "output_thresh": "-70.00",
+        "normalization_type": "dynamic",
+        "target_offset": "inf"
+      },
+      "final_aac_measurement": {
+        "input_i": "-inf",
+        "input_tp": "-inf",
+        "input_lra": "0.00",
+        "input_thresh": "-70.00",
+        "output_i": "-inf",
+        "output_tp": "-inf",
+        "output_lra": "0.00",
+        "output_thresh": "-70.00",
+        "normalization_type": "dynamic",
+        "target_offset": "inf"
+      },
+      "pcm_hash_equals_canonical": true,
+      "final_sha_matches": true
+    },
+    "N04b_below_gate": {
+      "status": "silence_or_below_gate",
+      "target_met": false,
+      "attempts_used": 0,
+      "input_measurement": {
+        "input_i": "-inf",
+        "input_tp": "-90.00",
+        "input_lra": "0.00",
+        "input_thresh": "-70.00",
+        "output_i": "-inf",
+        "output_tp": "-90.00",
+        "output_lra": "0.00",
+        "output_thresh": "-70.00",
+        "normalization_type": "dynamic",
+        "target_offset": "inf"
+      },
+      "final_pcm_measurement": {
+        "input_i": "-inf",
+        "input_tp": "-90.00",
+        "input_lra": "0.00",
+        "input_thresh": "-70.00",
+        "output_i": "-inf",
+        "output_tp": "-90.00",
+        "output_lra": "0.00",
+        "output_thresh": "-70.00",
+        "normalization_type": "dynamic",
+        "target_offset": "inf"
+      },
+      "final_aac_measurement": {
+        "input_i": "-inf",
+        "input_tp": "-88.76",
+        "input_lra": "0.00",
+        "input_thresh": "-70.00",
+        "output_i": "-inf",
+        "output_tp": "-88.76",
+        "output_lra": "0.00",
+        "output_thresh": "-70.00",
+        "normalization_type": "dynamic",
+        "target_offset": "inf"
+      },
+      "pcm_hash_equals_canonical": true,
+      "final_sha_matches": true
+    }
+  },
+  "parameter_audit": {
+    "attempts_checked": 25,
+    "gain_or_filter_failures": [],
+    "step_or_ceiling_failures": [],
+    "all_pass": true,
+    "ceiling_drop_events_in_probe02": [],
+    "alimiter_option_defaults_from_ffmpeg_help": {
+      "asc_default": false,
+      "level_default": true,
+      "latency_default": false,
+      "note": "probe filter sets level=0 and latency=1, omits asc=0 which equals default false"
+    },
+    "probe02_all_dynamic_ceiling_minus2": true
+  },
+  "resources": {
+    "commands_jsonl_entries": 269,
+    "commands_by_exe": {
+      "git": 2,
+      "ffmpeg": 218,
+      "ffprobe": 49
+    },
+    "commands_elapsed_ms_sum": 68689.673,
+    "slowest_command": {
+      "elapsed_ms": 1041.826,
+      "argv": [
+        "ffmpeg",
+        "-hide_banner",
+        "-nostdin",
+        "-y",
+        "-v",
+        "info",
+        "-i",
+        "C:\\Users\\lpp\\AppData\\Local\\Temp\\opencode\\AIclip-phase3-du05\\runtime\\du07-normalization-probe\\probe-02\\N06-attempt04.m4a",
+        "-af",
+        "loudnorm=I=-16:TP=-1.5:LRA=11:print_format=json",
+        "-f",
+        "null",
+        "-"
+      ]
+    },
+    "missing_stderr_logs": [],
+    "media_total_bytes": 252466947,
+    "media_entry_count": 63,
+    "single_file_max": {
+      "path": "runtime/du07-normalization-probe/probe-02/N01-attempt01.wav",
+      "bytes": 7680092
+    },
+    "preregistration_script_sha256": "8660e26caea545e35ded8231169b288f7eb7c7c336e9d756701baf556fe4be7b",
+    "preregistration_plan_sha256": "690987e38815b67d9492c05dfe6b0a963339e2ab42659a9a229bc85b70e51fdd",
+    "preregistration_hashes_match": true,
+    "extrapolated_2h_float32_bytes_per_attempt": 2764800000,
+    "extrapolated_2h_6_attempt_pcm_bytes": 16588800000,
+    "extrapolated_2h_aac192k_approx_bytes": 172800000,
+    "note": "no 2h vector executed in this review; extrapolation only"
+  },
+  "independent_remeasurement": {
+    "N01": {
+      "reported_pcm_measurement": {
+        "input_i": "-15.95",
+        "input_tp": "-12.74",
+        "input_lra": "0.00",
+        "input_thresh": "-25.95",
+        "output_i": "-16.04",
+        "output_tp": "-12.77",
+        "output_lra": "0.00",
+        "output_thresh": "-26.04",
+        "normalization_type": "dynamic",
+        "target_offset": "0.04"
+      },
+      "reported_aac_measurement": {
+        "input_i": "-15.95",
+        "input_tp": "-12.62",
+        "input_lra": "0.00",
+        "input_thresh": "-25.95",
+        "output_i": "-16.05",
+        "output_tp": "-12.65",
+        "output_lra": "0.00",
+        "output_thresh": "-26.05",
+        "normalization_type": "dynamic",
+        "target_offset": "0.05"
+      },
+      "independent_pcm_measurement": {
+        "input_i": "-15.95",
+        "input_tp": "-12.74",
+        "input_lra": "0.00",
+        "input_thresh": "-25.95",
+        "output_i": "-16.04",
+        "output_tp": "-12.77",
+        "output_lra": "0.00",
+        "output_thresh": "-26.04",
+        "normalization_type": "dynamic",
+        "target_offset": "0.04"
+      },
+      "independent_aac_measurement": {
+        "input_i": "-15.95",
+        "input_tp": "-12.62",
+        "input_lra": "0.00",
+        "input_thresh": "-25.95",
+        "output_i": "-16.05",
+        "output_tp": "-12.65",
+        "output_lra": "0.00",
+        "output_thresh": "-26.05",
+        "normalization_type": "dynamic",
+        "target_offset": "0.05"
+      },
+      "independent_pcm_ebur128": {
+        "input_i": "-16.0",
+        "input_tp": "-12.7",
+        "input_lra": "0.0",
+        "parsed": true
+      },
+      "independent_aac_ebur128": {
+        "input_i": "-16.0",
+        "input_tp": "-12.6",
+        "input_lra": "0.0",
+        "parsed": true
+      },
+      "independent_pcm_samples": 960000,
+      "independent_aac_samples": 960000,
+      "reported_pcm_samples": 960000,
+      "reported_aac_samples": 960000,
+      "sample_counts_match": true,
+      "pcm_ffprobe": {
+        "audio": {
+          "codec_name": "pcm_f32le",
+          "sample_fmt": "flt",
+          "sample_rate": "48000",
+          "channels": 2,
+          "duration": "20.000000",
+          "bit_rate": "3072000"
+        },
+        "format": {
+          "format_name": "wav",
+          "duration": "20.000000",
+          "size": "7680092",
+          "bit_rate": "3072036"
+        }
+      },
+      "aac_ffprobe": {
+        "audio": {
+          "codec_name": "aac",
+          "sample_fmt": "fltp",
+          "sample_rate": "48000",
+          "channels": 2,
+          "channel_layout": "stereo",
+          "duration": "20.000000",
+          "bit_rate": "187714",
+          "start_time": "0.000000",
+          "nb_frames": "939"
+        },
+        "format": {
+          "format_name": "mov,mp4,m4a,3gp,3g2,mj2",
+          "duration": "20.000000",
+          "size": "474591",
+          "bit_rate": "189836"
+        }
+      },
+      "measurement_diffs": {
+        "pcm_input_i": {
+          "reported": "-15.95",
+          "independent": "-15.95",
+          "abs_diff": 0.0
+        },
+        "pcm_input_tp": {
+          "reported": "-12.74",
+          "independent": "-12.74",
+          "abs_diff": 0.0
+        },
+        "pcm_input_lra": {
+          "reported": "0.00",
+          "independent": "0.00",
+          "abs_diff": 0.0
+        },
+        "pcm_input_thresh": {
+          "reported": "-25.95",
+          "independent": "-25.95",
+          "abs_diff": 0.0
+        },
+        "aac_input_i": {
+          "reported": "-15.95",
+          "independent": "-15.95",
+          "abs_diff": 0.0
+        },
+        "aac_input_tp": {
+          "reported": "-12.62",
+          "independent": "-12.62",
+          "abs_diff": 0.0
+        },
+        "aac_input_lra": {
+          "reported": "0.00",
+          "independent": "0.00",
+          "abs_diff": 0.0
+        },
+        "aac_input_thresh": {
+          "reported": "-25.95",
+          "independent": "-25.95",
+          "abs_diff": 0.0
+        }
+      },
+      "loudnorm_reproduce_ok": true,
+      "ebur128_crosscheck": {
+        "pcm_i_diff": 0.05000000000000071,
+        "pcm_tp_diff": 0.040000000000000924,
+        "aac_i_diff": 0.05000000000000071,
+        "aac_tp_diff": 0.019999999999999574
+      }
+    },
+    "N02": {
+      "reported_pcm_measurement": {
+        "input_i": "-16.06",
+        "input_tp": "-1.65",
+        "input_lra": "0.10",
+        "input_thresh": "-26.06",
+        "output_i": "-16.02",
+        "output_tp": "-1.51",
+        "output_lra": "0.10",
+        "output_thresh": "-26.02",
+        "normalization_type": "dynamic",
+        "target_offset": "0.02"
+      },
+      "reported_aac_measurement": {
+        "input_i": "-16.06",
+        "input_tp": "-1.72",
+        "input_lra": "0.10",
+        "input_thresh": "-26.06",
+        "output_i": "-16.02",
+        "output_tp": "-1.58",
+        "output_lra": "0.10",
+        "output_thresh": "-26.02",
+        "normalization_type": "dynamic",
+        "target_offset": "0.02"
+      },
+      "independent_pcm_measurement": {
+        "input_i": "-16.06",
+        "input_tp": "-1.65",
+        "input_lra": "0.10",
+        "input_thresh": "-26.06",
+        "output_i": "-16.02",
+        "output_tp": "-1.51",
+        "output_lra": "0.10",
+        "output_thresh": "-26.02",
+        "normalization_type": "dynamic",
+        "target_offset": "0.02"
+      },
+      "independent_aac_measurement": {
+        "input_i": "-16.06",
+        "input_tp": "-1.72",
+        "input_lra": "0.10",
+        "input_thresh": "-26.06",
+        "output_i": "-16.02",
+        "output_tp": "-1.58",
+        "output_lra": "0.10",
+        "output_thresh": "-26.02",
+        "normalization_type": "dynamic",
+        "target_offset": "0.02"
+      },
+      "independent_pcm_ebur128": {
+        "input_i": "-16.0",
+        "input_tp": "-1.6",
+        "input_lra": "0.1",
+        "parsed": true
+      },
+      "independent_aac_ebur128": {
+        "input_i": "-16.0",
+        "input_tp": "-1.7",
+        "input_lra": "0.1",
+        "parsed": true
+      },
+      "independent_pcm_samples": 960000,
+      "independent_aac_samples": 960000,
+      "reported_pcm_samples": 960000,
+      "reported_aac_samples": 960000,
+      "sample_counts_match": true,
+      "pcm_ffprobe": {
+        "audio": {
+          "codec_name": "pcm_f32le",
+          "sample_fmt": "flt",
+          "sample_rate": "48000",
+          "channels": 2,
+          "duration": "20.000000",
+          "bit_rate": "3072000"
+        },
+        "format": {
+          "format_name": "wav",
+          "duration": "20.000000",
+          "size": "7680092",
+          "bit_rate": "3072036"
+        }
+      },
+      "aac_ffprobe": {
+        "audio": {
+          "codec_name": "aac",
+          "sample_fmt": "fltp",
+          "sample_rate": "48000",
+          "channels": 2,
+          "channel_layout": "stereo",
+          "duration": "20.000000",
+          "bit_rate": "187627",
+          "start_time": "0.000000",
+          "nb_frames": "939"
+        },
+        "format": {
+          "format_name": "mov,mp4,m4a,3gp,3g2,mj2",
+          "duration": "20.000000",
+          "size": "474374",
+          "bit_rate": "189749"
+        }
+      },
+      "measurement_diffs": {
+        "pcm_input_i": {
+          "reported": "-16.06",
+          "independent": "-16.06",
+          "abs_diff": 0.0
+        },
+        "pcm_input_tp": {
+          "reported": "-1.65",
+          "independent": "-1.65",
+          "abs_diff": 0.0
+        },
+        "pcm_input_lra": {
+          "reported": "0.10",
+          "independent": "0.10",
+          "abs_diff": 0.0
+        },
+        "pcm_input_thresh": {
+          "reported": "-26.06",
+          "independent": "-26.06",
+          "abs_diff": 0.0
+        },
+        "aac_input_i": {
+          "reported": "-16.06",
+          "independent": "-16.06",
+          "abs_diff": 0.0
+        },
+        "aac_input_tp": {
+          "reported": "-1.72",
+          "independent": "-1.72",
+          "abs_diff": 0.0
+        },
+        "aac_input_lra": {
+          "reported": "0.10",
+          "independent": "0.10",
+          "abs_diff": 0.0
+        },
+        "aac_input_thresh": {
+          "reported": "-26.06",
+          "independent": "-26.06",
+          "abs_diff": 0.0
+        }
+      },
+      "loudnorm_reproduce_ok": true,
+      "ebur128_crosscheck": {
+        "pcm_i_diff": 0.05999999999999872,
+        "pcm_tp_diff": 0.04999999999999982,
+        "aac_i_diff": 0.05999999999999872,
+        "aac_tp_diff": 0.020000000000000018
+      }
+    },
+    "N03": {
+      "reported_pcm_measurement": {
+        "input_i": "-16.15",
+        "input_tp": "-1.64",
+        "input_lra": "0.00",
+        "input_thresh": "-26.15",
+        "output_i": "-16.05",
+        "output_tp": "-1.50",
+        "output_lra": "0.00",
+        "output_thresh": "-26.05",
+        "normalization_type": "dynamic",
+        "target_offset": "0.05"
+      },
+      "reported_aac_measurement": {
+        "input_i": "-16.15",
+        "input_tp": "-1.41",
+        "input_lra": "0.00",
+        "input_thresh": "-26.15",
+        "output_i": "-16.05",
+        "output_tp": "-1.50",
+        "output_lra": "0.00",
+        "output_thresh": "-26.05",
+        "normalization_type": "dynamic",
+        "target_offset": "0.05"
+      },
+      "independent_pcm_measurement": {
+        "input_i": "-16.15",
+        "input_tp": "-1.64",
+        "input_lra": "0.00",
+        "input_thresh": "-26.15",
+        "output_i": "-16.05",
+        "output_tp": "-1.50",
+        "output_lra": "0.00",
+        "output_thresh": "-26.05",
+        "normalization_type": "dynamic",
+        "target_offset": "0.05"
+      },
+      "independent_aac_measurement": {
+        "input_i": "-16.15",
+        "input_tp": "-1.41",
+        "input_lra": "0.00",
+        "input_thresh": "-26.15",
+        "output_i": "-16.05",
+        "output_tp": "-1.50",
+        "output_lra": "0.00",
+        "output_thresh": "-26.05",
+        "normalization_type": "dynamic",
+        "target_offset": "0.05"
+      },
+      "independent_pcm_ebur128": {
+        "input_i": "-16.1",
+        "input_tp": "-1.6",
+        "input_lra": "0.0",
+        "parsed": true
+      },
+      "independent_aac_ebur128": {
+        "input_i": "-16.1",
+        "input_tp": "-1.4",
+        "input_lra": "0.0",
+        "parsed": true
+      },
+      "independent_pcm_samples": 960000,
+      "independent_aac_samples": 960000,
+      "reported_pcm_samples": 960000,
+      "reported_aac_samples": 960000,
+      "sample_counts_match": true,
+      "pcm_ffprobe": {
+        "audio": {
+          "codec_name": "pcm_f32le",
+          "sample_fmt": "flt",
+          "sample_rate": "48000",
+          "channels": 2,
+          "duration": "20.000000",
+          "bit_rate": "3072000"
+        },
+        "format": {
+          "format_name": "wav",
+          "duration": "20.000000",
+          "size": "7680092",
+          "bit_rate": "3072036"
+        }
+      },
+      "aac_ffprobe": {
+        "audio": {
+          "codec_name": "aac",
+          "sample_fmt": "fltp",
+          "sample_rate": "48000",
+          "channels": 2,
+          "channel_layout": "stereo",
+          "duration": "20.000000",
+          "bit_rate": "186507",
+          "start_time": "0.000000",
+          "nb_frames": "939"
+        },
+        "format": {
+          "format_name": "mov,mp4,m4a,3gp,3g2,mj2",
+          "duration": "20.000000",
+          "size": "471571",
+          "bit_rate": "188628"
+        }
+      },
+      "measurement_diffs": {
+        "pcm_input_i": {
+          "reported": "-16.15",
+          "independent": "-16.15",
+          "abs_diff": 0.0
+        },
+        "pcm_input_tp": {
+          "reported": "-1.64",
+          "independent": "-1.64",
+          "abs_diff": 0.0
+        },
+        "pcm_input_lra": {
+          "reported": "0.00",
+          "independent": "0.00",
+          "abs_diff": 0.0
+        },
+        "pcm_input_thresh": {
+          "reported": "-26.15",
+          "independent": "-26.15",
+          "abs_diff": 0.0
+        },
+        "aac_input_i": {
+          "reported": "-16.15",
+          "independent": "-16.15",
+          "abs_diff": 0.0
+        },
+        "aac_input_tp": {
+          "reported": "-1.41",
+          "independent": "-1.41",
+          "abs_diff": 0.0
+        },
+        "aac_input_lra": {
+          "reported": "0.00",
+          "independent": "0.00",
+          "abs_diff": 0.0
+        },
+        "aac_input_thresh": {
+          "reported": "-26.15",
+          "independent": "-26.15",
+          "abs_diff": 0.0
+        }
+      },
+      "loudnorm_reproduce_ok": true,
+      "ebur128_crosscheck": {
+        "pcm_i_diff": 0.04999999999999716,
+        "pcm_tp_diff": 0.039999999999999813,
+        "aac_i_diff": 0.04999999999999716,
+        "aac_tp_diff": 0.010000000000000009
+      }
+    },
+    "N04a_silence": {
+      "reported_pcm_measurement": {
+        "input_i": "-inf",
+        "input_tp": "-inf",
+        "input_lra": "0.00",
+        "input_thresh": "-70.00",
+        "output_i": "-inf",
+        "output_tp": "-inf",
+        "output_lra": "0.00",
+        "output_thresh": "-70.00",
+        "normalization_type": "dynamic",
+        "target_offset": "inf"
+      },
+      "reported_aac_measurement": {
+        "input_i": "-inf",
+        "input_tp": "-inf",
+        "input_lra": "0.00",
+        "input_thresh": "-70.00",
+        "output_i": "-inf",
+        "output_tp": "-inf",
+        "output_lra": "0.00",
+        "output_thresh": "-70.00",
+        "normalization_type": "dynamic",
+        "target_offset": "inf"
+      },
+      "independent_pcm_measurement": {
+        "input_i": "-inf",
+        "input_tp": "-inf",
+        "input_lra": "0.00",
+        "input_thresh": "-70.00",
+        "output_i": "-inf",
+        "output_tp": "-inf",
+        "output_lra": "0.00",
+        "output_thresh": "-70.00",
+        "normalization_type": "dynamic",
+        "target_offset": "inf"
+      },
+      "independent_aac_measurement": {
+        "input_i": "-inf",
+        "input_tp": "-inf",
+        "input_lra": "0.00",
+        "input_thresh": "-70.00",
+        "output_i": "-inf",
+        "output_tp": "-inf",
+        "output_lra": "0.00",
+        "output_thresh": "-70.00",
+        "normalization_type": "dynamic",
+        "target_offset": "inf"
+      },
+      "independent_pcm_ebur128": {
+        "input_i": "-70.0",
+        "input_tp": "-inf",
+        "input_lra": "0.0",
+        "parsed": true
+      },
+      "independent_aac_ebur128": {
+        "input_i": "-70.0",
+        "input_tp": "-inf",
+        "input_lra": "0.0",
+        "parsed": true
+      },
+      "independent_pcm_samples": 192000,
+      "independent_aac_samples": 192000,
+      "reported_pcm_samples": 192000,
+      "reported_aac_samples": 192000,
+      "sample_counts_match": true,
+      "pcm_ffprobe": {
+        "audio": {
+          "codec_name": "pcm_f32le",
+          "sample_fmt": "flt",
+          "sample_rate": "48000",
+          "channels": 2,
+          "duration": "4.000000",
+          "bit_rate": "3072000"
+        },
+        "format": {
+          "format_name": "wav",
+          "duration": "4.000000",
+          "size": "1536092",
+          "bit_rate": "3072184"
+        }
+      },
+      "aac_ffprobe": {
+        "audio": {
+          "codec_name": "aac",
+          "sample_fmt": "fltp",
+          "sample_rate": "48000",
+          "channels": 2,
+          "channel_layout": "stereo",
+          "duration": "4.000000",
+          "bit_rate": "2279",
+          "start_time": "0.000000",
+          "nb_frames": "189"
+        },
+        "format": {
+          "format_name": "mov,mp4,m4a,3gp,3g2,mj2",
+          "duration": "4.000000",
+          "size": "2704",
+          "bit_rate": "5408"
+        }
+      },
+      "measurement_diffs": {
+        "pcm_input_i": {
+          "reported": "-inf",
+          "independent": "-inf",
+          "both_nonfinite": true,
+          "abs_diff": 0.0
+        },
+        "pcm_input_tp": {
+          "reported": "-inf",
+          "independent": "-inf",
+          "both_nonfinite": true,
+          "abs_diff": 0.0
+        },
+        "pcm_input_lra": {
+          "reported": "0.00",
+          "independent": "0.00",
+          "abs_diff": 0.0
+        },
+        "pcm_input_thresh": {
+          "reported": "-70.00",
+          "independent": "-70.00",
+          "abs_diff": 0.0
+        },
+        "aac_input_i": {
+          "reported": "-inf",
+          "independent": "-inf",
+          "both_nonfinite": true,
+          "abs_diff": 0.0
+        },
+        "aac_input_tp": {
+          "reported": "-inf",
+          "independent": "-inf",
+          "both_nonfinite": true,
+          "abs_diff": 0.0
+        },
+        "aac_input_lra": {
+          "reported": "0.00",
+          "independent": "0.00",
+          "abs_diff": 0.0
+        },
+        "aac_input_thresh": {
+          "reported": "-70.00",
+          "independent": "-70.00",
+          "abs_diff": 0.0
+        }
+      },
+      "loudnorm_reproduce_ok": true,
+      "ebur128_crosscheck": {
+        "pcm_i_diff": null,
+        "pcm_tp_diff": null,
+        "aac_i_diff": null,
+        "aac_tp_diff": null
+      }
+    },
+    "N04b_below_gate": {
+      "reported_pcm_measurement": {
+        "input_i": "-inf",
+        "input_tp": "-90.00",
+        "input_lra": "0.00",
+        "input_thresh": "-70.00",
+        "output_i": "-inf",
+        "output_tp": "-90.00",
+        "output_lra": "0.00",
+        "output_thresh": "-70.00",
+        "normalization_type": "dynamic",
+        "target_offset": "inf"
+      },
+      "reported_aac_measurement": {
+        "input_i": "-inf",
+        "input_tp": "-88.76",
+        "input_lra": "0.00",
+        "input_thresh": "-70.00",
+        "output_i": "-inf",
+        "output_tp": "-88.76",
+        "output_lra": "0.00",
+        "output_thresh": "-70.00",
+        "normalization_type": "dynamic",
+        "target_offset": "inf"
+      },
+      "independent_pcm_measurement": {
+        "input_i": "-inf",
+        "input_tp": "-90.00",
+        "input_lra": "0.00",
+        "input_thresh": "-70.00",
+        "output_i": "-inf",
+        "output_tp": "-90.00",
+        "output_lra": "0.00",
+        "output_thresh": "-70.00",
+        "normalization_type": "dynamic",
+        "target_offset": "inf"
+      },
+      "independent_aac_measurement": {
+        "input_i": "-inf",
+        "input_tp": "-88.76",
+        "input_lra": "0.00",
+        "input_thresh": "-70.00",
+        "output_i": "-inf",
+        "output_tp": "-88.76",
+        "output_lra": "0.00",
+        "output_thresh": "-70.00",
+        "normalization_type": "dynamic",
+        "target_offset": "inf"
+      },
+      "independent_pcm_ebur128": {
+        "input_i": "-70.0",
+        "input_tp": "-90.0",
+        "input_lra": "0.0",
+        "parsed": true
+      },
+      "independent_aac_ebur128": {
+        "input_i": "-70.0",
+        "input_tp": "-88.8",
+        "input_lra": "0.0",
+        "parsed": true
+      },
+      "independent_pcm_samples": 192000,
+      "independent_aac_samples": 192000,
+      "reported_pcm_samples": 192000,
+      "reported_aac_samples": 192000,
+      "sample_counts_match": true,
+      "pcm_ffprobe": {
+        "audio": {
+          "codec_name": "pcm_f32le",
+          "sample_fmt": "flt",
+          "sample_rate": "48000",
+          "channels": 2,
+          "duration": "4.000000",
+          "bit_rate": "3072000"
+        },
+        "format": {
+          "format_name": "wav",
+          "duration": "4.000000",
+          "size": "1536092",
+          "bit_rate": "3072184"
+        }
+      },
+      "aac_ffprobe": {
+        "audio": {
+          "codec_name": "aac",
+          "sample_fmt": "fltp",
+          "sample_rate": "48000",
+          "channels": 2,
+          "channel_layout": "stereo",
+          "duration": "4.000000",
+          "bit_rate": "54589",
+          "start_time": "0.000000",
+          "nb_frames": "189"
+        },
+        "format": {
+          "format_name": "mov,mp4,m4a,3gp,3g2,mj2",
+          "duration": "4.000000",
+          "size": "29068",
+          "bit_rate": "58136"
+        }
+      },
+      "measurement_diffs": {
+        "pcm_input_i": {
+          "reported": "-inf",
+          "independent": "-inf",
+          "both_nonfinite": true,
+          "abs_diff": 0.0
+        },
+        "pcm_input_tp": {
+          "reported": "-90.00",
+          "independent": "-90.00",
+          "abs_diff": 0.0
+        },
+        "pcm_input_lra": {
+          "reported": "0.00",
+          "independent": "0.00",
+          "abs_diff": 0.0
+        },
+        "pcm_input_thresh": {
+          "reported": "-70.00",
+          "independent": "-70.00",
+          "abs_diff": 0.0
+        },
+        "aac_input_i": {
+          "reported": "-inf",
+          "independent": "-inf",
+          "both_nonfinite": true,
+          "abs_diff": 0.0
+        },
+        "aac_input_tp": {
+          "reported": "-88.76",
+          "independent": "-88.76",
+          "abs_diff": 0.0
+        },
+        "aac_input_lra": {
+          "reported": "0.00",
+          "independent": "0.00",
+          "abs_diff": 0.0
+        },
+        "aac_input_thresh": {
+          "reported": "-70.00",
+          "independent": "-70.00",
+          "abs_diff": 0.0
+        }
+      },
+      "loudnorm_reproduce_ok": true,
+      "ebur128_crosscheck": {
+        "pcm_i_diff": null,
+        "pcm_tp_diff": 0.0,
+        "aac_i_diff": null,
+        "aac_tp_diff": 0.03999999999999204
+      }
+    },
+    "N05": {
+      "reported_pcm_measurement": {
+        "input_i": "-15.98",
+        "input_tp": "-14.76",
+        "input_lra": "3.60",
+        "input_thresh": "-26.13",
+        "output_i": "-16.06",
+        "output_tp": "-14.64",
+        "output_lra": "3.50",
+        "output_thresh": "-26.25",
+        "normalization_type": "dynamic",
+        "target_offset": "0.06"
+      },
+      "reported_aac_measurement": {
+        "input_i": "-15.98",
+        "input_tp": "-14.75",
+        "input_lra": "3.60",
+        "input_thresh": "-26.13",
+        "output_i": "-16.06",
+        "output_tp": "-14.64",
+        "output_lra": "3.50",
+        "output_thresh": "-26.25",
+        "normalization_type": "dynamic",
+        "target_offset": "0.06"
+      },
+      "independent_pcm_measurement": {
+        "input_i": "-15.98",
+        "input_tp": "-14.76",
+        "input_lra": "3.60",
+        "input_thresh": "-26.13",
+        "output_i": "-16.06",
+        "output_tp": "-14.64",
+        "output_lra": "3.50",
+        "output_thresh": "-26.25",
+        "normalization_type": "dynamic",
+        "target_offset": "0.06"
+      },
+      "independent_aac_measurement": {
+        "input_i": "-15.98",
+        "input_tp": "-14.75",
+        "input_lra": "3.60",
+        "input_thresh": "-26.13",
+        "output_i": "-16.06",
+        "output_tp": "-14.64",
+        "output_lra": "3.50",
+        "output_thresh": "-26.25",
+        "normalization_type": "dynamic",
+        "target_offset": "0.06"
+      },
+      "independent_pcm_ebur128": {
+        "input_i": "-16.0",
+        "input_tp": "-14.8",
+        "input_lra": "3.5",
+        "parsed": true
+      },
+      "independent_aac_ebur128": {
+        "input_i": "-16.0",
+        "input_tp": "-14.8",
+        "input_lra": "3.5",
+        "parsed": true
+      },
+      "independent_pcm_samples": 480000,
+      "independent_aac_samples": 480000,
+      "reported_pcm_samples": 480000,
+      "reported_aac_samples": 480000,
+      "sample_counts_match": true,
+      "pcm_ffprobe": {
+        "audio": {
+          "codec_name": "pcm_f32le",
+          "sample_fmt": "flt",
+          "sample_rate": "48000",
+          "channels": 2,
+          "duration": "10.000000",
+          "bit_rate": "3072000"
+        },
+        "format": {
+          "format_name": "wav",
+          "duration": "10.000000",
+          "size": "3840092",
+          "bit_rate": "3072073"
+        }
+      },
+      "aac_ffprobe": {
+        "audio": {
+          "codec_name": "aac",
+          "sample_fmt": "fltp",
+          "sample_rate": "48000",
+          "channels": 2,
+          "channel_layout": "stereo",
+          "duration": "10.000000",
+          "bit_rate": "171086",
+          "start_time": "0.000000",
+          "nb_frames": "470"
+        },
+        "format": {
+          "format_name": "mov,mp4,m4a,3gp,3g2,mj2",
+          "duration": "10.000000",
+          "size": "217107",
+          "bit_rate": "173685"
+        }
+      },
+      "measurement_diffs": {
+        "pcm_input_i": {
+          "reported": "-15.98",
+          "independent": "-15.98",
+          "abs_diff": 0.0
+        },
+        "pcm_input_tp": {
+          "reported": "-14.76",
+          "independent": "-14.76",
+          "abs_diff": 0.0
+        },
+        "pcm_input_lra": {
+          "reported": "3.60",
+          "independent": "3.60",
+          "abs_diff": 0.0
+        },
+        "pcm_input_thresh": {
+          "reported": "-26.13",
+          "independent": "-26.13",
+          "abs_diff": 0.0
+        },
+        "aac_input_i": {
+          "reported": "-15.98",
+          "independent": "-15.98",
+          "abs_diff": 0.0
+        },
+        "aac_input_tp": {
+          "reported": "-14.75",
+          "independent": "-14.75",
+          "abs_diff": 0.0
+        },
+        "aac_input_lra": {
+          "reported": "3.60",
+          "independent": "3.60",
+          "abs_diff": 0.0
+        },
+        "aac_input_thresh": {
+          "reported": "-26.13",
+          "independent": "-26.13",
+          "abs_diff": 0.0
+        }
+      },
+      "loudnorm_reproduce_ok": true,
+      "ebur128_crosscheck": {
+        "pcm_i_diff": 0.019999999999999574,
+        "pcm_tp_diff": 0.040000000000000924,
+        "aac_i_diff": 0.019999999999999574,
+        "aac_tp_diff": 0.05000000000000071
+      }
+    },
+    "N06": {
+      "reported_pcm_measurement": {
+        "input_i": "-16.07",
+        "input_tp": "-1.65",
+        "input_lra": "0.00",
+        "input_thresh": "-26.07",
+        "output_i": "-15.96",
+        "output_tp": "-1.58",
+        "output_lra": "0.10",
+        "output_thresh": "-25.96",
+        "normalization_type": "dynamic",
+        "target_offset": "-0.04"
+      },
+      "reported_aac_measurement": {
+        "input_i": "-16.07",
+        "input_tp": "-1.78",
+        "input_lra": "0.00",
+        "input_thresh": "-26.07",
+        "output_i": "-15.96",
+        "output_tp": "-1.72",
+        "output_lra": "0.10",
+        "output_thresh": "-25.96",
+        "normalization_type": "dynamic",
+        "target_offset": "-0.04"
+      },
+      "independent_pcm_measurement": {
+        "input_i": "-16.07",
+        "input_tp": "-1.65",
+        "input_lra": "0.00",
+        "input_thresh": "-26.07",
+        "output_i": "-15.96",
+        "output_tp": "-1.58",
+        "output_lra": "0.10",
+        "output_thresh": "-25.96",
+        "normalization_type": "dynamic",
+        "target_offset": "-0.04"
+      },
+      "independent_aac_measurement": {
+        "input_i": "-16.07",
+        "input_tp": "-1.78",
+        "input_lra": "0.00",
+        "input_thresh": "-26.07",
+        "output_i": "-15.96",
+        "output_tp": "-1.72",
+        "output_lra": "0.10",
+        "output_thresh": "-25.96",
+        "normalization_type": "dynamic",
+        "target_offset": "-0.04"
+      },
+      "independent_pcm_ebur128": {
+        "input_i": "-16.0",
+        "input_tp": "-1.6",
+        "input_lra": "0.0",
+        "parsed": true
+      },
+      "independent_aac_ebur128": {
+        "input_i": "-16.0",
+        "input_tp": "-1.8",
+        "input_lra": "0.0",
+        "parsed": true
+      },
+      "independent_pcm_samples": 576000,
+      "independent_aac_samples": 576000,
+      "reported_pcm_samples": 576000,
+      "reported_aac_samples": 576000,
+      "sample_counts_match": true,
+      "pcm_ffprobe": {
+        "audio": {
+          "codec_name": "pcm_f32le",
+          "sample_fmt": "flt",
+          "sample_rate": "48000",
+          "channels": 2,
+          "duration": "12.000000",
+          "bit_rate": "3072000"
+        },
+        "format": {
+          "format_name": "wav",
+          "duration": "12.000000",
+          "size": "4608092",
+          "bit_rate": "3072061"
+        }
+      },
+      "aac_ffprobe": {
+        "audio": {
+          "codec_name": "aac",
+          "sample_fmt": "fltp",
+          "sample_rate": "48000",
+          "channels": 2,
+          "channel_layout": "stereo",
+          "duration": "12.000000",
+          "bit_rate": "188390",
+          "start_time": "0.000000",
+          "nb_frames": "564"
+        },
+        "format": {
+          "format_name": "mov,mp4,m4a,3gp,3g2,mj2",
+          "duration": "12.000000",
+          "size": "286394",
+          "bit_rate": "190929"
+        }
+      },
+      "measurement_diffs": {
+        "pcm_input_i": {
+          "reported": "-16.07",
+          "independent": "-16.07",
+          "abs_diff": 0.0
+        },
+        "pcm_input_tp": {
+          "reported": "-1.65",
+          "independent": "-1.65",
+          "abs_diff": 0.0
+        },
+        "pcm_input_lra": {
+          "reported": "0.00",
+          "independent": "0.00",
+          "abs_diff": 0.0
+        },
+        "pcm_input_thresh": {
+          "reported": "-26.07",
+          "independent": "-26.07",
+          "abs_diff": 0.0
+        },
+        "aac_input_i": {
+          "reported": "-16.07",
+          "independent": "-16.07",
+          "abs_diff": 0.0
+        },
+        "aac_input_tp": {
+          "reported": "-1.78",
+          "independent": "-1.78",
+          "abs_diff": 0.0
+        },
+        "aac_input_lra": {
+          "reported": "0.00",
+          "independent": "0.00",
+          "abs_diff": 0.0
+        },
+        "aac_input_thresh": {
+          "reported": "-26.07",
+          "independent": "-26.07",
+          "abs_diff": 0.0
+        }
+      },
+      "loudnorm_reproduce_ok": true,
+      "ebur128_crosscheck": {
+        "pcm_i_diff": 0.07000000000000028,
+        "pcm_tp_diff": 0.04999999999999982,
+        "aac_i_diff": 0.07000000000000028,
+        "aac_tp_diff": 0.020000000000000018
+      }
+    },
+    "N07_44100_high_crest": {
+      "reported_pcm_measurement": {
+        "input_i": "-16.04",
+        "input_tp": "-1.47",
+        "input_lra": "0.10",
+        "input_thresh": "-26.04",
+        "output_i": "-15.96",
+        "output_tp": "-1.50",
+        "output_lra": "0.10",
+        "output_thresh": "-25.96",
+        "normalization_type": "dynamic",
+        "target_offset": "-0.04"
+      },
+      "reported_aac_measurement": {
+        "input_i": "-16.04",
+        "input_tp": "-1.35",
+        "input_lra": "0.10",
+        "input_thresh": "-26.04",
+        "output_i": "-15.97",
+        "output_tp": "-1.50",
+        "output_lra": "0.10",
+        "output_thresh": "-25.97",
+        "normalization_type": "dynamic",
+        "target_offset": "-0.03"
+      },
+      "independent_pcm_measurement": {
+        "input_i": "-16.04",
+        "input_tp": "-1.47",
+        "input_lra": "0.10",
+        "input_thresh": "-26.04",
+        "output_i": "-15.96",
+        "output_tp": "-1.50",
+        "output_lra": "0.10",
+        "output_thresh": "-25.96",
+        "normalization_type": "dynamic",
+        "target_offset": "-0.04"
+      },
+      "independent_aac_measurement": {
+        "input_i": "-16.04",
+        "input_tp": "-1.35",
+        "input_lra": "0.10",
+        "input_thresh": "-26.04",
+        "output_i": "-15.97",
+        "output_tp": "-1.50",
+        "output_lra": "0.10",
+        "output_thresh": "-25.97",
+        "normalization_type": "dynamic",
+        "target_offset": "-0.03"
+      },
+      "independent_pcm_ebur128": {
+        "input_i": "-16.0",
+        "input_tp": "-1.5",
+        "input_lra": "0.1",
+        "parsed": true
+      },
+      "independent_aac_ebur128": {
+        "input_i": "-16.0",
+        "input_tp": "-1.4",
+        "input_lra": "0.1",
+        "parsed": true
+      },
+      "independent_pcm_samples": 576000,
+      "independent_aac_samples": 576000,
+      "reported_pcm_samples": 576000,
+      "reported_aac_samples": 576000,
+      "sample_counts_match": true,
+      "pcm_ffprobe": {
+        "audio": {
+          "codec_name": "pcm_f32le",
+          "sample_fmt": "flt",
+          "sample_rate": "48000",
+          "channels": 2,
+          "duration": "12.000000",
+          "bit_rate": "3072000"
+        },
+        "format": {
+          "format_name": "wav",
+          "duration": "12.000000",
+          "size": "4608092",
+          "bit_rate": "3072061"
+        }
+      },
+      "aac_ffprobe": {
+        "audio": {
+          "codec_name": "aac",
+          "sample_fmt": "fltp",
+          "sample_rate": "48000",
+          "channels": 2,
+          "channel_layout": "stereo",
+          "duration": "12.000000",
+          "bit_rate": "185678",
+          "start_time": "0.000000",
+          "nb_frames": "564"
+        },
+        "format": {
+          "format_name": "mov,mp4,m4a,3gp,3g2,mj2",
+          "duration": "12.000000",
+          "size": "282315",
+          "bit_rate": "188210"
+        }
+      },
+      "measurement_diffs": {
+        "pcm_input_i": {
+          "reported": "-16.04",
+          "independent": "-16.04",
+          "abs_diff": 0.0
+        },
+        "pcm_input_tp": {
+          "reported": "-1.47",
+          "independent": "-1.47",
+          "abs_diff": 0.0
+        },
+        "pcm_input_lra": {
+          "reported": "0.10",
+          "independent": "0.10",
+          "abs_diff": 0.0
+        },
+        "pcm_input_thresh": {
+          "reported": "-26.04",
+          "independent": "-26.04",
+          "abs_diff": 0.0
+        },
+        "aac_input_i": {
+          "reported": "-16.04",
+          "independent": "-16.04",
+          "abs_diff": 0.0
+        },
+        "aac_input_tp": {
+          "reported": "-1.35",
+          "independent": "-1.35",
+          "abs_diff": 0.0
+        },
+        "aac_input_lra": {
+          "reported": "0.10",
+          "independent": "0.10",
+          "abs_diff": 0.0
+        },
+        "aac_input_thresh": {
+          "reported": "-26.04",
+          "independent": "-26.04",
+          "abs_diff": 0.0
+        }
+      },
+      "loudnorm_reproduce_ok": true,
+      "ebur128_crosscheck": {
+        "pcm_i_diff": 0.03999999999999915,
+        "pcm_tp_diff": 0.030000000000000027,
+        "aac_i_diff": 0.03999999999999915,
+        "aac_tp_diff": 0.04999999999999982
+      }
+    },
+    "N02_recompute": {
+      "gain_db": 30.46,
+      "preburst_alignment_max_abs_error_recomputed": 1.4145400878406988e-08,
+      "preburst_alignment_reported": 1.4145400878406988e-08,
+      "preburst_alignment_diff": 0.0,
+      "min_10ms_rms_recomputed": 0.041510681468488214,
+      "min_10ms_rms_reported": 0.041510681468488214,
+      "min_10ms_rms_diff": 0.0,
+      "dynamic_recompute": {
+        "max_sample_reduction_db": 30.569242247092507,
+        "samples_reduced_gt_0_05db": 26634,
+        "sample_fraction_reduced_gt_0_05db": 0.013871875,
+        "limited_10ms_blocks": 40,
+        "reported": {
+          "max_sample_reduction_db": 30.569242247092504,
+          "samples_reduced_gt_0_05db": 26634,
+          "sample_fraction_reduced_gt_0_05db": 0.013871875,
+          "limited_10ms_blocks": 40
+        },
+        "diffs": {
+          "max_sample_reduction_db": 3.552713678800501e-15,
+          "sample_fraction_gt_0_05db": 0.0
+        }
+      },
+      "dynamic_recompute_wall_seconds_20s_signal": 0.5593395000032615,
+      "pcm_samples": 960000,
+      "aac_decoded_samples": 960000
+    },
+    "N04_recompute": {
+      "N04a_silence": {
+        "pcm_hash_equals_canonical": true,
+        "pcm_measurement_input_i": "-inf",
+        "aac_measurement_input_i": "-inf",
+        "pcm_stats": {
+          "samples": 192000,
+          "rms": 0.0,
+          "peak": 0.0
+        },
+        "aac_stats": {
+          "samples": 192000,
+          "rms": 0.0,
+          "peak": 0.0
+        },
+        "pcm_samples": 192000,
+        "aac_decoded_samples": 192000,
+        "target_met": false,
+        "status": "silence_or_below_gate"
+      },
+      "N04b_below_gate": {
+        "pcm_hash_equals_canonical": true,
+        "pcm_measurement_input_i": "-inf",
+        "aac_measurement_input_i": "-inf",
+        "pcm_stats": {
+          "samples": 192000,
+          "rms": 2.2360680055014285e-05,
+          "peak": 3.162277789670043e-05
+        },
+        "aac_stats": {
+          "samples": 192000,
+          "rms": 2.2367454990871698e-05,
+          "peak": 3.649037898867391e-05
+        },
+        "pcm_samples": 192000,
+        "aac_decoded_samples": 192000,
+        "target_met": false,
+        "status": "silence_or_below_gate"
+      }
+    },
+    "N05_recompute": {
+      "gain_db": -12.82,
+      "max_scaled_diff": 8.257940470324243e-09,
+      "reported_max_scaled_diff": 8.257940470324243e-09,
+      "pcm_gap_peak_rms": [
+        0.0,
+        0.0
+      ],
+      "aac_gap_peak_rms": [
+        0.0,
+        0.0
+      ],
+      "pcm_samples": 480000,
+      "aac_decoded_samples": 480000
+    },
+    "N06_recompute": {
+      "gain_db": 32.1,
+      "rows_recomputed": {
+        "stable_pre_burst": {
+          "left_440": 0.20135850955772955,
+          "left_1000": 6.099225583559127e-10,
+          "left_11000": 6.576854911484175e-10,
+          "right_440": 2.121841992151062e-16,
+          "right_1000": 0.12081510607305886,
+          "right_11000": 4.6430386763558157e-10
+        },
+        "stable_mid": {
+          "left_440": 0.2013585095577307,
+          "left_1000": 6.099519140727375e-10,
+          "left_11000": 6.577134639058174e-10,
+          "right_440": 1.2897818068831428e-16,
+          "right_1000": 0.12081510607305883,
+          "right_11000": 4.643037633254083e-10
+        }
+      },
+      "reported_rows": {
+        "stable_pre_burst": {
+          "left_440": 0.20135850955772955,
+          "left_1000": 6.099225583559127e-10,
+          "left_11000": 6.576854911484175e-10,
+          "right_440": 2.121841992151062e-16,
+          "right_1000": 0.12081510607305886,
+          "right_11000": 4.6430386763558157e-10
+        },
+        "stable_mid": {
+          "left_440": 0.2013585095577307,
+          "left_1000": 6.099519140727375e-10,
+          "left_11000": 6.577134639058174e-10,
+          "right_440": 1.2897818068831428e-16,
+          "right_1000": 0.12081510607305883,
+          "right_11000": 4.643037633254083e-10
+        },
+        "burst_window": {
+          "left_440": 0.1867473379857481,
+          "left_1000": 0.00013525469769485704,
+          "left_11000": 0.007943869501152155,
+          "right_440": 7.984666869651829e-05,
+          "right_1000": 0.11200273469966102,
+          "right_11000": 6.74990492826225e-10
+        }
+      },
+      "stable_leak_max": 1.074255781708319e-09,
+      "leak_limit": 0.0001,
+      "right_full_scaled_error": 0.11785260590291992,
+      "reported_right_full_scaled_error": 0.11785260590291992,
+      "pcm_samples": 576000
+    }
+  },
+  "finished_utc": "2026-12-15T17:58:22.372789+00:00"
+}

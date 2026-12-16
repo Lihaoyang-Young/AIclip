@@ -1,0 +1,104 @@
+Independent reviewer command record, 2026-12-16 local Windows.
+
+Working directory for all tests/audits:
+C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-recovery-du07-review-20261216
+
+Python executable (no activation, no package install):
+C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-phase3-du05\.venv\Scripts\python.exe
+
+Environment flags for test/audit invocations:
+PYTHONUTF8=1
+PYTHONDONTWRITEBYTECODE=1
+
+0. Read-only initial inventory from original DU05 cwd:
+git status --short
+git rev-parse HEAD
+git worktree list
+git show-ref --verify refs/heads/review/phase3-du07-dsp-20261216
+Test-Path C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-recovery-du07-review-20261216
+Result: initial DU05 clean at 8b97e74; review ref absent (git exit 128), directory false.
+
+1. Create user-requested new isolated reviewer worktree (only shared Git metadata changed):
+git worktree add -b review/phase3-du07-dsp-20261216 C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-recovery-du07-review-20261216 f3492b6af78f26bc59a1a1865d587ee0c8009c3c
+Result: HEAD f3492b6, branch created. No overwrite/reuse.
+
+2. Fixed-target/source and evidence inventory:
+git rev-parse HEAD
+git status --short
+git diff --name-status 659497f f3492b6
+git diff be719296 f3492b6 -- server tests
+git show --format=fuller --no-patch f3492b6
+Read AGENTS, docs/PROJECT_PLAN, ROADMAP, PRD, ACCEPTANCE, ARCHITECTURE, RTM, tasks/DU-07;
+server/audio_dsp.py, tests/p3/test_du07_dsp_helpers.py, test_du07_dsp_normalize.py;
+dsp-implementation contract/summary/source capture script/hashes/first-red/all logs;
+normalization-review/report.md.
+One attempted dedicated read of nonexistent tests/p3/test_du07_dsp.py returned file-not-found;
+then read the two actual test paths. No source changed.
+Some initial PowerShell Chinese output had encoding replacement; subsequent Console UTF8 and
+dedicated read tool rereads used. This was display only, not a file rewrite.
+
+3. First formal attempt (background; no complete-suite pass claimed):
+python.exe -m pytest tests/p3/test_du07_dsp_helpers.py tests/p3/test_du07_dsp_normalize.py -vv -p no:cacheprovider --basetemp=runtime/dsp-review-20261216/formal-01 --junitxml=docs/evidence/DU-07/dsp-review-20261216/formal-01.xml
+stdout/stderr -> formal-01.log
+Result: shell exit 1; output ended after 16 completed passes, XML elapsed 98.089s;
+reason undetermined. Full raw artifacts retained. Did not delete or relax tests.
+
+4. Complete formal retry, foreground:
+python.exe -m pytest tests/p3/test_du07_dsp_helpers.py tests/p3/test_du07_dsp_normalize.py -vv -p no:cacheprovider --basetemp=runtime/dsp-review-20261216/formal-02 --junitxml=docs/evidence/DU-07/dsp-review-20261216/formal-02.xml
+stdout/stderr -> formal-02.log
+Result: exit 0, 42 passed in 188.84s. Actual absolute Python path above.
+
+5. Independent counterexamples and resource sampling:
+python.exe -m pytest docs/evidence/DU-07/dsp-review-20261216/test_independent.py -vv -p no:cacheprovider --basetemp=runtime/dsp-review-20261216/independent-01 --junitxml=docs/evidence/DU-07/dsp-review-20261216/independent-01.xml
+stdout/stderr -> independent-01.log
+Result: exit 1, 5 failed / 13 passed / 2 skipped in 77.59s.
+All actual DSP/encoding/measurement use real FFmpeg. Hooks coordinate controlled input replacement,
+cancel/deadline timing and measurements, not successful DSP values. Windows target lock is real open handle.
+Synthetic media remain under new runtime only; no old runtime media/keys read.
+I01..I14 JSON contain original observations; I14 resource-samples is the independent sampler trace.
+File test_independent.first-run.py.txt preserves the first-run script unchanged.
+
+6. Preserve complete fixed revision diffs:
+git diff --full-index 659497f f3492b6 > docs/evidence/DU-07/dsp-review-20261216/full-baseline-target.diff
+git diff --full-index be719296 f3492b6 > docs/evidence/DU-07/dsp-review-20261216/product-evidence-only.diff
+Result: source scope limited to audio_dsp plus two tests; remaining diff is dedicated implementation evidence.
+
+7. Repeat five failing assertions and twin-child cleanup; extra metadata/missing-tool checks:
+python.exe -m pytest docs/evidence/DU-07/dsp-review-20261216/test_followup.py -vv --tb=short -p no:cacheprovider --basetemp=runtime/dsp-review-20261216/followup-01 --junitxml=docs/evidence/DU-07/dsp-review-20261216/followup-01.xml
+stdout/stderr -> followup-01.log
+Result: exit 1, 5 failed / 4 passed in 11.43s, same target HEAD, no product fix.
+Does not overwrite first observations; facts in followup-records/.
+Actual child argv/start/PID/returncode in followup-raw-commands.jsonl.
+Metadata buffer-growth hypothesis did NOT reproduce (stderr 1886 B); no OOM claimed.
+
+8. Exhaustive original vector/command/manifest read-only audit:
+python.exe docs/evidence/DU-07/dsp-review-20261216/audit_original.py
+stdout/stderr -> original-audit.log
+Result exit 0: 25 vectors/416 commands in vector-02, 25/335 in original script-error round;
+20 original declared file hashes verified, 9 exact bytes and 11 exact after LF->CRLF equivalence.
+Strict JSON/finite checks and all target/attempt constraints verified.
+No original runtime media hash reread claimed.
+
+9. Reports written with patch tool only in the new reviewer evidence directory:
+report.md, summary.md, commands.log. No product fix and no G/AT/HC approval.
+
+No push/commit/PR/merge/public service/messages to other people/new paid provider calls.
+No broad deletes, process-kill-all, polling of background command completion, or other worktree writes.
+
+10. Final local hygiene and syntax checks:
+python.exe -m py_compile server/audio_dsp.py <the three reviewer scripts>
+Result exit 0. py_compile explicitly emitted one ignored bytecode file under server/__pycache__
+despite PYTHONDONTWRITEBYTECODE; that exact reviewer-created .pyc and its then-empty directory
+were removed immediately (no pre-existing bytecode/user data removed). No source file changed.
+Subsequent finalize_evidence.py performs compile() in memory only.
+git diff --check -> exit 0.
+git diff --stat -> empty (no tracked changes).
+git status --short -> only ?? docs/evidence/DU-07/dsp-review-20261216/.
+git rev-parse HEAD -> f3492b6af78f26bc59a1a1865d587ee0c8009c3c.
+followup-raw-commands.jsonl line count -> 96.
+
+11. Final independent evidence/media inventory:
+python.exe docs/evidence/DU-07/dsp-review-20261216/finalize_evidence.py
+stdout/stderr -> final-scope.log
+Outputs final-manifest.json (review file + synthetic runtime file sizes/hashes,
+scope/syntax/link checks, actual JUnit counts). This is a local inventory, not a product approval.

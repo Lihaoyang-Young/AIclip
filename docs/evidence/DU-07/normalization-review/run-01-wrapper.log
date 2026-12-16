@@ -1,0 +1,97 @@
+R01_ceiling_drop_recover: status=target_met mode=linear_gain attempts=1 wall=6.156s error=None
+R02_ceiling_floor_fail: status=target_met mode=linear_gain attempts=1 wall=4.933s error=None
+R03_gain_upper_fail: status=not_started mode=None attempts=None wall=0.954s error=RuntimeError: 046-ffmpeg: exit 3753488571; see raw stderr log
+R04_gain_lower_fail: status=normalization_target_unmet mode=bounded_dynamic_crest attempts=2 wall=1.867s error=None
+R05_no_dynamic_permission: status=target_met mode=bounded_dynamic_crest attempts=5 wall=5.586s error=None
+R06a_E01_short_0p25s: status=silence_or_below_gate mode=bypass_silence_or_below_gate attempts=0 wall=1.923s error=None
+R06b_E02_short_0p5s: status=target_met mode=linear_gain attempts=1 wall=2.321s error=None
+R06c_E03_short_1p0s: status=target_met mode=linear_gain attempts=1 wall=2.484s error=None
+R07_fade_silence_dynamic: status=normalization_target_unmet mode=bounded_dynamic_crest attempts=6 wall=4.676s error=None
+R08_one_sided: status=target_met mode=bounded_dynamic_crest attempts=4 wall=6.868s error=None
+R09_antiphase_aac_tp: status=target_met mode=bounded_dynamic_crest attempts=5 wall=7.375s error=None
+R10_attempt_stress: status=target_met mode=bounded_dynamic_crest attempts=6 wall=18.587s error=None
+{
+  "run_id": "run-01",
+  "execution_errors": [
+    {
+      "vector": "R03_gain_upper_fail",
+      "error": "RuntimeError: 046-ffmpeg: exit 3753488571; see raw stderr log"
+    }
+  ],
+  "vectors": {
+    "R01_ceiling_drop_recover": {
+      "mode": "linear_gain",
+      "status": "target_met",
+      "attempts": 1,
+      "checks_all_true": false
+    },
+    "R02_ceiling_floor_fail": {
+      "mode": "linear_gain",
+      "status": "target_met",
+      "attempts": 1,
+      "checks_all_true": false
+    },
+    "R03_gain_upper_fail": {
+      "mode": null,
+      "status": "not_started",
+      "attempts": null,
+      "checks_all_true": null
+    },
+    "R04_gain_lower_fail": {
+      "mode": "bounded_dynamic_crest",
+      "status": "normalization_target_unmet",
+      "attempts": 2,
+      "checks_all_true": true
+    },
+    "R05_no_dynamic_permission": {
+      "mode": "bounded_dynamic_crest",
+      "status": "target_met",
+      "attempts": 5,
+      "checks_all_true": true
+    },
+    "R06a_E01_short_0p25s": {
+      "mode": "bypass_silence_or_below_gate",
+      "status": "silence_or_below_gate",
+      "attempts": 0,
+      "checks_all_true": true
+    },
+    "R06b_E02_short_0p5s": {
+      "mode": "linear_gain",
+      "status": "target_met",
+      "attempts": 1,
+      "checks_all_true": false
+    },
+    "R06c_E03_short_1p0s": {
+      "mode": "linear_gain",
+      "status": "target_met",
+      "attempts": 1,
+      "checks_all_true": false
+    },
+    "R07_fade_silence_dynamic": {
+      "mode": "bounded_dynamic_crest",
+      "status": "normalization_target_unmet",
+      "attempts": 6,
+      "checks_all_true": false
+    },
+    "R08_one_sided": {
+      "mode": "bounded_dynamic_crest",
+      "status": "target_met",
+      "attempts": 4,
+      "checks_all_true": false
+    },
+    "R09_antiphase_aac_tp": {
+      "mode": "bounded_dynamic_crest",
+      "status": "target_met",
+      "attempts": 5,
+      "checks_all_true": true
+    },
+    "R10_attempt_stress": {
+      "mode": "bounded_dynamic_crest",
+      "status": "target_met",
+      "attempts": 6,
+      "checks_all_true": true
+    }
+  },
+  "audit_commands": 87,
+  "media_total_bytes": 156028896
+}

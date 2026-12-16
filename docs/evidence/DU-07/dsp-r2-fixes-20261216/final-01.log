@@ -1,0 +1,57 @@
+........................................................................ [ 29%]
+.............................................................ss......... [ 58%]
+........................................................................ [ 87%]
+...........................E....                                         [100%]
+=================================== ERRORS ====================================
+_ ERROR at teardown of test_r005_relative_reference_and_typed_workdir_errors __
+
+request = <SubRequest 'capture_commands' for <Function test_r005_relative_reference_and_typed_workdir_errors>>
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x0000027702A48520>
+
+    @pytest.fixture(autouse=True)
+    def capture_commands(request, monkeypatch):
+        popen = subprocess.Popen
+        children = []
+    
+        def track(*args, **kwargs):
+            child = popen(*args, **kwargs)
+            children.append((args[0] if args else kwargs["args"], child))
+            return child
+    
+        monkeypatch.setattr(subprocess, "Popen", track)
+        yield
+>       emit("commands-" + request.node.name,
+             children=[dict(argv=[str(t) for t in argv], pid=child.pid, rc=child.poll())
+                       for argv, child in children])
+
+tests\p3\test_du07_dsp_review_fixes.py:53: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+tests\p3\test_du07_dsp_review_fixes.py:37: in emit
+    (directory / (safe_name + ".json")).write_text(
+C:\Program Files\WindowsApps\PythonSoftwareFoundation.Python.3.13_3.13.3824.0_x64__qbz5n2kfra8p0\Lib\pathlib\_local.py:555: in write_text
+    return PathBase.write_text(self, data, encoding, errors, newline)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+C:\Program Files\WindowsApps\PythonSoftwareFoundation.Python.3.13_3.13.3824.0_x64__qbz5n2kfra8p0\Lib\pathlib\_abc.py:651: in write_text
+    with self.open(mode='w', encoding=encoding, errors=errors, newline=newline) as f:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = WindowsPath('docs/evidence/DU-07/dsp-r2-fixes-20261216/final-01-records/commands-test_r005_relative_reference_and_typed_workdir_errors.json')
+mode = 'w', buffering = -1, encoding = 'utf-8', errors = None, newline = None
+
+    def open(self, mode='r', buffering=-1, encoding=None,
+             errors=None, newline=None):
+        """
+        Open the file pointed to by this path and return a file object, as
+        the built-in open() function does.
+        """
+        if "b" not in mode:
+            encoding = io.text_encoding(encoding)
+>       return io.open(self, mode, buffering, encoding, errors, newline)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       FileNotFoundError: [Errno 2] No such file or directory: 'docs\\evidence\\DU-07\\dsp-r2-fixes-20261216\\final-01-records\\commands-test_r005_relative_reference_and_typed_workdir_errors.json'
+
+C:\Program Files\WindowsApps\PythonSoftwareFoundation.Python.3.13_3.13.3824.0_x64__qbz5n2kfra8p0\Lib\pathlib\_local.py:537: FileNotFoundError
+=========================== short test summary info ===========================
+ERROR tests/p3/test_du07_dsp_r2_fixes.py::test_r005_relative_reference_and_typed_workdir_errors
+245 passed, 2 skipped, 1 error in 714.15s (0:11:54)

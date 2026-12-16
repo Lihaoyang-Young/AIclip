@@ -1,0 +1,2612 @@
+{
+  "seconds": 30,
+  "wall_seconds": 12.641458300000522,
+  "sample_count": 300,
+  "parent_rss_peak": 108257280,
+  "children_rss_peak": 69791744,
+  "combined_rss_peak": 174555136,
+  "workdir_bytes_peak": 23758074,
+  "independent": {
+    "wav": {
+      "input_i": "-15.95",
+      "input_tp": "-15.26",
+      "input_lra": "0.00",
+      "input_thresh": "-25.95",
+      "output_i": "-16.05",
+      "output_tp": "-15.28",
+      "output_lra": "0.00",
+      "output_thresh": "-26.05",
+      "normalization_type": "dynamic",
+      "target_offset": "0.05"
+    },
+    "mov": {
+      "input_i": "-15.95",
+      "input_tp": "-15.18",
+      "input_lra": "0.00",
+      "input_thresh": "-25.95",
+      "output_i": "-16.05",
+      "output_tp": "-15.20",
+      "output_lra": "0.00",
+      "output_thresh": "-26.05",
+      "normalization_type": "dynamic",
+      "target_offset": "0.05"
+    }
+  },
+  "result": {
+    "schema_version": "du07.audio_dsp.v2",
+    "algorithm_version": "bounded_crest_normalizer_v2",
+    "preset": {
+      "preset_id": "du07_frozen_v1",
+      "algorithm_version": "bounded_crest_normalizer_v2",
+      "target_i_lufs": -16.0,
+      "pcm_i_tolerance_lu": 0.3,
+      "aac_i_tolerance_lu": 0.5,
+      "target_tp_dbtp": -1.5,
+      "pcm_tp_max_dbtp": -1.4,
+      "aac_tp_max_dbtp": -1.0,
+      "target_lra_lu": 11.0,
+      "max_attempts": 6,
+      "gain_bounds_db": [
+        -24.0,
+        36.0
+      ],
+      "per_step_gain_bounds_db": [
+        -12.0,
+        18.0
+      ],
+      "limiter_ceiling_initial_dbfs": -2.0,
+      "limiter_ceiling_bounds_dbfs": [
+        -3.0,
+        -1.5
+      ],
+      "limiter_ceiling_step_db": 0.5,
+      "limiter_attack_ms": 1.0,
+      "limiter_release_ms": 25.0,
+      "limiter_level": 0,
+      "limiter_latency": 1,
+      "limiter_asc": 0,
+      "aac_bitrate": "192k",
+      "sample_rate": 48000,
+      "channels": 2,
+      "min_r128_duration_s": 0.4,
+      "silence_peak_threshold": 1e-08,
+      "below_gate_peak_threshold": 0.0001,
+      "no_progress_epsilon_lu": 0.05,
+      "no_progress_epsilon_dbtp": 0.05,
+      "no_progress_min_gain_increase_db": 0.5,
+      "linear_verify_max_abs_error": 1e-05,
+      "max_samples": 345600000
+    },
+    "config": {
+      "mode": "normalize",
+      "target_i_lufs": -16.0,
+      "target_tp_dbtp": -1.5,
+      "target_lra_lu": 11.0,
+      "allow_dynamic": false,
+      "algorithm_version": "bounded_crest_normalizer_v2",
+      "preset_id": "du07_frozen_v1"
+    },
+    "status": "target_met",
+    "mode": "linear_gain",
+    "target_met": true,
+    "failure_reason": null,
+    "bypass_reason": null,
+    "input_sha256": "81f39c2b225c5e802ae52c4fee3df63e07d6248a29d4f57f0406b45811c7cd0d",
+    "canonical_input_pcm_sha256": "05ecfcd89d88968d5771ef4f5bc74fe4cc6562a1db9fe499d4b5e786ea6590af",
+    "input_probe": {
+      "audio": {
+        "codec_name": "pcm_f32le",
+        "sample_rate": 48000,
+        "channels": 2,
+        "channel_layout": null,
+        "duration": 30.0
+      },
+      "format": {
+        "format_name": "wav",
+        "duration": 30.0
+      }
+    },
+    "input_stats": {
+      "samples": 1440000,
+      "peak": 0.070710681,
+      "rms": 0.05,
+      "crest_db": 3.0103,
+      "left_peak": 0.070710681,
+      "right_peak": 0.070710681,
+      "left_rms": 0.05,
+      "right_rms": 0.05,
+      "min_10ms_rms": 0.04946621,
+      "digital_silence_10ms_windows": 0,
+      "total_10ms_windows": 5999,
+      "non_finite_samples": 0,
+      "stream_sha256": "05ecfcd89d88968d5771ef4f5bc74fe4cc6562a1db9fe499d4b5e786ea6590af"
+    },
+    "input_samples": 1440000,
+    "expected_samples": 1440000,
+    "input_measurement": {
+      "input_i": -23.75,
+      "input_tp": -23.01,
+      "input_lra": 0.0,
+      "input_thresh": -33.75,
+      "target_offset": -0.05,
+      "normalization_type": "dynamic",
+      "normalization_type_interpretation": "loudnorm_measurement_metadata_only",
+      "non_finite_raw": {}
+    },
+    "mode_selection": {
+      "gain_required_db": 7.75,
+      "predicted_linear_tp_dbtp": -15.26,
+      "linear_feasible": true,
+      "allow_dynamic": false,
+      "requested_mode": "linear_gain",
+      "rule": "linear iff gain_required in [-24,+36] dB and predicted_tp <= -1.5 dBTP"
+    },
+    "attempts_used": 1,
+    "attempts": [
+      {
+        "attempt": 1,
+        "mode": "linear_gain",
+        "cumulative_gain_db": 7.75,
+        "gain_delta_from_previous_db": null,
+        "ceiling_dbfs": null,
+        "limiter": null,
+        "filter": "pan=stereo|c0=c0|c1=c1,aresample=48000,aformat=sample_fmts=flt:channel_layouts=stereo,volume=2.440619068042,pan=stereo|c0=c0|c1=c1",
+        "pcm_measurement": {
+          "input_i": -15.95,
+          "input_tp": -15.26,
+          "input_lra": 0.0,
+          "input_thresh": -25.95,
+          "target_offset": 0.05,
+          "normalization_type": "dynamic",
+          "normalization_type_interpretation": "loudnorm_measurement_metadata_only",
+          "non_finite_raw": {}
+        },
+        "pcm_checks": {
+          "pcm_i_ok": true,
+          "pcm_tp_ok": true,
+          "pcm_sample_count_ok": true,
+          "all_pcm_checks_ok": true
+        },
+        "pcm_stats": {
+          "samples": 1440000,
+          "peak": 0.172577828,
+          "rms": 0.122030949,
+          "crest_db": 3.0103,
+          "left_peak": 0.172577828,
+          "right_peak": 0.172577828,
+          "left_rms": 0.122030949,
+          "right_rms": 0.122030949,
+          "min_10ms_rms": 0.120728172,
+          "digital_silence_10ms_windows": 0,
+          "total_10ms_windows": 5999,
+          "non_finite_samples": 0,
+          "stream_sha256": "5ca8e08c2116eaf5b47d36341b9cce2375d8df42fe3a7c4ef90365b314be04bc"
+        },
+        "pcm_file_sha256": "d27335466539c01736790097a879e0b75da68b6b4c051636d1e7363731bf806e",
+        "pcm_stream_sha256": "5ca8e08c2116eaf5b47d36341b9cce2375d8df42fe3a7c4ef90365b314be04bc",
+        "pcm_samples": 1440000,
+        "aac_encoded": true,
+        "aac_measurement": {
+          "input_i": -15.95,
+          "input_tp": -15.18,
+          "input_lra": 0.0,
+          "input_thresh": -25.95,
+          "target_offset": 0.05,
+          "normalization_type": "dynamic",
+          "normalization_type_interpretation": "loudnorm_measurement_metadata_only",
+          "non_finite_raw": {}
+        },
+        "aac_checks": {
+          "aac_i_ok": true,
+          "aac_tp_ok": true,
+          "aac_sample_count_ok": true,
+          "aac_probe_ok": true,
+          "all_target_checks_ok": true,
+          "all_aac_checks_ok": true
+        },
+        "aac_probe": {
+          "audio": {
+            "codec_name": "aac",
+            "sample_rate": 48000,
+            "channels": 2,
+            "channel_layout": "stereo",
+            "duration": 30.0
+          },
+          "format": {
+            "format_name": "mov,mp4,m4a,3gp,3g2,mj2",
+            "duration": 30.0
+          },
+          "checks": {
+            "codec_ok": true,
+            "sample_rate_ok": true,
+            "channels_ok": true,
+            "duration_ok": true,
+            "aac_probe_ok": true
+          }
+        },
+        "aac_stats": {
+          "samples": 1440000,
+          "peak": 0.17420575,
+          "rms": 0.122028374,
+          "crest_db": 3.092033,
+          "left_peak": 0.17420575,
+          "right_peak": 0.17420575,
+          "left_rms": 0.122028374,
+          "right_rms": 0.122028374,
+          "min_10ms_rms": 0.120134031,
+          "digital_silence_10ms_windows": 0,
+          "total_10ms_windows": 5999,
+          "non_finite_samples": 0,
+          "stream_sha256": "98513c3b11e2ad91709ec9a9b53a55e468d304e638a2ce31b9666dfc7aea757d"
+        },
+        "aac_samples": 1440000,
+        "aac_file_sha256": "9428355ffe08e18fa169faf72e3ff652bb29ed0410199b59c82c28245be88e56",
+        "aac_decoded_stream_sha256": "98513c3b11e2ad91709ec9a9b53a55e468d304e638a2ce31b9666dfc7aea757d",
+        "linear_verification": {
+          "linear_max_abs_error": 1.2378e-08,
+          "linear_samples_compared": 1440000,
+          "linear_within_tolerance": true,
+          "linear_tolerance": 1e-05,
+          "uniform_gain_db": 7.75
+        }
+      }
+    ],
+    "final_output": {
+      "pcm_measurement": {
+        "input_i": -15.95,
+        "input_tp": -15.26,
+        "input_lra": 0.0,
+        "input_thresh": -25.95,
+        "target_offset": 0.05,
+        "normalization_type": "dynamic",
+        "normalization_type_interpretation": "loudnorm_measurement_metadata_only",
+        "non_finite_raw": {}
+      },
+      "pcm_checks": {
+        "pcm_i_ok": true,
+        "pcm_tp_ok": true,
+        "pcm_sample_count_ok": true,
+        "all_pcm_checks_ok": true
+      },
+      "pcm_stats": {
+        "samples": 1440000,
+        "peak": 0.172577828,
+        "rms": 0.122030949,
+        "crest_db": 3.0103,
+        "left_peak": 0.172577828,
+        "right_peak": 0.172577828,
+        "left_rms": 0.122030949,
+        "right_rms": 0.122030949,
+        "min_10ms_rms": 0.120728172,
+        "digital_silence_10ms_windows": 0,
+        "total_10ms_windows": 5999,
+        "non_finite_samples": 0,
+        "stream_sha256": "5ca8e08c2116eaf5b47d36341b9cce2375d8df42fe3a7c4ef90365b314be04bc"
+      },
+      "pcm_sha256": "d27335466539c01736790097a879e0b75da68b6b4c051636d1e7363731bf806e",
+      "pcm_stream_sha256": "5ca8e08c2116eaf5b47d36341b9cce2375d8df42fe3a7c4ef90365b314be04bc",
+      "pcm_samples": 1440000,
+      "aac_measurement": {
+        "input_i": -15.95,
+        "input_tp": -15.18,
+        "input_lra": 0.0,
+        "input_thresh": -25.95,
+        "target_offset": 0.05,
+        "normalization_type": "dynamic",
+        "normalization_type_interpretation": "loudnorm_measurement_metadata_only",
+        "non_finite_raw": {}
+      },
+      "aac_checks": {
+        "aac_i_ok": true,
+        "aac_tp_ok": true,
+        "aac_sample_count_ok": true,
+        "aac_probe_ok": true,
+        "all_target_checks_ok": true,
+        "all_aac_checks_ok": true
+      },
+      "aac_probe": {
+        "audio": {
+          "codec_name": "aac",
+          "sample_rate": 48000,
+          "channels": 2,
+          "channel_layout": "stereo",
+          "duration": 30.0
+        },
+        "format": {
+          "format_name": "mov,mp4,m4a,3gp,3g2,mj2",
+          "duration": 30.0
+        },
+        "checks": {
+          "codec_ok": true,
+          "sample_rate_ok": true,
+          "channels_ok": true,
+          "duration_ok": true,
+          "aac_probe_ok": true
+        }
+      },
+      "aac_stats": {
+        "samples": 1440000,
+        "peak": 0.17420575,
+        "rms": 0.122028374,
+        "crest_db": 3.092033,
+        "left_peak": 0.17420575,
+        "right_peak": 0.17420575,
+        "left_rms": 0.122028374,
+        "right_rms": 0.122028374,
+        "min_10ms_rms": 0.120134031,
+        "digital_silence_10ms_windows": 0,
+        "total_10ms_windows": 5999,
+        "non_finite_samples": 0,
+        "stream_sha256": "98513c3b11e2ad91709ec9a9b53a55e468d304e638a2ce31b9666dfc7aea757d"
+      },
+      "aac_sha256": "9428355ffe08e18fa169faf72e3ff652bb29ed0410199b59c82c28245be88e56",
+      "aac_decoded_stream_sha256": "98513c3b11e2ad91709ec9a9b53a55e468d304e638a2ce31b9666dfc7aea757d",
+      "aac_samples": 1440000,
+      "published": true
+    },
+    "outputs_published": true,
+    "output_pcm_sha256": "d27335466539c01736790097a879e0b75da68b6b4c051636d1e7363731bf806e",
+    "output_aac_sha256": "9428355ffe08e18fa169faf72e3ff652bb29ed0410199b59c82c28245be88e56",
+    "output_pcm_samples": 1440000,
+    "output_aac_decoded_samples": 1440000,
+    "dynamic_processing": {
+      "applied": false,
+      "algorithm": "bounded_crest_normalizer_v2",
+      "mode": "linear_gain",
+      "requires_ui_authorization_for_dynamic_processing": false,
+      "requires_explicit_master_authorization": true,
+      "limiter_parameters": null,
+      "fidelity_claim": "sample_verified_uniform_linear_gain",
+      "reason": "target_met",
+      "linear_max_abs_error": 1.2378e-08,
+      "linear_samples_compared": 1440000,
+      "linear_within_tolerance": true,
+      "linear_tolerance": 1e-05,
+      "uniform_gain_db": 7.75,
+      "cumulative_gain_db": 7.75,
+      "max_sample_reduction_db": 0.0,
+      "samples_reduced_gt_0_05db": 0,
+      "sample_fraction_reduced_gt_0_05db": 0.0,
+      "limited_10ms_blocks": 0,
+      "total_10ms_blocks_two_channels": 6000
+    },
+    "diagnostics": {
+      "tool_versions": {
+        "ffmpeg": "ffmpeg version 2026-10-22-git-bf0e831606-full_build-www.gyan.dev Copyright (c) 2000-2026 the FFmpeg developers",
+        "ffprobe": "ffprobe version 2026-10-22-git-bf0e831606-full_build-www.gyan.dev Copyright (c) 2007-2026 the FFmpeg developers"
+      },
+      "commands": [
+        {
+          "stage": "version_ffmpeg",
+          "tool": "ffmpeg",
+          "argv": [
+            "ffmpeg",
+            "-version"
+          ],
+          "ok": true,
+          "returncode": 0,
+          "elapsed_ms": 55.577
+        },
+        {
+          "stage": "version_ffprobe",
+          "tool": "ffprobe",
+          "argv": [
+            "ffprobe",
+            "-version"
+          ],
+          "ok": true,
+          "returncode": 0,
+          "elapsed_ms": 60.296
+        },
+        {
+          "stage": "probe_input",
+          "tool": "ffprobe",
+          "argv": [
+            "ffprobe",
+            "-hide_banner",
+            "-v",
+            "error",
+            "-f",
+            "wav",
+            "-show_entries",
+            "stream=index,codec_type,codec_name,sample_rate,channels,channel_layout,duration:format=format_name,duration",
+            "-of",
+            "json",
+            "<workdir-file>"
+          ],
+          "ok": true,
+          "returncode": 0,
+          "elapsed_ms": 71.676
+        },
+        {
+          "stage": "scan_input_canonical",
+          "tool": "ffmpeg",
+          "argv": [
+            "ffmpeg",
+            "-hide_banner",
+            "-nostdin",
+            "-y",
+            "-v",
+            "error",
+            "-xerror",
+            "-f",
+            "wav",
+            "-i",
+            "<workdir-file>",
+            "-map",
+            "0:a:0",
+            "-vn",
+            "-sn",
+            "-dn",
+            "-af",
+            "pan=stereo|c0=c0|c1=c1,aresample=48000,aformat=sample_fmts=flt:channel_layouts=stereo",
+            "-ar",
+            "48000",
+            "-ac",
+            "2",
+            "-c:a",
+            "pcm_f32le",
+            "-f",
+            "f32le",
+            "pipe:1"
+          ],
+          "ok": true,
+          "returncode": 0,
+          "elapsed_ms": 942.584
+        },
+        {
+          "stage": "measure_input",
+          "tool": "ffmpeg",
+          "argv": [
+            "ffmpeg",
+            "-hide_banner",
+            "-nostdin",
+            "-y",
+            "-v",
+            "info",
+            "-xerror",
+            "-f",
+            "wav",
+            "-i",
+            "<workdir-file>",
+            "-map",
+            "0:a:0",
+            "-vn",
+            "-sn",
+            "-dn",
+            "-af",
+            "pan=stereo|c0=c0|c1=c1,aresample=48000,aformat=sample_fmts=flt:channel_layouts=stereo,loudnorm=I=-16:TP=-1.5:LRA=11:print_format=json",
+            "-f",
+            "null",
+            "-"
+          ],
+          "ok": true,
+          "returncode": 0,
+          "elapsed_ms": 1594.041
+        },
+        {
+          "stage": "render_attempt_1",
+          "tool": "ffmpeg",
+          "argv": [
+            "ffmpeg",
+            "-hide_banner",
+            "-nostdin",
+            "-y",
+            "-v",
+            "error",
+            "-xerror",
+            "-f",
+            "wav",
+            "-i",
+            "<workdir-file>",
+            "-map",
+            "0:a:0",
+            "-vn",
+            "-sn",
+            "-dn",
+            "-af",
+            "pan=stereo|c0=c0|c1=c1,aresample=48000,aformat=sample_fmts=flt:channel_layouts=stereo,volume=2.440619068042,pan=stereo|c0=c0|c1=c1",
+            "-ar",
+            "48000",
+            "-ac",
+            "2",
+            "-map_metadata",
+            "-1",
+            "-c:a",
+            "pcm_f32le",
+            "-f",
+            "wav",
+            "pipe:1"
+          ],
+          "ok": true,
+          "returncode": 0,
+          "elapsed_ms": 1164.306
+        },
+        {
+          "stage": "scan_pcm_attempt_1",
+          "tool": "ffmpeg",
+          "argv": [
+            "ffmpeg",
+            "-hide_banner",
+            "-nostdin",
+            "-y",
+            "-v",
+            "error",
+            "-xerror",
+            "-f",
+            "wav",
+            "-i",
+            "<workdir-file>",
+            "-map",
+            "0:a:0",
+            "-vn",
+            "-sn",
+            "-dn",
+            "-af",
+            "pan=stereo|c0=c0|c1=c1",
+            "-ar",
+            "48000",
+            "-ac",
+            "2",
+            "-c:a",
+            "pcm_f32le",
+            "-f",
+            "f32le",
+            "pipe:1"
+          ],
+          "ok": true,
+          "returncode": 0,
+          "elapsed_ms": 953.402
+        },
+        {
+          "stage": "measure_pcm_attempt_1",
+          "tool": "ffmpeg",
+          "argv": [
+            "ffmpeg",
+            "-hide_banner",
+            "-nostdin",
+            "-y",
+            "-v",
+            "info",
+            "-xerror",
+            "-f",
+            "wav",
+            "-i",
+            "<workdir-file>",
+            "-map",
+            "0:a:0",
+            "-vn",
+            "-sn",
+            "-dn",
+            "-af",
+            "loudnorm=I=-16:TP=-1.5:LRA=11:print_format=json",
+            "-f",
+            "null",
+            "-"
+          ],
+          "ok": true,
+          "returncode": 0,
+          "elapsed_ms": 1499.41
+        },
+        {
+          "stage": "encode_aac",
+          "tool": "ffmpeg",
+          "argv": [
+            "ffmpeg",
+            "-hide_banner",
+            "-nostdin",
+            "-y",
+            "-v",
+            "error",
+            "-xerror",
+            "-f",
+            "wav",
+            "-i",
+            "<workdir-file>",
+            "-map",
+            "0:a:0",
+            "-vn",
+            "-sn",
+            "-dn",
+            "-c:a",
+            "aac",
+            "-b:a",
+            "192k",
+            "-ar",
+            "48000",
+            "-ac",
+            "2",
+            "-map_metadata",
+            "-1",
+            "-profile:a",
+            "aac_low",
+            "-f",
+            "adts",
+            "pipe:1"
+          ],
+          "ok": true,
+          "returncode": 0,
+          "elapsed_ms": 1954.884
+        },
+        {
+          "stage": "probe_aac",
+          "tool": "ffprobe",
+          "argv": [
+            "ffprobe",
+            "-hide_banner",
+            "-v",
+            "error",
+            "-f",
+            "mov",
+            "-show_entries",
+            "stream=index,codec_type,codec_name,sample_rate,channels,channel_layout,duration:format=format_name,duration",
+            "-of",
+            "json",
+            "<workdir-file>"
+          ],
+          "ok": true,
+          "returncode": 0,
+          "elapsed_ms": 72.935
+        },
+        {
+          "stage": "scan_aac_decode_attempt_1",
+          "tool": "ffmpeg",
+          "argv": [
+            "ffmpeg",
+            "-hide_banner",
+            "-nostdin",
+            "-y",
+            "-v",
+            "error",
+            "-xerror",
+            "-f",
+            "mov",
+            "-i",
+            "<workdir-file>",
+            "-map",
+            "0:a:0",
+            "-vn",
+            "-sn",
+            "-dn",
+            "-af",
+            "pan=stereo|c0=c0|c1=c1",
+            "-ar",
+            "48000",
+            "-ac",
+            "2",
+            "-c:a",
+            "pcm_f32le",
+            "-f",
+            "f32le",
+            "pipe:1"
+          ],
+          "ok": true,
+          "returncode": 0,
+          "elapsed_ms": 985.684
+        },
+        {
+          "stage": "measure_aac_attempt_1",
+          "tool": "ffmpeg",
+          "argv": [
+            "ffmpeg",
+            "-hide_banner",
+            "-nostdin",
+            "-y",
+            "-v",
+            "info",
+            "-xerror",
+            "-f",
+            "mov",
+            "-i",
+            "<workdir-file>",
+            "-map",
+            "0:a:0",
+            "-vn",
+            "-sn",
+            "-dn",
+            "-af",
+            "pan=stereo|c0=c0|c1=c1,loudnorm=I=-16:TP=-1.5:LRA=11:print_format=json",
+            "-f",
+            "null",
+            "-"
+          ],
+          "ok": true,
+          "returncode": 0,
+          "elapsed_ms": 1579.226
+        },
+        {
+          "stage": "compare_linear_input",
+          "tool": "ffmpeg",
+          "argv": [
+            "ffmpeg",
+            "-hide_banner",
+            "-nostdin",
+            "-y",
+            "-v",
+            "error",
+            "-xerror",
+            "-f",
+            "wav",
+            "-i",
+            "<workdir-file>",
+            "-map",
+            "0:a:0",
+            "-vn",
+            "-sn",
+            "-dn",
+            "-af",
+            "pan=stereo|c0=c0|c1=c1,aresample=48000,aformat=sample_fmts=flt:channel_layouts=stereo",
+            "-ar",
+            "48000",
+            "-ac",
+            "2",
+            "-c:a",
+            "pcm_f32le",
+            "-f",
+            "f32le",
+            "pipe:1"
+          ],
+          "ok": true,
+          "returncode": 0,
+          "elapsed_ms": 1508.029
+        },
+        {
+          "stage": "compare_linear_output",
+          "tool": "ffmpeg",
+          "argv": [
+            "ffmpeg",
+            "-hide_banner",
+            "-nostdin",
+            "-y",
+            "-v",
+            "error",
+            "-xerror",
+            "-f",
+            "wav",
+            "-i",
+            "<workdir-file>",
+            "-map",
+            "0:a:0",
+            "-vn",
+            "-sn",
+            "-dn",
+            "-af",
+            "pan=stereo|c0=c0|c1=c1",
+            "-ar",
+            "48000",
+            "-ac",
+            "2",
+            "-c:a",
+            "pcm_f32le",
+            "-f",
+            "f32le",
+            "pipe:1"
+          ],
+          "ok": true,
+          "returncode": 0,
+          "elapsed_ms": 1501.572
+        }
+      ],
+      "resource": {
+        "estimated_peak_bytes": 24202140,
+        "quota_bytes": 8589934592,
+        "workdir_existing_bytes_before": 0,
+        "disk_free_bytes_checked": 114671607808,
+        "disk_reserve_bytes": 33554432,
+        "observed_staging_bytes_peak": 23757698,
+        "observed_staging_files_peak": 3,
+        "snapshot_bytes": 11520092,
+        "max_input_bytes": 8589934592,
+        "max_manifest_bytes": 16384,
+        "hard_write_policy": "checked_before_each_write"
+      },
+      "timeout_s": 300.0,
+      "elapsed_ms": 12616.905,
+      "result_json_policy": "strict_finite_no_paths_no_stderr",
+      "result_prepared_before_commit": true
+    }
+  },
+  "samples": [
+    {
+      "parent_rss": 107556864,
+      "children_rss": 9777152,
+      "subprocesses": 1,
+      "bytes": 0
+    },
+    {
+      "parent_rss": 107581440,
+      "children_rss": 3252224,
+      "subprocesses": 1,
+      "bytes": 0
+    },
+    {
+      "parent_rss": 107581440,
+      "children_rss": 15978496,
+      "subprocesses": 1,
+      "bytes": 0
+    },
+    {
+      "parent_rss": 108257280,
+      "children_rss": 0,
+      "subprocesses": 0,
+      "bytes": 5242880
+    },
+    {
+      "parent_rss": 108257280,
+      "children_rss": 0,
+      "subprocesses": 0,
+      "bytes": 11520092
+    },
+    {
+      "parent_rss": 104775680,
+      "children_rss": 5505024,
+      "subprocesses": 1,
+      "bytes": 11520092
+    },
+    {
+      "parent_rss": 104779776,
+      "children_rss": 18927616,
+      "subprocesses": 1,
+      "bytes": 11520092
+    },
+    {
+      "parent_rss": 104849408,
+      "children_rss": 5070848,
+      "subprocesses": 1,
+      "bytes": 11520092
+    },
+    {
+      "parent_rss": 104849408,
+      "children_rss": 18800640,
+      "subprocesses": 1,
+      "bytes": 11520092
+    },
+    {
+      "parent_rss": 105009152,
+      "children_rss": 23130112,
+      "subprocesses": 1,
+      "bytes": 11520092
+    },
+    {
+      "parent_rss": 105009152,
+      "children_rss": 22507520,
+      "subprocesses": 1,
+      "bytes": 11520092
+    },
+    {
+      "parent_rss": 105009152,
+      "children_rss": 22507520,
+      "subprocesses": 1,
+      "bytes": 11520092
+    },
+    {
+      "parent_rss": 105009152,
+      "children_rss": 22507520,
+      "subprocesses": 1,
+      "bytes": 11520092
+    },
+    {
+      "parent_rss": 105009152,
+      "children_rss": 22507520,
+      "subprocesses": 1,
+      "bytes": 11520092
+    },
+    {
+      "parent_rss": 105009152,
+      "children_rss": 22511616,
+      "subprocesses": 1,
+      "bytes": 11520092
+    },
+    {
+      "parent_rss": 105009152,
+      "children_rss": 22511616,
+      "subprocesses": 1,
+      "bytes": 11520092
+    },
+    {
+      "parent_rss": 105009152,
+      "children_rss": 22519808,
+      "subprocesses": 1,
+      "bytes": 11520092
+    },
+    {
+      "parent_rss": 105009152,
+      "children_rss": 22519808,
+      "subprocesses": 1,
+      "bytes": 11520092
+    },
+    {
+      "parent_rss": 105009152,
+      "children_rss": 22519808,
+      "subprocesses": 1,
+      "bytes": 11520092
+    },
+    {
+      "parent_rss": 105009152,
+      "children_rss": 22519808,
+      "subprocesses": 1,
+      "bytes": 11520092
+    },
+    {
+      "parent_rss": 105009152,
+      "children_rss": 22519808,
+      "subprocesses": 1,
+      "bytes": 11520092
+    },
+    {
+      "parent_rss": 105009152,
+      "children_rss": 22519808,
+      "subprocesses": 1,
+      "bytes": 11520092
+    },
+    {
+      "parent_rss": 104656896,
+      "children_rss": 0,
+      "subprocesses": 0,
+      "bytes": 11520092
+    },
+    {
+      "parent_rss": 104763392,
+      "children_rss": 15011840,
+      "subprocesses": 1,
+      "bytes": 11520092
+    },
+    {
+      "parent_rss": 104763392,
+      "children_rss": 46559232,
+      "subprocesses": 1,
+      "bytes": 11520092
+    },
+    {
+      "parent_rss": 104763392,
+      "children_rss": 69791744,
+      "subprocesses": 1,
+      "bytes": 11520092
+    },
+    {
+      "parent_rss": 104763392,
+      "children_rss": 52379648,
+      "subprocesses": 1,
+      "bytes": 11520092
+    },
+    {
+      "parent_rss": 104763392,
+      "children_rss": 52375552,
+      "subprocesses": 1,
+      "bytes": 11520092
+    },
+    {
+      "parent_rss": 104763392,
+      "children_rss": 52330496,
+      "subprocesses": 1,
+      "bytes": 11520092
+    },
+    {
+      "parent_rss": 104763392,
+      "children_rss": 52043776,
+      "subprocesses": 1,
+      "bytes": 11520092
+    },
+    {
+      "parent_rss": 104763392,
+      "children_rss": 52375552,
+      "subprocesses": 1,
+      "bytes": 11520092
+    },
+    {
+      "parent_rss": 104763392,
+      "children_rss": 52375552,
+      "subprocesses": 1,
+      "bytes": 11520092
+    },
+    {
+      "parent_rss": 104763392,
+      "children_rss": 52637696,
+      "subprocesses": 1,
+      "bytes": 11520092
+    },
+    {
+      "parent_rss": 104763392,
+      "children_rss": 52260864,
+      "subprocesses": 1,
+      "bytes": 11520092
+    },
+    {
+      "parent_rss": 104763392,
+      "children_rss": 52047872,
+      "subprocesses": 1,
+      "bytes": 11520092
+    },
+    {
+      "parent_rss": 104763392,
+      "children_rss": 52375552,
+      "subprocesses": 1,
+      "bytes": 11520092
+    },
+    {
+      "parent_rss": 104763392,
+      "children_rss": 52375552,
+      "subprocesses": 1,
+      "bytes": 11520092
+    },
+    {
+      "parent_rss": 104763392,
+      "children_rss": 52375552,
+      "subprocesses": 1,
+      "bytes": 11520092
+    },
+    {
+      "parent_rss": 104763392,
+      "children_rss": 52076544,
+      "subprocesses": 1,
+      "bytes": 11520092
+    },
+    {
+      "parent_rss": 104763392,
+      "children_rss": 52060160,
+      "subprocesses": 1,
+      "bytes": 11520092
+    },
+    {
+      "parent_rss": 104763392,
+      "children_rss": 52109312,
+      "subprocesses": 1,
+      "bytes": 11520092
+    },
+    {
+      "parent_rss": 104763392,
+      "children_rss": 52649984,
+      "subprocesses": 1,
+      "bytes": 11520092
+    },
+    {
+      "parent_rss": 104763392,
+      "children_rss": 52277248,
+      "subprocesses": 1,
+      "bytes": 11520092
+    },
+    {
+      "parent_rss": 104763392,
+      "children_rss": 52064256,
+      "subprocesses": 1,
+      "bytes": 11520092
+    },
+    {
+      "parent_rss": 104763392,
+      "children_rss": 52391936,
+      "subprocesses": 1,
+      "bytes": 11520092
+    },
+    {
+      "parent_rss": 104763392,
+      "children_rss": 52600832,
+      "subprocesses": 1,
+      "bytes": 11520092
+    },
+    {
+      "parent_rss": 104763392,
+      "children_rss": 52654080,
+      "subprocesses": 1,
+      "bytes": 11520092
+    },
+    {
+      "parent_rss": 104763392,
+      "children_rss": 52060160,
+      "subprocesses": 1,
+      "bytes": 11520092
+    },
+    {
+      "parent_rss": 104763392,
+      "children_rss": 52391936,
+      "subprocesses": 1,
+      "bytes": 11520092
+    },
+    {
+      "parent_rss": 104763392,
+      "children_rss": 52391936,
+      "subprocesses": 1,
+      "bytes": 11520092
+    },
+    {
+      "parent_rss": 104607744,
+      "children_rss": 52391936,
+      "subprocesses": 1,
+      "bytes": 11520092
+    },
+    {
+      "parent_rss": 104611840,
+      "children_rss": 52391936,
+      "subprocesses": 1,
+      "bytes": 11520092
+    },
+    {
+      "parent_rss": 104611840,
+      "children_rss": 52391936,
+      "subprocesses": 1,
+      "bytes": 11520092
+    },
+    {
+      "parent_rss": 104611840,
+      "children_rss": 52060160,
+      "subprocesses": 1,
+      "bytes": 11520092
+    },
+    {
+      "parent_rss": 104611840,
+      "children_rss": 52322304,
+      "subprocesses": 1,
+      "bytes": 11520092
+    },
+    {
+      "parent_rss": 104611840,
+      "children_rss": 52391936,
+      "subprocesses": 1,
+      "bytes": 11520092
+    },
+    {
+      "parent_rss": 104611840,
+      "children_rss": 52391936,
+      "subprocesses": 1,
+      "bytes": 11520092
+    },
+    {
+      "parent_rss": 104611840,
+      "children_rss": 52654080,
+      "subprocesses": 1,
+      "bytes": 11520092
+    },
+    {
+      "parent_rss": 104611840,
+      "children_rss": 52396032,
+      "subprocesses": 1,
+      "bytes": 11520092
+    },
+    {
+      "parent_rss": 104611840,
+      "children_rss": 52396032,
+      "subprocesses": 1,
+      "bytes": 11520092
+    },
+    {
+      "parent_rss": 104611840,
+      "children_rss": 52396032,
+      "subprocesses": 1,
+      "bytes": 11520092
+    },
+    {
+      "parent_rss": 104611840,
+      "children_rss": 52396032,
+      "subprocesses": 1,
+      "bytes": 11520092
+    },
+    {
+      "parent_rss": 104611840,
+      "children_rss": 52142080,
+      "subprocesses": 1,
+      "bytes": 11520092
+    },
+    {
+      "parent_rss": 104611840,
+      "children_rss": 51863552,
+      "subprocesses": 1,
+      "bytes": 11520092
+    },
+    {
+      "parent_rss": 104611840,
+      "children_rss": 60252160,
+      "subprocesses": 1,
+      "bytes": 11520092
+    },
+    {
+      "parent_rss": 104611840,
+      "children_rss": 60252160,
+      "subprocesses": 1,
+      "bytes": 11520092
+    },
+    {
+      "parent_rss": 104644608,
+      "children_rss": 0,
+      "subprocesses": 0,
+      "bytes": 11520092
+    },
+    {
+      "parent_rss": 104697856,
+      "children_rss": 11984896,
+      "subprocesses": 1,
+      "bytes": 11520092
+    },
+    {
+      "parent_rss": 104841216,
+      "children_rss": 23826432,
+      "subprocesses": 1,
+      "bytes": 11618396
+    },
+    {
+      "parent_rss": 104857600,
+      "children_rss": 23371776,
+      "subprocesses": 1,
+      "bytes": 11962460
+    },
+    {
+      "parent_rss": 104857600,
+      "children_rss": 22974464,
+      "subprocesses": 1,
+      "bytes": 12306524
+    },
+    {
+      "parent_rss": 104857600,
+      "children_rss": 22650880,
+      "subprocesses": 1,
+      "bytes": 12683356
+    },
+    {
+      "parent_rss": 104857600,
+      "children_rss": 22749184,
+      "subprocesses": 1,
+      "bytes": 13076572
+    },
+    {
+      "parent_rss": 104857600,
+      "children_rss": 22749184,
+      "subprocesses": 1,
+      "bytes": 13518940
+    },
+    {
+      "parent_rss": 104857600,
+      "children_rss": 22749184,
+      "subprocesses": 1,
+      "bytes": 13912156
+    },
+    {
+      "parent_rss": 104857600,
+      "children_rss": 22749184,
+      "subprocesses": 1,
+      "bytes": 14321756
+    },
+    {
+      "parent_rss": 104857600,
+      "children_rss": 22749184,
+      "subprocesses": 1,
+      "bytes": 14665820
+    },
+    {
+      "parent_rss": 104857600,
+      "children_rss": 22749184,
+      "subprocesses": 1,
+      "bytes": 15009884
+    },
+    {
+      "parent_rss": 104710144,
+      "children_rss": 22749184,
+      "subprocesses": 1,
+      "bytes": 15468636
+    },
+    {
+      "parent_rss": 104771584,
+      "children_rss": 22749184,
+      "subprocesses": 1,
+      "bytes": 15911004
+    },
+    {
+      "parent_rss": 104771584,
+      "children_rss": 22749184,
+      "subprocesses": 1,
+      "bytes": 16320604
+    },
+    {
+      "parent_rss": 104771584,
+      "children_rss": 22749184,
+      "subprocesses": 1,
+      "bytes": 16713820
+    },
+    {
+      "parent_rss": 104771584,
+      "children_rss": 22761472,
+      "subprocesses": 1,
+      "bytes": 17090652
+    },
+    {
+      "parent_rss": 104771584,
+      "children_rss": 22761472,
+      "subprocesses": 1,
+      "bytes": 17451100
+    },
+    {
+      "parent_rss": 104771584,
+      "children_rss": 22761472,
+      "subprocesses": 1,
+      "bytes": 17795164
+    },
+    {
+      "parent_rss": 104771584,
+      "children_rss": 22761472,
+      "subprocesses": 1,
+      "bytes": 18106460
+    },
+    {
+      "parent_rss": 104771584,
+      "children_rss": 22769664,
+      "subprocesses": 1,
+      "bytes": 18434140
+    },
+    {
+      "parent_rss": 104771584,
+      "children_rss": 22769664,
+      "subprocesses": 1,
+      "bytes": 18876508
+    },
+    {
+      "parent_rss": 104771584,
+      "children_rss": 22769664,
+      "subprocesses": 1,
+      "bytes": 19220572
+    },
+    {
+      "parent_rss": 104771584,
+      "children_rss": 22769664,
+      "subprocesses": 1,
+      "bytes": 19548252
+    },
+    {
+      "parent_rss": 104771584,
+      "children_rss": 22769664,
+      "subprocesses": 1,
+      "bytes": 19875932
+    },
+    {
+      "parent_rss": 104771584,
+      "children_rss": 22769664,
+      "subprocesses": 1,
+      "bytes": 20236380
+    },
+    {
+      "parent_rss": 104771584,
+      "children_rss": 22769664,
+      "subprocesses": 1,
+      "bytes": 20662364
+    },
+    {
+      "parent_rss": 104771584,
+      "children_rss": 22769664,
+      "subprocesses": 1,
+      "bytes": 21022812
+    },
+    {
+      "parent_rss": 104771584,
+      "children_rss": 22773760,
+      "subprocesses": 1,
+      "bytes": 21350492
+    },
+    {
+      "parent_rss": 104771584,
+      "children_rss": 22773760,
+      "subprocesses": 1,
+      "bytes": 21710940
+    },
+    {
+      "parent_rss": 104771584,
+      "children_rss": 22773760,
+      "subprocesses": 1,
+      "bytes": 22038620
+    },
+    {
+      "parent_rss": 104771584,
+      "children_rss": 22773760,
+      "subprocesses": 1,
+      "bytes": 22399068
+    },
+    {
+      "parent_rss": 104771584,
+      "children_rss": 21192704,
+      "subprocesses": 1,
+      "bytes": 22825052
+    },
+    {
+      "parent_rss": 104747008,
+      "children_rss": 0,
+      "subprocesses": 0,
+      "bytes": 23040172
+    },
+    {
+      "parent_rss": 104857600,
+      "children_rss": 7548928,
+      "subprocesses": 1,
+      "bytes": 23040172
+    },
+    {
+      "parent_rss": 104857600,
+      "children_rss": 18137088,
+      "subprocesses": 1,
+      "bytes": 23040172
+    },
+    {
+      "parent_rss": 104873984,
+      "children_rss": 23175168,
+      "subprocesses": 1,
+      "bytes": 23040172
+    },
+    {
+      "parent_rss": 104873984,
+      "children_rss": 22228992,
+      "subprocesses": 1,
+      "bytes": 23040172
+    },
+    {
+      "parent_rss": 104873984,
+      "children_rss": 22323200,
+      "subprocesses": 1,
+      "bytes": 23040172
+    },
+    {
+      "parent_rss": 104771584,
+      "children_rss": 22323200,
+      "subprocesses": 1,
+      "bytes": 23040172
+    },
+    {
+      "parent_rss": 104771584,
+      "children_rss": 22323200,
+      "subprocesses": 1,
+      "bytes": 23040172
+    },
+    {
+      "parent_rss": 104771584,
+      "children_rss": 22077440,
+      "subprocesses": 1,
+      "bytes": 23040172
+    },
+    {
+      "parent_rss": 104771584,
+      "children_rss": 22081536,
+      "subprocesses": 1,
+      "bytes": 23040172
+    },
+    {
+      "parent_rss": 104771584,
+      "children_rss": 22081536,
+      "subprocesses": 1,
+      "bytes": 23040172
+    },
+    {
+      "parent_rss": 104771584,
+      "children_rss": 22089728,
+      "subprocesses": 1,
+      "bytes": 23040172
+    },
+    {
+      "parent_rss": 104771584,
+      "children_rss": 22089728,
+      "subprocesses": 1,
+      "bytes": 23040172
+    },
+    {
+      "parent_rss": 104771584,
+      "children_rss": 22102016,
+      "subprocesses": 1,
+      "bytes": 23040172
+    },
+    {
+      "parent_rss": 104771584,
+      "children_rss": 22106112,
+      "subprocesses": 1,
+      "bytes": 23040172
+    },
+    {
+      "parent_rss": 104771584,
+      "children_rss": 22106112,
+      "subprocesses": 1,
+      "bytes": 23040172
+    },
+    {
+      "parent_rss": 106995712,
+      "children_rss": 0,
+      "subprocesses": 0,
+      "bytes": 23040172
+    },
+    {
+      "parent_rss": 107053056,
+      "children_rss": 13123584,
+      "subprocesses": 1,
+      "bytes": 23040172
+    },
+    {
+      "parent_rss": 107053056,
+      "children_rss": 46792704,
+      "subprocesses": 1,
+      "bytes": 23040172
+    },
+    {
+      "parent_rss": 107053056,
+      "children_rss": 60657664,
+      "subprocesses": 1,
+      "bytes": 23040172
+    },
+    {
+      "parent_rss": 107053056,
+      "children_rss": 51576832,
+      "subprocesses": 1,
+      "bytes": 23040172
+    },
+    {
+      "parent_rss": 107053056,
+      "children_rss": 51589120,
+      "subprocesses": 1,
+      "bytes": 23040172
+    },
+    {
+      "parent_rss": 107053056,
+      "children_rss": 51494912,
+      "subprocesses": 1,
+      "bytes": 23040172
+    },
+    {
+      "parent_rss": 107053056,
+      "children_rss": 51875840,
+      "subprocesses": 1,
+      "bytes": 23040172
+    },
+    {
+      "parent_rss": 107053056,
+      "children_rss": 51568640,
+      "subprocesses": 1,
+      "bytes": 23040172
+    },
+    {
+      "parent_rss": 106778624,
+      "children_rss": 52137984,
+      "subprocesses": 1,
+      "bytes": 23040172
+    },
+    {
+      "parent_rss": 104615936,
+      "children_rss": 51875840,
+      "subprocesses": 1,
+      "bytes": 23040172
+    },
+    {
+      "parent_rss": 104615936,
+      "children_rss": 51884032,
+      "subprocesses": 1,
+      "bytes": 23040172
+    },
+    {
+      "parent_rss": 104615936,
+      "children_rss": 51884032,
+      "subprocesses": 1,
+      "bytes": 23040172
+    },
+    {
+      "parent_rss": 104615936,
+      "children_rss": 51884032,
+      "subprocesses": 1,
+      "bytes": 23040172
+    },
+    {
+      "parent_rss": 104615936,
+      "children_rss": 51888128,
+      "subprocesses": 1,
+      "bytes": 23040172
+    },
+    {
+      "parent_rss": 104615936,
+      "children_rss": 52150272,
+      "subprocesses": 1,
+      "bytes": 23040172
+    },
+    {
+      "parent_rss": 104615936,
+      "children_rss": 51851264,
+      "subprocesses": 1,
+      "bytes": 23040172
+    },
+    {
+      "parent_rss": 104615936,
+      "children_rss": 51896320,
+      "subprocesses": 1,
+      "bytes": 23040172
+    },
+    {
+      "parent_rss": 104615936,
+      "children_rss": 51900416,
+      "subprocesses": 1,
+      "bytes": 23040172
+    },
+    {
+      "parent_rss": 104615936,
+      "children_rss": 52162560,
+      "subprocesses": 1,
+      "bytes": 23040172
+    },
+    {
+      "parent_rss": 104615936,
+      "children_rss": 51904512,
+      "subprocesses": 1,
+      "bytes": 23040172
+    },
+    {
+      "parent_rss": 104615936,
+      "children_rss": 51904512,
+      "subprocesses": 1,
+      "bytes": 23040172
+    },
+    {
+      "parent_rss": 104615936,
+      "children_rss": 51597312,
+      "subprocesses": 1,
+      "bytes": 23040172
+    },
+    {
+      "parent_rss": 104615936,
+      "children_rss": 51859456,
+      "subprocesses": 1,
+      "bytes": 23040172
+    },
+    {
+      "parent_rss": 104615936,
+      "children_rss": 52178944,
+      "subprocesses": 1,
+      "bytes": 23040172
+    },
+    {
+      "parent_rss": 104615936,
+      "children_rss": 51916800,
+      "subprocesses": 1,
+      "bytes": 23040172
+    },
+    {
+      "parent_rss": 104615936,
+      "children_rss": 51916800,
+      "subprocesses": 1,
+      "bytes": 23040172
+    },
+    {
+      "parent_rss": 104615936,
+      "children_rss": 51916800,
+      "subprocesses": 1,
+      "bytes": 23040172
+    },
+    {
+      "parent_rss": 104615936,
+      "children_rss": 51916800,
+      "subprocesses": 1,
+      "bytes": 23040172
+    },
+    {
+      "parent_rss": 104615936,
+      "children_rss": 51916800,
+      "subprocesses": 1,
+      "bytes": 23040172
+    },
+    {
+      "parent_rss": 104615936,
+      "children_rss": 52178944,
+      "subprocesses": 1,
+      "bytes": 23040172
+    },
+    {
+      "parent_rss": 104615936,
+      "children_rss": 51576832,
+      "subprocesses": 1,
+      "bytes": 23040172
+    },
+    {
+      "parent_rss": 104615936,
+      "children_rss": 51347456,
+      "subprocesses": 1,
+      "bytes": 23040172
+    },
+    {
+      "parent_rss": 104615936,
+      "children_rss": 51916800,
+      "subprocesses": 1,
+      "bytes": 23040172
+    },
+    {
+      "parent_rss": 104615936,
+      "children_rss": 51916800,
+      "subprocesses": 1,
+      "bytes": 23040172
+    },
+    {
+      "parent_rss": 104615936,
+      "children_rss": 51916800,
+      "subprocesses": 1,
+      "bytes": 23040172
+    },
+    {
+      "parent_rss": 104615936,
+      "children_rss": 51916800,
+      "subprocesses": 1,
+      "bytes": 23040172
+    },
+    {
+      "parent_rss": 104611840,
+      "children_rss": 52183040,
+      "subprocesses": 1,
+      "bytes": 23040172
+    },
+    {
+      "parent_rss": 104615936,
+      "children_rss": 51920896,
+      "subprocesses": 1,
+      "bytes": 23040172
+    },
+    {
+      "parent_rss": 104615936,
+      "children_rss": 51920896,
+      "subprocesses": 1,
+      "bytes": 23040172
+    },
+    {
+      "parent_rss": 104615936,
+      "children_rss": 51245056,
+      "subprocesses": 1,
+      "bytes": 23040172
+    },
+    {
+      "parent_rss": 104615936,
+      "children_rss": 59772928,
+      "subprocesses": 1,
+      "bytes": 23040172
+    },
+    {
+      "parent_rss": 104566784,
+      "children_rss": 13516800,
+      "subprocesses": 1,
+      "bytes": 23040172
+    },
+    {
+      "parent_rss": 104722432,
+      "children_rss": 12062720,
+      "subprocesses": 1,
+      "bytes": 23040216
+    },
+    {
+      "parent_rss": 104722432,
+      "children_rss": 24498176,
+      "subprocesses": 1,
+      "bytes": 23040216
+    },
+    {
+      "parent_rss": 104771584,
+      "children_rss": 23543808,
+      "subprocesses": 1,
+      "bytes": 23044293
+    },
+    {
+      "parent_rss": 104820736,
+      "children_rss": 23281664,
+      "subprocesses": 1,
+      "bytes": 23052069
+    },
+    {
+      "parent_rss": 104837120,
+      "children_rss": 23281664,
+      "subprocesses": 1,
+      "bytes": 23061596
+    },
+    {
+      "parent_rss": 104849408,
+      "children_rss": 23281664,
+      "subprocesses": 1,
+      "bytes": 23073075
+    },
+    {
+      "parent_rss": 104882176,
+      "children_rss": 23281664,
+      "subprocesses": 1,
+      "bytes": 23085567
+    },
+    {
+      "parent_rss": 104886272,
+      "children_rss": 23281664,
+      "subprocesses": 1,
+      "bytes": 23099854
+    },
+    {
+      "parent_rss": 104890368,
+      "children_rss": 23285760,
+      "subprocesses": 1,
+      "bytes": 23111635
+    },
+    {
+      "parent_rss": 104947712,
+      "children_rss": 23293952,
+      "subprocesses": 1,
+      "bytes": 23124929
+    },
+    {
+      "parent_rss": 104947712,
+      "children_rss": 23293952,
+      "subprocesses": 1,
+      "bytes": 23137752
+    },
+    {
+      "parent_rss": 104947712,
+      "children_rss": 23306240,
+      "subprocesses": 1,
+      "bytes": 23154130
+    },
+    {
+      "parent_rss": 104951808,
+      "children_rss": 23306240,
+      "subprocesses": 1,
+      "bytes": 23165842
+    },
+    {
+      "parent_rss": 104955904,
+      "children_rss": 23306240,
+      "subprocesses": 1,
+      "bytes": 23179172
+    },
+    {
+      "parent_rss": 104960000,
+      "children_rss": 23306240,
+      "subprocesses": 1,
+      "bytes": 23192051
+    },
+    {
+      "parent_rss": 104960000,
+      "children_rss": 23306240,
+      "subprocesses": 1,
+      "bytes": 23204242
+    },
+    {
+      "parent_rss": 104964096,
+      "children_rss": 23314432,
+      "subprocesses": 1,
+      "bytes": 23217572
+    },
+    {
+      "parent_rss": 105005056,
+      "children_rss": 23314432,
+      "subprocesses": 1,
+      "bytes": 23231867
+    },
+    {
+      "parent_rss": 105017344,
+      "children_rss": 23314432,
+      "subprocesses": 1,
+      "bytes": 23246312
+    },
+    {
+      "parent_rss": 105037824,
+      "children_rss": 23314432,
+      "subprocesses": 1,
+      "bytes": 23260075
+    },
+    {
+      "parent_rss": 105037824,
+      "children_rss": 23314432,
+      "subprocesses": 1,
+      "bytes": 23273384
+    },
+    {
+      "parent_rss": 105037824,
+      "children_rss": 23314432,
+      "subprocesses": 1,
+      "bytes": 23286236
+    },
+    {
+      "parent_rss": 105046016,
+      "children_rss": 23314432,
+      "subprocesses": 1,
+      "bytes": 23301037
+    },
+    {
+      "parent_rss": 104771584,
+      "children_rss": 23314432,
+      "subprocesses": 1,
+      "bytes": 23313369
+    },
+    {
+      "parent_rss": 104796160,
+      "children_rss": 23314432,
+      "subprocesses": 1,
+      "bytes": 23327208
+    },
+    {
+      "parent_rss": 104828928,
+      "children_rss": 23314432,
+      "subprocesses": 1,
+      "bytes": 23343474
+    },
+    {
+      "parent_rss": 104833024,
+      "children_rss": 23314432,
+      "subprocesses": 1,
+      "bytes": 23357844
+    },
+    {
+      "parent_rss": 104833024,
+      "children_rss": 23314432,
+      "subprocesses": 1,
+      "bytes": 23373295
+    },
+    {
+      "parent_rss": 104857600,
+      "children_rss": 23318528,
+      "subprocesses": 1,
+      "bytes": 23386498
+    },
+    {
+      "parent_rss": 104857600,
+      "children_rss": 23318528,
+      "subprocesses": 1,
+      "bytes": 23401952
+    },
+    {
+      "parent_rss": 104910848,
+      "children_rss": 23318528,
+      "subprocesses": 1,
+      "bytes": 23414197
+    },
+    {
+      "parent_rss": 104931328,
+      "children_rss": 23318528,
+      "subprocesses": 1,
+      "bytes": 23426535
+    },
+    {
+      "parent_rss": 104955904,
+      "children_rss": 23318528,
+      "subprocesses": 1,
+      "bytes": 23440345
+    },
+    {
+      "parent_rss": 104960000,
+      "children_rss": 23318528,
+      "subprocesses": 1,
+      "bytes": 23452589
+    },
+    {
+      "parent_rss": 104984576,
+      "children_rss": 23318528,
+      "subprocesses": 1,
+      "bytes": 23463297
+    },
+    {
+      "parent_rss": 104984576,
+      "children_rss": 23318528,
+      "subprocesses": 1,
+      "bytes": 23477234
+    },
+    {
+      "parent_rss": 104984576,
+      "children_rss": 23318528,
+      "subprocesses": 1,
+      "bytes": 23488982
+    },
+    {
+      "parent_rss": 104984576,
+      "children_rss": 23318528,
+      "subprocesses": 1,
+      "bytes": 23505853
+    },
+    {
+      "parent_rss": 104992768,
+      "children_rss": 23318528,
+      "subprocesses": 1,
+      "bytes": 23518758
+    },
+    {
+      "parent_rss": 105025536,
+      "children_rss": 23318528,
+      "subprocesses": 1,
+      "bytes": 23534535
+    },
+    {
+      "parent_rss": 105025536,
+      "children_rss": 23318528,
+      "subprocesses": 1,
+      "bytes": 23548364
+    },
+    {
+      "parent_rss": 105029632,
+      "children_rss": 23322624,
+      "subprocesses": 1,
+      "bytes": 23562636
+    },
+    {
+      "parent_rss": 105037824,
+      "children_rss": 23322624,
+      "subprocesses": 1,
+      "bytes": 23577495
+    },
+    {
+      "parent_rss": 105037824,
+      "children_rss": 23322624,
+      "subprocesses": 1,
+      "bytes": 23591911
+    },
+    {
+      "parent_rss": 105041920,
+      "children_rss": 23322624,
+      "subprocesses": 1,
+      "bytes": 23605680
+    },
+    {
+      "parent_rss": 105041920,
+      "children_rss": 23322624,
+      "subprocesses": 1,
+      "bytes": 23618989
+    },
+    {
+      "parent_rss": 105041920,
+      "children_rss": 23322624,
+      "subprocesses": 1,
+      "bytes": 23629830
+    },
+    {
+      "parent_rss": 105074688,
+      "children_rss": 23343104,
+      "subprocesses": 1,
+      "bytes": 23643582
+    },
+    {
+      "parent_rss": 105062400,
+      "children_rss": 12128256,
+      "subprocesses": 1,
+      "bytes": 23660532
+    },
+    {
+      "parent_rss": 105062400,
+      "children_rss": 0,
+      "subprocesses": 0,
+      "bytes": 23674809
+    },
+    {
+      "parent_rss": 105062400,
+      "children_rss": 0,
+      "subprocesses": 0,
+      "bytes": 23688119
+    },
+    {
+      "parent_rss": 105062400,
+      "children_rss": 0,
+      "subprocesses": 0,
+      "bytes": 23700908
+    },
+    {
+      "parent_rss": 104660992,
+      "children_rss": 0,
+      "subprocesses": 0,
+      "bytes": 23711679
+    },
+    {
+      "parent_rss": 104718336,
+      "children_rss": 0,
+      "subprocesses": 0,
+      "bytes": 23723443
+    },
+    {
+      "parent_rss": 104722432,
+      "children_rss": 0,
+      "subprocesses": 0,
+      "bytes": 23737332
+    },
+    {
+      "parent_rss": 104726528,
+      "children_rss": 0,
+      "subprocesses": 0,
+      "bytes": 23751477
+    },
+    {
+      "parent_rss": 104890368,
+      "children_rss": 8052736,
+      "subprocesses": 1,
+      "bytes": 23757698
+    },
+    {
+      "parent_rss": 104890368,
+      "children_rss": 18157568,
+      "subprocesses": 1,
+      "bytes": 23757698
+    },
+    {
+      "parent_rss": 104923136,
+      "children_rss": 5595136,
+      "subprocesses": 1,
+      "bytes": 23757698
+    },
+    {
+      "parent_rss": 104923136,
+      "children_rss": 18210816,
+      "subprocesses": 1,
+      "bytes": 23757698
+    },
+    {
+      "parent_rss": 105017344,
+      "children_rss": 23015424,
+      "subprocesses": 1,
+      "bytes": 23757698
+    },
+    {
+      "parent_rss": 105017344,
+      "children_rss": 23015424,
+      "subprocesses": 1,
+      "bytes": 23757698
+    },
+    {
+      "parent_rss": 105017344,
+      "children_rss": 23015424,
+      "subprocesses": 1,
+      "bytes": 23757698
+    },
+    {
+      "parent_rss": 105017344,
+      "children_rss": 23015424,
+      "subprocesses": 1,
+      "bytes": 23757698
+    },
+    {
+      "parent_rss": 105017344,
+      "children_rss": 23015424,
+      "subprocesses": 1,
+      "bytes": 23757698
+    },
+    {
+      "parent_rss": 105017344,
+      "children_rss": 23019520,
+      "subprocesses": 1,
+      "bytes": 23757698
+    },
+    {
+      "parent_rss": 105017344,
+      "children_rss": 23019520,
+      "subprocesses": 1,
+      "bytes": 23757698
+    },
+    {
+      "parent_rss": 105017344,
+      "children_rss": 23019520,
+      "subprocesses": 1,
+      "bytes": 23757698
+    },
+    {
+      "parent_rss": 105017344,
+      "children_rss": 23019520,
+      "subprocesses": 1,
+      "bytes": 23757698
+    },
+    {
+      "parent_rss": 105033728,
+      "children_rss": 23027712,
+      "subprocesses": 1,
+      "bytes": 23757698
+    },
+    {
+      "parent_rss": 105033728,
+      "children_rss": 23027712,
+      "subprocesses": 1,
+      "bytes": 23757698
+    },
+    {
+      "parent_rss": 105033728,
+      "children_rss": 23040000,
+      "subprocesses": 1,
+      "bytes": 23757698
+    },
+    {
+      "parent_rss": 105033728,
+      "children_rss": 23040000,
+      "subprocesses": 1,
+      "bytes": 23757698
+    },
+    {
+      "parent_rss": 105033728,
+      "children_rss": 23040000,
+      "subprocesses": 1,
+      "bytes": 23757698
+    },
+    {
+      "parent_rss": 104800256,
+      "children_rss": 23040000,
+      "subprocesses": 1,
+      "bytes": 23757698
+    },
+    {
+      "parent_rss": 104800256,
+      "children_rss": 23040000,
+      "subprocesses": 1,
+      "bytes": 23757698
+    },
+    {
+      "parent_rss": 104800256,
+      "children_rss": 23040000,
+      "subprocesses": 1,
+      "bytes": 23757698
+    },
+    {
+      "parent_rss": 104906752,
+      "children_rss": 7544832,
+      "subprocesses": 1,
+      "bytes": 23757698
+    },
+    {
+      "parent_rss": 104906752,
+      "children_rss": 21020672,
+      "subprocesses": 1,
+      "bytes": 23757698
+    },
+    {
+      "parent_rss": 104906752,
+      "children_rss": 60444672,
+      "subprocesses": 1,
+      "bytes": 23757698
+    },
+    {
+      "parent_rss": 104906752,
+      "children_rss": 52330496,
+      "subprocesses": 1,
+      "bytes": 23757698
+    },
+    {
+      "parent_rss": 104906752,
+      "children_rss": 52723712,
+      "subprocesses": 1,
+      "bytes": 23757698
+    },
+    {
+      "parent_rss": 104906752,
+      "children_rss": 52412416,
+      "subprocesses": 1,
+      "bytes": 23757698
+    },
+    {
+      "parent_rss": 104906752,
+      "children_rss": 52744192,
+      "subprocesses": 1,
+      "bytes": 23757698
+    },
+    {
+      "parent_rss": 104906752,
+      "children_rss": 52744192,
+      "subprocesses": 1,
+      "bytes": 23757698
+    },
+    {
+      "parent_rss": 104906752,
+      "children_rss": 52670464,
+      "subprocesses": 1,
+      "bytes": 23757698
+    },
+    {
+      "parent_rss": 104906752,
+      "children_rss": 52375552,
+      "subprocesses": 1,
+      "bytes": 23757698
+    },
+    {
+      "parent_rss": 104906752,
+      "children_rss": 52109312,
+      "subprocesses": 1,
+      "bytes": 23757698
+    },
+    {
+      "parent_rss": 104906752,
+      "children_rss": 52346880,
+      "subprocesses": 1,
+      "bytes": 23757698
+    },
+    {
+      "parent_rss": 104906752,
+      "children_rss": 52371456,
+      "subprocesses": 1,
+      "bytes": 23757698
+    },
+    {
+      "parent_rss": 104906752,
+      "children_rss": 52764672,
+      "subprocesses": 1,
+      "bytes": 23757698
+    },
+    {
+      "parent_rss": 104906752,
+      "children_rss": 52760576,
+      "subprocesses": 1,
+      "bytes": 23757698
+    },
+    {
+      "parent_rss": 104906752,
+      "children_rss": 52760576,
+      "subprocesses": 1,
+      "bytes": 23757698
+    },
+    {
+      "parent_rss": 104906752,
+      "children_rss": 52363264,
+      "subprocesses": 1,
+      "bytes": 23757698
+    },
+    {
+      "parent_rss": 104906752,
+      "children_rss": 52695040,
+      "subprocesses": 1,
+      "bytes": 23757698
+    },
+    {
+      "parent_rss": 104906752,
+      "children_rss": 52441088,
+      "subprocesses": 1,
+      "bytes": 23757698
+    },
+    {
+      "parent_rss": 104906752,
+      "children_rss": 52436992,
+      "subprocesses": 1,
+      "bytes": 23757698
+    },
+    {
+      "parent_rss": 104906752,
+      "children_rss": 52842496,
+      "subprocesses": 1,
+      "bytes": 23757698
+    },
+    {
+      "parent_rss": 104906752,
+      "children_rss": 52277248,
+      "subprocesses": 1,
+      "bytes": 23757698
+    },
+    {
+      "parent_rss": 104906752,
+      "children_rss": 52764672,
+      "subprocesses": 1,
+      "bytes": 23757698
+    },
+    {
+      "parent_rss": 104906752,
+      "children_rss": 52449280,
+      "subprocesses": 1,
+      "bytes": 23757698
+    },
+    {
+      "parent_rss": 104906752,
+      "children_rss": 52764672,
+      "subprocesses": 1,
+      "bytes": 23757698
+    },
+    {
+      "parent_rss": 104615936,
+      "children_rss": 52703232,
+      "subprocesses": 1,
+      "bytes": 23757698
+    },
+    {
+      "parent_rss": 104620032,
+      "children_rss": 52703232,
+      "subprocesses": 1,
+      "bytes": 23757698
+    },
+    {
+      "parent_rss": 104620032,
+      "children_rss": 52776960,
+      "subprocesses": 1,
+      "bytes": 23757698
+    },
+    {
+      "parent_rss": 104620032,
+      "children_rss": 52146176,
+      "subprocesses": 1,
+      "bytes": 23757698
+    },
+    {
+      "parent_rss": 104620032,
+      "children_rss": 52781056,
+      "subprocesses": 1,
+      "bytes": 23757698
+    },
+    {
+      "parent_rss": 104620032,
+      "children_rss": 52781056,
+      "subprocesses": 1,
+      "bytes": 23757698
+    },
+    {
+      "parent_rss": 104620032,
+      "children_rss": 52400128,
+      "subprocesses": 1,
+      "bytes": 23757698
+    },
+    {
+      "parent_rss": 104620032,
+      "children_rss": 52736000,
+      "subprocesses": 1,
+      "bytes": 23757698
+    },
+    {
+      "parent_rss": 104620032,
+      "children_rss": 52842496,
+      "subprocesses": 1,
+      "bytes": 23757698
+    },
+    {
+      "parent_rss": 104620032,
+      "children_rss": 52441088,
+      "subprocesses": 1,
+      "bytes": 23757698
+    },
+    {
+      "parent_rss": 104620032,
+      "children_rss": 52441088,
+      "subprocesses": 1,
+      "bytes": 23757698
+    },
+    {
+      "parent_rss": 104620032,
+      "children_rss": 52781056,
+      "subprocesses": 1,
+      "bytes": 23757698
+    },
+    {
+      "parent_rss": 104620032,
+      "children_rss": 52768768,
+      "subprocesses": 1,
+      "bytes": 23757698
+    },
+    {
+      "parent_rss": 104620032,
+      "children_rss": 52768768,
+      "subprocesses": 1,
+      "bytes": 23757698
+    },
+    {
+      "parent_rss": 104620032,
+      "children_rss": 52441088,
+      "subprocesses": 1,
+      "bytes": 23757698
+    },
+    {
+      "parent_rss": 104620032,
+      "children_rss": 52441088,
+      "subprocesses": 1,
+      "bytes": 23757698
+    },
+    {
+      "parent_rss": 104620032,
+      "children_rss": 52768768,
+      "subprocesses": 1,
+      "bytes": 23757698
+    },
+    {
+      "parent_rss": 104620032,
+      "children_rss": 52781056,
+      "subprocesses": 1,
+      "bytes": 23757698
+    },
+    {
+      "parent_rss": 104620032,
+      "children_rss": 60104704,
+      "subprocesses": 1,
+      "bytes": 23757698
+    },
+    {
+      "parent_rss": 104620032,
+      "children_rss": 60104704,
+      "subprocesses": 1,
+      "bytes": 23757698
+    },
+    {
+      "parent_rss": 106508288,
+      "children_rss": 0,
+      "subprocesses": 0,
+      "bytes": 23757698
+    },
+    {
+      "parent_rss": 106700800,
+      "children_rss": 21241856,
+      "subprocesses": 2,
+      "bytes": 23757698
+    },
+    {
+      "parent_rss": 106909696,
+      "children_rss": 46841856,
+      "subprocesses": 2,
+      "bytes": 23757698
+    },
+    {
+      "parent_rss": 107012096,
+      "children_rss": 45281280,
+      "subprocesses": 2,
+      "bytes": 23757698
+    },
+    {
+      "parent_rss": 107012096,
+      "children_rss": 44400640,
+      "subprocesses": 2,
+      "bytes": 23757698
+    },
+    {
+      "parent_rss": 104894464,
+      "children_rss": 44400640,
+      "subprocesses": 2,
+      "bytes": 23757698
+    },
+    {
+      "parent_rss": 105025536,
+      "children_rss": 44400640,
+      "subprocesses": 2,
+      "bytes": 23757698
+    },
+    {
+      "parent_rss": 105025536,
+      "children_rss": 44400640,
+      "subprocesses": 2,
+      "bytes": 23757698
+    },
+    {
+      "parent_rss": 105074688,
+      "children_rss": 44429312,
+      "subprocesses": 2,
+      "bytes": 23757698
+    },
+    {
+      "parent_rss": 105078784,
+      "children_rss": 44433408,
+      "subprocesses": 2,
+      "bytes": 23757698
+    },
+    {
+      "parent_rss": 105078784,
+      "children_rss": 44433408,
+      "subprocesses": 2,
+      "bytes": 23757698
+    },
+    {
+      "parent_rss": 105078784,
+      "children_rss": 44433408,
+      "subprocesses": 2,
+      "bytes": 23757698
+    },
+    {
+      "parent_rss": 105078784,
+      "children_rss": 44433408,
+      "subprocesses": 2,
+      "bytes": 23757698
+    },
+    {
+      "parent_rss": 105078784,
+      "children_rss": 44433408,
+      "subprocesses": 2,
+      "bytes": 23757698
+    },
+    {
+      "parent_rss": 105078784,
+      "children_rss": 44433408,
+      "subprocesses": 2,
+      "bytes": 23757698
+    },
+    {
+      "parent_rss": 105078784,
+      "children_rss": 44544000,
+      "subprocesses": 2,
+      "bytes": 23757698
+    },
+    {
+      "parent_rss": 105021440,
+      "children_rss": 44544000,
+      "subprocesses": 2,
+      "bytes": 23757698
+    },
+    {
+      "parent_rss": 105025536,
+      "children_rss": 42532864,
+      "subprocesses": 2,
+      "bytes": 23757698
+    },
+    {
+      "parent_rss": 104992768,
+      "children_rss": 0,
+      "subprocesses": 0,
+      "bytes": 23757698
+    },
+    {
+      "parent_rss": 107192320,
+      "children_rss": 0,
+      "subprocesses": 0,
+      "bytes": 23758074
+    }
+  ],
+  "actual_2h_test": false
+}

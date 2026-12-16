@@ -1,0 +1,34 @@
+Input #0, mov,mp4,m4a,3gp,3g2,mj2, from 'C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-phase3-du05\runtime\du07-preflight\native-02\high-crest-tp3.0.m4a':
+  Metadata:
+    major_brand     : M4A 
+    minor_version   : 512
+    compatible_brands: M4A isomiso2
+    encoder         : Lavf63.11.101
+  Duration: 00:00:20.00, start: 0.000000, bitrate: 187 kb/s
+  Stream #0:0[0x1](und): Audio: aac (LC) (mp4a / 0x6134706D), 48000 Hz, stereo, fltp, 185 kb/s (default)
+    Metadata:
+      handler_name    : SoundHandler
+Stream mapping:
+  Stream #0:0 -> #0:0 (aac (native) -> pcm_s16le (native))
+Output #0, null, to 'pipe:':
+  Metadata:
+    encoder         : Lavf63.11.101
+  Stream #0:0(und): Audio: pcm_s16le, 192000 Hz, stereo, s16, 6144 kb/s (default)
+    Metadata:
+      encoder         : Lavc63.2.100 pcm_s16le
+      handler_name    : SoundHandler
+size=N/A time=00:00:08.50 bitrate=N/A speed=16.5x elapsed=0:00:00.51    [Parsed_loudnorm_0 @ 0000028f58922040] 
+{
+	"input_i" : "-27.61",
+	"input_tp" : "-3.08",
+	"input_lra" : "3.40",
+	"input_thresh" : "-37.61",
+	"output_i" : "-19.89",
+	"output_tp" : "-1.50",
+	"output_lra" : "2.60",
+	"output_thresh" : "-29.89",
+	"normalization_type" : "dynamic",
+	"target_offset" : "3.89"
+}
+[out#0/null @ 0000028f569610c0] video:0KiB audio:15000KiB subtitle:0KiB other streams:0KiB global headers:0KiB muxing overhead: unknown
+size=N/A time=00:00:20.00 bitrate=N/A speed=  20x elapsed=0:00:01.00    

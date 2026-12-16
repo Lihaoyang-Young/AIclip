@@ -1,5 +1,7 @@
 # 第三阶段路线图
 
+当前本分支为DU07接入基线：合入独立通过DSP163a503/证据171c9ad至DU06收敛db0c88f，不含新产品功能。DU05/06已有Windows工程阻断已收敛，HC与正式模型/main新整合仍未验；下表旧“R2中/未实现”是历史状态。DSP模块独立R3 e7a6587为245过/2skip，仅同Windows登录会话；完整DU07尚未接入。原[前期DSP](evidence/DU-07/preflight/summary.md)及[归一化探测](evidence/DU-07/normalization-probe/summary.md)全部首失败保留，不能当产品验收。
+
 **F02最新恢复补充：**新独立R2对`4180285`明确不通过（F02 High、长根L01未关闭）。
 本轮[Developer修复与累计实值](evidence/DU-05/review-f02-fixes-20261216/summary.md)，
 新独立复审仍待主会话安排，不宣称DU05完成。DU06同步使用新的隔离候选，

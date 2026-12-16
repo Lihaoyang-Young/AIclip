@@ -1,0 +1,116 @@
+{
+  "children": [
+    {
+      "argv": [
+        "ffmpeg",
+        "-nostdin",
+        "-hide_banner",
+        "-v",
+        "error",
+        "-y",
+        "-f",
+        "lavfi",
+        "-i",
+        "aevalsrc=0.1*sin(2*PI*440*t):s=48000:d=1",
+        "-ac",
+        "2",
+        "-c:a",
+        "pcm_f32le",
+        "-f",
+        "wav",
+        "C:\\Users\\lpp\\AppData\\Local\\Temp\\opencode\\AIclip-recovery-du07-fixes-20261216\\runtime\\dsp-review-fixes-20261216\\fixes-01\\test_r002_scan_stops_just_afte0\\input.wav"
+      ],
+      "pid": 29396,
+      "rc": 0
+    },
+    {
+      "argv": [
+        "ffmpeg",
+        "-nostdin",
+        "-hide_banner",
+        "-v",
+        "error",
+        "-y",
+        "-f",
+        "lavfi",
+        "-i",
+        "aevalsrc=0.1*sin(2*PI*440*t):s=48000:d=10",
+        "-ac",
+        "2",
+        "-c:a",
+        "pcm_f32le",
+        "-f",
+        "wav",
+        "C:\\Users\\lpp\\AppData\\Local\\Temp\\opencode\\AIclip-recovery-du07-fixes-20261216\\runtime\\dsp-review-fixes-20261216\\fixes-01\\test_r002_scan_stops_just_afte0\\input.wav"
+      ],
+      "pid": 25708,
+      "rc": 0
+    },
+    {
+      "argv": [
+        "ffmpeg",
+        "-version"
+      ],
+      "pid": 12424,
+      "rc": 0
+    },
+    {
+      "argv": [
+        "ffprobe",
+        "-version"
+      ],
+      "pid": 30408,
+      "rc": 0
+    },
+    {
+      "argv": [
+        "ffprobe",
+        "-hide_banner",
+        "-v",
+        "error",
+        "-f",
+        "wav",
+        "-show_entries",
+        "stream=index,codec_type,codec_name,sample_rate,channels,channel_layout,duration:format=format_name,duration",
+        "-of",
+        "json",
+        "C:\\Users\\lpp\\AppData\\Local\\Temp\\opencode\\AIclip-recovery-du07-fixes-20261216\\runtime\\dsp-review-fixes-20261216\\fixes-01\\test_r002_scan_stops_just_afte0\\work\\.audio-dsp-1j3h99jn\\source.wav"
+      ],
+      "pid": 29544,
+      "rc": 0
+    },
+    {
+      "argv": [
+        "ffmpeg",
+        "-hide_banner",
+        "-nostdin",
+        "-y",
+        "-v",
+        "error",
+        "-xerror",
+        "-f",
+        "wav",
+        "-i",
+        "C:\\Users\\lpp\\AppData\\Local\\Temp\\opencode\\AIclip-recovery-du07-fixes-20261216\\runtime\\dsp-review-fixes-20261216\\fixes-01\\test_r002_scan_stops_just_afte0\\work\\.audio-dsp-1j3h99jn\\source.wav",
+        "-map",
+        "0:a:0",
+        "-vn",
+        "-sn",
+        "-dn",
+        "-af",
+        "pan=stereo|c0=c0|c1=c1,aresample=48000,aformat=sample_fmts=flt:channel_layouts=stereo",
+        "-ar",
+        "48000",
+        "-ac",
+        "2",
+        "-c:a",
+        "pcm_f32le",
+        "-f",
+        "f32le",
+        "pipe:1"
+      ],
+      "pid": 28824,
+      "rc": 1
+    }
+  ]
+}
