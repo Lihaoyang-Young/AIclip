@@ -1,0 +1,33 @@
+{
+  "head": "f3492b6af78f26bc59a1a1865d587ee0c8009c3c",
+  "branch": "review/phase3-du07-dsp-20261216",
+  "files": 20,
+  "exact_hash_matches": 9,
+  "crlf_equivalent_matches": 11,
+  "audit_summaries": [
+    {
+      "label": "vector-02",
+      "vectors": 25,
+      "commands": 416,
+      "statuses": {
+        "target_met": 15,
+        "silence_or_below_gate": 2,
+        "normalization_target_unmet": 5,
+        "authorization_required": 1,
+        "unmeasurable_too_short": 2
+      }
+    },
+    {
+      "label": "vector-01-script-error",
+      "vectors": 25,
+      "commands": 335,
+      "statuses": {
+        "target_met": 11,
+        "authorization_required": 5,
+        "silence_or_below_gate": 2,
+        "normalization_target_unmet": 5,
+        "unmeasurable_too_short": 2
+      }
+    }
+  ]
+}

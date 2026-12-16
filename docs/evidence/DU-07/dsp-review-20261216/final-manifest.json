@@ -1,0 +1,1304 @@
+{
+  "generated_utc": "2026-12-16T02:38:39.780787+00:00",
+  "head": "f3492b6af78f26bc59a1a1865d587ee0c8009c3c",
+  "branch": "review/phase3-du07-dsp-20261216",
+  "status": "?? docs/evidence/DU-07/dsp-review-20261216/",
+  "tracked_changes": [],
+  "untracked_scope_valid": true,
+  "syntax_compiled_in_memory": [
+    "server/audio_dsp.py",
+    "docs/evidence/DU-07/dsp-review-20261216/audit_original.py",
+    "docs/evidence/DU-07/dsp-review-20261216/finalize_evidence.py",
+    "docs/evidence/DU-07/dsp-review-20261216/test_followup.py",
+    "docs/evidence/DU-07/dsp-review-20261216/test_independent.py"
+  ],
+  "local_links_checked": [
+    "report.md",
+    "commands.log",
+    "formal-02.log",
+    "independent-01.log",
+    "followup-01.log",
+    "original-audit.json"
+  ],
+  "suites": {
+    "formal-01": {
+      "name": "pytest",
+      "errors": "0",
+      "failures": "0",
+      "skipped": "0",
+      "tests": "16",
+      "time": "98.089",
+      "timestamp": "2026-12-16T10:11:25.181424+08:00",
+      "hostname": "RedmiBook14pro2026"
+    },
+    "formal-02": {
+      "name": "pytest",
+      "errors": "0",
+      "failures": "0",
+      "skipped": "0",
+      "tests": "42",
+      "time": "188.844",
+      "timestamp": "2026-12-16T10:15:54.972652+08:00",
+      "hostname": "RedmiBook14pro2026"
+    },
+    "independent-01": {
+      "name": "pytest",
+      "errors": "0",
+      "failures": "5",
+      "skipped": "2",
+      "tests": "20",
+      "time": "77.586",
+      "timestamp": "2026-12-16T10:22:59.040407+08:00",
+      "hostname": "RedmiBook14pro2026"
+    },
+    "followup-01": {
+      "name": "pytest",
+      "errors": "0",
+      "failures": "5",
+      "skipped": "0",
+      "tests": "9",
+      "time": "11.435",
+      "timestamp": "2026-12-16T10:28:45.796256+08:00",
+      "hostname": "RedmiBook14pro2026"
+    }
+  },
+  "evidence": [
+    {
+      "path": "docs/evidence/DU-07/dsp-review-20261216/audit_original.py",
+      "bytes": 5535,
+      "sha256": "65bc1a10c0f1e94cbf8b8aec5dd1b9c2400d992a72da5787c1fab37b08095bd2"
+    },
+    {
+      "path": "docs/evidence/DU-07/dsp-review-20261216/commands.log",
+      "bytes": 6548,
+      "sha256": "df191c955a18125496ad4b1996e42da4d955bbe77da8f1986de1f1469bd3d18c"
+    },
+    {
+      "path": "docs/evidence/DU-07/dsp-review-20261216/finalize_evidence.py",
+      "bytes": 3342,
+      "sha256": "11b5ac5f5911c7f460d9a34a9cf8d42cd10ae8c2024aa914abd9190c29b2c319"
+    },
+    {
+      "path": "docs/evidence/DU-07/dsp-review-20261216/followup-01.log",
+      "bytes": 7296,
+      "sha256": "47fd21e0abcd00b91c3f01a3020598f766bfaca38a2416d2f237206430bc430f"
+    },
+    {
+      "path": "docs/evidence/DU-07/dsp-review-20261216/followup-01.xml",
+      "bytes": 5657,
+      "sha256": "5bbe32a583ad3290c9db4e8bbffdbe1079fd626ef261e00655c34a180d06a65c"
+    },
+    {
+      "path": "docs/evidence/DU-07/dsp-review-20261216/followup-raw-commands.jsonl",
+      "bytes": 52364,
+      "sha256": "ad1300830bb5912b70f1ca56f3b12544e7fc988efbb89e03d18ad5c29fdcd2ce"
+    },
+    {
+      "path": "docs/evidence/DU-07/dsp-review-20261216/formal-01.log",
+      "bytes": 2155,
+      "sha256": "a499056042e59253414bf0a998ff26ddb035a6a4f6e779e14c1280c8107876a7"
+    },
+    {
+      "path": "docs/evidence/DU-07/dsp-review-20261216/formal-01.xml",
+      "bytes": 2437,
+      "sha256": "2c5e7d2269996974da6cefb6a2276d8b74cfddbdcdd5e9fb81cd7bb639f6bc96"
+    },
+    {
+      "path": "docs/evidence/DU-07/dsp-review-20261216/formal-02.log",
+      "bytes": 5362,
+      "sha256": "ea6ee29a17d0b511506f154f22b674ef8a32d79fe4de124413851166fa23c690"
+    },
+    {
+      "path": "docs/evidence/DU-07/dsp-review-20261216/formal-02.xml",
+      "bytes": 6032,
+      "sha256": "390d090ba19b5526c1d79006b97351c8e88e5129ae9be09f9f2c90fba722bdf8"
+    },
+    {
+      "path": "docs/evidence/DU-07/dsp-review-20261216/full-baseline-target.diff",
+      "bytes": 1300738,
+      "sha256": "29748cda3ee8e046b7d1512a705aca5b1626a768ebb9e8249d18d19638f56419"
+    },
+    {
+      "path": "docs/evidence/DU-07/dsp-review-20261216/I01-second-output-lock.json",
+      "bytes": 158,
+      "sha256": "d8ca81df431260e5b5175611380d24eca471f39313912ea5e78e0bc2db503b92"
+    },
+    {
+      "path": "docs/evidence/DU-07/dsp-review-20261216/I02-first-output-lock.json",
+      "bytes": 113,
+      "sha256": "046c1f42443cab24de45bb294c9cd24cefdc9dda431566189c8c4d2d40c34843"
+    },
+    {
+      "path": "docs/evidence/DU-07/dsp-review-20261216/I03-cancel-publication.json",
+      "bytes": 224,
+      "sha256": "90b27abd21444fc7654cebc9a5823a3fc9ce88eaca983d6d7e24f4e24a4be9bb"
+    },
+    {
+      "path": "docs/evidence/DU-07/dsp-review-20261216/I04-two-children-cancel.json",
+      "bytes": 1010,
+      "sha256": "2242d65dd88887cf32030e9d8a1be05a86f73329840aef4bf3b30bbbcf74fc7c"
+    },
+    {
+      "path": "docs/evidence/DU-07/dsp-review-20261216/I04-two-children-timeout.json",
+      "bytes": 1009,
+      "sha256": "d8436d41c430900acab448b4da531437bfd29c2be669de35aa3b3ba1d437ef54"
+    },
+    {
+      "path": "docs/evidence/DU-07/dsp-review-20261216/I05-render-cancel.json",
+      "bytes": 431,
+      "sha256": "0ba61dcdaace3c23e11f6d8b8c1d10119e20c5bd6d829a4a52ed10481643ffc8"
+    },
+    {
+      "path": "docs/evidence/DU-07/dsp-review-20261216/I06-input-identity-race.json",
+      "bytes": 404,
+      "sha256": "7416830a79861559513c1fd531d6c61fab76c0df17355cb0d4a0c922e966ae0a"
+    },
+    {
+      "path": "docs/evidence/DU-07/dsp-review-20261216/I07-source-growth-quota.json",
+      "bytes": 205,
+      "sha256": "6fe94ccb5f73a83a239bd2e1ed64618670a0640430a54437aa90d23c93baf056"
+    },
+    {
+      "path": "docs/evidence/DU-07/dsp-review-20261216/I08-initial-symlink.json",
+      "bytes": 49,
+      "sha256": "60b99e214160839fa5da42790b1b2b222acbb40a05dc6c1829ca6664b10ceecf"
+    },
+    {
+      "path": "docs/evidence/DU-07/dsp-review-20261216/I09-parent-symlink-race.json",
+      "bytes": 49,
+      "sha256": "60b99e214160839fa5da42790b1b2b222acbb40a05dc6c1829ca6664b10ceecf"
+    },
+    {
+      "path": "docs/evidence/DU-07/dsp-review-20261216/I10-short-12000-silence.json",
+      "bytes": 16073,
+      "sha256": "d1afd6215fc113bac4854eb61c247c9010c1643b1af6d6b9f107f07d8c12d298"
+    },
+    {
+      "path": "docs/evidence/DU-07/dsp-review-20261216/I10-short-19199-audible.json",
+      "bytes": 7453,
+      "sha256": "393c503e27ea72b604e869fbdc9e9acac245a10d7c63f37c452c417333380244"
+    },
+    {
+      "path": "docs/evidence/DU-07/dsp-review-20261216/I10-short-19200-audible.json",
+      "bytes": 22310,
+      "sha256": "79865ddfc693cbba5bb9c3439238b2b9f21c1c6c697f4af74cfa74e8e954cc48"
+    },
+    {
+      "path": "docs/evidence/DU-07/dsp-review-20261216/I10-short-4800-audible.json",
+      "bytes": 7440,
+      "sha256": "aeae29f9877f53dd9c932a06c52fac360f1ad8b8bd6805cd956a3abdd4356719"
+    },
+    {
+      "path": "docs/evidence/DU-07/dsp-review-20261216/I10-short-4800-silence.json",
+      "bytes": 16060,
+      "sha256": "e171eea4e097717fd1e1afe91be549769af3f3fb3cbbc98ba7455eb42dcfa545"
+    },
+    {
+      "path": "docs/evidence/DU-07/dsp-review-20261216/I11-channel-1-22050.json",
+      "bytes": 22288,
+      "sha256": "b4a3c5f8473702e1af450c6f802b049347335fd34de24749cc6b6a34c8ee0c5f"
+    },
+    {
+      "path": "docs/evidence/DU-07/dsp-review-20261216/I11-channel-2-88200.json",
+      "bytes": 22298,
+      "sha256": "f372785f84540f855e2060bc15ebe453f40b4125013c200478ed9e40ed128c5c"
+    },
+    {
+      "path": "docs/evidence/DU-07/dsp-review-20261216/I12-huge-integer.json",
+      "bytes": 389,
+      "sha256": "17e5a83567475b530ea00aa953a580124905011742d75318f8c5e0b5554ad014"
+    },
+    {
+      "path": "docs/evidence/DU-07/dsp-review-20261216/I13-unbounded-tool-capture.json",
+      "bytes": 534,
+      "sha256": "05bc2ed5842ec704347a2e2ef9a971bb70cd7dddf1ea874b9a0d7523417655c5"
+    },
+    {
+      "path": "docs/evidence/DU-07/dsp-review-20261216/I14-medium-resources.json",
+      "bytes": 23188,
+      "sha256": "2e793252b74eae467c3db7c37ed5cbb2163316aa4bb5eb0866cf318d474e15a0"
+    },
+    {
+      "path": "docs/evidence/DU-07/dsp-review-20261216/I14-resource-samples.json",
+      "bytes": 204672,
+      "sha256": "a4e74df1ded683fb86c25301ece7ae2155b23ae5357f48d31119c3af1826b8d3"
+    },
+    {
+      "path": "docs/evidence/DU-07/dsp-review-20261216/independent-01.log",
+      "bytes": 109968,
+      "sha256": "ee0a537ac1ffa82c1faa82bd9f0169a975283eeeccb9a670d37e443a6bf39973"
+    },
+    {
+      "path": "docs/evidence/DU-07/dsp-review-20261216/independent-01.xml",
+      "bytes": 62261,
+      "sha256": "40470b309f73867b1c2e577da4b3d2dadc3ea902caeb4a0c3f0fd8355bab614b"
+    },
+    {
+      "path": "docs/evidence/DU-07/dsp-review-20261216/original-audit.json",
+      "bytes": 86177,
+      "sha256": "b34d6e8bef7aded5149deda837d5551ff7acf654d09dd8f0b25b6a1f07ddc301"
+    },
+    {
+      "path": "docs/evidence/DU-07/dsp-review-20261216/original-audit.log",
+      "bytes": 830,
+      "sha256": "77f2b3a268317e84f8475c423dfb84c3fec01db5a3379458b67f2a8b9dfaee4e"
+    },
+    {
+      "path": "docs/evidence/DU-07/dsp-review-20261216/product-evidence-only.diff",
+      "bytes": 1101683,
+      "sha256": "b5a45fede015a09be5fc899328ca5c943d2f1275740993ffc0ea363ec8f26a1f"
+    },
+    {
+      "path": "docs/evidence/DU-07/dsp-review-20261216/report.md",
+      "bytes": 16750,
+      "sha256": "fa17abebf50a92b27782f7748e15b69f0a741520544b399931526b29bbd3ed89"
+    },
+    {
+      "path": "docs/evidence/DU-07/dsp-review-20261216/summary.md",
+      "bytes": 2582,
+      "sha256": "ac6f5b1d2aeb42f56cb19e3e7f5db553e24960c36f6fbb69d7044637d3b2a227"
+    },
+    {
+      "path": "docs/evidence/DU-07/dsp-review-20261216/test_followup.py",
+      "bytes": 4372,
+      "sha256": "906c124db987dc5060c7998d7ee09580bd3e49f280fd00d7c7c57c490369d13c"
+    },
+    {
+      "path": "docs/evidence/DU-07/dsp-review-20261216/test_independent.first-run.py.txt",
+      "bytes": 20899,
+      "sha256": "bd02ce498c283ec9fe94ba08d8fdefd999432abd135a442e911a74761908ad6a"
+    },
+    {
+      "path": "docs/evidence/DU-07/dsp-review-20261216/test_independent.py",
+      "bytes": 20899,
+      "sha256": "bd02ce498c283ec9fe94ba08d8fdefd999432abd135a442e911a74761908ad6a"
+    },
+    {
+      "path": "docs/evidence/DU-07/dsp-review-20261216/followup-records/I01-second-output-lock.json",
+      "bytes": 158,
+      "sha256": "d8ca81df431260e5b5175611380d24eca471f39313912ea5e78e0bc2db503b92"
+    },
+    {
+      "path": "docs/evidence/DU-07/dsp-review-20261216/followup-records/I03-cancel-publication.json",
+      "bytes": 224,
+      "sha256": "90b27abd21444fc7654cebc9a5823a3fc9ce88eaca983d6d7e24f4e24a4be9bb"
+    },
+    {
+      "path": "docs/evidence/DU-07/dsp-review-20261216/followup-records/I04-two-children-cancel.json",
+      "bytes": 1010,
+      "sha256": "4493d9de55fcc3c150fc6cac53bf35c626539490929ff0c827ca3874d07fd8f0"
+    },
+    {
+      "path": "docs/evidence/DU-07/dsp-review-20261216/followup-records/I04-two-children-timeout.json",
+      "bytes": 1011,
+      "sha256": "985a49c275474957dffffa3cd690e17a1b6577bbb53e602ee82a59d6635ea741"
+    },
+    {
+      "path": "docs/evidence/DU-07/dsp-review-20261216/followup-records/I06-input-identity-race.json",
+      "bytes": 404,
+      "sha256": "7416830a79861559513c1fd531d6c61fab76c0df17355cb0d4a0c922e966ae0a"
+    },
+    {
+      "path": "docs/evidence/DU-07/dsp-review-20261216/followup-records/I07-source-growth-quota.json",
+      "bytes": 205,
+      "sha256": "6fe94ccb5f73a83a239bd2e1ed64618670a0640430a54437aa90d23c93baf056"
+    },
+    {
+      "path": "docs/evidence/DU-07/dsp-review-20261216/followup-records/I12-huge-integer.json",
+      "bytes": 389,
+      "sha256": "17e5a83567475b530ea00aa953a580124905011742d75318f8c5e0b5554ad014"
+    },
+    {
+      "path": "docs/evidence/DU-07/dsp-review-20261216/followup-records/I15-metadata-before-data.json",
+      "bytes": 8264,
+      "sha256": "abb96001d3e6ae660eadff6d89e7f915d0c328c717550c11ee3ef2d60c0651c7"
+    },
+    {
+      "path": "docs/evidence/DU-07/dsp-review-20261216/followup-records/I16-missing-ffmpeg.json",
+      "bytes": 2889,
+      "sha256": "547483d4b799efffaf8ab5d447ff4c16241c1c3766ea07fd3f1e9d8461f3b4bb"
+    }
+  ],
+  "synthetic_runtime": [
+    {
+      "path": "runtime/dsp-review-20261216/independent-01/test_all_subprocess_captures_r0/metadata.wav",
+      "bytes": 1096664,
+      "sha256": "b3d0e42ac8a4ed278c36ca9fdbda49a0a19838cd7b6ef6606fc4e1a500abfe05"
+    },
+    {
+      "path": "runtime/dsp-review-20261216/independent-01/test_cancellation_during_actua0/input.wav",
+      "bytes": 23040092,
+      "sha256": "dd57e35faf42ebe11438536ea474d50d2bc0fba10330ebc52a52d9371da914ba"
+    },
+    {
+      "path": "runtime/dsp-review-20261216/independent-01/test_cancel_between_pair_repla0/input.wav",
+      "bytes": 384092,
+      "sha256": "eb3761808fdf4147201d2165d0fc90e2a3f52c81b1c35e6e76464b8798f4c6be"
+    },
+    {
+      "path": "runtime/dsp-review-20261216/independent-01/test_independent_channel_rate_0/review-only.wav",
+      "bytes": 88292,
+      "sha256": "da2c1c2f0b01a6fb8bb1e8c30e979941c04d64137c55846a71f5136ab8d93883"
+    },
+    {
+      "path": "runtime/dsp-review-20261216/independent-01/test_independent_channel_rate_1/review-only.wav",
+      "bytes": 705714,
+      "sha256": "017638b4d3eb05621916a8b505c3b63005eca2c63acbb14741a7f33cd770520d"
+    },
+    {
+      "path": "runtime/dsp-review-20261216/independent-01/test_independent_short_boundar0/input.wav",
+      "bytes": 38492,
+      "sha256": "317e4f000d27d8b9d2ef0658752ac5eaa48ab58381899492b1c6262f6895927e"
+    },
+    {
+      "path": "runtime/dsp-review-20261216/independent-01/test_independent_short_boundar1/input.wav",
+      "bytes": 153684,
+      "sha256": "d552eef51abfdb654b874e512b9a3347c4906024ab4c133d0735080647218e71"
+    },
+    {
+      "path": "runtime/dsp-review-20261216/independent-01/test_independent_short_boundar2/input.wav",
+      "bytes": 153692,
+      "sha256": "e359eb5c5fc4322891a958e3bf8e34b766ca451712fe19ac49f6a8bd3a78c566"
+    },
+    {
+      "path": "runtime/dsp-review-20261216/independent-01/test_independent_short_boundar3/input.wav",
+      "bytes": 38492,
+      "sha256": "9d4cefc1fd674cdee8b78b96cf3181b6900a27969105e3613b6e224fe9bc700b"
+    },
+    {
+      "path": "runtime/dsp-review-20261216/independent-01/test_independent_short_boundar4/input.wav",
+      "bytes": 96092,
+      "sha256": "24872d68aa12a3441ba6d20377a38316797bb6df958cf76bb995582dd4a521bd"
+    },
+    {
+      "path": "runtime/dsp-review-20261216/independent-01/test_initial_output_symlink_is0/input.wav",
+      "bytes": 384092,
+      "sha256": "eb3761808fdf4147201d2165d0fc90e2a3f52c81b1c35e6e76464b8798f4c6be"
+    },
+    {
+      "path": "runtime/dsp-review-20261216/independent-01/test_initial_output_symlink_is0/outside.wav",
+      "bytes": 12,
+      "sha256": "4a1f0e67c5179c8d70943905f8bc23bd8886cc7dd7eca9bacea3d96486360bf3"
+    },
+    {
+      "path": "runtime/dsp-review-20261216/independent-01/test_locked_first_destination_0/input.wav",
+      "bytes": 384092,
+      "sha256": "eb3761808fdf4147201d2165d0fc90e2a3f52c81b1c35e6e76464b8798f4c6be"
+    },
+    {
+      "path": "runtime/dsp-review-20261216/independent-01/test_locked_second_destination0/input.wav",
+      "bytes": 384092,
+      "sha256": "eb3761808fdf4147201d2165d0fc90e2a3f52c81b1c35e6e76464b8798f4c6be"
+    },
+    {
+      "path": "runtime/dsp-review-20261216/independent-01/test_medium_signal_resource_me0/medium.wav",
+      "bytes": 46080092,
+      "sha256": "c3eb8558428def96cffa425ba83879ceb9541e723e548e3d2a0e3a60c44bbb42"
+    },
+    {
+      "path": "runtime/dsp-review-20261216/independent-01/test_parent_retarget_before_pu0/input.wav",
+      "bytes": 384092,
+      "sha256": "eb3761808fdf4147201d2165d0fc90e2a3f52c81b1c35e6e76464b8798f4c6be"
+    },
+    {
+      "path": "runtime/dsp-review-20261216/independent-01/test_source_growth_is_stopped_0/input.wav",
+      "bytes": 11520092,
+      "sha256": "81f39c2b225c5e802ae52c4fee3df63e07d6248a29d4f57f0406b45811c7cd0d"
+    },
+    {
+      "path": "runtime/dsp-review-20261216/independent-01/test_source_replacement_cannot0/input.wav",
+      "bytes": 384092,
+      "sha256": "db876980aa79b8963f5900d5c27d583f3f2286e72e962c89a81b3e6d28bc000a"
+    },
+    {
+      "path": "runtime/dsp-review-20261216/independent-01/test_two_live_comparison_child0/input.wav",
+      "bytes": 384092,
+      "sha256": "eb3761808fdf4147201d2165d0fc90e2a3f52c81b1c35e6e76464b8798f4c6be"
+    },
+    {
+      "path": "runtime/dsp-review-20261216/independent-01/test_two_live_comparison_child1/input.wav",
+      "bytes": 384092,
+      "sha256": "eb3761808fdf4147201d2165d0fc90e2a3f52c81b1c35e6e76464b8798f4c6be"
+    },
+    {
+      "path": "runtime/dsp-review-20261216/independent-01/test_two_live_comparison_child1/work/normalized.m4a",
+      "bytes": 13,
+      "sha256": "bcec6e50e5844174f6176d4c6bf20a323d5c13d316496386d152407ae2c53b48"
+    },
+    {
+      "path": "runtime/dsp-review-20261216/independent-01/test_two_live_comparison_child1/work/normalized.wav",
+      "bytes": 13,
+      "sha256": "de59bb64365f5209b71ba0792a2aedd10f48971116fc656c6d97d0134a8187da"
+    },
+    {
+      "path": "runtime/dsp-review-20261216/independent-01/test_two_live_comparison_child0/work/normalized.m4a",
+      "bytes": 13,
+      "sha256": "bcec6e50e5844174f6176d4c6bf20a323d5c13d316496386d152407ae2c53b48"
+    },
+    {
+      "path": "runtime/dsp-review-20261216/independent-01/test_two_live_comparison_child0/work/normalized.wav",
+      "bytes": 13,
+      "sha256": "de59bb64365f5209b71ba0792a2aedd10f48971116fc656c6d97d0134a8187da"
+    },
+    {
+      "path": "runtime/dsp-review-20261216/independent-01/test_source_replacement_cannot0/work/normalized.m4a",
+      "bytes": 16287,
+      "sha256": "563bf674151d603eb987c84d83a2b7464d0623d3e70c95c5f6fd8042b38bfd5d"
+    },
+    {
+      "path": "runtime/dsp-review-20261216/independent-01/test_source_replacement_cannot0/work/normalized.wav",
+      "bytes": 384092,
+      "sha256": "203920961ded8e7e6e27442184d2c4474786811bb723de70361aed291cd320f9"
+    },
+    {
+      "path": "runtime/dsp-review-20261216/independent-01/test_source_growth_is_stopped_0/work/normalized.m4a",
+      "bytes": 13,
+      "sha256": "bcec6e50e5844174f6176d4c6bf20a323d5c13d316496386d152407ae2c53b48"
+    },
+    {
+      "path": "runtime/dsp-review-20261216/independent-01/test_source_growth_is_stopped_0/work/normalized.wav",
+      "bytes": 13,
+      "sha256": "de59bb64365f5209b71ba0792a2aedd10f48971116fc656c6d97d0134a8187da"
+    },
+    {
+      "path": "runtime/dsp-review-20261216/independent-01/test_parent_retarget_before_pu0/work/normalized.m4a",
+      "bytes": 13,
+      "sha256": "bcec6e50e5844174f6176d4c6bf20a323d5c13d316496386d152407ae2c53b48"
+    },
+    {
+      "path": "runtime/dsp-review-20261216/independent-01/test_parent_retarget_before_pu0/work/normalized.wav",
+      "bytes": 13,
+      "sha256": "de59bb64365f5209b71ba0792a2aedd10f48971116fc656c6d97d0134a8187da"
+    },
+    {
+      "path": "runtime/dsp-review-20261216/independent-01/test_medium_signal_resource_me0/work/normalized.m4a",
+      "bytes": 2894074,
+      "sha256": "bb5caff351b83ada5239b16297f59557398e0232a7b4a3187cdd005f24a3b96b"
+    },
+    {
+      "path": "runtime/dsp-review-20261216/independent-01/test_medium_signal_resource_me0/work/normalized.wav",
+      "bytes": 46080092,
+      "sha256": "a987004722794a10cd984e16f9c37c3109a97fe8f4786b681ced1f75d29fe77a"
+    },
+    {
+      "path": "runtime/dsp-review-20261216/independent-01/test_locked_second_destination0/work/normalized.m4a",
+      "bytes": 13,
+      "sha256": "bcec6e50e5844174f6176d4c6bf20a323d5c13d316496386d152407ae2c53b48"
+    },
+    {
+      "path": "runtime/dsp-review-20261216/independent-01/test_locked_second_destination0/work/normalized.wav",
+      "bytes": 384092,
+      "sha256": "145c5e05ccf612af112eaa39f1f14c85524d5e95209c552c26c9bdf84ca22639"
+    },
+    {
+      "path": "runtime/dsp-review-20261216/independent-01/test_locked_first_destination_0/work/normalized.m4a",
+      "bytes": 13,
+      "sha256": "bcec6e50e5844174f6176d4c6bf20a323d5c13d316496386d152407ae2c53b48"
+    },
+    {
+      "path": "runtime/dsp-review-20261216/independent-01/test_locked_first_destination_0/work/normalized.wav",
+      "bytes": 13,
+      "sha256": "de59bb64365f5209b71ba0792a2aedd10f48971116fc656c6d97d0134a8187da"
+    },
+    {
+      "path": "runtime/dsp-review-20261216/independent-01/test_initial_output_symlink_is0/work/normalized.m4a",
+      "bytes": 13,
+      "sha256": "bcec6e50e5844174f6176d4c6bf20a323d5c13d316496386d152407ae2c53b48"
+    },
+    {
+      "path": "runtime/dsp-review-20261216/independent-01/test_initial_output_symlink_is0/work/normalized.wav",
+      "bytes": 13,
+      "sha256": "de59bb64365f5209b71ba0792a2aedd10f48971116fc656c6d97d0134a8187da"
+    },
+    {
+      "path": "runtime/dsp-review-20261216/independent-01/test_independent_short_boundar4/work/normalized.m4a",
+      "bytes": 944,
+      "sha256": "979be12ed61d978ac9f9b766491f98fab9fb1a06bc4f7193a71c7429a7d3b7a6"
+    },
+    {
+      "path": "runtime/dsp-review-20261216/independent-01/test_independent_short_boundar4/work/normalized.wav",
+      "bytes": 96092,
+      "sha256": "24872d68aa12a3441ba6d20377a38316797bb6df958cf76bb995582dd4a521bd"
+    },
+    {
+      "path": "runtime/dsp-review-20261216/independent-01/test_independent_short_boundar3/work/normalized.m4a",
+      "bytes": 874,
+      "sha256": "37afde968ae2c0b4aaa2c459c1349a08c06feb5d093df8df9f301f25d228692e"
+    },
+    {
+      "path": "runtime/dsp-review-20261216/independent-01/test_independent_short_boundar3/work/normalized.wav",
+      "bytes": 38492,
+      "sha256": "9d4cefc1fd674cdee8b78b96cf3181b6900a27969105e3613b6e224fe9bc700b"
+    },
+    {
+      "path": "runtime/dsp-review-20261216/independent-01/test_independent_short_boundar2/work/normalized.m4a",
+      "bytes": 6162,
+      "sha256": "4ea7a8b890da887e0f75cb3047e322fcd4630d2e668867c2b8edbc30ca6fc792"
+    },
+    {
+      "path": "runtime/dsp-review-20261216/independent-01/test_independent_short_boundar2/work/normalized.wav",
+      "bytes": 153692,
+      "sha256": "cfe93e71e4a664306b486a09e8eafcb935682643c9a0ce50f03ba985084de2b7"
+    },
+    {
+      "path": "runtime/dsp-review-20261216/independent-01/test_independent_channel_rate_1/work/normalized.m4a",
+      "bytes": 13909,
+      "sha256": "5e8c2f746a9943406abe496988f0911a71d8437bfa35c2e1751b09299258fe58"
+    },
+    {
+      "path": "runtime/dsp-review-20261216/independent-01/test_independent_channel_rate_1/work/normalized.wav",
+      "bytes": 384092,
+      "sha256": "17e442806a1ef9976ddfc4015adf3798a13aea2a0f2c6636c768e009d19b2be7"
+    },
+    {
+      "path": "runtime/dsp-review-20261216/independent-01/test_independent_channel_rate_0/work/normalized.m4a",
+      "bytes": 17196,
+      "sha256": "e8cf55a80896db805e236b9c248bc653577b4252c47bb548a37021eefbed3a72"
+    },
+    {
+      "path": "runtime/dsp-review-20261216/independent-01/test_independent_channel_rate_0/work/normalized.wav",
+      "bytes": 384092,
+      "sha256": "d0fcc4110973d637c24af4400f9ddb44147dbc2d13893a24c6283c15bc2ac49b"
+    },
+    {
+      "path": "runtime/dsp-review-20261216/independent-01/test_cancel_between_pair_repla0/work/normalized.m4a",
+      "bytes": 16880,
+      "sha256": "bb36c52d64948f67f18f97dfba449014f70c0f2ef35e2c2acaf09ac60ad59874"
+    },
+    {
+      "path": "runtime/dsp-review-20261216/independent-01/test_cancel_between_pair_repla0/work/normalized.wav",
+      "bytes": 384092,
+      "sha256": "145c5e05ccf612af112eaa39f1f14c85524d5e95209c552c26c9bdf84ca22639"
+    },
+    {
+      "path": "runtime/dsp-review-20261216/independent-01/test_cancellation_during_actua0/work/normalized.wav",
+      "bytes": 3,
+      "sha256": "cba06b5736faf67e54b07b561eae94395e774c517a7d910a54369e1263ccfbd4"
+    },
+    {
+      "path": "runtime/dsp-review-20261216/formal-02/du07_dsp_inputs0/corrupt.wav",
+      "bytes": 24,
+      "sha256": "231ed8180aa7325e4fe237e2f0918dbe1ace20f70b20e6c24bb0afee64dc05ca"
+    },
+    {
+      "path": "runtime/dsp-review-20261216/formal-02/du07_dsp_inputs0/lr-distinct-linear.wav",
+      "bytes": 768092,
+      "sha256": "6af607f0a92fb229b284520fa96b70d03c4500cb64db3b5d4ed7dfb09de67fdc"
+    },
+    {
+      "path": "runtime/dsp-review-20261216/formal-02/du07_dsp_inputs0/mono-2s.wav",
+      "bytes": 384092,
+      "sha256": "ae019ba7c2f71a5b72f54555289a82e404faff0decce61eaa8cc3d7b2d630c80"
+    },
+    {
+      "path": "runtime/dsp-review-20261216/formal-02/du07_dsp_inputs0/n01.wav",
+      "bytes": 7680092,
+      "sha256": "8d7c07743616fbfbaeb49e2951a19d6c745bda0b51d9735294f7a6de96769c8d"
+    },
+    {
+      "path": "runtime/dsp-review-20261216/formal-02/du07_dsp_inputs0/n02.wav",
+      "bytes": 7680092,
+      "sha256": "20dae5d854c4b2df5ebd9e76f9bbc87ae596383802b80257174346ef405ccab1"
+    },
+    {
+      "path": "runtime/dsp-review-20261216/formal-02/du07_dsp_inputs0/n03.wav",
+      "bytes": 7680092,
+      "sha256": "abb52238661a62d11a99e9909ce22689bbe07dc54085a66536148215fa671b94"
+    },
+    {
+      "path": "runtime/dsp-review-20261216/formal-02/du07_dsp_inputs0/n04a.wav",
+      "bytes": 1536092,
+      "sha256": "ebc5de3d377e245801072632110d36eca89164ff9ee980fc96be2fcd885b294c"
+    },
+    {
+      "path": "runtime/dsp-review-20261216/formal-02/du07_dsp_inputs0/n04b.wav",
+      "bytes": 1536092,
+      "sha256": "ee278c4e4114b5f8d34f03cb2b220bc2645839f8d146a9156013a8593e7d9531"
+    },
+    {
+      "path": "runtime/dsp-review-20261216/formal-02/du07_dsp_inputs0/n05.wav",
+      "bytes": 3840092,
+      "sha256": "2124d935df0599e45bef0608da925fdbf23f433d4aa450e30467ffef694b86b8"
+    },
+    {
+      "path": "runtime/dsp-review-20261216/formal-02/du07_dsp_inputs0/n06.wav",
+      "bytes": 4608092,
+      "sha256": "b8599a362514251a353c4ffba71ea90565dc6e81bf1ce6baabbec780511b3299"
+    },
+    {
+      "path": "runtime/dsp-review-20261216/formal-02/du07_dsp_inputs0/n07-32000.wav",
+      "bytes": 2048092,
+      "sha256": "1550c142a6777e8cc12ea3b0b065042f0eb67543716824a0902d7b3c07ef3411"
+    },
+    {
+      "path": "runtime/dsp-review-20261216/formal-02/du07_dsp_inputs0/n07-44100.wav",
+      "bytes": 2822492,
+      "sha256": "abcb76e128eb10e64fe8095a94c558faa946682318de8e0e0e34bc0ccae35699"
+    },
+    {
+      "path": "runtime/dsp-review-20261216/formal-02/du07_dsp_inputs0/n07-48000.wav",
+      "bytes": 3072092,
+      "sha256": "8fca41f6ce469602dbe609c2dd71e45ebf0d6fe8a04e91d555e5d87eb6ebc5ce"
+    },
+    {
+      "path": "runtime/dsp-review-20261216/formal-02/du07_dsp_inputs0/n07-96000.wav",
+      "bytes": 6144114,
+      "sha256": "1cc9909bbbed8803fd900a295bd81eaad7bf83265a86238ccca7af13a92709e0"
+    },
+    {
+      "path": "runtime/dsp-review-20261216/formal-02/du07_dsp_inputs0/n07-high.wav",
+      "bytes": 4233692,
+      "sha256": "95a4d35fa651ea8149d1ab95ab779be48956af96f8c2ff82286f1560d3968161"
+    },
+    {
+      "path": "runtime/dsp-review-20261216/formal-02/du07_dsp_inputs0/off-1s.wav",
+      "bytes": 384092,
+      "sha256": "94501d73018309f64ef68c2f8ad14b871234b779e81030fed4d75a121ecbd99c"
+    },
+    {
+      "path": "runtime/dsp-review-20261216/formal-02/du07_dsp_inputs0/pipe-fail-2s.wav",
+      "bytes": 768092,
+      "sha256": "934232d7aa9d0517ca1cd81781dd8f5edae6014178555b3c74da085131e12cae"
+    },
+    {
+      "path": "runtime/dsp-review-20261216/formal-02/du07_dsp_inputs0/quota-2s.wav",
+      "bytes": 768092,
+      "sha256": "934232d7aa9d0517ca1cd81781dd8f5edae6014178555b3c74da085131e12cae"
+    },
+    {
+      "path": "runtime/dsp-review-20261216/formal-02/du07_dsp_inputs0/r01b.wav",
+      "bytes": 3072092,
+      "sha256": "4f34f9cbe4bd12caff9e0d95409999e76715dad9cf6b34e2df16c7dd78b2c24d"
+    },
+    {
+      "path": "runtime/dsp-review-20261216/formal-02/du07_dsp_inputs0/r02b.wav",
+      "bytes": 3072092,
+      "sha256": "11f22955f2cecc4d3a741c95b66282db86df144a4276acb93c99d8804489037f"
+    },
+    {
+      "path": "runtime/dsp-review-20261216/formal-02/du07_dsp_inputs0/r03b.wav",
+      "bytes": 1536092,
+      "sha256": "540a8ae8f2f6e6861b7f616fd18dc22e06556c9de0b5a703cf6765f0ed9b2214"
+    },
+    {
+      "path": "runtime/dsp-review-20261216/formal-02/du07_dsp_inputs0/r04.wav",
+      "bytes": 1536092,
+      "sha256": "d66d13660950c88e277c51f44366cbfb522a5c3983d978a4993fd331b8a91291"
+    },
+    {
+      "path": "runtime/dsp-review-20261216/formal-02/du07_dsp_inputs0/r05.wav",
+      "bytes": 1536092,
+      "sha256": "041443f62b01b05dbd8a985bf6b5ff2416afe0923a2c219030a2963e5f9f33e7"
+    },
+    {
+      "path": "runtime/dsp-review-20261216/formal-02/du07_dsp_inputs0/r07.wav",
+      "bytes": 2688092,
+      "sha256": "6e0b2146411f3d7554bbc0f69161ed75bfc0be9176b5da5cd36fb984bbea0719"
+    },
+    {
+      "path": "runtime/dsp-review-20261216/formal-02/du07_dsp_inputs0/r08.wav",
+      "bytes": 2304092,
+      "sha256": "865eaa4be42563c12b1cd8e5ccee717044d589d344de6b5cd7c502f0b0722452"
+    },
+    {
+      "path": "runtime/dsp-review-20261216/formal-02/du07_dsp_inputs0/r09.wav",
+      "bytes": 2304092,
+      "sha256": "a00fc4db909990647a20ed73c75f6854ebaf297cbef0c8d38b73fd72b17f8d24"
+    },
+    {
+      "path": "runtime/dsp-review-20261216/formal-02/du07_dsp_inputs0/r10.wav",
+      "bytes": 7680092,
+      "sha256": "713260602290d600693dcbbb65b2a0116895a39af630e13274e54c9f6e3042e8"
+    },
+    {
+      "path": "runtime/dsp-review-20261216/formal-02/du07_dsp_inputs0/short-0.1.wav",
+      "bytes": 38492,
+      "sha256": "64f4d151934366d9fcb44d9ebeba0fcf915c296718c1210fb96b934230d73fa9"
+    },
+    {
+      "path": "runtime/dsp-review-20261216/formal-02/du07_dsp_inputs0/short-0.25.wav",
+      "bytes": 96092,
+      "sha256": "f36036fd9685fd40e1a766641b3fa7566d145a02d5779e1a54d3c509ac463ea7"
+    },
+    {
+      "path": "runtime/dsp-review-20261216/formal-02/du07_dsp_inputs0/short-0.5.wav",
+      "bytes": 192092,
+      "sha256": "04924226d0bb7d91015f090328f489901e3790d190a26c70c7c1fb77045ddd71"
+    },
+    {
+      "path": "runtime/dsp-review-20261216/formal-02/du07_dsp_inputs0/surround.wav",
+      "bytes": 576114,
+      "sha256": "120cdc1493a508c78fefe47c72a98d2356a08f9f91e78beda0513135d00cc7f5"
+    },
+    {
+      "path": "runtime/dsp-review-20261216/formal-02/du07_dsp_inputs0/valid-1s.wav",
+      "bytes": 384092,
+      "sha256": "94501d73018309f64ef68c2f8ad14b871234b779e81030fed4d75a121ecbd99c"
+    },
+    {
+      "path": "runtime/dsp-review-20261216/formal-02/test_duplicate_stereo_preserve0/normalized.m4a",
+      "bytes": 49380,
+      "sha256": "9046e091a6fb2b3ad4233f582ef4b62bd27e1c52343e77555a2daebbf14ca17d"
+    },
+    {
+      "path": "runtime/dsp-review-20261216/formal-02/test_duplicate_stereo_preserve0/normalized.wav",
+      "bytes": 768092,
+      "sha256": "42b237876e3457f6919ba503aa5534880c42f08f04cf89e14f0217b16ea766e5"
+    },
+    {
+      "path": "runtime/dsp-review-20261216/formal-02/test_mono_input_is_duplicated_0/normalized.m4a",
+      "bytes": 40185,
+      "sha256": "a22bd15636cb7ed9b3748580d3c672e546b90db090fcfc0690db655b9d764f81"
+    },
+    {
+      "path": "runtime/dsp-review-20261216/formal-02/test_mono_input_is_duplicated_0/normalized.wav",
+      "bytes": 768092,
+      "sha256": "32a1b34091b75e8801f3e3c33b1d090e52cb5c1368dc8e1222d1c3ff86eb26ff"
+    },
+    {
+      "path": "runtime/dsp-review-20261216/formal-02/test_n01_normal_low_crest_is_v0/normalized.m4a",
+      "bytes": 474591,
+      "sha256": "2cd18851088e251450fece243e4c501b63739676a477384aa5eebe9afb51fcfd"
+    },
+    {
+      "path": "runtime/dsp-review-20261216/formal-02/test_n01_normal_low_crest_is_v0/normalized.wav",
+      "bytes": 7680092,
+      "sha256": "0b07fe5feccac67b8640eab91bd8d562f8fa9022eb28d1ce8eb0ed39528b058c"
+    },
+    {
+      "path": "runtime/dsp-review-20261216/formal-02/test_n02_original_v12_high_cre0/normalized.m4a",
+      "bytes": 474374,
+      "sha256": "d6dbf6175012d1a92da96dc4220999d65cefc76c174cf7ca68697d832da6cb23"
+    },
+    {
+      "path": "runtime/dsp-review-20261216/formal-02/test_n02_original_v12_high_cre0/normalized.wav",
+      "bytes": 7680092,
+      "sha256": "4f5c4aed3185f7db6f7e2f45f93608bf0e2e8f5b0559ee1198fc465706d4ae53"
+    },
+    {
+      "path": "runtime/dsp-review-20261216/formal-02/test_n03_stronger_stress_dynam0/normalized.m4a",
+      "bytes": 471571,
+      "sha256": "2ce3a31fa1e98301b126ec4e7e40b89255c4b7ca90d312d22971f30dac07694c"
+    },
+    {
+      "path": "runtime/dsp-review-20261216/formal-02/test_n03_stronger_stress_dynam0/normalized.wav",
+      "bytes": 7680092,
+      "sha256": "f03b6271074f68454c1ee3cc8eaf46c4386dd44e8c85a23470e7d0c65a1f420a"
+    },
+    {
+      "path": "runtime/dsp-review-20261216/formal-02/test_n04_silence_and_below_gat0/normalized.m4a",
+      "bytes": 2704,
+      "sha256": "8abdbf2590fefc85aa6eaf1b091965a9e19eab7ad766995117877fea89d0b3a6"
+    },
+    {
+      "path": "runtime/dsp-review-20261216/formal-02/test_n04_silence_and_below_gat0/normalized.wav",
+      "bytes": 1536092,
+      "sha256": "ebc5de3d377e245801072632110d36eca89164ff9ee980fc96be2fcd885b294c"
+    },
+    {
+      "path": "runtime/dsp-review-20261216/formal-02/test_n04_silence_and_below_gat1/normalized.m4a",
+      "bytes": 29068,
+      "sha256": "0437d7986b3452406978be5060bd8e26f1a9419afac838f460759baea90d0706"
+    },
+    {
+      "path": "runtime/dsp-review-20261216/formal-02/test_n04_silence_and_below_gat1/normalized.wav",
+      "bytes": 1536092,
+      "sha256": "ee278c4e4114b5f8d34f03cb2b220bc2645839f8d146a9156013a8593e7d9531"
+    },
+    {
+      "path": "runtime/dsp-review-20261216/formal-02/test_n05_linear_fade_and_delib0/normalized.m4a",
+      "bytes": 217107,
+      "sha256": "ee4508d079924e648995c428b94016dbd5b60161c5c05fdb4d06ad01fb482eda"
+    },
+    {
+      "path": "runtime/dsp-review-20261216/formal-02/test_n05_linear_fade_and_delib0/normalized.wav",
+      "bytes": 3840092,
+      "sha256": "912f789490e4130598be59a82fef8d3b14041b916d6039d1f463ec9c0d2ea2f7"
+    },
+    {
+      "path": "runtime/dsp-review-20261216/formal-02/test_n06_different_lr_channels0/normalized.m4a",
+      "bytes": 286394,
+      "sha256": "5d3273a1334f380e43d900c0ba66760f85d1819bbaacc76fd064a6926dae3207"
+    },
+    {
+      "path": "runtime/dsp-review-20261216/formal-02/test_n06_different_lr_channels0/normalized.wav",
+      "bytes": 4608092,
+      "sha256": "f72e2a82c6f3afd518e2fabbf9fd21632eaa9bb3d7f0cd6781d82bcd5880b474"
+    },
+    {
+      "path": "runtime/dsp-review-20261216/formal-02/test_n07_44k1_high_crest_dynam0/normalized.m4a",
+      "bytes": 282315,
+      "sha256": "dbbce1f0e68c9a64807feebbd74829cc93f3260548e6006311a7fc3e86518075"
+    },
+    {
+      "path": "runtime/dsp-review-20261216/formal-02/test_n07_44k1_high_crest_dynam0/normalized.wav",
+      "bytes": 4608092,
+      "sha256": "9cbf69978035fdff7321757b782b8e4d18aa487e8a92aa37f3ecb213bba7fd31"
+    },
+    {
+      "path": "runtime/dsp-review-20261216/formal-02/test_n07_multirate_normal_is_l0/normalized.m4a",
+      "bytes": 183863,
+      "sha256": "def420c0115a5cd9f66be622d95dce4c55b644049fa79783bbfb9bde876b106e"
+    },
+    {
+      "path": "runtime/dsp-review-20261216/formal-02/test_n07_multirate_normal_is_l0/normalized.wav",
+      "bytes": 3072092,
+      "sha256": "0de22fbdae11c0716d0541ce519b41678be2d466cddc42d4ccdebb2b6b9d3775"
+    },
+    {
+      "path": "runtime/dsp-review-20261216/formal-02/test_n07_multirate_normal_is_l1/normalized.m4a",
+      "bytes": 183929,
+      "sha256": "a46d12fce33787893b9dfe2dc472a9db1b2c0da9fdd67b8488c691f6edca32c4"
+    },
+    {
+      "path": "runtime/dsp-review-20261216/formal-02/test_n07_multirate_normal_is_l1/normalized.wav",
+      "bytes": 3072092,
+      "sha256": "61b6898305fd94eebdb9decad18ccfe9543cd6ad2ec9f07520fd48832a3093f5"
+    },
+    {
+      "path": "runtime/dsp-review-20261216/formal-02/test_n07_multirate_normal_is_l2/normalized.m4a",
+      "bytes": 183857,
+      "sha256": "e9ad9ba2c920d658d240fca2f65bfffd77f0dfff1cebe9016efc213e5f9e10e3"
+    },
+    {
+      "path": "runtime/dsp-review-20261216/formal-02/test_n07_multirate_normal_is_l2/normalized.wav",
+      "bytes": 3072092,
+      "sha256": "77358f8066b9fafdc98845c4571c6e6a862f753c3c62c2787985124da663e46d"
+    },
+    {
+      "path": "runtime/dsp-review-20261216/formal-02/test_n07_multirate_normal_is_l3/normalized.m4a",
+      "bytes": 184460,
+      "sha256": "da75bbbc3266ef691d9e05f566611051e7448637c822c65c8b20eccc5960c21c"
+    },
+    {
+      "path": "runtime/dsp-review-20261216/formal-02/test_n07_multirate_normal_is_l3/normalized.wav",
+      "bytes": 3072092,
+      "sha256": "3f8140c625212d58f18e3bed114b6f4170c3bf5a790a54ab4a3e88a31ed9752d"
+    },
+    {
+      "path": "runtime/dsp-review-20261216/formal-02/test_r06b_half_second_audible_0/normalized.m4a",
+      "bytes": 7535,
+      "sha256": "0b30616ac087405ba2a5ff4c318c2e76ad4ed8c12d26948260d49067af670e44"
+    },
+    {
+      "path": "runtime/dsp-review-20261216/formal-02/test_r06b_half_second_audible_0/normalized.wav",
+      "bytes": 192092,
+      "sha256": "16d18cd3d6620fa23a3158c69a675801331a531909e4584136c221990022d6ec"
+    },
+    {
+      "path": "runtime/dsp-review-20261216/formal-02/test_r08_one_sided_source_pres0/normalized.m4a",
+      "bytes": 136059,
+      "sha256": "2bf3d75ccc6bdafac73e5cbbb5239549e7a5e0e808f6d1d70cec6b9f6068b3d6"
+    },
+    {
+      "path": "runtime/dsp-review-20261216/formal-02/test_r08_one_sided_source_pres0/normalized.wav",
+      "bytes": 2304092,
+      "sha256": "59a161fefd199833b9e5e8dafcc16ae35c8d4e0a73f912ab03c42ab5d2e6356c"
+    },
+    {
+      "path": "runtime/dsp-review-20261216/formal-02/test_r09_antiphase_stereo_dyna0/normalized.m4a",
+      "bytes": 136939,
+      "sha256": "46efed119e02ee3500cecb484bf6dd4b13ca24cdeb66bf1073b9fa28956dadd5"
+    },
+    {
+      "path": "runtime/dsp-review-20261216/formal-02/test_r09_antiphase_stereo_dyna0/normalized.wav",
+      "bytes": 2304092,
+      "sha256": "b56d03a474b42853dc33b43ecf3c9af0ba956096d3ce4235066b206c873076c3"
+    },
+    {
+      "path": "runtime/dsp-review-20261216/formal-02/test_r10_sixth_attempt_can_suc0/normalized.m4a",
+      "bytes": 474465,
+      "sha256": "af33c199a5e9d8658cb6b9180f949071f75e514af61bff95f2f3ec722a9d66f0"
+    },
+    {
+      "path": "runtime/dsp-review-20261216/formal-02/test_r10_sixth_attempt_can_suc0/normalized.wav",
+      "bytes": 7680092,
+      "sha256": "e67c0020d56502f3fbd8e39bb90ac71c8eabd682c2126f2b095acf29926e4d90"
+    },
+    {
+      "path": "runtime/dsp-review-20261216/formal-02/test_resource_estimate_and_obs0/normalized.m4a",
+      "bytes": 87983,
+      "sha256": "f12cbbd1c5f7cac1293e7344205a75fb16deb45e004d4a5ede59b42a4e58921d"
+    },
+    {
+      "path": "runtime/dsp-review-20261216/formal-02/test_resource_estimate_and_obs0/normalized.wav",
+      "bytes": 1536092,
+      "sha256": "95a8a5f72135940d70089689f3d064ff0172f0b8f245e78feaa455625c65d1fc"
+    },
+    {
+      "path": "runtime/dsp-review-20261216/formal-02/test_validation_rejects_bad_ar0/work/input-copy.wav",
+      "bytes": 384092,
+      "sha256": "94501d73018309f64ef68c2f8ad14b871234b779e81030fed4d75a121ecbd99c"
+    },
+    {
+      "path": "runtime/dsp-review-20261216/formal-02/test_validation_rejects_bad_ar0/work/normalized.wav",
+      "bytes": 9,
+      "sha256": "aaa8d3c8d74ad3e8f6b1772aa9c7e0eaa528cb42fc93599ce2f125b00d4c424c"
+    },
+    {
+      "path": "runtime/dsp-review-20261216/formal-02/test_timeout_during_processing0/work/normalized.m4a",
+      "bytes": 16,
+      "sha256": "7352e9e303fd9c7d25042c0fa8ba283b5b0f6cad59607e92767ff33cdd467b86"
+    },
+    {
+      "path": "runtime/dsp-review-20261216/formal-02/test_timeout_during_processing0/work/normalized.wav",
+      "bytes": 16,
+      "sha256": "e4c7e88552a08e3a41901b306b0cee62f4fcdb53b869387185e2e254ad6b6563"
+    },
+    {
+      "path": "runtime/dsp-review-20261216/formal-02/test_r07_fade_and_deliberate_s0/work/normalized.wav",
+      "bytes": 15,
+      "sha256": "029b691d7067a507b8769b736e3435bd8fb642d4ba7cadc67d22ce2f19c3d58f"
+    },
+    {
+      "path": "runtime/dsp-review-20261216/formal-02/test_r06a_short_audible_is_unm1/work/normalized.wav",
+      "bytes": 11,
+      "sha256": "cfa10bbaa4b680fd44c851d2da4a083a015e19a16e0238f10c724210eb9b38b7"
+    },
+    {
+      "path": "runtime/dsp-review-20261216/formal-02/test_r06a_short_audible_is_unm0/work/normalized.wav",
+      "bytes": 11,
+      "sha256": "cfa10bbaa4b680fd44c851d2da4a083a015e19a16e0238f10c724210eb9b38b7"
+    },
+    {
+      "path": "runtime/dsp-review-20261216/formal-02/test_r05_no_dynamic_permission0/work/normalized.m4a",
+      "bytes": 20,
+      "sha256": "b4187eefcf282ca4d6e02039c2d932f649ae98d9c966b125dad6951199f7aa56"
+    },
+    {
+      "path": "runtime/dsp-review-20261216/formal-02/test_r05_no_dynamic_permission0/work/normalized.wav",
+      "bytes": 20,
+      "sha256": "5c49a21f6c289c6e8548c277c143ca0b159453e1634229ce12ce39fc78734bec"
+    },
+    {
+      "path": "runtime/dsp-review-20261216/formal-02/test_quota_and_low_disk_reject0/work/normalized.wav",
+      "bytes": 10,
+      "sha256": "f5f2c4b00d44c4e27d408a318e67fb07e7aab0907b41df1a7c8522832eb17bb9"
+    },
+    {
+      "path": "runtime/dsp-review-20261216/formal-02/test_off_config_does_zero_comm0/work/normalized.m4a",
+      "bytes": 8,
+      "sha256": "61398e4cf5868500e568a8dd4ce8c90c9f6874c8b4fc143b541c230ca292c89e"
+    },
+    {
+      "path": "runtime/dsp-review-20261216/formal-02/test_off_config_does_zero_comm0/work/normalized.wav",
+      "bytes": 8,
+      "sha256": "26098f7529823a534b01dc0fe47a27a815f17231dd63e8709440870326150f84"
+    },
+    {
+      "path": "runtime/dsp-review-20261216/formal-02/test_injected_encode_failure_b0/work/normalized.m4a",
+      "bytes": 13,
+      "sha256": "b76b69d4f698f8bde2e07cecab56e0e5fbad1653cf77a3a748fa1d56c742145b"
+    },
+    {
+      "path": "runtime/dsp-review-20261216/formal-02/test_injected_encode_failure_b0/work/normalized.wav",
+      "bytes": 13,
+      "sha256": "b79b293572d27c572f8f14ecb38de50460459e3e26abd579251de01a2d417743"
+    },
+    {
+      "path": "runtime/dsp-review-20261216/formal-02/test_expected_samples_mismatch0/work/normalized.wav",
+      "bytes": 13,
+      "sha256": "cde2507dd1c21c263b435fc4a2c368218978099ab4143443e03f697807088750"
+    },
+    {
+      "path": "runtime/dsp-review-20261216/formal-02/test_existing_success_targets_0/work/normalized.m4a",
+      "bytes": 13,
+      "sha256": "bcec6e50e5844174f6176d4c6bf20a323d5c13d316496386d152407ae2c53b48"
+    },
+    {
+      "path": "runtime/dsp-review-20261216/formal-02/test_existing_success_targets_0/work/normalized.wav",
+      "bytes": 13,
+      "sha256": "de59bb64365f5209b71ba0792a2aedd10f48971116fc656c6d97d0134a8187da"
+    },
+    {
+      "path": "runtime/dsp-review-20261216/formal-02/test_cancel_during_processing_0/work/normalized.m4a",
+      "bytes": 15,
+      "sha256": "e8e9173263a54074d02c40a52e10995bef338e255b5152eefa6c59b076f9a35b"
+    },
+    {
+      "path": "runtime/dsp-review-20261216/formal-02/test_cancel_during_processing_0/work/normalized.wav",
+      "bytes": 15,
+      "sha256": "6a612887bb2eb70c7d75304c31708455f0dd37ff46f8c0a2baee1f0930fdceca"
+    },
+    {
+      "path": "runtime/dsp-review-20261216/formal-01/du07_dsp_inputs0/n01.wav",
+      "bytes": 7680092,
+      "sha256": "8d7c07743616fbfbaeb49e2951a19d6c745bda0b51d9735294f7a6de96769c8d"
+    },
+    {
+      "path": "runtime/dsp-review-20261216/formal-01/du07_dsp_inputs0/n02.wav",
+      "bytes": 7680092,
+      "sha256": "20dae5d854c4b2df5ebd9e76f9bbc87ae596383802b80257174346ef405ccab1"
+    },
+    {
+      "path": "runtime/dsp-review-20261216/formal-01/du07_dsp_inputs0/n03.wav",
+      "bytes": 7680092,
+      "sha256": "abb52238661a62d11a99e9909ce22689bbe07dc54085a66536148215fa671b94"
+    },
+    {
+      "path": "runtime/dsp-review-20261216/formal-01/du07_dsp_inputs0/n04a.wav",
+      "bytes": 1536092,
+      "sha256": "ebc5de3d377e245801072632110d36eca89164ff9ee980fc96be2fcd885b294c"
+    },
+    {
+      "path": "runtime/dsp-review-20261216/formal-01/du07_dsp_inputs0/n04b.wav",
+      "bytes": 1536092,
+      "sha256": "ee278c4e4114b5f8d34f03cb2b220bc2645839f8d146a9156013a8593e7d9531"
+    },
+    {
+      "path": "runtime/dsp-review-20261216/formal-01/du07_dsp_inputs0/n05.wav",
+      "bytes": 3840092,
+      "sha256": "2124d935df0599e45bef0608da925fdbf23f433d4aa450e30467ffef694b86b8"
+    },
+    {
+      "path": "runtime/dsp-review-20261216/formal-01/du07_dsp_inputs0/n06.wav",
+      "bytes": 4608092,
+      "sha256": "b8599a362514251a353c4ffba71ea90565dc6e81bf1ce6baabbec780511b3299"
+    },
+    {
+      "path": "runtime/dsp-review-20261216/formal-01/du07_dsp_inputs0/n07-32000.wav",
+      "bytes": 2048092,
+      "sha256": "1550c142a6777e8cc12ea3b0b065042f0eb67543716824a0902d7b3c07ef3411"
+    },
+    {
+      "path": "runtime/dsp-review-20261216/formal-01/du07_dsp_inputs0/n07-44100.wav",
+      "bytes": 2822492,
+      "sha256": "abcb76e128eb10e64fe8095a94c558faa946682318de8e0e0e34bc0ccae35699"
+    },
+    {
+      "path": "runtime/dsp-review-20261216/formal-01/du07_dsp_inputs0/n07-48000.wav",
+      "bytes": 3072092,
+      "sha256": "8fca41f6ce469602dbe609c2dd71e45ebf0d6fe8a04e91d555e5d87eb6ebc5ce"
+    },
+    {
+      "path": "runtime/dsp-review-20261216/formal-01/du07_dsp_inputs0/n07-96000.wav",
+      "bytes": 6144114,
+      "sha256": "1cc9909bbbed8803fd900a295bd81eaad7bf83265a86238ccca7af13a92709e0"
+    },
+    {
+      "path": "runtime/dsp-review-20261216/formal-01/test_n01_normal_low_crest_is_v0/normalized.m4a",
+      "bytes": 474591,
+      "sha256": "2cd18851088e251450fece243e4c501b63739676a477384aa5eebe9afb51fcfd"
+    },
+    {
+      "path": "runtime/dsp-review-20261216/formal-01/test_n01_normal_low_crest_is_v0/normalized.wav",
+      "bytes": 7680092,
+      "sha256": "0b07fe5feccac67b8640eab91bd8d562f8fa9022eb28d1ce8eb0ed39528b058c"
+    },
+    {
+      "path": "runtime/dsp-review-20261216/formal-01/test_n02_original_v12_high_cre0/normalized.m4a",
+      "bytes": 474374,
+      "sha256": "d6dbf6175012d1a92da96dc4220999d65cefc76c174cf7ca68697d832da6cb23"
+    },
+    {
+      "path": "runtime/dsp-review-20261216/formal-01/test_n02_original_v12_high_cre0/normalized.wav",
+      "bytes": 7680092,
+      "sha256": "4f5c4aed3185f7db6f7e2f45f93608bf0e2e8f5b0559ee1198fc465706d4ae53"
+    },
+    {
+      "path": "runtime/dsp-review-20261216/formal-01/test_n03_stronger_stress_dynam0/normalized.m4a",
+      "bytes": 471571,
+      "sha256": "2ce3a31fa1e98301b126ec4e7e40b89255c4b7ca90d312d22971f30dac07694c"
+    },
+    {
+      "path": "runtime/dsp-review-20261216/formal-01/test_n03_stronger_stress_dynam0/normalized.wav",
+      "bytes": 7680092,
+      "sha256": "f03b6271074f68454c1ee3cc8eaf46c4386dd44e8c85a23470e7d0c65a1f420a"
+    },
+    {
+      "path": "runtime/dsp-review-20261216/formal-01/test_n04_silence_and_below_gat0/normalized.m4a",
+      "bytes": 2704,
+      "sha256": "8abdbf2590fefc85aa6eaf1b091965a9e19eab7ad766995117877fea89d0b3a6"
+    },
+    {
+      "path": "runtime/dsp-review-20261216/formal-01/test_n04_silence_and_below_gat0/normalized.wav",
+      "bytes": 1536092,
+      "sha256": "ebc5de3d377e245801072632110d36eca89164ff9ee980fc96be2fcd885b294c"
+    },
+    {
+      "path": "runtime/dsp-review-20261216/formal-01/test_n04_silence_and_below_gat1/normalized.m4a",
+      "bytes": 29068,
+      "sha256": "0437d7986b3452406978be5060bd8e26f1a9419afac838f460759baea90d0706"
+    },
+    {
+      "path": "runtime/dsp-review-20261216/formal-01/test_n04_silence_and_below_gat1/normalized.wav",
+      "bytes": 1536092,
+      "sha256": "ee278c4e4114b5f8d34f03cb2b220bc2645839f8d146a9156013a8593e7d9531"
+    },
+    {
+      "path": "runtime/dsp-review-20261216/formal-01/test_n05_linear_fade_and_delib0/normalized.m4a",
+      "bytes": 217107,
+      "sha256": "ee4508d079924e648995c428b94016dbd5b60161c5c05fdb4d06ad01fb482eda"
+    },
+    {
+      "path": "runtime/dsp-review-20261216/formal-01/test_n05_linear_fade_and_delib0/normalized.wav",
+      "bytes": 3840092,
+      "sha256": "912f789490e4130598be59a82fef8d3b14041b916d6039d1f463ec9c0d2ea2f7"
+    },
+    {
+      "path": "runtime/dsp-review-20261216/formal-01/test_n06_different_lr_channels0/normalized.m4a",
+      "bytes": 286394,
+      "sha256": "5d3273a1334f380e43d900c0ba66760f85d1819bbaacc76fd064a6926dae3207"
+    },
+    {
+      "path": "runtime/dsp-review-20261216/formal-01/test_n06_different_lr_channels0/normalized.wav",
+      "bytes": 4608092,
+      "sha256": "f72e2a82c6f3afd518e2fabbf9fd21632eaa9bb3d7f0cd6781d82bcd5880b474"
+    },
+    {
+      "path": "runtime/dsp-review-20261216/formal-01/test_n07_multirate_normal_is_l0/normalized.m4a",
+      "bytes": 183863,
+      "sha256": "def420c0115a5cd9f66be622d95dce4c55b644049fa79783bbfb9bde876b106e"
+    },
+    {
+      "path": "runtime/dsp-review-20261216/formal-01/test_n07_multirate_normal_is_l0/normalized.wav",
+      "bytes": 3072092,
+      "sha256": "0de22fbdae11c0716d0541ce519b41678be2d466cddc42d4ccdebb2b6b9d3775"
+    },
+    {
+      "path": "runtime/dsp-review-20261216/formal-01/test_n07_multirate_normal_is_l1/normalized.m4a",
+      "bytes": 183929,
+      "sha256": "a46d12fce33787893b9dfe2dc472a9db1b2c0da9fdd67b8488c691f6edca32c4"
+    },
+    {
+      "path": "runtime/dsp-review-20261216/formal-01/test_n07_multirate_normal_is_l1/normalized.wav",
+      "bytes": 3072092,
+      "sha256": "61b6898305fd94eebdb9decad18ccfe9543cd6ad2ec9f07520fd48832a3093f5"
+    },
+    {
+      "path": "runtime/dsp-review-20261216/formal-01/test_n07_multirate_normal_is_l2/normalized.m4a",
+      "bytes": 183857,
+      "sha256": "e9ad9ba2c920d658d240fca2f65bfffd77f0dfff1cebe9016efc213e5f9e10e3"
+    },
+    {
+      "path": "runtime/dsp-review-20261216/formal-01/test_n07_multirate_normal_is_l2/normalized.wav",
+      "bytes": 3072092,
+      "sha256": "77358f8066b9fafdc98845c4571c6e6a862f753c3c62c2787985124da663e46d"
+    },
+    {
+      "path": "runtime/dsp-review-20261216/formal-01/test_n07_multirate_normal_is_l3/normalized.m4a",
+      "bytes": 184460,
+      "sha256": "da75bbbc3266ef691d9e05f566611051e7448637c822c65c8b20eccc5960c21c"
+    },
+    {
+      "path": "runtime/dsp-review-20261216/formal-01/test_n07_multirate_normal_is_l3/normalized.wav",
+      "bytes": 3072092,
+      "sha256": "3f8140c625212d58f18e3bed114b6f4170c3bf5a790a54ab4a3e88a31ed9752d"
+    },
+    {
+      "path": "runtime/dsp-review-20261216/followup-01/test_cancel_between_pair_repla0/input.wav",
+      "bytes": 384092,
+      "sha256": "eb3761808fdf4147201d2165d0fc90e2a3f52c81b1c35e6e76464b8798f4c6be"
+    },
+    {
+      "path": "runtime/dsp-review-20261216/followup-01/test_locked_second_destination0/input.wav",
+      "bytes": 384092,
+      "sha256": "eb3761808fdf4147201d2165d0fc90e2a3f52c81b1c35e6e76464b8798f4c6be"
+    },
+    {
+      "path": "runtime/dsp-review-20261216/followup-01/test_metadata_before_data_does0/before.wav",
+      "bytes": 620424,
+      "sha256": "21b2e31274792d7c013b471fe8032db3ef9541e894deefd63d23a0f013267638"
+    },
+    {
+      "path": "runtime/dsp-review-20261216/followup-01/test_missing_ffmpeg_is_typed_a0/input.wav",
+      "bytes": 384092,
+      "sha256": "eb3761808fdf4147201d2165d0fc90e2a3f52c81b1c35e6e76464b8798f4c6be"
+    },
+    {
+      "path": "runtime/dsp-review-20261216/followup-01/test_source_growth_is_stopped_0/input.wav",
+      "bytes": 11520092,
+      "sha256": "81f39c2b225c5e802ae52c4fee3df63e07d6248a29d4f57f0406b45811c7cd0d"
+    },
+    {
+      "path": "runtime/dsp-review-20261216/followup-01/test_source_replacement_cannot0/input.wav",
+      "bytes": 384092,
+      "sha256": "db876980aa79b8963f5900d5c27d583f3f2286e72e962c89a81b3e6d28bc000a"
+    },
+    {
+      "path": "runtime/dsp-review-20261216/followup-01/test_two_live_comparison_child0/input.wav",
+      "bytes": 384092,
+      "sha256": "eb3761808fdf4147201d2165d0fc90e2a3f52c81b1c35e6e76464b8798f4c6be"
+    },
+    {
+      "path": "runtime/dsp-review-20261216/followup-01/test_two_live_comparison_child1/input.wav",
+      "bytes": 384092,
+      "sha256": "eb3761808fdf4147201d2165d0fc90e2a3f52c81b1c35e6e76464b8798f4c6be"
+    },
+    {
+      "path": "runtime/dsp-review-20261216/followup-01/test_two_live_comparison_child1/work/normalized.m4a",
+      "bytes": 13,
+      "sha256": "bcec6e50e5844174f6176d4c6bf20a323d5c13d316496386d152407ae2c53b48"
+    },
+    {
+      "path": "runtime/dsp-review-20261216/followup-01/test_two_live_comparison_child1/work/normalized.wav",
+      "bytes": 13,
+      "sha256": "de59bb64365f5209b71ba0792a2aedd10f48971116fc656c6d97d0134a8187da"
+    },
+    {
+      "path": "runtime/dsp-review-20261216/followup-01/test_two_live_comparison_child0/work/normalized.m4a",
+      "bytes": 13,
+      "sha256": "bcec6e50e5844174f6176d4c6bf20a323d5c13d316496386d152407ae2c53b48"
+    },
+    {
+      "path": "runtime/dsp-review-20261216/followup-01/test_two_live_comparison_child0/work/normalized.wav",
+      "bytes": 13,
+      "sha256": "de59bb64365f5209b71ba0792a2aedd10f48971116fc656c6d97d0134a8187da"
+    },
+    {
+      "path": "runtime/dsp-review-20261216/followup-01/test_source_replacement_cannot0/work/normalized.m4a",
+      "bytes": 16287,
+      "sha256": "563bf674151d603eb987c84d83a2b7464d0623d3e70c95c5f6fd8042b38bfd5d"
+    },
+    {
+      "path": "runtime/dsp-review-20261216/followup-01/test_source_replacement_cannot0/work/normalized.wav",
+      "bytes": 384092,
+      "sha256": "203920961ded8e7e6e27442184d2c4474786811bb723de70361aed291cd320f9"
+    },
+    {
+      "path": "runtime/dsp-review-20261216/followup-01/test_source_growth_is_stopped_0/work/normalized.m4a",
+      "bytes": 13,
+      "sha256": "bcec6e50e5844174f6176d4c6bf20a323d5c13d316496386d152407ae2c53b48"
+    },
+    {
+      "path": "runtime/dsp-review-20261216/followup-01/test_source_growth_is_stopped_0/work/normalized.wav",
+      "bytes": 13,
+      "sha256": "de59bb64365f5209b71ba0792a2aedd10f48971116fc656c6d97d0134a8187da"
+    },
+    {
+      "path": "runtime/dsp-review-20261216/followup-01/test_missing_ffmpeg_is_typed_a0/work/normalized.m4a",
+      "bytes": 13,
+      "sha256": "bcec6e50e5844174f6176d4c6bf20a323d5c13d316496386d152407ae2c53b48"
+    },
+    {
+      "path": "runtime/dsp-review-20261216/followup-01/test_missing_ffmpeg_is_typed_a0/work/normalized.wav",
+      "bytes": 13,
+      "sha256": "de59bb64365f5209b71ba0792a2aedd10f48971116fc656c6d97d0134a8187da"
+    },
+    {
+      "path": "runtime/dsp-review-20261216/followup-01/test_locked_second_destination0/work/normalized.m4a",
+      "bytes": 13,
+      "sha256": "bcec6e50e5844174f6176d4c6bf20a323d5c13d316496386d152407ae2c53b48"
+    },
+    {
+      "path": "runtime/dsp-review-20261216/followup-01/test_locked_second_destination0/work/normalized.wav",
+      "bytes": 384092,
+      "sha256": "145c5e05ccf612af112eaa39f1f14c85524d5e95209c552c26c9bdf84ca22639"
+    },
+    {
+      "path": "runtime/dsp-review-20261216/followup-01/test_cancel_between_pair_repla0/work/normalized.m4a",
+      "bytes": 16880,
+      "sha256": "bb36c52d64948f67f18f97dfba449014f70c0f2ef35e2c2acaf09ac60ad59874"
+    },
+    {
+      "path": "runtime/dsp-review-20261216/followup-01/test_cancel_between_pair_repla0/work/normalized.wav",
+      "bytes": 384092,
+      "sha256": "145c5e05ccf612af112eaa39f1f14c85524d5e95209c552c26c9bdf84ca22639"
+    }
+  ],
+  "runtime_total_bytes": 405428642,
+  "runtime_file_count": 195,
+  "remaining_staging_directories": [],
+  "recorded_child_commands": 96,
+  "recorded_child_commands_not_exited": []
+}

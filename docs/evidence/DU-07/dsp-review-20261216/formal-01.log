@@ -1,0 +1,23 @@
+============================= test session starts =============================
+platform win32 -- Python 3.13.14, pytest-9.2.0, pluggy-1.7.0 -- C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-phase3-du05\.venv\Scripts\python.exe
+rootdir: C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-recovery-du07-review-20261216
+configfile: pytest.ini
+plugins: anyio-4.16.0
+collecting ... collected 42 items
+
+tests/p3/test_du07_dsp_helpers.py::test_normalization_config_is_explicit_frozen_and_strict PASSED [  2%]
+tests/p3/test_du07_dsp_helpers.py::test_gain_curve_linear_hold_smoothstep_are_sample_level PASSED [  4%]
+tests/p3/test_du07_dsp_helpers.py::test_gain_curve_rejects_bad_types_bounds_order_and_duplicates PASSED [  7%]
+tests/p3/test_du07_dsp_helpers.py::test_fade_gain_is_sample_level_monotonic_and_bounded PASSED [  9%]
+tests/p3/test_du07_dsp_helpers.py::test_crossfade_weights_linear_and_equal_power PASSED [ 11%]
+tests/p3/test_du07_dsp_helpers.py::test_module_constants_and_preset_are_finite_and_frozen PASSED [ 14%]
+tests/p3/test_du07_dsp_normalize.py::test_n01_normal_low_crest_is_verified_linear PASSED [ 16%]
+tests/p3/test_du07_dsp_normalize.py::test_n02_original_v12_high_crest_dynamic_target_met PASSED [ 19%]
+tests/p3/test_du07_dsp_normalize.py::test_n03_stronger_stress_dynamic_target_met PASSED [ 21%]
+tests/p3/test_du07_dsp_normalize.py::test_n04_silence_and_below_gate_bypass_are_explicit_and_unchanged[silence] PASSED [ 23%]
+tests/p3/test_du07_dsp_normalize.py::test_n04_silence_and_below_gate_bypass_are_explicit_and_unchanged[below_gate] PASSED [ 26%]
+tests/p3/test_du07_dsp_normalize.py::test_n05_linear_fade_and_deliberate_digital_silence_preserved PASSED [ 28%]
+tests/p3/test_du07_dsp_normalize.py::test_n06_different_lr_channels_dynamic_preserves_stereo_and_reports_limiting PASSED [ 30%]
+tests/p3/test_du07_dsp_normalize.py::test_n07_multirate_normal_is_linear_and_resampled[32000] PASSED [ 33%]
+tests/p3/test_du07_dsp_normalize.py::test_n07_multirate_normal_is_linear_and_resampled[44100] PASSED [ 35%]
+tests/p3/test_du07_dsp_normalize.py::test_n07_multirate_normal_is_linear_and_resampled[48000] PASSED [ 38%]

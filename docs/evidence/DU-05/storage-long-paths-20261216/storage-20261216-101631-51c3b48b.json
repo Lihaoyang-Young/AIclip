@@ -1,0 +1,27 @@
+{
+  "command": [
+    "C:\\Users\\lpp\\AppData\\Local\\Temp\\opencode\\AIclip-phase3-du05\\.venv\\Scripts\\python.exe",
+    "-m",
+    "pytest",
+    "tests/p3/test_storage_long_paths.py",
+    "tests/p3/test_du02.py::test_consistent_backup_atomic_write_and_immutable_publication",
+    "-q",
+    "--tb=short",
+    "-rA",
+    "--basetemp=C:\\Users\\lpp\\AppData\\Local\\Temp\\opencode\\AIclip-recovery-diagnostics-20261216\\runtime\\du05-review-r2\\storage-storage-20261216-101631-51c3b48b",
+    "--junitxml=C:\\Users\\lpp\\AppData\\Local\\Temp\\opencode\\AIclip-recovery-diagnostics-20261216\\docs\\evidence\\DU-05\\storage-long-paths-20261216\\storage-20261216-101631-51c3b48b.xml"
+  ],
+  "cwd": "C:\\Users\\lpp\\AppData\\Local\\Temp\\opencode\\AIclip-recovery-diagnostics-20261216",
+  "basetemp": "C:\\Users\\lpp\\AppData\\Local\\Temp\\opencode\\AIclip-recovery-diagnostics-20261216\\runtime\\du05-review-r2\\storage-storage-20261216-101631-51c3b48b",
+  "python": "3.13.14 (tags/v3.13.14:fd17997, Jun 10 2026, 13:03:48) [MSC v.1944 64 bit (AMD64)]",
+  "platform": "Windows-11-10.0.26300-SP0",
+  "head": "5fbdd26774ea6bf8f42df3e1059464762c1ad30e",
+  "files_sha256": {
+    "server/storage.py": "ba115799ec2f1ce5b03fd7ce1d36f25b7f448396b1b5b935627b5320bccc9233",
+    "tests/p3/test_storage_long_paths.py": "bad4461e4a2105c7508bdc9d0303da7a3e2490e536e5e618b899e7250e5a5d36"
+  },
+  "returncode": 1,
+  "elapsed_seconds": 4.454,
+  "log": "C:\\Users\\lpp\\AppData\\Local\\Temp\\opencode\\AIclip-recovery-diagnostics-20261216\\docs\\evidence\\DU-05\\storage-long-paths-20261216\\storage-20261216-101631-51c3b48b.log",
+  "report": "C:\\Users\\lpp\\AppData\\Local\\Temp\\opencode\\AIclip-recovery-diagnostics-20261216\\docs\\evidence\\DU-05\\storage-long-paths-20261216\\storage-20261216-101631-51c3b48b.xml"
+}

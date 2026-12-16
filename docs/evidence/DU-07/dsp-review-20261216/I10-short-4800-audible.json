@@ -1,0 +1,254 @@
+{
+  "result": {
+    "schema_version": "du07.audio_dsp.v1",
+    "algorithm_version": "bounded_crest_normalizer_v2",
+    "preset": {
+      "preset_id": "du07_frozen_v1",
+      "algorithm_version": "bounded_crest_normalizer_v2",
+      "target_i_lufs": -16.0,
+      "pcm_i_tolerance_lu": 0.3,
+      "aac_i_tolerance_lu": 0.5,
+      "target_tp_dbtp": -1.5,
+      "pcm_tp_max_dbtp": -1.4,
+      "aac_tp_max_dbtp": -1.0,
+      "target_lra_lu": 11.0,
+      "max_attempts": 6,
+      "gain_bounds_db": [
+        -24.0,
+        36.0
+      ],
+      "per_step_gain_bounds_db": [
+        -12.0,
+        18.0
+      ],
+      "limiter_ceiling_initial_dbfs": -2.0,
+      "limiter_ceiling_bounds_dbfs": [
+        -3.0,
+        -1.5
+      ],
+      "limiter_ceiling_step_db": 0.5,
+      "limiter_attack_ms": 1.0,
+      "limiter_release_ms": 25.0,
+      "limiter_level": 0,
+      "limiter_latency": 1,
+      "limiter_asc": 0,
+      "aac_bitrate": "192k",
+      "sample_rate": 48000,
+      "channels": 2,
+      "min_r128_duration_s": 0.4,
+      "silence_peak_threshold": 1e-08,
+      "below_gate_peak_threshold": 0.0001,
+      "no_progress_epsilon_lu": 0.05,
+      "no_progress_epsilon_dbtp": 0.05,
+      "no_progress_min_gain_increase_db": 0.5,
+      "linear_verify_max_abs_error": 1e-05,
+      "max_samples": 345600000
+    },
+    "config": {
+      "mode": "normalize",
+      "target_i_lufs": -16.0,
+      "target_tp_dbtp": -1.5,
+      "target_lra_lu": 11.0,
+      "allow_dynamic": false,
+      "algorithm_version": "bounded_crest_normalizer_v2",
+      "preset_id": "du07_frozen_v1"
+    },
+    "status": "unmeasurable_too_short",
+    "mode": "none",
+    "target_met": false,
+    "failure_reason": "r128_unmeasurable_too_short",
+    "bypass_reason": null,
+    "input_sha256": "317e4f000d27d8b9d2ef0658752ac5eaa48ab58381899492b1c6262f6895927e",
+    "canonical_input_pcm_sha256": "1ece425b7c8f95575894c63a94a68c117417b0760a2e761ebc288d7b528ef623",
+    "input_probe": {
+      "audio": {
+        "codec_name": "pcm_f32le",
+        "sample_rate": 48000,
+        "channels": 2,
+        "channel_layout": null,
+        "duration": 0.1
+      },
+      "format": {
+        "format_name": "wav",
+        "duration": 0.1
+      }
+    },
+    "input_stats": {
+      "samples": 4800,
+      "peak": 0.353553385,
+      "rms": 0.249918121,
+      "crest_db": 3.013145,
+      "left_peak": 0.353553385,
+      "right_peak": 0.353553385,
+      "left_rms": 0.249918121,
+      "right_rms": 0.249918121,
+      "min_10ms_rms": 0.249624755,
+      "digital_silence_10ms_windows": 0,
+      "total_10ms_windows": 19,
+      "non_finite_samples": 0,
+      "stream_sha256": "1ece425b7c8f95575894c63a94a68c117417b0760a2e761ebc288d7b528ef623"
+    },
+    "input_samples": 4800,
+    "expected_samples": 4800,
+    "input_measurement": {
+      "input_i": null,
+      "input_tp": -9.03,
+      "input_lra": 0.0,
+      "input_thresh": -70.0,
+      "target_offset": null,
+      "normalization_type": "linear",
+      "normalization_type_interpretation": "loudnorm_measurement_metadata_only",
+      "non_finite_raw": {
+        "input_i": "-inf",
+        "target_offset": "inf"
+      }
+    },
+    "mode_selection": null,
+    "attempts_used": 0,
+    "attempts": [],
+    "final_output": null,
+    "outputs_published": false,
+    "output_pcm_sha256": null,
+    "output_aac_sha256": null,
+    "output_pcm_samples": null,
+    "output_aac_decoded_samples": null,
+    "dynamic_processing": {
+      "applied": false,
+      "algorithm": "bounded_crest_normalizer_v2",
+      "mode": "none",
+      "requires_ui_authorization_for_dynamic_processing": false,
+      "requires_explicit_master_authorization": true,
+      "limiter_parameters": null,
+      "fidelity_claim": "not_processed_short_unmeasurable",
+      "reason": "r128_unmeasurable_too_short"
+    },
+    "diagnostics": {
+      "tool_versions": {
+        "ffmpeg": "ffmpeg version 2026-10-22-git-bf0e831606-full_build-www.gyan.dev Copyright (c) 2000-2026 the FFmpeg developers",
+        "ffprobe": "ffprobe version 2026-10-22-git-bf0e831606-full_build-www.gyan.dev Copyright (c) 2007-2026 the FFmpeg developers"
+      },
+      "commands": [
+        {
+          "stage": "version_ffmpeg",
+          "tool": "ffmpeg",
+          "argv": [
+            "ffmpeg",
+            "-version"
+          ],
+          "ok": true,
+          "returncode": 0,
+          "elapsed_ms": 57.126
+        },
+        {
+          "stage": "version_ffprobe",
+          "tool": "ffprobe",
+          "argv": [
+            "ffprobe",
+            "-version"
+          ],
+          "ok": true,
+          "returncode": 0,
+          "elapsed_ms": 60.675
+        },
+        {
+          "stage": "probe_input",
+          "tool": "ffprobe",
+          "argv": [
+            "ffprobe",
+            "-hide_banner",
+            "-v",
+            "error",
+            "-f",
+            "wav",
+            "-show_entries",
+            "stream=index,codec_type,codec_name,sample_rate,channels,channel_layout,duration:format=format_name,duration",
+            "-of",
+            "json",
+            "<input>"
+          ],
+          "ok": true,
+          "returncode": 0,
+          "elapsed_ms": 73.126
+        },
+        {
+          "stage": "scan_input_canonical",
+          "tool": "ffmpeg",
+          "argv": [
+            "ffmpeg",
+            "-hide_banner",
+            "-nostdin",
+            "-y",
+            "-v",
+            "error",
+            "-xerror",
+            "-f",
+            "wav",
+            "-i",
+            "<input>",
+            "-map",
+            "0:a:0",
+            "-vn",
+            "-sn",
+            "-dn",
+            "-af",
+            "pan=stereo|c0=c0|c1=c1,aresample=48000,aformat=sample_fmts=flt:channel_layouts=stereo",
+            "-ar",
+            "48000",
+            "-ac",
+            "2",
+            "-c:a",
+            "pcm_f32le",
+            "-f",
+            "f32le",
+            "pipe:1"
+          ],
+          "ok": true,
+          "returncode": 0,
+          "elapsed_ms": 68.138
+        },
+        {
+          "stage": "measure_input",
+          "tool": "ffmpeg",
+          "argv": [
+            "ffmpeg",
+            "-hide_banner",
+            "-nostdin",
+            "-y",
+            "-v",
+            "info",
+            "-xerror",
+            "-f",
+            "wav",
+            "-i",
+            "<input>",
+            "-map",
+            "0:a:0",
+            "-vn",
+            "-sn",
+            "-dn",
+            "-af",
+            "pan=stereo|c0=c0|c1=c1,aresample=48000,aformat=sample_fmts=flt:channel_layouts=stereo,loudnorm=I=-16:TP=-1.5:LRA=11:print_format=json",
+            "-f",
+            "null",
+            "-"
+          ],
+          "ok": true,
+          "returncode": 0,
+          "elapsed_ms": 86.886
+        }
+      ],
+      "resource": {
+        "estimated_peak_bytes": 108160,
+        "quota_bytes": 8589934592,
+        "workdir_existing_bytes_before": 0,
+        "disk_free_bytes_checked": 122070171648,
+        "disk_reserve_bytes": 33554432,
+        "observed_staging_bytes_peak": 0,
+        "observed_staging_files_peak": 0
+      },
+      "timeout_s": 3600.0,
+      "elapsed_ms": 350.325,
+      "result_json_policy": "strict_finite_no_paths_no_stderr"
+    }
+  }
+}
