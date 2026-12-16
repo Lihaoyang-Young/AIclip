@@ -1,6 +1,6 @@
 # 第三阶段路线图
 
-当前本分支为DU07接入基线：合入独立通过DSP163a503/证据171c9ad至DU06收敛db0c88f，不含新产品功能。DU05/06已有Windows工程阻断已收敛，HC与正式模型/main新整合仍未验；下表旧“R2中/未实现”是历史状态。DSP模块独立R3 e7a6587为245过/2skip，仅同Windows登录会话；完整DU07尚未接入。原[前期DSP](evidence/DU-07/preflight/summary.md)及[归一化探测](evidence/DU-07/normalization-probe/summary.md)全部首失败保留，不能当产品验收。
+当前分支为DU07 R031实现候选（基线R030修复`4683d90`/产品`efe004b`，DSP已审`163a503`/证据`171c9ad`；main 2d94641未合入本分支，DU09/10不触碰）。最新团队状态：HC-04已由PR #23 yi-1127补验通过候选`0fd0bae`；HC-05 Draft24、HC-06 Draft25依赖式已发，仍未通过；R030切片独立R2通过，R031 Developer已实现并本地实测，待独立Reviewer固定新SHA复查，AT031/整DU07/HC-07仍未签。DSP模块独立R3 e7a6587为245过/2skip，仅同Windows登录会话，不因本候选重复或改写。原[前期DSP](evidence/DU-07/preflight/summary.md)、[归一化探测](evidence/DU-07/normalization-probe/summary.md)及R031 D1探测首红全部保留，不能当产品验收。
 
 **F02最新恢复补充：**新独立R2对`4180285`明确不通过（F02 High、长根L01未关闭）。
 本轮[Developer修复与累计实值](evidence/DU-05/review-f02-fixes-20261216/summary.md)，
@@ -35,10 +35,10 @@ web91/check、官方E2E21，见[恢复汇总](evidence/DU-06/recovery-20261216/s
 | [DU-01](../tasks/DU-01.md) 基线保护、布局原型与真实骨架 | 打开新React页面，看到来自FastAPI的版本信息和四阶段导航；可从此入口进入下一DU。 | 固定SHA已审查 | 6 | 历史覆盖、前后端启动与新手布局 | 通过（HC-01与远端CI） |
 | [DU-02](../tasks/DU-02.md) 账号、权限与持久项目 | 注册登录后新建、重命名、删除并重新打开自己的真实项目。 | DU-01 | 8 | 多用户归属、注册竞争和数据库事务 | 通过（HC-02） |
 | [DU-03](../tasks/DU-03.md) 新前端真实粗剪与持久任务 | 新React入口上传MP4→素材评估→确认→真实粗剪→预览下载；重试不丢旧成片。 | DU-02 | 9 | P2完整行为迁移、重任务恢复与发布保护 | 通过（HC-03与远端CI；PR #20已合并至main@269241e） |
-| [DU-04](../tasks/DU-04.md) 多轨Timeline与基础手动编辑 | 在多轨时间轴裁切、移动、替换、删片、改字幕和音乐，再导出实际变化。 | DU-03 | 9 | 时间坐标、音画联动、源引用与前端预览 | HC-04延期、未通过；ad24d2f独立R2技术通过；保留1项Low，待补验 |
-| [DU-05](../tasks/DU-05.md) 人机编辑事务与保护 | GUI手改后让AI只改选中片段，观察保护、冲突，并一次撤销AI整批编辑。 | DU-04技术基线；HC延期特许提前开发 | 9 | 事务回滚、撤销与陈旧Agent覆盖 | [独立R1不通过](evidence/DU-05/review-r1-resumed/review.md)（2 High＋4 Medium，原样保留）；[Developer R1修复完成待R2](evidence/DU-05/review-fixes/summary.md)，R2进行中未签过；HC-05延期未通过 |
-| [DU-06](../tasks/DU-06.md) 基础画面效果、关键帧与混合预览 | 用GUI或AI给两镜头加交叉溶解、推近和透明度变化，预览后导出相同效果。 | DU-05技术基线；无人值守HC延期例外 | 9 | 重叠时长、关键帧解释与两端一致性 | Developer实现及D2/D3验证中（[证据](evidence/DU-06/implementation/summary.md)）；R06待独立Reviewer、HC06延期未通过；正式Qwen阻塞 |
-| [DU-07](../tasks/DU-07.md) 音频衔接、避让与归一化 | 把对白提前到下个画面，音乐在对白时降低，输出音量自然连贯的成片。 | DU-06技术依赖；无人值守HC延期例外 | 8 | 音画独立时间、混音边界与响度 | 前期音频契约/测量准备任务执行中；产品未实现；HC-07延期未通过 |
+| [DU-04](../tasks/DU-04.md) 多轨Timeline与基础手动编辑 | 在多轨时间轴裁切、移动、替换、删片、改字幕和音乐，再导出实际变化。 | DU-03 | 9 | 时间坐标、音画联动、源引用与前端预览 | HC-04已由PR #23 yi-1127补验通过候选`0fd0bae`；ad24d2f独立R2技术通过；保留第2阶段既有Low观察 |
+| [DU-05](../tasks/DU-05.md) 人机编辑事务与保护 | GUI手改后让AI只改选中片段，观察保护、冲突，并一次撤销AI整批编辑。 | DU-04技术基线 | 9 | 事务回滚、撤销与陈旧Agent覆盖 | [HC-05 Draft24](https://github.com/Lihaoyang-Young/AIclip/pull/24)依赖式已发布，仍未通过；独立/正式模型边界以RTM证据为准 |
+| [DU-06](../tasks/DU-06.md) 基础画面效果、关键帧与混合预览 | 用GUI或AI给两镜头加交叉溶解、推近和透明度变化，预览后导出相同效果。 | DU-05技术基线；无人值守HC延期例外 | 9 | 重叠时长、关键帧解释与两端一致性 | [HC-06 Draft25](https://github.com/Lihaoyang-Young/AIclip/pull/25)依赖式已发布，仍未通过；Developer D2/D3证据[summary](evidence/DU-06/implementation/summary.md)，正式Qwen/HC未签 |
+| [DU-07](../tasks/DU-07.md) 音频衔接、避让与归一化 | 把对白提前到下个画面，音乐在对白时降低，输出音量自然连贯的成片。 | DU-06技术依赖；无人值守HC延期例外 | 8 | 音画独立时间、混音边界与响度 | R030切片独立R2通过（固定`efe004b`/证据`2103d56`，仅R030）；R031 D1/补充已核对，Developer实现与本地回归完成，[证据](evidence/DU-07/r031-20261216/implementation/summary.md)，待独立Reviewer新SHA复查；HC-07未执行/未通过；整体DU07未验收 |
 | [DU-08](../tasks/DU-08.md) 扩展画面效果与多层合成 | 用画中画、变速与滤镜完成短片，真实预览并导出。 | DU-07技术依赖；无人值守HC延期例外 | 9 | 变速映射、图层顺序与效果组合 | [原生FFmpeg前期可行性](evidence/DU-08/preflight/summary.md)非产品验收；产品未实现；HC-08延期未通过 |
 | [DU-09](../tasks/DU-09.md) 可编辑拍摄规划工作区 | 输入创意得到脚本分镜和清单，手工修改一镜并记录拍摄完成状态。 | DU-03；与DU-04并行 | 8 | 多个规划产物的一致性、局部再生成 | 其他组员负责；本代理已停止，进度待组员确认 |
 | [DU-10](../tasks/DU-10.md) 素材匹配与三场景Skill验证 | 把实拍素材匹配到分镜，补缺口后导出；同一工具验证校园、口播、篮球。 | DU-09 | 8 | 语义/动作边界和历史降级修复 | 未开始 |

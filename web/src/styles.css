@@ -565,3 +565,7 @@ input[aria-invalid="true"] { border-color: #c76a6a; }
 .timeline-preview:has(.rendered-preview) > .subtitle-overlay { display: none; }
 .timeline-preview:has(.rendered-preview) > .preview-transport { display: none; }
 .timeline-preview:has(.rendered-preview) .rendered-preview { width: 100%; box-sizing: border-box; flex-shrink: 0; align-content: flex-start; }
+.normalization-consent { grid-column: 1 / -1; background: #ffffff; color: #1e293b; padding: 12px; border-radius: 8px; display: flex; flex-direction: column; gap: 8px; line-height: 1.45; }
+.normalization-consent p, .normalization-consent ul { margin: 0; }
+.normalization-consent code { word-break: break-all; }
+.timeline-editor .normalization-consent { background: #fff7e8; border: 1px solid #d9b56b; margin: 8px 0; }

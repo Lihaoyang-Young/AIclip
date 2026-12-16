@@ -117,6 +117,7 @@ class ArtifactService:
         result_details: dict[str, Any] | None = None,
         cancel_event: threading.Event | None = None,
         kind: str = "render",
+        publish_fence: dict[str, Any] | None = None,
     ) -> ArtifactResponse:
         """Verify and publish one attempt, then atomically commit Job+Artifact+state."""
         try:
@@ -173,6 +174,71 @@ class ArtifactService:
                     or project["status"] != "active"
                 )
                 now = _now_text()
+                fenced = bool(publish_fence and publish_fence.get("required"))
+                consumption = None
+                if fenced and not cancelled:
+                    # Normalized preview/export has an explicit single-use
+                    # permission scope. Re-check the active timeline ref,
+                    # lease/cancel state, permission consumption and output
+                    # hash inside the very transaction that makes it ready.
+                    state = _json_loads(project["state_json"])
+                    if project is None or project["status"] != "active":
+                        raise ServiceError(409, "stale_job", "项目状态已变化，未采用旧归一化产物")
+                    if state.get("active_timeline_ref") != publish_fence.get("timeline_ref"):
+                        raise ServiceError(
+                            409, "stale_job", "归一化渲染期间Timeline已变化，旧产物未采用",
+                            current_revision=(state.get("active_timeline_ref") or {}).get("revision"),
+                        )
+                    if publish_fence.get("final_artifact_sha256") != content_hash:
+                        raise ServiceError(422, "invalid_artifact", "归一化输出hash与发布内容不一致")
+                    if publish_fence.get("authorization_required"):
+                        from server.timeline import TimelineService
+                        consumption = TimelineService.normalization_consumption_for_job(
+                            connection, claimed.owner_id, claimed.project_id, claimed.job_id,
+                        )
+                        if (
+                            consumption is None
+                            or consumption.get("candidate_fingerprint") != publish_fence.get("candidate_fingerprint")
+                            or consumption.get("purpose") != publish_fence.get("purpose")
+                        ):
+                            raise ServiceError(
+                                409, "normalization_authorization_invalid",
+                                "归一化单次授权未消费或与本次发布candidate不一致",
+                            )
+                    from server.timeline import TimelineService
+                    receipt = {
+                        "schema_version": 1,
+                        "kind": "normalization_render_receipt",
+                        "owner_id": claimed.owner_id,
+                        "project_id": claimed.project_id,
+                        "timeline_id": publish_fence.get("timeline_id"),
+                        "timeline_ref": publish_fence.get("timeline_ref"),
+                        "base_revision": publish_fence.get("base_revision"),
+                        "job_id": claimed.job_id,
+                        "job_type": claimed.type,
+                        "purpose": publish_fence.get("purpose"),
+                        "artifact_id": artifact_id,
+                        "artifact_kind": kind,
+                        "artifact_content_hash": content_hash,
+                        "final_artifact_sha256": content_hash,
+                        "authorization_id": (consumption or {}).get("authorization_id"),
+                        "authorization_required": bool(publish_fence.get("authorization_required")),
+                        "allow_dynamic": bool(publish_fence.get("allow_dynamic")),
+                        "overrides_protected_audio": bool(publish_fence.get("overrides_protected_audio")),
+                        "scope_digest": publish_fence.get("scope_digest"),
+                        "candidate_fingerprint": publish_fence.get("candidate_fingerprint"),
+                        "registry_version": publish_fence.get("registry_version"),
+                        "preset_id": publish_fence.get("preset_id"),
+                        "algorithm_version": publish_fence.get("algorithm_version"),
+                        "audio_mix_sha256": publish_fence.get("audio_mix_sha256"),
+                        "output_pcm_sha256": publish_fence.get("output_pcm_sha256"),
+                        "output_aac_sha256": publish_fence.get("output_aac_sha256"),
+                        "normalization": publish_fence.get("normalization"),
+                        "created_at": now,
+                    }
+                    TimelineService.record_normalization_receipt(
+                        connection, claimed.owner_id, claimed.project_id, receipt, now,
+                    )
                 if cancelled:
                     connection.execute(
                         "UPDATE artifacts SET status = 'deleted', updated_at = ? "
@@ -189,6 +255,8 @@ class ArtifactService:
                     **(result_details or {}),
                     "artifact_id": artifact_id,
                 }
+                if result is not None and consumption is not None:
+                    result["normalization_authorization_id"] = consumption.get("authorization_id")
                 connection.execute(
                     "UPDATE jobs SET status = ?, progress = ?, result_json = ?, "
                     "error_code = ?, error_message = ?, finished_at = ?, lease_owner = NULL, "

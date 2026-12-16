@@ -286,7 +286,7 @@ def test_r030_p001_cancel_between_mix_and_package_keeps_old_artifact(tmp_path, m
 
 def test_r030_p002_registry_fade_metadata_matches_preview_capability():
     actual = registry()
-    assert actual["version"] == REGISTRY_VERSION == "du06.1"
+    assert actual["version"] == REGISTRY_VERSION == "du07.1"
     definitions = {effect["id"]: effect for effect in actual["effects"]}
     for name in ("fade_in", "fade_out"):
         definition = definitions[name]

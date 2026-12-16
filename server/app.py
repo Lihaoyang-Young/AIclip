@@ -72,6 +72,10 @@ from server.models import (
     JobRetryRequest,
     LoginRequest,
     MetaResponse,
+    NormalizationAuthorizationCreateRequest,
+    NormalizationAuthorizationResponse,
+    NormalizationScopePreviewRequest,
+    NormalizationScopePreviewResponse,
     ProjectCreateRequest,
     ProjectListResponse,
     ProjectPatchRequest,
@@ -696,6 +700,38 @@ def create_app(
     ) -> TimelineCommandPreview:
         return timelines.preview_commands(principal.user_id, project_id, payload)
 
+    @app.post(
+        "/api/projects/{project_id}/normalization-scope-previews",
+        response_model=NormalizationScopePreviewResponse,
+        responses=_TIMELINE_ERROR_RESPONSES,
+        tags=["timeline", "audio"],
+    )
+    def api_normalization_scope_preview(
+        project_id: str, payload: NormalizationScopePreviewRequest,
+        principal: SessionPrincipal = Depends(require_csrf),
+    ) -> NormalizationScopePreviewResponse:
+        return NormalizationScopePreviewResponse.model_validate(
+            timelines.normalization_scope_preview(principal.user_id, project_id, payload)
+        )
+
+    @app.post(
+        "/api/projects/{project_id}/normalization-authorizations",
+        response_model=NormalizationAuthorizationResponse,
+        status_code=201,
+        responses={200: {"model": NormalizationAuthorizationResponse}, **_TIMELINE_ERROR_RESPONSES},
+        tags=["timeline", "audio"],
+    )
+    def api_create_normalization_authorization(
+        project_id: str, payload: NormalizationAuthorizationCreateRequest,
+        response: Response,
+        principal: SessionPrincipal = Depends(require_csrf),
+    ) -> NormalizationAuthorizationResponse:
+        result, created = timelines.create_normalization_authorization(
+            principal.user_id, project_id, payload,
+        )
+        response.status_code = 201 if created else 200
+        return NormalizationAuthorizationResponse.model_validate(result)
+
     @app.post("/api/projects/{project_id}/preview-jobs", response_model=JobCreateResponse,
               status_code=202, responses={200: {"model": JobCreateResponse}, **_TIMELINE_ERROR_RESPONSES},
               tags=["timeline", "jobs"])
@@ -770,6 +806,7 @@ def create_app(
             principal.user_id, project_id, timeline_id=payload.timeline_id,
             expected_revision=payload.expected_revision,
             idempotency_key=payload.idempotency_key,
+            normalization_authorization_id=payload.normalization_authorization_id,
         )
         response.status_code = 202 if created else 200
         return JobCreateResponse(job=job, project=project, created=created)
