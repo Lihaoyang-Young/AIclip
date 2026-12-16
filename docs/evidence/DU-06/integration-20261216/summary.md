@@ -26,7 +26,11 @@
 
 最小修复产品**4b5a8b5ad89ed1b645d71e5a26c265f8f3f2ad01**：取消该process cwd依赖，crop/opacity命令文件由io_path写入，sendcmd引用复用既有字幕filename/filtergraph转义生成绝对路径。保留原关键帧算法/曲线，未修改core._run、API/Schema/前端/权限。新增一项普通深root>=340且含`quote's [bracket];commands`、crop+opacity同时启用的真实decode/RGB回归。
 
-修后`deep-fix-01.log/xml`：原失败3项＋新命令文件效果回归**4 passed，27.98s**。已启动修复后的单次必要累计根`root-fixed-02.*`，尚无结果，不预填；未再跑三根矩阵。原Reviewer针对新固定SHA最小R2中，未代签关闭。
+修后`deep-fix-01.log/xml`：原失败3项＋新命令文件效果回归**4 passed，27.98s**。修复后的单次必要累计根`root-fixed-02.*`实际**380 passed / 3 skipped / 9 subtests passed，1 warning，729.59s（wall731.684s），exit0**，默认TEMP/TMP；未再跑三根矩阵。
+
+独立R2证据0a6d89a22b7c98c616968f0176cf5d960231d0a9关闭原process cwd发现于实际导出范围，但新增High R06-INT-R2-F01：`server/preview.py:87`持久preview目录仍用原始mkdir，普通>=340字符data_dir下在renderer之前失败，故4b5a8b5整体仍退修。不能用本380绿色抵消未覆盖的深preview入口。
+
+主会话因本根当时在跑而另建`AIclip-recovery-du06-previewfix-20261216` / `fix/phase3-du06-preview-longpath-20261216`，产品db0c88f仅适配该preview mkdir，新增一项深API真实预览回归，证据在该分支单独保存；当前工作区不混入后续修复，不冒称db0c88f全量根已跑。
 
 ## 后续
 
