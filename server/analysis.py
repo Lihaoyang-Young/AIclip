@@ -9,6 +9,7 @@ import subprocess
 import uuid
 from dataclasses import asdict, replace
 from pathlib import Path
+from core.filesystem import io_path
 from typing import Any
 from urllib.parse import urlsplit
 
@@ -312,7 +313,7 @@ class AnalysisService:
     ) -> tuple[Workspace, list, list[dict[str, Any]], SceneSkill]:
         workdir = self.settings.work_root / f"{claimed.job_id}-{claimed.attempt}" / kind
         input_dir = workdir / "input"
-        input_dir.mkdir(parents=True, exist_ok=True)
+        io_path(input_dir).mkdir(parents=True, exist_ok=True)
         uploads = []
         bindings = []
         for index, asset_id in enumerate(settings["asset_ids"], start=1):
@@ -322,9 +323,9 @@ class AnalysisService:
             source_id = f"video_{index:02d}"
             staged = input_dir / f"{source_id}.mp4"
             try:
-                os.link(source_path, staged)
+                os.link(io_path(source_path), io_path(staged))
             except OSError:
-                shutil.copyfile(source_path, staged)
+                shutil.copyfile(io_path(source_path), io_path(staged))
             uploads.append(Upload(source_id, staged))
             bindings.append({
                 "source_id": source_id,
@@ -346,7 +347,7 @@ class AnalysisService:
             staged_music = workdir / "music.audio"
             try:
                 shutil.copyfile(
-                    self.assets.store.resolve(music_asset["storage_key"]), staged_music,
+                    io_path(self.assets.store.resolve(music_asset["storage_key"])), io_path(staged_music),
                 )
             except OSError:
                 music = workdir / "unavailable-music.audio"
@@ -458,8 +459,8 @@ class AnalysisService:
             raise
         usage = None
         meta_path = folder / "analysis_meta.json"
-        if meta_path.exists():
-            usage = _json_loads(meta_path.read_text(encoding="utf-8")).get("usage")
+        if io_path(meta_path).exists():
+            usage = _json_loads(io_path(meta_path).read_text(encoding="utf-8")).get("usage")
         self.jobs.record_event(
             claimed,
             action="provider_completed",

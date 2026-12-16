@@ -10,6 +10,7 @@ from pathlib import Path
 from typing import Any
 
 from core.editor import _run
+from core.filesystem import comparison_path, io_path
 from server.cache import hash_file
 from server.config import Settings
 from server.database import Database
@@ -116,13 +117,13 @@ class ArtifactService:
     ) -> ArtifactResponse:
         """Verify and publish one attempt, then atomically commit Job+Artifact+state."""
         try:
-            output.resolve().relative_to(self.settings.work_root.resolve())
+            comparison_path(output.resolve()).relative_to(comparison_path(self.settings.work_root.resolve()))
         except ValueError as exc:
             raise ServiceError(500, "artifact_source_forbidden", "只能发布当前Worker工作目录产物") from exc
-        if not output.is_file() or output.stat().st_size == 0:
+        if not io_path(output).is_file() or io_path(output).stat().st_size == 0:
             raise ServiceError(422, "invalid_artifact", "没有生成可发布的成片")
         metadata = self._verify_output(output, expected_duration_us, cancel_event)
-        size = output.stat().st_size
+        size = io_path(output).stat().st_size
         content_hash = hash_file(output)
         artifact_id = uuid.uuid4().hex
         storage_key = f"{claimed.project_id}/{artifact_id}.mp4"
@@ -147,7 +148,7 @@ class ArtifactService:
                         _json_dumps({"ffprobe": metadata}),
                     ),
                 )
-            with output.open("rb") as source:
+            with io_path(output).open("rb") as source:
                 published, published_created = self.store.publish(
                     storage_key,
                     source,
@@ -230,7 +231,7 @@ class ArtifactService:
                 return self._response(row, artifact_id if current else None)
         finally:
             if published is not None and published_created and not keep_published:
-                published.unlink(missing_ok=True)
+                io_path(published).unlink(missing_ok=True)
             if not committed:
                 with self.database.write(immediate=True) as connection:
                     connection.execute(
@@ -241,7 +242,7 @@ class ArtifactService:
 
     def reconcile_files(self) -> int:
         """Remove orphan/stale files without touching ready or live pending artifacts."""
-        root = self.store.root
+        root = io_path(self.store.root, force_extended=True)
         if not root.exists():
             return 0
         with self.database.read() as connection:
@@ -282,10 +283,10 @@ class ArtifactService:
         if job is None or job["status"] != "succeeded":
             raise ServiceError(409, "artifact_not_ready", "成片任务未成功完成")
         path = self.store.resolve(artifact["storage_key"])
-        if not path.is_file():
+        if not io_path(path).is_file():
             raise ServiceError(410, "artifact_missing", "成片文件不可用，请重试渲染")
         if (
-            path.stat().st_size != int(artifact["size_bytes"])
+            io_path(path).stat().st_size != int(artifact["size_bytes"])
             or hash_file(path) != artifact["content_hash"]
         ):
             raise ServiceError(410, "artifact_corrupt", "成片文件校验失败，请重试渲染")

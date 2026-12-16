@@ -12,6 +12,7 @@ from dataclasses import dataclass
 from datetime import datetime, timezone
 from typing import Any, Mapping
 
+from core.filesystem import comparison_path, io_path
 from server.database import Database
 from server.models import (
     AuthResponse,
@@ -673,9 +674,9 @@ class ProjectService:
             for root in (settings.media_root, settings.artifact_root, settings.proxy_root):
                 try:
                     target = (root / project_id).resolve()
-                    target.relative_to(root.resolve())
-                    if target != root.resolve():
-                        shutil.rmtree(target)
+                    comparison_path(target).relative_to(comparison_path(root.resolve()))
+                    if comparison_path(target) != comparison_path(root.resolve()):
+                        shutil.rmtree(io_path(target, force_extended=True))
                 except FileNotFoundError:
                     pass
                 except (OSError, ValueError):
@@ -687,9 +688,9 @@ class ProjectService:
             try:
                 proxies_root = (settings.work_root / "proxies").resolve()
                 staging_target = (proxies_root / project_id).resolve()
-                staging_target.relative_to(proxies_root)
-                if staging_target != proxies_root:
-                    shutil.rmtree(staging_target)
+                comparison_path(staging_target).relative_to(comparison_path(proxies_root))
+                if comparison_path(staging_target) != comparison_path(proxies_root):
+                    shutil.rmtree(io_path(staging_target, force_extended=True))
             except FileNotFoundError:
                 pass
             except (OSError, ValueError):
@@ -702,12 +703,12 @@ class ProjectService:
                     character not in "0123456789abcdef" for character in job_id
                 ):
                     continue
-                for candidate in settings.work_root.glob(f"{job_id}-*"):
+                for candidate in io_path(settings.work_root, force_extended=True).glob(f"{job_id}-*"):
                     try:
                         target = candidate.resolve()
-                        target.relative_to(settings.work_root.resolve())
-                        if target.parent == settings.work_root.resolve():
-                            shutil.rmtree(target)
+                        comparison_path(target).relative_to(comparison_path(settings.work_root.resolve()))
+                        if comparison_path(target.parent) == comparison_path(settings.work_root.resolve()):
+                            shutil.rmtree(io_path(target, force_extended=True))
                     except FileNotFoundError:
                         pass
                     except (OSError, ValueError):

@@ -8,42 +8,8 @@ import uuid
 from pathlib import Path, PurePosixPath
 from typing import BinaryIO
 
+from core.filesystem import comparison_path as _comparison_path, io_path as _io_path
 from server.cache import hash_file
-
-
-def _comparison_path(path: Path) -> Path:
-    """Normalize only Windows' extended prefix for root containment comparison.
-
-    Keep the original resolved target for I/O.  Depending on whether another
-    thread has just created the parent, Windows may return ``\\\\?\\C:\\...`` for
-    one path and ``C:\\...`` for its equally resolved root.
-    """
-    value = str(path)
-    if value.startswith("\\\\?\\UNC\\"):
-        return Path("\\\\" + value[8:])
-    if value.startswith("\\\\?\\"):
-        return Path(value[4:])
-    return path
-
-
-def _io_path(path: Path) -> Path:
-    """Adapt only long Windows filesystem operands, not logical/public paths.
-
-    Use the directory-safe MAX_PATH boundary (260 - 12), including for parents
-    of not-yet-created files.  Temporary names can cross this boundary even
-    when the destination does not.  Keep short/relative and POSIX I/O unchanged.
-    abspath is lexical: containment/symlink resolution remains resolve()'s job.
-    """
-    if os.name != "nt":
-        return path
-    value = os.path.abspath(path)
-    if value.startswith("\\\\?\\"):
-        return Path(value)
-    if len(value) < 248:
-        return path
-    if value.startswith("\\\\"):
-        return Path("\\\\?\\UNC\\" + value[2:])
-    return Path("\\\\?\\" + value)
 
 
 def _fsync_directory(path: Path) -> None:

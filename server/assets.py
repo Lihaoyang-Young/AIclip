@@ -18,6 +18,7 @@ from typing import Any
 from starlette.datastructures import UploadFile
 
 from core.editor import _run
+from core.filesystem import comparison_path, io_path
 from core.pipeline import probe_source_metadata
 from core.schemas import Upload
 from server.config import Settings
@@ -318,7 +319,7 @@ class AssetService:
             )
         display_name = _display_name(upload.filename)
         staging_dir = self.settings.work_root / "uploads"
-        staging_dir.mkdir(parents=True, exist_ok=True)
+        io_path(staging_dir).mkdir(parents=True, exist_ok=True)
         staging = staging_dir / f"{uuid.uuid4().hex}.upload"
         digest = hashlib.sha256()
         size = 0
@@ -327,7 +328,7 @@ class AssetService:
         keep_published = False
         try:
             try:
-                with staging.open("xb") as output:
+                with io_path(staging).open("xb") as output:
                     while True:
                         chunk = await upload.read(_UPLOAD_CHUNK)
                         if not chunk:
@@ -382,7 +383,7 @@ class AssetService:
                 f"{project_id}/{asset_id}.mp4" if media_type == "video"
                 else f"{project_id}/{asset_id}.audio"
             )
-            with staging.open("rb") as source:
+            with io_path(staging).open("rb") as source:
                 published, published_created = self.store.publish(
                     storage_key,
                     source,
@@ -456,9 +457,9 @@ class AssetService:
             keep_published = True
             return response, True
         finally:
-            staging.unlink(missing_ok=True)
+            io_path(staging).unlink(missing_ok=True)
             if published is not None and published_created and not keep_published:
-                published.unlink(missing_ok=True)
+                io_path(published).unlink(missing_ok=True)
 
     @staticmethod
     def _proxy_meta_path(target: Path) -> Path:
@@ -472,6 +473,7 @@ class AssetService:
         Hashing the derivative is linear file I/O (no FFmpeg subprocess/decode on
         cache hits) and catches non-zero, zero-byte and same-size corruption.
         """
+        target = io_path(target)
         if not target.is_file():
             return False
         try:
@@ -508,6 +510,7 @@ class AssetService:
 
     def _acquire_proxy_lock(self, lock_path: Path) -> str:
         """Cross-thread/process lock for one derived cache entry (crash-stale)."""
+        lock_path = io_path(lock_path)
         token = uuid.uuid4().hex
         stale_after = self._proxy_stale_after()
         deadline = time.monotonic() + 60.0
@@ -541,6 +544,7 @@ class AssetService:
 
     @staticmethod
     def _release_proxy_lock(lock_path: Path, token: str) -> None:
+        lock_path = io_path(lock_path)
         try:
             if lock_path.is_file() and lock_path.read_text(encoding="utf-8").strip() == token:
                 lock_path.unlink(missing_ok=True)
@@ -549,11 +553,11 @@ class AssetService:
 
     def _register_proxy_staging(self, path: Path) -> None:
         with self._active_proxy_lock:
-            self._active_proxy_staging.add(path.resolve())
+            self._active_proxy_staging.add(comparison_path(path.resolve()))
 
     def _unregister_proxy_staging(self, path: Path) -> None:
         with self._active_proxy_lock:
-            self._active_proxy_staging.discard(path.resolve())
+            self._active_proxy_staging.discard(comparison_path(path.resolve()))
 
     def proxy_path(
         self, owner_id: str, project_id: str, asset_id: str,
@@ -585,7 +589,7 @@ class AssetService:
             raise ServiceError(422, "asset_not_usable", "素材没有可代理的视频流")
         audio_stream = probe.get("audio_stream_index")
         staging_dir = self.settings.work_root / "proxies" / project_id
-        staging_dir.mkdir(parents=True, exist_ok=True)
+        io_path(staging_dir).mkdir(parents=True, exist_ok=True)
         staging = staging_dir / f"{cache_id}-{uuid.uuid4().hex}.mp4"
         lock_path = staging_dir / f"{cache_id}.lock"
         meta_path = self._proxy_meta_path(target)
@@ -617,15 +621,15 @@ class AssetService:
                 _run("ffmpeg", "完整解码浏览器代理", [
                     "-v", "error", "-xerror", "-i", str(staging), "-f", "null", "-",
                 ])
-                if not staging.is_file() or staging.stat().st_size <= 0:
+                if not io_path(staging).is_file() or io_path(staging).stat().st_size <= 0:
                     raise RuntimeError("proxy staging empty")
                 digest = hash_file(staging)
-                size = staging.stat().st_size
+                size = io_path(staging).stat().st_size
                 # Controlled derivative repair: invalid/legacy cache is replaced
                 # atomically under the per-entry lock; original media is untouched.
-                target.unlink(missing_ok=True)
-                meta_path.unlink(missing_ok=True)
-                with staging.open("rb") as stream:
+                io_path(target).unlink(missing_ok=True)
+                io_path(meta_path).unlink(missing_ok=True)
+                with io_path(staging).open("rb") as stream:
                     published, _ = self.proxy_store.publish(
                         key, stream, expected_sha256=digest, expected_size=size,
                     )
@@ -647,7 +651,7 @@ class AssetService:
                 ) from exc
             finally:
                 self._unregister_proxy_staging(staging)
-                staging.unlink(missing_ok=True)
+                io_path(staging).unlink(missing_ok=True)
         finally:
             self._release_proxy_lock(lock_path, lock_token)
 
@@ -673,7 +677,7 @@ class AssetService:
             except OSError:
                 return False
 
-        root = self.store.root
+        root = io_path(self.store.root, force_extended=True)
         if root.exists():
             for path in root.rglob("*"):
                 if not path.is_file():
@@ -685,7 +689,7 @@ class AssetService:
                         removed["media_orphans_removed"] += 1
                     except OSError:
                         pass
-        uploads = self.settings.work_root / "uploads"
+        uploads = io_path(self.settings.work_root / "uploads", force_extended=True)
         if uploads.exists():
             for path in uploads.glob("*.upload"):
                 if path.is_file() and is_stale(path):
@@ -696,7 +700,7 @@ class AssetService:
                         pass
         # Derived proxy staging only: project-scoped derivatives and legacy flat
         # crash leftovers; never touch proxy caches, artifacts or source media.
-        proxies = self.settings.work_root / "proxies"
+        proxies = io_path(self.settings.work_root / "proxies", force_extended=True)
         if proxies.exists():
             with self._active_proxy_lock:
                 active = set(self._active_proxy_staging)
@@ -704,7 +708,7 @@ class AssetService:
                 if not path.is_file():
                     continue
                 try:
-                    if path.resolve() in active:
+                    if comparison_path(path.resolve()) in active:
                         continue
                 except OSError:
                     continue
@@ -747,11 +751,11 @@ class AssetService:
                 409, "asset_metadata_incomplete", "素材元数据不完整，不能读取",
             )
         path = self.store.resolve(row["storage_key"])
-        if not path.is_file():
+        if not io_path(path).is_file():
             raise ServiceError(410, "media_missing", "素材文件不可用，请重新上传")
         try:
             valid = (
-                path.stat().st_size == int(row["size_bytes"])
+                io_path(path).stat().st_size == int(row["size_bytes"])
                 and hash_file(path) == row["content_hash"]
             )
         except OSError as exc:
