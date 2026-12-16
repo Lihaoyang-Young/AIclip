@@ -67,6 +67,7 @@ def project_recovery(
     cache = merge_cache(previous, incoming)
     prior_ids = set(previous.get("cue_ids", []))
     ids = {clip.id for track in result.tracks for clip in track.clips}
+    groups = {clip.linked_group_id for track in result.tracks for clip in track.clips}
     emitted = set(prior_ids)
     subtitles = next(track for track in result.tracks if track.role == "subtitle")
     gaps = []
@@ -93,6 +94,19 @@ def project_recovery(
             emitted.add(cue_id)
             if cue_id in ids or cue_id in prior_ids:
                 continue
+            if video.linked_group_id is None:
+                # A current-only replacement may intentionally detach old audio.
+                # Link only this parent and its new recovery cue; never collect
+                # null groups or revive the old source's independent group.
+                index = 0
+                while True:
+                    seed = f"recovery:{video.id}:{video.asset_id}:{index}"
+                    group = "link-" + hashlib.sha256(seed.encode("utf-8")).hexdigest()[:24]
+                    if group not in groups:
+                        break
+                    index += 1
+                video.linked_group_id = group
+                groups.add(group)
             subtitles.clips.append(TimelineClip(
                 id=cue_id, asset_id=video.asset_id, source=video.source,
                 track_id=subtitles.id, source_in=start, source_out=end,
