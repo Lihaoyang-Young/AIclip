@@ -3,6 +3,7 @@ from __future__ import annotations
 
 from typing import Any
 
+from core.filesystem import io_path
 from server.effects import REGISTRY_VERSION
 from server.services import ServiceError, _json_loads
 from server.timeline_models import Canvas, quantized_duration_us
@@ -84,7 +85,7 @@ class PreviewService:
         lowres = timeline.model_copy(deep=True)
         lowres.canvas = Canvas(width=640, height=360)
         directory = self.database.settings.work_root / f"{claimed.job_id}-{claimed.attempt}" / "preview"
-        directory.mkdir(parents=True, exist_ok=True)
+        io_path(directory).mkdir(parents=True, exist_ok=True)
         result = renderer._render(lowres, directory, context)
         details = {"timeline_id": timeline.id, "timeline_revision": timeline.revision,
                    "timeline_ref": claimed.input["timeline_ref"],
