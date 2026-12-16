@@ -1,0 +1,102 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="5" skipped="0" tests="5" time="6.269" timestamp="2026-12-16T10:50:25.043173+08:00" hostname="RedmiBook14pro2026"><testcase classname="tests.p3.test_storage_callers_long_paths" name="test_long_database_backup_restores_committed_wal[215]" time="0.105"><failure message="server.database.MigrationError: Consistent pre-migration backup failed">server\database.py:532: in _backup_locked
+    destination = sqlite3.connect(temporary, isolation_level=None)
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   sqlite3.OperationalError: unable to open database file
+
+The above exception was the direct cause of the following exception:
+tests\p3\test_storage_callers_long_paths.py:59: in test_long_database_backup_restores_committed_wal
+    backup = database.create_backup()
+             ^^^^^^^^^^^^^^^^^^^^^^^^
+server\database.py:566: in create_backup
+    backup = self._backup_locked(connection, target_version=SCHEMA_VERSION + 1)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+server\database.py:557: in _backup_locked
+    raise MigrationError("Consistent pre-migration backup failed") from exc
+E   server.database.MigrationError: Consistent pre-migration backup failed</failure></testcase><testcase classname="tests.p3.test_storage_callers_long_paths" name="test_long_database_backup_restores_committed_wal[315]" time="0.010"><failure message="FileNotFoundError: [WinError 206] 文件名或扩展名太长。: 'C:\\Users\\lpp\\AppData\\Local\\Temp\\pytest-of-lpp\\pytest-372\\test_long_database_backup_rest1\\data\\caller-path-segment-012345\\caller-path-segment-012345\\caller-path-segment-012345\\caller-path-segment-012345\\caller-path-segment-012345\\caller-path-segment-012345'">C:\Program Files\WindowsApps\PythonSoftwareFoundation.Python.3.13_3.13.3824.0_x64__qbz5n2kfra8p0\Lib\pathlib\_local.py:722: in mkdir
+    os.mkdir(self, mode)
+E   FileNotFoundError: [WinError 3] 系统找不到指定的路径。: 'C:\\Users\\lpp\\AppData\\Local\\Temp\\pytest-of-lpp\\pytest-372\\test_long_database_backup_rest1\\data\\caller-path-segment-012345\\caller-path-segment-012345\\caller-path-segment-012345\\caller-path-segment-012345\\caller-path-segment-012345\\caller-path-segment-012345\\caller-path-segment-012345\\caller-path-segment-012345\\caller-path-segment-012345'
+
+During handling of the above exception, another exception occurred:
+C:\Program Files\WindowsApps\PythonSoftwareFoundation.Python.3.13_3.13.3824.0_x64__qbz5n2kfra8p0\Lib\pathlib\_local.py:722: in mkdir
+    os.mkdir(self, mode)
+E   FileNotFoundError: [WinError 3] 系统找不到指定的路径。: 'C:\\Users\\lpp\\AppData\\Local\\Temp\\pytest-of-lpp\\pytest-372\\test_long_database_backup_rest1\\data\\caller-path-segment-012345\\caller-path-segment-012345\\caller-path-segment-012345\\caller-path-segment-012345\\caller-path-segment-012345\\caller-path-segment-012345\\caller-path-segment-012345\\caller-path-segment-012345'
+
+During handling of the above exception, another exception occurred:
+C:\Program Files\WindowsApps\PythonSoftwareFoundation.Python.3.13_3.13.3824.0_x64__qbz5n2kfra8p0\Lib\pathlib\_local.py:722: in mkdir
+    os.mkdir(self, mode)
+E   FileNotFoundError: [WinError 3] 系统找不到指定的路径。: 'C:\\Users\\lpp\\AppData\\Local\\Temp\\pytest-of-lpp\\pytest-372\\test_long_database_backup_rest1\\data\\caller-path-segment-012345\\caller-path-segment-012345\\caller-path-segment-012345\\caller-path-segment-012345\\caller-path-segment-012345\\caller-path-segment-012345\\caller-path-segment-012345'
+
+During handling of the above exception, another exception occurred:
+C:\Program Files\WindowsApps\PythonSoftwareFoundation.Python.3.13_3.13.3824.0_x64__qbz5n2kfra8p0\Lib\pathlib\_local.py:722: in mkdir
+    os.mkdir(self, mode)
+E   FileNotFoundError: [WinError 206] 文件名或扩展名太长。: 'C:\\Users\\lpp\\AppData\\Local\\Temp\\pytest-of-lpp\\pytest-372\\test_long_database_backup_rest1\\data\\caller-path-segment-012345\\caller-path-segment-012345\\caller-path-segment-012345\\caller-path-segment-012345\\caller-path-segment-012345\\caller-path-segment-012345'
+
+During handling of the above exception, another exception occurred:
+tests\p3\test_storage_callers_long_paths.py:55: in test_long_database_backup_restores_committed_wal
+    database.initialize()
+server\database.py:452: in initialize
+    self.settings.data_dir.mkdir(parents=True, exist_ok=True)
+C:\Program Files\WindowsApps\PythonSoftwareFoundation.Python.3.13_3.13.3824.0_x64__qbz5n2kfra8p0\Lib\pathlib\_local.py:726: in mkdir
+    self.parent.mkdir(parents=True, exist_ok=True)
+C:\Program Files\WindowsApps\PythonSoftwareFoundation.Python.3.13_3.13.3824.0_x64__qbz5n2kfra8p0\Lib\pathlib\_local.py:726: in mkdir
+    self.parent.mkdir(parents=True, exist_ok=True)
+C:\Program Files\WindowsApps\PythonSoftwareFoundation.Python.3.13_3.13.3824.0_x64__qbz5n2kfra8p0\Lib\pathlib\_local.py:726: in mkdir
+    self.parent.mkdir(parents=True, exist_ok=True)
+C:\Program Files\WindowsApps\PythonSoftwareFoundation.Python.3.13_3.13.3824.0_x64__qbz5n2kfra8p0\Lib\pathlib\_local.py:727: in mkdir
+    self.mkdir(mode, parents=False, exist_ok=exist_ok)
+C:\Program Files\WindowsApps\PythonSoftwareFoundation.Python.3.13_3.13.3824.0_x64__qbz5n2kfra8p0\Lib\pathlib\_local.py:722: in mkdir
+    os.mkdir(self, mode)
+E   FileNotFoundError: [WinError 206] 文件名或扩展名太长。: 'C:\\Users\\lpp\\AppData\\Local\\Temp\\pytest-of-lpp\\pytest-372\\test_long_database_backup_rest1\\data\\caller-path-segment-012345\\caller-path-segment-012345\\caller-path-segment-012345\\caller-path-segment-012345\\caller-path-segment-012345\\caller-path-segment-012345'</failure></testcase><testcase classname="tests.p3.test_storage_callers_long_paths" name="test_backup_failure_retains_source_and_previous_backup" time="0.069"><failure message="server.database.MigrationError: Consistent pre-migration backup failed">server\database.py:532: in _backup_locked
+    destination = sqlite3.connect(temporary, isolation_level=None)
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   sqlite3.OperationalError: unable to open database file
+
+The above exception was the direct cause of the following exception:
+tests\p3\test_storage_callers_long_paths.py:76: in test_backup_failure_retains_source_and_previous_backup
+    previous = database.create_backup()
+               ^^^^^^^^^^^^^^^^^^^^^^^^
+server\database.py:566: in create_backup
+    backup = self._backup_locked(connection, target_version=SCHEMA_VERSION + 1)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+server\database.py:557: in _backup_locked
+    raise MigrationError("Consistent pre-migration backup failed") from exc
+E   server.database.MigrationError: Consistent pre-migration backup failed</failure></testcase><testcase classname="tests.p3.test_storage_callers_long_paths" name="test_analysis_proxy_real_long_output_and_data_uri" time="0.378"><failure message="FileNotFoundError: [WinError 206] 文件名或扩展名太长。: 'C:\\Users\\lpp\\AppData\\Local\\Temp\\pytest-of-lpp\\pytest-372\\test_analysis_proxy_real_long_0\\analysis\\caller-path-segment-012345\\caller-path-segment-012345\\caller-path-segment-012345\\caller-path-segment-012345\\caller-path-segment-012345\\caller-path-segment-012345'">C:\Program Files\WindowsApps\PythonSoftwareFoundation.Python.3.13_3.13.3824.0_x64__qbz5n2kfra8p0\Lib\pathlib\_local.py:722: in mkdir
+    os.mkdir(self, mode)
+E   FileNotFoundError: [WinError 3] 系统找不到指定的路径。: 'C:\\Users\\lpp\\AppData\\Local\\Temp\\pytest-of-lpp\\pytest-372\\test_analysis_proxy_real_long_0\\analysis\\caller-path-segment-012345\\caller-path-segment-012345\\caller-path-segment-012345\\caller-path-segment-012345\\caller-path-segment-012345\\caller-path-segment-012345\\caller-path-segment-012345\\caller-path-segment-012345\\caller-path-segment-012345'
+
+During handling of the above exception, another exception occurred:
+C:\Program Files\WindowsApps\PythonSoftwareFoundation.Python.3.13_3.13.3824.0_x64__qbz5n2kfra8p0\Lib\pathlib\_local.py:722: in mkdir
+    os.mkdir(self, mode)
+E   FileNotFoundError: [WinError 3] 系统找不到指定的路径。: 'C:\\Users\\lpp\\AppData\\Local\\Temp\\pytest-of-lpp\\pytest-372\\test_analysis_proxy_real_long_0\\analysis\\caller-path-segment-012345\\caller-path-segment-012345\\caller-path-segment-012345\\caller-path-segment-012345\\caller-path-segment-012345\\caller-path-segment-012345\\caller-path-segment-012345\\caller-path-segment-012345'
+
+During handling of the above exception, another exception occurred:
+C:\Program Files\WindowsApps\PythonSoftwareFoundation.Python.3.13_3.13.3824.0_x64__qbz5n2kfra8p0\Lib\pathlib\_local.py:722: in mkdir
+    os.mkdir(self, mode)
+E   FileNotFoundError: [WinError 3] 系统找不到指定的路径。: 'C:\\Users\\lpp\\AppData\\Local\\Temp\\pytest-of-lpp\\pytest-372\\test_analysis_proxy_real_long_0\\analysis\\caller-path-segment-012345\\caller-path-segment-012345\\caller-path-segment-012345\\caller-path-segment-012345\\caller-path-segment-012345\\caller-path-segment-012345\\caller-path-segment-012345'
+
+During handling of the above exception, another exception occurred:
+C:\Program Files\WindowsApps\PythonSoftwareFoundation.Python.3.13_3.13.3824.0_x64__qbz5n2kfra8p0\Lib\pathlib\_local.py:722: in mkdir
+    os.mkdir(self, mode)
+E   FileNotFoundError: [WinError 206] 文件名或扩展名太长。: 'C:\\Users\\lpp\\AppData\\Local\\Temp\\pytest-of-lpp\\pytest-372\\test_analysis_proxy_real_long_0\\analysis\\caller-path-segment-012345\\caller-path-segment-012345\\caller-path-segment-012345\\caller-path-segment-012345\\caller-path-segment-012345\\caller-path-segment-012345'
+
+During handling of the above exception, another exception occurred:
+tests\p3\test_storage_callers_long_paths.py:101: in test_analysis_proxy_real_long_output_and_data_uri
+    output = build_proxy(source, folder)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+core\analyzer.py:97: in build_proxy
+    job_dir.mkdir(parents=True, exist_ok=True)
+C:\Program Files\WindowsApps\PythonSoftwareFoundation.Python.3.13_3.13.3824.0_x64__qbz5n2kfra8p0\Lib\pathlib\_local.py:726: in mkdir
+    self.parent.mkdir(parents=True, exist_ok=True)
+C:\Program Files\WindowsApps\PythonSoftwareFoundation.Python.3.13_3.13.3824.0_x64__qbz5n2kfra8p0\Lib\pathlib\_local.py:726: in mkdir
+    self.parent.mkdir(parents=True, exist_ok=True)
+C:\Program Files\WindowsApps\PythonSoftwareFoundation.Python.3.13_3.13.3824.0_x64__qbz5n2kfra8p0\Lib\pathlib\_local.py:726: in mkdir
+    self.parent.mkdir(parents=True, exist_ok=True)
+C:\Program Files\WindowsApps\PythonSoftwareFoundation.Python.3.13_3.13.3824.0_x64__qbz5n2kfra8p0\Lib\pathlib\_local.py:727: in mkdir
+    self.mkdir(mode, parents=False, exist_ok=exist_ok)
+C:\Program Files\WindowsApps\PythonSoftwareFoundation.Python.3.13_3.13.3824.0_x64__qbz5n2kfra8p0\Lib\pathlib\_local.py:722: in mkdir
+    os.mkdir(self, mode)
+E   FileNotFoundError: [WinError 206] 文件名或扩展名太长。: 'C:\\Users\\lpp\\AppData\\Local\\Temp\\pytest-of-lpp\\pytest-372\\test_analysis_proxy_real_long_0\\analysis\\caller-path-segment-012345\\caller-path-segment-012345\\caller-path-segment-012345\\caller-path-segment-012345\\caller-path-segment-012345\\caller-path-segment-012345'</failure></testcase><testcase classname="tests.p3.test_storage_callers_long_paths" name="test_browser_long_proxy_download_failure_retention_and_owner" time="1.605"><failure message="AssertionError: {&quot;code&quot;:&quot;proxy_failed&quot;,&quot;message&quot;:&quot;浏览器代理暂时生成失败，请重试&quot;,&quot;retryable&quot;:true,&quot;trace_id&quot;:&quot;f7ab4214ca3a4609804bca6723fae81c&quot;}&#10;assert 503 == 200&#10; +  where 503 = &lt;Response [503 Service Unavailable]&gt;.status_code">tests\p3\test_storage_callers_long_paths.py:123: in test_browser_long_proxy_download_failure_retention_and_owner
+    assert response.status_code == 200, response.text
+E   AssertionError: {"code":"proxy_failed","message":"浏览器代理暂时生成失败，请重试","retryable":true,"trace_id":"f7ab4214ca3a4609804bca6723fae81c"}
+E   assert 503 == 200
+E    +  where 503 = &lt;Response [503 Service Unavailable]&gt;.status_code</failure></testcase></testsuite></testsuites>

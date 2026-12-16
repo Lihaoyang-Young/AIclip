@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="2" skipped="0" tests="2" time="8.291" timestamp="2026-12-16T11:04:14.114676+08:00" hostname="RedmiBook14pro2026"><testcase classname="tests.p3.test_du04_proxy_recovery" name="test_proxy_staging_recovery_preserves_live_staging_active_producer_and_artifacts" time="2.806"><failure message="AssertionError: {&quot;job_id&quot;: &quot;2aafb15f3c9a4890942a824af7327576&quot;, &quot;project_id&quot;: &quot;a150030f-b218-454c-a670-18a7004ba985&quot;, &quot;type&quot;: &quot;timeline_export&quot;, &quot;status&quot;: &quot;failed&quot;, &quot;input_revision&quot;: 5, &quot;input_hash&quot;: &quot;9b8f78611752658547819294be73c7fa4602e3964d0637dfe51bffb977f01841&quot;, &quot;attempt&quot;: 1, &quot;progress&quot;: 0.0, &quot;cancel_requested&quot;: false, &quot;result&quot;: null, &quot;error_code&quot;: &quot;internal_error&quot;, &quot;error_message&quot;: &quot;任务执行失败，可安全重试&quot;, &quot;retry_of_job_id&quot;: null, &quot;created_at&quot;: &quot;2026-12-16T03:04:18.606179Z&quot;, &quot;updated_at&quot;: &quot;2026-12-1...&#10;[+4 more lines; full report in element text]">tests\p3\test_du04_proxy_recovery.py:372: in test_proxy_staging_recovery_preserves_live_staging_active_producer_and_artifacts
+    artifact, artifact_bytes = _add_clip_and_export(owner, worker, project_id, asset)
+                               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests\p3\test_du04_proxy_recovery.py:130: in _add_clip_and_export
+    assert job["status"] == "succeeded", json.dumps(job, ensure_ascii=False)
+E   AssertionError: {"job_id": "2aafb15f3c9a4890942a824af7327576", "project_id": "a150030f-b218-454c-a670-18a7004ba985", "type": "timeline_export", "status": "failed", "input_revision": 5, "input_hash": "9b8f78611752658547819294be73c7fa4602e3964d0637dfe51bffb977f01841", "attempt": 1, "progress": 0.0, "cancel_requested": false, "result": null, "error_code": "internal_error", "error_message": "任务执行失败，可安全重试", "retry_of_job_id": null, "created_at": "2026-12-16T03:04:18.606179Z", "updated_at": "2026-12-16T03:04:19.325668Z", "finished_at": "2026-12-16T03:04:19.325668Z"}
+E   assert 'failed' == 'succeeded'
+E     
+E     - succeeded
+E     + failed</failure></testcase><testcase classname="tests.p3.test_du04_proxy_recovery" name="test_corrupt_and_zero_byte_proxy_caches_are_repaired_with_real_media" time="2.313"><failure message="assert 0 == 1&#10; +  where 0 = len([])">tests\p3\test_du04_proxy_recovery.py:232: in test_corrupt_and_zero_byte_proxy_caches_are_repaired_with_real_media
+    assert len(cache_files) == 1
+E   assert 0 == 1
+E    +  where 0 = len([])</failure></testcase></testsuite></testsuites>

@@ -1,0 +1,126 @@
+FFFFF                                                                    [100%]
+================================== FAILURES ===================================
+____________ test_long_database_backup_restores_committed_wal[215] ____________
+server\database.py:532: in _backup_locked
+    destination = sqlite3.connect(temporary, isolation_level=None)
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   sqlite3.OperationalError: unable to open database file
+
+The above exception was the direct cause of the following exception:
+tests\p3\test_storage_callers_long_paths.py:59: in test_long_database_backup_restores_committed_wal
+    backup = database.create_backup()
+             ^^^^^^^^^^^^^^^^^^^^^^^^
+server\database.py:566: in create_backup
+    backup = self._backup_locked(connection, target_version=SCHEMA_VERSION + 1)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+server\database.py:557: in _backup_locked
+    raise MigrationError("Consistent pre-migration backup failed") from exc
+E   server.database.MigrationError: Consistent pre-migration backup failed
+____________ test_long_database_backup_restores_committed_wal[315] ____________
+C:\Program Files\WindowsApps\PythonSoftwareFoundation.Python.3.13_3.13.3824.0_x64__qbz5n2kfra8p0\Lib\pathlib\_local.py:722: in mkdir
+    os.mkdir(self, mode)
+E   FileNotFoundError: [WinError 3] 绯荤粺鎵句笉鍒版寚瀹氱殑璺緞銆? 'C:\\Users\\lpp\\AppData\\Local\\Temp\\pytest-of-lpp\\pytest-372\\test_long_database_backup_rest1\\data\\caller-path-segment-012345\\caller-path-segment-012345\\caller-path-segment-012345\\caller-path-segment-012345\\caller-path-segment-012345\\caller-path-segment-012345\\caller-path-segment-012345\\caller-path-segment-012345\\caller-path-segment-012345'
+
+During handling of the above exception, another exception occurred:
+C:\Program Files\WindowsApps\PythonSoftwareFoundation.Python.3.13_3.13.3824.0_x64__qbz5n2kfra8p0\Lib\pathlib\_local.py:722: in mkdir
+    os.mkdir(self, mode)
+E   FileNotFoundError: [WinError 3] 绯荤粺鎵句笉鍒版寚瀹氱殑璺緞銆? 'C:\\Users\\lpp\\AppData\\Local\\Temp\\pytest-of-lpp\\pytest-372\\test_long_database_backup_rest1\\data\\caller-path-segment-012345\\caller-path-segment-012345\\caller-path-segment-012345\\caller-path-segment-012345\\caller-path-segment-012345\\caller-path-segment-012345\\caller-path-segment-012345\\caller-path-segment-012345'
+
+During handling of the above exception, another exception occurred:
+C:\Program Files\WindowsApps\PythonSoftwareFoundation.Python.3.13_3.13.3824.0_x64__qbz5n2kfra8p0\Lib\pathlib\_local.py:722: in mkdir
+    os.mkdir(self, mode)
+E   FileNotFoundError: [WinError 3] 绯荤粺鎵句笉鍒版寚瀹氱殑璺緞銆? 'C:\\Users\\lpp\\AppData\\Local\\Temp\\pytest-of-lpp\\pytest-372\\test_long_database_backup_rest1\\data\\caller-path-segment-012345\\caller-path-segment-012345\\caller-path-segment-012345\\caller-path-segment-012345\\caller-path-segment-012345\\caller-path-segment-012345\\caller-path-segment-012345'
+
+During handling of the above exception, another exception occurred:
+C:\Program Files\WindowsApps\PythonSoftwareFoundation.Python.3.13_3.13.3824.0_x64__qbz5n2kfra8p0\Lib\pathlib\_local.py:722: in mkdir
+    os.mkdir(self, mode)
+E   FileNotFoundError: [WinError 206] 鏂囦欢鍚嶆垨鎵╁睍鍚嶅お闀裤€? 'C:\\Users\\lpp\\AppData\\Local\\Temp\\pytest-of-lpp\\pytest-372\\test_long_database_backup_rest1\\data\\caller-path-segment-012345\\caller-path-segment-012345\\caller-path-segment-012345\\caller-path-segment-012345\\caller-path-segment-012345\\caller-path-segment-012345'
+
+During handling of the above exception, another exception occurred:
+tests\p3\test_storage_callers_long_paths.py:55: in test_long_database_backup_restores_committed_wal
+    database.initialize()
+server\database.py:452: in initialize
+    self.settings.data_dir.mkdir(parents=True, exist_ok=True)
+C:\Program Files\WindowsApps\PythonSoftwareFoundation.Python.3.13_3.13.3824.0_x64__qbz5n2kfra8p0\Lib\pathlib\_local.py:726: in mkdir
+    self.parent.mkdir(parents=True, exist_ok=True)
+C:\Program Files\WindowsApps\PythonSoftwareFoundation.Python.3.13_3.13.3824.0_x64__qbz5n2kfra8p0\Lib\pathlib\_local.py:726: in mkdir
+    self.parent.mkdir(parents=True, exist_ok=True)
+C:\Program Files\WindowsApps\PythonSoftwareFoundation.Python.3.13_3.13.3824.0_x64__qbz5n2kfra8p0\Lib\pathlib\_local.py:726: in mkdir
+    self.parent.mkdir(parents=True, exist_ok=True)
+C:\Program Files\WindowsApps\PythonSoftwareFoundation.Python.3.13_3.13.3824.0_x64__qbz5n2kfra8p0\Lib\pathlib\_local.py:727: in mkdir
+    self.mkdir(mode, parents=False, exist_ok=exist_ok)
+C:\Program Files\WindowsApps\PythonSoftwareFoundation.Python.3.13_3.13.3824.0_x64__qbz5n2kfra8p0\Lib\pathlib\_local.py:722: in mkdir
+    os.mkdir(self, mode)
+E   FileNotFoundError: [WinError 206] 鏂囦欢鍚嶆垨鎵╁睍鍚嶅お闀裤€? 'C:\\Users\\lpp\\AppData\\Local\\Temp\\pytest-of-lpp\\pytest-372\\test_long_database_backup_rest1\\data\\caller-path-segment-012345\\caller-path-segment-012345\\caller-path-segment-012345\\caller-path-segment-012345\\caller-path-segment-012345\\caller-path-segment-012345'
+___________ test_backup_failure_retains_source_and_previous_backup ____________
+server\database.py:532: in _backup_locked
+    destination = sqlite3.connect(temporary, isolation_level=None)
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   sqlite3.OperationalError: unable to open database file
+
+The above exception was the direct cause of the following exception:
+tests\p3\test_storage_callers_long_paths.py:76: in test_backup_failure_retains_source_and_previous_backup
+    previous = database.create_backup()
+               ^^^^^^^^^^^^^^^^^^^^^^^^
+server\database.py:566: in create_backup
+    backup = self._backup_locked(connection, target_version=SCHEMA_VERSION + 1)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+server\database.py:557: in _backup_locked
+    raise MigrationError("Consistent pre-migration backup failed") from exc
+E   server.database.MigrationError: Consistent pre-migration backup failed
+______________ test_analysis_proxy_real_long_output_and_data_uri ______________
+C:\Program Files\WindowsApps\PythonSoftwareFoundation.Python.3.13_3.13.3824.0_x64__qbz5n2kfra8p0\Lib\pathlib\_local.py:722: in mkdir
+    os.mkdir(self, mode)
+E   FileNotFoundError: [WinError 3] 绯荤粺鎵句笉鍒版寚瀹氱殑璺緞銆? 'C:\\Users\\lpp\\AppData\\Local\\Temp\\pytest-of-lpp\\pytest-372\\test_analysis_proxy_real_long_0\\analysis\\caller-path-segment-012345\\caller-path-segment-012345\\caller-path-segment-012345\\caller-path-segment-012345\\caller-path-segment-012345\\caller-path-segment-012345\\caller-path-segment-012345\\caller-path-segment-012345\\caller-path-segment-012345'
+
+During handling of the above exception, another exception occurred:
+C:\Program Files\WindowsApps\PythonSoftwareFoundation.Python.3.13_3.13.3824.0_x64__qbz5n2kfra8p0\Lib\pathlib\_local.py:722: in mkdir
+    os.mkdir(self, mode)
+E   FileNotFoundError: [WinError 3] 绯荤粺鎵句笉鍒版寚瀹氱殑璺緞銆? 'C:\\Users\\lpp\\AppData\\Local\\Temp\\pytest-of-lpp\\pytest-372\\test_analysis_proxy_real_long_0\\analysis\\caller-path-segment-012345\\caller-path-segment-012345\\caller-path-segment-012345\\caller-path-segment-012345\\caller-path-segment-012345\\caller-path-segment-012345\\caller-path-segment-012345\\caller-path-segment-012345'
+
+During handling of the above exception, another exception occurred:
+C:\Program Files\WindowsApps\PythonSoftwareFoundation.Python.3.13_3.13.3824.0_x64__qbz5n2kfra8p0\Lib\pathlib\_local.py:722: in mkdir
+    os.mkdir(self, mode)
+E   FileNotFoundError: [WinError 3] 绯荤粺鎵句笉鍒版寚瀹氱殑璺緞銆? 'C:\\Users\\lpp\\AppData\\Local\\Temp\\pytest-of-lpp\\pytest-372\\test_analysis_proxy_real_long_0\\analysis\\caller-path-segment-012345\\caller-path-segment-012345\\caller-path-segment-012345\\caller-path-segment-012345\\caller-path-segment-012345\\caller-path-segment-012345\\caller-path-segment-012345'
+
+During handling of the above exception, another exception occurred:
+C:\Program Files\WindowsApps\PythonSoftwareFoundation.Python.3.13_3.13.3824.0_x64__qbz5n2kfra8p0\Lib\pathlib\_local.py:722: in mkdir
+    os.mkdir(self, mode)
+E   FileNotFoundError: [WinError 206] 鏂囦欢鍚嶆垨鎵╁睍鍚嶅お闀裤€? 'C:\\Users\\lpp\\AppData\\Local\\Temp\\pytest-of-lpp\\pytest-372\\test_analysis_proxy_real_long_0\\analysis\\caller-path-segment-012345\\caller-path-segment-012345\\caller-path-segment-012345\\caller-path-segment-012345\\caller-path-segment-012345\\caller-path-segment-012345'
+
+During handling of the above exception, another exception occurred:
+tests\p3\test_storage_callers_long_paths.py:101: in test_analysis_proxy_real_long_output_and_data_uri
+    output = build_proxy(source, folder)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+core\analyzer.py:97: in build_proxy
+    job_dir.mkdir(parents=True, exist_ok=True)
+C:\Program Files\WindowsApps\PythonSoftwareFoundation.Python.3.13_3.13.3824.0_x64__qbz5n2kfra8p0\Lib\pathlib\_local.py:726: in mkdir
+    self.parent.mkdir(parents=True, exist_ok=True)
+C:\Program Files\WindowsApps\PythonSoftwareFoundation.Python.3.13_3.13.3824.0_x64__qbz5n2kfra8p0\Lib\pathlib\_local.py:726: in mkdir
+    self.parent.mkdir(parents=True, exist_ok=True)
+C:\Program Files\WindowsApps\PythonSoftwareFoundation.Python.3.13_3.13.3824.0_x64__qbz5n2kfra8p0\Lib\pathlib\_local.py:726: in mkdir
+    self.parent.mkdir(parents=True, exist_ok=True)
+C:\Program Files\WindowsApps\PythonSoftwareFoundation.Python.3.13_3.13.3824.0_x64__qbz5n2kfra8p0\Lib\pathlib\_local.py:727: in mkdir
+    self.mkdir(mode, parents=False, exist_ok=exist_ok)
+C:\Program Files\WindowsApps\PythonSoftwareFoundation.Python.3.13_3.13.3824.0_x64__qbz5n2kfra8p0\Lib\pathlib\_local.py:722: in mkdir
+    os.mkdir(self, mode)
+E   FileNotFoundError: [WinError 206] 鏂囦欢鍚嶆垨鎵╁睍鍚嶅お闀裤€? 'C:\\Users\\lpp\\AppData\\Local\\Temp\\pytest-of-lpp\\pytest-372\\test_analysis_proxy_real_long_0\\analysis\\caller-path-segment-012345\\caller-path-segment-012345\\caller-path-segment-012345\\caller-path-segment-012345\\caller-path-segment-012345\\caller-path-segment-012345'
+________ test_browser_long_proxy_download_failure_retention_and_owner _________
+tests\p3\test_storage_callers_long_paths.py:123: in test_browser_long_proxy_download_failure_retention_and_owner
+    assert response.status_code == 200, response.text
+E   AssertionError: {"code":"proxy_failed","message":"娴忚鍣ㄤ唬鐞嗘殏鏃剁敓鎴愬け璐ワ紝璇烽噸璇?,"retryable":true,"trace_id":"f7ab4214ca3a4609804bca6723fae81c"}
+E   assert 503 == 200
+E    +  where 503 = <Response [503 Service Unavailable]>.status_code
+============================== warnings summary ===============================
+..\AIclip-phase3-du05\.venv\Lib\site-packages\fastapi\testclient.py:1
+  C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-phase3-du05\.venv\Lib\site-packages\fastapi\testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.
+    from starlette.testclient import TestClient as TestClient  # noqa
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ===========================
+FAILED tests/p3/test_storage_callers_long_paths.py::test_long_database_backup_restores_committed_wal[215]
+FAILED tests/p3/test_storage_callers_long_paths.py::test_long_database_backup_restores_committed_wal[315]
+FAILED tests/p3/test_storage_callers_long_paths.py::test_backup_failure_retains_source_and_previous_backup
+FAILED tests/p3/test_storage_callers_long_paths.py::test_analysis_proxy_real_long_output_and_data_uri
+FAILED tests/p3/test_storage_callers_long_paths.py::test_browser_long_proxy_download_failure_retention_and_owner
+5 failed, 1 warning in 8.36s

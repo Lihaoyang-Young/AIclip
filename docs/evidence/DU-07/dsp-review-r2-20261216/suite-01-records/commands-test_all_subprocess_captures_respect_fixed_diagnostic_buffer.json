@@ -1,0 +1,97 @@
+{
+  "children": [
+    {
+      "argv": [
+        "ffmpeg",
+        "-version"
+      ],
+      "pid": 16192,
+      "rc": 0
+    },
+    {
+      "argv": [
+        "ffprobe",
+        "-version"
+      ],
+      "pid": 33192,
+      "rc": 0
+    },
+    {
+      "argv": [
+        "ffprobe",
+        "-hide_banner",
+        "-v",
+        "error",
+        "-f",
+        "wav",
+        "-show_entries",
+        "stream=index,codec_type,codec_name,sample_rate,channels,channel_layout,duration:format=format_name,duration",
+        "-of",
+        "json",
+        "C:\\Users\\lpp\\AppData\\Local\\Temp\\opencode\\AIclip-recovery-du07-r2review-20261216\\runtime\\dsp-review-r2-20261216\\suite-01\\test_all_subprocess_captures_r0\\work\\.audio-dsp-ektoxfz8\\source.wav"
+      ],
+      "pid": 29304,
+      "rc": 0
+    },
+    {
+      "argv": [
+        "ffmpeg",
+        "-hide_banner",
+        "-nostdin",
+        "-y",
+        "-v",
+        "error",
+        "-xerror",
+        "-f",
+        "wav",
+        "-i",
+        "C:\\Users\\lpp\\AppData\\Local\\Temp\\opencode\\AIclip-recovery-du07-r2review-20261216\\runtime\\dsp-review-r2-20261216\\suite-01\\test_all_subprocess_captures_r0\\work\\.audio-dsp-ektoxfz8\\source.wav",
+        "-map",
+        "0:a:0",
+        "-vn",
+        "-sn",
+        "-dn",
+        "-af",
+        "pan=stereo|c0=c0|c1=c1,aresample=48000,aformat=sample_fmts=flt:channel_layouts=stereo",
+        "-ar",
+        "48000",
+        "-ac",
+        "2",
+        "-c:a",
+        "pcm_f32le",
+        "-f",
+        "f32le",
+        "pipe:1"
+      ],
+      "pid": 35172,
+      "rc": 0
+    },
+    {
+      "argv": [
+        "ffmpeg",
+        "-hide_banner",
+        "-nostdin",
+        "-y",
+        "-v",
+        "info",
+        "-xerror",
+        "-f",
+        "wav",
+        "-i",
+        "C:\\Users\\lpp\\AppData\\Local\\Temp\\opencode\\AIclip-recovery-du07-r2review-20261216\\runtime\\dsp-review-r2-20261216\\suite-01\\test_all_subprocess_captures_r0\\work\\.audio-dsp-ektoxfz8\\source.wav",
+        "-map",
+        "0:a:0",
+        "-vn",
+        "-sn",
+        "-dn",
+        "-af",
+        "pan=stereo|c0=c0|c1=c1,aresample=48000,aformat=sample_fmts=flt:channel_layouts=stereo,loudnorm=I=-16:TP=-1.5:LRA=11:print_format=json",
+        "-f",
+        "null",
+        "-"
+      ],
+      "pid": 27208,
+      "rc": 0
+    }
+  ]
+}

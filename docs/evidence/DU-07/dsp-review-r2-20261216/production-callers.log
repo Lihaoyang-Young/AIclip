@@ -1,0 +1,6 @@
+server/audio_dsp.py:20:dynamic render required, ``normalize_audio`` rejects before any dynamic render
+server/audio_dsp.py:57:SCHEMA_VERSION = "du07.audio_dsp.v2"
+server/audio_dsp.py:882:            LOGGER.debug("audio_dsp stream %s failed rc=%s: %s", self.stage, self._proc.returncode, detail)
+server/audio_dsp.py:1303:    from server.audio_dsp_mux import package_aac
+server/audio_dsp.py:2071:def resolve_audio_pair(manifest: str | os.PathLike[str]) -> tuple[Path, Path]:
+server/audio_dsp.py:2167:def normalize_audio(

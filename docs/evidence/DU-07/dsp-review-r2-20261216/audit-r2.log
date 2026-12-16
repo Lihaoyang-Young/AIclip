@@ -1,0 +1,284 @@
+{
+  "generated_utc": "2026-12-16T04:11:22.036851+00:00",
+  "head": "65f0d13964da3d8d6f7d8a6daac2ebfff400705b",
+  "product": "d7b6123b649088c85ee61be553bb4396b7ce45b4",
+  "tracked_changes": [],
+  "own_tests": {
+    "suite-01": {
+      "attributes": {
+        "name": "pytest",
+        "errors": "0",
+        "failures": "0",
+        "skipped": "2",
+        "tests": "156",
+        "time": "567.037",
+        "timestamp": "2026-12-16T11:54:37.706435+08:00",
+        "hostname": "RedmiBook14pro2026"
+      },
+      "breakdown": {
+        "tests.p3.test_du07_dsp_helpers:passed": 6,
+        "tests.p3.test_du07_dsp_normalize:passed": 36,
+        "tests.p3.test_du07_dsp_review_fixes:passed": 81,
+        "docs.evidence.DU-07.dsp-review-fixes-20261216.test_reviewer_v2:passed": 31,
+        "docs.evidence.DU-07.dsp-review-fixes-20261216.test_reviewer_v2:skipped": 2
+      },
+      "failed": [],
+      "skips": [
+        {
+          "name": "test_initial_output_symlink_is_rejected",
+          "reason": {
+            "type": "pytest.skip",
+            "message": "OS does not permit symlink creation in this environment"
+          }
+        },
+        {
+          "name": "test_parent_retarget_before_publication_cannot_write_outside_workdir",
+          "reason": {
+            "type": "pytest.skip",
+            "message": "OS does not permit symlink creation in this environment"
+          }
+        }
+      ]
+    },
+    "extra-01": {
+      "attributes": {
+        "name": "pytest",
+        "errors": "0",
+        "failures": "7",
+        "skipped": "0",
+        "tests": "21",
+        "time": "35.976",
+        "timestamp": "2026-12-16T12:05:59.694539+08:00",
+        "hostname": "RedmiBook14pro2026"
+      },
+      "breakdown": {
+        "docs.evidence.DU-07.dsp-review-r2-20261216.test_extra:failed": 7,
+        "docs.evidence.DU-07.dsp-review-r2-20261216.test_extra:passed": 14
+      },
+      "failed": [
+        "test_source_named_lock_is_never_deleted",
+        "test_existing_lock_path_content_is_never_deleted",
+        "test_resolver_rejects_corruption_not_only_length[wrong_hash]",
+        "test_resolver_rejects_corruption_not_only_length[missing_hash]",
+        "test_resolver_rejects_corruption_not_only_length[same_size_corrupt_media]",
+        "test_resolver_rejects_corruption_not_only_length[wrong_samples]",
+        "test_logical_aac_hint_cannot_alias_commit_reference"
+      ],
+      "skips": []
+    },
+    "extra-02": {
+      "attributes": {
+        "name": "pytest",
+        "errors": "0",
+        "failures": "8",
+        "skipped": "0",
+        "tests": "22",
+        "time": "35.724",
+        "timestamp": "2026-12-16T12:08:42.093800+08:00",
+        "hostname": "RedmiBook14pro2026"
+      },
+      "breakdown": {
+        "docs.evidence.DU-07.dsp-review-r2-20261216.test_extra:failed": 8,
+        "docs.evidence.DU-07.dsp-review-r2-20261216.test_extra:passed": 14
+      },
+      "failed": [
+        "test_source_named_lock_is_never_deleted",
+        "test_existing_lock_path_content_is_never_deleted",
+        "test_resolver_rejects_corruption_not_only_length[wrong_hash]",
+        "test_resolver_rejects_corruption_not_only_length[missing_hash]",
+        "test_resolver_rejects_corruption_not_only_length[same_size_corrupt_media]",
+        "test_resolver_rejects_corruption_not_only_length[wrong_samples]",
+        "test_logical_aac_hint_cannot_alias_commit_reference",
+        "test_valid_previous_aac_at_logical_hint_is_never_replaced"
+      ],
+      "skips": []
+    }
+  },
+  "normalized_archive_files_verified": 564,
+  "original_scripts": [
+    {
+      "name": "test_independent.py",
+      "unchanged": true,
+      "sha256": "bd02ce498c283ec9fe94ba08d8fdefd999432abd135a442e911a74761908ad6a"
+    },
+    {
+      "name": "test_followup.py",
+      "unchanged": true,
+      "sha256": "906c124db987dc5060c7998d7ee09580bd3e49f280fd00d7c7c57c490369d13c"
+    }
+  ],
+  "old_json_files_strictly_parsed": 520,
+  "old_media_manifest_type": "list",
+  "old_runtime_media_rehashed": false,
+  "own_recorded_suite_child_commands": 2256,
+  "own_child_commands_all_reaped": true,
+  "resources": [
+    {
+      "seconds": 1,
+      "wall_seconds": 1.3055490999831818,
+      "sample_count": 30,
+      "parent_rss_peak": 105017344,
+      "children_rss_peak": 45625344,
+      "combined_rss_peak": 150622208,
+      "workdir_bytes_peak": 785257,
+      "independent": {
+        "wav": {
+          "input_i": "-15.95",
+          "input_tp": "-15.26",
+          "input_lra": "0.00",
+          "input_thresh": "-25.95",
+          "output_i": "-16.05",
+          "output_tp": "-15.31",
+          "output_lra": "0.00",
+          "output_thresh": "-26.05",
+          "normalization_type": "linear",
+          "target_offset": "0.05"
+        },
+        "mov": {
+          "input_i": "-15.95",
+          "input_tp": "-15.18",
+          "input_lra": "0.00",
+          "input_thresh": "-25.95",
+          "output_i": "-16.05",
+          "output_tp": "-15.23",
+          "output_lra": "0.00",
+          "output_thresh": "-26.05",
+          "normalization_type": "linear",
+          "target_offset": "0.05"
+        }
+      },
+      "additional_budget_bytes": 886140
+    },
+    {
+      "seconds": 30,
+      "wall_seconds": 12.454259999998612,
+      "sample_count": 280,
+      "parent_rss_peak": 104890368,
+      "children_rss_peak": 69390336,
+      "combined_rss_peak": 173256704,
+      "workdir_bytes_peak": 23758074,
+      "independent": {
+        "wav": {
+          "input_i": "-15.95",
+          "input_tp": "-15.26",
+          "input_lra": "0.00",
+          "input_thresh": "-25.95",
+          "output_i": "-16.05",
+          "output_tp": "-15.28",
+          "output_lra": "0.00",
+          "output_thresh": "-26.05",
+          "normalization_type": "dynamic",
+          "target_offset": "0.05"
+        },
+        "mov": {
+          "input_i": "-15.95",
+          "input_tp": "-15.18",
+          "input_lra": "0.00",
+          "input_thresh": "-25.95",
+          "output_i": "-16.05",
+          "output_tp": "-15.20",
+          "output_lra": "0.00",
+          "output_thresh": "-26.05",
+          "normalization_type": "dynamic",
+          "target_offset": "0.05"
+        }
+      },
+      "additional_budget_bytes": 24202140
+    },
+    {
+      "seconds": 180,
+      "wall_seconds": 66.81898450001609,
+      "sample_count": 1480,
+      "parent_rss_peak": 108621824,
+      "children_rss_peak": 70717440,
+      "combined_rss_peak": 175280128,
+      "workdir_bytes_peak": 142586029,
+      "independent": {
+        "wav": {
+          "input_i": "-15.95",
+          "input_tp": "-15.26",
+          "input_lra": "0.00",
+          "input_thresh": "-25.95",
+          "output_i": "-16.05",
+          "output_tp": "-15.28",
+          "output_lra": "0.00",
+          "output_thresh": "-26.05",
+          "normalization_type": "dynamic",
+          "target_offset": "0.05"
+        },
+        "mov": {
+          "input_i": "-15.95",
+          "input_tp": "-15.18",
+          "input_lra": "0.00",
+          "input_thresh": "-25.95",
+          "output_i": "-16.05",
+          "output_tp": "-15.20",
+          "output_lra": "0.00",
+          "output_thresh": "-26.05",
+          "normalization_type": "dynamic",
+          "target_offset": "0.05"
+        }
+      },
+      "additional_budget_bytes": 144802140
+    }
+  ],
+  "archive_context_attachments": [
+    {
+      "path": "docs/evidence/DU-07/dsp-review-fixes-20261216/original-review-readonly-copy/commands.log",
+      "source_commit": "257421d0a4ac4f208ede9c93d6e5006428311a39",
+      "bytes": 6548,
+      "exact_source_and_attachment_sha256": "df191c955a18125496ad4b1996e42da4d955bbe77da8f1986de1f1469bd3d18c",
+      "exists_in_fixed_review_worktree": false
+    },
+    {
+      "path": "docs/evidence/DU-07/dsp-review-fixes-20261216/original-review-readonly-copy/original-audit.json",
+      "source_commit": "257421d0a4ac4f208ede9c93d6e5006428311a39",
+      "bytes": 86177,
+      "exact_source_and_attachment_sha256": "b34d6e8bef7aded5149deda837d5551ff7acf654d09dd8f0b25b6a1f07ddc301",
+      "exists_in_fixed_review_worktree": false
+    },
+    {
+      "path": "docs/evidence/DU-07/dsp-review-fixes-20261216/report.md",
+      "source_commit": "257421d0a4ac4f208ede9c93d6e5006428311a39",
+      "bytes": 16750,
+      "exact_source_and_attachment_sha256": "fa17abebf50a92b27782f7748e15b69f0a741520544b399931526b29bbd3ed89",
+      "exists_in_fixed_review_worktree": false
+    },
+    {
+      "path": "docs/evidence/DU-07/dsp-review-fixes-20261216/formal-02.log",
+      "source_commit": "257421d0a4ac4f208ede9c93d6e5006428311a39",
+      "bytes": 5362,
+      "exact_source_and_attachment_sha256": "ea6ee29a17d0b511506f154f22b674ef8a32d79fe4de124413851166fa23c690",
+      "exists_in_fixed_review_worktree": false
+    },
+    {
+      "path": "docs/evidence/DU-07/dsp-review-fixes-20261216/independent-01.log",
+      "source_commit": "257421d0a4ac4f208ede9c93d6e5006428311a39",
+      "bytes": 109968,
+      "exact_source_and_attachment_sha256": "ee0a537ac1ffa82c1faa82bd9f0169a975283eeeccb9a670d37e443a6bf39973",
+      "exists_in_fixed_review_worktree": false
+    },
+    {
+      "path": "docs/evidence/DU-07/dsp-review-fixes-20261216/followup-01.log",
+      "source_commit": "257421d0a4ac4f208ede9c93d6e5006428311a39",
+      "bytes": 7296,
+      "exact_source_and_attachment_sha256": "47fd21e0abcd00b91c3f01a3020598f766bfaca38a2416d2f237206430bc430f",
+      "exists_in_fixed_review_worktree": false
+    },
+    {
+      "path": "docs/evidence/DU-07/dsp-review-fixes-20261216/original-audit.json",
+      "source_commit": "257421d0a4ac4f208ede9c93d6e5006428311a39",
+      "bytes": 86177,
+      "exact_source_and_attachment_sha256": "b34d6e8bef7aded5149deda837d5551ff7acf654d09dd8f0b25b6a1f07ddc301",
+      "exists_in_fixed_review_worktree": false
+    }
+  ],
+  "own_runtime_file_count": 698,
+  "own_runtime_bytes": 591828530,
+  "leftover_staging": [
+    "runtime/dsp-review-r2-20261216/suite-01/test_r001_real_process_death_r3/work/.audio-dsp-p09lv88d",
+    "runtime/dsp-review-r2-20261216/suite-01/test_r001_real_process_death_r2/work/.audio-dsp-nw8owvo6",
+    "runtime/dsp-review-r2-20261216/suite-01/test_r001_real_process_death_r1/work/.audio-dsp-_0gbh2da",
+    "runtime/dsp-review-r2-20261216/suite-01/test_r001_real_process_death_r0/work/.audio-dsp-hrdjztw7"
+  ]
+}

@@ -1,0 +1,732 @@
+diff --git a/tests/p3/test_du02.py b/tests/p3/test_du02.py
+index a174ab7..a9769e8 100644
+--- a/tests/p3/test_du02.py
++++ b/tests/p3/test_du02.py
+@@ -43,6 +43,7 @@ from server.database import (
+ )
+ from server.services import ResourceNotFound
+ from server.storage import AtomicFileStore, atomic_write_bytes
++from core.filesystem import io_path
+ 
+ PASSWORD = "Correct-horse-12345"
+ ORIGIN = "http://testserver"
+@@ -1007,7 +1008,7 @@ def test_migration_checksum_future_version_partial_rollback_and_backup_failure(t
+             "SELECT COUNT(*) FROM sqlite_master WHERE name='users'"
+         ).fetchone()[0] == 0
+     backup_db.initialize()
+-    backups = list(backup_settings.backups_dir.glob("*.sqlite3"))
++    backups = list(io_path(backup_settings.backups_dir, force_extended=True).glob("*.sqlite3"))
+     assert len(backups) == 1
+     with sqlite3.connect(backups[0]) as connection:
+         assert connection.execute("PRAGMA integrity_check").fetchone()[0] == "ok"
+@@ -1056,7 +1057,7 @@ def test_consistent_backup_atomic_write_and_immutable_publication(tmp_path: Path
+             "VALUES ('u1', 'Backup', 'backup', '$argon2id$test', 'argon2id', '{}', ?, ?)",
+             (now, now),
+         )
+-    backup = database.create_backup()
++    backup = io_path(database.create_backup())
+     with sqlite3.connect(backup) as connection:
+         assert connection.execute("SELECT COUNT(*) FROM users").fetchone()[0] == 1
+         assert connection.execute("PRAGMA integrity_check").fetchone()[0] == "ok"
+diff --git a/tests/p3/test_du03.py b/tests/p3/test_du03.py
+index 8815f5a..fa09f2b 100644
+--- a/tests/p3/test_du03.py
++++ b/tests/p3/test_du03.py
+@@ -14,6 +14,7 @@ import subprocess
+ import time
+ from concurrent.futures import ThreadPoolExecutor
+ from pathlib import Path
++from core.filesystem import io_path
+ from typing import Any
+ 
+ import pytest
+@@ -144,7 +145,7 @@ def test_v1_to_v2_preserves_related_data_backup_and_failed_upgrade_rolls_back(
+         assets.list("u1", "p1")
+     assert incomplete.value.status_code == 409
+     assert incomplete.value.code == "asset_metadata_incomplete"
+-    backups = list(settings.backups_dir.glob("pre-v2-*.sqlite3"))
++    backups = list(io_path(settings.backups_dir, force_extended=True).glob("pre-v2-*.sqlite3"))
+     assert len(backups) == 1
+     with sqlite3.connect(backups[0]) as backup:
+         assert int(backup.execute("PRAGMA user_version").fetchone()[0]) == 1
+@@ -441,7 +442,7 @@ def test_asset_upload_rejects_bad_input_and_rolls_back_orphan_file(
+         # A changed immutable file must never be served as the original asset.
+         with media_app.state.database.read() as connection:
+             row = connection.execute("SELECT storage_key FROM assets").fetchone()
+-        stored = media_app.state.asset_service.store.resolve(row["storage_key"])
++        stored = io_path(media_app.state.asset_service.store.resolve(row["storage_key"]))
+         stored.write_bytes(b"corrupted")
+         corrupt = client.get(recovered.json()["media_url"])
+         assert corrupt.status_code == 410
+@@ -656,12 +657,12 @@ def test_worker_recovers_stale_upload_and_media_orphans_with_live_grace(
+             key = connection.execute(
+                 "SELECT storage_key FROM assets WHERE asset_id = ?", (asset["asset_id"],),
+             ).fetchone()[0]
+-        committed = media_app.state.asset_service.store.resolve(key)
+-        old_media = media_app.state.settings.media_root / project["project_id"] / "old-orphan.mp4"
+-        recent_media = media_app.state.settings.media_root / project["project_id"] / "recent-orphan.mp4"
++        committed = io_path(media_app.state.asset_service.store.resolve(key))
++        old_media = io_path(media_app.state.settings.media_root / project["project_id"] / "old-orphan.mp4")
++        recent_media = io_path(media_app.state.settings.media_root / project["project_id"] / "recent-orphan.mp4")
+         old_media.write_bytes(b"old orphan")
+         recent_media.write_bytes(b"recent orphan")
+-        uploads = media_app.state.settings.work_root / "uploads"
++        uploads = io_path(media_app.state.settings.work_root / "uploads", force_extended=True)
+         uploads.mkdir(parents=True, exist_ok=True)
+         old_staging = uploads / "old.upload"
+         recent_staging = uploads / "recent.upload"
+diff --git a/tests/p3/test_du03_jobs.py b/tests/p3/test_du03_jobs.py
+index 7a26e5c..cf989e1 100644
+--- a/tests/p3/test_du03_jobs.py
++++ b/tests/p3/test_du03_jobs.py
+@@ -12,6 +12,7 @@ import threading
+ import time
+ from dataclasses import replace
+ from pathlib import Path
++from core.filesystem import io_path
+ 
+ import pytest
+ 
+@@ -282,11 +283,11 @@ def test_recovery_preserves_ready_artifact_and_removes_pending_or_orphan_files(
+                     len(payload), status, now, now,
+                 ),
+             )
+-        return path
++        return io_path(path)
+ 
+     ready_path = add_file("a" * 32, ready_job.job_id, b"verified-ready", "ready")
+     pending_path = add_file("b" * 32, pending_job.job_id, b"incomplete-pending", "pending")
+-    orphan_path = artifacts.store.resolve(f"{project['project_id']}/orphan.mp4")
++    orphan_path = io_path(artifacts.store.resolve(f"{project['project_id']}/orphan.mp4"))
+     orphan_path.parent.mkdir(parents=True, exist_ok=True)
+     orphan_path.write_bytes(b"unregistered-orphan")
+ 
+@@ -299,6 +300,7 @@ def test_recovery_preserves_ready_artifact_and_removes_pending_or_orphan_files(
+     listed = artifacts.list(owner, project["project_id"]).artifacts
+     assert [artifact.artifact_id for artifact in listed] == ["a" * 32]
+     downloaded, _ = artifacts.download_path(owner, project["project_id"], "a" * 32)
++    downloaded = io_path(downloaded)
+     assert downloaded.read_bytes() == b"verified-ready"
+     with pytest.raises(ServiceError) as unavailable:
+         artifacts.download_path(owner, project["project_id"], "b" * 32)
+diff --git a/tests/p3/test_du03_workflow.py b/tests/p3/test_du03_workflow.py
+index e04680a..3209b9c 100644
+--- a/tests/p3/test_du03_workflow.py
++++ b/tests/p3/test_du03_workflow.py
+@@ -13,6 +13,7 @@ from concurrent.futures import ThreadPoolExecutor
+ from dataclasses import replace
+ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+ from pathlib import Path
++from core.filesystem import io_path
+ from typing import Any
+ 
+ import numpy as np
+@@ -446,7 +447,7 @@ def test_custom_assessment_prompt_keeps_goal_and_exact_skill_nodes(
+             assert "目标：38秒交代场地、比赛过程和最终结果" in sent_text
+             assert "必须逐项评估：开场交代、活动经过、结果或收尾" in sent_text
+             assert "不得翻译或改写" in sent_text
+-            metadata_path = next((tmp_path / "workflow-data" / "work").glob(
++            metadata_path = next(io_path(tmp_path / "workflow-data" / "work", force_extended=True).glob(
+                 f"{created['job']['job_id']}-1/assessment/**/analysis_meta.json",
+             ))
+             metadata = json.loads(metadata_path.read_text(encoding="utf-8"))
+@@ -482,7 +483,7 @@ def test_default_assessment_prompt_grounding_and_preset_metadata(
+                 "evidence必须为空", "缺口说明只能写入",
+             ):
+                 assert phrase in sent_text
+-            metadata_path = next((tmp_path / "workflow-data" / "work").glob(
++            metadata_path = next(io_path(tmp_path / "workflow-data" / "work", force_extended=True).glob(
+                 f"{created['job']['job_id']}-1/assessment/**/analysis_meta.json",
+             ))
+             metadata = json.loads(metadata_path.read_text(encoding="utf-8"))
+@@ -522,7 +523,7 @@ def test_collaborative_real_api_local_provider_ffmpeg_cache_and_failure_recovery
+             assert selection["status"] == "waiting_approval", (
+                 selection["error_code"], selection["error_message"],
+             )
+-            selection_meta_path = next((tmp_path / "workflow-data" / "work").glob(
++            selection_meta_path = next(io_path(tmp_path / "workflow-data" / "work", force_extended=True).glob(
+                 f"{selection['job_id']}-1/selection/**/analysis_meta.json",
+             ))
+             selection_meta = json.loads(selection_meta_path.read_text(encoding="utf-8"))
+@@ -2106,7 +2107,7 @@ def test_delete_cancels_queued_or_waiting_job_and_reclaims_only_target_project(
+                 storage_key = connection.execute(
+                     "SELECT storage_key FROM assets WHERE asset_id = ?", (asset["asset_id"],),
+                 ).fetchone()[0]
+-            stored_media = app.state.asset_service.store.resolve(storage_key)
++            stored_media = io_path(app.state.asset_service.store.resolve(storage_key))
+             assert stored_media.is_file()
+ 
+             current = _workspace(client, project["project_id"])["project"]
+@@ -2161,7 +2162,7 @@ def test_running_worker_delete_waits_for_cancellation_and_late_reply_cannot_resu
+                 storage_key = connection.execute(
+                     "SELECT storage_key FROM assets WHERE asset_id = ?", (asset["asset_id"],),
+                 ).fetchone()[0]
+-            stored_media = app.state.asset_service.store.resolve(storage_key)
++            stored_media = io_path(app.state.asset_service.store.resolve(storage_key))
+             thread = threading.Thread(target=worker.run_once)
+             thread.start()
+             try:
+@@ -2229,8 +2230,8 @@ def test_delete_completed_project_removes_approvals_artifact_and_media(
+                 artifact_key = connection.execute(
+                     "SELECT storage_key FROM artifacts WHERE project_id = ?", (project["project_id"],),
+                 ).fetchone()[0]
+-            media_path = app.state.asset_service.store.resolve(media_key)
+-            artifact_path = app.state.artifact_service.store.resolve(artifact_key)
++            media_path = io_path(app.state.asset_service.store.resolve(media_key))
++            artifact_path = io_path(app.state.artifact_service.store.resolve(artifact_key))
+             assert media_path.is_file() and artifact_path.is_file()
+             deleted = client.delete(
+                 f"/api/projects/{project['project_id']}?expected_revision={workspace['project']['project_revision']}",
+@@ -2368,7 +2369,7 @@ def test_music_mix_fade_and_missing_or_corrupt_music_fallback(
+                 storage_key = connection.execute(
+                     "SELECT storage_key FROM assets WHERE asset_id = ?", (music["asset_id"],),
+                 ).fetchone()[0]
+-            stored_music = app.state.asset_service.store.resolve(storage_key)
++            stored_music = io_path(app.state.asset_service.store.resolve(storage_key))
+             if failure_mode == "missing":
+                 stored_music.unlink()
+             else:
+diff --git a/tests/p3/test_du04_boundaries.py b/tests/p3/test_du04_boundaries.py
+index 8e651b2..f8a7e3a 100644
+--- a/tests/p3/test_du04_boundaries.py
++++ b/tests/p3/test_du04_boundaries.py
+@@ -12,6 +12,7 @@ import subprocess
+ import threading
+ from concurrent.futures import ThreadPoolExecutor
+ from pathlib import Path
++from core.filesystem import io_path
+ from typing import Any
+ 
+ import pytest
+@@ -265,7 +266,7 @@ def _stored_media_path(app: Any, asset_id: str) -> Path:
+             "SELECT storage_key FROM assets WHERE asset_id = ?", (asset_id,),
+         ).fetchone()
+     assert row is not None
+-    return app.state.asset_service.store.resolve(row["storage_key"])
++    return io_path(app.state.asset_service.store.resolve(row["storage_key"]))
+ 
+ 
+ def _set_asset_hash(app: Any, asset_id: str, content_hash: str) -> None:
+diff --git a/tests/p3/test_du04_proxy_recovery.py b/tests/p3/test_du04_proxy_recovery.py
+index cd121af..35b2708 100644
+--- a/tests/p3/test_du04_proxy_recovery.py
++++ b/tests/p3/test_du04_proxy_recovery.py
+@@ -13,6 +13,7 @@ import threading
+ import time
+ from concurrent.futures import ThreadPoolExecutor
+ from pathlib import Path
++from core.filesystem import comparison_path, io_path
+ from typing import Any
+ 
+ import pytest
+@@ -173,7 +174,7 @@ def _assert_valid_proxy(content: bytes, tmp_path: Path, label: str) -> Path:
+ 
+ 
+ def _proxy_cache_files(app: Any, project_id: str) -> list[Path]:
+-    directory = app.state.settings.proxy_root / project_id
++    directory = io_path(app.state.settings.proxy_root / project_id, force_extended=True)
+     if not directory.exists():
+         return []
+     return sorted(
+@@ -200,7 +201,7 @@ def _proxy_request_with_cookies(
+ 
+ 
+ def _staging_files(app: Any, project_id: str) -> list[Path]:
+-    directory = app.state.settings.work_root / "proxies" / project_id
++    directory = io_path(app.state.settings.work_root / "proxies" / project_id, force_extended=True)
+     if not directory.exists():
+         return []
+     return [path for path in directory.rglob("*") if path.is_file()]
+@@ -375,7 +376,7 @@ def test_proxy_staging_recovery_preserves_live_staging_active_producer_and_artif
+         _assert_valid_proxy(proxy.content, tmp_path, "staging-baseline")
+         assert worker.run_once() is False
+ 
+-        work_proxies = app.state.settings.work_root / "proxies"
++        work_proxies = io_path(app.state.settings.work_root / "proxies", force_extended=True)
+         work_proxies.mkdir(parents=True, exist_ok=True)
+         old = time.time() - 3600
+         legacy_orphan = work_proxies / "deadbeef-crash-leftover.mp4"
+@@ -431,9 +432,9 @@ def test_proxy_staging_recovery_preserves_live_staging_active_producer_and_artif
+             if label == "生成浏览器代理":
+                 staging = Path(args[-1])
+                 seen_staging.append(staging)
+-                staging.parent.mkdir(parents=True, exist_ok=True)
+-                staging.write_bytes(b"in-progress proxy output")
+-                os.utime(staging, (old, old))
++                io_path(staging.parent).mkdir(parents=True, exist_ok=True)
++                io_path(staging).write_bytes(b"in-progress proxy output")
++                os.utime(io_path(staging), (old, old))
+                 started.set()
+                 if not release.wait(timeout=20):
+                     raise RuntimeError("injected active proxy gate timeout")
+@@ -448,9 +449,9 @@ def test_proxy_staging_recovery_preserves_live_staging_active_producer_and_artif
+             try:
+                 assert started.wait(timeout=15), "proxy generation did not start"
+                 staging = seen_staging[0]
+-                assert staging.resolve().parent == (
++                assert comparison_path(staging.resolve().parent) == comparison_path((
+                     app.state.settings.work_root / "proxies" / project_id
+-                ).resolve()
++                ).resolve())
+                 assert staging.is_file()
+                 during = app.state.asset_service.reconcile_files(now=time.time())
+                 assert staging.is_file(), (during, staging)
+@@ -493,7 +494,7 @@ def test_project_delete_reclaims_project_proxy_staging_and_cache_only(
+         b_proxy_hash = _sha256(proxy_b.content)
+         artifact_b, artifact_b_bytes = _add_clip_and_export(owner, worker, pid_b, asset_b)
+ 
+-        work_proxies = app.state.settings.work_root / "proxies"
++        work_proxies = io_path(app.state.settings.work_root / "proxies", force_extended=True)
+         old = time.time() - 3600
+         legacy_orphan = work_proxies / "deadbeef-crash-leftover.mp4"
+         work_proxies.mkdir(parents=True, exist_ok=True)
+@@ -511,8 +512,8 @@ def test_project_delete_reclaims_project_proxy_staging_and_cache_only(
+         keep_b = staging_b / "project-b-leftover.mp4"
+         leftover_a.write_bytes(b"project a fresh leftover")
+         keep_b.write_bytes(b"project b fresh leftover")
+-        cache_dir_a = app.state.settings.proxy_root / pid_a
+-        cache_dir_b = app.state.settings.proxy_root / pid_b
++        cache_dir_a = io_path(app.state.settings.proxy_root / pid_a)
++        cache_dir_b = io_path(app.state.settings.proxy_root / pid_b)
+         assert cache_dir_a.exists() and cache_dir_b.exists()
+ 
+         workspace_a = _workspace(owner, pid_a)
+diff --git a/tests/p3/test_storage_callers_long_paths.py b/tests/p3/test_storage_callers_long_paths.py
+new file mode 100644
+index 0000000..3b818b4
+--- /dev/null
++++ b/tests/p3/test_storage_callers_long_paths.py
+@@ -0,0 +1,269 @@
++"""Caller-level long-path red regressions: SQLite, analysis and browser media."""
++from __future__ import annotations
++
++import hashlib
++import json
++import os
++from pathlib import Path
++import shutil
++import sqlite3
++import subprocess
++import time
++
++import pytest
++from fastapi.testclient import TestClient
++
++from core.analyzer import build_proxy, _data_uri
++from core.schemas import Source
++from server.app import create_app
++from server.config import Settings
++from server.database import Database, MigrationError
++from tests.p3.test_du04_proxy_recovery import (
++    _make_video, _project, _register, _upload,
++)
++
++
++def native(path: Path) -> Path:
++    if os.name != "nt":
++        return path
++    value = os.path.abspath(path)
++    if value.startswith("\\\\?\\"):
++        return Path(value)
++    return Path("\\\\?\\UNC\\" + value[2:] if value.startswith("\\\\") else "\\\\?\\" + value)
++
++
++def padded(root: Path, minimum: int) -> Path:
++    while len(str(root.absolute())) < minimum:
++        root /= "caller-path-segment-012345"
++    return root
++
++
++def decode(path: Path) -> dict:
++    subprocess.run(
++        ["ffmpeg", "-v", "error", "-xerror", "-i", str(native(path)), "-f", "null", "-"],
++        check=True, capture_output=True, timeout=60,
++    )
++    return json.loads(subprocess.run(
++        ["ffprobe", "-v", "error", "-show_streams", "-of", "json", str(native(path))],
++        check=True, capture_output=True, timeout=60,
++    ).stdout)
++
++
++@pytest.mark.parametrize("minimum", [215, 315])
++def test_long_database_backup_restores_committed_wal(tmp_path: Path, minimum: int) -> None:
++    settings = Settings(data_dir=padded(tmp_path / "data", minimum), secure_cookies=False)
++    database = Database(settings)
++    database.initialize()
++    with database.write() as connection:
++        connection.execute("CREATE TABLE long_path_evidence(value TEXT)")
++        connection.execute("INSERT INTO long_path_evidence VALUES ('committed')")
++    backup = database.create_backup()
++    assert len(str(backup)) > 260
++    # Verify actual recovery to a different deep pathname, not just existence.
++    restored = padded(tmp_path / "restored", 315) / "restored.sqlite3"
++    native(restored.parent).mkdir(parents=True)
++    shutil.copyfile(native(backup), native(restored))
++    with sqlite3.connect(native(restored)) as connection:
++        assert connection.execute("PRAGMA integrity_check").fetchone()[0] == "ok"
++        assert connection.execute("SELECT value FROM long_path_evidence").fetchall() == [("committed",)]
++    assert database.path == settings.database_path
++    assert not list(native(settings.backups_dir).glob("*.tmp-*"))
++
++
++def test_backup_failure_retains_source_and_previous_backup(tmp_path: Path, monkeypatch) -> None:
++    settings = Settings(data_dir=padded(tmp_path / "data", 215), secure_cookies=False)
++    database = Database(settings)
++    database.initialize()
++    previous = database.create_backup()
++    previous_hash = hashlib.sha256(native(previous).read_bytes()).hexdigest()
++    original_connect = sqlite3.connect
++
++    def fail_temporary(path, *args, **kwargs):
++        if ".tmp-" in str(path):
++            raise sqlite3.OperationalError("injected shared SQLite backup failure")
++        return original_connect(path, *args, **kwargs)
++
++    monkeypatch.setattr(sqlite3, "connect", fail_temporary)
++    with pytest.raises(MigrationError, match="backup failed") as observed:
++        database.create_backup()
++    assert isinstance(observed.value.__cause__, sqlite3.OperationalError)
++    assert "injected shared" in str(observed.value.__cause__)
++    assert hashlib.sha256(native(previous).read_bytes()).hexdigest() == previous_hash
++    assert not list(native(settings.backups_dir).glob("*.tmp-*"))
++    with database.read() as connection:
++        assert connection.execute("PRAGMA integrity_check").fetchone()[0] == "ok"
++
++
++def test_analysis_proxy_real_long_output_and_data_uri(tmp_path: Path) -> None:
++    source_path = _make_video(tmp_path / "source.mp4")
++    source_hash = hashlib.sha256(source_path.read_bytes()).hexdigest()
++    folder = padded(tmp_path / "analysis", 315)
++    source = Source("video_01", source_path, 1, True, 0, 0, 1)
++    output = build_proxy(source, folder)
++    assert output == folder / "proxy_video_01.mp4"
++    assert len(str(output)) > 300
++    streams = decode(output)["streams"]
++    assert any(item["codec_type"] == "video" for item in streams)
++    assert _data_uri(output).startswith("data:video/mp4;base64,")
++    assert hashlib.sha256(source_path.read_bytes()).hexdigest() == source_hash
++
++
++def test_browser_long_proxy_download_failure_retention_and_owner(tmp_path: Path, monkeypatch) -> None:
++    import server.assets as assets_module
++
++    source = _make_video(tmp_path / "source.mp4")
++    source_hash = hashlib.sha256(source.read_bytes()).hexdigest()
++    data = padded(tmp_path / "data", 170)
++    app = create_app(web_dist=tmp_path / "no-dist", data_dir=data, secure_cookies=False)
++    with TestClient(app, raise_server_exceptions=True) as owner, TestClient(app) as other:
++        _register(owner, "LongPathOwner")
++        _register(other, "LongPathOther")
++        project = _project(owner, "LongPathProxy")
++        asset = _upload(owner, project["project_id"], source)
++        response = owner.get(asset["media_url"] + "?proxy=1")
++        assert response.status_code == 200, response.text
++        downloaded = tmp_path / "proxy-download.mp4"
++        downloaded.write_bytes(response.content)
++        streams = decode(downloaded)["streams"]
++        video = next(item for item in streams if item["codec_type"] == "video")
++        assert (video["width"], video["height"], video["codec_name"]) == (640, 360, "h264")
++        assert other.get(asset["media_url"] + "?proxy=1").status_code == 404
++        with app.state.database.read() as connection:
++            owner_id = connection.execute(
++                "SELECT owner_id FROM projects WHERE project_id = ?", (project["project_id"],),
++            ).fetchone()[0]
++        cache, _ = app.state.asset_service.proxy_path(owner_id, project["project_id"], asset["asset_id"])
++        old_bytes = native(cache).read_bytes()
++        # Force rebuild while retaining the previously successful MP4 bytes.
++        native(cache.with_name(cache.name + ".json")).write_text("{}", encoding="utf-8")
++        def failed_render(*args, **kwargs):
++            raise RuntimeError("injected browser proxy render failure")
++        monkeypatch.setattr(assets_module, "_run", failed_render)
++        failed = owner.get(asset["media_url"] + "?proxy=1")
++        assert failed.status_code == 503 and failed.json()["code"] == "proxy_failed"
++        assert native(cache).read_bytes() == old_bytes
++        assert hashlib.sha256(source.read_bytes()).hexdigest() == source_hash
++        assert owner.get(asset["media_url"]).status_code == 200
++        staging = native(app.state.settings.work_root / "proxies" / project["project_id"])
++        assert not list(staging.glob("*.lock"))
++        assert not list(staging.glob("*.mp4"))
++
++
++@pytest.mark.parametrize("value, expected", [
++    ("C:\\short\\file", "C:\\short\\file"),
++    ("C:\\" + "segment\\" * 40 + "file", "\\\\?\\C:\\" + "segment\\" * 40 + "file"),
++    ("\\\\host\\share\\" + "segment\\" * 40 + "file",
++     "\\\\?\\UNC\\host\\share\\" + "segment\\" * 40 + "file"),
++    ("\\\\?\\C:\\existing\\file", "\\\\?\\C:\\existing\\file"),
++    ("\\\\?\\UNC\\host\\share\\file", "\\\\?\\UNC\\host\\share\\file"),
++])
++def test_pure_windows_path_vectors_on_any_host(value: str, expected: str) -> None:
++    from core.filesystem import windows_io_name
++    assert windows_io_name(value) == expected
++    assert windows_io_name(windows_io_name(value)) == expected
++
++
++@pytest.mark.parametrize("value", ["relative", "C:relative", "\\rooted", "https://host/file", "C:\\bad\x00"])
++def test_pure_path_rejects_non_filesystem_inputs(value: str) -> None:
++    from core.filesystem import windows_io_name
++    with pytest.raises(ValueError):
++        windows_io_name(value)
++
++
++def test_shared_hash_io_exception_is_not_silently_converted(tmp_path: Path, monkeypatch) -> None:
++    from server.cache import hash_file
++    original_open = Path.open
++    target = padded(tmp_path / "data", 315) / "hash.bin"
++    native(target.parent).mkdir(parents=True)
++    native(target).write_bytes(b"previous")
++    error = OSError("injected shared read failure")
++    def broken_open(path, mode="r", *args, **kwargs):
++        if path.name == "hash.bin" and mode == "rb":
++            raise error
++        return original_open(path, mode, *args, **kwargs)
++    monkeypatch.setattr(Path, "open", broken_open)
++    with pytest.raises(OSError, match="shared read failure") as observed:
++        hash_file(target)
++    assert observed.value is error
++
++
++def test_backup_failure_after_real_copy_cleans_own_pending(tmp_path: Path, monkeypatch) -> None:
++    from core.filesystem import io_path
++    settings = Settings(data_dir=padded(tmp_path / "data", 215), secure_cookies=False)
++    database = Database(settings)
++    database.initialize()
++    previous = database.create_backup()
++    previous_bytes = native(previous).read_bytes()
++    original = database._connect_raw
++    calls = 0
++    class InterruptedSnapshot(sqlite3.Connection):
++        def backup(self, target, *args, **kwargs):
++            super().backup(target, *args, **kwargs)
++            raise sqlite3.OperationalError("injected after real backup copy")
++    def connect():
++        nonlocal calls
++        calls += 1
++        if calls == 2:
++            return sqlite3.connect(io_path(database.path), factory=InterruptedSnapshot)
++        return original()
++    monkeypatch.setattr(database, "_connect_raw", connect)
++    with pytest.raises(MigrationError) as observed:
++        database.create_backup()
++    assert "after real backup copy" in str(observed.value.__cause__)
++    assert native(previous).read_bytes() == previous_bytes
++    assert not list(native(settings.backups_dir).glob("*.tmp-*"))
++
++
++def test_long_timeline_export_and_download_are_fully_decodable(tmp_path: Path) -> None:
++    from tests.p3.test_du04_proxy_recovery import _add_clip_and_export, _worker
++    source = _make_video(tmp_path / "timeline-source.mp4")
++    app = create_app(web_dist=tmp_path / "no-dist", data_dir=padded(tmp_path / "data", 215), secure_cookies=False)
++    with TestClient(app, raise_server_exceptions=True) as owner:
++        _register(owner, "LongTimelineOwner")
++        project = _project(owner, "LongTimelineExport")
++        asset = _upload(owner, project["project_id"], source)
++        _, content = _add_clip_and_export(owner, _worker(app), project["project_id"], asset)
++        downloaded = tmp_path / "timeline-download.mp4"
++        downloaded.write_bytes(content)
++        streams = decode(downloaded)["streams"]
++        video = next(item for item in streams if item["codec_type"] == "video")
++        assert (video["width"], video["height"], video["r_frame_rate"]) == (1280, 720, "30/1")
++
++
++def test_reconcile_long_orphan_really_removes_bytes_but_keeps_active(tmp_path: Path) -> None:
++    app = create_app(web_dist=tmp_path / "no-dist", data_dir=padded(tmp_path / "data", 215), secure_cookies=False)
++    with TestClient(app, raise_server_exceptions=True):
++        service = app.state.asset_service
++        orphan = app.state.settings.media_root / "orphan" / ("x" * 100 + ".mp4")
++        active = app.state.settings.work_root / "proxies" / "project" / ("a" * 32 + "-" + "b" * 32 + ".mp4")
++        dead = active.with_name("dead-" + "c" * 64 + ".mp4")
++        for path in [orphan, active, dead]:
++            native(path.parent).mkdir(parents=True, exist_ok=True)
++            native(path).write_bytes(b"synthetic staging")
++            old = time.time() - 3600
++            os.utime(native(path), (old, old))
++        service._register_proxy_staging(active)
++        try:
++            result = service.reconcile_files()
++            assert result["media_orphans_removed"] == 1
++            assert result["proxy_staging_removed"] == 1
++            assert not native(orphan).exists() and not native(dead).exists()
++            assert native(active).read_bytes() == b"synthetic staging"
++        finally:
++            service._unregister_proxy_staging(active)
++
++
++def test_real_subtitle_filter_long_quoted_filename_without_process_cwd(tmp_path: Path) -> None:
++    from core.editor import render_with_options
++    from core.schemas import Caption, Clip, EditPlan, RenderOptions
++    source = _make_video(tmp_path / "subtitle-source.mp4")
++    job = padded(tmp_path / "quote's [bracket], semicolon;", 315)
++    plan = EditPlan(
++        "campus_vlog_v1", (Clip("v1", 0, 1, "synthetic"),),
++        (Caption("v1", 0, 1, "LONG PATH CAPTION"),),
++    )
++    result = render_with_options(plan, [Source("v1", source, 1, True, 0, 0, 1)], job, RenderOptions(subtitles=True))
++    assert result.path == job / "output.mp4"
++    assert result.subtitles_vtt and "LONG PATH CAPTION" in result.subtitles_vtt
++    streams = decode(result.path)["streams"]
++    assert any(item["codec_type"] == "video" for item in streams)
+diff --git a/tests/p3/test_storage_unicode_paths.py b/tests/p3/test_storage_unicode_paths.py
+new file mode 100644
+index 0000000..d8e56aa
+--- /dev/null
++++ b/tests/p3/test_storage_unicode_paths.py
+@@ -0,0 +1,158 @@
++"""Real NTFS astral/relative storage I/O plus exact UTF-16 helper boundaries."""
++from __future__ import annotations
++
++import hashlib
++import io
++import os
++from pathlib import Path
++
++import pytest
++
++import server.storage as storage
++
++pytestmark = pytest.mark.skipif(os.name != "nt", reason="real Windows filesystem paths")
++
++
++def units(value) -> int:
++    return len(str(value).encode("utf-16-le", errors="surrogatepass")) // 2
++
++
++def native(path: Path) -> Path:
++    """Independent fixture adapter, deliberately unconditional for Windows."""
++    value = os.path.abspath(path)
++    if value.startswith("\\\\?\\"):
++        return Path(value)
++    if value.startswith("\\\\"):
++        return Path("\\\\?\\UNC\\" + value[2:])
++    return Path("\\\\?\\" + value)
++
++
++def logical(path: Path) -> Path:
++    value = str(path)
++    if value.startswith("\\\\?\\UNC\\"):
++        return Path("\\\\" + value[8:])
++    if value.startswith("\\\\?\\"):
++        return Path(value[4:])
++    return path
++
++
++def put(store, key, body):
++    return store.publish(key, io.BytesIO(body),
++                         expected_sha256=hashlib.sha256(body).hexdigest(),
++                         expected_size=len(body), chunk_size=2)
++
++
++def only(target, body):
++    assert native(target).read_bytes() == body
++    assert [p.name for p in native(target.parent).iterdir()] == [target.name]
++
++
++@pytest.fixture
++def astral_root(tmp_path):
++    # Match Reviewer's 238-code-point / 288-unit target, not a shorter workaround.
++    # Keep the Reviewer's EXACT 238/288 case whenever the unchanged tmp_path
++    # permits it. A deeper root must test a LONGER path, never relocate/shorten.
++    target_characters = max(238, len(str(tmp_path)) + 1 + 50 + len("/asset.dat") + 1)
++    padding = target_characters - len("/asset.dat") - len(str(tmp_path)) - 1 - 50
++    assert padding >= 0
++    root = tmp_path / ("\U0001f3ac" * 50 + "x" * padding)
++    target = root / "asset.dat"
++    assert len(str(target)) == target_characters and units(target) == target_characters + 50
++    assert target_characters >= 238 and units(target) >= 288
++    assert all(units(part) <= 255 for part in root.parts)
++    print({"target_characters": len(str(target)), "target_utf16_units": units(target),
++           "root_characters": len(str(root)), "root_utf16_units": units(root),
++           "component_utf16_units": units(root.name)})
++    # Preflight a separate, equally valid NTFS component. Product root stays absent.
++    probe_root = root.with_name(root.name[:-1] + "p")
++    assert len(str(probe_root)) == len(str(root)) and units(probe_root) == units(root)
++    native(probe_root).mkdir(parents=True)
++    probe = probe_root / "asset.dat"
++    native(probe).write_bytes(b"NTFS preflight")
++    assert native(probe).read_bytes() == b"NTFS preflight"
++    assert not native(root).exists()
++    return root
++
++
++def test_real_astral_metadata_preserves_old_and_cleans(astral_root, monkeypatch):
++    target = astral_root / "asset.dat"
++    assert storage.atomic_write_bytes(target, b"old") == target
++    assert storage.atomic_write_bytes(target, b"new") == target
++    only(target, b"new")
++
++    def fail_replace(*args, **kwargs):
++        raise OSError("astral injected replace failure")
++
++    monkeypatch.setattr(storage.os, "replace", fail_replace)
++    with pytest.raises(OSError, match="astral injected replace"):
++        storage.atomic_write_bytes(target, b"must not overwrite")
++    only(target, b"new")
++
++
++def test_real_astral_immutable_preserves_old_and_cleans(astral_root, monkeypatch):
++    store = storage.AtomicFileStore(astral_root)
++    target, created = put(store, "asset.dat", b"old")
++    assert created and logical(target) == astral_root / "asset.dat"
++    same, created = put(store, "asset.dat", b"old")
++    assert same == target and not created
++    with pytest.raises(OSError, match="different content"):
++        put(store, "asset.dat", b"conflict")
++    only(target, b"old")
++    with pytest.raises(OSError, match="declared size/hash"):
++        store.publish("fresh.dat", io.BytesIO(b"bad"), expected_sha256="0" * 64,
++                      expected_size=3)
++    only(target, b"old")
++
++    def fail_link(*args, **kwargs):
++        raise OSError("astral injected link failure")
++
++    monkeypatch.setattr(storage.os, "link", fail_link)
++    with pytest.raises(OSError, match="astral injected link"):
++        put(store, "fresh.dat", b"new")
++    only(target, b"old")
++
++
++@pytest.mark.parametrize("length", [247, 248, 249, 259, 260, 301])
++@pytest.mark.parametrize("kind", ["drive", "unc"])
++def test_windows_utf16_exact_boundary(length, kind):
++    start = "C:\\storage\\" if kind == "drive" else "\\\\storage-server\\share\\"
++    value = start + "\U0001f3ac" * 50
++    value += "x" * (length - units(value))
++    path = Path(value)
++    assert units(path) == length and len(str(path)) == length - 50
++    expected = path if length < 248 else native(path)
++    assert storage._io_path(path) == expected
++    assert storage._io_path(expected) == expected
++
++
++@pytest.mark.parametrize("kind", ["metadata", "immutable"])
++def test_real_long_relative_io_and_logical_returns(tmp_path, monkeypatch, kind):
++    monkeypatch.chdir(tmp_path)
++    root = Path("segment") / Path(*(["relative-storage-segment"] * 12))
++    target = root / "asset.dat"
++    assert not target.is_absolute() and units(target.absolute()) > 300
++    assert storage._io_path(target) == native(target)
++    assert storage._io_path(storage._io_path(target)) == native(target)
++    print({"kind": kind, "relative_characters": len(str(target)),
++           "absolute_utf16_units": units(target.absolute())})
++    if kind == "metadata":
++        assert storage.atomic_write_bytes(target, b"old") == target
++        assert storage.atomic_write_bytes(target, b"new") == target
++        only(target, b"new")
++    else:
++        result, created = put(storage.AtomicFileStore(root), "asset.dat", b"old")
++        assert result.is_absolute() and logical(result) == target.absolute() and created
++        again, created = put(storage.AtomicFileStore(root), "asset.dat", b"old")
++        assert again == result and not created
++        with pytest.raises(OSError, match="different content"):
++            put(storage.AtomicFileStore(root), "asset.dat", b"new")
++        only(result, b"old")
++
++
++def test_real_short_relative_unchanged(tmp_path, monkeypatch):
++    monkeypatch.chdir(tmp_path)
++    target = Path("short") / "metadata"
++    assert units(target.absolute()) < 248
++    assert storage._io_path(target) is target
++    assert storage.atomic_write_bytes(target, b"short") == target
++    assert target.read_bytes() == b"short"

@@ -1,0 +1,1586 @@
+diff --git a/server/audio_dsp.py b/server/audio_dsp.py
+index 7c85db3fa2c4b47abd33a89557b73529e4853ca0..55ea5ece92afc9001209df50ecb58ae1cb995f22 100644
+--- a/server/audio_dsp.py
++++ b/server/audio_dsp.py
+@@ -25,8 +25,8 @@ All processing uses real FFmpeg/FFprobe from PATH, strict finite typed inputs
+ known-format forced demuxers, bounded attempts/gain/ceiling, independent
+ PCM/AAC R128 remeasurement, strict JSON-safe public diagnostics (no bare
+ NaN/Infinity, no paths, no stderr/secrets), cancellation/timeout checks, a
+-single rotated working pair in the caller's isolated workdir, and atomic
+-publication only after validation.  ``normalization_type`` from loudnorm is
++private frozen source and rotated working pair, and one atomic reference
++publication after validation. ``normalization_type`` from loudnorm is
+ recorded as measurement metadata only and never used as the processing mode.
+ """
+ from __future__ import annotations
+@@ -40,18 +40,21 @@ import os
+ import queue
+ import re
+ import shutil
++import struct
+ import subprocess
+ import sys
+ import tempfile
+ import threading
+ import time
++import uuid
++from contextlib import contextmanager
+ from dataclasses import dataclass
+ from pathlib import Path
+ from typing import Any, Iterable, Literal
+ 
+ LOGGER = logging.getLogger(__name__)
+ 
+-SCHEMA_VERSION = "du07.audio_dsp.v1"
++SCHEMA_VERSION = "du07.audio_dsp.v2"
+ ALGORITHM_VERSION = "bounded_crest_normalizer_v2"
+ PRESET_ID = "du07_frozen_v1"
+ 
+@@ -104,6 +107,10 @@ STREAM_QUEUE_CHUNKS = 4
+ COMPARE_CHUNK_FRAMES = STREAM_CHUNK_BYTES // PCM_FRAME_BYTES
+ FILE_HASH_CHUNK_BYTES = 1024 * 1024
+ MAX_STDERR_CAPTURE_BYTES = 64 * 1024
++MAX_STDOUT_CAPTURE_BYTES = 64 * 1024
++MAX_INPUT_BYTES = 8 * 1024**3
++MAX_MANIFEST_BYTES = 16 * 1024
++VERSION_DIRECTORY = ".audio-versions"
+ MIN_10MS_WINDOW_FRAMES = SAMPLE_RATE // 100
+ HOP_5MS_FRAMES = SAMPLE_RATE // 200
+ STAGING_PREFIX = ".audio-dsp-"
+@@ -169,7 +176,10 @@ def _finite_number(
+ ) -> float:
+     if isinstance(value, bool) or not isinstance(value, (int, float)):
+         raise AudioDspValidationError(code, f"{name}必须为有限数值")
+-    parsed = float(value)
++    try:
++        parsed = float(value)
++    except (OverflowError, ValueError) as exc:
++        raise AudioDspValidationError(code, f"{name}必须为有限数值") from exc
+     if not math.isfinite(parsed):
+         raise AudioDspValidationError(code, f"{name}必须为有限数值")
+     if minimum is not None:
+@@ -203,7 +213,10 @@ def _parse_finite(value: Any) -> float | None:
+     if isinstance(value, bool):
+         return None
+     if isinstance(value, (int, float)):
+-        parsed = float(value)
++        try:
++            parsed = float(value)
++        except (OverflowError, ValueError):
++            return None
+         return parsed if math.isfinite(parsed) else None
+     if isinstance(value, str):
+         text = value.strip()
+@@ -531,13 +544,20 @@ def _preset_diagnostics() -> dict[str, Any]:
+     }
+ 
+ 
+-def estimate_work_bytes(samples: int) -> int:
+-    """Conservative peak bytes for one rotated PCM+AAC working pair."""
++def estimate_work_bytes(samples: int, *, input_bytes: int | None = None) -> int:
++    """Peak additional disk: frozen source, rotated pair and bounded reference.
++
++    Retained versions/orphans are counted separately as existing workdir bytes.
++    Without source size, assume canonical float stereo WAV size for planning.
++    """
+ 
+     samples = _strict_int(
+         "samples", samples, code="invalid_argument", minimum=1, maximum=MAX_NORMALIZATION_SAMPLES,
+     )
+-    return 128 + samples * 8 + max(4096, math.ceil(0.75 * samples)) + 65536
++    if input_bytes is None:
++        input_bytes = 128 + samples * PCM_FRAME_BYTES
++    _strict_int("input_bytes", input_bytes, code="invalid_argument", minimum=0, maximum=MAX_INPUT_BYTES)
++    return input_bytes + 128 + samples * 8 + max(4096, math.ceil(0.75 * samples)) + 65536 + MAX_MANIFEST_BYTES
+ 
+ 
+ @dataclass(frozen=True, slots=True)
+@@ -571,6 +591,7 @@ class NormalizationResult:
+     diagnostics: dict[str, Any]
+     pcm_output: Path | None = None
+     aac_output: Path | None = None
++    pair_manifest: Path | None = None
+ 
+     def to_dict(self) -> dict[str, Any]:
+         return _json_safe({
+@@ -635,6 +656,16 @@ class _ExecutionContext:
+         self.disk_free_bytes_checked: int | None = None
+         self.observed_staging_bytes_peak = 0
+         self.observed_staging_files_peak = 0
++        self.staging: Path | None = None
++        self.scan_limit = MAX_NORMALIZATION_SAMPLES
++        self.expected_samples: int | None = None
++        self.source_fingerprint: tuple[int, ...] | None = None
++        self.source_sha256: str | None = None
++        self.snapshot_path: Path | None = None
++        self.snapshot_bytes = 0
++        self.media_sink: tuple[str, Path, int] | None = None
++        self.published_pair: tuple[Path, Path, Path] | None = None
++        self.validated_pair_hashes: tuple[str, str] | None = None
+         self._input_tokens = {str(input_path), str(input_path.resolve())}
+         self._workdir_tokens = {str(workdir), str(workdir.resolve())}
+ 
+@@ -672,61 +703,21 @@ class _ExecutionContext:
+         return sanitized
+ 
+     def run_tool(self, stage: str, program: str, args: list[str]) -> _ToolResult:
+-        self.check()
+-        argv = [program, *[str(item) for item in args]]
+-        record = {
+-            "stage": stage,
+-            "tool": program,
+-            "argv": self.sanitize_argv(argv),
+-            "ok": False,
+-            "returncode": None,
+-            "elapsed_ms": 0.0,
+-        }
+-        started = time.perf_counter()
+-        try:
+-            proc = subprocess.Popen(
+-                argv,
+-                stdin=subprocess.DEVNULL,
+-                stdout=subprocess.PIPE,
+-                stderr=subprocess.PIPE,
+-                cwd=str(self.workdir),
+-            )
+-        except FileNotFoundError as exc:
+-            raise AudioDspValidationError(
+-                "ffmpeg_unavailable", "缺少FFmpeg或FFprobe，无法执行音频处理",
+-            ) from exc
+-        except OSError as exc:
+-            raise AudioDspValidationError(
+-                "ffmpeg_unavailable", "无法启动FFmpeg或FFprobe",
+-            ) from exc
+-        try:
+-            while True:
+-                self.check()
+-                try:
+-                    stdout, stderr = proc.communicate(timeout=0.05)
+-                    break
+-                except subprocess.TimeoutExpired:
+-                    continue
+-        except BaseException:
+-            if proc.poll() is None:
+-                proc.kill()
+-            try:
+-                proc.communicate(timeout=1.0)
+-            except Exception:
+-                pass
+-            record["returncode"] = proc.returncode
+-            record["elapsed_ms"] = round((time.perf_counter() - started) * 1000.0, 3)
+-            self.commands.append(record)
+-            raise
+-        record["returncode"] = proc.returncode
+-        record["ok"] = proc.returncode == 0
+-        record["elapsed_ms"] = round((time.perf_counter() - started) * 1000.0, 3)
+-        self.commands.append(record)
+-        if proc.returncode != 0:
+-            detail = stderr.decode("utf-8", "replace")[-2000:]
+-            LOGGER.debug("audio_dsp stage %s failed rc=%s: %s", stage, proc.returncode, detail)
+-            raise _PipelineFailure(stage, detail=detail)
+-        return _ToolResult(stdout or b"", stderr or b"", proc.returncode)
++        # Diagnostic stdout fails closed; stderr keeps a bounded tail including
++        # loudnorm JSON. Media stdout is drained by the checked disk writer.
++        output = bytearray()
++        sink = self.media_sink if self.media_sink and self.media_sink[0] == stage else None
++        with self.open_stream(stage, program, args) as stream:
++            if sink:
++                with sink[1].open("wb", buffering=0) as handle:
++                    while chunk := stream.read(STREAM_CHUNK_BYTES):
++                        _write_checked(self, handle, chunk, sink[2])
++            else:
++                while chunk := stream.read(STREAM_CHUNK_BYTES):
++                    if len(output) + len(chunk) > MAX_STDOUT_CAPTURE_BYTES:
++                        raise _PipelineFailure("tool_stdout_limit")
++                    output.extend(chunk)
++        return _ToolResult(bytes(output), bytes(stream._stderr), stream._proc.returncode)
+ 
+     def open_stream(self, stage: str, program: str, args: list[str]) -> "_CommandStream":
+         return _CommandStream(self, stage, program, [str(item) for item in args])
+@@ -740,6 +731,10 @@ class _ExecutionContext:
+             "disk_reserve_bytes": DISK_RESERVE_BYTES,
+             "observed_staging_bytes_peak": self.observed_staging_bytes_peak,
+             "observed_staging_files_peak": self.observed_staging_files_peak,
++            "snapshot_bytes": self.snapshot_bytes,
++            "max_input_bytes": MAX_INPUT_BYTES,
++            "max_manifest_bytes": MAX_MANIFEST_BYTES,
++            "hard_write_policy": "checked_before_each_write",
+         }
+ 
+     def diagnostics(self) -> dict[str, Any]:
+@@ -835,9 +830,9 @@ class _CommandStream:
+                 chunk = self._proc.stderr.read(4096)
+                 if not chunk:
+                     break
+-                if len(self._stderr) < MAX_STDERR_CAPTURE_BYTES:
+-                    remaining = MAX_STDERR_CAPTURE_BYTES - len(self._stderr)
+-                    self._stderr.extend(chunk[:remaining])
++                self._stderr.extend(chunk)
++                if len(self._stderr) > MAX_STDERR_CAPTURE_BYTES:
++                    del self._stderr[:-MAX_STDERR_CAPTURE_BYTES]
+         except Exception:
+             pass
+ 
+@@ -874,6 +869,9 @@ class _CommandStream:
+         self._finished = True
+         self._stdout_thread.join(timeout=1.0)
+         self._stderr_thread.join(timeout=1.0)
++        for handle in (self._proc.stdout, self._proc.stderr):
++            if handle is not None:
++                handle.close()
+         elapsed = round((time.perf_counter() - self._started) * 1000.0, 3)
+         self.record["returncode"] = self._proc.returncode
+         self.record["ok"] = self._proc.returncode == 0
+@@ -1265,20 +1263,59 @@ def _render_attempt(
+         "-hide_banner", "-nostdin", "-y", "-v", "error", "-xerror",
+         *demux_args, "-i", str(input_path), "-map", "0:a:0", "-vn", "-sn", "-dn",
+         "-af", filters, "-ar", str(SAMPLE_RATE), "-ac", str(CHANNELS),
+-        "-c:a", "pcm_f32le", "-f", "wav", str(output_pcm),
++        "-map_metadata", "-1", "-c:a", "pcm_f32le", "-f", "wav", "pipe:1",
+     ]
+-    ctx.run_tool(stage, "ffmpeg", args)
++    assert ctx.expected_samples is not None
++    ctx.media_sink = (stage, output_pcm, 128 + ctx.expected_samples * PCM_FRAME_BYTES)
++    try:
++        ctx.run_tool(stage, "ffmpeg", args)
++    finally:
++        ctx.media_sink = None
++    # FFmpeg cannot seek pipe:1: finalize RIFF/data/fact lengths ourselves,
++    # through the same checked writer, before any strict (-xerror) re-read.
++    with output_pcm.open("r+b", buffering=0) as handle:
++        head = handle.read(128)
++        size = os.fstat(handle.fileno()).st_size
++        if head[:4] != b"RIFF" or head[8:12] != b"WAVE":
++            raise _PipelineFailure("pcm_wave_header")
++        offset = 12
++        while offset + 8 <= len(head):
++            kind = head[offset:offset + 4]
++            chunk_size = struct.unpack_from("<I", head, offset + 4)[0]
++            if kind == b"data":
++                if size - offset - 8 != ctx.expected_samples * PCM_FRAME_BYTES:
++                    raise _PipelineFailure("pcm_sample_count_mismatch")
++                handle.seek(offset + 4)
++                _write_checked(ctx, handle, struct.pack("<I", size - offset - 8), size)
++                break
++            if kind == b"fact" and chunk_size >= 4:
++                handle.seek(offset + 8)
++                _write_checked(ctx, handle, struct.pack("<I", ctx.expected_samples), size)
++            offset += 8 + chunk_size + (chunk_size & 1)
++        else:
++            raise _PipelineFailure("pcm_wave_header")
++        handle.seek(4)
++        _write_checked(ctx, handle, struct.pack("<I", size - 8), size)
+     return filters
+ 
+ 
+ def _encode_aac(ctx: _ExecutionContext, pcm_path: Path, aac_path: Path) -> None:
++    from server.audio_dsp_mux import package_aac
++
++    assert ctx.expected_samples is not None
+     args = [
+         "-hide_banner", "-nostdin", "-y", "-v", "error", "-xerror",
+         "-f", "wav", "-i", str(pcm_path), "-map", "0:a:0", "-vn", "-sn", "-dn",
+         "-c:a", "aac", "-b:a", AAC_BITRATE, "-ar", str(SAMPLE_RATE), "-ac", str(CHANNELS),
+-        "-f", "ipod", str(aac_path),
++        "-map_metadata", "-1", "-profile:a", "aac_low", "-f", "adts", "pipe:1",
+     ]
+-    ctx.run_tool("encode_aac", "ffmpeg", args)
++    cap = max(4096, math.ceil(0.75 * ctx.expected_samples)) + 65536
++    try:
++        with ctx.open_stream("encode_aac", "ffmpeg", args) as stream, aac_path.open("wb", buffering=0) as handle:
++            package_aac(stream, handle, ctx.expected_samples,
++                        lambda f, data: _write_checked(ctx, f, data, cap))
++    except ValueError as exc:
++        raise _PipelineFailure("aac_packaging", detail="invalid bounded AAC packets") from exc
+ 
+ 
+ def _hash_file_streaming(ctx: _ExecutionContext, path: Path) -> str:
+@@ -1327,7 +1364,7 @@ def _track_staging(
+             raise _PipelineFailure("staging_stat", detail="cannot stat staging file") from exc
+     ctx.observed_staging_files_peak = max(ctx.observed_staging_files_peak, len(files))
+     ctx.observed_staging_bytes_peak = max(ctx.observed_staging_bytes_peak, total)
+-    if len(files) > 2:
++    if len(files) > 3:
+         raise _PipelineFailure("work_files_exceeded")
+     if existing_bytes_before + total > quota_bytes:
+         raise AudioDspResourceError(
+@@ -1336,6 +1373,131 @@ def _track_staging(
+     return total
+ 
+ 
++def _write_checked(ctx: _ExecutionContext, handle: Any, data: bytes, cap: int) -> None:
++    """Only disk writer: reject BEFORE extending any file."""
++    ctx.check()
++    size = os.fstat(handle.fileno()).st_size
++    end = handle.tell() + len(data)
++    if end > cap:
++        raise AudioDspResourceError("output_size_limit", "音频输出超过已验证内容的硬上限")
++    growth = max(0, end - size)
++    if ctx.quota_bytes is not None and _directory_size(ctx.workdir) + growth > ctx.quota_bytes:
++        raise AudioDspResourceError("workdir_quota_exceeded", "工作目录配额不足，未写入超额内容")
++    if _disk_free_bytes(ctx.workdir) < growth + DISK_RESERVE_BYTES:
++        raise AudioDspResourceError("insufficient_disk_space", "磁盘剩余空间不足，已停止写入")
++    try:
++        written = handle.write(data)
++        if written != len(data):
++            raise OSError("short write")
++    except OSError as exc:
++        raise AudioDspResourceError("write_failed", "无法写入私有音频工作文件") from exc
++    if ctx.staging is not None and ctx.quota_bytes is not None:
++        _track_staging(ctx, ctx.staging, ctx.workdir, 0, ctx.quota_bytes)
++
++
++def _fingerprint(stat: os.stat_result) -> tuple[int, ...]:
++    # Python/Windows stat and fstat disagree about ctime (creation vs change).
++    # Use file identity, size and nanosecond mtime AND the full bounded SHA below.
++    return (stat.st_dev, stat.st_ino, stat.st_size, stat.st_mtime_ns)
++
++
++def _source_changed() -> AudioDspValidationError:
++    return AudioDspValidationError("input_changed", "输入音频在处理期间发生变化，未发布输出")
++
++
++def _freeze_source(ctx: _ExecutionContext, destination: Path, size: int) -> str:
++    digest = hashlib.sha256()
++    try:
++        with ctx.input_path.open("rb") as source, destination.open("xb", buffering=0) as target:
++            fingerprint = _fingerprint(os.fstat(source.fileno()))
++            if fingerprint != _fingerprint(ctx.input_path.stat()) or fingerprint[2] != size:
++                raise _source_changed()
++            copied = 0
++            while chunk := source.read(min(FILE_HASH_CHUNK_BYTES, size - copied + 1)):
++                if copied + len(chunk) > size:
++                    raise _source_changed()
++                _write_checked(ctx, target, chunk, size)
++                copied += len(chunk)
++                digest.update(chunk)
++            if copied != size or _fingerprint(os.fstat(source.fileno())) != fingerprint:
++                raise _source_changed()
++            if _fingerprint(ctx.input_path.stat()) != fingerprint:
++                raise _source_changed()
++        ctx.source_fingerprint = fingerprint
++        ctx.source_sha256 = digest.hexdigest()
++        ctx.snapshot_bytes = size
++        ctx.snapshot_path = destination
++        _verify_source(ctx)
++        return digest.hexdigest()
++    except OSError as exc:
++        raise AudioDspValidationError("media_unreadable", "无法安全冻结输入音频") from exc
++
++
++def _verify_source(ctx: _ExecutionContext) -> None:
++    """Identity and bounded full digest recheck; only the snapshot is processed."""
++    digest = hashlib.sha256()
++    try:
++        with ctx.input_path.open("rb") as source:
++            if _fingerprint(os.fstat(source.fileno())) != ctx.source_fingerprint:
++                raise _source_changed()
++            if _fingerprint(ctx.input_path.stat()) != ctx.source_fingerprint:
++                raise _source_changed()
++            count = 0
++            assert ctx.source_fingerprint is not None
++            size = ctx.source_fingerprint[2]
++            while chunk := source.read(min(FILE_HASH_CHUNK_BYTES, size - count + 1)):
++                ctx.check()
++                count += len(chunk)
++                if count > size:
++                    raise _source_changed()
++                digest.update(chunk)
++            if count != size or digest.hexdigest() != ctx.source_sha256:
++                raise _source_changed()
++            if (_fingerprint(os.fstat(source.fileno())) != ctx.source_fingerprint
++                    or _fingerprint(ctx.input_path.stat()) != ctx.source_fingerprint):
++                raise _source_changed()
++    except OSError as exc:
++        raise _source_changed() from exc
++
++
++@contextmanager
++def _workdir_guard(workdir: Path):
++    """Kernel-owned lock: released on process death, no stale-lock deletion."""
++    if os.name == "nt":
++        import ctypes
++        kernel = ctypes.WinDLL("kernel32", use_last_error=True)
++        kernel.CreateFileW.argtypes = [ctypes.c_wchar_p, ctypes.c_ulong, ctypes.c_ulong,
++                                      ctypes.c_void_p, ctypes.c_ulong, ctypes.c_ulong, ctypes.c_void_p]
++        kernel.CreateFileW.restype = ctypes.c_void_p
++        kernel.CloseHandle.argtypes = [ctypes.c_void_p]
++        lock_path = workdir / ".audio.lock"
++        if lock_path.is_symlink():
++            raise AudioDspResourceError("workdir_lock_failed", "音频目录锁路径无效")
++        # No sharing, delete on close/process death, open reparse point itself.
++        # Unlike a recursive named mutex, this also rejects same-thread reentry
++        # and works across Windows logon sessions without a stale-lock protocol.
++        handle = kernel.CreateFileW(str(lock_path), 0xc0010000, 0, None, 4,
++                                    0x04000000 | 0x00200000 | 0x100, None)
++        if handle == ctypes.c_void_p(-1).value:
++            code = "workdir_busy" if ctypes.get_last_error() in (32, 33) else "workdir_lock_failed"
++            raise AudioDspResourceError(code, "无法独占隔离音频工作目录")
++        try:
++            yield
++        finally:
++            kernel.CloseHandle(handle)
++    else:
++        import fcntl
++        with (workdir / ".audio.lock").open("a+b") as handle:
++            try:
++                fcntl.flock(handle, fcntl.LOCK_EX | fcntl.LOCK_NB)
++            except OSError as exc:
++                raise AudioDspResourceError("workdir_busy", "隔离音频工作目录正被使用") from exc
++            try:
++                yield
++            finally:
++                fcntl.flock(handle, fcntl.LOCK_UN)
++
++
+ # ---------------------------------------------------------------------------
+ # Streaming PCM scans and pair comparisons
+ # ---------------------------------------------------------------------------
+@@ -1374,6 +1536,12 @@ def _scan_pcm_stream(
+                 break
+             if len(raw) % PCM_FRAME_BYTES:
+                 raise _PipelineFailure(stage, detail="odd raw PCM frame bytes")
++            limit = ctx.scan_limit if stage == "scan_input_canonical" else (ctx.expected_samples or MAX_NORMALIZATION_SAMPLES) + 2048
++            if acc["samples"] + len(raw) // PCM_FRAME_BYTES > limit:
++                if stage == "scan_input_canonical":
++                    code = "input_too_long" if limit == MAX_NORMALIZATION_SAMPLES else "input_sample_count_mismatch"
++                    raise AudioDspValidationError(code, "输入音频解码样本超过允许上限")
++                raise _PipelineFailure("decoded_sample_limit")
+             digest.update(raw)
+             values = array.array("f")
+             values.frombytes(raw)
+@@ -1857,20 +2025,138 @@ def _make_result(
+         output_aac_decoded_samples=output_aac_decoded_samples,
+         dynamic_processing=_json_safe(dynamic_processing),
+         diagnostics=_json_safe(diagnostics),
+-        pcm_output=pcm_output,
+-        aac_output=aac_output,
++        pcm_output=ctx.published_pair[0] if ctx and ctx.published_pair else pcm_output,
++        aac_output=ctx.published_pair[1] if ctx and ctx.published_pair else aac_output,
++        pair_manifest=ctx.published_pair[2] if ctx and ctx.published_pair else None,
+     )
+ 
+ 
++def _sync_directory(path: Path) -> None:
++    if os.name != "nt":
++        fd = os.open(path, os.O_RDONLY)
++        try:
++            os.fsync(fd)
++        finally:
++            os.close(fd)
++
++
++@contextmanager
++def _source_commit_guard(ctx: _ExecutionContext):
++    """Fence source writes/deletes during final verification + commit on Windows.
++
++    Processing always uses the private snapshot. This short guard additionally
++    closes the final source-verification/commit race on the tested NTFS platform.
++    POSIX callers must coordinate source writers; POSIX advisory locks cannot
++    fence an uncooperative atomic path replacement.
++    """
++    if os.name != "nt":
++        yield
++        return
++    import ctypes
++    kernel = ctypes.WinDLL("kernel32", use_last_error=True)
++    kernel.CreateFileW.argtypes = [ctypes.c_wchar_p, ctypes.c_ulong, ctypes.c_ulong,
++                                  ctypes.c_void_p, ctypes.c_ulong, ctypes.c_ulong, ctypes.c_void_p]
++    kernel.CreateFileW.restype = ctypes.c_void_p
++    kernel.CloseHandle.argtypes = [ctypes.c_void_p]
++    # GENERIC_READ, FILE_SHARE_READ only, OPEN_EXISTING.
++    handle = kernel.CreateFileW(str(ctx.input_path), 0x80000000, 1, None, 3, 0x80, None)
++    if handle == ctypes.c_void_p(-1).value:
++        raise _source_changed()
++    try:
++        yield
++    finally:
++        kernel.CloseHandle(handle)  # Cleanup cannot turn a committed pair into failure.
++
++
++def resolve_audio_pair(manifest: str | os.PathLike[str]) -> tuple[Path, Path]:
++    """Resolve one bounded immutable pair reference."""
++    ref = Path(manifest)
++    try:
++        if ref.is_symlink():
++            raise ValueError("reference is a symlink")
++        with ref.open("rb") as handle:
++            raw = handle.read(MAX_MANIFEST_BYTES + 1)
++        if len(raw) > MAX_MANIFEST_BYTES:
++            raise ValueError("manifest too large")
++        data = json.loads(raw)
++        version = data["version"]
++        if data["schema"] != "du07.audio_pair.v2" or not re.fullmatch(r"[0-9a-f]{32}", version):
++            raise ValueError("manifest schema")
++        root = ref.parent / VERSION_DIRECTORY / version
++        if root.is_symlink() or not root.is_dir() or root.resolve() != root.absolute():
++            raise ValueError("invalid immutable version")
++        pair = (root / "pcm.wav", root / "aac.m4a")
++        for kind, path in zip(("pcm", "aac"), pair):
++            if path.is_symlink() or not path.is_file():
++                raise ValueError("incomplete immutable version")
++            if path.stat().st_size != data[kind]["bytes"]:
++                raise ValueError("incomplete immutable version")
++        return pair
++    except (OSError, KeyError, TypeError, ValueError) as exc:
++        raise AudioDspValidationError("invalid_pair_reference", "音频版本引用无效或不完整") from exc
++
++
+ def _publish_pair(ctx: _ExecutionContext, staging_pcm: Path, staging_aac: Path, output_pcm: Path, output_aac: Path) -> None:
+     ctx.check()
+     if not staging_pcm.is_file() or not staging_aac.is_file():
+         raise AudioDspError("publish_failed", "归一化输出文件不完整，未发布")
++    # The legacy destination names are logical names only. They and any old
++    # files remain untouched. Only the small reference is replaceable.
++    version = uuid.uuid4().hex
++    root = output_pcm.parent / VERSION_DIRECTORY
++    destination = root / version
++    reference = output_pcm.with_name(output_pcm.name + ".pair.json")
++    temporary_reference = output_pcm.parent / (".audio-ref-" + version)
++    committed = False
+     try:
+-        os.replace(staging_pcm, output_pcm)
+-        os.replace(staging_aac, output_aac)
++        for target in (output_pcm, output_aac, reference):
++            if _validate_output_target(target, ctx.workdir, ctx.input_path, target.name) != target:
++                raise AudioDspValidationError("invalid_output_path", "音频输出父目录在处理期间发生变化")
++        if root.is_symlink() or reference.is_symlink():
++            raise AudioDspValidationError("invalid_output_path", "音频版本目录或引用不能是符号链接")
++        root.mkdir(exist_ok=True)
++        destination.mkdir()
++        pcm, aac = destination / "pcm.wav", destination / "aac.m4a"
++        os.replace(staging_pcm, pcm)
++        ctx.check()
++        os.replace(staging_aac, aac)
++        members: dict[str, dict[str, Any]] = {}
++        for kind, path in (("pcm", pcm), ("aac", aac)):
++            with path.open("r+b") as handle:
++                os.fsync(handle.fileno())
++            members[kind] = {"bytes": path.stat().st_size, "sha256": _hash_file_streaming(ctx, path)}
++        if ctx.validated_pair_hashes != (members["pcm"]["sha256"], members["aac"]["sha256"]):
++            raise AudioDspError("publish_failed", "已验证音频内容在发布前发生变化")
++        _sync_directory(destination)
++        _sync_directory(root)
++        payload = json.dumps(
++            {"schema": "du07.audio_pair.v2", "version": version,
++             "input_sha256": ctx.source_sha256, "samples": ctx.expected_samples, **members},
++            allow_nan=False, separators=(",", ":"),
++        ).encode("utf-8")
++        if len(payload) > MAX_MANIFEST_BYTES:
++            raise AudioDspError("publish_failed", "音频版本引用超过固定大小上限")
++        with temporary_reference.open("xb", buffering=0) as handle:
++            _write_checked(ctx, handle, payload, MAX_MANIFEST_BYTES)
++            os.fsync(handle.fileno())
++        if ctx.snapshot_path is None or _hash_file_streaming(ctx, ctx.snapshot_path) != ctx.source_sha256:
++            raise _source_changed()
++        with _source_commit_guard(ctx):
++            _verify_source(ctx)
++            ctx.check()  # Last cancellable operation; the following syscall wins a race.
++            os.replace(temporary_reference, reference)  # THE linearization point.
++            committed = True
++            ctx.published_pair = (pcm, aac, reference)
++            # There is intentionally no fallible/cancellable media work after commit.
+     except OSError as exc:
+-        raise AudioDspError("publish_failed", "无法将归一化输出写入目标位置") from exc
++        raise AudioDspError("publish_failed", "无法原子发布音频版本引用，旧版本保持不变") from exc
++    finally:
++        if not committed:
++            try:
++                temporary_reference.unlink(missing_ok=True)
++            except OSError:
++                pass  # A crash/locked orphan is never a consumable reference.
++            shutil.rmtree(destination, ignore_errors=True)
+ 
+ 
+ # ---------------------------------------------------------------------------
+@@ -1892,10 +2178,12 @@ def normalize_audio(
+ ) -> NormalizationResult:
+     """Normalize one audio file into validated 48 kHz stereo PCM+AAC outputs.
+ 
+-    See the module docstring and ``docs/evidence/DU-07/dsp-implementation/contract.md``
+-    for the frozen algorithm, safety gates, authorization boundary and result
+-    schema.  Failed/unauthorised/unmeasurable/over-limit runs never publish or
+-    overwrite existing output targets.
++    The original D1 algorithm remains frozen. The internal v2 publication,
++    snapshot, quota and migration addendum is in
++    ``docs/evidence/DU-07/dsp-review-fixes-20261216/contract-v2.md``.
++    Output path arguments are logical naming hints, NEVER mutable destinations.
++    Consume result.pcm_output/result.aac_output or resolve ONE result.pair_manifest
++    read. Failures never change the prior reference or any historical media.
+     """
+ 
+     input_p = _validate_input_path(input_path)
+@@ -1930,7 +2218,23 @@ def normalize_audio(
+         cancel_event=cancel, timeout_s=timeout, workdir=workdir_p, input_path=input_p,
+     )
+     staging_dir: Path | None = None
++    guard = _workdir_guard(workdir_p)
++    guard_entered = False
+     try:
++        guard.__enter__()
++        guard_entered = True
++        ctx.check()
++        existing_bytes = _directory_size(workdir_p)
++        source_bytes = input_p.stat().st_size
++        if source_bytes > MAX_INPUT_BYTES:
++            raise AudioDspValidationError("input_too_large", "输入音频超过固定字节上限")
++        if existing_bytes + source_bytes + MAX_MANIFEST_BYTES > quota:
++            raise AudioDspResourceError("workdir_quota_exceeded", "工作目录剩余配额不足以冻结输入")
++        if _disk_free_bytes(workdir_p) < source_bytes + DISK_RESERVE_BYTES:
++            raise AudioDspResourceError("insufficient_disk_space", "磁盘剩余空间不足以冻结输入")
++        ctx.quota_bytes = quota
++        ctx.existing_bytes_before = existing_bytes
++        ctx.scan_limit = expected if expected is not None else MAX_NORMALIZATION_SAMPLES
+         for tool_name, stage in (("ffmpeg", "version_ffmpeg"), ("ffprobe", "version_ffprobe")):
+             version_result = ctx.run_tool(stage, tool_name, ["-version"])
+             first_line = (
+@@ -1939,12 +2243,11 @@ def normalize_audio(
+             )
+             ctx.tool_versions[tool_name] = first_line
+ 
+-        try:
+-            input_sha256 = _hash_file_streaming(ctx, input_p)
+-        except _PipelineFailure as exc:
+-            raise AudioDspValidationError(
+-                "media_unreadable", "无法读取输入音频或缺少可用音轨",
+-            ) from exc
++        staging_dir = Path(tempfile.mkdtemp(prefix=STAGING_PREFIX, dir=str(workdir_p)))
++        ctx.staging = staging_dir
++        snapshot = staging_dir / ("source" + input_p.suffix)
++        input_sha256 = _freeze_source(ctx, snapshot, source_bytes)
++        input_p = snapshot  # All later probes/scans/renders read ONLY this content.
+         demux_args = _input_demux_args(input_p)
+         try:
+             input_probe, channels, _input_rate = _probe_input(ctx, input_p, demux_args)
+@@ -1971,16 +2274,16 @@ def normalize_audio(
+                 "input_sample_count_mismatch", "输入音频规范化后的样本数与预期不一致",
+             )
+         expected_n = input_samples if expected is None else expected
++        ctx.expected_samples = expected_n
+         canonical_sha = input_stats["stream_sha256"]
+ 
+-        existing_bytes = _directory_size(workdir_p)
+-        estimated = estimate_work_bytes(input_samples)
++        estimated = estimate_work_bytes(input_samples, input_bytes=source_bytes)
+         disk_free = _disk_free_bytes(workdir_p)
+         if existing_bytes + estimated > quota:
+             raise AudioDspResourceError(
+                 "workdir_quota_exceeded", "工作目录剩余配额不足以安全完成归一化",
+             )
+-        if disk_free < estimated + DISK_RESERVE_BYTES:
++        if disk_free < estimated - source_bytes + DISK_RESERVE_BYTES:
+             raise AudioDspResourceError(
+                 "insufficient_disk_space", "磁盘可用空间不足以安全完成归一化",
+             )
+@@ -2050,7 +2353,6 @@ def normalize_audio(
+             report["fidelity_claim"] = "bypass_no_gain_no_limiter"
+             report["limiter_parameters"] = None
+             report["bypass_reason"] = bypass_reason
+-            staging_dir = Path(tempfile.mkdtemp(prefix=STAGING_PREFIX, dir=str(workdir_p)))
+             slot_pcm = staging_dir / "attempt-a.wav"
+             slot_aac = staging_dir / "attempt-a.m4a"
+             try:
+@@ -2103,6 +2405,7 @@ def normalize_audio(
+                     "aac_samples": aac_stats["samples"],
+                     "bypass_canonical_stream_match": True,
+                 }
++                ctx.validated_pair_hashes = (pcm_file_sha, aac_file_sha)
+                 _publish_pair(ctx, slot_pcm, slot_aac, output_pcm, output_aac)
+                 final_output["published"] = True
+                 return _make_result(
+@@ -2167,7 +2470,6 @@ def normalize_audio(
+                 **common,
+             )
+ 
+-        staging_dir = Path(tempfile.mkdtemp(prefix=STAGING_PREFIX, dir=str(workdir_p)))
+         attempts: list[dict[str, Any]] = []
+         mode = requested_mode
+         if mode == "linear_gain":
+@@ -2502,6 +2804,7 @@ def normalize_audio(
+             "aac_decoded_stream_sha256": last_attempt["aac_decoded_stream_sha256"],
+             "aac_samples": last_attempt["aac_samples"],
+         }
++        ctx.validated_pair_hashes = (last_attempt["pcm_file_sha256"], last_attempt["aac_file_sha256"])
+         _publish_pair(ctx, last_slot_pcm, last_slot_aac, output_pcm, output_aac)
+         final_output["published"] = True
+         return _make_result(
+@@ -2519,3 +2822,5 @@ def normalize_audio(
+     finally:
+         if staging_dir is not None:
+             shutil.rmtree(staging_dir, ignore_errors=True)
++        if guard_entered:
++            guard.__exit__(None, None, None)
+diff --git a/server/audio_dsp_mux.py b/server/audio_dsp_mux.py
+new file mode 100644
+index 0000000000000000000000000000000000000000..5717745c8cbd7bfc7b549c43aceb5d51dd79ffd6
+--- /dev/null
++++ b/server/audio_dsp_mux.py
+@@ -0,0 +1,102 @@
++"""Bounded AAC-LC ADTS to M4A packaging for the private DSP pipeline."""
++from __future__ import annotations
++
++import array
++import struct
++import sys
++from typing import Any, Callable
++
++
++def _u32(*values: int) -> bytes:
++    return struct.pack(">" + "I" * len(values), *values)
++
++
++def _box(kind: bytes, data: bytes) -> bytes:
++    return _u32(8 + len(data)) + kind + data
++
++
++def _full(kind: bytes, data: bytes, flags: int = 0) -> bytes:
++    return _box(kind, _u32(flags) + data)
++
++
++def _descriptor(tag: int, data: bytes) -> bytes:
++    if len(data) >= 128:
++        raise ValueError("oversized AAC descriptor")
++    return bytes((tag, len(data))) + data
++
++
++_MATRIX = _u32(0x10000, 0, 0, 0, 0x10000, 0, 0, 0, 0x40000000)
++
++
++def _moov(sizes: array.array, samples: int, data_offset: int) -> bytes:
++    count = len(sizes)
++    media_samples = samples + 1024
++    last_duration = media_samples - (count - 1) * 1024
++    if not 1 <= last_duration <= 1024:
++        raise ValueError("AAC encoder packet count/priming mismatch")
++    mvhd = _full(b"mvhd", _u32(0, 0, 48000, samples, 0x10000)
++                 + struct.pack(">H", 0x100) + b"\0" * 10 + _MATRIX + b"\0" * 24 + _u32(2))
++    tkhd = _full(b"tkhd", _u32(0, 0, 1, 0, samples) + b"\0" * 8
++                 + struct.pack(">hhhh", 0, 0, 0x100, 0) + _MATRIX + _u32(0, 0), 3)
++    edts = _box(b"edts", _full(b"elst", _u32(1, samples, 1024) + struct.pack(">hh", 1, 0)))
++    mdhd = _full(b"mdhd", _u32(0, 0, 48000, media_samples) + struct.pack(">HH", 0x55c4, 0))
++    hdlr = _full(b"hdlr", _u32(0) + b"soun" + b"\0" * 12 + b"Audio\0")
++    asc = b"\x11\x90"  # AAC LC, 48kHz, stereo.
++    decoder = _descriptor(4, b"\x40\x15\x00\x00\x00" + _u32(192000, 192000)
++                          + _descriptor(5, asc))
++    esds = _full(b"esds", _descriptor(3, b"\x00\x01\x00" + decoder + _descriptor(6, b"\x02")))
++    mp4a = _box(b"mp4a", b"\0" * 6 + struct.pack(">H", 1) + b"\0" * 8
++                + struct.pack(">HHHHI", 2, 16, 0, 0, 48000 << 16) + esds)
++    stsd = _full(b"stsd", _u32(1) + mp4a)
++    entries = [(count - 1, 1024), (1, last_duration)] if last_duration != 1024 else [(count, 1024)]
++    stts = _full(b"stts", _u32(len(entries)) + b"".join(_u32(*entry) for entry in entries))
++    stsc = _full(b"stsc", _u32(1, 1, count, 1))
++    big_endian_sizes = array.array("I", sizes)
++    if sys.byteorder == "little":
++        big_endian_sizes.byteswap()
++    stsz = _full(b"stsz", _u32(0, count) + big_endian_sizes.tobytes())
++    stco = _full(b"stco", _u32(1, data_offset))
++    stbl = _box(b"stbl", stsd + stts + stsc + stsz + stco)
++    dref = _full(b"dref", _u32(1) + _full(b"url ", b"", 1))
++    minf = _box(b"minf", _full(b"smhd", b"\0" * 4) + _box(b"dinf", dref) + stbl)
++    mdia = _box(b"mdia", mdhd + hdlr + minf)
++    return _box(b"moov", mvhd + _box(b"trak", tkhd + edts + mdia))
++
++
++def package_aac(stream: Any, handle: Any, samples: int,
++                write: Callable[[Any, bytes], None]) -> None:
++    """Drain a fixed AAC-LC ADTS stream into a seekable M4A."""
++    write(handle, _box(b"ftyp", b"M4A " + _u32(0x200) + b"M4A isomiso2"))
++    mdat_offset = handle.tell()
++    write(handle, _u32(1) + b"mdat" + struct.pack(">Q", 16))
++    data_offset = handle.tell()
++    sizes = array.array("I")
++    max_packets = (samples + 1023) // 1024 + 1
++    while True:
++        header = stream.read(7)
++        if not header:
++            break
++        if len(header) != 7 or header[0] != 0xff or (header[1] & 0xf6) != 0xf0:
++            raise ValueError("invalid ADTS packet header")
++        if not (header[1] & 1):
++            raise ValueError("unexpected ADTS CRC")
++        profile = (header[2] >> 6) + 1
++        rate_index = (header[2] >> 2) & 15
++        channels = ((header[2] & 1) << 2) | (header[3] >> 6)
++        length = ((header[3] & 3) << 11) | (header[4] << 3) | (header[5] >> 5)
++        if profile != 2 or rate_index != 3 or channels != 2 or header[6] & 3 or length <= 7:
++            raise ValueError("unexpected AAC codec configuration")
++        if len(sizes) >= max_packets:
++            raise ValueError("AAC packet count exceeds validated samples")
++        payload = stream.read(length - 7)
++        if len(payload) != length - 7:
++            raise ValueError("truncated ADTS packet")
++        write(handle, payload)
++        sizes.append(len(payload))
++    if not sizes:
++        raise ValueError("empty AAC output")
++    end = handle.tell()
++    handle.seek(mdat_offset + 8)
++    write(handle, struct.pack(">Q", end - mdat_offset))
++    handle.seek(end)
++    write(handle, _moov(sizes, samples, data_offset))
+diff --git a/tests/p3/test_du07_dsp_normalize.py b/tests/p3/test_du07_dsp_normalize.py
+index f2245682b6f499d5893ce1ad99a8fcea8ab1ba6e..6704725f35fbdd32dd3d8002f1609205abdbe09c 100644
+--- a/tests/p3/test_du07_dsp_normalize.py
++++ b/tests/p3/test_du07_dsp_normalize.py
+@@ -314,6 +314,9 @@ def assert_success_checks(result, expected_samples: int) -> None:
+     assert result.outputs_published is True
+     assert result.pcm_output is not None and result.pcm_output.exists()
+     assert result.aac_output is not None and result.aac_output.exists()
++    assert result.pair_manifest is not None
++    assert audio_dsp.resolve_audio_pair(result.pair_manifest) == (result.pcm_output, result.aac_output)
++    assert result.pcm_output.parent == result.aac_output.parent
+     fo = result.final_output
+     assert fo is not None
+     assert fo["pcm_samples"] == expected_samples
+@@ -1054,15 +1057,16 @@ def test_resource_estimate_and_observed_staging_peak_are_bounded(media_root, tmp
+     assert result.status == "target_met"
+     resource = result.diagnostics["resource"]
+     n = result.input_samples
+-    expected_estimate = 128 + 8 * n + max(4096, math.ceil(0.75 * n)) + 65536
++    expected_estimate = source.stat().st_size + 128 + 8 * n + max(4096, math.ceil(0.75 * n)) + 65536 + audio_dsp.MAX_MANIFEST_BYTES
+     assert resource["estimated_peak_bytes"] == expected_estimate
+-    assert resource["observed_staging_files_peak"] == 2
++    assert resource["observed_staging_files_peak"] == 3
++    assert resource["snapshot_bytes"] == source.stat().st_size
+     assert 0 < resource["observed_staging_bytes_peak"] <= resource["estimated_peak_bytes"]
+     total = sum(float(p.stat().st_size) for p in (result.pcm_output, result.aac_output))
+     assert resource["observed_staging_bytes_peak"] >= max(
+         result.pcm_output.stat().st_size, result.aac_output.stat().st_size
+     )
+-    assert resource["observed_staging_bytes_peak"] <= total + 1024
++    assert resource["observed_staging_bytes_peak"] <= total + source.stat().st_size + 1024
+     assert total <= resource["estimated_peak_bytes"] + 1024 * 1024
+ 
+ 
+diff --git a/tests/p3/test_du07_dsp_review_fixes.py b/tests/p3/test_du07_dsp_review_fixes.py
+new file mode 100644
+index 0000000000000000000000000000000000000000..0d7c49e088b079bf7730d1c1d58a79fc1172b3a4
+--- /dev/null
++++ b/tests/p3/test_du07_dsp_review_fixes.py
+@@ -0,0 +1,726 @@
++"""Strict R001-R003 regressions. Fault hooks coordinate real FFmpeg/OS I/O.
++
++No mocks of successful DSP, no private media, ports, providers or dependencies.
++Set AICLIP_DSP_FIX_EVIDENCE to retain JSON/commands outside media basetemp.
++"""
++from __future__ import annotations
++
++import ctypes
++import hashlib
++import json
++import os
++from pathlib import Path
++import re
++import stat
++import subprocess
++import sys
++import threading
++import time
++
++import pytest
++
++ROOT = Path(__file__).resolve().parents[2]
++sys.path.insert(0, str(ROOT))
++from server import audio_dsp as dsp
++
++CONFIG = dsp.NormalizationConfig(mode="normalize")
++
++
++def emit(name, **facts):
++    root = os.environ.get("AICLIP_DSP_FIX_EVIDENCE")
++    if root:
++        directory = Path(root)
++        directory.mkdir(parents=True, exist_ok=True)
++        safe_name = re.sub(r"[^a-zA-Z0-9_.-]", "_", name)
++        if len(safe_name) > 150:
++            safe_name = safe_name[:130] + "-" + hashlib.sha256(name.encode()).hexdigest()[:16]
++        (directory / (safe_name + ".json")).write_text(
++            json.dumps(facts, indent=2, allow_nan=False), encoding="utf-8")
++
++
++@pytest.fixture(autouse=True)
++def capture_commands(request, monkeypatch):
++    popen = subprocess.Popen
++    children = []
++
++    def track(*args, **kwargs):
++        child = popen(*args, **kwargs)
++        children.append((args[0] if args else kwargs["args"], child))
++        return child
++
++    monkeypatch.setattr(subprocess, "Popen", track)
++    yield
++    emit("commands-" + request.node.name,
++         children=[dict(argv=[str(t) for t in argv], pid=child.pid, rc=child.poll())
++                   for argv, child in children])
++    assert all(child.poll() is not None for _, child in children)
++
++
++def make(path, seconds=1, expr="0.1*sin(2*PI*440*t)"):
++    child = subprocess.run(
++        ["ffmpeg", "-nostdin", "-hide_banner", "-v", "error", "-y",
++         "-f", "lavfi", "-i", f"aevalsrc={expr}:s=48000:d={seconds}",
++         "-ac", "2", "-c:a", "pcm_f32le", "-f", "wav", str(path)],
++        capture_output=True, timeout=60)
++    assert child.returncode == 0, child.stderr
++    return path
++
++
++def sha(path):
++    digest = hashlib.sha256()
++    with path.open("rb") as handle:
++        for chunk in iter(lambda: handle.read(1024 * 1024), b""):
++            digest.update(chunk)
++    return digest.hexdigest()
++
++
++@pytest.fixture
++def case(tmp_path):
++    source = make(tmp_path / "input.wav")
++    work = tmp_path / "work"
++    work.mkdir()
++    (work / "normalized.wav").write_bytes(b"legacy-last-good-pcm")
++    (work / "normalized.m4a").write_bytes(b"legacy-last-good-aac")
++    return source, work
++
++
++@pytest.fixture
++def published(case):
++    source, work = case
++    result = dsp.normalize_audio(source, work, CONFIG)
++    assert result.target_met
++    reference = result.pair_manifest.read_bytes()
++    hashes = (sha(result.pcm_output), sha(result.aac_output))
++    return source, work, result, reference, hashes
++
++
++def assert_old_kept(published):
++    source, work, result, reference, hashes = published
++    assert result.pair_manifest.read_bytes() == reference
++    assert dsp.resolve_audio_pair(result.pair_manifest) == (result.pcm_output, result.aac_output)
++    assert (sha(result.pcm_output), sha(result.aac_output)) == hashes
++    assert (work / "normalized.wav").read_bytes() == b"legacy-last-good-pcm"
++    assert (work / "normalized.m4a").read_bytes() == b"legacy-last-good-aac"
++    assert not list(work.glob(".audio-dsp-*"))
++
++
++@pytest.mark.parametrize("locked_member", ["pcm", "aac", "legacy_pcm", "legacy_aac"])
++def test_r001_locked_old_members_never_need_replacement(published, locked_member):
++    source, work, old, reference, hashes = published
++    path = {
++        "pcm": old.pcm_output, "aac": old.aac_output,
++        "legacy_pcm": work / "normalized.wav", "legacy_aac": work / "normalized.m4a",
++    }[locked_member]
++    with path.open("rb"):
++        result = dsp.normalize_audio(source, work, CONFIG)
++    assert result.target_met and result.pcm_output.parent != old.pcm_output.parent
++    assert sha(old.pcm_output) == hashes[0] and sha(old.aac_output) == hashes[1]
++    assert dsp.resolve_audio_pair(old.pair_manifest) == (result.pcm_output, result.aac_output)
++    emit("R001-held-" + locked_member, result=result.to_dict(), old_hashes=hashes,
++         old_immutable_pair_kept=True, legacy_pair_kept=True)
++    assert (work / "normalized.wav").read_bytes() == b"legacy-last-good-pcm"
++    assert (work / "normalized.m4a").read_bytes() == b"legacy-last-good-aac"
++
++
++def test_r001_real_second_new_destination_sharing_violation(published, monkeypatch):
++    source, work, old, _, _ = published
++    original = os.replace
++    handles, faults = [], []
++
++    def replace(src, dst):
++        destination = Path(dst)
++        if destination.name == "pcm.wav":
++            original(src, dst)
++            second = destination.with_name("aac.m4a")
++            second.write_bytes(b"locked-unpublished-destination")
++            handles.append(second.open("rb"))  # Actual Windows deny-delete handle.
++            return
++        try:
++            return original(src, dst)
++        except OSError as exc:
++            faults.append(dict(winerror=getattr(exc, "winerror", None), errno=exc.errno))
++            raise
++
++    monkeypatch.setattr(dsp.os, "replace", replace)
++    try:
++        with pytest.raises(dsp.AudioDspError) as raised:
++            dsp.normalize_audio(source, work, CONFIG)
++    finally:
++        for handle in handles:
++            handle.close()
++    assert raised.value.code == "publish_failed"
++    # MoveFileEx may map the deny-delete open handle to ACCESS_DENIED (5)
++    # rather than SHARING_VIOLATION (32). The actual OS replace failed in both.
++    assert faults and faults[-1]["winerror"] in (5, 32)
++    assert_old_kept(published)
++    emit("R001-second-new-target-lock", error=raised.value.code, faults=faults,
++         old_reference_and_both_members_kept=True)
++
++
++def test_r001_real_first_new_destination_sharing_violation(published, monkeypatch):
++    source, work, old, _, _ = published
++    original = os.replace
++    handles, faults = [], []
++
++    def replace(src, dst):
++        destination = Path(dst)
++        if destination.name == "pcm.wav":
++            destination.write_bytes(b"locked-unpublished-first-destination")
++            handles.append(destination.open("rb"))
++        try:
++            return original(src, dst)
++        except OSError as exc:
++            faults.append(exc.winerror)
++            raise
++
++    monkeypatch.setattr(dsp.os, "replace", replace)
++    try:
++        with pytest.raises(dsp.AudioDspError) as raised:
++            dsp.normalize_audio(source, work, CONFIG)
++    finally:
++        for handle in handles:
++            handle.close()
++    assert raised.value.code == "publish_failed" and faults and faults[-1] in (5, 32)
++    assert_old_kept(published)
++    emit("R001-first-new-target-lock", error=raised.value.code, actual_os_faults=faults,
++         old_reference_and_both_members_kept=True)
++
++
++@pytest.mark.parametrize("fault", ["lock", "readonly"])
++def test_r001_actual_reference_permission_failure_preserves_consumable_pair(published, fault):
++    source, work, old, _, _ = published
++    handle = None
++    try:
++        if fault == "lock":
++            handle = old.pair_manifest.open("rb")
++        else:
++            old.pair_manifest.chmod(stat.S_IREAD)
++        with pytest.raises(dsp.AudioDspError) as raised:
++            dsp.normalize_audio(source, work, CONFIG)
++    finally:
++        if handle:
++            handle.close()
++        old.pair_manifest.chmod(stat.S_IREAD | stat.S_IWRITE)
++    assert raised.value.code == "publish_failed"
++    cause = raised.value.__cause__
++    assert isinstance(cause, OSError) and cause.winerror in (5, 32)
++    assert_old_kept(published)
++    emit("R001-reference-" + fault, error=raised.value.code, winerror=cause.winerror,
++         old_reference_and_pair_kept=True)
++
++
++@pytest.mark.parametrize("point", ["first_member", "before_commit", "after_commit"])
++def test_r001_cancellation_has_one_defined_commit_boundary(published, monkeypatch, point):
++    source, work, old, reference, hashes = published
++    event = threading.Event()
++    original = os.replace
++    triggered = []
++
++    def replace(src, dst):
++        destination = Path(dst)
++        if destination == old.pair_manifest and point == "before_commit":
++            # Coordination point is before the final ctx.check, not an invented
++            # atomic syscall which mutates and then reports failure.
++            pytest.fail("cancel gate should have stopped before reference syscall")
++        original(src, dst)
++        if point == "first_member" and destination.name == "pcm.wav":
++            event.set()
++            triggered.append(point)
++        if point == "after_commit" and destination == old.pair_manifest:
++            event.set()
++            triggered.append(point)
++
++    verify = dsp._verify_source
++
++    def verify_source(ctx):
++        verify(ctx)
++        if point == "before_commit" and ctx.snapshot_bytes and len(list(work.glob(".audio-ref-*"))):
++            event.set()
++            triggered.append(point)
++
++    monkeypatch.setattr(dsp.os, "replace", replace)
++    monkeypatch.setattr(dsp, "_verify_source", verify_source)
++    if point == "after_commit":
++        result = dsp.normalize_audio(source, work, CONFIG, cancel_event=event)
++        assert event.is_set() and result.outputs_published and result.target_met
++        assert dsp.resolve_audio_pair(old.pair_manifest) == (result.pcm_output, result.aac_output)
++        assert (sha(old.pcm_output), sha(old.aac_output)) == hashes
++    else:
++        with pytest.raises(dsp.AudioDspCancelled):
++            dsp.normalize_audio(source, work, CONFIG, cancel_event=event)
++        assert_old_kept(published)
++    assert triggered == [point]
++    emit("R001-cancel-" + point, point=point, triggered=triggered,
++         commit_won=point == "after_commit", old_members_kept=True)
++
++
++CRASH_SCRIPT = r"""
++import os,sys
++from pathlib import Path
++from server import audio_dsp as d
++source,work,point=Path(sys.argv[1]),Path(sys.argv[2]),sys.argv[3]
++replace=os.replace
++def crash_replace(src,dst):
++    dst=Path(dst)
++    if point=='before_commit' and dst.name.endswith('.pair.json'):
++        os._exit(91)
++    replace(src,dst)
++    if ((point=='first_member' and dst.name=='pcm.wav') or
++        (point=='second_member' and dst.name=='aac.m4a') or
++        (point=='after_commit' and dst.name.endswith('.pair.json'))):
++        os._exit(91)
++d.os.replace=crash_replace
++d.normalize_audio(source,work,d.NormalizationConfig(mode='normalize'))
++raise AssertionError('crash point not reached')
++"""
++
++
++@pytest.mark.parametrize("point", ["first_member", "second_member", "before_commit", "after_commit"])
++def test_r001_real_process_death_restart_resolves_only_complete_pair(published, point):
++    source, work, old, reference, hashes = published
++    child = subprocess.run([sys.executable, "-c", CRASH_SCRIPT, str(source), str(work), point],
++                           cwd=ROOT, capture_output=True, timeout=90)
++    assert child.returncode == 91, child.stderr.decode("utf-8", "replace")
++    pair = dsp.resolve_audio_pair(old.pair_manifest)
++    if point == "after_commit":
++        assert pair != (old.pcm_output, old.aac_output)
++        assert sha(pair[0]) == hashes[0] and sha(pair[1]) == hashes[1]
++    else:
++        assert_old_reference = old.pair_manifest.read_bytes() == reference
++        assert assert_old_reference and pair == (old.pcm_output, old.aac_output)
++    assert (sha(old.pcm_output), sha(old.aac_output)) == hashes
++    before = dsp._directory_size(work)
++    # Kernel lock died with child. Orphans are NOT silently deleted or ignored
++    # in admission. A quota that only covers one new pair must still reject.
++    with pytest.raises(dsp.AudioDspResourceError) as raised:
++        dsp.normalize_audio(source, work, CONFIG, quota_bytes=before + source.stat().st_size - 1)
++    assert raised.value.code == "workdir_quota_exceeded"
++    assert dsp.resolve_audio_pair(old.pair_manifest) == pair
++    restarted = dsp.normalize_audio(source, work, CONFIG)
++    assert restarted.target_met
++    assert sha(pair[0]) == hashes[0] and sha(pair[1]) == hashes[1]
++    emit("R001-process-crash-" + point, exit_code=child.returncode,
++         retained_bytes_including_orphans=before, resolved_complete_pair=True,
++         restarted=restarted.to_dict(), old_pair_hashes=hashes)
++
++
++@pytest.mark.parametrize("mutation", ["replace", "same_bytes_replace", "inplace", "grow", "truncate", "silence"])
++@pytest.mark.parametrize("stage", ["measure_input", "render_attempt_1"])
++def test_r002_source_mutation_is_never_published_or_over_quota(published, monkeypatch, mutation, stage):
++    source, work, old, _, _ = published
++    replacement = make(source.with_name("replacement.wav"), seconds=30 if mutation == "grow" else 1,
++                       expr="0" if mutation == "silence" else "0.1*sin(2*PI*1000*t)")
++    original_sha = sha(source)
++    if mutation == "same_bytes_replace":
++        replacement.write_bytes(source.read_bytes())
++    tool = dsp._ExecutionContext.run_tool
++    write = dsp._write_checked
++    sizes, triggered = [], []
++    quota = dsp._directory_size(work) + dsp.estimate_work_bytes(48000, input_bytes=source.stat().st_size) + 4096
++
++    def run_tool(ctx, current, program, args):
++        if current == stage:
++            if mutation in ("replace", "grow", "silence", "same_bytes_replace"):
++                os.replace(replacement, source)
++            elif mutation == "inplace":
++                previous = source.stat()
++                source.write_bytes(replacement.read_bytes())
++                os.utime(source, ns=(previous.st_atime_ns, previous.st_mtime_ns))
++            else:
++                with source.open("r+b") as handle:
++                    handle.truncate(92 + 1000 * 8)
++            triggered.append(stage)
++        value = tool(ctx, current, program, args)
++        sizes.append(dsp._directory_size(work))
++        return value
++
++    def checked(ctx, handle, data, cap):
++        write(ctx, handle, data, cap)
++        sizes.append(dsp._directory_size(work))
++
++    monkeypatch.setattr(dsp._ExecutionContext, "run_tool", run_tool)
++    monkeypatch.setattr(dsp, "_write_checked", checked)
++    with pytest.raises(dsp.AudioDspValidationError) as raised:
++        dsp.normalize_audio(source, work, CONFIG, expected_samples=48000, quota_bytes=quota)
++    assert triggered == [stage] and raised.value.code == "input_changed"
++    assert max(sizes) <= quota
++    assert_old_kept(published)
++    emit(f"R002-{stage}-{mutation}", error=raised.value.code, original_sha=original_sha,
++         current_sha=sha(source), peak_workdir_bytes=max(sizes), quota=quota,
++         all_stages_read_frozen_snapshot=True, old_reference_and_pair_kept=True)
++
++
++@pytest.mark.parametrize("mutation", ["inplace", "grow"])
++def test_r002_changes_during_snapshot_fail_before_unsafe_copy(case, monkeypatch, mutation):
++    source, work = case
++    make(source, seconds=4)
++    write = dsp._write_checked
++    triggered, sizes = [], []
++    quota = source.stat().st_size * 3
++
++    def checked(ctx, handle, data, cap):
++        write(ctx, handle, data, cap)
++        if not triggered:
++            triggered.append(mutation)
++            with source.open("r+b") as original:
++                if mutation == "grow":
++                    original.seek(0, 2)
++                    original.write(b"\0" * (2 * 1024 * 1024))
++                else:
++                    original.seek(4096)
++                    original.write(b"\0" * 4096)
++        sizes.append(dsp._directory_size(work))
++
++    monkeypatch.setattr(dsp, "_write_checked", checked)
++    with pytest.raises(dsp.AudioDspValidationError) as raised:
++        dsp.normalize_audio(source, work, CONFIG, quota_bytes=quota)
++    assert raised.value.code == "input_changed" and triggered
++    assert max(sizes) <= quota and not list(work.glob(".audio-dsp-*"))
++    assert not list(work.glob("*.pair.json"))
++    emit("R002-snapshot-" + mutation, error=raised.value.code, quota=quota, peak=max(sizes))
++
++
++@pytest.mark.parametrize("mutation", ["replace", "grow", "inplace"])
++def test_r002_concurrent_mutation_while_real_render_child_is_live(published, monkeypatch, mutation):
++    source, work, old, _, _ = published
++    replacement = make(source.with_name("live-replacement.wav"), seconds=30 if mutation == "grow" else 1,
++                       expr="0.1*sin(2*PI*1000*t)")
++    open_stream, write = dsp._ExecutionContext.open_stream, dsp._write_checked
++    contexts, live_children, sizes = [], [], []
++    quota = dsp._directory_size(work) + dsp.estimate_work_bytes(48000, input_bytes=source.stat().st_size) + 4096
++
++    def stream(ctx, stage, program, args):
++        child_stream = open_stream(ctx, stage, program, args)
++        if stage == "render_attempt_1":
++            assert child_stream._proc.poll() is None
++            frozen_input = Path(args[args.index("-i") + 1])
++            assert frozen_input != source and frozen_input.parent.parent == work
++            contexts.append(ctx)
++            live_children.append(child_stream._proc.pid)
++            if mutation == "inplace":
++                source.write_bytes(replacement.read_bytes())
++            else:
++                os.replace(replacement, source)
++        return child_stream
++
++    def checked(ctx, handle, data, cap):
++        write(ctx, handle, data, cap)
++        sizes.append(dsp._directory_size(work))
++
++    monkeypatch.setattr(dsp._ExecutionContext, "open_stream", stream)
++    monkeypatch.setattr(dsp, "_write_checked", checked)
++    with pytest.raises(dsp.AudioDspValidationError) as raised:
++        dsp.normalize_audio(source, work, CONFIG, expected_samples=48000, quota_bytes=quota)
++    assert raised.value.code == "input_changed" and live_children
++    renders = [record for record in contexts[0].commands if record["stage"] == "render_attempt_1"]
++    assert renders and renders[0]["ok"]
++    assert max(sizes) <= quota
++    assert_old_kept(published)
++    emit("R002-live-render-" + mutation, error=raised.value.code, live_child_pids=live_children,
++         render_completed_from_snapshot=True, quota=quota, peak_bytes=max(sizes))
++
++
++@pytest.mark.parametrize("mutation", ["replace", "inplace"])
++def test_r002_real_source_commit_fence_blocks_last_syscall_window(published, monkeypatch, mutation):
++    source, work, old, _, _ = published
++    replacement = make(source.with_name("racing-source.wav"), expr="0.1*sin(2*PI*1000*t)")
++    previous = sha(source)
++    replace = os.replace
++    faults = []
++
++    def race(src, dst):
++        if Path(dst) == old.pair_manifest:
++            try:
++                if mutation == "replace":
++                    replace(replacement, source)
++                else:
++                    with source.open("r+b") as handle:
++                        handle.seek(4096)
++                        handle.write(b"\0" * 4096)
++            except OSError as exc:
++                faults.append(dict(winerror=exc.winerror, errno=exc.errno, type=type(exc).__name__))
++                raise
++            pytest.fail("source write must be fenced until the atomic reference switch")
++        return replace(src, dst)
++
++    monkeypatch.setattr(dsp.os, "replace", race)
++    with pytest.raises(dsp.AudioDspError) as raised:
++        dsp.normalize_audio(source, work, CONFIG)
++    assert raised.value.code == "publish_failed" and faults
++    if mutation == "replace":
++        assert faults[0]["winerror"] in (5, 32)
++    else:
++        assert faults[0]["type"] == "PermissionError" and faults[0]["errno"] == 13
++    assert sha(source) == previous
++    assert_old_kept(published)
++    emit("R002-last-window-" + mutation, error=raised.value.code, actual_os_faults=faults,
++         old_source_reference_and_pair_kept=True)
++
++
++def test_r002_pcm_output_is_hard_bounded_even_if_filter_grows_output(published, monkeypatch):
++    source, work, old, _, _ = published
++    attempt_filter = dsp._attempt_filter
++    write = dsp._write_checked
++    sizes = []
++    quota = dsp._directory_size(work) + dsp.estimate_work_bytes(48000)
++
++    def filters(*args):
++        return attempt_filter(*args) + ",apad=whole_dur=30"
++
++    def checked(ctx, handle, data, cap):
++        write(ctx, handle, data, cap)
++        sizes.append(dsp._directory_size(work))
++
++    monkeypatch.setattr(dsp, "_attempt_filter", filters)
++    monkeypatch.setattr(dsp, "_write_checked", checked)
++    with pytest.raises(dsp.AudioDspResourceError) as raised:
++        dsp.normalize_audio(source, work, CONFIG, quota_bytes=quota)
++    assert raised.value.code == "output_size_limit" and max(sizes) <= quota
++    assert_old_kept(published)
++    emit("R002-PCM-hard-cap", error=raised.value.code, quota=quota, peak=max(sizes))
++
++
++def test_r002_aac_packets_cannot_grow_past_validated_samples(published, monkeypatch):
++    source, work, old, _, _ = published
++    longer = make(source.with_name("longer.wav"), seconds=30)
++    encode = dsp._encode_aac
++
++    def oversized(ctx, pcm, aac):
++        encode(ctx, longer, aac)
++
++    monkeypatch.setattr(dsp, "_encode_aac", oversized)
++    result = dsp.normalize_audio(source, work, CONFIG)
++    assert not result.outputs_published and not result.target_met
++    assert result.diagnostics["pipeline_error_code"] == "aac_packaging"
++    assert_old_kept(published)
++    emit("R002-AAC-hard-cap", result=result.to_dict(), old_pair_kept=True)
++
++
++def test_r002_low_disk_mid_render_stops_before_next_write(published, monkeypatch):
++    source, work, old, _, _ = published
++    actual_free = dsp._disk_free_bytes
++    write = dsp._write_checked
++    trigger = []
++
++    def checked(ctx, handle, data, cap):
++        if Path(handle.name).name.startswith("attempt-") and not trigger:
++            trigger.append(True)
++            monkeypatch.setattr(dsp, "_disk_free_bytes", lambda p: 0)
++        write(ctx, handle, data, cap)
++
++    monkeypatch.setattr(dsp, "_write_checked", checked)
++    with pytest.raises(dsp.AudioDspResourceError) as raised:
++        dsp.normalize_audio(source, work, CONFIG)
++    assert raised.value.code == "insufficient_disk_space" and trigger
++    assert_old_kept(published)
++
++
++def test_r002_scan_stops_just_after_global_bound_not_after_complete_input(case, monkeypatch):
++    source, work = case
++    make(source, seconds=10)
++    monkeypatch.setattr(dsp, "MAX_NORMALIZATION_SAMPLES", 48000)
++    original = dsp._CommandStream.read
++    observed = [0]
++
++    def read(stream, count):
++        raw = original(stream, count)
++        if stream.stage == "scan_input_canonical":
++            observed[0] += len(raw) // 8
++        return raw
++
++    monkeypatch.setattr(dsp._CommandStream, "read", read)
++    with pytest.raises(dsp.AudioDspValidationError) as raised:
++        dsp.normalize_audio(source, work, CONFIG)
++    assert raised.value.code == "input_too_long"
++    assert 48000 < observed[0] <= 48000 + dsp.COMPARE_CHUNK_FRAMES
++    assert not list(work.glob(".audio-dsp-*")) and not list(work.glob("*.pair.json"))
++    emit("R002-early-bound-scaled", real_input_seconds=10, scaled_limit_frames=48000,
++         frames_read=observed[0], actual_2h_test=False)
++
++
++@pytest.mark.parametrize("entry", ["target_i_lufs", "target_tp_dbtp", "target_lra_lu",
++                                  "timeout", "keyframe", "default_gain"])
++@pytest.mark.parametrize("value", [10**1000, -(10**1000), True, float("nan"), float("inf"), -float("inf")],
++                         ids=["huge_positive", "huge_negative", "bool", "nan", "positive_inf", "negative_inf"])
++def test_r003_all_numeric_entrypoints_raise_typed_finite_errors(entry, value):
++    with pytest.raises(dsp.AudioDspValidationError) as raised:
++        if entry.startswith("target_"):
++            dsp.NormalizationConfig(**{entry: value})
++        elif entry == "timeout":
++            dsp._validate_timeout(value)
++        elif entry == "keyframe":
++            dsp.GainKeyframe(0, value)
++        else:
++            dsp.compile_gain_curve([], duration_us=1000, default_value=value)
++    assert raised.value.code == ("invalid_timeout" if entry == "timeout" else "invalid_normalization_config")
++    assert not isinstance(raised.value.__cause__, OSError)
++
++
++def test_numeric_range_endpoints_stay_strict():
++    assert dsp._validate_timeout(dsp.MAX_TIMEOUT_S) == dsp.MAX_TIMEOUT_S
++    for value in (0, -1, dsp.MAX_TIMEOUT_S + 1):
++        with pytest.raises(dsp.AudioDspValidationError):
++            dsp._validate_timeout(value)
++    assert dsp.GainKeyframe(0, 0).value == 0
++    assert dsp.GainKeyframe(0, 4).value == 4
++    for value in (-1, 4.0000001):
++        with pytest.raises(dsp.AudioDspValidationError):
++            dsp.GainKeyframe(0, value)
++
++
++def test_high_volume_tool_logs_are_bounded_drained_and_tail_retained(tmp_path):
++    ctx = dsp._ExecutionContext(cancel_event=None, timeout_s=10, workdir=tmp_path, input_path=tmp_path / "unused")
++    program = "import sys; sys.stderr.buffer.write(b'x'*(3*1024*1024)+b'\\nTAIL-JSON\\n'); sys.stdout.buffer.write(b'{}')"
++    result = ctx.run_tool("high_log", sys.executable, ["-c", program])
++    assert result.stdout == b"{}" and len(result.stderr) == dsp.MAX_STDERR_CAPTURE_BYTES
++    assert result.stderr.endswith(b"TAIL-JSON\n")
++    with pytest.raises(dsp._PipelineFailure) as raised:
++        ctx.run_tool("stdout_limit", sys.executable, ["-c", "import sys;sys.stdout.buffer.write(b'x'*(3*1024*1024))"])
++    assert raised.value.code == "tool_stdout_limit"
++    emit("bounded-high-log", generated_stderr_bytes=3*1024*1024+11,
++         captured_stderr_bytes=len(result.stderr), tail_retained=True, stdout_rejected=True)
++
++
++def test_interprocess_guard_rejects_writers_and_recovers_after_process_death(case):
++    source, work = case
++    script = (
++        "import os,sys,time;from pathlib import Path;from server.audio_dsp import _workdir_guard;"
++        "g=_workdir_guard(Path(sys.argv[1]).resolve());g.__enter__();"
++        "print('LOCKED',os.getpid(),flush=True);time.sleep(60)"
++    )
++    child = subprocess.Popen([sys.executable, "-c", script, str(work)], cwd=ROOT,
++                             stdout=subprocess.PIPE, stderr=subprocess.PIPE)
++    payload_pid = None
++    try:
++        handshake = child.stdout.readline().split()
++        assert len(handshake) == 2 and handshake[0] == b"LOCKED"
++        payload_pid = int(handshake[1])
++        with pytest.raises(dsp.AudioDspResourceError) as raised:
++            dsp.normalize_audio(source, work, CONFIG)
++        assert raised.value.code == "workdir_busy"
++    finally:
++        # Windows venv python.exe may be a launcher. Terminating only Popen.pid
++        # is NOT a worker crash and can leave its live interpreter holding lock.
++        # Kill ONLY the worker PID received from this exact child's handshake.
++        if payload_pid is not None:
++            kernel = ctypes.WinDLL("kernel32", use_last_error=True)
++            kernel.OpenProcess.argtypes = [ctypes.c_ulong, ctypes.c_int, ctypes.c_ulong]
++            kernel.OpenProcess.restype = ctypes.c_void_p
++            kernel.TerminateProcess.argtypes = [ctypes.c_void_p, ctypes.c_uint]
++            kernel.WaitForSingleObject.argtypes = [ctypes.c_void_p, ctypes.c_ulong]
++            kernel.CloseHandle.argtypes = [ctypes.c_void_p]
++            handle = kernel.OpenProcess(0x100001, False, payload_pid)
++            assert handle, "cannot terminate own handshake-identified test worker"
++            try:
++                assert kernel.TerminateProcess(handle, 91)
++                assert kernel.WaitForSingleObject(handle, 5000) == 0
++            finally:
++                kernel.CloseHandle(handle)
++        else:
++            child.kill()
++        child.wait(timeout=5)
++        child.stdout.close()
++        child.stderr.close()
++    result = dsp.normalize_audio(source, work, CONFIG)
++    assert result.target_met and not (work / ".audio.lock").exists()
++    with dsp._workdir_guard(work):
++        with pytest.raises(dsp.AudioDspResourceError) as nested:
++            with dsp._workdir_guard(work):
++                pytest.fail("same-process reentry must not enter")
++        assert nested.value.code == "workdir_busy"
++    emit("interprocess-guard", launcher_pid=child.pid, worker_pid=payload_pid,
++         killed_child_rc=child.returncode, recovered=result.to_dict())
++
++
++def test_quota_covers_retained_history_at_exact_admission_boundary(published):
++    source, work, old, _, _ = published
++    retained = dsp._directory_size(work)
++    additional = dsp.estimate_work_bytes(48000, input_bytes=source.stat().st_size)
++    with pytest.raises(dsp.AudioDspResourceError) as raised:
++        dsp.normalize_audio(source, work, CONFIG, quota_bytes=retained + additional - 1)
++    assert raised.value.code == "workdir_quota_exceeded"
++    assert_old_kept(published)
++    result = dsp.normalize_audio(source, work, CONFIG, quota_bytes=retained + additional)
++    assert result.target_met
++    assert dsp._directory_size(work) <= retained + additional
++    assert old.pcm_output.exists() and old.aac_output.exists()
++    emit("exact-quota-boundary", retained=retained, additional=additional, result=result.to_dict())
++
++
++@pytest.mark.parametrize("seconds", [1, 30, 180])
++def test_real_synthetic_resource_and_independent_pcm_aac_measurement(tmp_path, monkeypatch, seconds):
++    source = make(tmp_path / "source.wav", seconds=seconds)
++    work = tmp_path / "work"
++    work.mkdir()
++    active, samples = [], []
++    original = subprocess.Popen
++    stop = threading.Event()
++
++    class Counters(ctypes.Structure):
++        _fields_ = [("cb", ctypes.c_ulong), ("PageFaultCount", ctypes.c_ulong),
++                    ("PeakWorkingSetSize", ctypes.c_size_t), ("WorkingSetSize", ctypes.c_size_t),
++                    ("QuotaPeakPagedPoolUsage", ctypes.c_size_t), ("QuotaPagedPoolUsage", ctypes.c_size_t),
++                    ("QuotaPeakNonPagedPoolUsage", ctypes.c_size_t), ("QuotaNonPagedPoolUsage", ctypes.c_size_t),
++                    ("PagefileUsage", ctypes.c_size_t), ("PeakPagefileUsage", ctypes.c_size_t)]
++
++    kernel = ctypes.WinDLL("kernel32", use_last_error=True)
++    psapi = ctypes.WinDLL("psapi", use_last_error=True)
++    kernel.OpenProcess.restype = ctypes.c_void_p
++    kernel.OpenProcess.argtypes = [ctypes.c_ulong, ctypes.c_int, ctypes.c_ulong]
++    kernel.CloseHandle.argtypes = [ctypes.c_void_p]
++    psapi.GetProcessMemoryInfo.argtypes = [ctypes.c_void_p, ctypes.POINTER(Counters), ctypes.c_ulong]
++
++    def rss(pid):
++        handle = kernel.OpenProcess(0x410, 0, pid)
++        if not handle:
++            return 0
++        try:
++            counters = Counters()
++            counters.cb = ctypes.sizeof(counters)
++            return counters.WorkingSetSize if psapi.GetProcessMemoryInfo(handle, ctypes.byref(counters), counters.cb) else 0
++        finally:
++            kernel.CloseHandle(handle)
++
++    def track(*args, **kwargs):
++        child = original(*args, **kwargs)
++        active.append(child)
++        return child
++
++    def monitor():
++        while not stop.wait(0.03):
++            running = [p for p in list(active) if p.poll() is None]
++            samples.append(dict(parent_rss=rss(os.getpid()),
++                                children_rss=sum(rss(p.pid) for p in running),
++                                subprocesses=len(running), bytes=dsp._directory_size(work)))
++
++    monkeypatch.setattr(subprocess, "Popen", track)
++    monitor_thread = threading.Thread(target=monitor)
++    monitor_thread.start()
++    start = time.perf_counter()
++    try:
++        result = dsp.normalize_audio(source, work, CONFIG, expected_samples=seconds*48000, timeout_s=300)
++    finally:
++        stop.set()
++        monitor_thread.join(timeout=5)
++    wall = time.perf_counter() - start
++    assert result.target_met and result.output_pcm_samples == result.output_aac_decoded_samples == seconds*48000
++    independent = {}
++    for kind, path in (("wav", result.pcm_output), ("mov", result.aac_output)):
++        command = ["ffmpeg", "-v", "info", "-xerror", "-nostdin", "-f", kind, "-i", str(path),
++                   "-af", "loudnorm=I=-16:TP=-1.5:LRA=11:print_format=json", "-f", "null", "-"]
++        measurement = subprocess.run(command, capture_output=True, timeout=90)
++        assert measurement.returncode == 0
++        independent[kind] = json.loads(re.findall(r'\{\s*"input_i".*?\}', measurement.stderr.decode("utf-8", "replace"), re.S)[-1])
++    assert abs(float(independent["wav"]["input_i"]) + 16) <= 0.3
++    assert float(independent["wav"]["input_tp"]) <= -1.4
++    assert abs(float(independent["mov"]["input_i"]) + 16) <= 0.5
++    assert float(independent["mov"]["input_tp"]) <= -1.0
++    assert max(s["bytes"] for s in samples) <= result.diagnostics["resource"]["estimated_peak_bytes"]
++    assert max(s["subprocesses"] for s in samples) <= 2
++    assert not list(work.glob(".audio-dsp-*"))
++    emit("resources-" + str(seconds), seconds=seconds, wall_seconds=wall, sample_count=len(samples),
++         parent_rss_peak=max(s["parent_rss"] for s in samples),
++         children_rss_peak=max(s["children_rss"] for s in samples),
++         combined_rss_peak=max(s["parent_rss"]+s["children_rss"] for s in samples),
++         workdir_bytes_peak=max(s["bytes"] for s in samples), independent=independent,
++         result=result.to_dict(), samples=samples, actual_2h_test=False)

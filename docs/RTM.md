@@ -1,5 +1,7 @@
 # 第三阶段需求追踪矩阵
 
+最新Storage调用链增量：3f6494e/f40b7c6已归档，Developer同317-case三根314过/3skip＋9，旧43/34节点逐项过；原Reviewer正独立审完整调用链与fixture断言增量，未签SR/LP关闭。候选未包含F01/F02新产品或DU06效果，不能替代相应累计/AT/HC。见[调用链证据](evidence/DU-05/storage-callers-20261216/summary.md)与[恢复记录](evidence/RECOVERY_20261216.md)。
+
 最新R018/R022累计状态：固定4180285独立R2不通过，新增F02 High（null-group父视频字幕联动），已隔离退修；R026～029候选72871b1独立根295＋9通过但前端首轮1失败、R1暂挂未完成。Storage67ee8f3复审也已暂挂、未关闭发现；以[恢复记录](evidence/RECOVERY_20261216.md)为当前增量，不把旧“复审中”当通过。
 
 Storage相关持久化累计增量：原c7a01独立暂不批准，新Unicode候选67ee8f3已归档并独立R2中；仅局部Developer绿，34长根失败/LP-01～04仍未关闭，不改变任何HC或全链路验收状态。见[修复证据](evidence/DU-05/storage-long-paths-fixes-20261216/summary.md)与[恢复记录](evidence/RECOVERY_20261216.md)。
@@ -40,7 +42,7 @@ PRD为需求权威、ACCEPTANCE为用例权威。本表维护关联与**实际�
 | [P3-R028](PRD.md#p3-r028) | [DU-06](../tasks/DU-06.md) | [P3-AT028](ACCEPTANCE.md#p3-at028) | tests/p3/test_du06*.py；web/e2e/du06.spec.ts | [恢复与历史候选](evidence/RECOVERY_20261216.md) | HC-06 延期未通过 | 动态画面/逐样本音量候选已实现；合并恢复与累计中，未签通过 |
 | [P3-R029](PRD.md#p3-r029) | [DU-06](../tasks/DU-06.md) | [P3-AT029](ACCEPTANCE.md#p3-at029) | tests/p3/test_du06*.py；web/e2e/du06.spec.ts | [恢复与历史候选](evidence/RECOVERY_20261216.md) | HC-06 延期未通过 | 混合预览候选已实现；WorkspaceReader整合/最终累计/独立审查未完成 |
 | [P3-R030](PRD.md#p3-r030) | [DU-07](../tasks/DU-07.md) | [P3-AT030](ACCEPTANCE.md#p3-at030) | tests/p3/test_du07.py；涉及GUI配e2e/du07.spec.ts | [前期契约/DSP可行性](evidence/DU-07/preflight/summary.md)，非产品验收 | HC-07 延期未通过 | 产品未实现/AT未执行；仅native音频时序/包络准备 |
-| [P3-R031](PRD.md#p3-r031) | [DU-07](../tasks/DU-07.md) | [P3-AT031](ACCEPTANCE.md#p3-at031) | tests/p3/test_du07_dsp*.py；独立test_independent.py/test_followup.py；完整产品待集成 | [原退修](evidence/DU-07/dsp-review-20261216/report.md)；[修复候选](evidence/DU-07/dsp-review-fixes-20261216/summary.md)；[R2状态](evidence/RECOVERY_20261216.md) | HC-07 延期未通过 | Developer154过/2skip；65f0d13独立R2中；产品集成/duck/单次授权/AT未完成 |
+| [P3-R031](PRD.md#p3-r031) | [DU-07](../tasks/DU-07.md) | [P3-AT031](ACCEPTANCE.md#p3-at031) | tests/p3/test_du07_dsp*.py；独立test_extra.py；完整产品待集成 | [R2退修](evidence/DU-07/dsp-review-r2-20261216/report.md)；[续修](evidence/RECOVERY_20261216.md) | HC-07 延期未通过 | 独立154过/2skip但新增8红；R004/R006 High、R005 Medium及E001未关闭，续修；产品集成/AT未完成 |
 | [P3-R032](PRD.md#p3-r032) | [DU-08](../tasks/DU-08.md) | [P3-AT032](ACCEPTANCE.md#p3-at032) | tests/p3/test_du08.py；涉及GUI配e2e/du08.spec.ts | 待记录 | HC-08 未执行 | 未实现/未执行 |
 | [P3-R033](PRD.md#p3-r033) | [DU-08](../tasks/DU-08.md) | [P3-AT033](ACCEPTANCE.md#p3-at033) | tests/p3/test_du08.py；涉及GUI配e2e/du08.spec.ts | 待记录 | HC-08 未执行 | 未实现/未执行 |
 | [P3-R034](PRD.md#p3-r034) | [DU-08](../tasks/DU-08.md) | [P3-AT034](ACCEPTANCE.md#p3-at034) | tests/p3/test_du08.py；涉及GUI配e2e/du08.spec.ts | 待记录 | HC-08 未执行 | 未实现/未执行 |

@@ -1,0 +1,108 @@
+============================= test session starts =============================
+platform win32 -- Python 3.13.14, pytest-9.2.0, pluggy-1.7.0 -- C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-phase3-du05\.venv\Scripts\python.exe
+rootdir: C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-recovery-du07-r2review-20261216
+configfile: pytest.ini
+plugins: anyio-4.16.0
+collecting ... collected 22 items
+
+docs/evidence/DU-07/dsp-review-r2-20261216/test_extra.py::test_source_named_lock_is_never_deleted FAILED [  4%]
+docs/evidence/DU-07/dsp-review-r2-20261216/test_extra.py::test_existing_lock_path_content_is_never_deleted FAILED [  9%]
+docs/evidence/DU-07/dsp-review-r2-20261216/test_extra.py::test_resolver_rejects_corruption_not_only_length[wrong_hash] FAILED [ 13%]
+docs/evidence/DU-07/dsp-review-r2-20261216/test_extra.py::test_resolver_rejects_corruption_not_only_length[missing_hash] FAILED [ 18%]
+docs/evidence/DU-07/dsp-review-r2-20261216/test_extra.py::test_resolver_rejects_corruption_not_only_length[same_size_corrupt_media] FAILED [ 22%]
+docs/evidence/DU-07/dsp-review-r2-20261216/test_extra.py::test_resolver_rejects_corruption_not_only_length[wrong_samples] FAILED [ 27%]
+docs/evidence/DU-07/dsp-review-r2-20261216/test_extra.py::test_resolver_obvious_bad_reference_rejected[oversize] PASSED [ 31%]
+docs/evidence/DU-07/dsp-review-r2-20261216/test_extra.py::test_resolver_obvious_bad_reference_rejected[traversal] PASSED [ 36%]
+docs/evidence/DU-07/dsp-review-r2-20261216/test_extra.py::test_resolver_obvious_bad_reference_rejected[absolute_version] PASSED [ 40%]
+docs/evidence/DU-07/dsp-review-r2-20261216/test_extra.py::test_resolver_obvious_bad_reference_rejected[wrong_bytes] PASSED [ 45%]
+docs/evidence/DU-07/dsp-review-r2-20261216/test_extra.py::test_logical_aac_hint_cannot_alias_commit_reference FAILED [ 50%]
+docs/evidence/DU-07/dsp-review-r2-20261216/test_extra.py::test_valid_previous_aac_at_logical_hint_is_never_replaced FAILED [ 54%]
+docs/evidence/DU-07/dsp-review-r2-20261216/test_extra.py::test_deadline_linearization_and_history[precommit] PASSED [ 59%]
+docs/evidence/DU-07/dsp-review-r2-20261216/test_extra.py::test_deadline_linearization_and_history[postcommit] PASSED [ 63%]
+docs/evidence/DU-07/dsp-review-r2-20261216/test_extra.py::test_readers_observe_single_pair_and_old_versions_survive PASSED [ 68%]
+docs/evidence/DU-07/dsp-review-r2-20261216/test_extra.py::test_mux_box_tables_and_native_container_decode_match[1] PASSED [ 72%]
+docs/evidence/DU-07/dsp-review-r2-20261216/test_extra.py::test_mux_box_tables_and_native_container_decode_match[1023] PASSED [ 77%]
+docs/evidence/DU-07/dsp-review-r2-20261216/test_extra.py::test_mux_box_tables_and_native_container_decode_match[1024] PASSED [ 81%]
+docs/evidence/DU-07/dsp-review-r2-20261216/test_extra.py::test_mux_box_tables_and_native_container_decode_match[1025] PASSED [ 86%]
+docs/evidence/DU-07/dsp-review-r2-20261216/test_extra.py::test_mux_box_tables_and_native_container_decode_match[19199] PASSED [ 90%]
+docs/evidence/DU-07/dsp-review-r2-20261216/test_extra.py::test_mux_box_tables_and_native_container_decode_match[19200] PASSED [ 95%]
+docs/evidence/DU-07/dsp-review-r2-20261216/test_extra.py::test_mux_box_tables_and_native_container_decode_match[48001] PASSED [100%]
+
+================================== FAILURES ===================================
+___________________ test_source_named_lock_is_never_deleted ___________________
+docs\evidence\DU-07\dsp-review-r2-20261216\test_extra.py:103: in test_source_named_lock_is_never_deleted
+    assert source.exists() and sha(source) == before, facts
+E   AssertionError: {'error': 'media_unreadable', 'existed_before': True, 'exists_after': False, 'source_sha_before': '8e8b2d404928267316819964b8ba4fd3443def388e333aaaf036b91b0b947392', 'source_sha_after': None}
+E   assert (False)
+E    +  where False = exists()
+E    +    where exists = WindowsPath('C:/Users/lpp/AppData/Local/Temp/opencode/AIclip-recovery-du07-r2review-20261216/runtime/dsp-review-r2-20261216/extra-02/test_source_named_lock_is_neve0/work/.audio.lock').exists
+______________ test_existing_lock_path_content_is_never_deleted _______________
+docs\evidence\DU-07\dsp-review-r2-20261216\test_extra.py:121: in test_existing_lock_path_content_is_never_deleted
+    assert facts["original_file_kept"], facts
+E   AssertionError: {'error': None, 'status': 'target_met', 'original_file_exists': False, 'original_file_kept': False}
+E   assert False
+________ test_resolver_rejects_corruption_not_only_length[wrong_hash] _________
+docs\evidence\DU-07\dsp-review-r2-20261216\test_extra.py:147: in test_resolver_rejects_corruption_not_only_length
+    assert error == "invalid_pair_reference" and accepted is None
+E   AssertionError: assert (None == 'invalid_pair_reference')
+_______ test_resolver_rejects_corruption_not_only_length[missing_hash] ________
+docs\evidence\DU-07\dsp-review-r2-20261216\test_extra.py:147: in test_resolver_rejects_corruption_not_only_length
+    assert error == "invalid_pair_reference" and accepted is None
+E   AssertionError: assert (None == 'invalid_pair_reference')
+__ test_resolver_rejects_corruption_not_only_length[same_size_corrupt_media] __
+docs\evidence\DU-07\dsp-review-r2-20261216\test_extra.py:147: in test_resolver_rejects_corruption_not_only_length
+    assert error == "invalid_pair_reference" and accepted is None
+E   AssertionError: assert (None == 'invalid_pair_reference')
+_______ test_resolver_rejects_corruption_not_only_length[wrong_samples] _______
+docs\evidence\DU-07\dsp-review-r2-20261216\test_extra.py:147: in test_resolver_rejects_corruption_not_only_length
+    assert error == "invalid_pair_reference" and accepted is None
+E   AssertionError: assert (None == 'invalid_pair_reference')
+_____________ test_logical_aac_hint_cannot_alias_commit_reference _____________
+docs\evidence\DU-07\dsp-review-r2-20261216\test_extra.py:184: in test_logical_aac_hint_cannot_alias_commit_reference
+    assert aac.read_bytes() == b"legacy-success-at-legal-aac-hint"
+E   assert b'{"schema":"du07.audio_pair.v2","version":"ec02db82a2964fec931bdf3632f3c69f","input_sha256":"8e8b2d404928267316819964b8ba4fd3443def388e333aaaf036b91b0b947392","samples":48000,"pcm":{"bytes":384080,"sha256":"30d37033096a970671ffc05df11b109040c65093c2b28758e6841faf57155781"},"aac":{"bytes":18931,"sha256":"3cf39b795b5ae6ccabae24660da8d68ddd25a6799eb12452bb83be46b73e6b6b"}}' == b'legacy-success-at-legal-aac-hint'
+E     
+E     At index 0 diff: b'{' != b'l'
+E     
+E     Full diff: (-: missing in left side, +: extra in left side)
+E     - (b'legacy-success-at-legal-aac-hint')
+E     + (b'{"schema":"du07.audio_pair.v2","version":"ec02db82a2964fec931bdf3632f3c69f",'
+E     +  b'"input_sha256":"8e8b2d404928267316819964b8ba4fd3443def388e333aaaf036b91b0b94'
+E     +  b'7392","samples":48000,"pcm":{"bytes":384080,"sha256":"30d37033096a970671ffc0'
+E     +  b'5df11b109040c65093c2b28758e6841faf57155781"},"aac":{"bytes":18931,"sha256":"'
+E     +  b'3cf39b795b5ae6ccabae24660da8d68ddd25a6799eb12452bb83be46b73e6b6b"}}')
+__________ test_valid_previous_aac_at_logical_hint_is_never_replaced __________
+docs\evidence\DU-07\dsp-review-r2-20261216\test_extra.py:198: in test_valid_previous_aac_at_logical_hint_is_never_replaced
+    assert sha(hint) == original
+E   AssertionError: assert '0076c2b7e6eb92ff0900ee3da1806f602107e0e1233a71b11861da1dce26b53e' == '3cf39b795b5ae6ccabae24660da8d68ddd25a6799eb12452bb83be46b73e6b6b'
+E     
+E     - 3cf39b795b5ae6ccabae24660da8d68ddd25a6799eb12452bb83be46b73e6b6b
+E     + 0076c2b7e6eb92ff0900ee3da1806f602107e0e1233a71b11861da1dce26b53e
+- generated xml file: C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-recovery-du07-r2review-20261216\docs\evidence\DU-07\dsp-review-r2-20261216\extra-02.xml -
+=========================== short test summary info ===========================
+FAILED docs/evidence/DU-07/dsp-review-r2-20261216/test_extra.py::test_source_named_lock_is_never_deleted - AssertionError: {'error': 'media_unreadable', 'existed_before': True, 'exists_after': False, 'source_sha_before': '8e8b2d404928267316819964b8ba4fd3443def388e333aaaf036b91b0b947392', 'source_sha_after': None}
+assert (False)
+ +  where False = exists()
+ +    where exists = WindowsPath('C:/Users/lpp/AppData/Local/Temp/opencode/AIclip-recovery-du07-r2review-20261216/runtime/dsp-review-r2-20261216/extra-02/test_source_named_lock_is_neve0/work/.audio.lock').exists
+FAILED docs/evidence/DU-07/dsp-review-r2-20261216/test_extra.py::test_existing_lock_path_content_is_never_deleted - AssertionError: {'error': None, 'status': 'target_met', 'original_file_exists': False, 'original_file_kept': False}
+assert False
+FAILED docs/evidence/DU-07/dsp-review-r2-20261216/test_extra.py::test_resolver_rejects_corruption_not_only_length[wrong_hash] - AssertionError: assert (None == 'invalid_pair_reference')
+FAILED docs/evidence/DU-07/dsp-review-r2-20261216/test_extra.py::test_resolver_rejects_corruption_not_only_length[missing_hash] - AssertionError: assert (None == 'invalid_pair_reference')
+FAILED docs/evidence/DU-07/dsp-review-r2-20261216/test_extra.py::test_resolver_rejects_corruption_not_only_length[same_size_corrupt_media] - AssertionError: assert (None == 'invalid_pair_reference')
+FAILED docs/evidence/DU-07/dsp-review-r2-20261216/test_extra.py::test_resolver_rejects_corruption_not_only_length[wrong_samples] - AssertionError: assert (None == 'invalid_pair_reference')
+FAILED docs/evidence/DU-07/dsp-review-r2-20261216/test_extra.py::test_logical_aac_hint_cannot_alias_commit_reference - assert b'{"schema":"du07.audio_pair.v2","version":"ec02db82a2964fec931bdf3632f3c69f","input_sha256":"8e8b2d404928267316819964b8ba4fd3443def388e333aaaf036b91b0b947392","samples":48000,"pcm":{"bytes":384080,"sha256":"30d37033096a970671ffc05df11b109040c65093c2b28758e6841faf57155781"},"aac":{"bytes":18931,"sha256":"3cf39b795b5ae6ccabae24660da8d68ddd25a6799eb12452bb83be46b73e6b6b"}}' == b'legacy-success-at-legal-aac-hint'
+  
+  At index 0 diff: b'{' != b'l'
+  
+  Full diff: (-: missing in left side, +: extra in left side)
+  - (b'legacy-success-at-legal-aac-hint')
+  + (b'{"schema":"du07.audio_pair.v2","version":"ec02db82a2964fec931bdf3632f3c69f",'
+  +  b'"input_sha256":"8e8b2d404928267316819964b8ba4fd3443def388e333aaaf036b91b0b94'
+  +  b'7392","samples":48000,"pcm":{"bytes":384080,"sha256":"30d37033096a970671ffc0'
+  +  b'5df11b109040c65093c2b28758e6841faf57155781"},"aac":{"bytes":18931,"sha256":"'
+  +  b'3cf39b795b5ae6ccabae24660da8d68ddd25a6799eb12452bb83be46b73e6b6b"}}')
+FAILED docs/evidence/DU-07/dsp-review-r2-20261216/test_extra.py::test_valid_previous_aac_at_logical_hint_is_never_replaced - AssertionError: assert '0076c2b7e6eb92ff0900ee3da1806f602107e0e1233a71b11861da1dce26b53e' == '3cf39b795b5ae6ccabae24660da8d68ddd25a6799eb12452bb83be46b73e6b6b'
+  
+  - 3cf39b795b5ae6ccabae24660da8d68ddd25a6799eb12452bb83be46b73e6b6b
+  + 0076c2b7e6eb92ff0900ee3da1806f602107e0e1233a71b11861da1dce26b53e
+======================== 8 failed, 14 passed in 35.75s ========================

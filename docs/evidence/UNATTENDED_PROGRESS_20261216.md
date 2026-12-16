@@ -1,5 +1,13 @@
 # 无人值守运行交接（持续更新）
 
+### 最新：DSP R2退修，命名冲突/输入删除/引用完整性续修
+
+固定65f0d13独立154过/2skip，但新增反例8红/14绿；新R004/R006 High、R005 Medium、E001打包Medium未关闭，原R003技术关闭。288份原始证据已字节核验归档，[报告](DU-07/dsp-review-r2-20261216/report.md)不改。原Developer已在新du07-r2fix工作区接续，替换结束的Reviewer，仍主1＋F02/DSP/Storage三后台。下方旧“R2中”不是最新结论；见[恢复记录](RECOVERY_20261216.md)。
+
+### 最新：长路径完整调用链候选3f6494e，独立复核中
+
+已核对产品f40b7c6/归档3f6494e、clean及空产品差异，并push/回读修复分支。Developer同317-case三根均314过/3skip＋9子测试，旧43/34逐项过；独立复核尚未签关闭。96份证据按固定Git blob核验归档，全部首红和fixture/断言增量保留。原Storage Reviewer已接续新完整scope，替换完成的Developer，仍主1＋F02/DSP R2/Storage复核3路。DU06审查暂挂，后续整合仍需累计。见[恢复记录](RECOVERY_20261216.md)与[调用链摘要](DU-05/storage-callers-20261216/summary.md)。
+
 ### 最新：DSP修复候选d7b6123已归档，独立R2中
 
 已核对产品d7b6123、证据65f0d13及空产品差异。Developer154过/2skip，修复原子pair发布、冻结输入/在线硬配额、超大整数及有界日志；原红保留，2h/POSIX/产品集成未验。原Reviewer在新隔离worktree固定65f0d13复审，替换已完成Developer，不增加并发。当前不关闭R001～R003或签DU07通过。详见[恢复记录](RECOVERY_20261216.md)和[修复摘要](DU-07/dsp-review-fixes-20261216/summary.md)。
