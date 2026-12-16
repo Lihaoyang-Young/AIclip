@@ -6,6 +6,7 @@ commits a new IR revision under CAS, then queues a render of that frozen IR.
 from __future__ import annotations
 
 import hashlib
+import json
 import uuid
 from typing import Any
 
@@ -13,8 +14,9 @@ from core.schemas import Clip, EditPlan, Source, validate_captions
 from core.transcription import transcribe_selected
 from server.jobs import ClaimedJob
 from server.services import ServiceError, _idempotency_key, _json_loads, _now_text
-from server.timeline import TimelineService, _stable_id
-from server.timeline_models import Timeline, TimelineClip
+from server.timeline import TimelineService
+from server.timeline_models import Timeline
+from server.timeline_recovery import project_recovery
 from server.worker import JobCancelled, JobContext, JobOutcome
 
 
@@ -123,7 +125,8 @@ class LegacySubtitleRestorer:
             raise ServiceError(409, "approval_required", "旧计划字幕恢复需要当前开剪批准")
         # A crash after the IR commit and before the continuation can be retried
         # without another ASR call. A later manual edit is never that replay.
-        if self._already_restored(current, claimed):
+        already_restored = self._already_restored(current, claimed)
+        if already_restored:
             ref = state["active_timeline_ref"]
         else:
             if state.get("active_timeline_ref") != claimed.input["timeline_ref"]:
@@ -164,33 +167,28 @@ class LegacySubtitleRestorer:
             if discarded:
                 warnings = (*warnings, f"已丢弃 {discarded} 条无效识别字幕。")
             context.check(progress=0.8)
-            candidate = frozen.model_copy(deep=True)
-            subtitle_track = next(track for track in candidate.tracks if track.role == "subtitle")
-            added_subtitle_clips: list[TimelineClip] = []
-            for video in videos:
-                for index, caption in enumerate(captions):
-                    if caption.source_id != video.asset_id:
-                        continue
-                    start = max(video.source_in, round(caption.start * 1_000_000))
-                    end = min(video.source_out, round(caption.end * 1_000_000))
-                    if start >= end:
-                        continue
-                    rate = video.playback_rate
-                    local_start = ((start - video.source_in) * rate.den + rate.num // 2) // rate.num
-                    local_end = ((end - video.source_in) * rate.den + rate.num // 2) // rate.num
-                    duration = local_end - local_start
-                    if duration <= 0:
-                        continue
-                    subtitle_clip = TimelineClip(
-                        id=_stable_id("clip", f"{claimed.input_hash}:{video.id}:{index}"),
-                        asset_id=video.asset_id, source=video.source, track_id=subtitle_track.id,
-                        source_in=start, source_out=end,
-                        timeline_start=video.timeline_start + local_start, duration_us=duration,
-                        playback_rate=rate, linked_group_id=video.linked_group_id,
-                        text=caption.text, provenance="asr",
-                    )
-                    subtitle_track.clips.append(subtitle_clip)
-                    added_subtitle_clips.append(subtitle_clip)
+            # Coverage comes from actual successful chunks, never from the
+            # presence/absence of text or merely the requested selection.
+            coverage: dict[str, list[list[int]]] = {}
+            meta_path = directory / "transcription_meta.json"
+            calls = json.loads(meta_path.read_text(encoding="utf-8"))["calls"] if meta_path.exists() else []
+            for call in calls:
+                if call.get("status") == "success":
+                    coverage.setdefault(call["source_id"], []).append([
+                        round(call["start"] * 1_000_000), round(call["end"] * 1_000_000),
+                    ])
+            for source in sources:
+                if not source.has_audio:
+                    coverage[source.source_id] = [[
+                        round(source.video_start_s * 1_000_000), round(source.duration_s * 1_000_000),
+                    ]]
+            candidate = project_recovery(frozen, {
+                "version": 1, "coverage": coverage,
+                "captions": [{
+                    "asset_id": caption.source_id, "start": round(caption.start * 1_000_000),
+                    "end": round(caption.end * 1_000_000), "text": caption.text,
+                } for caption in captions],
+            }, {"warnings": list(warnings)})
             with self.database.write(immediate=True) as connection:
                 running = self.analysis.jobs._owned_running(connection, claimed)
                 if running["cancel_requested"]:
@@ -206,10 +204,8 @@ class LegacySubtitleRestorer:
                     raise ServiceError(409, "timeline_conflict", "字幕恢复期间已有编辑，识别结果未覆盖")
                 candidate.revision = self.timelines._next_revision(connection, claimed.project_id)
                 candidate.metadata.update({
-                    "legacy_subtitles_pending": False,
                     "legacy_subtitle_input_hash": claimed.input_hash,
                     "legacy_subtitle_revision": candidate.revision,
-                    "asr_subtitles_imported": bool(captions),
                     "warnings": list(dict.fromkeys([*candidate.metadata.get("warnings", []), *warnings])),
                 })
                 candidate = Timeline.model_validate(candidate.model_dump(mode="json"))
@@ -228,11 +224,12 @@ class LegacySubtitleRestorer:
                 ]
                 summary = "已恢复旧计划字幕为正式Timeline字幕"
                 # Rebase retained history snapshots onto the recovered baseline so undoing
-                # an unrelated manual/Agent edit keeps subtitles and never returns pending.
+                # an unrelated edit keeps correctly mapped captions. Historical
+                # source gaps remain pending rather than claiming false coverage.
                 new_undo, new_redo = self.timelines.rebase_history_for_recovery(
                     connection, owner_id=claimed.owner_id, project_id=claimed.project_id,
                     state=latest, recovered=candidate,
-                    added_subtitle_clips=added_subtitle_clips, now=now,
+                    now=now,
                 )
                 state_changes = {
                     "active_timeline_id": candidate.id, "active_timeline_ref": ref,
@@ -269,6 +266,13 @@ class LegacySubtitleRestorer:
                     status=project["status"], now=now, state_changes=state_changes,
                 )
         context.check(progress=0.9)
+        if not already_restored and candidate.metadata.get("legacy_subtitles_pending"):
+            # A failed ASR chunk remains explicit and recoverable. Do not queue
+            # a render that would silently claim subtitles are fully recovered.
+            return JobOutcome("succeeded", {
+                "timeline_ref": ref, "kind": "legacy_subtitle_restoration",
+                "pending": True, "gaps": candidate.metadata["legacy_subtitle_recovery_gaps"],
+            })
         self.analysis.plans._queue_next(
             owner_id=claimed.owner_id, project_id=claimed.project_id,
             milestone="cut", approval_id=claimed.input["approval_id"],

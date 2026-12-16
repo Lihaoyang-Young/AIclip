@@ -357,14 +357,16 @@ class TimelineService:
     def rebase_history_for_recovery(
         self, connection: sqlite3.Connection, *,
         owner_id: str, project_id: str, state: dict[str, Any], recovered: Timeline,
-        added_subtitle_clips: list[TimelineClip], now: str,
+        now: str,
     ) -> tuple[list[dict[str, Any]], list[dict[str, Any]]]:
         """Apply a system recovery baseline to retained undo/redo snapshots.
 
-        Recovery subtitles/metadata are merged into every retained snapshot so
-        later undo/redo of unrelated manual or Agent edits never drops restored
-        subtitles or returns the Timeline to legacy_subtitles_pending.
+        Each pending snapshot receives a source-space projection, not copies of
+        current output cues. Missing historical transcript remains recoverable.
         """
+        from server.timeline_recovery import CACHE_KEY, project_recovery
+
+        assets = self._assets(connection, owner_id, project_id)
         def rebased_stack(key: str) -> list[dict[str, Any]]:
             raw = state.get(key)
             items = [deepcopy(item) for item in raw if isinstance(item, dict)] if isinstance(raw, list) else []
@@ -374,24 +376,11 @@ class TimelineService:
                     if not isinstance(ref, dict) or "revision" not in ref or "hash" not in ref:
                         raise ServiceError(500, "history_invalid", "撤销历史快照损坏")
                     snapshot = self._load_ref(connection, project_id, ref).model_copy(deep=True)
-                    existing_ids = {
-                        clip.id for track in snapshot.tracks for clip in track.clips
-                    }
-                    subtitle_track = next(
-                        track for track in snapshot.tracks if track.role == "subtitle"
-                    )
-                    for clip in added_subtitle_clips:
-                        if clip.id in existing_ids:
-                            continue
-                        subtitle_track.clips.append(clip.model_copy(deep=True))
-                        existing_ids.add(clip.id)
-                    for meta_key in (
-                        "legacy_subtitles_pending", "legacy_subtitle_input_hash",
-                        "legacy_subtitle_revision", "asr_subtitles_imported", "warnings",
-                    ):
-                        if meta_key in recovered.metadata:
-                            snapshot.metadata[meta_key] = deepcopy(recovered.metadata[meta_key])
-                    snapshot = Timeline.model_validate(snapshot.model_dump(mode="json"))
+                    if snapshot.metadata.get("legacy_subtitles_pending"):
+                        snapshot = project_recovery(
+                            snapshot, recovered.metadata[CACHE_KEY], recovered.metadata,
+                        )
+                    self.validate(snapshot, assets)
                     entry[ref_key] = self._store_history_snapshot(
                         connection, owner_id, project_id, snapshot, now,
                     )
