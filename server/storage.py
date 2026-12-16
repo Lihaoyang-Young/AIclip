@@ -29,17 +29,20 @@ def _comparison_path(path: Path) -> Path:
 def _io_path(path: Path) -> Path:
     """Adapt only long Windows filesystem operands, not logical/public paths.
 
-    Use the directory-safe MAX_PATH boundary (260 - 12), including for parents
-    of not-yet-created files.  Temporary names can cross this boundary even
-    when the destination does not.  Keep short/relative and POSIX I/O unchanged.
-    abspath is lexical: containment/symlink resolution remains resolve()'s job.
+    Use the directory-safe MAX_PATH boundary (260 - 12) in UTF-16 code units,
+    including for parents of not-yet-created files. Temporary names can cross
+    this boundary even when the destination does not. POSIX I/O is unchanged.
+    Keep the operand unchanged when its absolute form is short; long relative
+    operands must be absolutized internally for extended Windows I/O. Logical
+    return paths are unchanged. abspath is lexical: containment/symlink
+    resolution remains resolve()'s job.
     """
     if os.name != "nt":
         return path
     value = os.path.abspath(path)
     if value.startswith("\\\\?\\"):
         return Path(value)
-    if len(value) < 248:
+    if len(value.encode("utf-16-le", errors="surrogatepass")) // 2 < 248:
         return path
     if value.startswith("\\\\"):
         return Path("\\\\?\\UNC\\" + value[2:])
