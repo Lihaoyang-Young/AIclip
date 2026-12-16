@@ -1,5 +1,11 @@
 # 第三阶段需求追踪矩阵
 
+当前增量：DU05固定e2d3c65工程收敛补充0152bf4已完成；DU06新隔离集成0fb26af继承修复，web91/check通过，原首红未归因、累计根与独立R06进行中，未签R026–029/HC通过。最新状态以[恢复记录](evidence/RECOVERY_20261216.md)为准，下方旧候选未修结论作为历史保留。
+
+最新收敛增量：固定e2d3c65原High DU05-INT-F01独立复查关闭（fabcef8，12节点＋deep344真实媒体），Developer受影响35项通过（4cde044）。本轮已知集成工程阻断可收敛，不能外推正式模型/HC/main新整合通过；Low/兼容边界保留。下方“尚未关闭/复查中”系历史时点，完整证据关系见[恢复记录](evidence/RECOVERY_20261216.md)。
+
+最新集成阻断：独立复核4c7cdf6发现High DU05-INT-F01，深普通data_dir旧字幕恢复在ASR前失败；最小修复e2d3c65两项先红后绿，受影响集与独立复查中。原默认根337绿色、Storage/F02各自固定件结论不被改写，但不抵消集成High，R018/R022相关恢复路径尚未签集成通过。见[恢复记录](evidence/RECOVERY_20261216.md)。
+
 当前用户允许主会话开发＋一个DeepSeek Reviewer。Storage 3f6494e在Windows产品范围独立通过、保留新增Low；F02固定bfa5df1已独立关闭原High（证据c96861d），主会话集成8aa8205累计/最终复核待确认。下表旧R1退修项不得被误读为本次新发现，也不因两个候选分别通过自动签整个需求；详见[恢复记录](evidence/RECOVERY_20261216.md)。
 
 最新Storage调用链增量：3f6494e/f40b7c6已归档，Developer同317-case三根314过/3skip＋9，旧43/34节点逐项过；原Reviewer正独立审完整调用链与fixture断言增量，未签SR/LP关闭。候选未包含F01/F02新产品或DU06效果，不能替代相应累计/AT/HC。见[调用链证据](evidence/DU-05/storage-callers-20261216/summary.md)与[恢复记录](evidence/RECOVERY_20261216.md)。
