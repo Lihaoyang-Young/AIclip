@@ -57,6 +57,11 @@ _AGENT_SYSTEM_PROMPT = (
     '禁止使用{"set_audio":{...}}等按命令名嵌套参数的结构，禁止用command或tool替代type。'
     '合法示例：{"summary":"请求调整音量，受保护时等待用户批准","commands":[{"type":"set_audio","clip_id":"clip-example","volume":0.2}]}。'
     '示例clip-example仅为格式占位，必须替换为上下文中真实存在的片段ID。'
+    '例如将选中视频保留原片第0至1秒并保持音画联动时，完整输出为：'
+    '{"summary":"裁切选中视频，保留音量","commands":[{"type":"trim_clip","clip_id":"clip-example","source_in":0,"source_out":1000000,"link_mode":"linked"}]}。'
+    '视频裁切使用selected_clips中目标片段的id作为clip_id，时间为整数微秒，不加引号或单位。'
+    'link_mode只允许"linked"（保持联动）或"current"（仅当前轨）。联动由应用执行，无需另发原声命令。'
+    '仅裁切视频时不要输出timeline_end_us、duration_us、volume、muted或授权字段。保护校验由应用负责。'
     "commands只能使用以下命令字段：trim_clip(clip_id, source_in?, source_out?, timeline_end_us?, link_mode), "
     "move_clip(clip_id, timeline_start, link_mode), reorder_clip(clip_id, target_index), "
     "delete_clip(clip_id, link_mode), replace_clip(clip_id, asset_id, source_in?, source_out?, link_mode), "
@@ -70,6 +75,20 @@ _AGENT_SYSTEM_PROMPT = (
 class AgentProposal(IRModel):
     summary: str = Field(default="", max_length=2000)
     commands: list[AgentCommand] = Field(min_length=1, max_length=50)  # type: ignore[valid-type]
+
+
+def _proposal_diagnostic(exc: ValidationError) -> dict[str, object]:
+    """Only schema tokens may enter job events. Unknown keys can contain private text."""
+    allowed = {
+        "summary", "commands", "trim_clip", "move_clip", "reorder_clip", "delete_clip",
+        "replace_clip", "add_clip", "subtitle", "set_audio", "clip_id", "asset_id",
+        "track_id", "source_in", "source_out", "timeline_end_us", "link_mode",
+        "timeline_start", "timeline_end", "target_index", "loop", "volume", "muted", "text",
+    }
+    first = exc.errors(include_input=False, include_context=False, include_url=False)[0]
+    path = [part if isinstance(part, int) or part in allowed else "unknown"
+            for part in first["loc"][:4]]
+    return {"reason": first["type"], "path": path, "count": exc.error_count()}
 
 
 class AgentService:
@@ -510,7 +529,13 @@ class AgentService:
         try:
             proposal = AgentProposal.model_validate(parsed)
         except ValidationError as exc:
-            raise ServiceError(422, "invalid_agent_response", "Agent模型返回了未允许的命令或字段") from exc
+            self.jobs.record_event(
+                claimed, action="candidate_rejected", status="failed",
+                payload={"code": "invalid_agent_response", **_proposal_diagnostic(exc)},
+            )
+            raise ServiceError(
+                422, "invalid_agent_response", "AI 返回的编辑指令格式不符合要求，本次修改未应用。"
+            ) from None
         self._validate_scope(proposal.commands, input_data["context"])
         try:
             _candidate, changes, conflicts, fingerprint = self.timelines.prepare_agent_batch(

@@ -726,6 +726,15 @@ def test_du05_agent_batch_third_command_failure_rolls_back_everything(
             extra_job = _job_by_id(_workspace(client, project_id), created_extra["job"]["job_id"])
             assert extra_job["status"] == "failed"
             assert extra_job["error_code"] == "invalid_agent_response"
+            with app.state.database.read() as conn:
+                rejection = conn.execute(
+                    "SELECT payload_json FROM job_events WHERE job_id=? AND action='candidate_rejected'",
+                    (created_extra["job"]["job_id"],),
+                ).fetchone()
+            assert json.loads(rejection[0]) == {
+                "code": "invalid_agent_response", "reason": "extra_forbidden",
+                "path": ["commands", 0, "trim_clip", "unknown"], "count": 1,
+            }
             assert _timeline(client, project_id)["timeline"]["revision"] == 3
 
             # A direct GUI batch with a failing third command also writes nothing.
@@ -745,6 +754,45 @@ def test_du05_agent_batch_third_command_failure_rolls_back_everything(
             assert response.json()["code"] == "source_out_of_range"
             assert _timeline(client, project_id)["timeline"]["revision"] == 3
             assert _doc_counts(app, project_id) == after_docs
+
+
+def test_du05_linked_retrim_preserves_protected_volume(tmp_path, monkeypatch):
+    with AgentProvider() as provider:
+        app, client, worker, pid, assets, current = _prepare_stack(
+            tmp_path, monkeypatch, provider, name="ProtectedTrim",
+        )
+        with client:
+            current = _add(client, pid, current, assets[0], key="add-video")
+            video = _clips(current["timeline"], "video")[0]["id"]
+            audio = _clips(current["timeline"], "original")[0]["id"]
+            trim = dict(type="trim_clip", clip_id=video, source_in=0, source_out=1_500_000, link_mode="linked")
+            current = _command(client, pid, current, [trim], key="manual-trim")
+            current = _command(client, pid, current, [
+                dict(type="set_audio", clip_id=audio, volume=0.8),
+            ], key="manual-volume")
+            timeline = current["timeline"]
+            provider.agent_commands = [dict(trim, source_out=1_000_000)]
+            created = _agent_task(
+                client, pid, instruction="只裁切选中视频到1秒，保持联动和音量",
+                context=_context(pid, timeline["revision"], selected=[video], track="video-v1"),
+                expected_revision=_project_get(client, pid)["project_revision"], key="agent-retrim",
+            )
+            assert worker.run_once()
+            job = _job_by_id(_workspace(client, pid), created["job"]["job_id"])
+            assert job["status"] == "waiting_approval", job
+            assert _timeline(client, pid)["timeline"] == timeline
+            grants = [{"clip_id": c["clip_id"], "property": c["property"]} for c in job["result"]["conflicts"]]
+            assert {(g["clip_id"], g["property"]) for g in grants} == {(video, "source_out"), (audio, "source_out")}
+            response = client.post(f"/api/projects/{pid}/authorizations", headers=_csrf(client), json={
+                "timeline_id": timeline["id"], "expected_revision": timeline["revision"],
+                "job_id": job["job_id"], "grants": grants, "idempotency_key": "approve-retrim",
+            })
+            assert response.status_code == 201, response.text
+            updated = _timeline(client, pid)["timeline"]
+            for role in ("video", "original"):
+                assert _clips(updated, role)[0]["duration_us"] == 1_000_000
+            original = _clips(updated, "original")[0]
+            assert original["volume"] == 0.8 and "volume" in original["protected_properties"]
 
 
 def test_du05_gui_and_agent_same_command_equivalent_ir(
