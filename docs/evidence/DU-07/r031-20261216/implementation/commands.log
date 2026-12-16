@@ -1,0 +1,62 @@
+# DU-07 R031 implementation final commands (Windows, cwd = worktree)
+# PY = C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-phase3-du05\.venv\Scripts\python.exe
+# worktree = C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-du07-r031-20261216
+# E = docs/evidence/DU-07/r031-20261216 ; implementation logs under $E/implementation
+# PYTHONUTF8=1 ; PYTHONPATH=<worktree>
+
+# Baseline 3b0d6ba -> D1 addendum 9989a7a before implementation.
+# Baseline fixture generated from pre-R031 serializer (R030 baseline product):
+#   tests/p3/fixtures/du07_r031_old_raw.json (raw Timeline without new fields, ref hash 2ad305ef...)
+$env:PYTHONPATH=<worktree>
+$env:AICLIP_R030_FIX_RECORDS=$E/implementation/first-red-compat-records (unused)
+PY -m pytest -q tests/p3/test_du07_r031.py --basetemp=runtime/r031-20261216/impl-first-red --junitxml=$E/implementation/first-red-compat.xml
+# FIRST RED: 1 failed in 2.11s (TimelineService._timeline_serialized absent on baseline); log/xml preserved.
+
+# Intermediate unique-name logs preserved under $E/implementation/intermediate/:
+#   impl-first-tests-02.log / impl-first-tests-04.log / debug-longpath.log
+#     -> deep pytest path >260 hit DSP publish_failed/internal_error; fixed with short private
+#        DSP temp workspace (audited DSP module unchanged).
+#   impl-first-tests-11.log -> deep path test fixture parentheses TypeError; test-only fix.
+#   impl-regression-01.log / impl-regression-03.log
+#     -> old version/41/Registry assertions + noncanonical _persist_timeline fixture; updated
+#        production contract expectations and fixture to _timeline_serialized; then green.
+#   runtime/r031-20261216/e2e-r031-01.log -> consent dialog hidden by CSS; styles.css fix; e2e-r031-02.log green.
+
+# Feature commit (frozen product/tests + docs + generated contracts):
+#   087b0d5f3a0f865ed675e2f52ac00562e1d038ab
+# Final checks run on fixed 087b0d5:
+
+$env:AICLIP_R031_IMPLEMENTATION_LOG=$E/implementation/final-backend-01.log
+PY -m pytest -q tests/p3/test_du07_r031.py tests/p3/test_du07.py tests/p3/test_du07_r030_review_fixes.py tests/p3/test_du06.py tests/p3/test_du06_media.py tests/p3/test_du06_contract.py tests/p3/test_du06_boundaries.py tests/p3/test_du06_recovery.py tests/p3/test_du06_preview_long_paths.py tests/p3/test_du04_contract_fixes.py tests/p3/test_du05_contract.py tests/p3/test_du05_boundaries.py tests/p3/test_du05_review_contract.py tests/p3/test_du05.py --basetemp=runtime/r031-20261216/final-backend-01 --junitxml=$E/implementation/final-backend-01.xml
+# 95 passed, 1 warning in 334.60s (5:34).
+
+# Web (node_modules local junction to existing lock-consistent copy; no install):
+(cd web; npm run check) > $E/implementation/web-check-final-01.log
+# typecheck passed; 18 files / 100 tests passed; vite build passed.
+
+# R031 official browser E2E (ports 15673/18602/19691 checked free before/after; reuseExistingServer=false):
+$env:AICLIP_E2E_WEB_PORT=15673; $env:AICLIP_E2E_API_PORT=18602; $env:AICLIP_E2E_PROVIDER_PORT=19691
+$env:AICLIP_DU07_E2E_MEDIA_DIR=<worktree>\runtime\r031-20261216\e2e-r031-final
+$env:PATH='C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-phase3-du05\.venv\Scripts;'+$env:PATH
+(cd web; npx playwright test e2e/du07-r031.spec.ts --reporter=list) > $E/implementation/e2e-r031-final.log
+# 1 passed (32.9s; test 12.7s). Preview/final 96000 samples, 95 AAC packets, discard256, linear_gain.
+
+# Affected R030 official E2E on same fixed source (ports checked free):
+$env:AICLIP_DU07_E2E_MEDIA_DIR=<worktree>\runtime\r031-20261216\e2e-r030-final
+(cd web; npx playwright test e2e/du07.spec.ts --reporter=list) > $E/implementation/e2e-r030-affected-final.log
+# 1 passed (32.0s; test 11.6s). R030 240000-sample strict preview/final preserved.
+
+PY scripts/export_openapi.py --check > $E/implementation/openapi-check-final.log
+# CHECK OK paths=31
+PY scripts/check_phase3.py > $E/implementation/docs-check-final.log
+# passed: 54 history blobs, 62 requirement/acceptance mappings, 14 DU, 1038 active links.
+
+# Media/manifest extraction (synthetic local fixtures only; media remain ignored runtime):
+PY -c "<hash runtime e2e-r031-final & e2e-r030-final; copy JSON metrics; write media-manifest.json>"
+# git diff 4683d90 -- server/audio_dsp.py server/audio_dsp_mux.py 4 formal DSP tests -> empty
+# git diff 087b0d5 -- server tests/p3 web/src web/e2e contracts active docs -> empty
+# Final evidence commit after this summary/manifest; product/tests SHA remains 087b0d5f3a0f865ed675e2f52ac00562e1d038ab.
+
+# Not run in R031 fixed-SHA final: DSP245, DSP formal tests (unchanged bytes), full repo roots,
+# other 22 E2E suites, real Qwen/ASR/paid Provider/human listening, 2h real disk, POSIX/UNC,
+# main 2d94641/DU09/DU10, push/PR/merge/public deployment.
