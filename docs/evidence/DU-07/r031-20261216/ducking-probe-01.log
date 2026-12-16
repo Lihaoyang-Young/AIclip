@@ -1,0 +1,30 @@
+Traceback (most recent call last):
+  File "C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-du07-r031-20261216\docs\evidence\DU-07\r031-20261216\probes\probe_ducking.py", line 214, in <module>
+    raise SystemExit(main())
+                     ~~~~^^
+  File "C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-du07-r031-20261216\docs\evidence\DU-07\r031-20261216\probes\probe_ducking.py", line 138, in main
+    make_wav(dialogue, DIALOGUE_EXPR, log, root)
+    ~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-du07-r031-20261216\docs\evidence\DU-07\r031-20261216\probes\probe_ducking.py", line 59, in make_wav
+    run(["ffmpeg", "-nostdin", "-v", "error", "-xerror", "-y", "-f", "lavfi",
+    ~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+         "-i", src, "-c:a", "pcm_s16le", "-ar", str(SR), "-ac", "2", str(path)], log, cwd)
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-du07-r031-20261216\docs\evidence\DU-07\r031-20261216\probes\probe_ducking.py", line 51, in run
+    raise RuntimeError(f"command failed rc={proc.returncode}: {argv[0]} {argv[1:4]}\n{entry['stderr']}")
+RuntimeError: command failed rc=4294967274: ffmpeg ['-nostdin', '-v', 'error']
+[AVFilterGraph @ 000002cd887736c0] No option name near '48000:d=5.0:c=stereo'
+
+[AVFilterGraph @ 000002cd887736c0] Error parsing a filter description around: 
+
+[AVFilterGraph @ 000002cd887736c0] Error parsing filterchain 'aevalsrc=0.80*sin(2*PI*1000*t)*gte(t,0.5)*lt(t,1.5)+0.80*sin(2*PI*1000*t)*gte(t,2.5)*lt(t,3.5)|0.80*sin(2*PI*1000*t)*gte(t,0.5)*lt(t,1.5)+0.80*sin(2*PI*1000*t)*gte(t,2.5)*lt(t,3.5):s=48000:d=5.0:c=stereo' around: 
+
+[AVFilterGraph @ 000002cd887736c0] Error processing filtergraph: Invalid argument
+
+[in#0 @ 000002cd886d2fc0] Error opening input: Invalid argument
+
+Error opening input file aevalsrc=0.80*sin(2*PI*1000*t)*gte(t,0.5)*lt(t,1.5)+0.80*sin(2*PI*1000*t)*gte(t,2.5)*lt(t,3.5)|0.80*sin(2*PI*1000*t)*gte(t,0.5)*lt(t,1.5)+0.80*sin(2*PI*1000*t)*gte(t,2.5)*lt(t,3.5):s=48000:d=5.0:c=stereo.
+
+Error opening input files: Invalid argument
+
+

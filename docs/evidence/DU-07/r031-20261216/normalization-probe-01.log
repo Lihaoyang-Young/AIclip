@@ -1,0 +1,136 @@
+{
+  "probe": "r031-normalization-aac-copy-v1",
+  "passed": true,
+  "linear": {
+    "status": "target_met",
+    "mode": "linear_gain",
+    "target_met": true,
+    "attempts_used": 1,
+    "output_pcm_samples": 240000,
+    "output_aac_decoded_samples": 240000,
+    "output_pcm_sha256": "a5cb2b10563e7a8ac352fc53783feb30143005daba70cd2acfdcb290a925e3db",
+    "output_aac_sha256": "73fdb68f9ada18955b6d63dbd3016208a7a15d61b7202d26a38a413236285283",
+    "pair_manifest_keys": [
+      "aac",
+      "input_sha256",
+      "pcm",
+      "samples",
+      "schema",
+      "version"
+    ]
+  },
+  "linear_copy_checks": {
+    "m4a_decoded_exact_samples": true,
+    "mp4_decoded_exact_samples": true,
+    "mp4_audio_codec_aac_48k_stereo": true,
+    "mp4_video_h264_yuv420p_1280x720_30fps": true,
+    "decoded_pcm_bit_exact_m4a_vs_mp4": true,
+    "mp4_packet_count_ceilN_1024_plus_priming": true,
+    "mp4_first_pts_minus1024": true,
+    "mp4_data_pts_step_1024_contiguous": true,
+    "mp4_all_durations_1024": true,
+    "mp4_first_skip_samples_1024": true,
+    "mp4_last_discard_padding_exact": true,
+    "mp4_audio_duration_ts_exact": true,
+    "mp4_initial_padding_1024": true,
+    "loudness_m4a_vs_mp4_eq_within_0.01lu": true,
+    "true_peak_m4a_vs_mp4_eq_within_0.01db": true
+  },
+  "linear_m4a_loudnorm": {
+    "input_i": "-15.95",
+    "input_tp": "-12.62",
+    "input_lra": "0.00",
+    "input_thresh": "-25.95",
+    "output_i": "-16.03",
+    "output_tp": "-12.65",
+    "output_lra": "0.00",
+    "output_thresh": "-26.03",
+    "normalization_type": "dynamic",
+    "target_offset": "0.03"
+  },
+  "linear_mp4_loudnorm": {
+    "input_i": "-15.95",
+    "input_tp": "-12.62",
+    "input_lra": "0.00",
+    "input_thresh": "-25.95",
+    "output_i": "-16.03",
+    "output_tp": "-12.65",
+    "output_lra": "0.00",
+    "output_thresh": "-26.03",
+    "normalization_type": "dynamic",
+    "target_offset": "0.03"
+  },
+  "linear_copy_facts": {
+    "m4a_packet_count": 236,
+    "m4a_first_pts": -1024,
+    "m4a_decoded_pcm_sha": "de11764506d445dc4f2eb49d0fa103a2f36bef486713d60d51d01f250b147c1f",
+    "mp4_packet_count": 236,
+    "mp4_first_pts": -1024,
+    "mp4_last_pts": 239616,
+    "mp4_first_side": {
+      "skip_samples": 1024,
+      "discard_padding": 0
+    },
+    "mp4_last_side": {
+      "skip_samples": 0,
+      "discard_padding": 640
+    },
+    "mp4_decoded_pcm_sha": "de11764506d445dc4f2eb49d0fa103a2f36bef486713d60d51d01f250b147c1f"
+  },
+  "dynamic_denied": {
+    "status": "authorization_required",
+    "mode": "none",
+    "target_met": false,
+    "failure_reason": "dynamic_processing_not_authorized",
+    "attempts_used": 0,
+    "outputs_published": false,
+    "pcm_output_is_none": true,
+    "aac_output_is_none": true,
+    "pair_manifest_is_none": true,
+    "workdir_entries_after": [],
+    "checks": {
+      "status_authorization_required": true,
+      "failure_reason_dynamic_processing_not_authorized": true,
+      "target_not_met": true,
+      "no_outputs_published": true,
+      "no_output_files_in_workdir": true,
+      "no_attempts": true
+    },
+    "passed": true
+  },
+  "dynamic_authorized": {
+    "status": "target_met",
+    "mode": "bounded_dynamic_crest",
+    "target_met": true,
+    "attempts_used": 5,
+    "output_pcm_samples": 960000,
+    "output_aac_decoded_samples": 960000,
+    "output_aac_sha256": "4fb6799215021b6557f15ca22bb54c5a46b7b8468b9c6bd2932ab8b3d734a575",
+    "checks": {
+      "status_target_met": true,
+      "mode_bounded_dynamic_crest": true,
+      "outputs_published": true,
+      "attempts_within_1_to_6": true,
+      "exact_960000_samples": true,
+      "copy_passed": true
+    },
+    "passed": true
+  },
+  "dynamic_authorized_copy_checks": {
+    "m4a_decoded_exact_samples": true,
+    "mp4_decoded_exact_samples": true,
+    "mp4_audio_codec_aac_48k_stereo": true,
+    "mp4_video_h264_yuv420p_1280x720_30fps": true,
+    "decoded_pcm_bit_exact_m4a_vs_mp4": true,
+    "mp4_packet_count_ceilN_1024_plus_priming": true,
+    "mp4_first_pts_minus1024": true,
+    "mp4_data_pts_step_1024_contiguous": true,
+    "mp4_all_durations_1024": true,
+    "mp4_first_skip_samples_1024": true,
+    "mp4_last_discard_padding_exact": true,
+    "mp4_audio_duration_ts_exact": true,
+    "mp4_initial_padding_1024": true,
+    "loudness_m4a_vs_mp4_eq_within_0.01lu": true,
+    "true_peak_m4a_vs_mp4_eq_within_0.01db": true
+  }
+}
