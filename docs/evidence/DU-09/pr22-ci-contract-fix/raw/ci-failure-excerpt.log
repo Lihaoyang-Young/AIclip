@@ -1,0 +1,12 @@
+2026-12-15T13:37:07.2408468Z E         '/api/projects/{project_id}/plans'
+2026-12-15T13:37:07.2409041Z E         '/api/projects/{project_id}/plan-commands'
+2026-12-15T13:37:07.2421836Z E         +     '/api/projects/{project_id}/plan-commands',
+2026-12-15T13:37:07.2422427Z E         +     '/api/projects/{project_id}/plans',
+2026-12-15T13:37:07.2448049Z tests/p3/test_du02.py:1135: AssertionError
+2026-12-15T13:37:07.2455967Z FAILED tests/p3/test_du02.py::test_openapi_exposes_du03_asset_routes_and_unknown_api_error_shape - AssertionError: assert {'/api/auth/l...pi/meta', ...} == {'/api/auth/l...pi/meta', ...}
+2026-12-15T13:37:07.2458380Z   '/api/projects/{project_id}/plans'
+2026-12-15T13:37:07.2458891Z   '/api/projects/{project_id}/plan-commands'
+2026-12-15T13:37:07.2470447Z   +     '/api/projects/{project_id}/plan-commands',
+2026-12-15T13:37:07.2470976Z   +     '/api/projects/{project_id}/plans',
+2026-12-15T13:37:07.2472544Z ============= 1 failed, 193 passed, 1 warning in 127.47s (0:02:07) =============
+

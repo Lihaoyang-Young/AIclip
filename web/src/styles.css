@@ -18,6 +18,32 @@
   --danger: #b54545;
 }
 
+/* DU-09: readable planning artifacts, scoped to avoid editor-track changes. */
+.planning-panel { display: grid; gap: 18px; padding: 24px; border: 1px solid var(--border, #303743); border-radius: 16px; background: var(--surface, #141922); }
+.planning-heading, .planning-progress, .planning-save { display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
+.planning-heading h2 { margin: 6px 0 0; font-size: 24px; }
+.planning-panel fieldset { display: grid; gap: 14px; min-width: 0; margin: 0 0 16px; padding: 18px; border: 1px solid var(--border, #424b5a); border-radius: 12px; }
+.planning-panel legend { padding: 0 8px; font-weight: 650; }
+.planning-panel label { display: grid; gap: 8px; font-size: 14px; }
+.planning-panel input:not([type=checkbox]), .planning-panel textarea, .planning-panel select { width: 100%; min-width: 0; padding: 10px 12px; color: inherit; background: var(--bg, #10141b); border: 1px solid var(--border, #424b5a); border-radius: 8px; font: inherit; }
+.planning-panel textarea { resize: vertical; line-height: 1.65; }
+.planning-panel label:has(input[type=checkbox]) { display: flex; align-items: center; gap: 9px; }
+.planning-panel input[type=checkbox] { accent-color: #bdcf8c; width: 16px; height: 16px; }
+.planning-tabs { display: flex; gap: 8px; flex-wrap: wrap; border-bottom: 1px solid var(--border, #424b5a); padding-bottom: 12px; }
+.planning-tabs button, .planning-protection button, .planning-save > button:last-child, .planning-error button { padding: 9px 14px; border-radius: 8px; border: 1px solid var(--border, #424b5a); color: inherit; background: transparent; cursor: pointer; }
+.planning-tabs [aria-selected=true] { color: #d8e9b1; background: #283323; border-color: #778d52; }
+.planning-progress { background: #243021; color: #d8e9b1; padding: 14px 16px; border-radius: 10px; }
+.planning-fields { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+.planning-hint, .planning-panel p, .planning-panel li { font-size: 13px; line-height: 1.7; }
+.planning-panel p { margin: 0; }
+.planning-select { color: var(--primary); }
+.planning-protection { padding: 10px; border: 1px dashed #81704e; border-radius: 8px; font-size: 12px; }
+.planning-protection button { margin: 8px 8px 0 0; }
+.planning-error { padding: 14px; border: 1px solid #d6a58f; border-radius: 10px; background: #fff2ec; color: #873e24; }
+.planning-panel button:disabled { cursor: not-allowed; opacity: .5; }
+.planning-panel summary { cursor: pointer; line-height: 1.6; }
+@media (max-width: 900px) { .planning-panel { padding: 16px; } .planning-fields { grid-template-columns: 1fr; } }
+
 * { box-sizing: border-box; }
 body { margin: 0; min-width: 360px; }
 button, a, input, textarea { font: inherit; }
@@ -111,6 +137,8 @@ svg { flex-shrink: 0; }
 .workspace-grid.assets-collapsed { grid-template-columns: minmax(0, 1fr) 280px; }
 .workspace-grid.assistant-collapsed { grid-template-columns: 226px minmax(0, 1fr); }
 .workspace-grid.assets-collapsed.assistant-collapsed { grid-template-columns: minmax(0, 1fr); }
+.workspace-grid.is-planning { grid-template-rows: minmax(0, 1fr); }
+.workspace-grid.is-planning .preview-column { overflow-y: auto; }
 .asset-panel, .assistant-panel { min-height: 0; display: flex; flex-direction: column; background: #fdfdfc; }
 .panel-heading { min-height: 52px; display: flex; align-items: center; justify-content: space-between; padding: 0 15px; border-bottom: 1px solid #eeeeea; }
 .panel-heading > div { display: flex; align-items: center; gap: 8px; }

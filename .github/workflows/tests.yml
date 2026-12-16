@@ -38,6 +38,16 @@ jobs:
       - run: git diff --exit-code -- contracts/openapi.json web/src/api/generated.ts
       - run: npm run check --prefix web
       - run: npm exec --prefix web -- playwright install --with-deps chromium
-      - run: npm run test:e2e --prefix web
+      - run: npm run test:e2e --prefix web -- --trace retain-on-failure
         env:
           CI: "true"
+      - name: Preserve browser failure diagnostics
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: browser-failure-${{ github.run_id }}-${{ github.run_attempt }}
+          path: |
+            web/test-results/
+            web/playwright-report/
+          if-no-files-found: ignore
+          retention-days: 7

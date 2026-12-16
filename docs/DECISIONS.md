@@ -153,3 +153,26 @@ F01为“候选已整合、待独立R2”，HC不代签；[最终证据](evidenc
 | 2026-12-16 | DU06在无人值守授权下从9f4c1f9隔离开发；Registry du06.1严格Schema/单位/范围/动态能力，统一命令扩展效果/关键帧/显式转场，局部曲线裁切保留smoothstep子域，跨表示音量/透明度保护投影；640×360持久预览与720p正式Artifact隔离，缓存冻结ref/hash/版本/配置。 | 不变更主模型、IR v1/SQLite v2、Must或验收门槛。逐样本aeval保左右、mono显式复制；DU07复用volume.gain，预研响度失败不算产品完成。默认E2E端口保留，环境覆盖隔离DU06与DU05。第一次失败与修复、精确实测及未测见[DU06证据](evidence/DU-06/implementation/summary.md)；R06待独立Reviewer、HC06延期未通过、正式Qwen验收仍缺授权。 |
 | 2026-12-16 | 正式独立R1（固定产品6e3ce79，报告[review-r1-resumed](evidence/DU-05/review-r1-resumed/review.md)）不通过：2 High（DU05-R1-E2循环音乐独立时长漏保护、DU05-R1-E6旧字幕恢复未协调undo/redo历史导致无关undo丢字幕并回pending/导出409）＋4 Medium（E1项目expected_revision被忽略、E5 dry-run后待批准落库竞态、E7 workspace多读非快照混搭、E8 grants上限20无法完整批准合法21冲突）；E3整批回滚/E4授权故障回滚为负向通过。Developer在隔离分支`fix/phase3-du05-r1`（从9f4分叉并ff整合正式R1证据提交e5ee1da）修复；不修改原DU05产品/R1原件，不push/合并/操作DU-09。 | 选定契约：E1幂等重放优先+新请求项目revision CAS且前端用最新project_revision；E2仅loop独立duration_us必保护（单命令与同批），普通非loop派生时长不冗余保护；E5待批准状态在Agent handler内单事务复核lease/cancel/active ref/revision后原子落库，竞态推进则cancelled/proposal_stale并清空result_json，所有后续revision推进同步失效并清空；E6采用历史rebase策略：恢复写`recovery`收据但不加入undo栈，把保留undo/redo快照副本合并恢复字幕/元数据存`timeline_history`并替换栈引用，无关undo/redo保留字幕/pending=false/导出202/旧Artifact不变/不重复ASR，不删历史；E7新增`Database.read_snapshot()`显式`BEGIN DEFERRED`与`server/workspace.py`单事务一致读，前端拒绝终态result.new_revision>timeline.revision或ref不一致并可见有界重同步；E8统一`MAX_AUTHORIZATION_GRANTS=MAX_CLIPS(1000)×受保护属性(8)=8000`，OpenAPI maxItems=8000，端点超限413`authorization_limit`，exact scope与Agent 50命令上限不变。共享SQLite schema仍v2不新增DDL。契约增量见[contract-delta](evidence/DU-05/review-fixes/contract-delta.md)。 |
 | 2026-12-16 | Developer完成DU05-R1-E1/E2/E5/E6/E7/E8红测→修复→本地复测：正式R1原脚本自检E1/E2/E5/E6/E8 reproduces=false、E3/E4 passed（E6实际undo_kinds=[manual]、undo后字幕仍在/pending=false/export 202；E7旧timeline_service.current钩子不再被新单快照reader调用，以显式in_transaction+并发提交回归验证）。 | 实际结果（最终补强后）：根`pytest -q` **241 passed,1 warning,9 subtests passed（470.26s，raw/final2-root-pytest.txt）**；受影响定向49 passed（123.51s，raw/final2-targeted.txt）；补强E2同批两条trim命令/单步undo/单次消费与E5 dry-run租约丢失fencing两项测试先红后绿2 passed（7.48s，raw/green-backend-8.txt；首跑测试自身笔误红日志raw/red-extra-1.txt、red-extra-2.txt保留）；前端typecheck+13文件81 tests+build通过（raw/final2-web-check.txt）；官方全量Playwright E2E **19 passed（2.5m）**（端口15173/18002/19091运行前后无旧监听、结束后由Playwright清理，用户18004未触碰；raw/final2-e2e-full.txt）；OpenAPI 26 paths与生成TS一致（raw/final2-openapi-check.txt）；文档918活动链接通过（raw/final2-docs-check.txt）。红测首失败、E6初版“独立可撤销恢复”自检仍复现的失败日志全部保留于[review-fixes/raw](evidence/DU-05/review-fixes/raw/first-failures.md)（实际见raw日志）。R2独立复核尚未执行、HC-05延期未通过、正式真实Qwen/ASR验收仍阻塞（product model仍qwen3.8-omni-flash，无新付费调用/旧Key）；DU-05未通过/未完成，不得自签或宣布第三阶段完成。修复证据见[review-fixes/summary](evidence/DU-05/review-fixes/summary.md)。 |
+
+
+## 2026-12-15 DU09 当前会话执行决定
+
+用户明确要求本工作区进行DU09开发，承接隔离DU09线；不覆盖DU04线。采用main@1e1d601作为实际开发基线；原固定计划基线及历史保持。ShootingPlan使用project_documents独立快照/命令审计/幂等预占，不占用共享迁移编号，也不冒用DU05事务。手工字段默认保护，AI只写明确选中对象，冲突409、矛盾进度422，失败不发布候选。依赖锁不降级；兼容检查与正式验收分开，真实模型/浏览器未通过不进入HC-09。
+
+## 2026-12-15 DU09 正式补验与HC入口
+
+用户在普通PowerShell完成锁依赖安装、两项真实浏览器用例和两次真实模型调用；Developer和Reviewer分别用锁版本重跑标准前端检查（37项及生产构建）。保持Python实际为3.12.14、浏览器报告来源用户运行、局部范围与保护原始证据可核验，不虚报全部旧E2E或整个阶段通过。独立技术复核通过，现进入唯一HC-09，等待用户明确结论后才可进入DU10。
+
+## 2026-12-15 HC09-PROGRESS-01修复
+
+保持服务端正式进度契约：分镜filmed同步全部清单true，planned/skipped同步false；仅清单编辑则全部完成为filmed，否则planned；无进度编辑保留skipped。前端按同一规则即时展示，最后一次用户进度动作决定该镜头的提交来源，跨镜头独立，不改变版本CAS或后端矛盾422拒绝。旧冲突草稿由用户选择分镜或清单为准，保留文字/备注；不默默丢弃或替人选择。HC-09首次不通过后回同关复验。
+
+## 2026-12-15 HC09草稿版本保护续修
+
+草稿持久化首次手工编辑时的baseRevision，保存继续使用该基准；刷新、跨阶段返回与409后reload均不得静默重置版本。缺版本或基准已变化时展示最新值与草稿值供对照；明确确认仅更新本地基准，仍须另点保存并接受服务端CAS。保留文字/备注，目标不存在则禁止直接换绑，允许查看复制或主动放弃。有草稿时先保存或放弃再解除保护，避免保护操作改变版本。原进度联动及422校验保留。CI增加失败trace/报告保留，不放宽断言、超时或重试。当前仅完成本地工作区修复与独立回归，远端CI和HC结论独立登记，见[续修证据](evidence/DU-09/hc09-progress-fix/continuation.txt)。
+
+## 2026-12-16 审核机本地DU05整合
+
+在独立克隆中整合PR #24固定HEAD `4cde044194b9c0fa49b7f973c6111d8cd126f211` 与已合并main `2d9464107a7665b74891ed7f887747f521022a47`。保留DU05事务/保护/历史、DU09规划/进度/草稿保护及DU04工作区修复；API快照与TS从合并后的应用重新生成，不以整文件择边覆盖另一线功能。
+
+HC04已在本地集成版0fd0bae通过，HC09已在750b491通过，分别见[HC04回执](https://github.com/Lihaoyang-Young/AIclip/pull/23#issuecomment-7760571543)和[HC09回执](https://github.com/Lihaoyang-Young/AIclip/pull/22#issuecomment-7758487055)。早先延期/不通过记录保留为历史；不要求重做已通过关卡。DU05新集成候选仍待本轮累计回归及独立复核；正式模型与HC05未通过。不推送或合并远端、不读取旧凭据、不调用付费模型。
