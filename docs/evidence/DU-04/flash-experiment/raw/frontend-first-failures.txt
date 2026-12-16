@@ -1,0 +1,329 @@
+
+ RUN  v5.1.2 C:/Users/lpp/AppData/Local/Temp/opencode/AIclip-phase3-du04/web
+
+ 鉂?src/components/TimelinePreview.test.tsx (7 tests | 6 failed) 240ms
+   鉂?DU-04 immediate Timeline preview (7)
+     脳 re-seeks the same video clip and applies trim/rate changes after a new timeline revision 23ms
+     脳 updates active audio volume and source offset when the same clip changes between revisions 13ms
+     脳 uses real WebAudio gain for IR volume above 1 instead of clamping the media element to 1 11ms
+     脳 does not let audio timeupdate rewind the playhead for looped music in a video gap 17ms
+     脳 clamps a trimmed video at its clip end before a trailing audio gap continues 13ms
+     脳 resets the playhead when a different timeline is opened 13ms
+ 鉂?src/components/TimelineEditor.test.tsx (9 tests | 5 failed) 2614ms
+   鉂?DU-04 TimelineEditor real command contracts (9)
+     脳 saves linked subtitle text without timing so the source linkage survives 264ms
+     脳 keeps untouched microsecond endpoints exact when one trim or subtitle edge changes 231ms
+     脳 sends both subtitle times for a timing edit while preserving the untouched microsecond edge 228ms
+     脳 keeps a 409 conflict draft across an explicit reload and resubmits against the latest revision 323ms
+     脳 keeps a committed edit and clears the form when the follow-up workspace refresh fails 256ms
+
+鈳幆鈳幆鈳幆 Failed Tests 11 鈳幆鈳幆鈳幆鈳?
+ FAIL  src/components/TimelineEditor.test.tsx > DU-04 TimelineEditor real command contracts > saves linked subtitle text without timing so the source linkage survives
+AssertionError: expected last "vi.fn()" call to have been called with [ 'p1', ObjectContaining{鈥 ]
+
+- Expected
++ Received
+
+@@ -3,10 +3,12 @@
+    {
+      "commands": [
+        {
+          "clip_id": "s-linked",
+          "text": "鍙敼鏂囧瓧",
++         "timeline_end": 900000,
++         "timeline_start": 500000,
+          "type": "subtitle",
+        },
+      ],
+      "expected_revision": 1,
+      "idempotency_key": "timeline-b7bfebce-1467-44b5-b2d4-c200fa356e85",
+
+ 鉂?src/components/TimelineEditor.test.tsx:188:26
+    186|     vi.mocked(editTimeline).mockResolvedValue(response({ ...timeline, 鈥?    187|     await user.click(screen.getByRole("button", { name: /淇濆瓨瀛楀箷/ }));
+    188|     expect(editTimeline).toHaveBeenLastCalledWith("p1", expect.objectC鈥?       |                          ^
+    189|       expected_revision: 1,
+    190|       commands: [{ type: "subtitle", clip_id: "s-linked", text: "鍙敼鏂囧瓧"鈥?
+鈳幆鈳幆鈳幆鈳幆鈳幆鈳幆鈳幆鈳幆鈳幆鈳幆鈳幆鈳痆1/11]鈳?
+ FAIL  src/components/TimelineEditor.test.tsx > DU-04 TimelineEditor real command contracts > keeps untouched microsecond endpoints exact when one trim or subtitle edge changes
+AssertionError: expected last "vi.fn()" call to have been called with [ 'p1', ObjectContaining{鈥 ]
+
+- Expected
++ Received
+
+@@ -3,11 +3,11 @@
+    {
+      "commands": [
+        {
+          "clip_id": "c-precise",
+          "link_mode": "linked",
+-         "source_in": 100400,
++         "source_in": 100000,
+          "source_out": 1000000,
+          "type": "trim_clip",
+        },
+      ],
+      "expected_revision": 1,
+
+ 鉂?src/components/TimelineEditor.test.tsx:209:26
+
+    207|     vi.mocked(editTimeline).mockResolvedValue(response({ ...timeline, 鈥?    208|     await user.click(screen.getByRole("button", { name: "淇濆瓨瑁佸垏" }));
+    209|     expect(editTimeline).toHaveBeenLastCalledWith("p1", expect.objectC鈥?       |                          ^
+    210|       expected_revision: 1,
+    211|       commands: [{ type: "trim_clip", clip_id: "c-precise", source_in:鈥?
+鈳幆鈳幆鈳幆鈳幆鈳幆鈳幆鈳幆鈳幆鈳幆鈳幆鈳幆鈳痆2/11]鈳?
+ FAIL  src/components/TimelineEditor.test.tsx > DU-04 TimelineEditor real command contracts > sends both subtitle times for a timing edit while preserving the untouched microsecond edge
+AssertionError: expected last "vi.fn()" call to have been called with [ 'p1', ObjectContaining{鈥 ]
+
+- Expected
++ Received
+
+@@ -3,11 +3,11 @@
+    {
+      "commands": [
+        {
+          "clip_id": "s-linked",
+          "text": "ASR 瀛楀箷",
+-         "timeline_end": 900400,
++         "timeline_end": 900000,
+          "timeline_start": 600000,
+ Test Files  2 failed (2)
+      Tests  11 failed | 5 passed (16)
+   Start at  21:05:58
+   Duration  5.91s (environment 47%, tests 33%, setup 12%, import 7%, transform 1%)
+
+          "type": "subtitle",
+        },
+      ],
+      "expected_revision": 1,
+
+ 鉂?src/components/TimelineEditor.test.tsx:227:26
+    225|     vi.mocked(editTimeline).mockResolvedValue(response({ ...timeline, 鈥?    226|     await user.click(screen.getByRole("button", { name: /淇濆瓨瀛楀箷/ }));
+    227|     expect(editTimeline).toHaveBeenLastCalledWith("p1", expect.objectC鈥?       |                          ^
+    228|       expected_revision: 1,
+    229|       commands: [{
+
+鈳幆鈳幆鈳幆鈳幆鈳幆鈳幆鈳幆鈳幆鈳幆鈳幆鈳幆鈳痆3/11]鈳?
+ FAIL  src/components/TimelineEditor.test.tsx > DU-04 TimelineEditor real command contracts > keeps a 409 conflict draft across an explicit reload and resubmits against the latest revision
+Error: expect(element).not.toBeInTheDocument()
+
+expected document not to contain element, found <div
+  class="timeline-message is-error"
+  role="alert"
+>
+  <svg
+    aria-hidden="true"
+    class="lucide lucide-circle-exclamation-point lucide-alert-circle lucide-circle-alert"
+    fill="none"
+    height="15"
+    stroke="currentColor"
+    stroke-linecap="round"
+    stroke-linejoin="round"
+    stroke-width="2"
+    viewBox="0 0 24 24"
+    width="15"
+    xmlns="http://www.w3.org/2000/svg"
+  >
+    <circle
+      cx="12"
+      cy="12"
+      r="10"
+    />
+    <line
+      x1="12"
+      x2="12"
+      y1="8"
+      y2="12"
+    />
+    <line
+      x1="12"
+      x2="12.01"
+      y1="16"
+      y2="16"
+    />
+  </svg>
+  Timeline鍐茬獊 鑽夌浠嶄繚鐣欙紱璇疯浇鍏ユ渶鏂扮増鏈悗閲嶆柊鎻愪氦銆?</div> instead
+ 鉂?src/components/TimelineEditor.test.tsx:253:45
+    251|     await user.click(screen.getByRole("button", { name: /杞藉叆鏈€鏂? }));
+    252|     expect(await screen.findByText(/2 涓墖娈?路 Timeline revision 9/)).toB鈥?    253|     expect(screen.queryByRole("alert")).not.toBeInTheDocument();
+       |                                             ^
+    254|     expect(await screen.findByRole("status")).toHaveTextContent(/鑽夌/);
+    255|     await user.click(screen.getByRole("button", { name: /瑙嗛 V1 source\鈥?
+鈳幆鈳幆鈳幆鈳幆鈳幆鈳幆鈳幆鈳幆鈳幆鈳幆鈳幆鈳痆4/11]鈳?
+ FAIL  src/components/TimelineEditor.test.tsx > DU-04 TimelineEditor real command contracts > keeps a committed edit and clears the form when the follow-up workspace refresh fails
+Error: expect(element).toHaveValue()
+
+Expected the element to have value:
+
+Received:
+  鍒锋柊澶辫触浠嶅凡淇濆瓨
+ 鉂?src/components/TimelineEditor.test.tsx:275:42
+    273|     await user.click(screen.getByRole("button", { name: "娣诲姞瀛楀箷" }));
+    274|     expect(await screen.findByText(/2 涓墖娈?路 Timeline revision 2/)).toB鈥?    275|     expect(screen.getByLabelText("鏂板瓧骞?)).toHaveValue("");
+       |                                          ^
+    276|     expect(screen.getByRole("status")).toHaveTextContent("宸蹭繚瀛?);
+    277|     expect(screen.getByRole("alert")).toHaveTextContent("鍒锋柊宸ヤ綔鍖哄け璐?);
+
+鈳幆鈳幆鈳幆鈳幆鈳幆鈳幆鈳幆鈳幆鈳幆鈳幆鈳幆鈳痆5/11]鈳?
+ FAIL  src/components/TimelinePreview.test.tsx > DU-04 immediate Timeline preview > re-seeks the same video clip and applies trim/rate changes after a new timeline revision
+AssertionError: expected 0.5 to be 1 // Object.is equality
+
+- Expected
++ Received
+
+- 1
++ 0.5
+
+ 鉂?src/components/TimelinePreview.test.tsx:103:31
+    101|     };
+    102|     rerender(<TimelinePreview timeline={second} assets={[asset]} />);
+    103|     expect(video.currentTime).toBe(1);
+       |                               ^
+    104|     expect(video.playbackRate).toBe(2);
+    105|     expect(screen.getByText(/Timeline revision 4/)).toBeVisible();
+
+鈳幆鈳幆鈳幆鈳幆鈳幆鈳幆鈳幆鈳幆鈳幆鈳幆鈳幆鈳痆6/11]鈳?
+ FAIL  src/components/TimelinePreview.test.tsx > DU-04 immediate Timeline preview > updates active audio volume and source offset when the same clip changes between revisions
+AssertionError: expected 0.5 to be close to 0.25, received difference is 0.25, but expected 0.005
+ 鉂?src/components/TimelinePreview.test.tsx:128:26
+    126|     };
+    127|     rerender(<TimelinePreview timeline={second} assets={[asset, music]鈥?    128|     expect(audio.volume).toBeCloseTo(0.25);
+       |                          ^
+    129|     expect(audio.currentTime).toBeCloseTo(0.8, 3);
+    130|   });
+
+鈳幆鈳幆鈳幆鈳幆鈳幆鈳幆鈳幆鈳幆鈳幆鈳幆鈳幆鈳痆7/11]鈳?
+ FAIL  src/components/TimelinePreview.test.tsx > DU-04 immediate Timeline preview > uses real WebAudio gain for IR volume above 1 instead of clamping the media element to 1
+AssertionError: expected [] to have a length of 1 but got +0
+
+- Expected
++ Received
+
+- 1
++ 0
+
+ 鉂?src/components/TimelinePreview.test.tsx:151:19
+    149|     const audio = document.querySelector("audio") as HTMLAudioElement;
+    150|     expect(audio.volume).toBe(1);
+    151|     expect(gains).toHaveLength(1);
+       |                   ^
+    152|     expect(gains[0].gain.value).toBe(1.5);
+    153|     const second: Timeline = {
+
+鈳幆鈳幆鈳幆鈳幆鈳幆鈳幆鈳幆鈳幆鈳幆鈳幆鈳幆鈳痆8/11]鈳?
+ FAIL  src/components/TimelinePreview.test.tsx > DU-04 immediate Timeline preview > does not let audio timeupdate rewind the playhead for looped music in a video gap
+TestingLibraryElementError: Unable to find an element with the text: 鏃犺棰戝尯闂?路 榛戣壊鑳屾櫙. This could be because the text is broken up by multiple elements. In this case, you can provide a function for your text matcher to make your matcher more flexible.
+
+Ignored nodes: comments, script, style
+<body>
+  <div>
+    <div
+      aria-label="Timeline鍗虫椂棰勮鍖哄煙"
+      class="timeline-preview"
+    >
+      <div
+        class="preview-gap"
+      >
+        <span>
+          鍏堟妸瑙嗛鍔犲叆鏃堕棿杞?[0m
+        </span>
+      </div>
+      <div
+        aria-live="off"
+        class="subtitle-overlay"
+      />
+      <audio
+        loop=""
+        preload="auto"
+        src="/media/m1"
+      />
+      <div
+        class="preview-transport"
+      >
+        <button
+          aria-label="鎾斁鏃堕棿杞?
+          class="icon-button"
+          type="button"
+        >
+          <svg
+            aria-hidden="true"
+            class="lucide lucide-play"
+            fill="none"
+            height="18"
+            stroke="currentColor"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            stroke-width="2"
+            viewBox="0 0 24 24"
+            width="18"
+            xmlns="http://www.w3.org/2000/svg"
+          >
+            <path
+              d="M5 5a2 2 0 0 1 3.008-1.728l11.997 6.998a2 2 0 0 1 .003 3.458l-12 7A2 2 0 0 1 5 19z"
+            />
+          </svg>
+        </button>
+        <input
+          aria-label="鏃堕棿杞存挱鏀句綅缃?
+          max="2000000"
+          min="0"
+          step="1000"
+          type="range"
+          value="0"
+        />
+        <span>
+          00:00.000
+           / 
+          00:02.000
+        </span>
+      </div>
+      <span
+        class="preview-revision"
+      >
+        鍗虫椂棰勮
+         路 Timeline revision 
+        3
+         路 涓嶈Е鍙戝叏鐗囨覆鏌?[0m
+      </span>
+    </div>
+  </div>
+</body>
+ 鉂?Object.getElementError node_modules/@testing-library/dom/dist/config.js:37:19
+ 鉂?node_modules/@testing-library/dom/dist/query-helpers.js:76:38
+ 鉂?node_modules/@testing-library/dom/dist/query-helpers.js:52:17
+ 鉂?node_modules/@testing-library/dom/dist/query-helpers.js:95:19
+ 鉂?src/components/TimelinePreview.test.tsx:176:19
+    174|     render(<TimelinePreview timeline={onlyMusic} assets={[asset, music鈥?    175|     const slider = screen.getByLabelText("鏃堕棿杞存挱鏀句綅缃?) as HTMLInputElemen鈥?    176|     expect(screen.getByText("鏃犺棰戝尯闂?路 榛戣壊鑳屾櫙")).toBeVisible();
+       |                   ^
+    177|     fireEvent.change(slider, { target: { value: "600000" } });
+    178|     const audio = document.querySelector("audio") as HTMLAudioElement;
+
+鈳幆鈳幆鈳幆鈳幆鈳幆鈳幆鈳幆鈳幆鈳幆鈳幆鈳幆鈳痆9/11]鈳?
+ FAIL  src/components/TimelinePreview.test.tsx > DU-04 immediate Timeline preview > clamps a trimmed video at its clip end before a trailing audio gap continues
+AssertionError: expected '1200000' to be '1000000' // Object.is equality
+
+Expected: "1000000"
+Received: "1200000"
+
+ 鉂?src/components/TimelinePreview.test.tsx:201:74
+    199|     video.currentTime = 1.2;
+    200|     fireEvent.timeUpdate(video);
+    201|     expect((screen.getByLabelText("鏃堕棿杞存挱鏀句綅缃?) as HTMLInputElement).valu鈥?       |                                                                          ^
+    202|     expect(screen.getByText("鏃犺棰戝尯闂?路 榛戣壊鑳屾櫙")).toBeVisible();
+    203|   });
+
+鈳幆鈳幆鈳幆鈳幆鈳幆鈳幆鈳幆鈳幆鈳幆鈳幆鈳幆[10/11]鈳?
+ FAIL  src/components/TimelinePreview.test.tsx > DU-04 immediate Timeline preview > resets the playhead when a different timeline is opened
+AssertionError: expected '1000000' to be '0' // Object.is equality
+
+Expected: "0"
+Received: "1000000"
+
+ 鉂?src/components/TimelinePreview.test.tsx:213:26
+    211|     const other: Timeline = { ...first, id: "timeline-2", revision: 1 鈥?    212|     rerender(<TimelinePreview timeline={other} assets={[asset]} />);
+    213|     expect(slider.value).toBe("0");
+       |                          ^
+    214|   });
+    215| });
+
+鈳幆鈳幆鈳幆鈳幆鈳幆鈳幆鈳幆鈳幆鈳幆鈳幆鈳幆[11/11]鈳?
+exit=1

@@ -1,0 +1,65 @@
+
+> aiclip-web@3.0.0-du04 test:e2e
+> playwright test du04.spec.ts
+
+[WebServer] INFO:     Started server process [22272]
+[WebServer] INFO:     Waiting for application startup.
+[WebServer] INFO:     Application startup complete.
+[WebServer] INFO:     Uvicorn running on http://127.0.0.1:18002 (Press CTRL+C to quit)
+
+Running 2 tests using 1 worker
+
+  x  1 e2e\du04.spec.ts:75:1 鈥?Chromium edits each Timeline operation with immediate preview and real FFmpeg export (11.9s)
+  ok 2 e2e\du04.spec.ts:180:1 鈥?Timeline playback error switches to a real proxy without an export job (1.9s)
+
+
+  1) e2e\du04.spec.ts:75:1 鈥?Chromium edits each Timeline operation with immediate preview and real FFmpeg export 
+
+    Error: expect(locator).toContainText(expected) failed
+
+    Locator: locator('.subtitle-overlay')
+    Expected substring: "瀛楀箷宸蹭慨鏀?
+    Received string:    ""
+    Timeout: 5000ms
+
+    Call log:
+      - Expect "toContainText" locator('.subtitle-overlay') with timeout 5000ms
+      - waiting for locator('.subtitle-overlay')
+        14 脳 locator resolved to <div aria-live="off" class="subtitle-overlay"></div>
+           - unexpected value ""
+
+
+      124 |   await page.getByRole("button", { name: /淇濆瓨瀛楀箷/ }).click();
+      125 |   await expect(page.getByRole("button", { name: /瀛楀箷 S1 瀛楀箷宸蹭慨鏀? })).toBeVisible();
+    > 126 |   await expect(page.locator(".subtitle-overlay")).toContainText("瀛楀箷宸蹭慨鏀?);
+          |                                                   ^
+      127 |   expect(exportRequests).toHaveLength(2);
+      128 |   await exportAndDecode(page, "04-subtitle", testInfo, outputDir);
+      129 |
+        at C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-phase3-du04\web\e2e\du04.spec.ts:126:51
+
+    attachment #1: du04-01-add (video/mp4) 鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€
+    test-results\du04-Chromium-edits-each-T-2a26f-view-and-real-FFmpeg-export\attachments\du04-01-add-f614a501884b93976f24305fe7a3e7294da4b43b.mp4
+    鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€
+
+    attachment #2: du04-02-trim (video/mp4) 鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€
+    test-results\du04-Chromium-edits-each-T-2a26f-view-and-real-FFmpeg-export\attachments\du04-02-trim-67b03a56f2e1e262933cfbeb6617a439c1cfd23b.mp4
+    鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€
+
+    attachment #3: screenshot (image/png) 鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€
+    test-results\du04-Chromium-edits-each-T-2a26f-view-and-real-FFmpeg-export\test-failed-1.png
+    鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€
+
+    Error Context: test-results\du04-Chromium-edits-each-T-2a26f-view-and-real-FFmpeg-export\error-context.md
+
+    attachment #5: trace (application/zip) 鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€
+    test-results\du04-Chromium-edits-each-T-2a26f-view-and-real-FFmpeg-export\trace.zip
+    Usage:
+
+        npx playwright show-trace test-results\du04-Chromium-edits-each-T-2a26f-view-and-real-FFmpeg-export\trace.zip
+
+    鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€
+
+  1 failed
+    e2e\du04.spec.ts:75:1 鈥?Chromium edits each Timeline operation with immediate preview and real FFmpeg export 
+  1 passed (26.9s)

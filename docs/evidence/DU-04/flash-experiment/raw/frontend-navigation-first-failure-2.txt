@@ -1,0 +1,234 @@
+B4 WorkspacePage pre-fix rerun start: 2026-12-15T21:51:03.6209515+08:00
+
+ RUN  v5.1.2 C:/Users/lpp/AppData/Local/Temp/opencode/AIclip-phase3-du04/web
+
+ 鉂?src/pages/WorkspacePage.test.tsx (5 tests | 2 failed) 3894ms
+   鉂?DU-04 WorkspacePage stale response fencing (5)
+     脳 waits for deep-link stage reconciliation before mounting or initializing TimelineEditor 102ms
+     脳 locks stage navigation during Timeline initialization through onRefresh and releases after success 1097ms
+
+鈳幆鈳幆鈳幆鈳?Failed Tests 2 鈳幆鈳幆鈳幆鈳?
+ FAIL  src/pages/WorkspacePage.test.tsx > DU-04 WorkspacePage stale response fencing > waits for deep-link stage reconciliation before mounting or initializing TimelineEditor
+AssertionError: expected "vi.fn()" to not be called at all, but actually been called 1 times
+
+Received:
+
+  1st vi.fn() call:
+
+    Array [
+      "p1",
+      AbortSignal {
+        Symbol(kEvents): undefined,
+        Symbol(events.maxEventTargetListeners): 0,
+        Symbol(events.maxEventTargetListenersWarned): false,
+        Symbol(kHandlers): undefined,
+        Symbol(kAborted): false,
+        Symbol(kReason): undefined,
+        Symbol(kComposite): false,
+      },
+    ]
+
+
+Number of calls: 1
+
+ 鉂?src/pages/WorkspacePage.test.tsx:353:29
+    351|     await new Promise((resolve) => setTimeout(resolve, 30));
+    352|     expect(updateProject).toHaveBeenCalledTimes(1);
+    353|     expect(getTimeline).not.toHaveBeenCalled();
+       |                             ^
+    354|     expect(screen.queryByRole("region", { name: "澶氳建鏃堕棿杞? })).not.toBeIn鈥?    355|
+
+鈳幆鈳幆鈳幆鈳幆鈳幆鈳幆鈳幆鈳幆鈳幆鈳幆鈳幆鈳幆[1/2]鈳?
+ FAIL  src/pages/WorkspacePage.test.tsx > DU-04 WorkspacePage stale response fencing > locks stage navigation during Timeline initialization through onRefresh and releases after success
+Error: expect(element).toBeDisabled()
+
+Received element is not disabled:
+  <button
+  class="stage-link"
+  type="button"
+/>
+
+Ignored nodes: comments, script, style
+<html>
+  <head />
+  <body>
+    <div>
+      <button
+        type="button"
+      >
+        go-p2
+      </button>
+      <div
+        class="workspace-page"
+      >
+        <a
+          class="skip-link"
+          href="#workspace-main"
+        >
+          璺冲埌宸ヤ綔鍖?[0m
+        </a>
+        <header
+          class="workspace-topbar"
+        >
+          <div
+            class="workspace-identity"
+          >
+            <a
+              aria-label="杩斿洖 AIclip 椤圭洰棣栭〉"
+              class="brand brand-compact"
+              data-discover="true"
+              href="/"
+            >
+              <span
+                class="brand-mark"
+              >
+                <svg
+                  aria-hidden="true"
+                  class="lucide lucide-clapperboard"
+                  fill="none"
+                  height="20"
+                  stroke="currentColor"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  stroke-width="2"
+                  viewBox="0 0 24 24"
+                  width="20"
+                  xmlns="http://www.w3.org/2000/svg"
+                >
+                  <path
+                    d="m12.296 3.464 3.02 3.956"
+                  />
+                  <path
+                    d="M20.2 6 3 11l-.9-2.4c-.3-1.1.3-2.2 1.3-2.5l13.5-4c1.1-.3 2.2.3 2.5 1.3z"
+                  />
+                  <path
+                    d="M3 11h18v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"
+                  />
+                  <path
+                    d="m6.18 5.276 3.1 3.899"
+                  />
+                </svg>
+              </span>
+              <span>
+                AIclip
+              </span>
+            </a>
+            <span
+              class="header-divider"
+            />
+            <a
+              aria-label="杩斿洖椤圭洰棣栭〉"
+              class="back-home"
+              data-discover="true"
+              href="/"
+            >
+              <svg
+                aria-hidden="true"
+                class="lucide lucide-chevron-left"
+                fill="none"
+                height="16"
+                stroke="currentColor"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="2"
+                viewBox="0 0 24 24"
+                width="16"
+                xmlns="http://www.w3.org/2000/svg"
+              >
+                <path
+                  d="m15 18-6-6 6-6"
+                />
+              </svg>
+            </a>
+            <div
+              class="project-name"
+            >
+              <strong
+                title="椤圭洰涓€"
+              >
+                椤圭洰涓€
+              </strong>
+              <span
+                aria-live="polite"
+                class="save-state is-saved"
+                role="status"
+              >
+                宸蹭繚瀛?路 revision 2
+              </span>
+            </div>
+          </div>
+          <div
+            class="workspace-actions"
+          >
+            <span
+              class="service-badge is-ready"
+            >
+              <svg
+                aria-hidden="true"
+                class="lucide lucide-check"
+                fill="none"
+                height="14"
+                stroke="currentColor"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="2"
+                viewBox="0 0 24 24"
+                width="14"
+                xmlns="http://www.w3.org/2000/svg"
+              >
+                <path
+                  d="M20 6 9 17l-5-5"
+                />
+              </svg>
+              3.0.0-du04
+            </span>
+            <div
+              class="user-menu is-compact"
+            >
+              <button
+                aria-label="閫€鍑虹櫥褰?
+                class="button button-quiet"
+                type="button"
+              >
+                <svg
+                  aria-hidden="true"
+                  class="lucide lucide-log-out"
+                  fill="none"
+                  height="16"
+                  stroke="currentColor"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  stroke-width="2"
+                  viewBox="0 0 24 24"
+                  width="16"
+                  xmlns="http://www.w3.org/2000/svg"
+                >
+                  <path
+                    d="m16 17 5-5-5-5"
+                  />
+                  <path
+                    d="M21 12H9"
+                  />
+                  <path
+                    d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"
+                  />
+                </svg>
+          ...
+ 鉂?src/pages/WorkspacePage.test.tsx:400:45
+    398|     await waitFor(() => expect(getTimeline).toHaveBeenCalledTimes(1));
+    399|     const planningNav = within(screen.getByRole("navigation", { name: 鈥?    400|     await waitFor(() => expect(planningNav).toBeDisabled());
+       |                                             ^
+    401|     await user.click(planningNav);
+    402|     await new Promise((resolve) => setTimeout(resolve, 20));
+ 鉂?runWithExpensiveErrorDiagnosticsDisabled node_modules/@testing-library/dom/dist/config.js:47:12
+ 鉂?checkCallback node_modules/@testing-library/dom/dist/wait-for.js:124:77
+ 鉂?Timeout.checkRealTimersCallback node_modules/@testing-library/dom/dist/wait-for.js:118:16
+
+鈳幆鈳幆鈳幆鈳幆鈳幆鈳幆鈳幆鈳幆鈳幆鈳幆鈳幆鈳幆[2/2]鈳?
+
+ Test Files  1 failed (1)
+      Tests  2 failed | 3 passed (5)
+   Start at  21:51:06
+   Duration  7.96s (tests 51%, environment 33%, setup 7%, import 6%, transform 2%)
+
+exit=1 end=2026-12-15T21:51:15.2107032+08:00

@@ -1,9 +1,9 @@
 {
   "openapi": "3.1.0",
   "info": {
-    "title": "AIclip Phase-3 API (DU-03 real assets and projects)",
-    "description": "AIclip 第三阶段 DU-03 开发入口：保留账号/项目，新增真实流式素材上传、FFprobe与鉴权Range媒体。分析、Worker、渲染和下载按实际实现逐步开放。",
-    "version": "3.0.0-du03"
+    "title": "AIclip Phase-3 API (DU-04 Timeline and manual editing)",
+    "description": "AIclip 第三阶段 DU-04 开发入口：统一Timeline IR、CAS手动编辑、原片/代理即时预览与真实FFmpeg导出；保留DU-01至03累计能力。",
+    "version": "3.0.0-du04"
   },
   "paths": {
     "/api/health": {
@@ -1124,6 +1124,16 @@
               "default": false,
               "title": "Download"
             }
+          },
+          {
+            "name": "proxy",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "boolean",
+              "default": false,
+              "title": "Proxy"
+            }
           }
         ],
         "responses": {
@@ -1286,6 +1296,466 @@
               }
             },
             "description": "Too Many Requests"
+          }
+        }
+      }
+    },
+    "/api/projects/{project_id}/timeline": {
+      "get": {
+        "tags": [
+          "timeline"
+        ],
+        "summary": "Api Timeline",
+        "operationId": "api_timeline_api_projects__project_id__timeline_get",
+        "parameters": [
+          {
+            "name": "project_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Project Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TimelineEnvelope"
+                }
+              }
+            }
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TimelineErrorResponse"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "422": {
+            "description": "Unprocessable Content",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Too Many Requests"
+          },
+          "413": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Content Too Large"
+          }
+        }
+      }
+    },
+    "/api/projects/{project_id}/commands": {
+      "post": {
+        "tags": [
+          "timeline"
+        ],
+        "summary": "Api Timeline Commands",
+        "operationId": "api_timeline_commands_api_projects__project_id__commands_post",
+        "parameters": [
+          {
+            "name": "project_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Project Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TimelineCommandRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TimelineCommandResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TimelineErrorResponse"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "422": {
+            "description": "Unprocessable Content",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Too Many Requests"
+          },
+          "413": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Content Too Large"
+          }
+        }
+      }
+    },
+    "/api/projects/{project_id}/export-jobs": {
+      "post": {
+        "tags": [
+          "timeline",
+          "jobs"
+        ],
+        "summary": "Api Create Export",
+        "operationId": "api_create_export_api_projects__project_id__export_jobs_post",
+        "parameters": [
+          {
+            "name": "project_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Project Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TimelineExportRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "202": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/JobCreateResponse"
+                }
+              }
+            }
+          },
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/JobCreateResponse"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TimelineErrorResponse"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "422": {
+            "description": "Unprocessable Content",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Too Many Requests"
+          },
+          "413": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Content Too Large"
+          }
+        }
+      }
+    },
+    "/api/projects/{project_id}/subtitle-recovery-jobs": {
+      "post": {
+        "tags": [
+          "timeline",
+          "jobs"
+        ],
+        "summary": "Api Recover Subtitles",
+        "operationId": "api_recover_subtitles_api_projects__project_id__subtitle_recovery_jobs_post",
+        "parameters": [
+          {
+            "name": "project_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Project Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TimelineExportRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "202": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/JobCreateResponse"
+                }
+              }
+            }
+          },
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/JobCreateResponse"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TimelineErrorResponse"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "422": {
+            "description": "Unprocessable Content",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Too Many Requests"
+          },
+          "413": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Content Too Large"
           }
         }
       }
@@ -2317,6 +2787,77 @@
   },
   "components": {
     "schemas": {
+      "AddClipCommand": {
+        "properties": {
+          "type": {
+            "type": "string",
+            "const": "add_clip",
+            "title": "Type"
+          },
+          "track_id": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]{0,127}$",
+            "title": "Track Id"
+          },
+          "asset_id": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]{0,127}$",
+            "title": "Asset Id"
+          },
+          "source_in": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "maximum": 7200000000.0,
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Source In"
+          },
+          "source_out": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "maximum": 7200000000.0,
+                "minimum": 1.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Source Out"
+          },
+          "timeline_start": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "maximum": 7200000000.0,
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Timeline Start"
+          },
+          "loop": {
+            "type": "boolean",
+            "title": "Loop",
+            "default": false
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "type",
+          "track_id",
+          "asset_id"
+        ],
+        "title": "AddClipCommand"
+      },
       "ApprovalRequest": {
         "properties": {
           "milestone": {
@@ -2848,6 +3389,27 @@
         "title": "AuthResponse",
         "description": "Successful register/login/me; raw session and CSRF stay in cookies only."
       },
+      "Canvas": {
+        "properties": {
+          "width": {
+            "type": "integer",
+            "maximum": 3840.0,
+            "exclusiveMinimum": 0.0,
+            "title": "Width",
+            "default": 1280
+          },
+          "height": {
+            "type": "integer",
+            "maximum": 2160.0,
+            "exclusiveMinimum": 0.0,
+            "title": "Height",
+            "default": 720
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "title": "Canvas"
+      },
       "ChecklistItem": {
         "properties": {
           "id": {
@@ -3036,6 +3598,36 @@
         ],
         "title": "CreationStepResponse"
       },
+      "DeleteClipCommand": {
+        "properties": {
+          "type": {
+            "type": "string",
+            "const": "delete_clip",
+            "title": "Type"
+          },
+          "clip_id": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]{0,127}$",
+            "title": "Clip Id"
+          },
+          "link_mode": {
+            "type": "string",
+            "enum": [
+              "linked",
+              "current"
+            ],
+            "title": "Link Mode",
+            "default": "linked"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "type",
+          "clip_id"
+        ],
+        "title": "DeleteClipCommand"
+      },
       "EditClipResponse": {
         "properties": {
           "source_id": {
@@ -3124,6 +3716,41 @@
           "asset_bindings"
         ],
         "title": "EditPlanResponse"
+      },
+      "Effect": {
+        "properties": {
+          "registry_id": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]{0,127}$",
+            "title": "Registry Id"
+          },
+          "version": {
+            "type": "integer",
+            "minimum": 1.0,
+            "title": "Version"
+          },
+          "params": {
+            "additionalProperties": true,
+            "type": "object",
+            "title": "Params"
+          },
+          "keyframes": {
+            "items": {
+              "additionalProperties": true,
+              "type": "object"
+            },
+            "type": "array",
+            "title": "Keyframes"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "registry_id",
+          "version"
+        ],
+        "title": "Effect",
+        "description": "IR extension point only; DU-04 exposes no effect commands or claims."
       },
       "ErrorResponse": {
         "properties": {
@@ -3439,6 +4066,43 @@
         ],
         "title": "MetaResponse",
         "description": "GET /api/meta 的响应：固定版本与阶段元信息。"
+      },
+      "MoveClipCommand": {
+        "properties": {
+          "type": {
+            "type": "string",
+            "const": "move_clip",
+            "title": "Type"
+          },
+          "clip_id": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]{0,127}$",
+            "title": "Clip Id"
+          },
+          "timeline_start": {
+            "type": "integer",
+            "maximum": 7200000000.0,
+            "minimum": 0.0,
+            "title": "Timeline Start"
+          },
+          "link_mode": {
+            "type": "string",
+            "enum": [
+              "linked",
+              "current"
+            ],
+            "title": "Link Mode",
+            "default": "linked"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "type",
+          "clip_id",
+          "timeline_start"
+        ],
+        "title": "MoveClipCommand"
       },
       "PlanCommand": {
         "properties": {
@@ -3895,6 +4559,27 @@
         ],
         "title": "ProjectResponse"
       },
+      "Rational": {
+        "properties": {
+          "num": {
+            "type": "integer",
+            "exclusiveMinimum": 0.0,
+            "title": "Num"
+          },
+          "den": {
+            "type": "integer",
+            "exclusiveMinimum": 0.0,
+            "title": "Den"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "num",
+          "den"
+        ],
+        "title": "Rational"
+      },
       "RegisterRequest": {
         "properties": {
           "username": {
@@ -3947,6 +4632,96 @@
         "type": "object",
         "title": "RenderOptionsRequest"
       },
+      "ReorderClipCommand": {
+        "properties": {
+          "type": {
+            "type": "string",
+            "const": "reorder_clip",
+            "title": "Type"
+          },
+          "clip_id": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]{0,127}$",
+            "title": "Clip Id"
+          },
+          "target_index": {
+            "type": "integer",
+            "maximum": 999.0,
+            "minimum": 0.0,
+            "title": "Target Index"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "type",
+          "clip_id",
+          "target_index"
+        ],
+        "title": "ReorderClipCommand"
+      },
+      "ReplaceClipCommand": {
+        "properties": {
+          "type": {
+            "type": "string",
+            "const": "replace_clip",
+            "title": "Type"
+          },
+          "clip_id": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]{0,127}$",
+            "title": "Clip Id"
+          },
+          "asset_id": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]{0,127}$",
+            "title": "Asset Id"
+          },
+          "source_in": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "maximum": 7200000000.0,
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Source In"
+          },
+          "source_out": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "maximum": 7200000000.0,
+                "minimum": 1.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Source Out"
+          },
+          "link_mode": {
+            "type": "string",
+            "enum": [
+              "linked",
+              "current"
+            ],
+            "title": "Link Mode",
+            "default": "linked"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "type",
+          "clip_id",
+          "asset_id"
+        ],
+        "title": "ReplaceClipCommand"
+      },
       "ScriptBlock": {
         "properties": {
           "id": {
@@ -3979,6 +4754,51 @@
           "shot_ids"
         ],
         "title": "ScriptBlock"
+      },
+      "SetAudioCommand": {
+        "properties": {
+          "type": {
+            "type": "string",
+            "const": "set_audio",
+            "title": "Type"
+          },
+          "clip_id": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]{0,127}$",
+            "title": "Clip Id"
+          },
+          "volume": {
+            "anyOf": [
+              {
+                "type": "number",
+                "maximum": 4.0,
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Volume"
+          },
+          "muted": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Muted"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "type",
+          "clip_id"
+        ],
+        "title": "SetAudioCommand"
       },
       "ShootingPlan": {
         "properties": {
@@ -4148,6 +4968,36 @@
         ],
         "title": "SourceRangeResponse"
       },
+      "SourceReference": {
+        "properties": {
+          "asset_id": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]{0,127}$",
+            "title": "Asset Id"
+          },
+          "content_hash": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$",
+            "title": "Content Hash"
+          },
+          "media_type": {
+            "type": "string",
+            "enum": [
+              "video",
+              "audio"
+            ],
+            "title": "Media Type"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "asset_id",
+          "content_hash",
+          "media_type"
+        ],
+        "title": "SourceReference"
+      },
       "StageInfo": {
         "properties": {
           "key": {
@@ -4180,6 +5030,66 @@
         "title": "StageInfo",
         "description": "四阶段导航项。status=\"planned\" 表示本 DU 仅提供导航契约。"
       },
+      "SubtitleCommand": {
+        "properties": {
+          "type": {
+            "type": "string",
+            "const": "subtitle",
+            "title": "Type"
+          },
+          "clip_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]{0,127}$"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Clip Id"
+          },
+          "text": {
+            "type": "string",
+            "maxLength": 2000,
+            "minLength": 1,
+            "title": "Text"
+          },
+          "timeline_start": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "maximum": 7200000000.0,
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Timeline Start"
+          },
+          "timeline_end": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "maximum": 7200000000.0,
+                "minimum": 1.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Timeline End"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "type",
+          "text"
+        ],
+        "title": "SubtitleCommand"
+      },
       "Target": {
         "properties": {
           "kind": {
@@ -4206,6 +5116,663 @@
           "id"
         ],
         "title": "Target"
+      },
+      "Timeline": {
+        "properties": {
+          "schema_version": {
+            "type": "integer",
+            "const": 1,
+            "title": "Schema Version",
+            "default": 1
+          },
+          "id": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]{0,127}$",
+            "title": "Id"
+          },
+          "project_id": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]{0,127}$",
+            "title": "Project Id"
+          },
+          "revision": {
+            "type": "integer",
+            "minimum": 1.0,
+            "title": "Revision"
+          },
+          "timebase": {
+            "type": "integer",
+            "const": 1000000,
+            "title": "Timebase",
+            "default": 1000000
+          },
+          "fps": {
+            "$ref": "#/components/schemas/Rational"
+          },
+          "canvas": {
+            "$ref": "#/components/schemas/Canvas"
+          },
+          "audio_sample_rate": {
+            "type": "integer",
+            "maximum": 192000.0,
+            "minimum": 8000.0,
+            "title": "Audio Sample Rate",
+            "default": 48000
+          },
+          "tracks": {
+            "items": {
+              "$ref": "#/components/schemas/TimelineTrack"
+            },
+            "type": "array",
+            "maxItems": 16,
+            "minItems": 4,
+            "title": "Tracks"
+          },
+          "transitions": {
+            "items": {
+              "$ref": "#/components/schemas/Transition"
+            },
+            "type": "array",
+            "title": "Transitions"
+          },
+          "duration_us": {
+            "type": "integer",
+            "maximum": 7200000000.0,
+            "minimum": 0.0,
+            "title": "Duration Us",
+            "default": 0
+          },
+          "metadata": {
+            "additionalProperties": true,
+            "type": "object",
+            "title": "Metadata"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "id",
+          "project_id",
+          "revision",
+          "tracks"
+        ],
+        "title": "Timeline"
+      },
+      "TimelineChange": {
+        "properties": {
+          "command": {
+            "type": "string",
+            "title": "Command"
+          },
+          "clip_ids": {
+            "items": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]{0,127}$"
+            },
+            "type": "array",
+            "title": "Clip Ids"
+          },
+          "summary": {
+            "type": "string",
+            "title": "Summary"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "command",
+          "clip_ids",
+          "summary"
+        ],
+        "title": "TimelineChange"
+      },
+      "TimelineClip": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]{0,127}$",
+            "title": "Id"
+          },
+          "asset_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]{0,127}$"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Asset Id"
+          },
+          "track_id": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]{0,127}$",
+            "title": "Track Id"
+          },
+          "source_in": {
+            "type": "integer",
+            "maximum": 7200000000.0,
+            "minimum": 0.0,
+            "title": "Source In"
+          },
+          "source_out": {
+            "type": "integer",
+            "maximum": 7200000000.0,
+            "minimum": 1.0,
+            "title": "Source Out"
+          },
+          "timeline_start": {
+            "type": "integer",
+            "maximum": 7200000000.0,
+            "minimum": 0.0,
+            "title": "Timeline Start"
+          },
+          "duration_us": {
+            "type": "integer",
+            "maximum": 7200000000.0,
+            "minimum": 1.0,
+            "title": "Duration Us"
+          },
+          "playback_rate": {
+            "$ref": "#/components/schemas/Rational"
+          },
+          "effects": {
+            "items": {
+              "$ref": "#/components/schemas/Effect"
+            },
+            "type": "array",
+            "title": "Effects"
+          },
+          "linked_group_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]{0,127}$"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Linked Group Id"
+          },
+          "protected_properties": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "maxItems": 32,
+            "title": "Protected Properties"
+          },
+          "locked": {
+            "type": "boolean",
+            "title": "Locked",
+            "default": false
+          },
+          "reason": {
+            "type": "string",
+            "maxLength": 2000,
+            "title": "Reason",
+            "default": ""
+          },
+          "source": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/SourceReference"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "provenance": {
+            "type": "string",
+            "enum": [
+              "legacy_edit_plan",
+              "asr",
+              "user"
+            ],
+            "title": "Provenance",
+            "default": "user"
+          },
+          "text": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 2000
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Text"
+          },
+          "volume": {
+            "type": "number",
+            "maximum": 4.0,
+            "minimum": 0.0,
+            "title": "Volume",
+            "default": 1.0
+          },
+          "muted": {
+            "type": "boolean",
+            "title": "Muted",
+            "default": false
+          },
+          "loop": {
+            "type": "boolean",
+            "title": "Loop",
+            "default": false
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "id",
+          "track_id",
+          "source_in",
+          "source_out",
+          "timeline_start",
+          "duration_us"
+        ],
+        "title": "TimelineClip"
+      },
+      "TimelineCommandRequest": {
+        "properties": {
+          "timeline_id": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]{0,127}$",
+            "title": "Timeline Id"
+          },
+          "expected_revision": {
+            "type": "integer",
+            "minimum": 1.0,
+            "title": "Expected Revision"
+          },
+          "idempotency_key": {
+            "type": "string",
+            "maxLength": 128,
+            "minLength": 1,
+            "title": "Idempotency Key"
+          },
+          "commands": {
+            "items": {
+              "oneOf": [
+                {
+                  "$ref": "#/components/schemas/TrimClipCommand"
+                },
+                {
+                  "$ref": "#/components/schemas/MoveClipCommand"
+                },
+                {
+                  "$ref": "#/components/schemas/ReorderClipCommand"
+                },
+                {
+                  "$ref": "#/components/schemas/DeleteClipCommand"
+                },
+                {
+                  "$ref": "#/components/schemas/ReplaceClipCommand"
+                },
+                {
+                  "$ref": "#/components/schemas/AddClipCommand"
+                },
+                {
+                  "$ref": "#/components/schemas/SubtitleCommand"
+                },
+                {
+                  "$ref": "#/components/schemas/SetAudioCommand"
+                }
+              ],
+              "discriminator": {
+                "propertyName": "type",
+                "mapping": {
+                  "add_clip": "#/components/schemas/AddClipCommand",
+                  "delete_clip": "#/components/schemas/DeleteClipCommand",
+                  "move_clip": "#/components/schemas/MoveClipCommand",
+                  "reorder_clip": "#/components/schemas/ReorderClipCommand",
+                  "replace_clip": "#/components/schemas/ReplaceClipCommand",
+                  "set_audio": "#/components/schemas/SetAudioCommand",
+                  "subtitle": "#/components/schemas/SubtitleCommand",
+                  "trim_clip": "#/components/schemas/TrimClipCommand"
+                }
+              }
+            },
+            "type": "array",
+            "maxItems": 50,
+            "minItems": 1,
+            "title": "Commands"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "timeline_id",
+          "expected_revision",
+          "idempotency_key",
+          "commands"
+        ],
+        "title": "TimelineCommandRequest"
+      },
+      "TimelineCommandResponse": {
+        "properties": {
+          "transaction_id": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]{0,127}$",
+            "title": "Transaction Id"
+          },
+          "timeline_id": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]{0,127}$",
+            "title": "Timeline Id"
+          },
+          "new_revision": {
+            "type": "integer",
+            "minimum": 1.0,
+            "title": "New Revision"
+          },
+          "project_revision": {
+            "type": "integer",
+            "minimum": 1.0,
+            "title": "Project Revision"
+          },
+          "changes": {
+            "items": {
+              "$ref": "#/components/schemas/TimelineChange"
+            },
+            "type": "array",
+            "title": "Changes"
+          },
+          "notices": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Notices"
+          },
+          "timeline": {
+            "$ref": "#/components/schemas/Timeline"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "transaction_id",
+          "timeline_id",
+          "new_revision",
+          "project_revision",
+          "changes",
+          "notices",
+          "timeline"
+        ],
+        "title": "TimelineCommandResponse"
+      },
+      "TimelineEnvelope": {
+        "properties": {
+          "timeline": {
+            "$ref": "#/components/schemas/Timeline"
+          },
+          "project_revision": {
+            "type": "integer",
+            "minimum": 1.0,
+            "title": "Project Revision"
+          },
+          "migrated": {
+            "type": "boolean",
+            "title": "Migrated",
+            "default": false
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "timeline",
+          "project_revision"
+        ],
+        "title": "TimelineEnvelope"
+      },
+      "TimelineErrorResponse": {
+        "properties": {
+          "code": {
+            "type": "string",
+            "title": "Code"
+          },
+          "message": {
+            "type": "string",
+            "title": "Message"
+          },
+          "retryable": {
+            "type": "boolean",
+            "title": "Retryable"
+          },
+          "trace_id": {
+            "type": "string",
+            "title": "Trace Id"
+          },
+          "current_revision": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 1.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Current Revision"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "code",
+          "message",
+          "retryable",
+          "trace_id"
+        ],
+        "title": "TimelineErrorResponse",
+        "description": "Some Timeline conflicts report a revision; locks/idempotency do not."
+      },
+      "TimelineExportRequest": {
+        "properties": {
+          "timeline_id": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]{0,127}$",
+            "title": "Timeline Id"
+          },
+          "expected_revision": {
+            "type": "integer",
+            "minimum": 1.0,
+            "title": "Expected Revision"
+          },
+          "idempotency_key": {
+            "type": "string",
+            "maxLength": 128,
+            "minLength": 1,
+            "title": "Idempotency Key"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "timeline_id",
+          "expected_revision",
+          "idempotency_key"
+        ],
+        "title": "TimelineExportRequest"
+      },
+      "TimelineTrack": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]{0,127}$",
+            "title": "Id"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "video",
+              "audio",
+              "subtitle"
+            ],
+            "title": "Kind"
+          },
+          "role": {
+            "type": "string",
+            "enum": [
+              "video",
+              "original",
+              "music",
+              "subtitle"
+            ],
+            "title": "Role"
+          },
+          "name": {
+            "type": "string",
+            "maxLength": 80,
+            "minLength": 1,
+            "title": "Name"
+          },
+          "z_order": {
+            "type": "integer",
+            "maximum": 100.0,
+            "minimum": 0.0,
+            "title": "Z Order",
+            "default": 0
+          },
+          "clips": {
+            "items": {
+              "$ref": "#/components/schemas/TimelineClip"
+            },
+            "type": "array",
+            "maxItems": 1000,
+            "title": "Clips"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "id",
+          "kind",
+          "role",
+          "name"
+        ],
+        "title": "TimelineTrack"
+      },
+      "Transition": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]{0,127}$",
+            "title": "Id"
+          },
+          "from_clip_id": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]{0,127}$",
+            "title": "From Clip Id"
+          },
+          "to_clip_id": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]{0,127}$",
+            "title": "To Clip Id"
+          },
+          "type": {
+            "type": "string",
+            "maxLength": 80,
+            "minLength": 1,
+            "title": "Type"
+          },
+          "duration_us": {
+            "type": "integer",
+            "maximum": 7200000000.0,
+            "minimum": 1.0,
+            "title": "Duration Us"
+          },
+          "parameters": {
+            "additionalProperties": true,
+            "type": "object",
+            "title": "Parameters"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "id",
+          "from_clip_id",
+          "to_clip_id",
+          "type",
+          "duration_us"
+        ],
+        "title": "Transition",
+        "description": "Serialized v1 shape; transitions are not editable/rendered in DU-04."
+      },
+      "TrimClipCommand": {
+        "properties": {
+          "type": {
+            "type": "string",
+            "const": "trim_clip",
+            "title": "Type"
+          },
+          "clip_id": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]{0,127}$",
+            "title": "Clip Id"
+          },
+          "source_in": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "maximum": 7200000000.0,
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Source In"
+          },
+          "source_out": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "maximum": 7200000000.0,
+                "minimum": 1.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Source Out"
+          },
+          "timeline_end_us": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "maximum": 7200000000.0,
+                "minimum": 1.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Timeline End Us"
+          },
+          "link_mode": {
+            "type": "string",
+            "enum": [
+              "linked",
+              "current"
+            ],
+            "title": "Link Mode",
+            "default": "linked"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "type",
+          "clip_id"
+        ],
+        "title": "TrimClipCommand"
       },
       "UserResponse": {
         "properties": {
@@ -4384,6 +5951,26 @@
             ]
           },
           "edit_plan_ref": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/PlanRefResponse"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "timeline": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Timeline"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "timeline_ref": {
             "anyOf": [
               {
                 "$ref": "#/components/schemas/PlanRefResponse"

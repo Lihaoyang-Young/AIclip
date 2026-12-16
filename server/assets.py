@@ -7,6 +7,7 @@ import json
 import os
 import sqlite3
 import subprocess
+import threading
 import time
 import unicodedata
 import uuid
@@ -16,6 +17,7 @@ from typing import Any
 
 from starlette.datastructures import UploadFile
 
+from core.editor import _run
 from core.pipeline import probe_source_metadata
 from core.schemas import Upload
 from server.config import Settings
@@ -31,9 +33,11 @@ from server.services import (
     _json_loads,
     _now_text,
 )
-from server.storage import AtomicFileStore
+from server.storage import AtomicFileStore, atomic_write_bytes
 
 _UPLOAD_CHUNK = 1024 * 1024
+_PROXY_META_SCHEMA = 1
+_PROXY_META_SUFFIX = ".json"
 
 
 def _micros(value: float) -> int:
@@ -79,6 +83,9 @@ class AssetService:
         self.projects = projects
         self.resources = projects.resources
         self.store = AtomicFileStore(settings.media_root)
+        self.proxy_store = AtomicFileStore(settings.proxy_root)
+        self._active_proxy_lock = threading.Lock()
+        self._active_proxy_staging: set[Path] = set()
 
     @staticmethod
     def _response(row: sqlite3.Row | dict[str, Any]) -> AssetResponse:
@@ -453,17 +460,212 @@ class AssetService:
             if published is not None and published_created and not keep_published:
                 published.unlink(missing_ok=True)
 
+    @staticmethod
+    def _proxy_meta_path(target: Path) -> Path:
+        return target.with_name(target.name + _PROXY_META_SUFFIX)
+
+    def _proxy_cache_valid(
+        self, target: Path, asset: sqlite3.Row, asset_id: str, cache_id: str,
+    ) -> bool:
+        """Validate cached proxy via persistent hash/size sidecar, never decode.
+
+        Hashing the derivative is linear file I/O (no FFmpeg subprocess/decode on
+        cache hits) and catches non-zero, zero-byte and same-size corruption.
+        """
+        if not target.is_file():
+            return False
+        try:
+            info = target.stat()
+        except OSError:
+            return False
+        if info.st_size <= 0:
+            return False
+        meta_path = self._proxy_meta_path(target)
+        try:
+            meta = _json_loads(meta_path.read_text(encoding="utf-8"))
+        except (OSError, ValueError, UnicodeError):
+            return False
+        if not isinstance(meta, dict) or meta.get("schema_version") != _PROXY_META_SCHEMA:
+            return False
+        if meta.get("asset_id") != asset_id or meta.get("cache_id") != cache_id:
+            return False
+        if meta.get("source_content_hash") != asset["content_hash"]:
+            return False
+        expected_hash = meta.get("content_hash")
+        expected_size = meta.get("size_bytes")
+        if (
+            not isinstance(expected_hash, str) or len(expected_hash) != 64
+            or type(expected_size) is not int or expected_size != info.st_size
+        ):
+            return False
+        try:
+            return hash_file(target) == expected_hash
+        except OSError:
+            return False
+
+    def _proxy_stale_after(self) -> float:
+        return max(300.0, float(self.settings.job_lease_seconds) * 2)
+
+    def _acquire_proxy_lock(self, lock_path: Path) -> str:
+        """Cross-thread/process lock for one derived cache entry (crash-stale)."""
+        token = uuid.uuid4().hex
+        stale_after = self._proxy_stale_after()
+        deadline = time.monotonic() + 60.0
+        while True:
+            try:
+                descriptor = os.open(lock_path, os.O_CREAT | os.O_EXCL | os.O_WRONLY)
+            except FileExistsError:
+                try:
+                    if time.time() - lock_path.stat().st_mtime >= stale_after:
+                        lock_path.unlink(missing_ok=True)
+                        continue
+                except FileNotFoundError:
+                    continue
+                except OSError:
+                    pass
+                if time.monotonic() >= deadline:
+                    raise ServiceError(
+                        503, "proxy_busy", "浏览器代理正在生成，请稍后重试", retryable=True,
+                    )
+                time.sleep(0.05)
+                continue
+            except OSError as exc:
+                raise ServiceError(
+                    503, "proxy_failed", "浏览器代理暂时生成失败，请重试", retryable=True,
+                ) from exc
+            try:
+                os.write(descriptor, token.encode("ascii"))
+            finally:
+                os.close(descriptor)
+            return token
+
+    @staticmethod
+    def _release_proxy_lock(lock_path: Path, token: str) -> None:
+        try:
+            if lock_path.is_file() and lock_path.read_text(encoding="utf-8").strip() == token:
+                lock_path.unlink(missing_ok=True)
+        except OSError:
+            pass
+
+    def _register_proxy_staging(self, path: Path) -> None:
+        with self._active_proxy_lock:
+            self._active_proxy_staging.add(path.resolve())
+
+    def _unregister_proxy_staging(self, path: Path) -> None:
+        with self._active_proxy_lock:
+            self._active_proxy_staging.discard(path.resolve())
+
+    def proxy_path(
+        self, owner_id: str, project_id: str, asset_id: str,
+    ) -> tuple[Path, sqlite3.Row]:
+        """Return a verified, rebuildable H.264/AAC browser fallback for one owned video.
+
+        Generation is explicit via ``?proxy=1``; the derivative cache is keyed by
+        Asset ID + full source content hash and guarded by a hash/size sidecar.
+        The source is hash-checked before use and never overwritten. Cache hits
+        verify only the derivative hash (no FFmpeg decode); corrupt/zero-byte or
+        unverified entries are rebuilt under a per-entry lock and atomically
+        published, then a full decode validates newly generated staging.
+        """
+        source, asset = self.media_path(owner_id, project_id, asset_id)
+        if asset["media_type"] != "video":
+            raise ServiceError(422, "proxy_not_applicable", "只有视频素材需要浏览器代理")
+        cache_id = hashlib.sha256(
+            f"{asset_id}:{asset['content_hash']}".encode("ascii")
+        ).hexdigest()[:32]
+        # Keep Windows paths comfortably below MAX_PATH even with AtomicFileStore's
+        # unique pending suffix. The full content hash is still verified on publish.
+        key = f"{project_id}/{cache_id}.mp4"
+        target = self.proxy_store.resolve(key)
+        if self._proxy_cache_valid(target, asset, asset_id, cache_id):
+            return target, asset
+        probe = _json_loads(asset["probe_json"])
+        video_stream = probe.get("video_stream_index")
+        if video_stream is None:
+            raise ServiceError(422, "asset_not_usable", "素材没有可代理的视频流")
+        audio_stream = probe.get("audio_stream_index")
+        staging_dir = self.settings.work_root / "proxies" / project_id
+        staging_dir.mkdir(parents=True, exist_ok=True)
+        staging = staging_dir / f"{cache_id}-{uuid.uuid4().hex}.mp4"
+        lock_path = staging_dir / f"{cache_id}.lock"
+        meta_path = self._proxy_meta_path(target)
+        lock_token = self._acquire_proxy_lock(lock_path)
+        try:
+            # Another request/process may have repaired the cache while we waited.
+            if self._proxy_cache_valid(target, asset, asset_id, cache_id):
+                return target, asset
+            self._register_proxy_staging(staging)
+            try:
+                args = [
+                    "-hide_banner", "-loglevel", "error", "-xerror", "-y",
+                    "-i", str(source.resolve()), "-map", f"0:{video_stream}",
+                ]
+                if audio_stream is not None:
+                    args.extend(["-map", f"0:{audio_stream}"])
+                args.extend([
+                    "-vf", "scale=640:360:force_original_aspect_ratio=decrease,"
+                    "pad=640:360:(ow-iw)/2:(oh-ih)/2,fps=30,setsar=1",
+                    "-c:v", "libx264", "-preset", "veryfast", "-crf", "28",
+                    "-pix_fmt", "yuv420p", "-movflags", "+faststart",
+                ])
+                if audio_stream is not None:
+                    args.extend(["-c:a", "aac", "-ar", "48000", "-ac", "2"])
+                else:
+                    args.append("-an")
+                args.append(str(staging))
+                _run("ffmpeg", "生成浏览器代理", args)
+                _run("ffmpeg", "完整解码浏览器代理", [
+                    "-v", "error", "-xerror", "-i", str(staging), "-f", "null", "-",
+                ])
+                if not staging.is_file() or staging.stat().st_size <= 0:
+                    raise RuntimeError("proxy staging empty")
+                digest = hash_file(staging)
+                size = staging.stat().st_size
+                # Controlled derivative repair: invalid/legacy cache is replaced
+                # atomically under the per-entry lock; original media is untouched.
+                target.unlink(missing_ok=True)
+                meta_path.unlink(missing_ok=True)
+                with staging.open("rb") as stream:
+                    published, _ = self.proxy_store.publish(
+                        key, stream, expected_sha256=digest, expected_size=size,
+                    )
+                payload = _json_dumps({
+                    "schema_version": _PROXY_META_SCHEMA,
+                    "asset_id": asset_id,
+                    "cache_id": cache_id,
+                    "source_content_hash": asset["content_hash"],
+                    "content_hash": digest,
+                    "size_bytes": size,
+                }).encode("utf-8")
+                atomic_write_bytes(meta_path, payload)
+                return published, asset
+            except ServiceError:
+                raise
+            except (RuntimeError, OSError, ValueError) as exc:
+                raise ServiceError(
+                    503, "proxy_failed", "浏览器代理暂时生成失败，请重试", retryable=True,
+                ) from exc
+            finally:
+                self._unregister_proxy_staging(staging)
+                staging.unlink(missing_ok=True)
+        finally:
+            self._release_proxy_lock(lock_path, lock_token)
+
     def reconcile_files(self, *, now: float | None = None) -> dict[str, int]:
         """Reclaim only stale crash leftovers, never a just-published live upload."""
         current_time = time.time() if now is None else now
-        stale_after = max(300.0, float(self.settings.job_lease_seconds) * 2)
+        stale_after = self._proxy_stale_after()
         with self.database.read() as connection:
             keep = {
                 row["storage_key"] for row in connection.execute(
                     "SELECT storage_key FROM assets"
                 ).fetchall()
             }
-        removed = {"media_orphans_removed": 0, "upload_staging_removed": 0}
+        removed = {
+            "media_orphans_removed": 0,
+            "upload_staging_removed": 0,
+            "proxy_staging_removed": 0,
+        }
 
         def is_stale(path: Path) -> bool:
             try:
@@ -492,6 +694,50 @@ class AssetService:
                         removed["upload_staging_removed"] += 1
                     except OSError:
                         pass
+        # Derived proxy staging only: project-scoped derivatives and legacy flat
+        # crash leftovers; never touch proxy caches, artifacts or source media.
+        proxies = self.settings.work_root / "proxies"
+        if proxies.exists():
+            with self._active_proxy_lock:
+                active = set(self._active_proxy_staging)
+            for path in list(proxies.rglob("*")):
+                if not path.is_file():
+                    continue
+                try:
+                    if path.resolve() in active:
+                        continue
+                except OSError:
+                    continue
+                # A fresh sibling lock proves another process is still producing
+                # this cache entry; protect its staging even if mtime looks old.
+                live_lock = False
+                if path.name.endswith(".mp4") and "-" in path.name:
+                    prefix = path.name.split("-", 1)[0]
+                    if len(prefix) == 32:
+                        lock_path = path.with_name(prefix + ".lock")
+                        try:
+                            live_lock = (
+                                lock_path.is_file()
+                                and current_time - lock_path.stat().st_mtime < stale_after
+                            )
+                        except OSError:
+                            live_lock = False
+                if live_lock:
+                    continue
+                if is_stale(path):
+                    try:
+                        path.unlink()
+                        removed["proxy_staging_removed"] += 1
+                    except OSError:
+                        pass
+            for directory in sorted(
+                (path for path in proxies.rglob("*") if path.is_dir()),
+                key=lambda path: len(path.parts), reverse=True,
+            ):
+                try:
+                    directory.rmdir()
+                except OSError:
+                    pass
         return removed
 
     def media_path(self, owner_id: str, project_id: str, asset_id: str) -> tuple[Path, sqlite3.Row]:

@@ -1,8 +1,8 @@
 # AIclip · 新手视频创作工作台
 
-第三阶段使用 **React + TypeScript + FastAPI + SQLite**。DU-01 的真实骨架、DU-02 的账号/权限/持久项目及 DU-03 的真实粗剪与持久任务均已通过各自 Human Checkpoint；DU-03 PR #20 已按用户授权合并。当前开发线只负责并持续推进DU-04；DU-09由其他组员负责，进度以组员确认为准。两者均尚未通过功能验收。
+第三阶段使用 **React + TypeScript + FastAPI + SQLite**。DU-01～03已通过各自人类关卡；DU-04独立技术复审通过，但**HC-04已延期、未通过**。2026-12-16用户明确允许本开发线在隔离分支有条件提前推进DU-05，不代签验收或自动合并发布。DU-09仍由其他组员负责，进度以组员确认为准。
 
-DU-03 已接通流式视频/音频上传、FFprobe、稳定 Asset、持久 Job/Worker、三模式批准、FFmpeg 粗剪、字幕/配乐/淡黑、失败保留和 Range 下载。真实 S1/S2、模型计数、累计回归和独立 AI Review 已完成；HC-03 已记录用户实际听看通过，同时保留首次参数纠正及切换/收尾略突兀的反馈。完整范围见[产品需求](docs/PRD.md)，实际进度见[路线图](docs/ROADMAP.md)，文档来源与归档边界见[文档索引](docs/README.md)，第二阶段原文保存在[历史快照](history/phase2/README.md)。
+DU-04在DU-03真实上传、持久Job/Worker和发布保护上新增：版本化多轨Timeline、旧EditPlan一次转换、稳定Clip/source hash、裁切/移动/排序/删除/替换、字幕与原声/音乐编辑、原片/代理即时预览、expected_revision CAS与整批幂等写入，以及从冻结IR执行的真实FFmpeg导出。删除保留黑色/静音空隙，排序只紧密重排联动组；正式成片经FFprobe和完整解码。[独立R2](docs/evidence/DU-04/flash-experiment/review-r2.md)对产品候选ad24d2f技术通过；人类HC-04尚未执行，不能把AI通过当作DU完成。完整范围见[产品需求](docs/PRD.md)，实际进度见[路线图](docs/ROADMAP.md)，文档来源与归档边界见[文档索引](docs/README.md)，第二阶段原文保存在[历史快照](history/phase2/README.md)。
 
 ## 环境准备
 
@@ -24,14 +24,14 @@ npm ci --prefix web
 npm --prefix web exec -- playwright install chromium
 ```
 
-## 启动 DU-03 本地开发
+## 启动 DU-04 本地开发
 
 在仓库根目录分别打开三个 PowerShell 窗口。API 与 Worker 必须使用相同的 `AICLIP_DATA_DIR` 和显式 Provider 环境；不要把一个窗口设置的变量当成另一个窗口已继承。
 
 **窗口 1：API 服务**
 
 ```powershell
-$env:AICLIP_DATA_DIR = "$PWD\runtime\du03"
+$env:AICLIP_DATA_DIR = "$PWD\runtime\du04"
 $env:AICLIP_SECURE_COOKIES = '0'
 # 真实评估所需的新 DASHSCOPE_API_KEY 由授权人员在环境中提供，不写入文档或旧.env。
 .\.venv\Scripts\python.exe -m uvicorn server.app:app --host 127.0.0.1 --port 8000
@@ -40,7 +40,7 @@ $env:AICLIP_SECURE_COOKIES = '0'
 **窗口 2：持久 Worker**
 
 ```powershell
-$env:AICLIP_DATA_DIR = "$PWD\runtime\du03"
+$env:AICLIP_DATA_DIR = "$PWD\runtime\du04"
 $env:AICLIP_SECURE_COOKIES = '0'
 # 在同一授权环境中提供新的 Provider 配置；Worker 不读取仓库旧.env。
 .\.venv\Scripts\python.exe -m server.worker
@@ -60,7 +60,13 @@ npm --prefix web run dev
 /projects/{project_id}/workspace/planning|assets|editing|delivery
 ```
 
-`AICLIP_DATA_DIR` 指向需要持久保存的 SQLite 和项目数据根，重启同一命令即可恢复。DU-03 上传默认单文件上限512MiB，可用 `AICLIP_MAX_UPLOAD_BYTES` 设置正整数字节数；raw multipart请求和实际文件内容分别受限。`AICLIP_SECURE_COOKIES=0` **仅用于本机 HTTP 开发**；生产部署必须使用安全 HTTPS 和 Secure Cookie，详见[部署契约](docs/DEPLOYMENT.md)。
+DU-04可在不上模型的情况下体验手动路径：上传视频/音频 → 进入“智能剪辑” → 在“选择素材”中重复加入同一Asset或选择配乐 → 点击轨道Clip后裁切、移动、排序、替换或删除 → 添加/修改字幕并调整原声/音乐 → 用中央“即时预览”定位播放 → “导出当前 Timeline”。也可沿用素材评估、计划确认和开剪；新选段会一次转换为同一正式Timeline。冲突时草稿保留，使用“载入最新”后明确重提。
+
+旧DU-03项目会一次转换为Timeline。若原来请求字幕但旧计划未保存字幕，页面显示“待恢复”；确认开剪后，持久Worker先通过已配置ASR恢复字幕并保存新版本，再导出。读取项目不会调用Provider；恢复期间的手改不会被迟到结果覆盖。未配置ASR时保留明确警告与上次成片，可继续手动编辑字幕。迁移前建议按部署文档备份SQLite与媒体。
+
+若旧字幕恢复被取消或因手改冲突失败，在当前时间轴点击“恢复旧计划字幕”可按当前版本重新排队；已有手改会保留。此操作仍要求先确认开剪，旧失败记录不会被覆盖。
+
+`AICLIP_DATA_DIR` 指向需要持久保存的 SQLite 和项目数据根，重启同一命令即可恢复。上传默认单文件上限512MiB，可用 `AICLIP_MAX_UPLOAD_BYTES` 设置正整数字节数；raw multipart请求和实际文件内容分别受限。`AICLIP_SECURE_COOKIES=0` **仅用于本机 HTTP 开发**；生产部署必须使用安全 HTTPS 和 Secure Cookie，详见[部署契约](docs/DEPLOYMENT.md)。
 
 Vite 将 `/api` 同源代理到 FastAPI，不需要也不应配置宽松 CORS。健康与版本接口为：
 
@@ -103,11 +109,13 @@ $env:AICLIP_SECURE_COOKIES = '0'
 
 FastAPI 会为非 API 的 React 路径返回入口。登录并创建项目后，可直接刷新 `/projects/<项目ID>/workspace/editing`，不会空白或隐式选择其他项目。
 
-正式公网部署和 Timeline 手动编辑尚未交付；本地 Provider 的 FFmpeg 成片只作工程证据，真实 Qwen/ASR 技术结果也不替代人工音画与创作质量验收。本 DU 不作为生产发布完成证明。AT-004～006 的真实资源 API、运行任务删除、分析缓存、真实模型调用计数与 S1/S2 已完成技术补验，HC-03 已通过；审核机重建样例的字节差异和新版媒体未完整解码等限制保留在[人类验收记录](docs/evidence/DU-03/ddb0034/human.md)。详见[验收契约](docs/ACCEPTANCE.md#du-02--du-03-累计补验安排)和[RTM](docs/RTM.md)。
+正式公网部署和DU-04 HC仍未完成；独立技术Review已通过，本地 Provider 的 FFmpeg 成片只作工程证据。本 DU 不作为生产发布完成证明。DU-03历史真实模型证据保持原提交来源；DU-04产品验证不发起真实付费Qwen/ASR调用，自动分析与ASR使用隔离本地Provider。AT-004～006 的真实资源 API、运行任务删除、分析缓存、真实模型调用计数与 S1/S2 已完成技术补验，HC-03 已通过；审核机重建样例的字节差异和新版媒体未完整解码等限制保留在[人类验收记录](docs/evidence/DU-03/ddb0034/human.md)。详见[验收契约](docs/ACCEPTANCE.md)和[RTM](docs/RTM.md)。
 
 ## 开发治理
 
-DU09 拍摄规划已在独立本地分支实现；正式前端构建/37项测试、DU09浏览器2项及真实模型闭环已通过，并经独立技术复核，等待[HC-09](docs/evidence/DU-09/formal-verified-20261215/human.md)。详见[正式验证](docs/evidence/DU-09/formal-verified-20261215/summary.md)。依赖安装与前端构建完成后，从“创意项目”进入“拍摄规划”，可生成/编辑脚本、分镜、拍摄清单和进度；也可直接进入素材阶段。
+按[路线图](docs/ROADMAP.md)的声明前置推进。自2026-12-15起DU-04与DU-09并行；2026-12-16用户明确HC-04延期、允许本开发线在隔离分支提前开发DU-05，不把HC-04记为通过。DU-09仍由其他组员负责；独立Reviewer、各自Human Checkpoint、真实运行与累计回归不省略，DU-11仍须等待两线汇流。DU-01～03已通过人类验收，AT-004～006真实子项已在DU-03补验。此次例外不自动授权后续DU跳关或合并/发布。
+
+DU-09 已通过[人工复验](https://github.com/Lihaoyang-Young/AIclip/pull/22#issuecomment-7758487055)。详见[正式验证](docs/evidence/DU-09/formal-verified-20261215/summary.md)。依赖安装与前端构建完成后，从“创意项目”进入“拍摄规划”，可生成/编辑脚本、分镜、拍摄清单和进度；也可直接进入素材阶段。
 
 配置密钥时将 `.env.example` 复制为被 Git 忽略的 `.env`，只在私有文件中填写配置。使用本地HTTP时保留既有 `AICLIP_SECURE_COOKIES=0` 与工作区内 `AICLIP_DATA_DIR` 设置，并显式加载配置启动：
 

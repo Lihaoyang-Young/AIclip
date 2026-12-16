@@ -281,6 +281,8 @@ class JobService:
             "assessment": ("assessment_job_id", "analysis_input_hash"),
             "selection": ("selection_job_id", "selection_input_hash"),
             "render": ("render_job_id", "render_input_hash"),
+            "timeline_export": ("render_job_id", "render_input_hash"),
+            "timeline_subtitles": ("subtitle_job_id", "subtitle_input_hash"),
         }
         if old["type"] in pointers:
             with self.database.read() as connection:

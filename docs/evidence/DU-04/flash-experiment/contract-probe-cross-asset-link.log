@@ -1,0 +1,55 @@
+C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-phase3-du04\.venv\Lib\site-packages\fastapi\testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.
+  from starlette.testclient import TestClient as TestClient  # noqa
+{
+  "after_replace_video_with_B_link_mode_current": {
+    "group_id": "link-352815d4039e46948e560a34",
+    "original_audio": {
+      "asset_id": "4bac948326424db39ec11b30bf5c5e88",
+      "linked_group_id": "link-352815d4039e46948e560a34",
+      "source_in": 0,
+      "source_out": 2000000
+    },
+    "status": 200,
+    "video": {
+      "asset_id": "6668f6043e864e918c1b1ef929fb913f",
+      "linked_group_id": "link-352815d4039e46948e560a34",
+      "source_in": 0,
+      "source_out": 2000000
+    }
+  },
+  "assets": {
+    "A": {
+      "asset_id": "4bac948326424db39ec11b30bf5c5e88",
+      "hash": "9ca73c9dc5b918a182122aa49cf0ceddb864e7fa5d720443efa3a8b426d4cbbd"
+    },
+    "B": {
+      "asset_id": "6668f6043e864e918c1b1ef929fb913f",
+      "hash": "03b8cf2419692287c4f07724b8eb3fbef27b4f570a454b6c104ddd2fce571a96"
+    }
+  },
+  "git": {
+    "dirty_files": " M docs/ROADMAP.md, M docs/evidence/DU-04/269241e/resume.md, M server/timeline_render.py, M tasks/DU-04.md, M tests/p3/test_du02.py, M tests/p3/test_du04.py, M web/e2e/du04.spec.ts, M web/src/components/TimelineEditor.test.tsx, M web/src/components/TimelineEditor.tsx, M web/src/components/TimelinePreview.test.tsx, M web/src/components/TimelinePreview.tsx,?? docs/evidence/DU-04/flash-experiment/,?? tests/p3/test_du04_boundaries.py",
+    "head": "44cdbbb7f37b6986851651b91fa081d00fb9bfa6",
+    "target_files_dirty": "(none)"
+  },
+  "probe": "cross-asset-linked-source-rewrite",
+  "time_utc": "2026-12-15T13:10:06+00:00",
+  "trim_video_B_source_1s_2s_link_mode_linked": {
+    "audio_asset_is_still_A": true,
+    "audio_source_range_rewritten_without_A_target": true,
+    "error": null,
+    "original_audio_after": {
+      "asset_id": "4bac948326424db39ec11b30bf5c5e88",
+      "duration_us": 1000000,
+      "source_in": 1000000,
+      "source_out": 2000000
+    },
+    "status": 200,
+    "video_after": {
+      "asset_id": "6668f6043e864e918c1b1ef929fb913f",
+      "duration_us": 1000000,
+      "source_in": 1000000,
+      "source_out": 2000000
+    }
+  }
+}

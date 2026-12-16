@@ -1,0 +1,1220 @@
+"""Authoritative Timeline snapshots, legacy import and atomic manual commands."""
+from __future__ import annotations
+
+import hashlib
+import sqlite3
+import uuid
+from copy import deepcopy
+from pathlib import Path
+from typing import Any, Iterable
+
+from pydantic import ValidationError
+
+from core.schemas import Source, validate_captions
+from server.assets import AssetService
+from server.database import Database
+from server.jobs import JobService
+from server.services import (
+    ProjectService,
+    ResourceNotFound,
+    ServiceError,
+    _idempotency_key,
+    _json_dumps,
+    _json_loads,
+    _now_text,
+)
+from server.timeline_models import (
+    MAX_CLIPS,
+    MAX_TIMELINE_US,
+    AddClipCommand,
+    DeleteClipCommand,
+    MoveClipCommand,
+    Rational,
+    ReorderClipCommand,
+    ReplaceClipCommand,
+    SetAudioCommand,
+    SourceReference,
+    SubtitleCommand,
+    Timeline,
+    TimelineChange,
+    TimelineClip,
+    TimelineCommandRequest,
+    TimelineCommandResponse,
+    TimelineEnvelope,
+    TimelineTrack,
+    TrimClipCommand,
+    default_tracks,
+    frame_index,
+    frame_time_bounds,
+    legacy_frame_boundaries,
+    quantized_clip_frames,
+    source_duration_to_timeline_us,
+)
+
+
+def _clip_id(prefix: str) -> str:
+    return f"{prefix}-{uuid.uuid4().hex[:24]}"
+
+
+def _stable_id(prefix: str, seed: str) -> str:
+    return f"{prefix}-{hashlib.sha256(seed.encode('utf-8')).hexdigest()[:24]}"
+
+
+class _LegacyRawCaptions(list):
+    """Marker for untrusted DU-03 raw_plan captions.
+
+    Raw rows must pass ``validate_captions`` against the bound Assets before
+    they can become Timeline subtitle clips.  The marker also distinguishes a
+    legacy migration from an already-cleaned selection caption list.
+    """
+
+
+def _asset_range(asset: sqlite3.Row | dict[str, Any]) -> tuple[int, int]:
+    value = _json_loads(asset["source_range_json"])
+    return int(value["start_us"]), int(value["end_us"])
+
+
+def _asset_probe(asset: sqlite3.Row | dict[str, Any]) -> dict[str, Any]:
+    value = _json_loads(asset["probe_json"])
+    if not isinstance(value, dict):
+        raise ServiceError(500, "asset_metadata_invalid", "素材元数据损坏")
+    return value
+
+
+def _source(asset: sqlite3.Row | dict[str, Any]) -> SourceReference:
+    return SourceReference(
+        asset_id=asset["asset_id"], content_hash=asset["content_hash"],
+        media_type=asset["media_type"],
+    )
+
+
+def _new_media_clip(
+    *,
+    track: TimelineTrack,
+    asset: sqlite3.Row | dict[str, Any],
+    source_in: int,
+    source_out: int,
+    timeline_start: int,
+    clip_id: str | None = None,
+    linked_group_id: str | None = None,
+    reason: str = "",
+    provenance: str = "user",
+    volume: float = 1.0,
+    muted: bool = False,
+    loop: bool = False,
+    duration_us: int | None = None,
+) -> TimelineClip:
+    from server.timeline_models import Rational
+    rate = Rational(num=1, den=1)
+    return TimelineClip(
+        id=clip_id or _clip_id("clip"), asset_id=asset["asset_id"], track_id=track.id,
+        source_in=source_in, source_out=source_out, timeline_start=timeline_start,
+        duration_us=duration_us or source_duration_to_timeline_us(source_in, source_out, rate),
+        playback_rate=rate, linked_group_id=linked_group_id, reason=reason,
+        source=_source(asset), provenance=provenance, volume=volume, muted=muted, loop=loop,
+    )
+
+
+def _legacy_caption_sources(
+    edit_payload: dict[str, Any], assets: dict[str, sqlite3.Row],
+) -> list[Source]:
+    """Build the legacy caption validation context from bound Asset probes."""
+    sources: list[Source] = []
+    seen: set[str] = set()
+    bindings = edit_payload.get("asset_bindings", [])
+    if not isinstance(bindings, list):
+        return sources
+    for binding in bindings:
+        if not isinstance(binding, dict):
+            continue
+        source_id = binding.get("source_id")
+        if not isinstance(source_id, str) or not source_id or source_id in seen:
+            continue
+        asset_id = binding.get("asset_id")
+        asset = assets.get(asset_id) if isinstance(asset_id, str) else None
+        if asset is None or asset["media_type"] != "video":
+            continue
+        if asset["content_hash"] != binding.get("content_hash"):
+            continue
+        try:
+            probe = _asset_probe(asset)
+            range_start, range_end = _asset_range(asset)
+            start_us = (
+                int(probe["video_start_us"])
+                if probe.get("video_start_us") is not None else int(range_start)
+            )
+            end_us = (
+                int(probe["video_end_us"])
+                if probe.get("video_end_us") is not None else int(range_end)
+            )
+            if end_us <= start_us:
+                continue
+            storage_key = str(asset["storage_key"]) if asset["storage_key"] else "legacy-source"
+            sources.append(Source(
+                source_id,
+                Path(storage_key),
+                duration_s=end_us / 1_000_000,
+                has_audio=bool(probe.get("has_audio")),
+                video_start_s=start_us / 1_000_000,
+                video_stream_index=probe.get("video_stream_index"),
+                audio_stream_index=probe.get("audio_stream_index"),
+            ))
+            seen.add(source_id)
+        except (KeyError, TypeError, ValueError):
+            continue
+    return sources
+
+
+_LEGACY_FPS = Rational(num=30, den=1)
+
+
+def _legacy_timing_allocations(
+    durations: list[int], fps: Rational,
+) -> tuple[tuple[int, ...], list[dict[str, int]]]:
+    """Reproduce the legacy renderer's frame allocation once and place clips.
+
+    Source ranges are not changed.  For normal frame-aligned plans the
+    original contiguous source cursor is kept; a clip forced to at least one
+    frame shifts only as much as needed so new IR validation/renderer absolute
+    frame quantization yields the same cumulative frame ranges without
+    cumulatively rounding each segment's length.
+    """
+    legacy = legacy_frame_boundaries(durations, fps)
+    allocations: list[dict[str, int]] = []
+    start_frame = 0
+    previous_end_us = 0
+    for index, duration in enumerate(durations):
+        low_bound, high_bound = frame_time_bounds(start_frame, fps)
+        low = max(previous_end_us, low_bound, 0)
+        high = high_bound
+        if low > high:
+            # Defensive fallback for a forced previous frame: advance to the
+            # frame that owns ``low`` and recompute its microsecond bounds.
+            start_frame = frame_index(low, fps)
+            low_bound, high = frame_time_bounds(start_frame, fps)
+            low = max(low, low_bound, 0)
+        target_end = legacy[index + 1]
+        if target_end <= start_frame:
+            chosen = low
+        elif target_end == start_frame + 1:
+            chosen = low
+        else:
+            desired_low, desired_high = frame_time_bounds(target_end, fps)
+            feasible_low = max(low, desired_low - duration)
+            feasible_high = min(high, desired_high - duration)
+            if feasible_low <= feasible_high:
+                chosen = feasible_low
+            elif desired_high - duration < low:
+                chosen = low
+            elif desired_low - duration > high:
+                chosen = high
+            else:
+                chosen = low
+        if chosen + duration > MAX_TIMELINE_US:
+            raise ServiceError(413, "timeline_limit", "Timeline超过两小时限制")
+        if frame_index(chosen, fps) != start_frame:
+            raise ServiceError(500, "legacy_timing_invalid", "旧计划帧分配迁移失败")
+        end_frame = max(start_frame + 1, frame_index(chosen + duration, fps))
+        allocations.append({
+            "timeline_start_us": chosen,
+            "legacy_frames": legacy[index + 1] - legacy[index],
+            "migrated_frames": end_frame - start_frame,
+            "start_frame": start_frame,
+            "end_frame": end_frame,
+        })
+        start_frame = end_frame
+        previous_end_us = chosen + duration
+    return legacy, allocations
+
+
+def _is_timeline_resource_limit_error(exc: ValidationError) -> bool:
+    for error in exc.errors():
+        error_type = error.get("type")
+        context = error.get("ctx") or {}
+        if error_type == "too_long" and context.get("max_length") == MAX_CLIPS:
+            return True
+        if error_type == "less_than_equal" and context.get("le") == MAX_TIMELINE_US:
+            return True
+        if error_type == "value_error" and "two-hour Timeline limit" in str(error.get("msg", "")):
+            return True
+    return False
+
+
+class TimelineService:
+    def __init__(
+        self,
+        database: Database,
+        projects: ProjectService,
+        assets: AssetService,
+        jobs: JobService,
+    ) -> None:
+        self.database = database
+        self.projects = projects
+        self.assets = assets
+        self.jobs = jobs
+
+    @staticmethod
+    def _ref(revision: int, timeline: Timeline) -> dict[str, Any]:
+        payload = _json_dumps(timeline.model_dump(mode="json"))
+        return {
+            "kind": "timeline", "revision": revision,
+            "hash": hashlib.sha256(payload.encode("utf-8")).hexdigest(),
+        }
+
+    @staticmethod
+    def _project(
+        connection: sqlite3.Connection, owner_id: str, project_id: str,
+    ) -> sqlite3.Row:
+        row = connection.execute(
+            "SELECT * FROM projects WHERE project_id = ? AND owner_id = ? AND status = 'active'",
+            (project_id, owner_id),
+        ).fetchone()
+        if row is None:
+            raise ResourceNotFound("project")
+        return row
+
+    @staticmethod
+    def _state(row: sqlite3.Row) -> dict[str, Any]:
+        state = _json_loads(row["state_json"])
+        if not isinstance(state, dict):
+            raise ServiceError(500, "state_invalid", "项目状态损坏")
+        return state
+
+    @staticmethod
+    def _next_revision(connection: sqlite3.Connection, project_id: str) -> int:
+        return int(connection.execute(
+            "SELECT COALESCE(MAX(revision), 0) + 1 FROM project_documents "
+            "WHERE project_id = ? AND kind = 'timeline'", (project_id,),
+        ).fetchone()[0])
+
+    @staticmethod
+    def _assets(
+        connection: sqlite3.Connection, owner_id: str, project_id: str,
+    ) -> dict[str, sqlite3.Row]:
+        rows = connection.execute(
+            "SELECT * FROM assets WHERE project_id = ? AND owner_id = ?",
+            (project_id, owner_id),
+        ).fetchall()
+        return {row["asset_id"]: row for row in rows}
+
+    @staticmethod
+    def _load_ref(connection: sqlite3.Connection, project_id: str, ref: dict[str, Any]) -> Timeline:
+        row = connection.execute(
+            "SELECT * FROM project_documents WHERE project_id = ? AND kind = 'timeline' AND revision = ?",
+            (project_id, ref["revision"]),
+        ).fetchone()
+        if row is None or row["payload_hash"] != ref["hash"]:
+            raise ServiceError(500, "timeline_invalid", "Timeline快照缺失或校验失败")
+        try:
+            return Timeline.model_validate(_json_loads(row["payload_json"]))
+        except ValueError as exc:
+            raise ServiceError(500, "timeline_invalid", "Timeline快照损坏") from exc
+
+    def current(self, owner_id: str, project_id: str) -> tuple[Timeline, dict[str, Any], int] | None:
+        with self.database.read() as connection:
+            project = self._project(connection, owner_id, project_id)
+            state = self._state(project)
+            ref = state.get("active_timeline_ref")
+            if not ref:
+                return None
+            return self._load_ref(connection, project_id, ref), ref, int(project["project_revision"])
+
+    def _store(
+        self, connection: sqlite3.Connection, owner_id: str, timeline: Timeline,
+    ) -> dict[str, Any]:
+        self.validate(timeline, self._assets(connection, owner_id, timeline.project_id))
+        payload = _json_dumps(timeline.model_dump(mode="json"))
+        ref = self._ref(timeline.revision, timeline)
+        now = _now_text()
+        connection.execute(
+            "INSERT INTO project_documents(project_id, owner_id, kind, revision, schema_version, "
+            "payload_json, payload_hash, created_at, updated_at) "
+            "VALUES (?, ?, 'timeline', ?, 1, ?, ?, ?, ?)",
+            (timeline.project_id, owner_id, timeline.revision, payload, ref["hash"], now, now),
+        )
+        return ref
+
+    def get_or_create(self, owner_id: str, project_id: str) -> TimelineEnvelope:
+        """Perform the one-time active EditPlan conversion exactly once under CAS."""
+        with self.database.write(immediate=True) as connection:
+            project = self._project(connection, owner_id, project_id)
+            state = self._state(project)
+            active = state.get("active_timeline_ref")
+            if active:
+                timeline = self._load_ref(connection, project_id, active)
+                return TimelineEnvelope(
+                    timeline=timeline, project_revision=project["project_revision"], migrated=False,
+                )
+            revision = self._next_revision(connection, project_id)
+            timeline_id = state.get("active_timeline_id") or f"timeline-{uuid.uuid4().hex[:24]}"
+            edit_ref = state.get("edit_plan_ref")
+            migrated = edit_ref is not None
+            if edit_ref:
+                payload = self._legacy_document(connection, project_id, edit_ref)
+                timeline = self._convert_legacy(
+                    project_id=project_id, timeline_id=timeline_id, revision=revision,
+                    edit_payload=payload, edit_ref=edit_ref,
+                    options=state.get("export_settings", {}),
+                    assets=self._assets(connection, owner_id, project_id),
+                    captions=self._raw_legacy_captions(payload), warnings=(),
+                )
+                # DU-03 persisted the selector reply before ASR ran. Do not
+                # silently turn its requested subtitles into an empty final IR.
+                # Recognition is deferred to a persisted job after cut approval.
+                timeline.metadata["legacy_subtitles_pending"] = bool(
+                    state.get("export_settings", {}).get("subtitles")
+                    and not any(track.kind == "subtitle" and track.clips for track in timeline.tracks)
+                )
+            else:
+                timeline = Timeline(
+                    id=timeline_id, project_id=project_id, revision=revision,
+                    tracks=default_tracks(), metadata={"origin": "user"},
+                )
+            ref = self._store(connection, owner_id, timeline)
+            updated = self.projects._commit_index_and_state(
+                connection, project, name=project["name"], active_stage=project["active_stage"],
+                status=project["status"], now=_now_text(),
+                state_changes={"active_timeline_id": timeline_id, "active_timeline_ref": ref},
+            )
+            return TimelineEnvelope(
+                timeline=timeline, project_revision=updated.project_revision, migrated=migrated,
+            )
+
+    @staticmethod
+    def _legacy_document(
+        connection: sqlite3.Connection, project_id: str, ref: dict[str, Any],
+    ) -> dict[str, Any]:
+        row = connection.execute(
+            "SELECT * FROM project_documents WHERE project_id = ? AND kind = 'edit_plan' "
+            "AND revision = ?", (project_id, ref["revision"]),
+        ).fetchone()
+        if row is None or row["payload_hash"] != ref["hash"]:
+            raise ServiceError(500, "plan_invalid", "旧剪辑计划缺失或校验失败")
+        payload = _json_loads(row["payload_json"])
+        if not isinstance(payload, dict):
+            raise ServiceError(500, "plan_invalid", "旧剪辑计划损坏")
+        return payload
+
+    @staticmethod
+    def _raw_legacy_captions(payload: dict[str, Any]) -> _LegacyRawCaptions:
+        raw = payload.get("raw_plan")
+        if not isinstance(raw, str) or not raw.strip():
+            return _LegacyRawCaptions()
+        try:
+            parsed = json_loads_captions(raw)
+        except ValueError:
+            return _LegacyRawCaptions()
+        return _LegacyRawCaptions(parsed)
+
+    def import_legacy(
+        self,
+        connection: sqlite3.Connection,
+        current: sqlite3.Row,
+        *,
+        edit_payload: dict[str, Any],
+        edit_ref: dict[str, Any],
+        base_timeline_ref: dict[str, Any] | None,
+        captions: Iterable[Any] = (),
+        warnings: Iterable[str] = (),
+    ) -> dict[str, Any]:
+        """Insert the converted IR in the caller's transaction; caller commits state."""
+        state = self._state(current)
+        if not self.selection_base_matches(
+            connection, current["owner_id"], current["project_id"], base_timeline_ref,
+        ):
+            raise ServiceError(
+                409, "timeline_conflict", "选段期间Timeline已有手动修改，旧结果未覆盖",
+                current_revision=(state.get("active_timeline_ref") or {}).get("revision"),
+            )
+        timeline_id = state.get("active_timeline_id") or f"timeline-{uuid.uuid4().hex[:24]}"
+        timeline = self._convert_legacy(
+            project_id=current["project_id"], timeline_id=timeline_id,
+            revision=self._next_revision(connection, current["project_id"]),
+            edit_payload=edit_payload, edit_ref=edit_ref,
+            options=state.get("export_settings", {}),
+            assets=self._assets(connection, current["owner_id"], current["project_id"]),
+            captions=captions, warnings=warnings,
+        )
+        ref = self._store(connection, current["owner_id"], timeline)
+        return {
+            "active_timeline_id": timeline_id, "active_timeline_ref": ref,
+            "render_input_hash": None, "render_job_id": None,
+        }
+
+    def selection_base_matches(
+        self, connection: sqlite3.Connection, owner_id: str, project_id: str,
+        base_timeline_ref: dict[str, Any] | None,
+    ) -> bool:
+        """An untouched lazy empty revision is compatible with pre-IR jobs.
+
+        A manually emptied Timeline is an edit and must never receive this
+        exception. Check the complete revision/command history, not just clips.
+        """
+        project = self._project(connection, owner_id, project_id)
+        active = self._state(project).get("active_timeline_ref")
+        if active == base_timeline_ref:
+            return True
+        if base_timeline_ref is not None or not active or active.get("revision") != 1:
+            return False
+        timeline = self._load_ref(connection, project_id, active)
+        if timeline.metadata.get("origin") != "user" or any(track.clips for track in timeline.tracks):
+            return False
+        rows = connection.execute(
+            "SELECT kind, MAX(revision) AS revision FROM project_documents "
+            "WHERE project_id = ? AND kind IN ('timeline', 'timeline_command') GROUP BY kind",
+            (project_id,),
+        ).fetchall()
+        history = {row["kind"]: row["revision"] for row in rows}
+        return history == {"timeline": 1}
+
+    def _convert_legacy(
+        self,
+        *,
+        project_id: str,
+        timeline_id: str,
+        revision: int,
+        edit_payload: dict[str, Any],
+        edit_ref: dict[str, Any],
+        options: dict[str, Any],
+        assets: dict[str, sqlite3.Row],
+        captions: Iterable[Any],
+        warnings: Iterable[str],
+    ) -> Timeline:
+        bindings = {
+            row["source_id"]: row for row in edit_payload.get("asset_bindings", [])
+        }
+        tracks = default_tracks()
+        by_role = {track.role: track for track in tracks}
+        legacy_raw_captions = isinstance(captions, _LegacyRawCaptions)
+        caption_items = list(captions)
+        subtitles_requested = bool(options.get("subtitles", False))
+        metadata_warnings = list(warnings)
+        caption_rows: list[Any] = []
+        if legacy_raw_captions:
+            if subtitles_requested:
+                sources = _legacy_caption_sources(edit_payload, assets)
+                validated_captions, discarded_captions = validate_captions(
+                    caption_items, sources,
+                )
+                caption_rows = list(validated_captions)
+                if discarded_captions:
+                    warning = f"已跳过 {discarded_captions} 条无效字幕。"
+                    if warning not in metadata_warnings:
+                        metadata_warnings.append(warning)
+        elif "subtitles" not in options or subtitles_requested:
+            # Selection captions are already validated by the caller.  An
+            # explicit subtitles=false switch still suppresses them; projects
+            # with no legacy switch key retain direct-import compatibility.
+            # Raw dict rows (direct callers/back-compat fixtures) still get the
+            # caption contract validation; clean Caption objects are trusted.
+            raw_dict_items = [item for item in caption_items if isinstance(item, dict)]
+            cleaned_items = [item for item in caption_items if not isinstance(item, dict)]
+            if raw_dict_items:
+                sources = _legacy_caption_sources(edit_payload, assets)
+                validated_captions, discarded_captions = validate_captions(
+                    raw_dict_items, sources,
+                )
+                caption_rows.extend(validated_captions)
+                if discarded_captions:
+                    warning = f"已跳过 {discarded_captions} 条无效字幕。"
+                    if warning not in metadata_warnings:
+                        metadata_warnings.append(warning)
+            caption_rows.extend(cleaned_items)
+        raw_rows = list(edit_payload.get("clips", []))
+        if len(raw_rows) > MAX_CLIPS:
+            raise ServiceError(413, "timeline_limit", "Timeline片段数量超过限制")
+        clip_ranges: list[tuple[int, int]] = []
+        for row in raw_rows:
+            start_us, end_us = int(row["start_us"]), int(row["end_us"])
+            if start_us < 0 or end_us > MAX_TIMELINE_US:
+                raise ServiceError(413, "timeline_limit", "Timeline超过两小时限制")
+            if end_us <= start_us:
+                raise ServiceError(422, "invalid_legacy_plan", "旧计划片段区间无效")
+            clip_ranges.append((start_us, end_us))
+        durations = [end_us - start_us for start_us, end_us in clip_ranges]
+        legacy_boundaries, allocations = _legacy_timing_allocations(durations, _LEGACY_FPS)
+        time_changes: list[dict[str, Any]] = []
+        raw_cursor = 0
+        for index, (row, (start_us, end_us), allocation) in enumerate(
+            zip(raw_rows, clip_ranges, allocations)
+        ):
+            binding = bindings.get(row["source_id"])
+            asset = assets.get(binding["asset_id"]) if binding else None
+            if (
+                asset is None or asset["media_type"] != "video"
+                or asset["content_hash"] != binding["content_hash"]
+            ):
+                raise ServiceError(422, "invalid_legacy_plan", "旧计划引用的素材不存在或内容已变化")
+            group = _stable_id("link", f"{edit_ref['hash']}:{index}")
+            video_id = _stable_id("clip", f"{edit_ref['hash']}:{index}:video")
+            migrated_start = allocation["timeline_start_us"]
+            video = _new_media_clip(
+                track=by_role["video"], asset=asset, source_in=start_us, source_out=end_us,
+                timeline_start=migrated_start, clip_id=video_id, linked_group_id=group,
+                reason=row.get("reason", ""), provenance="legacy_edit_plan",
+            )
+            by_role["video"].clips.append(video)
+            if (
+                migrated_start != raw_cursor
+                or allocation["legacy_frames"] != allocation["migrated_frames"]
+            ):
+                time_changes.append({
+                    "clip_id": video_id, "track_id": "video-v1",
+                    "source_id": row["source_id"],
+                    "source_in": start_us, "source_out": end_us,
+                    "legacy_timeline_start_us": raw_cursor,
+                    "timeline_start_us": migrated_start,
+                    "delta_us": migrated_start - raw_cursor,
+                    "legacy_frames": allocation["legacy_frames"],
+                    "migrated_frames": allocation["migrated_frames"],
+                })
+            if _asset_probe(asset).get("has_audio"):
+                audio_id = _stable_id("clip", f"{edit_ref['hash']}:{index}:audio")
+                by_role["original"].clips.append(_new_media_clip(
+                    track=by_role["original"], asset=asset, source_in=start_us, source_out=end_us,
+                    timeline_start=migrated_start, clip_id=audio_id,
+                    linked_group_id=group, provenance="legacy_edit_plan",
+                    muted=not bool(options.get("keep_original", True)),
+                ))
+                if (
+                    migrated_start != raw_cursor
+                    or allocation["legacy_frames"] != allocation["migrated_frames"]
+                ):
+                    time_changes.append({
+                        "clip_id": audio_id, "track_id": "audio-original",
+                        "source_id": row["source_id"],
+                        "source_in": start_us, "source_out": end_us,
+                        "legacy_timeline_start_us": raw_cursor,
+                        "timeline_start_us": migrated_start,
+                        "delta_us": migrated_start - raw_cursor,
+                        "legacy_frames": allocation["legacy_frames"],
+                        "migrated_frames": allocation["migrated_frames"],
+                    })
+            for caption_index, caption in enumerate(caption_rows):
+                caption_source = caption.get("source_id") if isinstance(caption, dict) else getattr(caption, "source_id", None)
+                if caption_source != row["source_id"]:
+                    continue
+                raw_start = caption.get("start") if isinstance(caption, dict) else getattr(caption, "start")
+                raw_end = caption.get("end") if isinstance(caption, dict) else getattr(caption, "end")
+                text = caption.get("text") if isinstance(caption, dict) else getattr(caption, "text")
+                source_start = int(round(float(raw_start) * 1_000_000))
+                source_end = int(round(float(raw_end) * 1_000_000))
+                intersection_start, intersection_end = max(start_us, source_start), min(end_us, source_end)
+                if intersection_start >= intersection_end:
+                    continue
+                legacy_cue_start = raw_cursor + intersection_start - start_us
+                cue_start = migrated_start + intersection_start - start_us
+                cue_id = _stable_id("clip", f"{edit_ref['hash']}:{index}:caption:{caption_index}")
+                cue = TimelineClip(
+                    id=cue_id,
+                    asset_id=asset["asset_id"], track_id=by_role["subtitle"].id,
+                    source_in=intersection_start, source_out=intersection_end,
+                    timeline_start=cue_start, duration_us=intersection_end - intersection_start,
+                    linked_group_id=group, source=_source(asset), provenance="asr",
+                    text=" ".join(str(text).split()),
+                )
+                by_role["subtitle"].clips.append(cue)
+                if cue_start != legacy_cue_start:
+                    time_changes.append({
+                        "clip_id": cue_id, "track_id": "subtitle-s1",
+                        "source_id": row["source_id"],
+                        "source_in": intersection_start, "source_out": intersection_end,
+                        "legacy_timeline_start_us": legacy_cue_start,
+                        "timeline_start_us": cue_start,
+                        "delta_us": cue_start - legacy_cue_start,
+                    })
+            raw_cursor += end_us - start_us
+
+        timeline_end_us = max(
+            (clip.timeline_start + clip.duration_us for track in tracks for clip in track.clips),
+            default=0,
+        )
+        music_asset_id = options.get("music_asset_id")
+        if music_asset_id:
+            music = assets.get(music_asset_id)
+            if music is None or music["media_type"] != "audio":
+                raise ServiceError(422, "invalid_legacy_plan", "旧计划配乐引用无效")
+            source_in, source_out = _asset_range(music)
+            if timeline_end_us > 0:
+                by_role["music"].clips.append(_new_media_clip(
+                    track=by_role["music"], asset=music, source_in=source_in, source_out=source_out,
+                    timeline_start=0, clip_id=_stable_id("clip", f"{edit_ref['hash']}:music"),
+                    provenance="legacy_edit_plan", volume=0.2, loop=True, duration_us=timeline_end_us,
+                ))
+        if sum(len(track.clips) for track in tracks) > MAX_CLIPS:
+            raise ServiceError(413, "timeline_limit", "Timeline片段数量超过限制")
+        has_subtitle_clips = any(track.role == "subtitle" and track.clips for track in tracks)
+        metadata = {
+            "origin": "legacy_edit_plan", "legacy_edit_plan_ref": edit_ref,
+            "fade": bool(options.get("fade", False)),
+            "subtitles_requested": subtitles_requested,
+            "warnings": metadata_warnings,
+            "asr_subtitles_imported": has_subtitle_clips,
+            "legacy_frame_allocation": {
+                "fps": {"num": _LEGACY_FPS.num, "den": _LEGACY_FPS.den},
+                "source_total_us": raw_cursor,
+                "legacy_total_frames": legacy_boundaries[-1],
+                "migrated_total_frames": allocations[-1]["end_frame"] if allocations else 0,
+                "timeline_end_us": timeline_end_us,
+            },
+            "legacy_time_changes": time_changes,
+        }
+        if legacy_raw_captions:
+            metadata["legacy_subtitles_pending"] = bool(
+                subtitles_requested and not has_subtitle_clips
+            )
+        return Timeline(
+            id=timeline_id, project_id=project_id, revision=revision,
+            tracks=tracks, metadata=metadata,
+        )
+
+    @staticmethod
+    def _find_track(timeline: Timeline, track_id: str) -> TimelineTrack:
+        track = next((item for item in timeline.tracks if item.id == track_id), None)
+        if track is None:
+            raise ServiceError(422, "track_not_found", "目标轨道不存在")
+        return track
+
+    @staticmethod
+    def _find_clip(timeline: Timeline, clip_id: str) -> tuple[TimelineTrack, TimelineClip]:
+        for track in timeline.tracks:
+            clip = next((item for item in track.clips if item.id == clip_id), None)
+            if clip is not None:
+                return track, clip
+        raise ServiceError(422, "clip_not_found", "片段不存在，请重新选择")
+
+    @staticmethod
+    def _editable(clip: TimelineClip) -> None:
+        if clip.locked:
+            raise ServiceError(409, "clip_locked", "片段已锁定，请先解锁")
+
+    def _linked(
+        self, timeline: Timeline, clip: TimelineClip, mode: str,
+    ) -> list[TimelineClip]:
+        if mode == "current" or not clip.linked_group_id:
+            return [clip]
+        return [
+            item for track in timeline.tracks for item in track.clips
+            if item.linked_group_id == clip.linked_group_id
+        ]
+
+    @staticmethod
+    def _mark(clip: TimelineClip, *properties: str) -> None:
+        clip.protected_properties = sorted(set(clip.protected_properties).union(properties))
+
+    def _apply(self, timeline: Timeline, command: Any, assets: dict[str, sqlite3.Row]) -> TimelineChange:
+        if isinstance(command, AddClipCommand):
+            return self._add(timeline, command, assets)
+        track, clip = self._find_clip(timeline, command.clip_id) if command.clip_id else (None, None)
+        if isinstance(command, SubtitleCommand):
+            return self._subtitle(timeline, command)
+        assert track is not None and clip is not None
+        self._editable(clip)
+        if isinstance(command, TrimClipCommand):
+            return self._trim(timeline, track, clip, command)
+        if isinstance(command, MoveClipCommand):
+            return self._move(timeline, clip, command)
+        if isinstance(command, ReorderClipCommand):
+            return self._reorder(timeline, track, clip, command)
+        if isinstance(command, DeleteClipCommand):
+            return self._delete(timeline, clip, command)
+        if isinstance(command, ReplaceClipCommand):
+            return self._replace(timeline, track, clip, command, assets)
+        if isinstance(command, SetAudioCommand):
+            return self._set_audio(track, clip, command)
+        raise ServiceError(422, "unsupported_command", "不支持此编辑命令")
+
+    def _add(
+        self, timeline: Timeline, command: AddClipCommand, assets: dict[str, sqlite3.Row],
+    ) -> TimelineChange:
+        track = self._find_track(timeline, command.track_id)
+        asset = assets.get(command.asset_id)
+        if asset is None:
+            raise ServiceError(422, "asset_not_usable", "素材不存在或不属于当前项目")
+        if track.role == "video" and asset["media_type"] != "video":
+            raise ServiceError(422, "track_asset_mismatch", "视频轨只能加入视频素材")
+        if track.role == "music" and asset["media_type"] != "audio":
+            raise ServiceError(422, "track_asset_mismatch", "音乐轨只能加入音频素材")
+        if track.role not in {"video", "music"}:
+            raise ServiceError(422, "track_read_only", "请通过视频联动或字幕命令修改此轨")
+        if command.loop and track.role != "music":
+            raise ServiceError(422, "invalid_loop", "只有音乐轨片段支持循环")
+        default_in, default_out = _asset_range(asset)
+        source_in = default_in if command.source_in is None else command.source_in
+        source_out = default_out if command.source_out is None else command.source_out
+        start = command.timeline_start
+        if start is None:
+            start = max((item.timeline_start + item.duration_us for item in track.clips), default=0)
+        group = _clip_id("link") if track.role == "video" else None
+        clip = _new_media_clip(
+            track=track, asset=asset, source_in=source_in, source_out=source_out,
+            timeline_start=start, linked_group_id=group, loop=command.loop,
+        )
+        self._mark(clip, "asset_id", "source_in", "source_out", "timeline_start")
+        track.clips.append(clip)
+        ids = [clip.id]
+        if track.role == "video" and _asset_probe(asset).get("has_audio"):
+            original = self._find_track(timeline, "audio-original")
+            audio = _new_media_clip(
+                track=original, asset=asset, source_in=source_in, source_out=source_out,
+                timeline_start=start, linked_group_id=group,
+            )
+            self._mark(audio, "asset_id", "source_in", "source_out", "timeline_start")
+            original.clips.append(audio)
+            ids.append(audio.id)
+        return TimelineChange(command=command.type, clip_ids=ids, summary=f"已加入{track.name}")
+
+    def _trim(
+        self, timeline: Timeline, track: TimelineTrack, clip: TimelineClip, command: TrimClipCommand,
+    ) -> TimelineChange:
+        if track.kind == "subtitle":
+            raise ServiceError(422, "invalid_track_command", "字幕裁切必须使用带文字和成片时间的字幕命令")
+        source_in = clip.source_in if command.source_in is None else command.source_in
+        source_out = clip.source_out if command.source_out is None else command.source_out
+        if command.source_in is None and command.source_out is None and command.timeline_end_us is None:
+            raise ServiceError(422, "empty_command", "裁切命令没有实际变化")
+        linked = self._linked(timeline, clip, command.link_mode)
+        for item in linked:
+            self._editable(item)
+        # Remap source-referenced ASR subtitles against the new selected source range.
+        for item in linked:
+            if item.track_id == "subtitle-s1":
+                continue
+            item.source_in, item.source_out = source_in, source_out
+            if not item.loop:
+                item.duration_us = source_duration_to_timeline_us(
+                    source_in, source_out, item.playback_rate,
+                )
+            self._mark(item, "source_in", "source_out")
+        if track.kind == "subtitle" and command.timeline_end_us is not None:
+            if command.timeline_end_us <= clip.timeline_start:
+                raise ServiceError(422, "invalid_time_range", "字幕结束时间必须晚于开始时间")
+            clip.duration_us = command.timeline_end_us - clip.timeline_start
+            clip.source_in, clip.source_out = 0, clip.duration_us
+            clip.source = clip.asset_id = None
+            clip.linked_group_id = None
+        elif command.timeline_end_us is not None:
+            if not clip.loop or track.role != "music":
+                raise ServiceError(422, "invalid_time_range", "只有循环音乐片段可以调整输出长度")
+            if command.timeline_end_us <= clip.timeline_start:
+                raise ServiceError(422, "invalid_time_range", "结束时间必须晚于开始时间")
+            clip.duration_us = command.timeline_end_us - clip.timeline_start
+            self._mark(clip, "duration_us")
+        if command.link_mode == "linked" and clip.linked_group_id:
+            group = clip.linked_group_id
+            video = next((item for item in linked if item.track_id == "video-v1"), None)
+            for cue in list(linked):
+                if cue.track_id != "subtitle-s1" or cue.source is None:
+                    continue
+                new_start = max(source_in, cue.source_in)
+                new_end = min(source_out, cue.source_out)
+                if new_start >= new_end:
+                    for owner in timeline.tracks:
+                        owner.clips = [item for item in owner.clips if item.id != cue.id]
+                    continue
+                cue.timeline_start = clip.timeline_start + new_start - source_in
+                cue.source_in, cue.source_out = new_start, new_end
+                cue.duration_us = new_end - new_start
+                self._mark(cue, "source_in", "source_out", "timeline_start")
+        return TimelineChange(
+            command=command.type, clip_ids=[item.id for item in linked],
+            summary="已裁切片段及其联动轨" if len(linked) > 1 else "已裁切当前片段",
+        )
+
+    def _move(self, timeline: Timeline, clip: TimelineClip, command: MoveClipCommand) -> TimelineChange:
+        linked = self._linked(timeline, clip, command.link_mode)
+        delta = command.timeline_start - clip.timeline_start
+        for item in linked:
+            self._editable(item)
+            if item.timeline_start + delta < 0:
+                raise ServiceError(422, "invalid_time_range", "联动片段不能移动到负时间")
+        for item in linked:
+            item.timeline_start += delta
+            self._mark(item, "timeline_start")
+        return TimelineChange(
+            command=command.type, clip_ids=[item.id for item in linked],
+            summary="已移动片段；未联动音乐与字幕保持原位",
+        )
+
+    def _reorder(
+        self, timeline: Timeline, track: TimelineTrack, clip: TimelineClip, command: ReorderClipCommand,
+    ) -> TimelineChange:
+        if track.kind != "video":
+            raise ServiceError(422, "invalid_track_command", "只有视频轨支持排序命令")
+        ordered = sorted(track.clips, key=lambda item: (item.timeline_start, item.id))
+        ordered = [item for item in ordered if item.id != clip.id]
+        index = min(command.target_index, len(ordered))
+        ordered.insert(index, clip)
+        cursor = 0
+        plan: list[tuple[TimelineClip, list[TimelineClip], int]] = []
+        for video in ordered:
+            delta = cursor - video.timeline_start
+            linked = self._linked(timeline, video, "linked")
+            if delta != 0:
+                for item in linked:
+                    self._editable(item)
+            plan.append((video, linked, delta))
+            cursor += video.duration_us
+        changed: list[str] = []
+        for video, linked, delta in plan:
+            for item in linked:
+                item.timeline_start += delta
+                self._mark(item, "timeline_start")
+                changed.append(item.id)
+        self._mark(clip, "timeline_start")
+        return TimelineChange(
+            command=command.type, clip_ids=list(dict.fromkeys(changed)),
+            summary="已按新顺序紧密排列；独立音乐和字幕未移动",
+        )
+
+    def _delete(self, timeline: Timeline, clip: TimelineClip, command: DeleteClipCommand) -> TimelineChange:
+        linked = self._linked(timeline, clip, command.link_mode)
+        for item in linked:
+            self._editable(item)
+        ids = {item.id for item in linked}
+        for track in timeline.tracks:
+            track.clips = [item for item in track.clips if item.id not in ids]
+        return TimelineChange(
+            command=command.type, clip_ids=list(ids), summary="已删除片段及其联动轨" if len(ids) > 1 else "已删除当前片段",
+        )
+
+    def _replace(
+        self, timeline: Timeline, track: TimelineTrack, clip: TimelineClip,
+        command: ReplaceClipCommand, assets: dict[str, sqlite3.Row],
+    ) -> TimelineChange:
+        asset = assets.get(command.asset_id)
+        if asset is None:
+            raise ServiceError(422, "asset_not_usable", "替换素材不存在或不属于当前项目")
+        if track.role == "video" and asset["media_type"] != "video":
+            raise ServiceError(422, "track_asset_mismatch", "视频片段只能替换为视频")
+        if track.role == "music" and asset["media_type"] != "audio":
+            raise ServiceError(422, "track_asset_mismatch", "音乐片段只能替换为音频")
+        if track.role not in {"video", "music"}:
+            raise ServiceError(422, "invalid_track_command", "此轨请使用裁切或替换其联动视频")
+        old_duration = clip.source_out - clip.source_in
+        default_in, default_out = _asset_range(asset)
+        source_in = default_in if command.source_in is None else command.source_in
+        source_out = min(default_out, source_in + old_duration) if command.source_out is None else command.source_out
+        linked = self._linked(timeline, clip, command.link_mode)
+        for item in linked:
+            self._editable(item)
+        clip.asset_id = asset["asset_id"]
+        clip.source = _source(asset)
+        clip.source_in, clip.source_out = source_in, source_out
+        clip.duration_us = clip.duration_us if clip.loop else source_duration_to_timeline_us(source_in, source_out, clip.playback_rate)
+        clip.provenance = "user"
+        detached = False
+        if command.link_mode == "current" and track.role == "video" and clip.linked_group_id:
+            # A current-only replacement breaks the target's old-source link so
+            # later linked trims/moves cannot rewrite the untouched old source
+            # audio/subtitle clips.  Other clips keep every field unchanged.
+            clip.linked_group_id = None
+            detached = True
+        self._mark(clip, "asset_id", "source_in", "source_out")
+        ids = [clip.id]
+        if command.link_mode == "linked":
+            if track.role == "video" and not clip.linked_group_id:
+                clip.linked_group_id = _clip_id("link")
+            if clip.linked_group_id:
+                # Old source subtitles/original audio cannot silently follow different media.
+                for owner in timeline.tracks:
+                    owner.clips = [item for item in owner.clips if item.id == clip.id or item.linked_group_id != clip.linked_group_id]
+            if track.role == "video" and _asset_probe(asset).get("has_audio"):
+                original_track = self._find_track(timeline, "audio-original")
+                audio = _new_media_clip(
+                    track=original_track, asset=asset, source_in=source_in, source_out=source_out,
+                    timeline_start=clip.timeline_start, linked_group_id=clip.linked_group_id,
+                )
+                original_track.clips.append(audio)
+                ids.append(audio.id)
+        summary = (
+            "已仅替换当前片段并解除旧源联动；其他轨保持不变"
+            if command.link_mode == "current" and detached
+            else "已替换素材；旧源联动字幕/原声未静默沿用"
+        )
+        return TimelineChange(command=command.type, clip_ids=ids, summary=summary)
+
+    def _subtitle(self, timeline: Timeline, command: SubtitleCommand) -> TimelineChange:
+        text = " ".join(command.text.split())
+        if not text:
+            raise ServiceError(422, "invalid_subtitle", "字幕文字不能为空")
+        track = self._find_track(timeline, "subtitle-s1")
+        timing_changed = command.timeline_start is not None or command.timeline_end is not None
+        if command.clip_id is None:
+            if command.timeline_start is None or command.timeline_end is None:
+                raise ServiceError(422, "invalid_subtitle", "新字幕需要开始和结束时间")
+            start, end = command.timeline_start, command.timeline_end
+            if end <= start:
+                raise ServiceError(422, "invalid_time_range", "字幕结束时间必须晚于开始时间")
+            clip = TimelineClip(
+                id=_clip_id("clip"), track_id=track.id, source_in=0, source_out=end - start,
+                timeline_start=start, duration_us=end - start, text=text, provenance="user",
+                protected_properties=["text", "timeline_start", "source_in", "source_out"],
+            )
+            track.clips.append(clip)
+            return TimelineChange(command=command.type, clip_ids=[clip.id], summary="已添加独立字幕")
+        _, clip = self._find_clip(timeline, command.clip_id)
+        self._editable(clip)
+        if clip.track_id != track.id:
+            raise ServiceError(422, "invalid_track_command", "目标不是字幕片段")
+        clip.text = text
+        self._mark(clip, "text")
+        if timing_changed:
+            if command.timeline_start is None or command.timeline_end is None:
+                raise ServiceError(422, "invalid_subtitle", "调整字幕时间必须同时提供开始和结束")
+            if command.timeline_end <= command.timeline_start:
+                raise ServiceError(422, "invalid_time_range", "字幕结束时间必须晚于开始时间")
+            clip.timeline_start = command.timeline_start
+            clip.duration_us = command.timeline_end - command.timeline_start
+            clip.source_in, clip.source_out = 0, clip.duration_us
+            clip.asset_id = clip.source = None
+            clip.linked_group_id = None
+            self._mark(clip, "timeline_start", "source_in", "source_out")
+        return TimelineChange(
+            command=command.type, clip_ids=[clip.id],
+            summary="字幕改时已解除源联动；改字仍随片段联动" if timing_changed else "已修改字幕文字，保留源联动",
+        )
+
+    def _set_audio(
+        self, track: TimelineTrack, clip: TimelineClip, command: SetAudioCommand,
+    ) -> TimelineChange:
+        if track.kind != "audio":
+            raise ServiceError(422, "invalid_track_command", "音量命令只接受音频片段")
+        if command.volume is not None:
+            clip.volume = command.volume
+            self._mark(clip, "volume")
+        if command.muted is not None:
+            clip.muted = command.muted
+            self._mark(clip, "muted")
+        return TimelineChange(command=command.type, clip_ids=[clip.id], summary="已更新音量/静音设置")
+
+    def validate(self, timeline: Timeline, assets: dict[str, sqlite3.Row]) -> None:
+        track_ids = [track.id for track in timeline.tracks]
+        if len(track_ids) != len(set(track_ids)):
+            raise ServiceError(422, "invalid_timeline", "轨道ID必须唯一")
+        clips = [(track, clip) for track in timeline.tracks for clip in track.clips]
+        if len(clips) > MAX_CLIPS:
+            raise ServiceError(413, "timeline_limit", "Timeline片段数量超过限制")
+        ids = [clip.id for _, clip in clips]
+        if len(ids) != len(set(ids)):
+            raise ServiceError(422, "invalid_timeline", "Clip ID必须全局唯一")
+        for track, clip in clips:
+            if clip.track_id != track.id:
+                raise ServiceError(422, "invalid_timeline", "Clip track_id与所属轨道不一致")
+            if clip.loop and track.role != "music":
+                raise ServiceError(422, "invalid_loop", "只有音乐轨片段支持循环")
+            if clip.timeline_start + clip.duration_us > MAX_TIMELINE_US:
+                raise ServiceError(413, "timeline_limit", "Timeline超过两小时限制")
+            if track.kind == "subtitle":
+                if not clip.text or not clip.text.strip():
+                    raise ServiceError(422, "invalid_subtitle", "字幕必须有文字")
+                if clip.source is not None:
+                    asset = assets.get(clip.asset_id or "")
+                    if asset is None or asset["content_hash"] != clip.source.content_hash:
+                        raise ServiceError(422, "asset_not_usable", "字幕源引用无效")
+                continue
+            if clip.text is not None:
+                raise ServiceError(422, "invalid_timeline", "非字幕轨不能包含字幕文字")
+            asset = assets.get(clip.asset_id or "")
+            if asset is None or clip.source is None:
+                raise ServiceError(422, "asset_not_usable", "媒体片段必须引用项目内Asset")
+            if clip.source.content_hash != asset["content_hash"] or clip.source.asset_id != asset["asset_id"]:
+                raise ServiceError(422, "asset_changed", "素材内容与冻结引用不一致")
+            source_start, source_end = _asset_range(asset)
+            if not source_start <= clip.source_in < clip.source_out <= source_end:
+                raise ServiceError(422, "source_out_of_range", "片段源区间超出素材可剪范围")
+            if track.role == "video" and asset["media_type"] != "video":
+                raise ServiceError(422, "track_asset_mismatch", "视频轨引用了非视频素材")
+            if track.role == "music" and asset["media_type"] != "audio":
+                raise ServiceError(422, "track_asset_mismatch", "音乐轨引用了非音频素材")
+            if track.role == "original" and (
+                asset["media_type"] != "video" or not _asset_probe(asset).get("has_audio")
+            ):
+                raise ServiceError(422, "track_asset_mismatch", "原声轨需要含音频的视频Asset")
+        for track in timeline.tracks:
+            if track.kind != "video":
+                continue
+            ordered = sorted(track.clips, key=lambda item: (item.timeline_start, item.id))
+            for previous, current in zip(ordered, ordered[1:]):
+                if current.timeline_start < previous.timeline_start + previous.duration_us:
+                    raise ServiceError(422, "clip_overlap", "同一视频轨不允许重叠；多层合成属于后续单元")
+                _, previous_frame_end = quantized_clip_frames(previous, timeline.fps)
+                current_frame_start, _ = quantized_clip_frames(current, timeline.fps)
+                if current_frame_start < previous_frame_end:
+                    raise ServiceError(422, "frame_overlap", "片段按目标帧率量化后会重叠，请调整边界")
+
+    def execute(
+        self, owner_id: str, project_id: str, request: TimelineCommandRequest,
+    ) -> TimelineCommandResponse:
+        key = _idempotency_key(request.idempotency_key)
+        assert key is not None
+        request_hash = hashlib.sha256(_json_dumps({
+            "owner_id": owner_id, "project_id": project_id,
+            "request": request.model_dump(mode="json"),
+        }).encode("utf-8")).hexdigest()
+        with self.database.write(immediate=True) as connection:
+            project = self._project(connection, owner_id, project_id)
+            existing = connection.execute(
+                "SELECT * FROM project_documents WHERE project_id = ? AND owner_id = ? "
+                "AND kind = 'timeline_command' AND json_extract(payload_json, '$.idempotency_key') = ? "
+                "ORDER BY revision DESC LIMIT 1", (project_id, owner_id, key),
+            ).fetchone()
+            if existing is not None:
+                receipt = _json_loads(existing["payload_json"])
+                if receipt.get("request_hash") != request_hash:
+                    raise ServiceError(409, "idempotency_conflict", "同一幂等键不能用于不同编辑")
+                return TimelineCommandResponse.model_validate(receipt["response"])
+            state = self._state(project)
+            ref = state.get("active_timeline_ref")
+            if not ref:
+                raise ServiceError(409, "timeline_not_initialized", "请先打开并初始化Timeline")
+            timeline = self._load_ref(connection, project_id, ref)
+            if timeline.id != request.timeline_id:
+                raise ServiceError(409, "timeline_changed", "当前Timeline已更换，请重新加载")
+            if timeline.revision != request.expected_revision:
+                raise ServiceError(
+                    409, "revision_conflict", "Timeline已在其他请求中更新，草稿未覆盖服务器版本",
+                    current_revision=timeline.revision,
+                )
+            candidate = timeline.model_copy(deep=True)
+            assets = self._assets(connection, owner_id, project_id)
+            changes: list[TimelineChange] = []
+            notices: list[str] = []
+            try:
+                for command in request.commands:
+                    changes.append(self._apply(candidate, command, assets))
+                candidate.revision = timeline.revision + 1
+                candidate.metadata = {
+                    **deepcopy(candidate.metadata), "last_actor_id": owner_id,
+                    "last_command_count": len(request.commands),
+                }
+                # Revalidate the complete candidate; no earlier command can leak if a later one fails.
+                candidate = Timeline.model_validate(candidate.model_dump(mode="json"))
+                self.validate(candidate, assets)
+            except ServiceError:
+                raise
+            except ValidationError as exc:
+                if _is_timeline_resource_limit_error(exc):
+                    raise ServiceError(413, "timeline_limit", "Timeline超过资源上限") from exc
+                raise ServiceError(422, "invalid_edit", "编辑参数或结果不合法") from exc
+            except ValueError as exc:
+                raise ServiceError(422, "invalid_edit", "编辑参数或结果不合法") from exc
+            new_ref = self._store(connection, owner_id, candidate)
+            transaction_id = uuid.uuid4().hex
+            project_revision = int(project["project_revision"]) + 1
+            response = TimelineCommandResponse(
+                transaction_id=transaction_id, timeline_id=candidate.id,
+                new_revision=candidate.revision, project_revision=project_revision,
+                changes=changes, notices=notices, timeline=candidate,
+            )
+            now = _now_text()
+            receipt = {
+                "schema_version": 1, "transaction_id": transaction_id,
+                "idempotency_key": key, "request_hash": request_hash,
+                "expected_revision": request.expected_revision,
+                "new_revision": candidate.revision, "actor_id": owner_id,
+                "response": response.model_dump(mode="json"),
+            }
+            connection.execute(
+                "INSERT INTO project_documents(project_id, owner_id, kind, revision, schema_version, "
+                "payload_json, payload_hash, created_at, updated_at) "
+                "VALUES (?, ?, 'timeline_command', ?, 1, ?, ?, ?, ?)",
+                (
+                    project_id, owner_id, candidate.revision, _json_dumps(receipt),
+                    hashlib.sha256(_json_dumps(receipt).encode("utf-8")).hexdigest(), now, now,
+                ),
+            )
+            updated = self.projects._commit_index_and_state(
+                connection, project, name=project["name"], active_stage=project["active_stage"],
+                status=project["status"], now=now,
+                state_changes={
+                    "active_timeline_id": candidate.id, "active_timeline_ref": new_ref,
+                    # Existing success remains downloadable but cannot be called this revision's result.
+                    "render_input_hash": None, "render_job_id": None,
+                },
+            )
+            assert updated.project_revision == project_revision
+            return response
+
+    def create_export(
+        self, owner_id: str, project_id: str, *, timeline_id: str,
+        expected_revision: int, idempotency_key: str,
+    ) -> tuple[Any, Any, bool]:
+        key = _idempotency_key(idempotency_key)
+        assert key is not None
+        self.projects.get(owner_id, project_id)
+        with self.database.read() as connection:
+            existing = connection.execute(
+                "SELECT * FROM jobs WHERE project_id = ? AND owner_id = ? "
+                "AND type = 'timeline_export' AND idempotency_key = ?",
+                (project_id, owner_id, key),
+            ).fetchone()
+        if existing is not None:
+            frozen = _json_loads(existing["input_json"]) if existing["input_json"] else {}
+            frozen_timeline = frozen.get("timeline", {}) if isinstance(frozen, dict) else {}
+            frozen_ref = frozen.get("timeline_ref", {}) if isinstance(frozen, dict) else {}
+            if (
+                frozen_timeline.get("id") != timeline_id
+                or frozen_ref.get("revision") != expected_revision
+            ):
+                raise ServiceError(409, "idempotency_conflict", "同一幂等键不能用于不同Timeline导出")
+            return self.jobs._response(existing), self.projects.get(owner_id, project_id), False
+        current = self.current(owner_id, project_id)
+        if current is None:
+            raise ServiceError(409, "timeline_not_initialized", "请先创建Timeline")
+        timeline, ref, project_revision = current
+        if timeline.id != timeline_id:
+            raise ServiceError(409, "timeline_changed", "当前Timeline已更换")
+        if timeline.revision != expected_revision:
+            raise ServiceError(
+                409, "revision_conflict", "Timeline已更新，请预览最新版本后导出",
+                current_revision=timeline.revision,
+            )
+        if timeline.metadata.get("legacy_subtitles_pending"):
+            raise ServiceError(
+                409, "legacy_subtitles_pending",
+                "旧计划字幕尚待恢复，请先在素材准备确认开剪，后台会先保存字幕再导出",
+            )
+        if not any(track.kind == "video" and track.clips for track in timeline.tracks):
+            raise ServiceError(422, "empty_timeline", "请先加入至少一个视频片段")
+        job_id = uuid.uuid4().hex
+        input_data = {
+            "timeline_ref": ref,
+            "timeline": timeline.model_dump(mode="json"),
+            "export_kind": "manual",
+        }
+        digest = self.jobs.input_digest("timeline_export", input_data)
+        job, created = self.jobs.create(
+            owner_id=owner_id, project_id=project_id, job_type="timeline_export",
+            input_data=input_data, expected_revision=project_revision,
+            idempotency_key=idempotency_key,
+            state_changes={"render_job_id": job_id, "render_input_hash": digest},
+            job_id=job_id,
+        )
+        return job, self.projects.get(owner_id, project_id), created
+
+    def handlers(self) -> dict[str, Any]:
+        from server.timeline_render import TimelineRenderer
+        renderer = TimelineRenderer(self.database, self.projects, self.assets, self.jobs)
+        return {"timeline_export": renderer.render}
+
+    def renderer(self) -> Any:
+        from server.timeline_render import TimelineRenderer
+        return TimelineRenderer(self.database, self.projects, self.assets, self.jobs)
+
+
+def json_loads_captions(raw: str) -> list[Any]:
+    """Read raw caption rows from an immutable legacy plan for validation.
+
+    Malformed rows are intentionally kept so ``validate_captions`` can count
+    them as discarded and produce an accurate warning.
+    """
+    import json
+    try:
+        payload = json.loads(raw)
+    except (ValueError, RecursionError) as exc:
+        raise ValueError("invalid raw plan") from exc
+    rows = payload.get("captions", []) if isinstance(payload, dict) else []
+    if not isinstance(rows, list):
+        return []
+    return list(rows)

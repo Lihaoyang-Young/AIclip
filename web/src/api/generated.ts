@@ -195,6 +195,74 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/projects/{project_id}/timeline": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Api Timeline */
+        get: operations["api_timeline_api_projects__project_id__timeline_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/projects/{project_id}/commands": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Api Timeline Commands */
+        post: operations["api_timeline_commands_api_projects__project_id__commands_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/projects/{project_id}/export-jobs": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Api Create Export */
+        post: operations["api_create_export_api_projects__project_id__export_jobs_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/projects/{project_id}/subtitle-recovery-jobs": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Api Recover Subtitles */
+        post: operations["api_recover_subtitles_api_projects__project_id__subtitle_recovery_jobs_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/projects/{project_id}/plans": {
         parameters: {
             query?: never;
@@ -369,6 +437,29 @@ export interface paths {
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
+        /** AddClipCommand */
+        AddClipCommand: {
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            type: "add_clip";
+            /** Track Id */
+            track_id: string;
+            /** Asset Id */
+            asset_id: string;
+            /** Source In */
+            source_in?: number | null;
+            /** Source Out */
+            source_out?: number | null;
+            /** Timeline Start */
+            timeline_start?: number | null;
+            /**
+             * Loop
+             * @default false
+             */
+            loop: boolean;
+        };
         /** ApprovalRequest */
         ApprovalRequest: {
             /**
@@ -545,6 +636,19 @@ export interface components {
              */
             expires_at: string;
         };
+        /** Canvas */
+        Canvas: {
+            /**
+             * Width
+             * @default 1280
+             */
+            width: number;
+            /**
+             * Height
+             * @default 720
+             */
+            height: number;
+        };
         /** ChecklistItem */
         ChecklistItem: {
             /** Id */
@@ -620,6 +724,22 @@ export interface components {
             /** Fallback */
             fallback: string;
         };
+        /** DeleteClipCommand */
+        DeleteClipCommand: {
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            type: "delete_clip";
+            /** Clip Id */
+            clip_id: string;
+            /**
+             * Link Mode
+             * @default linked
+             * @enum {string}
+             */
+            link_mode: "linked" | "current";
+        };
         /** EditClipResponse */
         EditClipResponse: {
             /** Source Id */
@@ -647,6 +767,24 @@ export interface components {
             preferences: components["schemas"]["ValidationIssueResponse"][];
             /** Asset Bindings */
             asset_bindings: components["schemas"]["AssetBindingResponse"][];
+        };
+        /**
+         * Effect
+         * @description IR extension point only; DU-04 exposes no effect commands or claims.
+         */
+        Effect: {
+            /** Registry Id */
+            registry_id: string;
+            /** Version */
+            version: number;
+            /** Params */
+            params?: {
+                [key: string]: unknown;
+            };
+            /** Keyframes */
+            keyframes?: {
+                [key: string]: unknown;
+            }[];
         };
         /** ErrorResponse */
         ErrorResponse: {
@@ -776,6 +914,24 @@ export interface components {
             build_commit: string;
             /** Stages */
             stages: components["schemas"]["StageInfo"][];
+        };
+        /** MoveClipCommand */
+        MoveClipCommand: {
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            type: "move_clip";
+            /** Clip Id */
+            clip_id: string;
+            /** Timeline Start */
+            timeline_start: number;
+            /**
+             * Link Mode
+             * @default linked
+             * @enum {string}
+             */
+            link_mode: "linked" | "current";
         };
         /** PlanCommand */
         PlanCommand: {
@@ -946,6 +1102,13 @@ export interface components {
              */
             updated_at: string;
         };
+        /** Rational */
+        Rational: {
+            /** Num */
+            num: number;
+            /** Den */
+            den: number;
+        };
         /** RegisterRequest */
         RegisterRequest: {
             /** Username */
@@ -973,6 +1136,40 @@ export interface components {
             /** Music Asset Id */
             music_asset_id?: string | null;
         };
+        /** ReorderClipCommand */
+        ReorderClipCommand: {
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            type: "reorder_clip";
+            /** Clip Id */
+            clip_id: string;
+            /** Target Index */
+            target_index: number;
+        };
+        /** ReplaceClipCommand */
+        ReplaceClipCommand: {
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            type: "replace_clip";
+            /** Clip Id */
+            clip_id: string;
+            /** Asset Id */
+            asset_id: string;
+            /** Source In */
+            source_in?: number | null;
+            /** Source Out */
+            source_out?: number | null;
+            /**
+             * Link Mode
+             * @default linked
+             * @enum {string}
+             */
+            link_mode: "linked" | "current";
+        };
         /** ScriptBlock */
         ScriptBlock: {
             /** Id */
@@ -981,6 +1178,20 @@ export interface components {
             text: string;
             /** Shot Ids */
             shot_ids: string[];
+        };
+        /** SetAudioCommand */
+        SetAudioCommand: {
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            type: "set_audio";
+            /** Clip Id */
+            clip_id: string;
+            /** Volume */
+            volume?: number | null;
+            /** Muted */
+            muted?: boolean | null;
         };
         /** ShootingPlan */
         ShootingPlan: {
@@ -1045,6 +1256,18 @@ export interface components {
             /** End Us */
             end_us: number;
         };
+        /** SourceReference */
+        SourceReference: {
+            /** Asset Id */
+            asset_id: string;
+            /** Content Hash */
+            content_hash: string;
+            /**
+             * Media Type
+             * @enum {string}
+             */
+            media_type: "video" | "audio";
+        };
         /**
          * StageInfo
          * @description 四阶段导航项。status="planned" 表示本 DU 仅提供导航契约。
@@ -1063,6 +1286,22 @@ export interface components {
              */
             status: "planned";
         };
+        /** SubtitleCommand */
+        SubtitleCommand: {
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            type: "subtitle";
+            /** Clip Id */
+            clip_id?: string | null;
+            /** Text */
+            text: string;
+            /** Timeline Start */
+            timeline_start?: number | null;
+            /** Timeline End */
+            timeline_end?: number | null;
+        };
         /** Target */
         Target: {
             /**
@@ -1072,6 +1311,243 @@ export interface components {
             kind: "plan" | "script" | "shot" | "checklist";
             /** Id */
             id: string;
+        };
+        /** Timeline */
+        Timeline: {
+            /**
+             * Schema Version
+             * @default 1
+             * @constant
+             */
+            schema_version: 1;
+            /** Id */
+            id: string;
+            /** Project Id */
+            project_id: string;
+            /** Revision */
+            revision: number;
+            /**
+             * Timebase
+             * @default 1000000
+             * @constant
+             */
+            timebase: 1000000;
+            fps?: components["schemas"]["Rational"];
+            canvas?: components["schemas"]["Canvas"];
+            /**
+             * Audio Sample Rate
+             * @default 48000
+             */
+            audio_sample_rate: number;
+            /** Tracks */
+            tracks: components["schemas"]["TimelineTrack"][];
+            /** Transitions */
+            transitions?: components["schemas"]["Transition"][];
+            /**
+             * Duration Us
+             * @default 0
+             */
+            duration_us: number;
+            /** Metadata */
+            metadata?: {
+                [key: string]: unknown;
+            };
+        };
+        /** TimelineChange */
+        TimelineChange: {
+            /** Command */
+            command: string;
+            /** Clip Ids */
+            clip_ids: string[];
+            /** Summary */
+            summary: string;
+        };
+        /** TimelineClip */
+        TimelineClip: {
+            /** Id */
+            id: string;
+            /** Asset Id */
+            asset_id?: string | null;
+            /** Track Id */
+            track_id: string;
+            /** Source In */
+            source_in: number;
+            /** Source Out */
+            source_out: number;
+            /** Timeline Start */
+            timeline_start: number;
+            /** Duration Us */
+            duration_us: number;
+            playback_rate?: components["schemas"]["Rational"];
+            /** Effects */
+            effects?: components["schemas"]["Effect"][];
+            /** Linked Group Id */
+            linked_group_id?: string | null;
+            /** Protected Properties */
+            protected_properties?: string[];
+            /**
+             * Locked
+             * @default false
+             */
+            locked: boolean;
+            /**
+             * Reason
+             * @default
+             */
+            reason: string;
+            source?: components["schemas"]["SourceReference"] | null;
+            /**
+             * Provenance
+             * @default user
+             * @enum {string}
+             */
+            provenance: "legacy_edit_plan" | "asr" | "user";
+            /** Text */
+            text?: string | null;
+            /**
+             * Volume
+             * @default 1
+             */
+            volume: number;
+            /**
+             * Muted
+             * @default false
+             */
+            muted: boolean;
+            /**
+             * Loop
+             * @default false
+             */
+            loop: boolean;
+        };
+        /** TimelineCommandRequest */
+        TimelineCommandRequest: {
+            /** Timeline Id */
+            timeline_id: string;
+            /** Expected Revision */
+            expected_revision: number;
+            /** Idempotency Key */
+            idempotency_key: string;
+            /** Commands */
+            commands: (components["schemas"]["TrimClipCommand"] | components["schemas"]["MoveClipCommand"] | components["schemas"]["ReorderClipCommand"] | components["schemas"]["DeleteClipCommand"] | components["schemas"]["ReplaceClipCommand"] | components["schemas"]["AddClipCommand"] | components["schemas"]["SubtitleCommand"] | components["schemas"]["SetAudioCommand"])[];
+        };
+        /** TimelineCommandResponse */
+        TimelineCommandResponse: {
+            /** Transaction Id */
+            transaction_id: string;
+            /** Timeline Id */
+            timeline_id: string;
+            /** New Revision */
+            new_revision: number;
+            /** Project Revision */
+            project_revision: number;
+            /** Changes */
+            changes: components["schemas"]["TimelineChange"][];
+            /** Notices */
+            notices: string[];
+            timeline: components["schemas"]["Timeline"];
+        };
+        /** TimelineEnvelope */
+        TimelineEnvelope: {
+            timeline: components["schemas"]["Timeline"];
+            /** Project Revision */
+            project_revision: number;
+            /**
+             * Migrated
+             * @default false
+             */
+            migrated: boolean;
+        };
+        /**
+         * TimelineErrorResponse
+         * @description Some Timeline conflicts report a revision; locks/idempotency do not.
+         */
+        TimelineErrorResponse: {
+            /** Code */
+            code: string;
+            /** Message */
+            message: string;
+            /** Retryable */
+            retryable: boolean;
+            /** Trace Id */
+            trace_id: string;
+            /** Current Revision */
+            current_revision?: number | null;
+        };
+        /** TimelineExportRequest */
+        TimelineExportRequest: {
+            /** Timeline Id */
+            timeline_id: string;
+            /** Expected Revision */
+            expected_revision: number;
+            /** Idempotency Key */
+            idempotency_key: string;
+        };
+        /** TimelineTrack */
+        TimelineTrack: {
+            /** Id */
+            id: string;
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "video" | "audio" | "subtitle";
+            /**
+             * Role
+             * @enum {string}
+             */
+            role: "video" | "original" | "music" | "subtitle";
+            /** Name */
+            name: string;
+            /**
+             * Z Order
+             * @default 0
+             */
+            z_order: number;
+            /** Clips */
+            clips?: components["schemas"]["TimelineClip"][];
+        };
+        /**
+         * Transition
+         * @description Serialized v1 shape; transitions are not editable/rendered in DU-04.
+         */
+        Transition: {
+            /** Id */
+            id: string;
+            /** From Clip Id */
+            from_clip_id: string;
+            /** To Clip Id */
+            to_clip_id: string;
+            /** Type */
+            type: string;
+            /** Duration Us */
+            duration_us: number;
+            /** Parameters */
+            parameters?: {
+                [key: string]: unknown;
+            };
+        };
+        /** TrimClipCommand */
+        TrimClipCommand: {
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            type: "trim_clip";
+            /** Clip Id */
+            clip_id: string;
+            /** Source In */
+            source_in?: number | null;
+            /** Source Out */
+            source_out?: number | null;
+            /** Timeline End Us */
+            timeline_end_us?: number | null;
+            /**
+             * Link Mode
+             * @default linked
+             * @enum {string}
+             */
+            link_mode: "linked" | "current";
         };
         /** UserResponse */
         UserResponse: {
@@ -1128,6 +1604,8 @@ export interface components {
             edit_plan?: components["schemas"]["EditPlanResponse"] | null;
             creation_plan_ref?: components["schemas"]["PlanRefResponse"] | null;
             edit_plan_ref?: components["schemas"]["PlanRefResponse"] | null;
+            timeline?: components["schemas"]["Timeline"] | null;
+            timeline_ref?: components["schemas"]["PlanRefResponse"] | null;
             /** Last Success Artifact Id */
             last_success_artifact_id?: string | null;
         };
@@ -2063,6 +2541,7 @@ export interface operations {
         parameters: {
             query?: {
                 download?: boolean;
+                proxy?: boolean;
             };
             header?: never;
             path: {
@@ -2187,6 +2666,376 @@ export interface operations {
             };
             /** @description Conflict */
             409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unprocessable Content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Too Many Requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    api_timeline_api_projects__project_id__timeline_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                project_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TimelineEnvelope"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TimelineErrorResponse"];
+                };
+            };
+            /** @description Content Too Large */
+            413: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unprocessable Content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Too Many Requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    api_timeline_commands_api_projects__project_id__commands_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                project_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TimelineCommandRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TimelineCommandResponse"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TimelineErrorResponse"];
+                };
+            };
+            /** @description Content Too Large */
+            413: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unprocessable Content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Too Many Requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    api_create_export_api_projects__project_id__export_jobs_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                project_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TimelineExportRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["JobCreateResponse"];
+                };
+            };
+            /** @description Successful Response */
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["JobCreateResponse"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TimelineErrorResponse"];
+                };
+            };
+            /** @description Content Too Large */
+            413: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unprocessable Content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Too Many Requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    api_recover_subtitles_api_projects__project_id__subtitle_recovery_jobs_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                project_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TimelineExportRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["JobCreateResponse"];
+                };
+            };
+            /** @description Successful Response */
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["JobCreateResponse"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TimelineErrorResponse"];
+                };
+            };
+            /** @description Content Too Large */
+            413: {
                 headers: {
                     [name: string]: unknown;
                 };

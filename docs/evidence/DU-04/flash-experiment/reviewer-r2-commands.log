@@ -1,0 +1,123 @@
+# DU-04 Independent Reviewer R-04 R2 backend/contract/media/frontend commands log
+
+Candidate SHA: ad24d2f6a7229a8e7b8a13cf393015c8c3c65fa7
+Parent frontend nav fix: 5fd7fa664e3395e6b20f4957d8a1774cb9e6e818
+Product baseline: 269241e45f9a72c0ae2b0efde15709988bc158b8
+Docs main synced: 1e1d601d34239d46c474841e0ca5d256bbdfec10
+Review window (R2): 2026-12-15 22:24:54 +08:00 .. 2026-12-15 22:44 +08:00 (independent full pytest finished 22:43:32)
+
+Product cleanliness at checkpoints:
+- git rev-parse HEAD = ad24d2f6a7229a8e7b8a13cf393015c8c3c65fa7 throughout review.
+- `git diff --name-only ad24d2f -- server tests contracts web` empty at start, during and end.
+- Only main-agent docs/evidence/tasks dirty (README.md, docs/*, tasks/DU-04.md, untracked flash-experiment/).
+- Reviewer created only reviewer-r2-* files and review-r2.md under docs/evidence/DU-04/flash-experiment/;
+  R1 files preserved untouched; accidental root test-results/ from one wrong CLI invocation removed;
+  no commit/push, no subagents, no paid provider/private media/keys/DU09.
+
+## Commands and actual results
+
+1. Governed context/diff read:
+   - `git status --short --branch; git rev-parse HEAD; git log --oneline -12 --decorate`
+   - `git diff --name-status 4f767a3..ad24d2f; git diff --stat ...; git show --stat 5fd7fa6/ad24d2f`
+   - Read AGENTS, tasks/DU-04, PRD, ACCEPTANCE, ARCHITECTURE, RTM, PROJECT_PLAN, ROADMAP,
+     server diffs/full new modules/tests, web diffs/tests, Developer reports
+     (review-fix-recovery.md, review-fix-timeline.md, review-fix-proxy.md,
+      frontend-subtitle-recovery.md, frontend-navigation-race.md), raw logs.
+
+2. Re-run original R1 probes against fixed candidate (original script/logs untouched):
+   - `2026-12-15T14:26:xxZ` `.venv\Scripts\python.exe docs/evidence/DU-04/flash-experiment/reviewer-r1-probes.py`
+     -> `reviewer-r2-r1-probes.log`
+     F02 disabled: 0 subtitle clips, VTT null, export succeeded.
+     F02 validation: null/empty/300-char all 200 pending=true 0 cues.
+     F03 loop trim: duration 3,000,000 preserved, source 250k..500k.
+     F04 corrupt/zero-byte proxy: 200 healthy 13,080-byte hash, zero-byte recovered; 4 concurrent x3 cold all 200 same hash.
+     F05 staging orphan: Worker.recover proxy_staging_removed=1, deleted staging gone.
+     F06 OpenAPI: commands/export/recovery schemas TimelineErrorResponse/413 declared (paths 23).
+
+3. Independent R2 backend probes (reviewer script, local loopback delayed/gated ASR, temp dirs):
+   - `reviewer-r2-probes.py` -> iterations `reviewer-r2-probes.log`, `-2.log`, final `reviewer-r2-probes-3.log`
+     (First two iterations fixed probe harness bugs: missing anon CSRF header, snapshot timing of ASR count,
+      old active queued job dedup in guards probe; no product change.)
+   - `reviewer-r2-probes-3.log` results:
+     * f01_recovery_after_edit_and_old_retry: PASS all steps; old job failed timeline_conflict; edit subtitle preserved;
+       export pending 409; approval replay idempotent no job; stale recovery 409 revision_conflict rev2;
+       explicit recovery 202 created true; same-key 200 same job; active other-key 200 same job;
+       restored rev3 pending=false with cues ["Restored line","Keep manual edit"]; automatic render rev3 succeeded,
+       download 200 + full decode; old failed job retry 201->failed stale_job, timeline unchanged, ASR total 1;
+       same key other revision 409 idempotency_conflict; done replay 200 same job, ASR total 1.
+     * f01_recovery_after_running_cancel: ASR started; cancel API 200; job cancelled/error cancelled;
+       timeline rev1 unchanged, pending=true, 0 subtitles, ASR calls 1; export 409; approval replay 200 no new job;
+       explicit recovery 202; ASR calls total 2; restored rev2 pending=false cue "Restored line"; render rev2 succeeded,
+       download/decode OK; old cancelled job preserved.
+     * f01_guards_and_concurrency: before approval 409 approval_required no job; no CSRF 403 csrf_failed;
+       other user 404 project_not_found; anonymous 401; wrong timeline id 409 revision_conflict rev1;
+       original queued job cancelled 200; 3 concurrent recover -> 1x202 created true + 2x200 created false same job_id,
+       1 new queued job, cancelled old preserved; same key other timeline 409 idempotency_conflict.
+     * f02_f03: mixed 1 valid+6 invalid -> 200 only "Valid cue" 100k..400k warning 6 skipped pending=false, no "None";
+       all-invalid pending=true 0 cues warning 2; subtitles=false -> no import, export succeeded VTT null;
+       loop source trim preserves duration 3s; explicit timeline_end 2s works; non-loop recomputes 250ms.
+     * f04_f05_proxy: sidecar fields correct; same-size/zero-byte/bad-sidecar/missing-sidecar all repair 200
+       same good hash; 4 concurrent cold + 4 concurrent corrupt all 200 single hash, staging empty;
+       staging recover removes old flat/project, keeps fresh/locked/unrelated; delete removes only target project
+       cache/staging, other project cache bytes equal, original source hash unchanged.
+     * proxy_delete_during_generation: DELETE 204; after gated in-flight publish returns 200, deleted project's
+       proxy_root dir/files resurrected + empty work/proxies project dir; next worker.recover() cleans files.
+       Reported as R04-R2-F01 Low non-blocking residual.
+     * f06_openapi: paths=23, recovery path/method present, 4 routes 409 TimelineErrorResponse & 413 ErrorResponse;
+       actual idempotency 409/export stale 409/limit 413 validate against models.
+
+4. Independent real media:
+   - `reviewer-r2-media.py` -> `reviewer-r2-media.log`, `reviewer-r2-media-report.json`, `reviewer-r2-media/*.png`
+     Real manual IR rev4 export succeeded; artifact current/hash match (63a59e...89f1, 85,490 bytes);
+     H.264 yuv420p 1280x720 30/1 90 frames 3.000s; AAC 48k stereo 3.000s; full decode OK;
+     frames viewed: 0.60 blue+Chinese subtitle, 2.30 red+"SECOND <&>", 1.30 green no subtitle, gaps/tail black;
+     PCM tones/onsets 0.300s & 2.100s, continuous min RMS 0.03104, peak 0.066071; source/music hashes unchanged.
+   - `reviewer-r2-loop-media.py` -> `reviewer-r2-loop-media.log`, `reviewer-r2-loop-output.mp4`
+     F03 loop source trim real export: 3s 90 frames 720p30 AAC48k decode OK; 12/12 quarters dominant 800Hz
+     (>10x others; actual >83,000x min), music hash unchanged.
+
+5. Contract/version:
+   - `.venv\Scripts\python.exe scripts/export_openapi.py --check` -> `reviewer-r2-openapi-check.log`: CHECK OK paths=23.
+   - `openapi-typescript` regenerated to temp file SHA-256 matches checked-in web/src/api/generated.ts
+     (DEA4246F42158F01FC74FDBF1670635AD197D315C22E75464C1365CD01B0F343).
+   - API version 3.0.0-du04, package.json 3.0.0-du04, meta verified by tests/E2E.
+   - `.venv\Scripts\python.exe scripts/check_phase3.py` -> `reviewer-r2-doc-check.log` exit 0:
+     54 history blobs, 62 mappings, 14 DUs, 817 active links pass (main-agent docs integration state at check).
+
+6. Frontend independent runs:
+   - `npm --prefix web run typecheck` -> `reviewer-r2-typecheck.log` exit 0.
+   - `npm --prefix web run test` -> `reviewer-r2-vitest.log`: 6 files, 65 tests passed.
+   - `npm --prefix web run build` -> `reviewer-r2-build.log`: exit 0, 2231 modules, dist built.
+   - `npm --prefix web run test:e2e` (official config; ports released by main agent; PATH .venv first)
+     -> `reviewer-r2-e2e.log`: 18 passed (2.4m), including DU01 6, DU02 2, DU03 4, DU04 real 10-export edit
+     test, Chromium playback/409 draft/WebAudio PCM gain ratio ~14.998/fallback/proxy fallback.
+   - `npm --prefix web run test:e2e -- e2e/du01.spec.ts -g "four-stage navigation and project deep-link refresh stay usable" --repeat-each=5 --reporter=list`
+     -> `reviewer-r2-nav-repeat5-correct.log`: 5 passed (41.3s).
+     (First attempt `npm --prefix web exec -- playwright ...` ran from repo root without web config and failed
+     5x invalid URL; preserved in `reviewer-r2-nav-repeat5.log` as reviewer invocation error, not product;
+     root test-results/ cleaned.)
+   - Reviewer Chromium UI probe: `node docs/evidence/DU-04/flash-experiment/reviewer-r2-ui-probe.mjs`
+     (own provider 19092 delayed ASR 1.8s, seeder, own API 18006 & temporary data dir; no main browser)
+     -> `reviewer-r2-ui-probe.log`, `reviewer-r2-ui-report.json`, `reviewer-r2-ui-conflict.png`,
+        `reviewer-r2-ui-final.png`, `reviewer-r2-ui-output.mp4`
+     Result passed: pending recovery region visible/export disabled; unapproved recovery 409 preserves draft 0.5;
+     approve cut -> save trim while delayed ASR runs -> job failed timeline_conflict, rev2/pending true/trim preserved;
+     click UI recovery -> 202 notice -> polling clears pending/rev3 with subtitle "UI recovered dialogue" 0..500ms,
+     trim 0.5s preserved, export enabled, no errors; export succeeded rev3/artifact current/download 200;
+     H.264 yuv420p 1280x720 30/1 15 frames 0.500s, AAC 48k stereo 0.500s, full decode, VTT includes text.
+     Process cleanup verified ports 18006/19092/18002/15173/19091 released.
+
+7. Full backend regression (independent Reviewer run):
+   - `.venv\Scripts\python.exe -m pytest -q` -> `reviewer-r2-full-pytest.log`
+     FINAL RESULT: 214 passed, 1 warning, 9 subtests passed in 431.07s (0:07:11); no skips.
+
+8. Not run:
+   - Paid production Qwen/ASR/video generation provider; private media; real old production SQLite backup upgrade;
+     target public server/HTTPS/Secure Cookie deployment; 512MiB large file/multi-process crash stress;
+     human HC-04 listening/creative quality. Frontend Agent context/transaction/undo belongs to DU-05, not claimed.
+
+## Final R2 verdict
+
+Independent technical review PASS on ad24d2f6a7229a8e7b8a13cf393015c8c3c65fa7 with 1 Low non-blocking residual
+(R04-R2-F01 proxy publish vs project delete narrow race) documented; R1 F01-F06 closed.
+HC-04 and human listening/creative quality NOT executed; cannot declare DU-04 stage/phase 3 complete.

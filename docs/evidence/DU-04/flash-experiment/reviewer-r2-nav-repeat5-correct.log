@@ -1,0 +1,18 @@
+
+> aiclip-web@3.0.0-du04 test:e2e
+> playwright test e2e/du01.spec.ts -g four-stage navigation and project deep-link refresh stay usable --repeat-each=5 --reporter=list
+
+[WebServer] INFO:     Started server process [15808]
+[WebServer] INFO:     Waiting for application startup.
+[WebServer] INFO:     Application startup complete.
+[WebServer] INFO:     Uvicorn running on http://127.0.0.1:18002 (Press CTRL+C to quit)
+
+Running 5 tests using 1 worker
+
+  ok 1 e2e\du01.spec.ts:21:1 鈥?four-stage navigation and project deep-link refresh stay usable (3.3s)
+  ok 2 e2e\du01.spec.ts:21:1 鈥?four-stage navigation and project deep-link refresh stay usable (3.1s)
+  ok 3 e2e\du01.spec.ts:21:1 鈥?four-stage navigation and project deep-link refresh stay usable (3.2s)
+  ok 4 e2e\du01.spec.ts:21:1 鈥?four-stage navigation and project deep-link refresh stay usable (3.1s)
+  ok 5 e2e\du01.spec.ts:21:1 鈥?four-stage navigation and project deep-link refresh stay usable (3.3s)
+
+  5 passed (41.3s)

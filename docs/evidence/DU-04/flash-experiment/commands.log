@@ -1,0 +1,51 @@
+# DU-04 恢复与整合实际命令（2026-12-15）
+# Developer记录；原始输出在本目录，不是完整通过声明。
+
+git status --short --branch
+git rev-parse HEAD
+git fetch origin main
+# origin/main由269241e推进为1e1d601；差异仅PR #21文档/文档检查。
+# 保存暂停现场a5a110b，然后merge origin/main；README/DECISIONS冲突合并，结果44cdbbb。
+
+.\.venv\Scripts\python.exe -m pytest -q
+# resumed-full-backend.txt: 164 passed / 1 failed / 9 subtests；精确路由集合未同步。
+
+.\.venv\Scripts\python.exe -m pytest -q tests/p3/test_du04.py::test_looped_music_repeats_selected_source_range_in_real_export
+# selected-loop-before.txt: 1 failed；真实音频出现未选尾段1200Hz。
+
+.\.venv\Scripts\python.exe -m pytest -q tests/p3/test_du04.py::test_looped_music_repeats_selected_source_range_in_real_export tests/p3/test_du03_workflow.py::test_short_music_loops_and_muting_original_removes_its_tone
+# selected-loop-after.txt: 2 passed。
+
+.\.venv\Scripts\python.exe -m pytest -q tests/p3/test_du02.py::test_openapi_exposes_du04_routes_and_unknown_api_error_shape tests/p3/test_du04.py::test_trimmed_video_uses_source_time_and_keeps_a_short_final_frame
+# source-time-and-openapi.txt: 2 passed；真实源裁切/末尾25帧/静音AAC。
+
+.\.venv\Scripts\python.exe -m pytest -q tests/p3/test_du04_legacy_subtitles.py
+# legacy-subtitles-before.txt: 3 failed（当时参数化并发边界尚未拆为4个用例）；
+# 后续接线后legacy-subtitles-after-wiring.log: 4 passed。
+
+.\.venv\Scripts\python.exe -m pytest -q
+# integrated-full-backend-1.txt: 199 passed、9 subtests passed，409.33s；无skip。
+# 后端代码提交b7be9bd。
+
+npm --prefix web run check
+# integrated-web-check.txt: 50 passed、typecheck/build通过。
+# integrated-web-check-final.txt: D3迟到响应修复后53 passed、typecheck/build通过。
+
+$env:PATH="$PWD\.venv\Scripts;$env:PATH"
+npm --prefix web run test:e2e
+# integrated-e2e-1.txt: 15 passed / 3 failed（旧DU01版本断言），DU04媒体/播放全通过。
+# integrated-e2e-final.txt: 17 passed / 1 failed（导航与Timeline初始化CAS竞争），不可当作全绿。
+# 旧版本断言同步为完整3.0.0-du04；前端候选提交4f767a3。
+
+.\.venv\Scripts\python.exe scripts/export_openapi.py --check
+# integrated-openapi-check.txt: 22 paths完全一致。
+.\.venv\Scripts\python.exe scripts/check_phase3.py
+# integrated-document-check.txt: 54历史blob、62映射、14 DU、765链接通过。
+# document-check-before-review.txt: 后续证据索引增加后802链接通过。
+git diff --check
+# 各次均无错误。
+
+# 子智能体详细命令、红/绿记录和耗时分别见backend.md、selection-fixes.md、
+# contract-audit.md、contract-fixes.md、frontend*.md；原始失败从未替换为成功输出。
+# 本地浏览器合成媒体与真实导出记录见browser.md。
+# 本文件之后的导航修复/独立Review结果需实际运行后追加。

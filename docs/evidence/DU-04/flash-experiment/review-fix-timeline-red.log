@@ -1,0 +1,234 @@
+FFFFF                                                                    [100%]
+================================== FAILURES ===================================
+_______ test_f02_legacy_raw_captions_validate_and_keep_only_valid_rows ________
+
+tmp_path = WindowsPath('C:/Users/lpp/AppData/Local/Temp/pytest-of-lpp/pytest-284/test_f02_legacy_raw_captions_v0')
+
+    def test_f02_legacy_raw_captions_validate_and_keep_only_valid_rows(tmp_path: Path) -> None:
+        source = _video(tmp_path / "legacy-mixed.mp4", duration=1)
+        app = create_app(
+            web_dist=tmp_path / "no-dist", data_dir=tmp_path / "data", secure_cookies=False,
+        )
+        with _client(app) as client:
+            _register(client, "ReviewF02Mixed")
+            project = _project(client, "ReviewF02Mixed")
+            pid = project["project_id"]
+            asset = _upload(client, pid, source)
+            captions, invalid = _scenario_assets_and_captions()
+            payload = _legacy_payload(asset, captions=captions)
+            _install_legacy_plan(
+                app, pid, payload,
+                export_settings={
+                    "subtitles": True, "keep_original": True, "fade": False,
+                    "music_asset_id": None,
+                },
+            )
+            response = client.get(f"/api/projects/{pid}/timeline")
+>           assert response.status_code == 200, response.text
+E           AssertionError: {"code":"internal_error","message":"服务器处理失败","retryable":true,"trace_id":"f5716210f4824726a7aae184447e3b2a"}
+E           assert 500 == 200
+E            +  where 500 = <Response [500 Internal Server Error]>.status_code
+
+tests\p3\test_du04_review_timeline.py:118: AssertionError
+_____ test_f02_invalid_only_raw_captions_stay_pending_and_restore_via_asr _____
+
+tmp_path = WindowsPath('C:/Users/lpp/AppData/Local/Temp/pytest-of-lpp/pytest-284/test_f02_invalid_only_raw_capt0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x00000217B5613230>
+
+    def test_f02_invalid_only_raw_captions_stay_pending_and_restore_via_asr(
+        tmp_path: Path, monkeypatch: pytest.MonkeyPatch,
+    ) -> None:
+        with Provider() as provider:
+            provider.asr_sentences = [{
+                "begin_time": 0, "end_time": 900,
+                "text": "Restored from real pending path", "sentence_end": True,
+            }]
+            monkeypatch.setenv("DASHSCOPE_API_KEY", "offline-test-key")
+            monkeypatch.setenv("AICLIP_API_URL", provider.analysis_url)
+            monkeypatch.setenv("AICLIP_ASR_API_URL", provider.asr_url)
+            monkeypatch.setenv("AICLIP_PROVIDER_ALLOW_LOOPBACK", "1")
+            app = create_app(
+                web_dist=tmp_path / "no-dist", data_dir=tmp_path / "data", secure_cookies=False,
+            )
+            with _client(app) as client:
+                _register(client, "ReviewF02Pending")
+                project = _project(client, "ReviewF02Pending")
+                pid = project["project_id"]
+                asset = _upload(client, pid, _video(tmp_path / "legacy-pending.mp4", duration=1))
+                invalid = [
+                    {"source_id": "video_01", "start": 0.1, "end": 0.8, "text": None},
+                    {"source_id": "video_01", "start": 0.1, "end": 0.8, "text": ""},
+                    {"source_id": "video_01", "start": 0.1, "end": 0.8, "text": "x" * 300},
+                    {"source_id": "video_01", "start": 0.1, "end": 0.8, "text": "bad\x00cue"},
+                    {"source_id": "missing", "start": 0.1, "end": 0.8, "text": "unknown"},
+                    {"source_id": "video_01", "start": 0.2, "end": 2.0, "text": "beyond source"},
+                ]
+                options = {
+                    "subtitles": True, "keep_original": True, "fade": False,
+                    "music_asset_id": None,
+                }
+                _install_cut_ready_legacy(
+                    app, client, pid, _legacy_payload(asset, captions=invalid), options,
+                )
+                response = client.get(f"/api/projects/{pid}/timeline")
+>               assert response.status_code == 200, response.text
+E               AssertionError: {"code":"internal_error","message":"服务器处理失败","retryable":true,"trace_id":"a3f22840e4e9434e927f8839a89177ff"}
+E               assert 500 == 200
+E                +  where 500 = <Response [500 Internal Server Error]>.status_code
+
+tests\p3\test_du04_review_timeline.py:175: AssertionError
+__________ test_f02_disabled_raw_captions_are_not_imported_or_burned __________
+
+tmp_path = WindowsPath('C:/Users/lpp/AppData/Local/Temp/pytest-of-lpp/pytest-284/test_f02_disabled_raw_captions0')
+
+    def test_f02_disabled_raw_captions_are_not_imported_or_burned(tmp_path: Path) -> None:
+        source = _video(tmp_path / "legacy-disabled.mp4", duration=1, color="red")
+        app = create_app(
+            web_dist=tmp_path / "no-dist", data_dir=tmp_path / "data", secure_cookies=False,
+        )
+        with _client(app) as client:
+            _register(client, "ReviewF02Disabled")
+            project = _project(client, "ReviewF02Disabled")
+            pid = project["project_id"]
+            asset = _upload(client, pid, source)
+            payload = _legacy_payload(asset, captions=[{
+                "source_id": "video_01", "start": 0.1, "end": 0.8,
+                "text": "Captions were disabled",
+            }])
+            _install_legacy_plan(
+                app, pid, payload,
+                export_settings={
+                    "subtitles": False, "keep_original": True, "fade": False,
+                    "music_asset_id": None,
+                },
+            )
+            converted = _timeline(client, pid)
+            timeline = converted["timeline"]
+>           assert _clips(timeline, "subtitle") == []
+E           AssertionError: assert [{'id': 'clip... 100000, ...}] == []
+E             
+E             Left contains one more item: {'id': 'clip-77c77b8dae859ee919bb7b19', 'asset_id': 'ae17975ede0e418fb427b1aacf8e1f1d', 'track_id': 'subtitle-s1', 'source_in': 100000, ...}
+E             Use -v to get more diff
+
+tests\p3\test_du04_review_timeline.py:223: AssertionError
+________ test_f02_new_selection_import_honors_switch_and_keeps_warning ________
+
+tmp_path = WindowsPath('C:/Users/lpp/AppData/Local/Temp/pytest-of-lpp/pytest-284/test_f02_new_selection_import_0')
+
+    def test_f02_new_selection_import_honors_switch_and_keeps_warning(tmp_path: Path) -> None:
+        source = _video(tmp_path / "selection-clean.mp4", duration=1)
+        app = create_app(
+            web_dist=tmp_path / "no-dist", data_dir=tmp_path / "data", secure_cookies=False,
+        )
+    
+        def run_import(name: str, *, subtitles: bool) -> dict[str, Any]:
+            with _client(app) as client:
+                _register(client, name)
+                project = _project(client, name)
+                pid = project["project_id"]
+                asset = _upload(client, pid, source, key=f"up-{name}")
+                options = {
+                    "subtitles": subtitles, "keep_original": True, "fade": False,
+                    "music_asset_id": None,
+                }
+                with app.state.database.write(immediate=True) as connection:
+                    row = connection.execute(
+                        "SELECT * FROM projects WHERE project_id = ?", (pid,),
+                    ).fetchone()
+                    assert row is not None
+                    app.state.project_service._commit_index_and_state(
+                        connection, row, name=row["name"], active_stage=row["active_stage"],
+                        status=row["status"], now=_now_text(),
+                        state_changes={"export_settings": options},
+                    )
+                payload = _legacy_payload(asset)
+                edit_ref = app.state.plan_service._ref("edit_plan", 1, payload)
+                warnings = ["ASR partial warning"]
+                captions = (Caption("video_01", 0.1, 0.5, "Clean selection cue"),)
+                with app.state.database.write(immediate=True) as connection:
+                    row = connection.execute(
+                        "SELECT * FROM projects WHERE project_id = ?", (pid,),
+                    ).fetchone()
+                    assert row is not None
+                    changes = app.state.timeline_service.import_legacy(
+                        connection, row, edit_payload=payload, edit_ref=edit_ref,
+                        base_timeline_ref=None, captions=captions, warnings=warnings,
+                    )
+                    app.state.project_service._commit_index_and_state(
+                        connection, row, name=row["name"], active_stage=row["active_stage"],
+                        status=row["status"], now=_now_text(),
+                        state_changes={"edit_plan_ref": edit_ref, **changes},
+                    )
+                return _timeline(client, pid)["timeline"]
+    
+        disabled = run_import("ReviewF02SelectionOff", subtitles=False)
+>       assert _clips(disabled, "subtitle") == []
+E       AssertionError: assert [{'id': 'clip... 100000, ...}] == []
+E         
+E         Left contains one more item: {'id': 'clip-48a6486da6ffe22dcff03f0c', 'asset_id': '3119d888555f4648b69d78de7391476b', 'track_id': 'subtitle-s1', 'source_in': 100000, ...}
+E         Use -v to get more diff
+
+tests\p3\test_du04_review_timeline.py:297: AssertionError
+__ test_f03_loop_music_source_trim_preserves_duration_and_repeats_new_range ___
+
+tmp_path = WindowsPath('C:/Users/lpp/AppData/Local/Temp/pytest-of-lpp/pytest-284/test_f03_loop_music_source_tri0')
+
+    def test_f03_loop_music_source_trim_preserves_duration_and_repeats_new_range(tmp_path: Path) -> None:
+        video_path = _video(tmp_path / "loop-trim-video.mp4", duration=1, audio=False)
+        music_path = _make_multitone_music(tmp_path / "loop-trim-music.wav")
+        music_hash = hashlib.sha256(music_path.read_bytes()).hexdigest()
+        app = create_app(
+            web_dist=tmp_path / "no-dist", data_dir=tmp_path / "data", secure_cookies=False,
+        )
+        with _client(app) as client:
+            _register(client, "ReviewF03LoopTrim")
+            project = _project(client, "ReviewF03LoopTrim")
+            pid = project["project_id"]
+            video = _upload(client, pid, video_path, key="video-up")
+            music = _upload(client, pid, music_path, media_type="audio", key="music-up")
+            current = _timeline(client, pid)
+            current = _command(client, pid, current, [
+                {"type": "add_clip", "track_id": "video-v1", "asset_id": video["asset_id"]},
+                {"type": "add_clip", "track_id": "audio-music", "asset_id": music["asset_id"],
+                 "loop": True},
+            ], key="add-video-music-loop")
+            clip = _clips(current, "music")[0]
+            assert (clip["loop"], clip["source_in"], clip["source_out"], clip["duration_us"]) == (
+                True, 0, 1_000_000, 1_000_000,
+            )
+            extended = _command(client, pid, current, [
+                {"type": "trim_clip", "clip_id": clip["id"], "timeline_end_us": 3_000_000},
+            ], key="extend-music-3s")
+            clip = _clips(extended, "music")[0]
+            assert (clip["loop"], clip["source_in"], clip["source_out"], clip["duration_us"]) == (
+                True, 0, 1_000_000, 3_000_000,
+            )
+    
+            reselected = _command(client, pid, extended, [
+                {"type": "trim_clip", "clip_id": clip["id"],
+                 "source_in": 250_000, "source_out": 500_000},
+            ], key="trim-loop-source-only")
+            clip_after = _clips(reselected, "music")[0]
+>           assert (clip_after["loop"], clip_after["source_in"], clip_after["source_out"],
+                    clip_after["duration_us"], clip_after["timeline_start"]) == (
+                True, 250_000, 500_000, 3_000_000, 0,
+            )
+E           assert (True, 250000...00, 250000, 0) == (True, 250000...0, 3000000, 0)
+E             
+E             At index 3 diff: 250000 != 3000000
+E             Use -v to get more diff
+
+tests\p3\test_du04_review_timeline.py:363: AssertionError
+============================== warnings summary ===============================
+.venv\Lib\site-packages\fastapi\testclient.py:1
+  C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-phase3-du04\.venv\Lib\site-packages\fastapi\testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.
+    from starlette.testclient import TestClient as TestClient  # noqa
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ===========================
+FAILED tests/p3/test_du04_review_timeline.py::test_f02_legacy_raw_captions_validate_and_keep_only_valid_rows
+FAILED tests/p3/test_du04_review_timeline.py::test_f02_invalid_only_raw_captions_stay_pending_and_restore_via_asr
+FAILED tests/p3/test_du04_review_timeline.py::test_f02_disabled_raw_captions_are_not_imported_or_burned
+FAILED tests/p3/test_du04_review_timeline.py::test_f02_new_selection_import_honors_switch_and_keeps_warning
+FAILED tests/p3/test_du04_review_timeline.py::test_f03_loop_music_source_trim_preserves_duration_and_repeats_new_range
+5 failed, 1 warning in 9.73s

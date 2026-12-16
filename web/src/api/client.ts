@@ -18,6 +18,11 @@ import type {
   RegisterRequest,
   StageId,
   Workspace,
+  Timeline,
+  TimelineEnvelope,
+  TimelineCommandRequest,
+  TimelineCommandResponse,
+  TimelineExportRequest,
 } from "./contracts";
 
 export type {
@@ -31,6 +36,11 @@ export type {
   StartMode,
   WorkflowMode,
   Workspace,
+  Timeline,
+  TimelineEnvelope,
+  TimelineCommandRequest,
+  TimelineCommandResponse,
+  TimelineExportRequest,
 } from "./contracts";
 export type AppMeta = paths["/api/meta"]["get"]["responses"][200]["content"]["application/json"];
 export type Health = paths["/api/health"]["get"]["responses"][200]["content"]["application/json"];
@@ -533,6 +543,8 @@ function isWorkspace(value: unknown): value is Workspace {
   if (!(value.edit_plan === null || isEditPlan(value.edit_plan))) return false;
   if (!(value.creation_plan_ref === null || isPlanRef(value.creation_plan_ref))) return false;
   if (!(value.edit_plan_ref === null || isPlanRef(value.edit_plan_ref))) return false;
+  if (!(value.timeline === undefined || value.timeline === null || isTimeline(value.timeline))) return false;
+  if (!(value.timeline_ref === undefined || value.timeline_ref === null || isPlanRef(value.timeline_ref))) return false;
   return value.last_success_artifact_id === null || typeof value.last_success_artifact_id === "string";
 }
 
@@ -590,4 +602,74 @@ export async function retryJob(
     { method: "POST", body: input, expectedStatuses: [200, 201] },
     isJob,
   ) as Job;
+}
+
+function isStrictTime(value: unknown): value is number {
+  return typeof value === "number" && Number.isSafeInteger(value) && value >= 0;
+}
+
+export function isTimeline(value: unknown): value is Timeline {
+  if (!isRecord(value) || value.schema_version !== 1 || value.timebase !== 1_000_000) return false;
+  if (typeof value.id !== "string" || typeof value.project_id !== "string") return false;
+  if (!Number.isInteger(value.revision) || (value.revision as number) < 1 || !isStrictTime(value.duration_us)) return false;
+  if (!isRecord(value.fps) || !Number.isInteger(value.fps.num) || !Number.isInteger(value.fps.den)) return false;
+  if (!Array.isArray(value.tracks)) return false;
+  return value.tracks.every((track) => {
+    if (!isRecord(track) || typeof track.id !== "string" || typeof track.name !== "string") return false;
+    if (!["video", "audio", "subtitle"].includes(track.kind as string) || !Array.isArray(track.clips)) return false;
+    return track.clips.every((clip) => (
+      isRecord(clip) && typeof clip.id === "string" && typeof clip.track_id === "string"
+      && clip.track_id === track.id && isStrictTime(clip.source_in) && isStrictTime(clip.source_out)
+      && isStrictTime(clip.timeline_start) && isStrictTime(clip.duration_us)
+      && (clip.source_out as number) > (clip.source_in as number) && (clip.duration_us as number) > 0
+      && (clip.asset_id === null || typeof clip.asset_id === "string")
+      && typeof clip.locked === "boolean" && typeof clip.muted === "boolean"
+      && typeof clip.volume === "number" && Number.isFinite(clip.volume)
+    ));
+  });
+}
+
+function isTimelineEnvelope(value: unknown): value is TimelineEnvelope {
+  return isRecord(value) && isTimeline(value.timeline)
+    && Number.isInteger(value.project_revision) && (value.project_revision as number) >= 1
+    && typeof value.migrated === "boolean";
+}
+
+function isTimelineCommandResponse(value: unknown): value is TimelineCommandResponse {
+  return isRecord(value) && typeof value.transaction_id === "string"
+    && isTimeline(value.timeline) && value.new_revision === value.timeline.revision
+    && Number.isInteger(value.project_revision) && Array.isArray(value.changes) && Array.isArray(value.notices);
+}
+
+export async function getTimeline(projectId: string, signal?: AbortSignal): Promise<TimelineEnvelope> {
+  return await request(
+    `/api/projects/${encodeURIComponent(projectId)}/timeline`, { signal }, isTimelineEnvelope,
+  ) as TimelineEnvelope;
+}
+
+export async function editTimeline(
+  projectId: string, input: TimelineCommandRequest,
+): Promise<TimelineCommandResponse> {
+  return await request(
+    `/api/projects/${encodeURIComponent(projectId)}/commands`,
+    { method: "POST", body: input }, isTimelineCommandResponse,
+  ) as TimelineCommandResponse;
+}
+
+export async function createTimelineExport(
+  projectId: string, input: TimelineExportRequest,
+): Promise<JobCreateResponse> {
+  return await request(
+    `/api/projects/${encodeURIComponent(projectId)}/export-jobs`,
+    { method: "POST", body: input, expectedStatuses: [200, 202] }, isJobCreateResponse,
+  ) as JobCreateResponse;
+}
+
+export async function recoverTimelineSubtitles(
+  projectId: string, input: TimelineExportRequest,
+): Promise<JobCreateResponse> {
+  return await request(
+    `/api/projects/${encodeURIComponent(projectId)}/subtitle-recovery-jobs`,
+    { method: "POST", body: input, expectedStatuses: [200, 202] }, isJobCreateResponse,
+  ) as JobCreateResponse;
 }

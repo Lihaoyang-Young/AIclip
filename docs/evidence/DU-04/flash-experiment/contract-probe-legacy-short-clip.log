@@ -1,0 +1,40 @@
+C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-phase3-du04\.venv\Lib\site-packages\fastapi\testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.
+  from starlette.testclient import TestClient as TestClient  # noqa
+{
+  "after_failed_migration": {
+    "active_timeline_ref": null,
+    "project_revision": 3,
+    "timeline_documents": 0
+  },
+  "get_timeline_migration": {
+    "body": {
+      "code": "frame_overlap",
+      "message": "\u7247\u6bb5\u6309\u76ee\u6807\u5e27\u7387\u91cf\u5316\u540e\u4f1a\u91cd\u53e0\uff0c\u8bf7\u8c03\u6574\u8fb9\u754c",
+      "retryable": false,
+      "trace_id": "986f9dfb094a4cfa94b0623a5b9893da"
+    },
+    "status": 422
+  },
+  "git": {
+    "dirty_files": " M docs/ROADMAP.md, M docs/evidence/DU-04/269241e/resume.md, M server/timeline_render.py, M tasks/DU-04.md, M tests/p3/test_du02.py, M tests/p3/test_du04.py, M web/e2e/du04.spec.ts, M web/src/components/TimelineEditor.test.tsx, M web/src/components/TimelineEditor.tsx, M web/src/components/TimelinePreview.test.tsx, M web/src/components/TimelinePreview.tsx,?? docs/evidence/DU-04/flash-experiment/,?? tests/p3/test_du04_boundaries.py",
+    "head": "44cdbbb7f37b6986851651b91fa081d00fb9bfa6",
+    "target_files_dirty": "(none)"
+  },
+  "legacy_plan_source_windows_us": [
+    [
+      0,
+      10000
+    ],
+    [
+      10000,
+      500000
+    ]
+  ],
+  "old_du03_renderer_segment_lengths_frames": [
+    1,
+    14
+  ],
+  "old_du03_renderer_total_frames": 15,
+  "probe": "legacy-short-clip-migration",
+  "time_utc": "2026-12-15T13:09:32+00:00"
+}

@@ -1,0 +1,132 @@
+{
+  "started_utc": "2026-12-15T14:34:53.066Z",
+  "base": "http://127.0.0.1:18006",
+  "sha": "ad24d2f6a7229a8e7b8a13cf393015c8c3c65fa7",
+  "steps": {
+    "seed": {
+      "project_id": "edd1fac9-9a20-4d02-bc5d-ae4e070919eb",
+      "project_revision": 3,
+      "edit_plan_ref": {
+        "kind": "edit_plan",
+        "revision": 1,
+        "hash": "801fff90c81c0a531442719b2c1f537babe6cf8cae16cf474920394ac8f8cc95"
+      }
+    },
+    "pending_ui": {
+      "region_visible": true,
+      "export_disabled": true,
+      "export_title": "旧计划字幕尚未恢复，请先恢复旧计划字幕后导出",
+      "text": "旧计划字幕尚未恢复，恢复完成前暂不能导出当前 Timeline。请先在“素材准备”确认开剪；若恢复被取消或因编辑冲突失败，可点击右侧按钮基于当前 revision 重新排队，现有手改会保留。 恢复旧计划字幕",
+      "save_error_count": 0,
+      "workflow_error_count": 0
+    },
+    "unapproved_409": {
+      "alert": "请先在素材准备确认开剪，再恢复旧计划字幕 当前旧计划字幕仍待恢复，现有手改和草稿仍保留。请按提示在“素材准备”确认开剪或载入最新版本后重试。",
+      "draft_value": "0.5",
+      "region_still_visible": true,
+      "export_disabled": true
+    },
+    "conflict_ui": {
+      "job_status": "failed",
+      "job_error": "timeline_conflict",
+      "timeline_revision": 2,
+      "pending": true,
+      "video_clip": {
+        "id": "clip-992b7ec338892eb7421de473",
+        "asset_id": "e0cf879d16184765b53ddb5f43cd0b78",
+        "track_id": "video-v1",
+        "source_in": 0,
+        "source_out": 500000,
+        "timeline_start": 0,
+        "duration_us": 500000,
+        "playback_rate": {
+          "num": 1,
+          "den": 1
+        },
+        "effects": [],
+        "linked_group_id": "link-cd1a9a7de608caff0edb60a9",
+        "protected_properties": [
+          "source_in",
+          "source_out"
+        ],
+        "locked": false,
+        "reason": "legacy UI probe",
+        "source": {
+          "asset_id": "e0cf879d16184765b53ddb5f43cd0b78",
+          "content_hash": "ef0f04907982c50ca90d8888c12f7d505bf34c9b1cc475a27299fe44c9979b34",
+          "media_type": "video"
+        },
+        "provenance": "legacy_edit_plan",
+        "text": null,
+        "volume": 1,
+        "muted": false,
+        "loop": false
+      },
+      "subtitle_count": 0,
+      "region_visible": true,
+      "export_disabled": true,
+      "recovery_enabled": true,
+      "save_error_count": 0,
+      "subtitle_clip_present_ui": 0
+    },
+    "recovered_ui": {
+      "timeline_revision": 3,
+      "pending": false,
+      "video_clip": {
+        "source_in": 0,
+        "source_out": 500000,
+        "duration_us": 500000
+      },
+      "subtitles": [
+        {
+          "text": "UI recovered dialogue",
+          "start": 0,
+          "dur": 500000
+        }
+      ],
+      "recovery_region_count": 0,
+      "export_disabled": false,
+      "ui_subtitle_button": 1,
+      "ui_trimmed_label": "source.mp4 00:00.000 · 0.500s",
+      "save_error_count": 0,
+      "workflow_error_count": 0,
+      "stage_nav_enabled": true
+    },
+    "export": {
+      "job_status": "succeeded",
+      "timeline_revision": 3,
+      "vtt": "WEBVTT\n\n00:00:00.000 --> 00:00:00.500\nUI recovered dialogue\n",
+      "artifact_current": true,
+      "download_status": 200,
+      "size_bytes": 17019,
+      "video": {
+        "codec": "h264",
+        "pix_fmt": "yuv420p",
+        "width": 1280,
+        "height": 720,
+        "fps": "30/1",
+        "frames": "15",
+        "duration": "0.500000"
+      },
+      "audio": {
+        "codec": "aac",
+        "sample_rate": "48000",
+        "channels": 2,
+        "duration": "0.500000"
+      },
+      "decode_ok": true,
+      "output_file": "C:\\Users\\lpp\\AppData\\Local\\Temp\\opencode\\AIclip-phase3-du04\\docs\\evidence\\DU-04\\flash-experiment\\reviewer-r2-ui-output.mp4",
+      "screenshot": "C:\\Users\\lpp\\AppData\\Local\\Temp\\opencode\\AIclip-phase3-du04\\docs\\evidence\\DU-04\\flash-experiment\\reviewer-r2-ui-final.png"
+    },
+    "final_ui": {
+      "recovery_region_count": 0,
+      "export_enabled": true,
+      "save_error_count": 0,
+      "workflow_error_count": 0,
+      "page_errors": [],
+      "url": "http://127.0.0.1:18006/projects/edd1fac9-9a20-4d02-bc5d-ae4e070919eb/workspace/editing"
+    }
+  },
+  "result": "passed",
+  "ended_utc": "2026-12-15T14:35:12.528Z"
+}

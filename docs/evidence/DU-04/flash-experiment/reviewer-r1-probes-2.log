@@ -1,0 +1,646 @@
+C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-phase3-du04\.venv\Lib\site-packages\fastapi\testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.
+  from starlette.testclient import TestClient as TestClient  # noqa
+{"started_utc": "2026-12-15T13:55:13+00:00", "git": {"head": "4f767a3de8f16b2f1aa1a0495c24e94dfa1980ea", "branch": "feat/phase3-du04", "status": "M docs/DECISIONS.md\n M docs/evidence/DU-04/269241e/resume.md\n M web/src/components/TimelineEditor.test.tsx\n M web/src/components/TimelineEditor.tsx\n M web/src/pages/WorkspacePage.test.tsx\n M web/src/pages/WorkspacePage.tsx\n?? docs/evidence/DU-04/flash-experiment/"}, "python": "3.13.14 (tags/v3.13.14:fd17997, Jun 10 2026, 13:03:48) [MSC v.1944 64 bit (AMD64)]"}
+{
+  "finished_utc": "2026-12-15T13:55:15+00:00",
+  "result": {
+    "probe": "pending_edit_dead_end",
+    "pending_initial": true,
+    "approval_status": 200,
+    "jobs_after_approval": [
+      [
+        "timeline_subtitles",
+        "queued"
+      ]
+    ],
+    "edit_status": 200,
+    "edit_new_revision": 2,
+    "pending_after_edit": true,
+    "subtitle_jobs_failed": [
+      {
+        "job_id": "5f340fe1062d4f3fa774827527195191",
+        "status": "failed",
+        "error_code": "timeline_conflict"
+      }
+    ],
+    "manual_export_status": 409,
+    "manual_export_code": "legacy_subtitles_pending",
+    "retry_status": 201,
+    "retry_job": {
+      "job_id": "6ebf9b91c0924e8984d6b0fdd818fa31",
+      "status": "failed",
+      "error_code": "timeline_conflict"
+    },
+    "replay_status": 200,
+    "replay_approved": false,
+    "jobs_after_replay": [
+      [
+        "5f340fe1062d4f3fa774827527195191",
+        "timeline_subtitles",
+        "failed",
+        "timeline_conflict"
+      ],
+      [
+        "6ebf9b91c0924e8984d6b0fdd818fa31",
+        "timeline_subtitles",
+        "failed",
+        "timeline_conflict"
+      ]
+    ],
+    "export_after_replay_status": 409,
+    "export_after_replay_code": "legacy_subtitles_pending",
+    "timeline_revision": 2,
+    "manual_cue_present": true
+  }
+}
+{
+  "finished_utc": "2026-12-15T13:55:17+00:00",
+  "result": {
+    "probe": "pending_cancel_dead_end",
+    "job_type": "timeline_subtitles",
+    "initial_status": "queued",
+    "cancel_status": 200,
+    "cancel_job_status": "cancelled",
+    "manual_export_status": 409,
+    "manual_export_code": "legacy_subtitles_pending",
+    "approval_replay_status": 200,
+    "jobs_after_replay": [
+      [
+        "0e2ed418a23c48548a3e545fb9b5d26d",
+        "timeline_subtitles",
+        "cancelled",
+        null
+      ]
+    ],
+    "retry_cancelled_status": 409,
+    "retry_cancelled_body": {
+      "code": "job_not_retryable",
+      "message": "只有失败或中断任务可以重试",
+      "retryable": false,
+      "trace_id": "8f698381ad1d45d48363de9ae185ebe6"
+    }
+  }
+}
+{
+  "finished_utc": "2026-12-15T13:55:19+00:00",
+  "result": {
+    "probe": "legacy_captions_disabled",
+    "subtitles_requested": false,
+    "imported_subtitle_count": 1,
+    "imported_texts": [
+      "Captions were disabled"
+    ],
+    "export_status": 202,
+    "job_status": "succeeded",
+    "subtitles_vtt": "WEBVTT\n\n00:00:00.100 --> 00:00:00.800\nCaptions were disabled\n",
+    "artifact_current": true
+  }
+}
+{
+  "finished_utc": "2026-12-15T13:55:22+00:00",
+  "result": {
+    "probe": "legacy_caption_validation",
+    "cases": [
+      {
+        "case": "null_text",
+        "status": 200,
+        "pending": false,
+        "subtitle_count": 1,
+        "cue_texts": [
+          "None"
+        ],
+        "cue_text_lengths": [
+          4
+        ]
+      },
+      {
+        "case": "empty_text",
+        "status": 500,
+        "error_code": "internal_error",
+        "message": "服务器处理失败"
+      },
+      {
+        "case": "oversize_text_300",
+        "status": 200,
+        "pending": false,
+        "subtitle_count": 1,
+        "cue_texts": [
+          "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+        ],
+        "cue_text_lengths": [
+          300
+        ]
+      }
+    ]
+  }
+}
+{
+  "finished_utc": "2026-12-15T13:55:26+00:00",
+  "result": {
+    "probe": "proxy_concurrency",
+    "source_unchanged": true,
+    "rounds": [
+      {
+        "round": 0,
+        "responses": [
+          [
+            200,
+            13080,
+            "29758e81be25c9c763143cfdd3fe94be554fc85dd6b413a59b3f29d2bfd0bbb1",
+            ""
+          ],
+          [
+            200,
+            13080,
+            "29758e81be25c9c763143cfdd3fe94be554fc85dd6b413a59b3f29d2bfd0bbb1",
+            ""
+          ],
+          [
+            200,
+            13080,
+            "29758e81be25c9c763143cfdd3fe94be554fc85dd6b413a59b3f29d2bfd0bbb1",
+            ""
+          ],
+          [
+            200,
+            13080,
+            "29758e81be25c9c763143cfdd3fe94be554fc85dd6b413a59b3f29d2bfd0bbb1",
+            ""
+          ]
+        ],
+        "cache_hash": "29758e81be25c9c763143cfdd3fe94be554fc85dd6b413a59b3f29d2bfd0bbb1"
+      },
+      {
+        "round": 1,
+        "responses": [
+          [
+            200,
+            13080,
+            "29758e81be25c9c763143cfdd3fe94be554fc85dd6b413a59b3f29d2bfd0bbb1",
+            ""
+          ],
+          [
+            200,
+            13080,
+            "29758e81be25c9c763143cfdd3fe94be554fc85dd6b413a59b3f29d2bfd0bbb1",
+            ""
+          ],
+          [
+            200,
+            13080,
+            "29758e81be25c9c763143cfdd3fe94be554fc85dd6b413a59b3f29d2bfd0bbb1",
+            ""
+          ],
+          [
+            200,
+            13080,
+            "29758e81be25c9c763143cfdd3fe94be554fc85dd6b413a59b3f29d2bfd0bbb1",
+            ""
+          ]
+        ],
+        "cache_hash": "29758e81be25c9c763143cfdd3fe94be554fc85dd6b413a59b3f29d2bfd0bbb1"
+      },
+      {
+        "round": 2,
+        "responses": [
+          [
+            200,
+            13080,
+            "29758e81be25c9c763143cfdd3fe94be554fc85dd6b413a59b3f29d2bfd0bbb1",
+            ""
+          ],
+          [
+            200,
+            13080,
+            "29758e81be25c9c763143cfdd3fe94be554fc85dd6b413a59b3f29d2bfd0bbb1",
+            ""
+          ],
+          [
+            200,
+            13080,
+            "29758e81be25c9c763143cfdd3fe94be554fc85dd6b413a59b3f29d2bfd0bbb1",
+            ""
+          ],
+          [
+            200,
+            13080,
+            "29758e81be25c9c763143cfdd3fe94be554fc85dd6b413a59b3f29d2bfd0bbb1",
+            ""
+          ]
+        ],
+        "cache_hash": "29758e81be25c9c763143cfdd3fe94be554fc85dd6b413a59b3f29d2bfd0bbb1"
+      }
+    ],
+    "corrupt_cache": {
+      "status": 200,
+      "content": "<binary 32 bytes sha256=9d2e642984ee885cce7983c375ef1b9a453f358f5fedf1c129bdf55434b65c35>",
+      "good_cache_hash": "29758e81be25c9c763143cfdd3fe94be554fc85dd6b413a59b3f29d2bfd0bbb1",
+      "returned_bytes_match_good": false
+    }
+  }
+}
+{
+  "finished_utc": "2026-12-15T13:55:26+00:00",
+  "result": {
+    "probe": "timing_fuzz",
+    "cases_run": "stopped_at_5_mismatches",
+    "mismatch_count_sample": 5,
+    "mismatches": [
+      {
+        "case": 4,
+        "durations": [
+          309808,
+          22843,
+          2927599,
+          17246,
+          19535,
+          1937581,
+          26985,
+          3883
+        ],
+        "legacy_total": 159,
+        "migrated_total": 160,
+        "contiguous": true,
+        "allocations": [
+          {
+            "timeline_start_us": 0,
+            "legacy_frames": 9,
+            "migrated_frames": 9,
+            "start_frame": 0,
+            "end_frame": 9
+          },
+          {
+            "timeline_start_us": 309808,
+            "legacy_frames": 1,
+            "migrated_frames": 1,
+            "start_frame": 9,
+            "end_frame": 10
+          },
+          {
+            "timeline_start_us": 332651,
+            "legacy_frames": 88,
+            "migrated_frames": 88,
+            "start_frame": 10,
+            "end_frame": 98
+          },
+          {
+            "timeline_start_us": 3260250,
+            "legacy_frames": 1,
+            "migrated_frames": 1,
+            "start_frame": 98,
+            "end_frame": 99
+          },
+          {
+            "timeline_start_us": 3283334,
+            "legacy_frames": 1,
+            "migrated_frames": 1,
+            "start_frame": 99,
+            "end_frame": 100
+          },
+          {
+            "timeline_start_us": 3316667,
+            "legacy_frames": 57,
+            "migrated_frames": 58,
+            "start_frame": 100,
+            "end_frame": 158
+          },
+          {
+            "timeline_start_us": 5254248,
+            "legacy_frames": 1,
+            "migrated_frames": 1,
+            "start_frame": 158,
+            "end_frame": 159
+          },
+          {
+            "timeline_start_us": 5283334,
+            "legacy_frames": 1,
+            "migrated_frames": 1,
+            "start_frame": 159,
+            "end_frame": 160
+          }
+        ]
+      },
+      {
+        "case": 5,
+        "durations": [
+          2171397,
+          216082,
+          408816,
+          6111,
+          1911370,
+          2671291,
+          586613
+        ],
+        "legacy_total": 239,
+        "migrated_total": 240,
+        "contiguous": true,
+        "allocations": [
+          {
+            "timeline_start_us": 0,
+            "legacy_frames": 65,
+            "migrated_frames": 65,
+            "start_frame": 0,
+            "end_frame": 65
+          },
+          {
+            "timeline_start_us": 2171397,
+            "legacy_frames": 7,
+            "migrated_frames": 7,
+            "start_frame": 65,
+            "end_frame": 72
+          },
+          {
+            "timeline_start_us": 2387479,
+            "legacy_frames": 12,
+            "migrated_frames": 12,
+            "start_frame": 72,
+            "end_frame": 84
+          },
+          {
+            "timeline_start_us": 2796295,
+            "legacy_frames": 1,
+            "migrated_frames": 1,
+            "start_frame": 84,
+            "end_frame": 85
+          },
+          {
+            "timeline_start_us": 2816667,
+            "legacy_frames": 56,
+            "migrated_frames": 57,
+            "start_frame": 85,
+            "end_frame": 142
+          },
+          {
+            "timeline_start_us": 4728037,
+            "legacy_frames": 81,
+            "migrated_frames": 80,
+            "start_frame": 142,
+            "end_frame": 222
+          },
+          {
+            "timeline_start_us": 7399328,
+            "legacy_frames": 17,
+            "migrated_frames": 18,
+            "start_frame": 222,
+            "end_frame": 240
+          }
+        ]
+      },
+      {
+        "case": 6,
+        "durations": [
+          2184387,
+          412353,
+          432412,
+          1661470,
+          1825199,
+          2809947,
+          16176,
+          205269,
+          877698,
+          1942380,
+          415118
+        ],
+        "legacy_total": 383,
+        "migrated_total": 384,
+        "contiguous": true,
+        "allocations": [
+          {
+            "timeline_start_us": 0,
+            "legacy_frames": 66,
+            "migrated_frames": 66,
+            "start_frame": 0,
+            "end_frame": 66
+          },
+          {
+            "timeline_start_us": 2184387,
+            "legacy_frames": 12,
+            "migrated_frames": 12,
+            "start_frame": 66,
+            "end_frame": 78
+          },
+          {
+            "timeline_start_us": 2596740,
+            "legacy_frames": 13,
+            "migrated_frames": 13,
+            "start_frame": 78,
+            "end_frame": 91
+          },
+          {
+            "timeline_start_us": 3029152,
+            "legacy_frames": 50,
+            "migrated_frames": 50,
+            "start_frame": 91,
+            "end_frame": 141
+          },
+          {
+            "timeline_start_us": 4690622,
+            "legacy_frames": 54,
+            "migrated_frames": 54,
+            "start_frame": 141,
+            "end_frame": 195
+          },
+          {
+            "timeline_start_us": 6515821,
+            "legacy_frames": 85,
+            "migrated_frames": 85,
+            "start_frame": 195,
+            "end_frame": 280
+          },
+          {
+            "timeline_start_us": 9325768,
+            "legacy_frames": 1,
+            "migrated_frames": 1,
+            "start_frame": 280,
+            "end_frame": 281
+          },
+          {
+            "timeline_start_us": 9350000,
+            "legacy_frames": 5,
+            "migrated_frames": 6,
+            "start_frame": 281,
+            "end_frame": 287
+          },
+          {
+            "timeline_start_us": 9555269,
+            "legacy_frames": 27,
+            "migrated_frames": 26,
+            "start_frame": 287,
+            "end_frame": 313
+          },
+          {
+            "timeline_start_us": 10432967,
+            "legacy_frames": 58,
+            "migrated_frames": 58,
+            "start_frame": 313,
+            "end_frame": 371
+          },
+          {
+            "timeline_start_us": 12375347,
+            "legacy_frames": 12,
+            "migrated_frames": 13,
+            "start_frame": 371,
+            "end_frame": 384
+          }
+        ]
+      },
+      {
+        "case": 9,
+        "durations": [
+          834440,
+          1749211,
+          2013645,
+          842764,
+          45447,
+          11555,
+          108049,
+          1127739,
+          1913185,
+          552910
+        ],
+        "legacy_total": 276,
+        "migrated_total": 277,
+        "contiguous": true,
+        "allocations": [
+          {
+            "timeline_start_us": 0,
+            "legacy_frames": 25,
+            "migrated_frames": 25,
+            "start_frame": 0,
+            "end_frame": 25
+          },
+          {
+            "timeline_start_us": 834440,
+            "legacy_frames": 53,
+            "migrated_frames": 53,
+            "start_frame": 25,
+            "end_frame": 78
+          },
+          {
+            "timeline_start_us": 2583651,
+            "legacy_frames": 60,
+            "migrated_frames": 60,
+            "start_frame": 78,
+            "end_frame": 138
+          },
+          {
+            "timeline_start_us": 4597296,
+            "legacy_frames": 25,
+            "migrated_frames": 25,
+            "start_frame": 138,
+            "end_frame": 163
+          },
+          {
+            "timeline_start_us": 5440060,
+            "legacy_frames": 2,
+            "migrated_frames": 2,
+            "start_frame": 163,
+            "end_frame": 165
+          },
+          {
+            "timeline_start_us": 5485507,
+            "legacy_frames": 1,
+            "migrated_frames": 1,
+            "start_frame": 165,
+            "end_frame": 166
+          },
+          {
+            "timeline_start_us": 5516667,
+            "legacy_frames": 2,
+            "migrated_frames": 3,
+            "start_frame": 166,
+            "end_frame": 169
+          },
+          {
+            "timeline_start_us": 5624716,
+            "legacy_frames": 34,
+            "migrated_frames": 34,
+            "start_frame": 169,
+            "end_frame": 203
+          },
+          {
+            "timeline_start_us": 6752455,
+            "legacy_frames": 57,
+            "migrated_frames": 57,
+            "start_frame": 203,
+            "end_frame": 260
+          },
+          {
+            "timeline_start_us": 8665640,
+            "legacy_frames": 17,
+            "migrated_frames": 17,
+            "start_frame": 260,
+            "end_frame": 277
+          }
+        ]
+      },
+      {
+        "case": 10,
+        "durations": [
+          22546,
+          902298,
+          16858,
+          21602,
+          2234769,
+          2371145,
+          1235219
+        ],
+        "legacy_total": 204,
+        "migrated_total": 205,
+        "contiguous": true,
+        "allocations": [
+          {
+            "timeline_start_us": 0,
+            "legacy_frames": 1,
+            "migrated_frames": 1,
+            "start_frame": 0,
+            "end_frame": 1
+          },
+          {
+            "timeline_start_us": 22546,
+            "legacy_frames": 27,
+            "migrated_frames": 27,
+            "start_frame": 1,
+            "end_frame": 28
+          },
+          {
+            "timeline_start_us": 924844,
+            "legacy_frames": 1,
+            "migrated_frames": 1,
+            "start_frame": 28,
+            "end_frame": 29
+          },
+          {
+            "timeline_start_us": 950000,
+            "legacy_frames": 1,
+            "migrated_frames": 1,
+            "start_frame": 29,
+            "end_frame": 30
+          },
+          {
+            "timeline_start_us": 983334,
+            "legacy_frames": 66,
+            "migrated_frames": 67,
+            "start_frame": 30,
+            "end_frame": 97
+          },
+          {
+            "timeline_start_us": 3218103,
+            "legacy_frames": 71,
+            "migrated_frames": 71,
+            "start_frame": 97,
+            "end_frame": 168
+          },
+          {
+            "timeline_start_us": 5589248,
+            "legacy_frames": 37,
+            "migrated_frames": 37,
+            "start_frame": 168,
+            "end_frame": 205
+          }
+        ]
+      }
+    ]
+  }
+}
+{"ended_utc": "2026-12-15T13:55:26+00:00"}

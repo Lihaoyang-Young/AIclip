@@ -1,7 +1,6 @@
 import { useEffect, useRef, useState, type ComponentType } from "react";
 import {
   AlertCircle,
-  Captions,
   ChevronLeft,
   Clapperboard,
   Download,
@@ -9,7 +8,6 @@ import {
   FolderOpen,
   Lightbulb,
   LoaderCircle,
-  Music2,
   PanelLeftClose,
   PanelLeftOpen,
   PanelRightClose,
@@ -17,7 +15,6 @@ import {
   RefreshCw,
   Scissors,
   Sparkles,
-  Video,
 } from "lucide-react";
 import { Link, useLocation, useNavigate, useParams } from "react-router-dom";
 import {
@@ -33,8 +30,10 @@ import {
 import { AssetPanel } from "../components/AssetPanel";
 import { WorkflowPanel } from "../components/WorkflowPanel";
 import { PlanningPanel } from "../components/PlanningPanel";
-import { acceptWorkspace, commitWorkspaceSnapshot } from '../workspaceSnapshot';
+import { commitWorkspaceSnapshot } from '../workspaceSnapshot';
 import { ConnectionError, ServiceBadge } from "../components/ServiceStatus";
+import { TimelineEditor } from "../components/TimelineEditor";
+import { TimelinePreview } from "../components/TimelinePreview";
 import { UserMenu } from "../components/UserMenu";
 import type { MetaState } from "../useAppMeta";
 
@@ -87,17 +86,26 @@ export function WorkspacePage({ meta }: Props) {
   const [assetsOpen, setAssetsOpen] = useState(true);
   const [assistantOpen, setAssistantOpen] = useState(true);
   const [selectedAsset, setSelectedAsset] = useState<Asset | null>(null);
+  const [proxyAssets, setProxyAssets] = useState<Set<string>>(new Set());
   const [uploading, setUploading] = useState(false);
   const [workflow, setWorkflow] = useState<Workspace | null>(null);
   const [workflowError, setWorkflowError] = useState<string | null>(null);
   const [workflowBusy, setWorkflowBusy] = useState(false);
   const saveLock = useRef(false);
-  const latestWorkspace = useRef<Workspace | null>(null);
+  const activeProjectIdRef = useRef<string | undefined>(projectId);
+  activeProjectIdRef.current = projectId;
+  const workspaceRequestSeq = useRef(0);
+  const appliedWorkspaceRef = useRef<{ projectId: string; projectRevision: number; timelineRevision: number } | null>(null);
+  const latestWorkspaceRef = useRef<Workspace | null>(workflow);
+  const latestProjectRef = useRef<Project | null>(project);
+  latestProjectRef.current = project;
 
   useEffect(() => {
     setSelectedAsset(null);
+    setProxyAssets(new Set());
     setWorkflow(null);
-    latestWorkspace.current = null;
+    latestWorkspaceRef.current = null;
+    appliedWorkspaceRef.current = null;
     setWorkflowError(null);
     setWorkflowBusy(false);
   }, [projectId]);
@@ -160,22 +168,51 @@ export function WorkspacePage({ meta }: Props) {
 
   const shouldPoll = workflow?.jobs.some((job) => job.status === "queued" || job.status === "running") ?? false;
 
+  function applyWorkspaceResponse(requestProjectId: string, loaded: Workspace): boolean {
+    if (activeProjectIdRef.current !== requestProjectId) return false;
+    if (loaded.project.project_id !== requestProjectId) return false;
+    const timelineRevision = loaded.timeline?.revision ?? 0;
+    const applied = appliedWorkspaceRef.current;
+    if (applied && applied.projectId === requestProjectId
+      && (loaded.project.project_revision < applied.projectRevision || timelineRevision < applied.timelineRevision)) {
+      return false;
+    }
+    const existingProject = latestProjectRef.current;
+    if (existingProject && existingProject.project_id === requestProjectId
+      && loaded.project.project_revision < existingProject.project_revision) {
+      return false;
+    }
+    appliedWorkspaceRef.current = {
+      projectId: requestProjectId,
+      projectRevision: loaded.project.project_revision,
+      timelineRevision,
+    };
+    latestProjectRef.current = loaded.project;
+    commitWorkspaceSnapshot(latestWorkspaceRef, loaded);
+    setWorkflow(loaded);
+    setWorkflowError(null);
+    setProject((current) => (
+      current?.project_id === loaded.project.project_id
+      && current.project_revision >= loaded.project.project_revision
+        ? current
+        : loaded.project
+    ));
+    return true;
+  }
+
   async function refreshWorkflow(): Promise<Workspace> {
     if (!projectId) throw new Error("项目尚未加载，请稍后重试。");
+    const requestProjectId = projectId;
+    const requestSeq = ++workspaceRequestSeq.current;
     try {
-      const response = await getWorkspace(projectId);
-      const loaded = commitWorkspaceSnapshot(latestWorkspace, response);
-      setWorkflow(loaded);
-      setWorkflowError(null);
-      setProject((current) => (
-        current?.project_id === loaded.project.project_id
-        && current.project_revision >= loaded.project.project_revision
-          ? current
-          : loaded.project
-      ));
-      return loaded;
+      const loaded = await getWorkspace(requestProjectId);
+      if (applyWorkspaceResponse(requestProjectId, loaded)) return loaded;
+      const current = latestWorkspaceRef.current;
+      return current && current.project.project_id === requestProjectId ? current : loaded;
     } catch (cause) {
-      setWorkflowError(cause instanceof Error ? cause.message : "无法读取工作流，请重试。");
+      if (activeProjectIdRef.current === requestProjectId && requestSeq === workspaceRequestSeq.current) {
+        setWorkflowError(cause instanceof Error ? cause.message : "无法读取工作流，请重试。");
+      }
       throw cause;
     }
   }
@@ -183,23 +220,18 @@ export function WorkspacePage({ meta }: Props) {
   useEffect(() => {
     if (!projectId || loadState.status !== "ready") return;
     const controller = new AbortController();
+    const requestProjectId = projectId;
     const load = async () => {
+      const requestSeq = ++workspaceRequestSeq.current;
       try {
-        const response = await getWorkspace(projectId, controller.signal);
+        const loaded = await getWorkspace(requestProjectId, controller.signal);
         if (controller.signal.aborted) return;
-        const loaded = acceptWorkspace(latestWorkspace.current, response);
-        latestWorkspace.current = loaded;
-        setWorkflow(loaded);
-        setWorkflowError(null);
-        setProject((current) => (
-          current?.project_id === loaded.project.project_id
-          && current.project_revision >= loaded.project.project_revision
-            ? current
-            : loaded.project
-        ));
+        applyWorkspaceResponse(requestProjectId, loaded);
       } catch (cause) {
         if (controller.signal.aborted) return;
-        setWorkflowError(cause instanceof Error ? cause.message : "无法读取工作流，请重试。");
+        if (activeProjectIdRef.current === requestProjectId && requestSeq === workspaceRequestSeq.current) {
+          setWorkflowError(cause instanceof Error ? cause.message : "无法读取工作流，请重试。");
+        }
       }
     };
     void load();
@@ -211,7 +243,7 @@ export function WorkspacePage({ meta }: Props) {
   }, [projectId, loadState.status, project?.project_revision, shouldPoll]);
 
   async function changeStage(target: StageId, force = false) {
-    if (!project || !requestedStage || saveLock.current || loadState.status !== "ready") return;
+    if (!project || !requestedStage || saveLock.current || loadState.status !== "ready" || workflowBusy) return;
     if (!force && target === requestedStage && project.active_stage === target) return;
     saveLock.current = true;
     setSaveState({ status: "saving", message: null, currentRevision: null, target });
@@ -226,6 +258,7 @@ export function WorkspacePage({ meta }: Props) {
       );
       setProject(updated);
       setSaveState(savedState);
+      setSelectedAsset(null);
       if (target !== requestedStage) {
         navigate(`/projects/${encodeURIComponent(updated.project_id)}/workspace/${target}`);
       }
@@ -289,6 +322,7 @@ export function WorkspacePage({ meta }: Props) {
       : saveState.status === "error"
         ? `保存失败 · revision ${project.project_revision}`
         : `已保存 · revision ${project.project_revision}`;
+  const showTimeline = requestedStage === "editing" && Boolean(workflow?.timeline) && !selectedAsset;
 
   return (
     <div className="workspace-page">
@@ -370,13 +404,23 @@ export function WorkspacePage({ meta }: Props) {
         <section className="preview-column" aria-labelledby="stage-title">
           <div className="preview-heading">
             <div><span className="section-kicker">当前阶段</span><h1 id="stage-title">{stage.label}</h1></div>
-            <span className="preview-mode">{requestedStage === 'planning' ? '脚本、分镜与拍摄清单' : selectedAsset ? "原片预览 · hash已校验" : "预览区域 · 暂无内容"}</span>
+            <div className="preview-heading-actions">
+              {selectedAsset && workflow?.timeline && requestedStage === "editing" && <button className="button button-quiet" type="button" onClick={() => setSelectedAsset(null)}>时间轴即时预览</button>}
+              <span className="preview-mode">{requestedStage === 'planning' ? '脚本、分镜与拍摄清单' : showTimeline ? `即时预览 · Timeline revision ${workflow?.timeline?.revision}` : selectedAsset ? `${proxyAssets.has(selectedAsset.asset_id) ? "代理" : "原片"}预览 · hash已校验` : "预览区域 · 暂无内容"}</span>
+            </div>
           </div>
+          {workflow?.timeline?.metadata?.legacy_subtitles_pending === true && (
+            <p className="timeline-message" role="status">
+              旧计划尚未保存可编辑字幕。请在“素材准备”确认开剪，后台会先恢复字幕再导出；原片和上次成片均保留。
+            </p>
+          )}
           {requestedStage === 'planning' && <PlanningPanel key={projectId} projectId={projectId}
             disabled={saving || uploading} onContinue={() => void changeStage('assets')}
             onBusyChange={setWorkflowBusy} />}
-          {requestedStage !== 'planning' && <div className={`video-canvas ${selectedAsset ? "has-media" : ""}`}>
-            {selectedAsset ? (
+          {requestedStage !== 'planning' && <div className={`video-canvas ${selectedAsset || showTimeline ? "has-media" : ""}`}>
+            {showTimeline && workflow?.timeline ? (
+              <TimelinePreview timeline={workflow.timeline} assets={workflow.assets} />
+            ) : selectedAsset ? (
               <>
                 {selectedAsset.media_type === "audio" ? (
                   <audio
@@ -389,12 +433,13 @@ export function WorkspacePage({ meta }: Props) {
                   />
                 ) : (
                   <video
-                    key={selectedAsset.asset_id}
+                    key={`${selectedAsset.asset_id}-${proxyAssets.has(selectedAsset.asset_id) ? "proxy" : "original"}`}
                     className="asset-preview"
                     controls
                     preload="metadata"
-                    src={selectedAsset.media_url}
+                    src={`${selectedAsset.media_url}${proxyAssets.has(selectedAsset.asset_id) ? "?proxy=1" : ""}`}
                     aria-label={`原片预览 ${selectedAsset.display_name}`}
+                    onError={() => setProxyAssets((current) => new Set(current).add(selectedAsset.asset_id))}
                   />
                 )}
                 <span className="canvas-time">{((selectedAsset.source_range.end_us - selectedAsset.source_range.start_us) / 1_000_000).toFixed(2)} 秒原片</span>
@@ -441,26 +486,22 @@ export function WorkspacePage({ meta }: Props) {
           </aside>
         )}
 
-        {requestedStage !== 'planning' && <section className="timeline-panel" aria-label="多轨时间轴">
-          <div className="timeline-toolbar"><div><h2>时间轴</h2><span>0 个片段</span></div><span className="timeline-duration">总时长 00:00</span></div>
-          <div className="timeline-content">
-            <div className="track-labels">
-              <div className="ruler-label" />
-              <div><Video size={15} /><span>视频 V1</span></div>
-              <div><Music2 size={15} /><span>原声 A1</span></div>
-              <div><Captions size={15} /><span>字幕 S1</span></div>
-            </div>
-            <div className="tracks-area">
-              <div className="time-ruler">{["00:00", "00:05", "00:10", "00:15", "00:20"].map((time) => <span key={time}>{time}</span>)}</div>
-              <div className="track track-video" />
-              <div className="track" />
-              <div className="track" />
-              <div className="timeline-empty"><Film size={16} />编辑功能尚未接入；加入素材后可在这里裁切、排序和调整</div>
-            </div>
-          </div>
-        </section>}
+        {requestedStage !== 'planning' && (loadState.status === "ready" && requestedStage === "editing" && project.active_stage === requestedStage && !saving && workflow ? (
+          <TimelineEditor
+            workspace={workflow}
+            disabled={controlsDisabled}
+            onRefresh={refreshWorkflow}
+            onBusyChange={setWorkflowBusy}
+            onPreview={() => setSelectedAsset(null)}
+          />
+        ) : (
+          <section className="timeline-panel" aria-label="多轨时间轴只读状态">
+            <div className="timeline-toolbar"><div><h2>时间轴</h2><span>{workflow?.timeline ? `Timeline revision ${workflow.timeline.revision}` : "进入智能剪辑后初始化"}</span></div><span className="timeline-duration">总时长 {workflow?.timeline ? (workflow.timeline.duration_us / 1_000_000).toFixed(3) : "0.000"} 秒</span></div>
+            <div className="timeline-readonly"><Film size={16} />{workflow?.timeline ? "当前快照已保存；进入智能剪辑可继续手动编辑。" : "上传素材后，可在智能剪辑中直接加入时间轴，或确认AI选段后一次转换。"}</div>
+          </section>
+        ))}
       </main>
-      <footer className="workspace-footer"><span>DU-03 · 真实粗剪与持久任务</span><span>{meta.status === "ready" ? `版本 ${meta.data.version} · 构建 ${meta.data.build_commit}` : "等待服务元信息"}</span></footer>
+      <footer className="workspace-footer"><span>多轨编辑 · 预览与导出</span><span>{meta.status === "ready" ? `版本 ${meta.data.version} · 构建 ${meta.data.build_commit}` : "等待服务元信息"}</span></footer>
     </div>
   );
 }

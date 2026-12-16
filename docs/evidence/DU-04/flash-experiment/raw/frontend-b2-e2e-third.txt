@@ -1,0 +1,52 @@
+b2 e2e third run start: 2026-12-15T21:19:05.3573924+08:00
+[WebServer] INFO:     Started server process [19404]
+[WebServer] INFO:     Waiting for application startup.
+[WebServer] INFO:     Application startup complete.
+[WebServer] INFO:     Uvicorn running on http://127.0.0.1:18002 (Press CTRL+C to quit)
+
+Running 4 tests using 1 worker
+
+[b2-playback] {"finalPlayhead":4500000,"sampleCount":200,"playingSamples":184,"redSamples":20,"gapSamples":40,"blueSamples":30,"tailSamples":52,"musicTimeMin":0.210667,"musicTimeMax":0.7331,"wraps":8,"tailWraps":2}
+  ok 1 e2e\du04-playback.spec.ts:95:1 鈥?real Chromium playback crosses trimmed clip, gap, next clip and looped selected-range tail without rewinding (9.9s)
+  ok 2 e2e\du04-playback.spec.ts:226:1 鈥?real 409 conflict keeps the draft across reload and resubmits against the latest revision (3.9s)
+  x  3 e2e\du04-playback.spec.ts:295:1 鈥?real WebAudio gain produces proportionally louder PCM RMS above 1 and cleans up on navigation (5.1s)
+  ok 4 e2e\du04-playback.spec.ts:467:1 鈥?real Chromium without AudioContext clearly marks >1 volume as approximate preview (2.8s)
+
+
+  1) e2e\du04-playback.spec.ts:295:1 鈥?real WebAudio gain produces proportionally louder PCM RMS above 1 and cleans up on navigation 
+
+    Error: no audible PCM RMS samples: [0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]
+
+    expect(received).toBeGreaterThan(expected)
+
+    Expected: > 5
+    Received:   0
+
+      408 |   const medianPositive = (values: number[]) => {
+      409 |     const positive = values.filter((value) => value > 0.001).sort((a, b) => a - b);
+    > 410 |     expect(positive.length, `no audible PCM RMS samples: ${JSON.stringify(values)}`).toBeGreaterThan(5);
+          |                                                                                      ^
+      411 |     return positive[Math.floor(positive.length / 2)];
+      412 |   };
+      413 |   await page.getByLabel("鏃堕棿杞存挱鏀句綅缃?).fill("0");
+        at medianPositive (C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-phase3-du04\web\e2e\du04-playback.spec.ts:410:86)
+        at C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-phase3-du04\web\e2e\du04-playback.spec.ts:420:18
+
+    attachment #1: screenshot (image/png) 鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€
+    test-results\du04-playback-real-WebAudi-1bba6-and-cleans-up-on-navigation\test-failed-1.png
+    鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€
+
+    Error Context: test-results\du04-playback-real-WebAudi-1bba6-and-cleans-up-on-navigation\error-context.md
+
+    attachment #3: trace (application/zip) 鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€
+    test-results\du04-playback-real-WebAudi-1bba6-and-cleans-up-on-navigation\trace.zip
+    Usage:
+
+        npx playwright show-trace test-results\du04-playback-real-WebAudi-1bba6-and-cleans-up-on-navigation\trace.zip
+
+    鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€
+
+  1 failed
+    e2e\du04-playback.spec.ts:295:1 鈥?real WebAudio gain produces proportionally louder PCM RMS above 1 and cleans up on navigation 
+  3 passed (43.4s)
+exit=1 end=2026-12-15T21:19:51.9523939+08:00

@@ -56,10 +56,14 @@ def edit_plan_payload(
 
 
 class PlanService:
-    def __init__(self, database: Database, projects: ProjectService, jobs: JobService) -> None:
+    def __init__(
+        self, database: Database, projects: ProjectService, jobs: JobService,
+        timelines: Any | None = None,
+    ) -> None:
         self.database = database
         self.projects = projects
         self.jobs = jobs
+        self.timelines = timelines
 
     def next_revision(self, owner_id: str, project_id: str, kind: str) -> int:
         with self.database.read() as connection:
@@ -76,6 +80,82 @@ class PlanService:
         if not isinstance(state, dict):
             raise ServiceError(500, "state_invalid", "项目状态损坏")
         return state
+
+    def selection_base_ref(
+        self, connection: sqlite3.Connection, owner_id: str, project_id: str,
+        state: dict[str, Any], base_ref: dict[str, Any] | None,
+    ) -> dict[str, Any] | None:
+        """Return the effective selection base or raise the stable 409 conflict.
+
+        Single source of truth lives in TimelineService.selection_base_matches:
+        an existing ref must match exactly; only a missing base for an untouched
+        read-only initial rev1 Timeline is compatible. Any real manual command
+        (even if later deleted back to empty) fails closed.
+        """
+        active = state.get("active_timeline_ref")
+        if self.timelines is not None:
+            matches = self.timelines.selection_base_matches(
+                connection, owner_id, project_id, base_ref,
+            )
+        else:
+            matches = base_ref == active
+        if matches:
+            return active if base_ref is None and active is not None else base_ref
+        raise ServiceError(
+            409,
+            "timeline_conflict",
+            "选段期间Timeline已有手动修改，旧结果未覆盖",
+            current_revision=(
+                active.get("revision") if isinstance(active, dict) else None
+            ),
+        )
+
+    def _ensure_timeline_for_selection(
+        self, connection: sqlite3.Connection, current: sqlite3.Row,
+        state: dict[str, Any],
+    ) -> dict[str, Any]:
+        """Create the initial active Timeline inside the approval transaction.
+
+        This fixes the selection baseline atomically with the approval (without
+        an extra project revision or a nested write transaction), so a later
+        read-only GET /timeline cannot create a false conflict.
+        """
+        if self.timelines is None or state.get("active_timeline_ref"):
+            return {}
+        project_id = current["project_id"]
+        owner_id = current["owner_id"]
+        timeline_id = state.get("active_timeline_id") or f"timeline-{uuid.uuid4().hex[:24]}"
+        revision = self.timelines._next_revision(connection, project_id)
+        edit_ref = state.get("edit_plan_ref")
+        if edit_ref:
+            payload = self.timelines._legacy_document(connection, project_id, edit_ref)
+            timeline = self.timelines._convert_legacy(
+                project_id=project_id, timeline_id=timeline_id, revision=revision,
+                edit_payload=payload, edit_ref=edit_ref,
+                options=state.get("export_settings", {}),
+                assets=self.timelines._assets(connection, owner_id, project_id),
+                captions=self.timelines._raw_legacy_captions(payload), warnings=(),
+            )
+        else:
+            from server.timeline_models import Timeline, default_tracks
+
+            timeline = Timeline(
+                id=timeline_id, project_id=project_id, revision=revision,
+                tracks=default_tracks(), metadata={"origin": "user"},
+            )
+        ref = self.timelines._store(connection, owner_id, timeline)
+        return {"active_timeline_id": timeline_id, "active_timeline_ref": ref}
+
+    def _existing_queued_job(
+        self, owner_id: str, project_id: str, job_type: str, idempotency_key: str,
+    ) -> bool:
+        with self.database.read() as connection:
+            row = connection.execute(
+                "SELECT 1 FROM jobs WHERE project_id = ? AND owner_id = ? "
+                "AND type = ? AND idempotency_key = ?",
+                (project_id, owner_id, job_type, idempotency_key),
+            ).fetchone()
+        return row is not None
 
     @staticmethod
     def _ref(kind: str, revision: int, payload: dict[str, Any]) -> dict[str, Any]:
@@ -315,6 +395,8 @@ class PlanService:
         skill: SceneSkill,
         asset_bindings: list[dict[str, Any]],
         raw_plan: str,
+        captions: Any = (),
+        transcription_warnings: Any = (),
     ) -> dict[str, Any]:
         payload = edit_plan_payload(validation, asset_bindings, raw_plan)
         ref = self._ref("edit_plan", validation.revision, payload)
@@ -329,6 +411,12 @@ class PlanService:
             state = self._state(current)
             if state.get("selection_input_hash") != claimed.input_hash:
                 raise ServiceError(409, "stale_job", "已有新的选段输入，旧结果未覆盖")
+            base_timeline_ref = claimed.input.get("base_timeline_ref")
+            if self.timelines is not None:
+                base_timeline_ref = self.selection_base_ref(
+                    connection, claimed.owner_id, claimed.project_id, state,
+                    base_timeline_ref,
+                )
             existing = connection.execute(
                 "SELECT payload_hash FROM project_documents WHERE project_id = ? "
                 "AND kind = 'edit_plan' AND revision = ?",
@@ -349,11 +437,19 @@ class PlanService:
             requires_preference = (
                 state.get("workflow_mode") == "fine" and bool(validation.preferences)
             )
+            timeline_changes: dict[str, Any] = {}
+            if self.timelines is not None:
+                timeline_changes = self.timelines.import_legacy(
+                    connection, current, edit_payload=payload, edit_ref=ref,
+                    base_timeline_ref=base_timeline_ref,
+                    captions=captions, warnings=transcription_warnings,
+                )
             self._commit(connection, current, {
                 "edit_plan_ref": ref,
                 "scene_skill_snapshot": asdict(skill),
                 "workflow_stage": "preference_review" if requires_preference else "cut_review",
                 "render_input_hash": None,
+                **timeline_changes,
             })
         return ref
 
@@ -376,6 +472,7 @@ class PlanService:
         milestone: str,
         approval_id: str,
         expected_ref: dict[str, Any],
+        expected_timeline_ref: dict[str, Any] | None = None,
     ) -> ProjectResponse:
         project = self.projects.get(owner_id, project_id)
         with self.database.read() as connection:
@@ -387,10 +484,17 @@ class PlanService:
         if state.get(ref_key) != expected_ref:
             raise ServiceError(409, "stale_plan", "批准后的计划已变化，不创建旧任务")
         if milestone == "creation":
+            idempotency_key = f"selection:{approval_id}"
+            # Approval replay must reuse the already queued Job and its frozen
+            # baseline; recapturing a newer Timeline ref would change the job
+            # input hash and turn idempotent replay into idempotency_conflict.
+            if self._existing_queued_job(owner_id, project_id, "selection", idempotency_key):
+                return project
             job_id = uuid.uuid4().hex
             input_data = {
                 "creation_plan_ref": state["creation_plan_ref"],
                 "analysis_settings": state.get("analysis_settings", {}),
+                "base_timeline_ref": state.get("active_timeline_ref"),
             }
             digest = self.jobs.input_digest("selection", input_data)
             self.jobs.create(
@@ -399,7 +503,7 @@ class PlanService:
                 job_type="selection",
                 input_data=input_data,
                 expected_revision=project.project_revision,
-                idempotency_key=f"selection:{approval_id}",
+                idempotency_key=idempotency_key,
                 state_changes={
                     "selection_job_id": job_id,
                     "selection_input_hash": digest,
@@ -408,26 +512,97 @@ class PlanService:
                 job_id=job_id,
             )
         elif milestone == "cut":
-            job_id = uuid.uuid4().hex
-            input_data = {
-                "edit_plan_ref": state["edit_plan_ref"],
-                "analysis_settings": state.get("analysis_settings", {}),
-            }
-            digest = self.jobs.input_digest("render", input_data)
-            self.jobs.create(
-                owner_id=owner_id,
-                project_id=project_id,
-                job_type="render",
-                input_data=input_data,
-                expected_revision=project.project_revision,
-                idempotency_key=f"render:{approval_id}",
-                state_changes={
-                    "render_job_id": job_id,
-                    "render_input_hash": digest,
-                    "workflow_stage": "render",
-                },
-                job_id=job_id,
+            timeline = None
+            timeline_ref = None
+            if self.timelines is not None:
+                current_timeline = self.timelines.current(owner_id, project_id)
+                if current_timeline is None:
+                    # Legacy projects approved for cut before ever opening the
+                    # editor: migrate/initialize now and refresh project rev.
+                    self.timelines.get_or_create(owner_id, project_id)
+                    project = self.projects.get(owner_id, project_id)
+                    with self.database.read() as connection:
+                        row = connection.execute(
+                            "SELECT * FROM projects WHERE project_id = ?", (project_id,),
+                        ).fetchone()
+                    state = self._state(row)
+                    if state.get(ref_key) != expected_ref:
+                        raise ServiceError(409, "stale_plan", "批准后的计划已变化，不创建旧任务")
+                    current_timeline = self.timelines.current(owner_id, project_id)
+                if current_timeline is None:
+                    raise ServiceError(409, "timeline_not_initialized", "Timeline尚未初始化")
+                timeline, timeline_ref, _ = current_timeline
+                if expected_timeline_ref is not None and timeline_ref != expected_timeline_ref:
+                    raise ServiceError(
+                        409, "timeline_conflict", "Timeline已变化，未创建旧渲染",
+                        current_revision=(
+                            timeline_ref.get("revision") if isinstance(timeline_ref, dict) else None
+                        ),
+                    )
+            pending = bool(
+                timeline is not None
+                and timeline.metadata.get("legacy_subtitles_pending") is True
             )
+            if pending:
+                idempotency_key = f"subtitles:{approval_id}"
+                if self._existing_queued_job(
+                    owner_id, project_id, "timeline_subtitles", idempotency_key,
+                ):
+                    return project
+                assert timeline is not None and timeline_ref is not None
+                job_id = uuid.uuid4().hex
+                input_data = {
+                    "edit_plan_ref": state["edit_plan_ref"],
+                    "analysis_settings": state.get("analysis_settings", {}),
+                    "timeline_ref": timeline_ref,
+                    "timeline": timeline.model_dump(mode="json"),
+                    "approval_id": approval_id,
+                }
+                digest = self.jobs.input_digest("timeline_subtitles", input_data)
+                self.jobs.create(
+                    owner_id=owner_id,
+                    project_id=project_id,
+                    job_type="timeline_subtitles",
+                    input_data=input_data,
+                    expected_revision=project.project_revision,
+                    idempotency_key=idempotency_key,
+                    state_changes={
+                        "subtitle_job_id": job_id,
+                        "subtitle_input_hash": digest,
+                        "workflow_stage": "prepare_subtitles",
+                    },
+                    job_id=job_id,
+                )
+            else:
+                idempotency_key = f"render:{approval_id}"
+                if self._existing_queued_job(owner_id, project_id, "render", idempotency_key):
+                    return project
+                job_id = uuid.uuid4().hex
+                input_data = {
+                    "edit_plan_ref": state["edit_plan_ref"],
+                    "analysis_settings": state.get("analysis_settings", {}),
+                }
+                if timeline is not None and timeline_ref is not None:
+                    input_data.update({
+                        "timeline_ref": timeline_ref,
+                        "timeline": timeline.model_dump(mode="json"),
+                        "export_kind": "approved_legacy_plan",
+                    })
+                digest = self.jobs.input_digest("render", input_data)
+                self.jobs.create(
+                    owner_id=owner_id,
+                    project_id=project_id,
+                    job_type="render",
+                    input_data=input_data,
+                    expected_revision=project.project_revision,
+                    idempotency_key=idempotency_key,
+                    state_changes={
+                        "render_job_id": job_id,
+                        "render_input_hash": digest,
+                        "workflow_stage": "render",
+                    },
+                    job_id=job_id,
+                )
         return self.projects.get(owner_id, project_id)
 
     def approve(
@@ -490,6 +665,11 @@ class PlanService:
                         ).fetchone()
                         if preference is None:
                             raise ServiceError(409, "preference_required", "请先确认策略偏差")
+                timeline_changes: dict[str, Any] = {}
+                if milestone == "creation":
+                    timeline_changes = self._ensure_timeline_for_selection(
+                        connection, current, state,
+                    )
                 approval_id = uuid.uuid4().hex
                 connection.execute(
                     "INSERT INTO plan_approvals(approval_id, project_id, owner_id, milestone, "
@@ -505,7 +685,9 @@ class PlanService:
                     "preference": "cut_review",
                     "cut": "render",
                 }[milestone]
-                self._commit(connection, current, {"workflow_stage": next_stage})
+                self._commit(connection, current, {
+                    "workflow_stage": next_stage, **timeline_changes,
+                })
             else:
                 # A replay is idempotent only while it still names the current
                 # semantic plan. Never rely on a downstream Job-key collision.

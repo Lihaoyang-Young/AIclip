@@ -1,0 +1,176 @@
+D3 stale-response first run (pre-fix) start: 2026-12-15T21:38:58.1311845+08:00
+
+ RUN  v5.1.2 C:/Users/lpp/AppData/Local/Temp/opencode/AIclip-phase3-du04/web
+
+stderr | src/pages/WorkspacePage.test.tsx > DU-04 WorkspacePage stale response fencing > does not let a delayed Load Latest workspace GET overwrite a newer saved edit
+An error occurred in the <UserMenu> component.
+
+Consider adding an error boundary to your tree to customize error handling behavior.
+Visit https://react.dev/link/error-boundaries to learn more about error boundaries.
+
+
+stderr | src/pages/WorkspacePage.test.tsx > DU-04 WorkspacePage stale response fencing > ignores delayed success and error responses from a previous project after navigating
+An error occurred in the <UserMenu> component.
+
+Consider adding an error boundary to your tree to customize error handling behavior.
+Visit https://react.dev/link/error-boundaries to learn more about error boundaries.
+
+
+stderr | src/pages/WorkspacePage.test.tsx > DU-04 WorkspacePage stale response fencing > does not let an older delayed poll response overwrite a newer poll response
+An error occurred in the <UserMenu> component.
+
+Consider adding an error boundary to your tree to customize error handling behavior.
+Visit https://react.dev/link/error-boundaries to learn more about error boundaries.
+
+
+ 鉂?src/pages/WorkspacePage.test.tsx (3 tests | 3 failed) 3134ms
+   鉂?DU-04 WorkspacePage stale response fencing (3)
+     脳 does not let a delayed Load Latest workspace GET overwrite a newer saved edit 1079ms
+     脳 ignores delayed success and error responses from a previous project after navigating 1028ms
+     脳 does not let an older delayed poll response overwrite a newer poll response 1025ms
+
+鈳幆鈳幆鈳幆鈳?Failed Tests 3 鈳幆鈳幆鈳幆鈳?
+ FAIL  src/pages/WorkspacePage.test.tsx > DU-04 WorkspacePage stale response fencing > does not let a delayed Load Latest workspace GET overwrite a newer saved edit
+TestingLibraryElementError: Unable to find role="button" and name `/瑙嗛 V1 source\.mp4 0\.000绉?`
+
+Ignored nodes: comments, script, style
+<body>
+  <div />
+</body>
+
+Ignored nodes: comments, script, style
+<body>
+  <div />
+</body>
+ 鉂?waitForWrapper node_modules/@testing-library/dom/dist/wait-for.js:163:27
+ 鉂?node_modules/@testing-library/dom/dist/query-helpers.js:86:33
+ 鉂?src/pages/WorkspacePage.test.tsx:195:35
+    193|     });
+    194|     renderWorkspace();
+    195|     await user.click(await screen.findByRole("button", { name: /瑙嗛 V1 鈥?       |                                   ^
+    196|     expect(document.querySelector(".preview-mode")).toHaveTextContent(鈥?    197|
+
+鈳幆鈳幆鈳幆鈳幆鈳幆鈳幆鈳幆鈳幆鈳幆鈳幆鈳幆鈳幆[1/3]鈳?
+ FAIL  src/pages/WorkspacePage.test.tsx > DU-04 WorkspacePage stale response fencing > ignores delayed success and error responses from a previous project after navigating
+TestingLibraryElementError: Unable to find role="button" and name `/瑙嗛 V1 source\.mp4 0\.000绉?`
+
+Ignored nodes: comments, script, style
+<body>
+  <div />
+</body>
+
+Ignored nodes: comments, script, style
+<body>
+  <div />
+</body>
+ 鉂?waitForWrapper node_modules/@testing-library/dom/dist/wait-for.js:163:27
+ 鉂?node_modules/@testing-library/dom/dist/query-helpers.js:86:33
+ 鉂?src/pages/WorkspacePage.test.tsx:258:18
+    256|     });
+    257|     renderWorkspace();
+    258|     await screen.findByRole("button", { name: /瑙嗛 V1 source\.mp4 0\.00鈥?       |                  ^
+    259|     p1Phase = "stale";
+    260|     await user.click(screen.getByRole("button", { name: /杞藉叆鏈€鏂? }));
+
+鈳幆鈳幆鈳幆鈳幆鈳幆鈳幆鈳幆鈳幆鈳幆鈳幆鈳幆鈳幆[2/3]鈳?
+ FAIL  src/pages/WorkspacePage.test.tsx > DU-04 WorkspacePage stale response fencing > does not let an older delayed poll response overwrite a newer poll response
+TestingLibraryElementError: Unable to find role="button" and name `/瑙嗛 V1 source\.mp4 0\.000绉?`
+
+Ignored nodes: comments, script, style
+<body>
+  <div />
+</body>
+
+Ignored nodes: comments, script, style
+<body>
+  <div />
+</body>
+ 鉂?waitForWrapper node_modules/@testing-library/dom/dist/wait-for.js:163:27
+ 鉂?node_modules/@testing-library/dom/dist/query-helpers.js:86:33
+ 鉂?src/pages/WorkspacePage.test.tsx:311:18
+    309|     });
+    310|     renderWorkspace();
+    311|     await screen.findByRole("button", { name: /瑙嗛 V1 source\.mp4 0\.00鈥?       |                  ^
+    312|     await waitFor(() => expect(calls).toBeGreaterThanOrEqual(3));
+    313|     await waitFor(() => expect(calls).toBeGreaterThanOrEqual(4), { tim鈥?
+鈳幆鈳幆鈳幆鈳幆鈳幆鈳幆鈳幆鈳幆鈳幆鈳幆鈳幆鈳幆[3/3]鈳?
+鈳幆鈳幆鈳幆 Unhandled Errors 鈳幆鈳幆鈳幆
+
+Vitest caught 3 unhandled errors during the test run.
+This might cause false positive tests. Resolve unhandled errors to make sure your tests are not affected.
+
+鈳幆鈳幆鈳?Uncaught Exception 鈳幆鈳幆鈳?Error: useAuth must be used inside AuthProvider
+ 鉂?useAuth src/auth/AuthContext.tsx:99:21
+     97| export function useAuth(): AuthContextValue {
+     98|   const value = useContext(AuthContext);
+     99|   if (!value) throw new Error("useAuth must be used inside AuthProvide鈥?       |                     ^
+    100|   return value;
+    101| }
+ 鉂?UserMenu src/components/UserMenu.tsx:6:16
+ 鉂?Object.react_stack_bottom_frame node_modules/react-dom/cjs/react-dom-client.development.js:28571:20
+ 鉂?renderWithHooks node_modules/react-dom/cjs/react-dom-client.development.js:8030:22
+ 鉂?updateFunctionComponent node_modules/react-dom/cjs/react-dom-client.development.js:10569:19
+ 鉂?beginWork node_modules/react-dom/cjs/react-dom-client.development.js:12205:18
+ 鉂?runWithFiberInDEV node_modules/react-dom/cjs/react-dom-client.development.js:1048:13
+ 鉂?performUnitOfWork node_modules/react-dom/cjs/react-dom-client.development.js:19176:22
+ 鉂?workLoopSync node_modules/react-dom/cjs/react-dom-client.development.js:19004:41
+ 鉂?renderRootSync node_modules/react-dom/cjs/react-dom-client.development.js:18985:11
+
+This error originated in "src/pages/WorkspacePage.test.tsx" test file. It doesn't mean the error was thrown inside the file itself, but while it was running.
+The last test to run before this error was "does not let a delayed Load Latest workspace GET overwrite a newer saved edit". This means either:
+- the error was thrown while Vitest was running this test, or
+- the error was thrown after the test completed, and this was the most recent test at that point.
+
+鈳幆鈳幆鈳?Uncaught Exception 鈳幆鈳幆鈳?Error: useAuth must be used inside AuthProvider
+ 鉂?useAuth src/auth/AuthContext.tsx:99:21
+     97| export function useAuth(): AuthContextValue {
+     98|   const value = useContext(AuthContext);
+     99|   if (!value) throw new Error("useAuth must be used inside AuthProvide鈥?       |                     ^
+    100|   return value;
+    101| }
+ 鉂?UserMenu src/components/UserMenu.tsx:6:16
+ 鉂?Object.react_stack_bottom_frame node_modules/react-dom/cjs/react-dom-client.development.js:28571:20
+ 鉂?renderWithHooks node_modules/react-dom/cjs/react-dom-client.development.js:8030:22
+ 鉂?updateFunctionComponent node_modules/react-dom/cjs/react-dom-client.development.js:10569:19
+ 鉂?beginWork node_modules/react-dom/cjs/react-dom-client.development.js:12205:18
+ 鉂?runWithFiberInDEV node_modules/react-dom/cjs/react-dom-client.development.js:1048:13
+ 鉂?performUnitOfWork node_modules/react-dom/cjs/react-dom-client.development.js:19176:22
+ 鉂?workLoopSync node_modules/react-dom/cjs/react-dom-client.development.js:19004:41
+ 鉂?renderRootSync node_modules/react-dom/cjs/react-dom-client.development.js:18985:11
+
+This error originated in "src/pages/WorkspacePage.test.tsx" test file. It doesn't mean the error was thrown inside the file itself, but while it was running.
+The last test to run before this error was "ignores delayed success and error responses from a previous project after navigating". This means either:
+- the error was thrown while Vitest was running this test, or
+- the error was thrown after the test completed, and this was the most recent test at that point.
+
+鈳幆鈳幆鈳?Uncaught Exception 鈳幆鈳幆鈳?Error: useAuth must be used inside AuthProvider
+ 鉂?useAuth src/auth/AuthContext.tsx:99:21
+     97| export function useAuth(): AuthContextValue {
+     98|   const value = useContext(AuthContext);
+     99|   if (!value) throw new Error("useAuth must be used inside AuthProvide鈥?       |                     ^
+    100|   return value;
+    101| }
+ 鉂?UserMenu src/components/UserMenu.tsx:6:16
+ 鉂?Object.react_stack_bottom_frame node_modules/react-dom/cjs/react-dom-client.development.js:28571:20
+ 鉂?renderWithHooks node_modules/react-dom/cjs/react-dom-client.development.js:8030:22
+ 鉂?updateFunctionComponent node_modules/react-dom/cjs/react-dom-client.development.js:10569:19
+ 鉂?beginWork node_modules/react-dom/cjs/react-dom-client.development.js:12205:18
+ 鉂?runWithFiberInDEV node_modules/react-dom/cjs/react-dom-client.development.js:1048:13
+ 鉂?performUnitOfWork node_modules/react-dom/cjs/react-dom-client.development.js:19176:22
+ 鉂?workLoopSync node_modules/react-dom/cjs/react-dom-client.development.js:19004:41
+ 鉂?renderRootSync node_modules/react-dom/cjs/react-dom-client.development.js:18985:11
+
+This error originated in "src/pages/WorkspacePage.test.tsx" test file. It doesn't mean the error was thrown inside the file itself, but while it was running.
+The last test to run before this error was "does not let an older delayed poll response overwrite a newer poll response". This means either:
+- the error was thrown while Vitest was running this test, or
+- the error was thrown after the test completed, and this was the most recent test at that point.
+鈳幆鈳幆鈳幆鈳幆鈳幆鈳幆鈳幆鈳幆鈳幆鈳幆鈳幆鈳幆鈳幆鈳幆鈳幆
+
+
+ Test Files  1 failed (1)
+      Tests  3 failed (3)
+     Errors  3 errors
+   Start at  21:39:06
+   Duration  9.72s (environment 41%, tests 35%, setup 14%, import 7%, transform 4%)
+
+exit=1 end=2026-12-15T21:39:16.5832463+08:00
