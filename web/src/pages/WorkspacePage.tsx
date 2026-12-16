@@ -123,6 +123,7 @@ export function WorkspacePage({ meta }: Props) {
   const [playheadUs, setPlayheadUs] = useState(0);
   const resyncStreakRef = useRef(0);
   const saveLock = useRef(false);
+  const queuedStageRef = useRef<{ projectId: string; target: StageId; force: boolean } | null>(null);
   const activeProjectIdRef = useRef<string | undefined>(projectId);
   activeProjectIdRef.current = projectId;
   const workspaceRequestSeq = useRef(0);
@@ -141,6 +142,7 @@ export function WorkspacePage({ meta }: Props) {
     setSelectedTimelineClip(null);
     setPlayheadUs(0);
     resyncStreakRef.current = 0;
+    queuedStageRef.current = null;
   }, [projectId]);
 
   useEffect(() => {
@@ -314,7 +316,14 @@ export function WorkspacePage({ meta }: Props) {
   }, [projectId, loadState.status, project?.project_revision, shouldPoll, resyncTick]);
 
   async function changeStage(target: StageId, force = false) {
-    if (!project || !requestedStage || saveLock.current || loadState.status !== "ready" || workflowBusy) return;
+    if (!project || !requestedStage) return;
+    if (saveLock.current || loadState.status !== "ready" || workflowBusy) {
+      // A pointer event can already be queued when initialization acquires its
+      // lock, before React paints the disabled button. Retain that explicit
+      // navigation intent instead of silently swallowing the user's click.
+      queuedStageRef.current = { projectId: project.project_id, target, force };
+      return;
+    }
     if (!force && target === requestedStage && project.active_stage === target) return;
     saveLock.current = true;
     setSaveState({ status: "saving", message: null, currentRevision: null, target });
@@ -339,6 +348,14 @@ export function WorkspacePage({ meta }: Props) {
       saveLock.current = false;
     }
   }
+
+  useEffect(() => {
+    const queued = queuedStageRef.current;
+    if (!queued || queued.projectId !== projectId || saveLock.current
+      || workflowBusy || loadState.status !== "ready") return;
+    queuedStageRef.current = null;
+    void changeStage(queued.target, queued.force);
+  }, [projectId, requestedStage, project?.project_revision, saveState.status, workflowBusy, loadState.status]);
 
   if (!projectId || !requestedStage) {
     return (
