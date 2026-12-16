@@ -253,7 +253,7 @@ def test_du07_crossfade_overlap_real_mix_linear_weights_and_no_drift(tmp_path, m
             assert (audio["codec_name"], int(audio["sample_rate"]), int(audio["channels"])) == ("aac", 48_000, 2)
             assert float(probe["format"]["duration"]) == pytest.approx(4.0, abs=0.07)
             pcm = _decode_f32(output)
-            assert len(pcm) >= 192_000 - 2048
+            assert len(pcm) == 192_000
             full_a = _tone_amplitude(output, start_s=1.0, duration_s=0.2, frequency=440)
             full_b = _tone_amplitude(output, start_s=2.7, duration_s=0.2, frequency=880)
             assert full_a > 1000 and full_b > 1000

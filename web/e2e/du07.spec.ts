@@ -43,10 +43,35 @@ function rms(pcm: Float32Array, startS: number, endS: number): number {
 }
 
 function maxDifferent(left: Float32Array, right: Float32Array): number {
-  const length = Math.min(left.length, right.length);
+  if (left.length !== right.length) return Number.POSITIVE_INFINITY;
   let worst = 0;
-  for (let i = 0; i < length; i++) worst = Math.max(worst, Math.abs(left[i] - right[i]));
+  for (let i = 0; i < left.length; i++) worst = Math.max(worst, Math.abs(left[i] - right[i]));
   return worst;
+}
+
+function assertExactAacPackets(path: string, expectedSamples: number): Record<string, unknown> {
+  const packets = JSON.parse(execFileSync("ffprobe", [
+    "-v", "error", "-select_streams", "a:0", "-show_packets",
+    "-show_entries", "packet=pts,duration:packet_side_data=skip_samples,discard_padding",
+    "-of", "json", path,
+  ], { encoding: "utf8" })).packets as Array<Record<string, any>>;
+  const dataPackets = Math.ceil(expectedSamples / 1024);
+  expect(packets).toHaveLength(dataPackets + 1);
+  expect(Number(packets[0].pts)).toBe(-1024);
+  expect(Number(packets[0].duration)).toBe(1024);
+  const firstSide = packets[0].side_data_list?.[0] ?? {};
+  expect(Number(firstSide.skip_samples ?? 0)).toBe(1024);
+  expect(Number(firstSide.discard_padding ?? 0)).toBe(0);
+  const expectedDiscard = dataPackets * 1024 - expectedSamples;
+  for (let index = 1; index < packets.length; index++) {
+    expect(Number(packets[index].pts)).toBe(index * 1024);
+    expect(Number(packets[index].duration)).toBe(1024);
+    const side = packets[index].side_data_list?.[0] ?? {};
+    expect(Number(side.skip_samples ?? 0)).toBe(0);
+    expect(Number(side.discard_padding ?? 0)).toBe(index === packets.length - 1 ? expectedDiscard : 0);
+  }
+  return { expectedSamples, dataPackets, packetCount: packets.length,
+    firstPts: Number(packets[0].pts), lastPts: Number(packets[packets.length - 1].pts), expectedDiscard };
 }
 
 test("DU07 GUI audio fades + L/J-cut + crossfade real preview/export/undo", async ({ page }, testInfo) => {
@@ -163,6 +188,11 @@ test("DU07 GUI audio fades + L/J-cut + crossfade real preview/export/undo", asyn
   expect(previewProbe.streams.find((s: any) => s.codec_type === "video")).toMatchObject({
     codec_name: "h264", pix_fmt: "yuv420p", width: 640, height: 360,
   });
+  expect(previewProbe.streams.find((s: any) => s.codec_type === "audio")).toMatchObject({
+    codec_name: "aac", sample_rate: "48000", channels: 2, initial_padding: 1024,
+  });
+  expect(Number(previewProbe.streams.find((s: any) => s.codec_type === "audio").duration_ts)).toBe(240000);
+  const previewPackets = assertExactAacPackets(previewPath, 240000);
   expect(state.artifacts).toHaveLength(0);
 
   // Formal export real artifact, hash verified.
@@ -181,18 +211,25 @@ test("DU07 GUI audio fades + L/J-cut + crossfade real preview/export/undo", asyn
   expect(finalProbe.streams.find((s: any) => s.codec_type === "video")).toMatchObject({
     codec_name: "h264", pix_fmt: "yuv420p", width: 1280, height: 720,
   });
+  expect(finalProbe.streams.find((s: any) => s.codec_type === "audio")).toMatchObject({
+    codec_name: "aac", sample_rate: "48000", channels: 2, initial_padding: 1024,
+  });
+  expect(Number(finalProbe.streams.find((s: any) => s.codec_type === "audio").duration_ts)).toBe(240000);
+  const finalPackets = assertExactAacPackets(finalPath, 240000);
   execFileSync("ffmpeg", ["-v", "error", "-xerror", "-i", finalPath, "-f", "null", "-"], { stdio: "pipe" });
   const previewPcm = audioPcm(previewPath), finalPcm = audioPcm(finalPath);
+  expect(previewPcm.length).toBe(240000 * 2);
+  expect(finalPcm.length).toBe(240000 * 2);
   const previewRms = { start: rms(previewPcm, 0, 0.04), middle: rms(previewPcm, 0.8, 1.2), end: rms(previewPcm, 4.8, 5) };
   const finalRms = { start: rms(finalPcm, 0, 0.04), middle: rms(finalPcm, 0.8, 1.2), end: rms(finalPcm, 4.8, 5) };
   expect(finalRms.start).toBeLessThan(finalRms.middle * 0.35);
   expect(finalRms.end).toBeLessThan(finalRms.middle * 0.1);
   expect(Math.abs(finalRms.middle - previewRms.middle)).toBeLessThan(0.005);
-  expect(Math.abs(previewPcm.length - finalPcm.length) / 2).toBeLessThanOrEqual(1024);
-  expect(maxDifferent(previewPcm, finalPcm)).toBeLessThan(0.005);
+  expect(maxDifferent(previewPcm, finalPcm)).toBeLessThan(0.00001);
   const metrics = { previewPath, finalPath, previewSha: createHash("sha256").update(previewBytes).digest("hex"),
     finalSha: artifact.content_hash, previewProbe, finalProbe, previewRms, finalRms,
-    previewPcmSamples: previewPcm.length / 2, finalPcmSamples: finalPcm.length / 2, timeline: state.timeline };
+    previewPcmSamples: previewPcm.length / 2, finalPcmSamples: finalPcm.length / 2,
+    previewPackets, finalPackets, timeline: state.timeline };
   writeFileSync(join(mediaDirectory, "du07-audio-metrics.json"), JSON.stringify(metrics, null, 2));
   await testInfo.attach("du07-audio-metrics", { body: JSON.stringify(metrics, null, 2), contentType: "application/json" });
 

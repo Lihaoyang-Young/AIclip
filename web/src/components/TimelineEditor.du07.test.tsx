@@ -160,6 +160,44 @@ describe("DU-07 audio fade and crossfade GUI commands", () => {
     ]);
   });
 
+  it("preserves external non-boundary fade start when its duration is unchanged", async () => {
+    const user = userEvent.setup();
+    const nonBoundary = [{ registry_id: "fade_in" as const, version: 1 as const,
+      params: { start_us: 300_000, duration_us: 200_000 }, keyframes: [] }];
+    await setup(timelineFixture(1, true, nonBoundary), user);
+    expect(screen.getByLabelText("音频淡入（秒）")).toHaveValue(0.2);
+    expect(screen.getByRole("status")).toHaveTextContent("非首尾淡变");
+    // Unchanged save is a no-op; it must not silently move start 300000 -> 0.
+    await user.click(screen.getByRole("button", { name: "保存音频淡入淡出" }));
+    expect(editTimeline).not.toHaveBeenCalled();
+    // Saving another fade only must not re-emit/move the existing non-boundary fade_in.
+    await user.clear(screen.getByLabelText("音频淡出（秒）"));
+    await user.type(screen.getByLabelText("音频淡出（秒）"), "0.25");
+    vi.mocked(editTimeline).mockResolvedValueOnce(responseFor(timelineFixture(2, true, nonBoundary)));
+    await user.click(screen.getByRole("button", { name: "保存音频淡入淡出" }));
+    await waitFor(() => expect(editTimeline).toHaveBeenCalledTimes(1));
+    expect(vi.mocked(editTimeline).mock.calls[0][1].commands).toEqual([
+      { type: "set_effect", clip_id: "c1", effect: { registry_id: "fade_out", version: 1,
+        params: { start_us: 1_750_000, duration_us: 250_000 }, keyframes: [] } },
+    ]);
+  });
+
+  it("reanchors only when the non-boundary fade duration is explicitly changed", async () => {
+    const user = userEvent.setup();
+    const nonBoundary = [{ registry_id: "fade_in" as const, version: 1 as const,
+      params: { start_us: 300_000, duration_us: 200_000 }, keyframes: [] }];
+    await setup(timelineFixture(1, true, nonBoundary), user);
+    await user.clear(screen.getByLabelText("音频淡入（秒）"));
+    await user.type(screen.getByLabelText("音频淡入（秒）"), "0.3");
+    vi.mocked(editTimeline).mockResolvedValueOnce(responseFor(timelineFixture(2, true, nonBoundary)));
+    await user.click(screen.getByRole("button", { name: "保存音频淡入淡出" }));
+    await waitFor(() => expect(editTimeline).toHaveBeenCalledTimes(1));
+    expect(vi.mocked(editTimeline).mock.calls[0][1].commands).toEqual([
+      { type: "set_effect", clip_id: "c1", effect: { registry_id: "fade_in", version: 1,
+        params: { start_us: 0, duration_us: 300_000 }, keyframes: [] } },
+    ]);
+  });
+
   it("disables crossfade with no adjacent audio and validates overlap bounds", async () => {
     const user = userEvent.setup();
     const timeline = timelineFixture(1, false);

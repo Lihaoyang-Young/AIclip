@@ -532,10 +532,11 @@ class TimelineRenderer:
     ) -> None:
         sample_rate = timeline.audio_sample_rate
         total_samples = max(1, (quantized_duration_us(timeline) * sample_rate + 500_000) // 1_000_000)
-        args = ["-hide_banner", "-loglevel", "error", "-xerror", "-i", str(base)]
         if audio:
+            mix_path = cwd / "audio-mix.wav"
+            mix_args = ["-hide_banner", "-loglevel", "error", "-xerror", "-y"]
             for path, _ in audio:
-                args.extend(["-i", str(path)])
+                mix_args.extend(["-i", str(path)])
             filters = []
             labels = []
             for index, (_, clip) in enumerate(audio):
@@ -546,7 +547,7 @@ class TimelineRenderer:
                 )
                 label = f"a{index}"
                 filters.append(
-                    f"[{index + 1}:a]adelay={start_samples}S:all=1,"
+                    f"[{index}:a]adelay={start_samples}S:all=1,"
                     f"apad=whole_len={end_samples},atrim=end_sample={end_samples},"
                     f"asetpts=PTS-STARTPTS[{label}]"
                 )
@@ -556,10 +557,20 @@ class TimelineRenderer:
                 f"apad=whole_len={total_samples},atrim=end_sample={total_samples},"
                 "alimiter=limit=0.95:level=0:latency=1[mix]"
             )
-            args.extend(["-filter_complex", ";".join(filters), "-map", "[mix]"])
+            # Render exact mixed PCM first: direct filtergraph->AAC packaging with
+            # alimiter latency=1 can emit a non-deterministic trailing PTS gap/short decode.
+            mix_args.extend([
+                "-filter_complex", ";".join(filters), "-map", "[mix]",
+                "-c:a", "pcm_f32le", "-ar", str(sample_rate), "-ac", "2", str(mix_path),
+            ])
+            _run("ffmpeg", "混合Timeline音频", mix_args, cancel_event=context.cancel_event)
+            context.check(progress=0.85)
+            args = ["-hide_banner", "-loglevel", "error", "-xerror", "-y",
+                    "-i", str(base), "-i", str(mix_path), "-map", "0:v:0", "-map", "1:a:0"]
         else:
-            args.extend(["-f", "lavfi", "-i", f"anullsrc=r={sample_rate}:cl=stereo", "-map", "1:a:0"])
-        args.extend(["-map", "0:v:0"])
+            args = ["-hide_banner", "-loglevel", "error", "-xerror", "-y", "-i", str(base),
+                    "-f", "lavfi", "-i", f"anullsrc=r={sample_rate}:cl=stereo",
+                    "-map", "1:a:0", "-map", "0:v:0"]
         if vtt is not None:
             args.extend(["-vf", _subtitles_filter(vtt), "-c:v", "libx264", "-preset", "veryfast", "-crf", "20"])
         else:

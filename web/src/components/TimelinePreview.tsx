@@ -60,7 +60,7 @@ export function TimelinePreview({ timeline, assets, onPlayheadChange }: { timeli
   const currentAsset = assets.find((asset) => asset.asset_id === currentVideo?.asset_id);
   const currentProxy = currentAsset ? proxyAssets.has(currentAsset.asset_id) : false;
   const values = effectValues(currentVideo?.effects, playhead - (currentVideo?.timeline_start ?? 0));
-  const approximate = videoClips.some((clip) => (clip.effects ?? []).some((e) => e.registry_id === "transform"))
+  const approximate = videoClips.some((clip) => (clip.effects ?? []).some((e) => ["transform", "fade_in", "fade_out"].includes(e.registry_id)))
     || audioClips.some((clip) => (clip.effects ?? []).some((e) => ["volume", "fade_in", "fade_out"].includes(e.registry_id)));
   const complex = (timeline.transitions ?? []).some((t) => t.type === "cross_dissolve" || t.type === "fade_black")
     || timeline.tracks.some((track) => track.kind === "audio"

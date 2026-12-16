@@ -229,8 +229,11 @@ def registry() -> dict[str, Any]:
             "units": {key: ("microseconds" if key.endswith("_us") else
                             "canvas_fraction" if key.startswith(("position", "crop")) else "ratio")
                       for key in model.model_fields},
-            "preview": "approximate" if name in DEFAULTS else "immediate",
-            "renderer": "ffmpeg-du06", "tests": ["tests/p3/test_du06.py"],
+            "preview": "approximate",
+            "renderer": "ffmpeg-du06-du07" if name in {"fade_in", "fade_out"} else "ffmpeg-du06",
+            "tests": ["tests/p3/test_du06.py"] + (
+                ["tests/p3/test_du07.py"] if name in {"fade_in", "fade_out"} else []
+            ),
         } for name, model in PARAM_MODELS.items()],
         "transitions": [
             {"id": name, "preview": "rendered" if name in {"cross_dissolve", "fade_black"} else "immediate",

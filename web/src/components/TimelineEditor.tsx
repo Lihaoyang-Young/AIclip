@@ -79,11 +79,28 @@ function assetName(assets: Asset[], id: string | null): string {
   return assets.find((asset) => asset.asset_id === id)?.display_name ?? "独立字幕";
 }
 
-function fadeSeconds(clip: Clip, registryId: "fade_in" | "fade_out"): string {
+function fadeParameters(clip: Clip, registryId: "fade_in" | "fade_out"): { startUs: number; durationUs: number } | null {
   const effect = clip.effects?.find((item) => item.registry_id === registryId);
-  if (!effect) return "0.000";
-  const value = Number((effect.params as Record<string, unknown> | undefined)?.duration_us ?? 0);
-  return Number.isFinite(value) && value > 0 ? seconds(value) : "0.000";
+  if (!effect) return null;
+  const params = effect.params as Record<string, unknown> | undefined;
+  const durationUs = Number(params?.duration_us ?? 1_000_000);
+  const startUs = Number(params?.start_us ?? 0);
+  return Number.isFinite(startUs) && Number.isFinite(durationUs) && durationUs >= 0
+    ? { startUs, durationUs } : null;
+}
+
+function fadeSeconds(clip: Clip, registryId: "fade_in" | "fade_out"): string {
+  const existing = fadeParameters(clip, registryId);
+  return existing && existing.durationUs > 0 ? seconds(existing.durationUs) : "0.000";
+}
+
+function hasNonBoundaryFade(clip: Clip): boolean {
+  return (["fade_in", "fade_out"] as const).some((registryId) => {
+    const existing = fadeParameters(clip, registryId);
+    if (!existing || existing.durationUs <= 0) return false;
+    const boundaryStart = registryId === "fade_in" ? 0 : clip.duration_us - existing.durationUs;
+    return existing.startUs !== boundaryStart;
+  });
 }
 
 function audioFadeCommands(clip: Clip, fadeIn: string, fadeOut: string): { commands: TimelineCommand[]; error?: string } {
@@ -97,12 +114,15 @@ function audioFadeCommands(clip: Clip, fadeIn: string, fadeOut: string): { comma
   }
   const commands: TimelineCommand[] = [];
   for (const [registryId, duration] of [["fade_in", fadeInUs], ["fade_out", fadeOutUs]] as const) {
-    const existing = clip.effects?.some((effect) => effect.registry_id === registryId) ?? false;
+    const existing = fadeParameters(clip, registryId);
     if (duration === 0) {
       if (existing) commands.push({ type: "remove_effect", clip_id: clip.id, registry_id: registryId });
       continue;
     }
-    const startUs = registryId === "fade_in" ? 0 : clip.duration_us - duration;
+    const boundaryStart = registryId === "fade_in" ? 0 : clip.duration_us - duration;
+    // Preserve an externally-authored non-boundary start when its duration is unchanged.
+    const startUs = existing && existing.durationUs === duration ? existing.startUs : boundaryStart;
+    if (existing && existing.startUs === startUs && existing.durationUs === duration) continue;
     commands.push({
       type: "set_effect", clip_id: clip.id,
       effect: { registry_id: registryId, version: 1, params: { start_us: startUs, duration_us: duration }, keyframes: [] },
@@ -519,6 +539,7 @@ export function TimelineEditor({ workspace, disabled, onRefresh, onBusyChange, o
   const videoIndex = selected && videoTrack ? sortedClips(videoTrack).findIndex((clip) => clip.id === selected.clip.id) : -1;
   const selectedAudioOrder = selected?.track.kind === "audio" ? sortedClips(selected.track) : [];
   const nextAudioClip = selected ? selectedAudioOrder[selectedAudioOrder.findIndex((clip) => clip.id === selected.clip.id) + 1] : undefined;
+  const selectedNonBoundaryFade = selected?.track.kind === "audio" && hasNonBoundaryFade(selected.clip);
 
   return (
     <section className="timeline-panel timeline-editor" aria-label="多轨时间轴">
@@ -652,6 +673,7 @@ export function TimelineEditor({ workspace, disabled, onRefresh, onBusyChange, o
                 <label>交叉淡化（秒）<input aria-label="交叉淡化（秒）" type="number" min={0} step={0.05} value={crossfade} disabled={controlsDisabled} onChange={(event) => setCrossfade(event.target.value)} /></label>
                 <button className="button button-secondary" type="button" disabled={controlsDisabled || !nextAudioClip} title={nextAudioClip ? "与同轨紧邻下一段形成等幅线性交叉淡化" : "当前音频轨没有下一段"} onClick={() => void applyCrossfade()}>与下一段交叉淡化</button>
                 <p className="audio-cut-hint">J/L Cut：把“联动规则”设为“仅编辑当前轨”，再用上方成片位置/裁切提前或延后当前音频、延展音尾；画面与字幕不变，音频不得超过素材源区间。</p>
+                {selectedNonBoundaryFade && <p className="audio-cut-hint" role="status">检测到已有非首尾淡变：不改该淡变时长保存会保留原起点；修改时长会按片段首尾重新锚定。</p>}
               </div>}
               <div className="clip-command-row">
                 {selected.track.role === "video" && <>
