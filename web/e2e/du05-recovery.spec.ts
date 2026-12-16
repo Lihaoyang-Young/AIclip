@@ -30,6 +30,7 @@ test("F02 recovered detached video captions follow GUI linked move/delete and un
     return w.timeline?.metadata.legacy_subtitles_pending;
   }, { timeout: 30_000 }).toBe(false);
   const restored = await workspace();
+  await expect(page.locator(".timeline-toolbar")).toContainText(`Timeline revision ${restored.timeline.revision}`);
   const cue = clips(restored, "subtitle").find((s: any) => s.timeline_start === 0);
   expect(cue.linked_group_id).toBeTruthy();
   for (const old of seed.old_audio) {
@@ -55,7 +56,7 @@ test("F02 recovered detached video captions follow GUI linked move/delete and un
   const media = join(mkdtempSync(join(tmpdir(), "f02-browser-")), "moved.mp4");
   writeFileSync(media, await (await page.request.get(artifact.download_url)).body());
   execFileSync("ffmpeg", ["-v", "error", "-xerror", "-i", media, "-f", "null", "-"]);
-  const pixels = execFileSync("ffmpeg", ["-v", "error", "-ss", ".2", "-i", media, "-frames:v", "1", "-pix_fmt", "rgb24", "-f", "rawvideo", "-"], { maxBuffer: 8 * 1024 * 1024 });
+  const pixels = execFileSync("ffmpeg", ["-v", "error", "-ss", "0.2", "-i", media, "-frames:v", "1", "-pix_fmt", "rgb24", "-f", "rawvideo", "-"], { maxBuffer: 8 * 1024 * 1024 });
   expect(pixels.every((value) => value < 5)).toBe(true);
   await page.getByRole("button", { name: /视频 V1 f02-blue\.mp4 1\.000秒/ }).click();
   page.once("dialog", (dialog) => void dialog.accept());
@@ -71,5 +72,6 @@ test("F02 recovered detached video captions follow GUI linked move/delete and un
   await page.reload();
   await expect(page.getByRole("button", { name: /视频 V1 f02-blue\.mp4 2\.000秒/ })).toBeVisible();
   expect(clips(await workspace(), "original")).toEqual(oldAudio);
+  await testInfo.attach("f02-browser", { body: await page.screenshot({ fullPage: true }), contentType: "image/png" });
   await testInfo.attach("f02-states", { body: JSON.stringify({ restored, moved, deleted, job, media }), contentType: "application/json" });
 });
