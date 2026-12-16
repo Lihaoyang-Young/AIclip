@@ -1,6 +1,6 @@
 # 第三阶段需求追踪矩阵
 
-当前核对：HC04与[HC05](evidence/DU-05/hc05-confirmed-20261216/human.md)均有组员明确人类通过回执；HC05最终0cf8541真实Qwen裁切通过但PR24未合并、CI待结果，最终候选全量与ASR边界保留。HC06草稿PR25未过且当前冲突。R031固定77a1e0a/16ac1aa已完成Developer实现与本地95/web100/E2E2，独立Reviewer复核中，不签AT031/DU07/HC07。用户明确继续本地DU08，已从16ac1aa建立隔离分支，R032～034尚未通过。
+当前R031固定工程通过：c09a311/8e1c059经原Reviewer R2 091067a复核，原PRE01/UI01关闭；22+5/web102/E2E2与独立资源/媒体审计通过，仅R031范围，完整DU07/AT031/听感/HC07未签。DU08本地a9ca5fa完成五转场、速度联动、动态rotate/color/blur、4层上限/PIP/原声选择/层序及最小GUI，合并R031修复efa4392；6后端和39前端定向通过，R032～034完整边界/累计/独立Review/HC08仍未通过。
 
 最新R030独立R2 2103d56通过固定efe004b，P001～003关闭（有效45项分两次、web97/check、严格E2E1和真实完整PCM/packet/0延迟）；仅最短产品切片范围，非完整AT/DU07/HC。R031仅最小接入D1中、未开启产品处理，详见[恢复记录](evidence/RECOVERY_20261216.md)。
 

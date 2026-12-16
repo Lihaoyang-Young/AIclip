@@ -1,25 +1,24 @@
 {
-  "status": "local_du07_r031_independent_review_plus_du08_development",
+  "status": "r031_fixed_scope_independently_passed_local_du08_development",
   "authority": "RESUME_SERIAL_20261216.md and user 2026-12-16 continue local DU07/DU08",
-  "supersedes_execution_state": "PAUSE_STATE_20261216.json",
   "max_active_subagents": 1,
   "main_development_during_child_review": true,
   "parallel_bulk_test_suites": false,
   "collaboration_model": "deepseek/deepseek-flash",
   "automation_restart_authorized": false,
   "queue": [
-    "DU05 HC05 explicitly passed by yi-1127 on PR24 candidate0cf8541 including real Qwen trim; PR open unmerged and CI pending",
-    "DU06 db0c88f engineering scope converged; HC06 Draft PR25 not passed and currently conflicting after HC05 base advanced",
-    "DSP module independently passed at163a503/evidencee7a6587; R030 product slice efe004b independently passed at2103d56",
-    "R031 fixed product/tests77a1e0a and evidence16ac1aa; Developer95/web100/R031E2E1/R030E2E1 logs archived; no independent pass yet",
-    "Single active DeepSeek Reviewer ses_d83645471ffeCuYhCV7dnhiPLQ independently reviews fixed R031 in an isolated worktree",
-    "Main session develops DU08 locally in feat/phase3-du08-local-20261216 from16ac1aa; R031 findings take priority and require later integration",
-    "No DU09/DU10 changes, no main merge, no public deployment, no paid Provider calls"
+    "HC04 and HC05 explicitly passed by teammate; PR24 open unmerged CI pending, HC06 Draft PR25 conflicting and not passed",
+    "R031 original R1 0da9f98 rejected PRE01 Medium/UI01 Low; fixed c09a311/8e1c059 independently passed R2 091067a",
+    "R2 independent22 R031+5 R030+web102+R031/R030 E2E2 plus original and six resource probes and media audits passed; scope limits retained",
+    "DU07 full cumulative regression, real listening and HC07 remain incomplete; DSP245/full roots/other E2E not rerun",
+    "DU08 local a9ca5fa implements five transitions speed/retime dynamic rotate/color/blur bounded four-layer PIP/audio choice/z-order and GUI",
+    "DU08 merge efa4392 incorporates reviewed R031 fixes; six backend and39 targeted web tests pass; full cumulative/independent review pending",
+    "No active subagent at checkpoint; next DU08 real E2E/cumulative review; no DU09/DU10 changes, main merge or deployment"
   ],
   "other_existing_workers": "remain_paused",
   "human_checkpoints": {
-    "HC04": "passed_by_explicit_teammate_comment_on_PR23_candidate_0fd0bae",
-    "HC05": "passed_by_explicit_teammate_comment_on_PR24_candidate_0cf8541_PR_open_CI_pending",
+    "HC04": "passed_PR23_0fd0bae",
+    "HC05": "passed_PR24_0cf8541_open_unmerged_CI_pending",
     "HC06": "not_passed_Draft_PR25_conflicting",
     "HC07_HC08": "deferred_not_passed"
   }
