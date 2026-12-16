@@ -42,6 +42,9 @@ PROTECTED_PROPERTIES: tuple[str, ...] = (
     "asset_id", "source_in", "source_out", "timeline_start",
     "duration_us", "volume", "muted", "text",
 ) + EFFECT_PROPERTIES + POLICY_PROPERTIES
+# Exact-scope approval must be able to cover every protected field on every
+# clip (MAX_CLIPS * len(PROTECTED_PROPERTIES)); never a blanket grant.
+MAX_AUTHORIZATION_GRANTS = MAX_CLIPS * len(PROTECTED_PROPERTIES)
 
 
 class IRModel(BaseModel):
@@ -209,7 +212,7 @@ class AgentContext(IRModel):
 
 class TimelineHistoryEntry(IRModel):
     transaction_id: str
-    kind: Literal["manual", "agent", "undo", "redo"]
+    kind: Literal["manual", "agent", "undo", "redo", "recovery"]
     actor_id: str
     summary: str = ""
     commands: list[str] = Field(default_factory=list)

@@ -7,15 +7,14 @@ import {
   createAuthorization,
   retryJob,
   type AgentContext,
+  type AuthorizationCreateRequest,
   type Job,
   type Workspace,
 } from "../api/client";
 import type { Timeline } from "../api/contracts";
 import type { TimelineSelection } from "./TimelineEditor";
 
-type ProtectedProperty =
-  | "asset_id" | "source_in" | "source_out" | "timeline_start"
-  | "duration_us" | "volume" | "muted" | "text";
+type ProtectedProperty = AuthorizationCreateRequest["grants"][number]["property"];
 
 type ProposalConflict = {
   clip_id: string;
@@ -49,6 +48,7 @@ type Props = {
   selection: TimelineSelection | null;
   playheadUs: number;
   disabled: boolean;
+  projectRevision?: number;
   onRefresh: () => Promise<Workspace>;
 };
 
@@ -61,6 +61,9 @@ const PROPERTY_LABELS: Record<string, string> = {
   volume: "音量",
   muted: "静音",
   text: "文字",
+  transition: "镜头转场",
+  audio_gain_policy: "实际音量策略（含音量曲线与关联转场）",
+  visual_opacity_policy: "实际透明度策略（含曲线、渐变与转场）",
 };
 
 function clock(value: number): string {
@@ -93,7 +96,7 @@ function latestAgentJob(workspace: Workspace): Job | null {
 }
 
 export function AgentAssistant({
-  workspace, stageLabel, timeline, selection, playheadUs, disabled, onRefresh,
+  workspace, stageLabel, timeline, selection, playheadUs, disabled, onRefresh, projectRevision,
 }: Props) {
   const [instruction, setInstruction] = useState("");
   const [removedChips, setRemovedChips] = useState<Set<string>>(new Set());
@@ -105,6 +108,7 @@ export function AgentAssistant({
   const [adjacentFor, setAdjacentFor] = useState<string | null>(null);
 
   const projectId = workspace.project.project_id;
+  const expectedProjectRevision = projectRevision ?? workspace.project.project_revision;
   useEffect(() => {
     setInstruction("");
     setRemovedChips(new Set());
@@ -165,7 +169,7 @@ export function AgentAssistant({
       const created = await createAgentTask(projectId, {
         instruction: instruction.trim(),
         context,
-        expected_revision: workspace.project.project_revision,
+        expected_revision: expectedProjectRevision,
         idempotency_key: `agent-${crypto.randomUUID()}`,
       });
       setNotice(created.created
@@ -176,6 +180,7 @@ export function AgentAssistant({
     } catch (cause) {
       const conflict = cause instanceof ApiError && cause.status === 409;
       setError(`${cause instanceof Error ? cause.message : "提交 AI 请求失败。"}${conflict ? " 请确认上下文与最新 revision 后重试。" : ""}`);
+      if (conflict) await onRefresh().catch(() => undefined);
     } finally {
       setSending(false);
     }
@@ -232,7 +237,7 @@ export function AgentAssistant({
     setError(null);
     try {
       await retryJob(projectId, job.job_id, {
-        expected_revision: workspace.project.project_revision,
+        expected_revision: expectedProjectRevision,
         idempotency_key: `agent-retry-${crypto.randomUUID()}`,
       });
       setNotice("已重试 AI 任务，将按当前时间轴重新校验。");

@@ -7,6 +7,7 @@ import {
   getTimeline,
   getTimelineHistory,
   previewTimelineCommands,
+  workspaceEffectRegistry,
   recoverTimelineSubtitles,
   type Asset,
   type Workspace,
@@ -490,6 +491,7 @@ export function TimelineEditor({ workspace, disabled, onRefresh, onBusyChange, o
             <div className="clip-inspector" onChange={() => { inspectorDirtyRef.current = true; }}>
               <div className="inspector-heading"><Scissors size={16} /><strong>{selected.track.name} · {selected.clip.text ?? assetName(workspace.assets, selected.clip.asset_id)}</strong><code>{selected.clip.id}</code></div>
               {selected.track.kind !== "subtitle" && <EffectsInspector key={selected.clip.id}
+                workspaceRegistry={workspaceEffectRegistry(workspace)}
                 timeline={timeline} clip={selected.clip} kind={selected.track.kind} disabled={controlsDisabled} run={run} />}
               {selected.track.kind !== "subtitle" && (
                 <div className="inspector-grid">

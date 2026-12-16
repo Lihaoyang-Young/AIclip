@@ -362,6 +362,25 @@ class Database:
             connection.close()
 
     @contextmanager
+    def read_snapshot(self) -> Iterator[sqlite3.Connection]:
+        """Consistent multi-statement read transaction (WAL snapshot).
+
+        The deferred BEGIN pins one SQLite snapshot on the first SELECT so
+        every query in a composite response observes the same committed
+        database state, even when writers commit concurrently.
+        """
+        connection = self.connect()
+        try:
+            connection.execute("BEGIN DEFERRED")
+            try:
+                yield connection
+            finally:
+                if connection.in_transaction:
+                    connection.rollback()
+        finally:
+            connection.close()
+
+    @contextmanager
     def write(self, *, immediate: bool = True) -> Iterator[sqlite3.Connection]:
         connection = self.connect()
         try:

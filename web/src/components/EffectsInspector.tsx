@@ -9,10 +9,12 @@ const LABELS: Record<string, string> = {
 };
 type Props = {
   timeline: Timeline; clip: TimelineClip; kind: string; disabled: boolean;
+  workspaceRegistry?: EffectRegistry | null;
   run: (commands: TimelineCommand[], label: string) => Promise<boolean>;
 };
-export function EffectsInspector({ timeline, clip, kind, disabled, run }: Props) {
-  const [registry, setRegistry] = useState<EffectRegistry | null>(null);
+export function EffectsInspector({ timeline, clip, kind, disabled, run, workspaceRegistry }: Props) {
+  const [fetchedRegistry, setRegistry] = useState<EffectRegistry | null>(null);
+  const registry = workspaceRegistry ?? fetchedRegistry;
   const [error, setError] = useState("");
   const [values, setValues] = useState<Record<string, string>>({});
   const [duration, setDuration] = useState("1");

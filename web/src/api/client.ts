@@ -532,6 +532,11 @@ function isWorkspace(value: unknown): value is Workspace {
   if (!Array.isArray(value.assets) || !value.assets.every(isAsset)) return false;
   if (!Array.isArray(value.jobs) || !value.jobs.every(isJob)) return false;
   if (!Array.isArray(value.artifacts) || !value.artifacts.every(isArtifact)) return false;
+  if (value.effect_registry !== undefined && !isEffectRegistry(value.effect_registry)) return false;
+  if (value.preview_artifacts !== undefined && (
+    !Array.isArray(value.preview_artifacts)
+    || !value.preview_artifacts.every((artifact) => isArtifact(artifact) && artifact.kind === "preview" && !artifact.current)
+  )) return false;
   if (!["auto", "collaborative", "fine"].includes(value.workflow_mode as string)) return false;
   if (typeof value.workflow_stage !== "string" || typeof value.goal !== "string") return false;
   if (!(value.prompt === undefined || value.prompt === null || typeof value.prompt === "string")) return false;
@@ -638,7 +643,7 @@ export function isTimeline(value: unknown): value is Timeline {
 function isTimelineHistoryEntry(value: unknown): boolean {
   if (!isRecord(value)) return false;
   return typeof value.transaction_id === "string"
-    && ["manual", "agent", "undo", "redo"].includes(value.kind as string)
+    && ["manual", "agent", "undo", "redo", "recovery"].includes(value.kind as string)
     && typeof value.actor_id === "string"
     && typeof value.summary === "string"
     && Array.isArray(value.commands) && value.commands.every((item) => typeof item === "string")
@@ -719,12 +724,18 @@ export type EffectRegistry = {
     default: number; minimum?: number; maximum?: number;
   }> }; dynamic_properties: string[]; units: Record<string, string>; preview: string; renderer: string }[];
 };
-export async function getEffectRegistry(): Promise<EffectRegistry> {
-  return await request("/api/effects", {}, (value): value is EffectRegistry => (
+function isEffectRegistry(value: unknown): value is EffectRegistry {
+  return (
     isRecord(value) && typeof value.version === "string" && Array.isArray(value.effects)
     && value.effects.every((e) => isRecord(e) && typeof e.id === "string" && isRecord(e.parameters)
       && isRecord(e.parameters.properties) && Array.isArray(e.dynamic_properties))
-  )) as EffectRegistry;
+  );
+}
+export function workspaceEffectRegistry(workspace: Workspace): EffectRegistry | null {
+  return isEffectRegistry(workspace.effect_registry) ? workspace.effect_registry : null;
+}
+export async function getEffectRegistry(): Promise<EffectRegistry> {
+  return await request("/api/effects", {}, isEffectRegistry) as EffectRegistry;
 }
 
 export async function recoverTimelineSubtitles(

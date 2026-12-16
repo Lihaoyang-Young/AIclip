@@ -40,3 +40,20 @@ it("DU06 reads actual Registry and requires visible preflight before applying tr
   expect(screen.getByRole("button", { name: "应用已预检效果" })).toBeDisabled();
   expect(screen.getByText(/预检已陈旧/)).toBeVisible();
 });
+
+it("uses the workspace Registry without a separate capability request", async () => {
+  const workspaceRegistry = {
+    version: "du06.1", effects: [{
+      id: "transform", version: 1,
+      parameters: { properties: { scale: { default: 1, minimum: 0.1, maximum: 4 } } },
+      dynamic_properties: ["scale"], units: { scale: "ratio" },
+      preview: "approximate", renderer: "ffmpeg-du06",
+    }],
+  };
+  const view = render(<EffectsInspector timeline={timeline} clip={clip} kind="video" disabled={false}
+    workspaceRegistry={workspaceRegistry} run={vi.fn()} />);
+  const details = view.container.querySelector("details")!;
+  details.open = true; fireEvent(details, new Event("toggle"));
+  await waitFor(() => expect(screen.getByLabelText("效果缩放")).toHaveAttribute("max", "4"));
+  expect(getEffectRegistry).not.toHaveBeenCalled();
+});

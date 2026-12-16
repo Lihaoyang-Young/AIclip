@@ -166,6 +166,7 @@ class LegacySubtitleRestorer:
             context.check(progress=0.8)
             candidate = frozen.model_copy(deep=True)
             subtitle_track = next(track for track in candidate.tracks if track.role == "subtitle")
+            added_subtitle_clips: list[TimelineClip] = []
             for video in videos:
                 for index, caption in enumerate(captions):
                     if caption.source_id != video.asset_id:
@@ -180,14 +181,16 @@ class LegacySubtitleRestorer:
                     duration = local_end - local_start
                     if duration <= 0:
                         continue
-                    subtitle_track.clips.append(TimelineClip(
+                    subtitle_clip = TimelineClip(
                         id=_stable_id("clip", f"{claimed.input_hash}:{video.id}:{index}"),
                         asset_id=video.asset_id, source=video.source, track_id=subtitle_track.id,
                         source_in=start, source_out=end,
                         timeline_start=video.timeline_start + local_start, duration_us=duration,
                         playback_rate=rate, linked_group_id=video.linked_group_id,
                         text=caption.text, provenance="asr",
-                    ))
+                    )
+                    subtitle_track.clips.append(subtitle_clip)
+                    added_subtitle_clips.append(subtitle_clip)
             with self.database.write(immediate=True) as connection:
                 running = self.analysis.jobs._owned_running(connection, claimed)
                 if running["cancel_requested"]:
@@ -215,11 +218,55 @@ class LegacySubtitleRestorer:
                     connection, claimed.owner_id, claimed.project_id,
                     now, candidate.revision,
                 )
+                before_ref = claimed.input["timeline_ref"]
                 ref = self.timelines._store(connection, claimed.owner_id, candidate)
+                transaction_id = uuid.uuid4().hex
+                actor_id = f"agent:job:{claimed.job_id}"
+                subtitle_ids = [
+                    clip.id for track in candidate.tracks if track.kind == "subtitle"
+                    for clip in track.clips
+                ]
+                summary = "已恢复旧计划字幕为正式Timeline字幕"
+                # Rebase retained history snapshots onto the recovered baseline so undoing
+                # an unrelated manual/Agent edit keeps subtitles and never returns pending.
+                new_undo, new_redo = self.timelines.rebase_history_for_recovery(
+                    connection, owner_id=claimed.owner_id, project_id=claimed.project_id,
+                    state=latest, recovered=candidate,
+                    added_subtitle_clips=added_subtitle_clips, now=now,
+                )
+                state_changes = {
+                    "active_timeline_id": candidate.id, "active_timeline_ref": ref,
+                    "render_input_hash": None, "render_job_id": None,
+                    "timeline_undo_stack": new_undo, "timeline_redo_stack": new_redo,
+                    "last_timeline_transaction_id": transaction_id,
+                    "last_timeline_actor_id": actor_id,
+                }
+                # Recovery is a system baseline transaction audited in history receipts;
+                # it is not itself an undo step, but rebases retained user history so
+                # unrelated undo/redo never crosses it or drops restored subtitles.
+                receipt = {
+                    "schema_version": 2, "transaction_id": transaction_id,
+                    "kind": "recovery", "origin": "system",
+                    "actor_id": actor_id, "owner_id": claimed.owner_id,
+                    "idempotency_key": f"recovery:{claimed.job_id}",
+                    "request_hash": claimed.input_hash,
+                    "expected_revision": before_ref["revision"],
+                    "new_revision": candidate.revision,
+                    "commands": [], "command_payloads": [],
+                    "changes": [{
+                        "command": "recovery", "clip_ids": subtitle_ids, "summary": summary,
+                    }],
+                    "summary": summary, "before_ref": before_ref, "after_ref": ref,
+                    "authorization_refs": [], "job_id": claimed.job_id,
+                    "created_at": now,
+                }
+                self.timelines._insert_document(
+                    connection, claimed.owner_id, claimed.project_id,
+                    "timeline_command", candidate.revision, receipt, now,
+                )
                 self.analysis.projects._commit_index_and_state(
                     connection, project, name=project["name"], active_stage=project["active_stage"],
-                    status=project["status"], now=now,
-                    state_changes={"active_timeline_ref": ref, "render_input_hash": None, "render_job_id": None},
+                    status=project["status"], now=now, state_changes=state_changes,
                 )
         context.check(progress=0.9)
         self.analysis.plans._queue_next(

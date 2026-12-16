@@ -42,6 +42,7 @@ from server.services import (
 )
 from server.timeline import TimelineService
 from server.timeline_models import (
+    MAX_AUTHORIZATION_GRANTS,
     AgentCommand,
     IRModel,
     Timeline,
@@ -276,13 +277,18 @@ class AgentService:
                         409, "idempotency_conflict", "同一幂等键不能用于不同的Agent请求",
                     )
                 return self.jobs._response(existing), self.projects.get(owner_id, project_id), False
+            project_revision = int(project["project_revision"])
+            if payload.expected_revision != project_revision:
+                raise ServiceError(
+                    409, "revision_conflict", "项目版本已变化，请加载最新上下文后重试",
+                    current_revision=project_revision,
+                )
             state = self.timelines._state(project)
             ref = state.get("active_timeline_ref")
             if not ref:
                 raise ServiceError(409, "timeline_not_initialized", "请先打开并初始化Timeline")
             timeline = self.timelines._load_ref(connection, project_id, ref)
             self.timelines.validate_context(connection, owner_id, project, timeline, payload.context)
-            project_revision = int(project["project_revision"])
             project_name = project["name"]
             active_stage = project["active_stage"]
         input_data = {
@@ -303,7 +309,7 @@ class AgentService:
         job_id = uuid.uuid4().hex
         job, created = self.jobs.create(
             owner_id=owner_id, project_id=project_id, job_type="agent_edit",
-            input_data=input_data, expected_revision=project_revision,
+            input_data=input_data, expected_revision=payload.expected_revision,
             idempotency_key=key, job_id=job_id,
         )
         return job, self.projects.get(owner_id, project_id), created
@@ -350,6 +356,106 @@ class AgentService:
             target = getattr(command, "to_clip_id", None)
             if target is not None and target not in selected:
                 raise ServiceError(422, "outside_selected_scope", "转场两端必须都在选中范围")
+
+    def _enter_waiting_approval(
+        self, claimed: ClaimedJob, timeline: Timeline, result: dict[str, Any],
+        conflict_count: int, fingerprint: str,
+    ) -> None:
+        """Atomically persist waiting_approval or cancel a stale proposal.
+
+        The dry-run happens outside any write lock; this short transaction
+        rechecks lease fencing, cancellation, project state and the active
+        Timeline reference/revision before exposing a pending proposal.
+        """
+        with self.database.write(immediate=True) as connection:
+            row = connection.execute(
+                "SELECT status, lease_owner, lease_generation, cancel_requested FROM jobs "
+                "WHERE job_id = ? AND project_id = ? AND owner_id = ?",
+                (claimed.job_id, claimed.project_id, claimed.owner_id),
+            ).fetchone()
+            if (
+                row is None or row["status"] != "running"
+                or row["lease_owner"] != claimed.lease_owner
+                or int(row["lease_generation"]) != claimed.lease_generation
+            ):
+                raise LeaseLost("job lease/fencing generation changed")
+            if row["cancel_requested"]:
+                raise JobCancelled("job cancelled")
+            project = self.timelines._project(connection, claimed.owner_id, claimed.project_id)
+            state = self.timelines._state(project)
+            active_ref = state.get("active_timeline_ref")
+            current_revision: int | None = None
+            unchanged = (
+                isinstance(active_ref, dict)
+                and active_ref == claimed.input.get("timeline_ref")
+                and active_ref.get("revision") == timeline.revision
+            )
+            if not unchanged and isinstance(active_ref, dict):
+                current_revision = active_ref.get("revision")
+                try:
+                    current_timeline = self.timelines._load_ref(
+                        connection, claimed.project_id, active_ref,
+                    )
+                except ServiceError:
+                    current_timeline = None
+                if current_timeline is not None:
+                    unchanged = (
+                        current_timeline.id == timeline.id
+                        and current_timeline.revision == timeline.revision
+                    )
+                    current_revision = current_timeline.revision
+            now = _now_text()
+            if not unchanged:
+                updated = connection.execute(
+                    "UPDATE jobs SET status = 'cancelled', cancel_requested = 1, "
+                    "result_json = NULL, error_code = 'proposal_stale', error_message = ?, "
+                    "finished_at = ?, lease_owner = NULL, lease_expires_at = NULL, "
+                    "heartbeat_at = NULL, updated_at = ? "
+                    "WHERE job_id = ? AND status = 'running' AND lease_owner = ? AND lease_generation = ?",
+                    (
+                        "时间轴已变化，待批准的Agent提案已失效", now, now, claimed.job_id,
+                        claimed.lease_owner, claimed.lease_generation,
+                    ),
+                )
+                if updated.rowcount != 1:
+                    raise LeaseLost("job lease/fencing generation changed")
+                job_row = connection.execute(
+                    "SELECT * FROM jobs WHERE job_id = ?", (claimed.job_id,),
+                ).fetchone()
+                self.jobs._event(
+                    connection, job_row, stage="agent_edit", action="invalidated",
+                    status="cancelled",
+                    payload={"reason": "timeline_changed", "current_revision": current_revision},
+                )
+                return
+            payload = {
+                "base_revision": timeline.revision,
+                "protected_conflicts": conflict_count,
+                "candidate_fingerprint": fingerprint,
+            }
+            updated = connection.execute(
+                "UPDATE jobs SET status = 'waiting_approval', progress = 0.8, result_json = ?, "
+                "error_code = NULL, error_message = NULL, finished_at = NULL, "
+                "lease_owner = NULL, lease_expires_at = NULL, heartbeat_at = NULL, updated_at = ? "
+                "WHERE job_id = ? AND status = 'running' AND lease_owner = ? AND lease_generation = ?",
+                (
+                    _json_dumps(result), now, claimed.job_id,
+                    claimed.lease_owner, claimed.lease_generation,
+                ),
+            )
+            if updated.rowcount != 1:
+                raise LeaseLost("job lease/fencing generation changed")
+            job_row = connection.execute(
+                "SELECT * FROM jobs WHERE job_id = ?", (claimed.job_id,),
+            ).fetchone()
+            self.jobs._event(
+                connection, job_row, stage="agent_edit", action="proposal_waiting_approval",
+                status="waiting_approval", payload=payload,
+            )
+            self.jobs._event(
+                connection, job_row, stage="agent_edit", action="waiting_approval",
+                status="waiting_approval", payload={},
+            )
 
     @staticmethod
     def _proposal_result(
@@ -424,16 +530,17 @@ class AgentService:
             )
             raise
         if conflicts:
+            if len(conflicts) > MAX_AUTHORIZATION_GRANTS:
+                raise ServiceError(
+                    413, "authorization_limit",
+                    "受保护变更数量超过单次精确授权上限，未进入待批准状态",
+                    details={"conflicts": len(conflicts), "limit": MAX_AUTHORIZATION_GRANTS},
+                )
             result = self._proposal_result(
                 claimed, timeline, proposal, changes, conflicts, fingerprint, model_id,
             )
-            self.jobs.record_event(
-                claimed, action="proposal_waiting_approval", status="waiting_approval",
-                payload={
-                    "base_revision": timeline.revision,
-                    "protected_conflicts": len(conflicts),
-                    "candidate_fingerprint": fingerprint,
-                },
+            self._enter_waiting_approval(
+                claimed, timeline, result, len(conflicts), fingerprint,
             )
             return JobOutcome("waiting_approval", result, 0.8)
         commands = proposal.commands

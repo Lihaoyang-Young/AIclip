@@ -1,0 +1,43 @@
+
+> aiclip-web@3.0.0-du05 test
+> vitest run src/components/AgentAssistant.review.test.tsx src/pages/WorkspacePage.review.test.tsx
+
+
+ RUN  v5.1.2 C:/Users/lpp/AppData/Local/Temp/opencode/AIclip-phase3-du05-fixes/web
+
+ ❯ src/pages/WorkspacePage.review.test.tsx (1 test | 1 failed) 204ms
+   ❯ DU-05 R1 review fix E7: terminal Agent result revision resync guard (1)
+     × rejects an inconsistent workspace snapshot and immediately resyncs instead of stopping on stale IR 202ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/pages/WorkspacePage.review.test.tsx > DU-05 R1 review fix E7: terminal Agent result revision resync guard > rejects an inconsistent workspace snapshot and immediately resyncs instead of stopping on stale IR
+AssertionError: expected <span class="preview-mode"></span> to be null
+
+- Expected:
+null
+
++ Received:
+<span
+  class="preview-mode"
+>
+  预览区域 · 暂无内容
+</span>
+
+ ❯ src/pages/WorkspacePage.review.test.tsx:200:53
+    198|     await waitFor(() => expect(calls).toBeGreaterThanOrEqual(2), { tim…
+    199|     // The stale snapshot was not applied into the preview/editor whil…
+    200|     expect(document.querySelector(".preview-mode")).toBeNull();
+       |                                                     ^
+    201|     expect(document.querySelector(".timeline-toolbar")).toBeNull();
+    202|     await act(async () => {
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed | 1 passed (2)
+      Tests  1 failed | 2 passed (3)
+   Start at  01:34:17
+   Duration  3.29s (environment 60%, setup 14%, tests 13%, import 10%, transform 3%)
+
+EXIT=1

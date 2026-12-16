@@ -61,7 +61,7 @@ from server.effects import Effect, Keyframe, DEFAULTS, defaults, remap_effects
 
 _REMOVED_VALUE: dict[str, bool] = {"removed": True}
 _HISTORY_LIMIT = 100
-_EXPORT_KINDS = {"manual", "agent", "undo", "redo"}
+_EXPORT_KINDS = {"manual", "agent", "undo", "redo", "recovery"}
 
 
 def _value_digest(value: Any) -> str:
@@ -363,9 +363,12 @@ class TimelineService:
 
     @staticmethod
     def _load_ref(connection: sqlite3.Connection, project_id: str, ref: dict[str, Any]) -> Timeline:
+        kind = ref.get("kind", "timeline")
+        if kind not in {"timeline", "timeline_history"}:
+            raise ServiceError(500, "timeline_invalid", "Timeline引用类型无效")
         row = connection.execute(
-            "SELECT * FROM project_documents WHERE project_id = ? AND kind = 'timeline' AND revision = ?",
-            (project_id, ref["revision"]),
+            "SELECT * FROM project_documents WHERE project_id = ? AND kind = ? AND revision = ?",
+            (project_id, kind, ref["revision"]),
         ).fetchone()
         if row is None or row["payload_hash"] != ref["hash"]:
             raise ServiceError(500, "timeline_invalid", "Timeline快照缺失或校验失败")
@@ -373,6 +376,64 @@ class TimelineService:
             return Timeline.model_validate(_json_loads(row["payload_json"]))
         except ValueError as exc:
             raise ServiceError(500, "timeline_invalid", "Timeline快照损坏") from exc
+
+    def _store_history_snapshot(
+        self, connection: sqlite3.Connection, owner_id: str, project_id: str,
+        timeline: Timeline, now: str,
+    ) -> dict[str, Any]:
+        """Store an immutable rebased snapshot for undo/redo refs (not a Timeline revision)."""
+        revision = self._next_kind_revision(connection, project_id, "timeline_history")
+        payload = timeline.model_dump(mode="json")
+        self._insert_document(
+            connection, owner_id, project_id, "timeline_history", revision, payload, now,
+        )
+        digest = hashlib.sha256(_json_dumps(payload).encode("utf-8")).hexdigest()
+        return {"kind": "timeline_history", "revision": revision, "hash": digest}
+
+    def rebase_history_for_recovery(
+        self, connection: sqlite3.Connection, *,
+        owner_id: str, project_id: str, state: dict[str, Any], recovered: Timeline,
+        added_subtitle_clips: list[TimelineClip], now: str,
+    ) -> tuple[list[dict[str, Any]], list[dict[str, Any]]]:
+        """Apply a system recovery baseline to retained undo/redo snapshots.
+
+        Recovery subtitles/metadata are merged into every retained snapshot so
+        later undo/redo of unrelated manual or Agent edits never drops restored
+        subtitles or returns the Timeline to legacy_subtitles_pending.
+        """
+        def rebased_stack(key: str) -> list[dict[str, Any]]:
+            raw = state.get(key)
+            items = [deepcopy(item) for item in raw if isinstance(item, dict)] if isinstance(raw, list) else []
+            for entry in items:
+                for ref_key in ("before_ref", "after_ref"):
+                    ref = entry.get(ref_key)
+                    if not isinstance(ref, dict) or "revision" not in ref or "hash" not in ref:
+                        raise ServiceError(500, "history_invalid", "撤销历史快照损坏")
+                    snapshot = self._load_ref(connection, project_id, ref).model_copy(deep=True)
+                    existing_ids = {
+                        clip.id for track in snapshot.tracks for clip in track.clips
+                    }
+                    subtitle_track = next(
+                        track for track in snapshot.tracks if track.role == "subtitle"
+                    )
+                    for clip in added_subtitle_clips:
+                        if clip.id in existing_ids:
+                            continue
+                        subtitle_track.clips.append(clip.model_copy(deep=True))
+                        existing_ids.add(clip.id)
+                    for meta_key in (
+                        "legacy_subtitles_pending", "legacy_subtitle_input_hash",
+                        "legacy_subtitle_revision", "asr_subtitles_imported", "warnings",
+                    ):
+                        if meta_key in recovered.metadata:
+                            snapshot.metadata[meta_key] = deepcopy(recovered.metadata[meta_key])
+                    snapshot = Timeline.model_validate(snapshot.model_dump(mode="json"))
+                    entry[ref_key] = self._store_history_snapshot(
+                        connection, owner_id, project_id, snapshot, now,
+                    )
+            return items
+
+        return rebased_stack("timeline_undo_stack"), rebased_stack("timeline_redo_stack")
 
     def current(self, owner_id: str, project_id: str) -> tuple[Timeline, dict[str, Any], int] | None:
         with self.database.read() as connection:
@@ -1388,8 +1449,10 @@ class TimelineService:
                 continue
             connection.execute(
                 "UPDATE jobs SET status = 'cancelled', cancel_requested = 1, "
-                "error_code = 'proposal_stale', error_message = ?, finished_at = ?, "
-                "updated_at = ? WHERE job_id = ? AND status = 'waiting_approval'",
+                "result_json = NULL, error_code = 'proposal_stale', error_message = ?, "
+                "finished_at = ?, lease_owner = NULL, lease_expires_at = NULL, "
+                "heartbeat_at = NULL, updated_at = ? "
+                "WHERE job_id = ? AND status = 'waiting_approval'",
                 ("时间轴已变化，待批准的Agent提案已失效", now, now, row["job_id"]),
             )
             updated = connection.execute(
@@ -1504,12 +1567,16 @@ class TimelineService:
                                 continue
                             if _clip_field(before, prop, timeline) == _clip_field(clip, prop, candidate):
                                 continue
-                            # duration is derived from the source range for normal
-                            # clips; protect it only when output length alone was
-                            # edited (for example a looping music tail).
-                            if prop == "duration_us" and (
-                                before.source_in != clip.source_in
-                                or before.source_out != clip.source_out
+                            # For ordinary clips duration is derived from the source
+                            # range; only looping music has an independent output
+                            # duration that must be protected whenever it changes.
+                            if (
+                                prop == "duration_us"
+                                and not clip.loop
+                                and (
+                                    before.source_in != clip.source_in
+                                    or before.source_out != clip.source_out
+                                )
                             ):
                                 continue
                             if prop not in protected and prop not in added:

@@ -1,0 +1,57 @@
+
+> aiclip-web@3.0.0-du05 test
+> vitest run src/components/AgentAssistant.review.test.tsx src/pages/WorkspacePage.review.test.tsx
+
+
+ RUN  v5.1.2 C:/Users/lpp/AppData/Local/Temp/opencode/AIclip-phase3-du05-fixes/web
+
+ ❯ src/pages/WorkspacePage.review.test.tsx (1 test | 1 failed) 255ms
+   ❯ DU-05 R1 review fix E7: terminal Agent result revision resync guard (1)
+     × rejects an inconsistent workspace snapshot and immediately resyncs instead of stopping on stale IR 253ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/pages/WorkspacePage.review.test.tsx > DU-05 R1 review fix E7: terminal Agent result revision resync guard > rejects an inconsistent workspace snapshot and immediately resyncs instead of stopping on stale IR
+AssertionError: expected <div class="timeline-toolbar">…(2)</div> to be null
+
+- Expected:
+null
+
++ Received:
+<div
+  class="timeline-toolbar"
+>
+  <div>
+    <h2>
+      时间轴
+    </h2>
+    <span>
+      进入智能剪辑后初始化
+    </span>
+  </div>
+  <span
+    class="timeline-duration"
+  >
+    总时长 
+    0.000
+     秒
+  </span>
+</div>
+
+ ❯ src/pages/WorkspacePage.review.test.tsx:202:57
+    200|     expect(document.querySelector(".preview-mode")).toHaveTextContent(…
+    201|     expect(document.querySelector(".preview-mode")).not.toHaveTextCont…
+    202|     expect(document.querySelector(".timeline-toolbar")).toBeNull();
+       |                                                         ^
+    203|     await act(async () => {
+    204|       goodDeferred.resolve(goodWorkspace);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed | 1 passed (2)
+      Tests  1 failed | 2 passed (3)
+   Start at  01:34:24
+   Duration  3.17s (environment 60%, setup 14%, tests 13%, import 10%, transform 3%)
+
+EXIT=1

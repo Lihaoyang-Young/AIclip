@@ -1,0 +1,38 @@
+C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-phase3-du05\.venv\Lib\site-packages\fastapi\testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.
+  from starlette.testclient import TestClient as TestClient  # noqa
+Resumed Reviewer (default session model); UTC: 2026-12-15T17:27:48.601247+00:00
+Runtime: C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-phase3-du05\runtime\du05-review-resumed\012748597811
+{
+  "id": "E1",
+  "error": "Traceback (most recent call last):\n  File \"C:\\Users\\lpp\\AppData\\Local\\Temp\\opencode\\AIclip-phase3-du05\\docs\\evidence\\DU-05\\review-r1-resumed\\repro_findings.py\", line 318, in main\n    result = {\"id\": name, **globals()[name]()}\n                            ~~~~~~~~~~~~~~~^^\n  File \"C:\\Users\\lpp\\AppData\\Local\\Temp\\opencode\\AIclip-phase3-du05\\docs\\evidence\\DU-05\\review-r1-resumed\\repro_findings.py\", line 121, in E1\n    with setup(\"e1\") as (app, c, w, provider, p, asset):\n         ~~~~~^^^^^^\n  File \"C:\\Program Files\\WindowsApps\\PythonSoftwareFoundation.Python.3.13_3.13.3824.0_x64__qbz5n2kfra8p0\\Lib\\contextlib.py\", line 141, in __enter__\n    return next(self.gen)\n  File \"C:\\Users\\lpp\\AppData\\Local\\Temp\\opencode\\AIclip-phase3-du05\\docs\\evidence\\DU-05\\review-r1-resumed\\repro_findings.py\", line 65, in setup\n    asset = h._upload(client, pid, path, p[\"project_revision\"],\n            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~\n                      media_type=media)[\"asset\"]\n                      ~~~~~~~~~~~~~~~~~^^^^^^^^^\nKeyError: 'asset'\n"
+}
+{
+  "id": "E2",
+  "error": "Traceback (most recent call last):\n  File \"C:\\Users\\lpp\\AppData\\Local\\Temp\\opencode\\AIclip-phase3-du05\\docs\\evidence\\DU-05\\review-r1-resumed\\repro_findings.py\", line 318, in main\n    result = {\"id\": name, **globals()[name]()}\n                            ~~~~~~~~~~~~~~~^^\n  File \"C:\\Users\\lpp\\AppData\\Local\\Temp\\opencode\\AIclip-phase3-du05\\docs\\evidence\\DU-05\\review-r1-resumed\\repro_findings.py\", line 136, in E2\n    with setup(\"e2\", \"audio\") as (app, c, w, provider, p, asset):\n         ~~~~~^^^^^^^^^^^^^^^\n  File \"C:\\Program Files\\WindowsApps\\PythonSoftwareFoundation.Python.3.13_3.13.3824.0_x64__qbz5n2kfra8p0\\Lib\\contextlib.py\", line 141, in __enter__\n    return next(self.gen)\n  File \"C:\\Users\\lpp\\AppData\\Local\\Temp\\opencode\\AIclip-phase3-du05\\docs\\evidence\\DU-05\\review-r1-resumed\\repro_findings.py\", line 65, in setup\n    asset = h._upload(client, pid, path, p[\"project_revision\"],\n            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~\n                      media_type=media)[\"asset\"]\n                      ~~~~~~~~~~~~~~~~~^^^^^^^^^\nKeyError: 'asset'\n"
+}
+{
+  "id": "E5",
+  "error": "Traceback (most recent call last):\n  File \"C:\\Users\\lpp\\AppData\\Local\\Temp\\opencode\\AIclip-phase3-du05\\docs\\evidence\\DU-05\\review-r1-resumed\\repro_findings.py\", line 318, in main\n    result = {\"id\": name, **globals()[name]()}\n                            ~~~~~~~~~~~~~~~^^\n  File \"C:\\Users\\lpp\\AppData\\Local\\Temp\\opencode\\AIclip-phase3-du05\\docs\\evidence\\DU-05\\review-r1-resumed\\repro_findings.py\", line 160, in E5\n    with setup(\"e5\") as (app, c, w, provider, p, asset):\n         ~~~~~^^^^^^\n  File \"C:\\Program Files\\WindowsApps\\PythonSoftwareFoundation.Python.3.13_3.13.3824.0_x64__qbz5n2kfra8p0\\Lib\\contextlib.py\", line 141, in __enter__\n    return next(self.gen)\n  File \"C:\\Users\\lpp\\AppData\\Local\\Temp\\opencode\\AIclip-phase3-du05\\docs\\evidence\\DU-05\\review-r1-resumed\\repro_findings.py\", line 65, in setup\n    asset = h._upload(client, pid, path, p[\"project_revision\"],\n            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~\n                      media_type=media)[\"asset\"]\n                      ~~~~~~~~~~~~~~~~~^^^^^^^^^\nKeyError: 'asset'\n"
+}
+{
+  "id": "E6",
+  "restored_revision": 3,
+  "restored_cues": 1,
+  "undo_kinds": [
+    "manual"
+  ],
+  "undo_revision": 4,
+  "undo_cues": 0,
+  "undo_pending": true,
+  "export_status": 409,
+  "export_code": "legacy_subtitles_pending",
+  "reproduces": true
+}
+{
+  "id": "E7",
+  "error": "Traceback (most recent call last):\n  File \"C:\\Users\\lpp\\AppData\\Local\\Temp\\opencode\\AIclip-phase3-du05\\docs\\evidence\\DU-05\\review-r1-resumed\\repro_findings.py\", line 318, in main\n    result = {\"id\": name, **globals()[name]()}\n                            ~~~~~~~~~~~~~~~^^\n  File \"C:\\Users\\lpp\\AppData\\Local\\Temp\\opencode\\AIclip-phase3-du05\\docs\\evidence\\DU-05\\review-r1-resumed\\repro_findings.py\", line 236, in E7\n    with setup(\"e7\") as (app, c, w, provider, p, asset):\n         ~~~~~^^^^^^\n  File \"C:\\Program Files\\WindowsApps\\PythonSoftwareFoundation.Python.3.13_3.13.3824.0_x64__qbz5n2kfra8p0\\Lib\\contextlib.py\", line 141, in __enter__\n    return next(self.gen)\n  File \"C:\\Users\\lpp\\AppData\\Local\\Temp\\opencode\\AIclip-phase3-du05\\docs\\evidence\\DU-05\\review-r1-resumed\\repro_findings.py\", line 65, in setup\n    asset = h._upload(client, pid, path, p[\"project_revision\"],\n            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~\n                      media_type=media)[\"asset\"]\n                      ~~~~~~~~~~~~~~~~~^^^^^^^^^\nKeyError: 'asset'\n"
+}
+{
+  "id": "E8",
+  "error": "Traceback (most recent call last):\n  File \"C:\\Users\\lpp\\AppData\\Local\\Temp\\opencode\\AIclip-phase3-du05\\docs\\evidence\\DU-05\\review-r1-resumed\\repro_findings.py\", line 318, in main\n    result = {\"id\": name, **globals()[name]()}\n                            ~~~~~~~~~~~~~~~^^\n  File \"C:\\Users\\lpp\\AppData\\Local\\Temp\\opencode\\AIclip-phase3-du05\\docs\\evidence\\DU-05\\review-r1-resumed\\repro_findings.py\", line 286, in E8\n    with setup(\"e8\") as (app, c, w, provider, p, asset):\n         ~~~~~^^^^^^\n  File \"C:\\Program Files\\WindowsApps\\PythonSoftwareFoundation.Python.3.13_3.13.3824.0_x64__qbz5n2kfra8p0\\Lib\\contextlib.py\", line 141, in __enter__\n    return next(self.gen)\n  File \"C:\\Users\\lpp\\AppData\\Local\\Temp\\opencode\\AIclip-phase3-du05\\docs\\evidence\\DU-05\\review-r1-resumed\\repro_findings.py\", line 65, in setup\n    asset = h._upload(client, pid, path, p[\"project_revision\"],\n            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~\n                      media_type=media)[\"asset\"]\n                      ~~~~~~~~~~~~~~~~~^^^^^^^^^\nKeyError: 'asset'\n"
+}

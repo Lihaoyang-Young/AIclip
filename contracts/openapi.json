@@ -1,7 +1,7 @@
 {
   "openapi": "3.1.0",
   "info": {
-    "title": "AIclip Phase-3 API (DU-05 human-AI edit transactions and protection)",
+    "title": "AIclip Phase-3 API (DU-06 effects, keyframes and mixed preview)",
     "description": "AIclip 第三阶段 DU-05 开发入口：GUI/Agent统一命令事务、undo/redo、属性保护与逐字段授权、可控Agent上下文、原片/代理预览与真实FFmpeg导出；保留DU-01至04累计能力。",
     "version": "3.0.0-du06"
   },
@@ -4012,9 +4012,10 @@
               "$ref": "#/components/schemas/AuthorizationGrantRequest"
             },
             "type": "array",
-            "maxItems": 20,
+            "maxItems": 41000,
             "minItems": 1,
-            "title": "Grants"
+            "title": "Grants",
+            "description": "逐字段精确授权；上限为 MAX_CLIPS × 受保护属性全集（41000），覆盖受支持Agent提案可能产生的全部冲突。"
           },
           "idempotency_key": {
             "type": "string",
@@ -6671,7 +6672,8 @@
               "manual",
               "agent",
               "undo",
-              "redo"
+              "redo",
+              "recovery"
             ],
             "title": "Kind"
           },
@@ -7178,6 +7180,16 @@
               }
             ],
             "title": "Last Success Artifact Id"
+          },
+          "effect_registry": {
+            "$ref": "#/components/schemas/RegistryResponse"
+          },
+          "preview_artifacts": {
+            "items": {
+              "$ref": "#/components/schemas/ArtifactResponse"
+            },
+            "type": "array",
+            "title": "Preview Artifacts"
           }
         },
         "additionalProperties": false,

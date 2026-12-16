@@ -65,10 +65,32 @@ test("DU06 GUI transition preflight + loopback Agent curves + real low-res previ
   const assistant = page.getByRole("complementary", { name: "AI 剪辑助手" });
   await assistant.getByLabel("告诉 AI 想怎么改").fill("E2E_DU06_EFFECTS 给当前镜头推近和透明度变化");
   await assistant.getByRole("button", { name: "发送给 AI" }).click();
+  // Manual transition protection also covers opacity represented as a curve.
+  // Do not bypass that policy or wait for an unauthorized revision advance.
+  await expect.poll(async () => (await workspace(page, pid)).jobs.find((j: any) => j.type === "agent_edit")?.status,
+    { timeout: 25_000 }).toBe("waiting_approval");
+  const pending = await workspace(page, pid);
+  const proposal = pending.jobs.find((j: any) => j.type === "agent_edit");
+  expect(pending.timeline.revision).toBe(4);
+  const protectedClip = pending.timeline.tracks.find((t: any) => t.kind === "video").clips.find((c: any) => c.timeline_start === 0);
+  expect(proposal.result.conflicts.map((c: any) => ({ clip_id: c.clip_id, property: c.property }))).toEqual([
+    { clip_id: protectedClip.id, property: "visual_opacity_policy" },
+  ]);
+  await expect(assistant.getByRole("checkbox")).toHaveCount(1);
+  await expect(assistant.getByRole("checkbox")).toBeChecked();
+  await assistant.getByRole("button", { name: "允许本次覆盖" }).click();
   await expect.poll(async () => (await workspace(page, pid)).timeline.revision, { timeout: 25_000 }).toBe(5);
   let state = await workspace(page, pid);
   const agent = state.jobs.find((j: any) => j.type === "agent_edit");
   expect(agent.status).toBe("succeeded");
+  expect(agent.result.authorization_ids).toHaveLength(1);
+  const authorizationResponse = await page.request.get(`/api/projects/${pid}/authorizations`);
+  expect(authorizationResponse.status()).toBe(200);
+  const authorization = (await authorizationResponse.json()).authorizations;
+  expect(authorization).toHaveLength(1);
+  expect(authorization[0]).toMatchObject({
+    clip_id: protectedClip.id, property: "visual_opacity_policy", status: "consumed", consumed_revision: 5,
+  });
   const first = state.timeline.tracks.find((t: any) => t.kind === "video").clips.find((c: any) => c.timeline_start === 0);
   expect(first.effects[0].keyframes).toHaveLength(6);
   await expect(page.locator(".preview-revision")).toContainText("近似预览（关键帧）");
@@ -79,6 +101,8 @@ test("DU06 GUI transition preflight + loopback Agent curves + real low-res previ
   state = await workspace(page, pid);
   const preview = state.jobs.find((j: any) => j.type === "timeline_preview");
   expect(preview.status).toBe("succeeded");
+  expect(state.effect_registry.version).toBe("du06.1");
+  expect(state.preview_artifacts.map((a: any) => a.artifact_id)).toContain(preview.result.artifact_id);
   expect(preview.result.config).toMatchObject({ width: 640, height: 360 });
   expect(state.artifacts).toHaveLength(0);
   const previewUrl = await page.getByLabel("FFmpeg低清渲染预览").getAttribute("src");
@@ -124,6 +148,10 @@ test("DU06 GUI transition preflight + loopback Agent curves + real low-res previ
   state = await workspace(page, pid);
   expect(state.timeline.duration_us).toBe(10_000_000);
   expect(state.timeline.transitions[0].type).toBe("cross_dissolve");
+  // The API poll can see the commit before the editor's independent workspace
+  // poll. Exercise undo from the visibly updated UI, not a stale r7 control.
+  await expect(page.locator(".timeline-toolbar")).toContainText("Timeline revision 8");
+  await expect(assistant.getByRole("region", { name: "AI 任务状态" })).toContainText("revision 8");
   await page.getByRole("button", { name: "撤销", exact: true }).click();
   await expect.poll(async () => (await workspace(page, pid)).timeline.revision).toBe(9);
   state = await workspace(page, pid);

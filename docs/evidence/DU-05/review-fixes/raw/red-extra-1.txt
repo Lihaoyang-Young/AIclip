@@ -1,0 +1,19 @@
+F.                                                                       [100%]
+================================== FAILURES ===================================
+____ test_review_e2_loop_multicommand_batch_protection_undo_and_single_use ____
+tests\p3\test_du05_review_findings.py:243: in test_review_e2_loop_multicommand_batch_protection_undo_and_single_use
+    assert [entry["kind"] for entry in manual["history"]["undo_stack"]] == ["manual"]
+E   AssertionError: assert ['manual', 'manual'] == ['manual']
+E     
+E     Left contains one more item: 'manual'
+E     Use -v to get more diff
+============================== warnings summary ===============================
+..\AIclip-phase3-du05\.venv\Lib\site-packages\fastapi\testclient.py:1
+  C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-phase3-du05\.venv\Lib\site-packages\fastapi\testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.
+    from starlette.testclient import TestClient as TestClient  # noqa
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ===========================
+FAILED tests/p3/test_du05_review_findings.py::test_review_e2_loop_multicommand_batch_protection_undo_and_single_use
+1 failed, 1 passed, 1 warning in 5.91s
+EXIT=1
