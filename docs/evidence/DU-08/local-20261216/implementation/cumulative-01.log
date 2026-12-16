@@ -1,0 +1,191 @@
+........................................................................ [ 68%]
+........F.......F................                                        [100%]
+================================== FAILURES ===================================
+____ test_f05_short_legacy_clip_migration_records_changes_and_real_exports ____
+
+tmp_path = WindowsPath('C:/Users/lpp/AppData/Local/Temp/pytest-of-lpp/pytest-421/test_f05_short_legacy_clip_mig0')
+
+    def test_f05_short_legacy_clip_migration_records_changes_and_real_exports(tmp_path: Path) -> None:
+        source = _make_video(tmp_path / "legacy-short.mp4", duration=1, color="red", frequency=1000)
+        source_hash = hashlib.sha256(source.read_bytes()).hexdigest()
+        app = create_app(web_dist=tmp_path / "no-dist", data_dir=tmp_path / "data", secure_cookies=False)
+        with _client(app) as client:
+            _register(client, "ContractFixF05")
+            project = _project(client, "ContractFixF05")
+            pid = project["project_id"]
+            asset = _upload(client, pid, source, 1, key="video-1")
+            clips = [
+                {"source_id": "video_01", "start_us": 0, "end_us": 10_000, "reason": "short head"},
+                {"source_id": "video_01", "start_us": 10_000, "end_us": 500_000, "reason": "tail"},
+            ]
+            captions = [
+                {"source_id": "video_01", "start": 0.001, "end": 0.009, "text": "Tiny cue"},
+                {"source_id": "video_01", "start": 0.02, "end": 0.25, "text": "After short"},
+            ]
+            _install_legacy_plan(
+                app, pid, _legacy_payload(asset, clips=clips, captions=captions),
+                export_settings={
+                    "subtitles": True, "keep_original": True, "fade": False,
+                    "music_asset_id": None,
+                },
+            )
+            converted = _timeline(client, pid)
+            assert converted["migrated"] is True
+            timeline = converted["timeline"]
+            metadata = timeline["metadata"]
+            assert metadata["origin"] == "legacy_edit_plan"
+            assert metadata["legacy_frame_allocation"]["legacy_total_frames"] == 15
+            assert metadata["legacy_frame_allocation"]["migrated_total_frames"] == 15
+            assert metadata["legacy_frame_allocation"]["source_total_us"] == 500_000
+            changes = metadata["legacy_time_changes"]
+            assert changes, metadata
+            assert any(change["clip_id"] == _clips(timeline, "video")[1]["id"] for change in changes)
+    
+            videos = _clips(timeline, "video")
+            originals = _clips(timeline, "original")
+            assert len(videos) == 2 and len(originals) == 2
+            assert [(clip["source_in"], clip["source_out"]) for clip in videos] == [
+                (0, 10_000), (10_000, 500_000),
+            ]
+            assert [(clip["source_in"], clip["source_out"]) for clip in originals] == [
+                (0, 10_000), (10_000, 500_000),
+            ]
+            assert [(clip["timeline_start"], clip["duration_us"]) for clip in videos] == [
+                (0, 10_000), (16_667, 490_000),
+            ]
+            assert [(clip["timeline_start"], clip["duration_us"]) for clip in originals] == [
+                (0, 10_000), (16_667, 490_000),
+            ]
+            assert len({clip["linked_group_id"] for clip in videos + originals[:2]}) == 2
+            for video, audio in zip(videos, originals):
+                assert video["linked_group_id"] == audio["linked_group_id"]
+                assert video["source"]["content_hash"] == asset["content_hash"]
+                assert audio["source"]["content_hash"] == asset["content_hash"]
+            assert quantized_clip_frames(
+                Timeline.model_validate(timeline).tracks[0].clips[0], Rational(num=30, den=1),
+            ) == (0, 1)
+            assert quantized_clip_frames(
+                Timeline.model_validate(timeline).tracks[0].clips[1], Rational(num=30, den=1),
+            ) == (1, 15)
+    
+            tiny = _cue(timeline, "Tiny cue")
+            after = _cue(timeline, "After short")
+            assert (tiny["source_in"], tiny["source_out"]) == (1_000, 9_000)
+            assert tiny["timeline_start"] == videos[0]["timeline_start"] + 1_000
+            assert tiny["duration_us"] == 8_000
+            assert tiny["linked_group_id"] == videos[0]["linked_group_id"]
+            assert tiny["asset_id"] == asset["asset_id"]
+            assert tiny["source"]["content_hash"] == asset["content_hash"]
+            assert (after["source_in"], after["source_out"]) == (20_000, 250_000)
+            assert after["timeline_start"] == videos[1]["timeline_start"] + 10_000
+            assert after["duration_us"] == 230_000
+            assert after["linked_group_id"] == videos[1]["linked_group_id"]
+            assert after["asset_id"] == asset["asset_id"]
+            assert after["source"]["content_hash"] == asset["content_hash"]
+    
+            output = tmp_path / "legacy-short-output.mp4"
+            job, _artifact, vtt = _export_and_download(
+                client, app, pid, timeline, key="export-legacy-short", output=output,
+            )
+            _decode(output)
+            probe = _probe(output)
+            video_stream = next(stream for stream in probe["streams"] if stream["codec_type"] == "video")
+            audio_stream = next(stream for stream in probe["streams"] if stream["codec_type"] == "audio")
+            assert int(video_stream["nb_read_frames"]) == 15
+            assert (video_stream["codec_name"], video_stream["pix_fmt"]) == ("h264", "yuv420p")
+            assert audio_stream["codec_name"] == "aac" and audio_stream["sample_rate"] == "48000"
+            assert vtt is not None
+            assert f"{_vtt_timestamp(after['timeline_start'])} --> {_vtt_timestamp(after['timeline_start'] + after['duration_us'])}\nAfter short" in vtt
+            assert "Tiny cue" in vtt
+            pcm = subprocess.run([
+                "ffmpeg", "-v", "error", "-i", str(output), "-ac", "1", "-ar", "48000",
+                "-f", "s16le", "-",
+            ], check=True, capture_output=True, timeout=60).stdout
+            assert max(abs(int.from_bytes(pcm[i:i + 2], "little", signed=True)) for i in range(0, len(pcm) - 1, 2)) > 100
+    
+            # Linked trim after migration keeps video/original audio/cue source time aligned.
+            current = _command(client, pid, converted, [
+                {"type": "trim_clip", "clip_id": videos[1]["id"], "source_in": 100_000, "source_out": 300_000},
+            ], key="trim-migrated-linked")
+            trimmed_video = _clips(current["timeline"], "video")[1]
+            trimmed_audio = _clips(current["timeline"], "original")[1]
+            trimmed_cue = _cue(current["timeline"], "After short")
+            assert (trimmed_video["source_in"], trimmed_video["source_out"], trimmed_video["duration_us"]) == (
+                100_000, 300_000, 200_000,
+            )
+            assert (trimmed_audio["source_in"], trimmed_audio["source_out"], trimmed_audio["duration_us"]) == (
+                100_000, 300_000, 200_000,
+            )
+            assert trimmed_audio["linked_group_id"] == trimmed_video["linked_group_id"]
+            assert (trimmed_cue["source_in"], trimmed_cue["source_out"], trimmed_cue["duration_us"]) == (
+                100_000, 250_000, 150_000,
+            )
+>           assert trimmed_cue["timeline_start"] == trimmed_video["timeline_start"] + 0
+E           assert 16668 == (16667 + 0)
+
+tests\p3\test_du04_contract_fixes.py:432: AssertionError
+______ test_du05_openapi_exposes_versioned_contract_and_no_client_actor _______
+
+tmp_path = WindowsPath('C:/Users/lpp/AppData/Local/Temp/pytest-of-lpp/pytest-421/test_du05_openapi_exposes_vers0')
+
+    def test_du05_openapi_exposes_versioned_contract_and_no_client_actor(tmp_path: Path) -> None:
+        app = create_app(web_dist=tmp_path / "no-dist", data_dir=tmp_path / "data", secure_cookies=False)
+        schema = app.openapi()
+        assert schema["info"]["version"] == "3.0.0-du06"
+        for path in (
+            "/api/projects/{project_id}/timeline/history",
+            "/api/projects/{project_id}/agent-tasks",
+            "/api/projects/{project_id}/authorizations",
+        ):
+            assert path in schema["paths"], path
+        models = schema["components"]["schemas"]
+        for name in (
+            "AgentTaskCreateRequest", "AgentContext", "AuthorizationCreateRequest",
+            "AuthorizationRecord", "AuthorizationResponse", "TimelineHistoryResponse",
+        ):
+            assert name in models, name
+        grants_property = models["AuthorizationGrantRequest"]["properties"]["property"]
+>       assert set(grants_property["enum"]) == {
+            "asset_id", "source_in", "source_out", "timeline_start",
+            "duration_us", "volume", "muted", "text",
+            "effects.transform.scale", "keyframes.transform.scale",
+            "effects.transform.position_x", "keyframes.transform.position_x",
+            "effects.transform.position_y", "keyframes.transform.position_y",
+            "effects.transform.opacity", "keyframes.transform.opacity",
+            "effects.transform.crop_left", "keyframes.transform.crop_left",
+            "effects.transform.crop_right", "keyframes.transform.crop_right",
+            "effects.transform.crop_top", "keyframes.transform.crop_top",
+            "effects.transform.crop_bottom", "keyframes.transform.crop_bottom",
+            "effects.volume.gain", "keyframes.volume.gain",
+            "effects.fade_in.start_us", "effects.fade_in.duration_us",
+            "effects.fade_out.start_us", "effects.fade_out.duration_us",
+            "effects.ducking.enabled", "effects.ducking.threshold_db", "effects.ducking.ratio",
+            "effects.ducking.attack_ms", "effects.ducking.release_ms", "effects.ducking.amount_db",
+            "transition",
+            "audio_gain_policy", "visual_opacity_policy", "audio_master_policy",
+            "effective.transform.scale", "effective.transform.position_x", "effective.transform.position_y",
+            "effective.transform.opacity", "effective.transform.crop_left", "effective.transform.crop_right",
+            "effective.transform.crop_top", "effective.transform.crop_bottom",
+        }
+E       AssertionError: assert {'asset_id', ...gle_deg', ...} == {'asset_id', ...op_left', ...}
+E         
+E         Extra items in the left set:
+E         'keyframes.color.brightness'
+E         'playback_rate'
+E         'z_order'
+E         'effective.rotate.angle_deg'
+E         'effective.color.brightness'...
+E         
+E         ...Full output truncated, use '-vv' to show
+
+tests\p3\test_du05_contract.py:150: AssertionError
+============================== warnings summary ===============================
+..\AIclip-phase3-du05\.venv\Lib\site-packages\fastapi\testclient.py:1
+  C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-phase3-du05\.venv\Lib\site-packages\fastapi\testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.
+    from starlette.testclient import TestClient as TestClient  # noqa
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ===========================
+FAILED tests/p3/test_du04_contract_fixes.py::test_f05_short_legacy_clip_migration_records_changes_and_real_exports
+FAILED tests/p3/test_du05_contract.py::test_du05_openapi_exposes_versioned_contract_and_no_client_actor
+2 failed, 103 passed, 1 warning in 392.76s (0:06:32)

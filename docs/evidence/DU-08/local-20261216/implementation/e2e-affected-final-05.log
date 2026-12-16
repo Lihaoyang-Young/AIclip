@@ -1,0 +1,64 @@
+
+> aiclip-web@3.0.0-du06 test:e2e
+> playwright test du08.spec.ts du07-r031.spec.ts du07.spec.ts du06.spec.ts
+
+[WebServer] INFO:     Started server process [31564]
+[WebServer] INFO:     Waiting for application startup.
+[WebServer] INFO:     Application startup complete.
+[WebServer] INFO:     Uvicorn running on http://127.0.0.1:18808 (Press CTRL+C to quit)
+
+Running 5 tests using 1 worker
+
+  x  1 e2e\du06.spec.ts:35:1 鈥?DU06 GUI transition preflight + loopback Agent curves + real low-res preview/export + one undo (11.4s)
+
+  ok 2 e2e\du06.spec.ts:163:1 鈥?DU06 fixed browser/FFmpeg opacity vectors and Chinese subtitle timing (8.9s)
+
+  ok 3 e2e\du07-r031.spec.ts:64:1 鈥?DU07 R031 music ducking + normalization consent/preview/export real path (12.9s)
+
+  ok 4 e2e\du07.spec.ts:77:1 鈥?DU07 GUI audio fades + L/J-cut + crossfade real preview/export/undo (12.6s)
+
+  ok 5 e2e\du08.spec.ts:39:1 鈥?DU08 GUI extended transition + PIP + speed + combined effects + real preview/export (14.9s)
+
+
+  1) e2e\du06.spec.ts:35:1 鈥?DU06 GUI transition preflight + loopback Agent curves + real low-res preview/export + one undo 
+
+    Error: expect(locator).toContainText(expected) failed
+
+    Locator: locator('.preview-revision')
+    Expected substring: "杩戜技棰勮锛堝叧閿抚锛?
+    Received string:    "娓叉煋棰勮锛堟墿灞曠敾闈互FFmpeg涓哄噯锛?路 Timeline revision 5 路 璇风敤涓婃柟浣庢竻娓叉煋棰勮鏍稿鎵╁睍鏁堟灉銆佸灞傜敾闈€侀伩璁?褰掍竴鍖?
+    Timeout: 5000ms
+
+    Call log:
+      - Expect "toContainText" locator('.preview-revision') with timeout 5000ms
+      - waiting for locator('.preview-revision')
+        14 脳 locator resolved to <span class="preview-revision">娓叉煋棰勮锛堟墿灞曠敾闈互FFmpeg涓哄噯锛?路 Timeline revision 5 路 璇风敤涓婃柟浣庘€?/span>
+           - unexpected value "娓叉煋棰勮锛堟墿灞曠敾闈互FFmpeg涓哄噯锛?路 Timeline revision 5 路 璇风敤涓婃柟浣庢竻娓叉煋棰勮鏍稿鎵╁睍鏁堟灉銆佸灞傜敾闈€侀伩璁?褰掍竴鍖?
+
+
+      94 |   const first = state.timeline.tracks.find((t: any) => t.kind === "video").clips.find((c: any) => c.timeline_start === 0);
+      95 |   expect(first.effects[0].keyframes).toHaveLength(6);
+    > 96 |   await expect(page.locator(".preview-revision")).toContainText("杩戜技棰勮锛堝叧閿抚锛?);
+         |                                                   ^
+      97 |   const provider = await (await page.request.get(`${PROVIDER_ORIGIN}/requests`)).json();
+      98 |   expect(provider.requests.at(-1).messages[1].content).toContain('"version":"du08.1"');
+      99 |   await page.getByRole("button", { name: "娓叉煋浣庢竻棰勮锛?40脳360锛? }).click();
+        at C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-du08-local-20261216\web\e2e\du06.spec.ts:96:51
+
+    attachment #1: screenshot (image/png) 鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€
+    test-results\du06-DU06-GUI-transition-p-0ec93-res-preview-export-one-undo\test-failed-1.png
+    鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€
+
+    Error Context: test-results\du06-DU06-GUI-transition-p-0ec93-res-preview-export-one-undo\error-context.md
+
+    attachment #3: trace (application/zip) 鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€
+    test-results\du06-DU06-GUI-transition-p-0ec93-res-preview-export-one-undo\trace.zip
+    Usage:
+
+        npx playwright show-trace test-results\du06-DU06-GUI-transition-p-0ec93-res-preview-export-one-undo\trace.zip
+
+    鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€
+
+  1 failed
+    e2e\du06.spec.ts:35:1 鈥?DU06 GUI transition preflight + loopback Agent curves + real low-res preview/export + one undo 
+  4 passed (1.4m)
