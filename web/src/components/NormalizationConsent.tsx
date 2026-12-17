@@ -20,6 +20,13 @@ export function NormalizationConsent({ projectId, timeline, purpose, disabled, o
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const sequence = useRef(0);
+  const root = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    // A retry can open below the current scroll position in the preview/timeline.
+    // Reveal the same single-purpose dialog without changing its authorization state.
+    root.current?.scrollIntoView?.({ block: "nearest" });
+  }, []);
 
   async function refresh(allow: boolean) {
     const id = ++sequence.current;
@@ -69,7 +76,7 @@ export function NormalizationConsent({ projectId, timeline, purpose, disabled, o
     }
   }
 
-  return <div className="normalization-consent" role="dialog" aria-label="归一化单次许可范围">
+  return <div ref={root} className="normalization-consent" role="dialog" aria-label="归一化单次许可范围">
     <div className="normalization-consent-body">
       <strong>{purpose === "preview" ? "本次低清预览" : "本次导出"}的响度归一化许可范围</strong>
       <p>归一化作用于完整最终混音。默认仅线性安全增益；本地 FFmpeg 处理不调用付费 Provider，费用与技术许可分开；以下确认仅对当前 revision 与本次{purpose === "preview" ? "预览" : "导出"}单次生效。</p>

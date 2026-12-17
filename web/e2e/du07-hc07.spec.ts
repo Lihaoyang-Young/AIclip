@@ -1,5 +1,5 @@
 import { execFileSync } from "node:child_process";
-import { mkdirSync, mkdtempSync, writeFileSync } from "node:fs";
+import { mkdirSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { expect, test, type Locator, type Page } from "@playwright/test";
@@ -101,8 +101,18 @@ async function expectConsentUsable(page: Page, dialog: Locator, screenshot: stri
     clientWidth: element.clientWidth, scrollWidth: element.scrollWidth,
   }));
   expect(horizontal.scrollWidth).toBeLessThanOrEqual(horizontal.clientWidth + 1);
+  const body = dialog.locator(".normalization-consent-body");
+  const bodyBox = await body.boundingBox();
+  expect.soft(bodyBox!.height, "consent body must retain readable height").toBeGreaterThanOrEqual(96);
+  const dynamic = dialog.getByLabel("允许本次动态限幅");
+  await dynamic.scrollIntoViewIfNeeded();
+  await expect.soft(dynamic, "dynamic checkbox must be reachable inside the consent body").toBeInViewport();
   const actions = dialog.locator(".clip-command-row");
   await expect(actions).toBeInViewport();
+  writeFileSync(screenshot.replace(/\.png$/, ".json"), JSON.stringify({
+    viewport, dialog: box, body: bodyBox, actions: await actions.boundingBox(),
+    dynamic: await dynamic.boundingBox(), horizontal,
+  }, null, 2));
   for (const button of await dialog.getByRole("button").all()) {
     await expect(button).toBeInViewport();
     const rect = await button.boundingBox();
@@ -113,8 +123,36 @@ async function expectConsentUsable(page: Page, dialog: Locator, screenshot: stri
   await page.screenshot({ path: screenshot });
 }
 
-test("DU07 HC07 narrow consent + dynamic 12s preview/export with exact AAC tail", async ({ page }, testInfo) => {
-  test.setTimeout(300_000);
+async function expectFailureLayoutUsable(page: Page, rendered: Locator, metricsPath: string): Promise<void> {
+  const configure = rendered.getByRole("button", { name: "配置本次归一化许可" });
+  const status = rendered.getByRole("status");
+  const message = rendered.locator(".rendered-preview-feedback p").last();
+  await expect(configure).toBeVisible();
+  await expect(message).toBeVisible();
+  await configure.scrollIntoViewIfNeeded();
+  const boxes = {
+    status: await status.boundingBox(),
+    message: await message.boundingBox(),
+    configure: await configure.boundingBox(),
+  };
+  writeFileSync(metricsPath, JSON.stringify({ viewport: page.viewportSize(), boxes }, null, 2));
+  expect.soft(boxes.status!.width, "failed status must not collapse to a vertical strip").toBeGreaterThanOrEqual(200);
+  expect.soft(boxes.configure!.width, "reconfiguration action must not collapse to a vertical strip").toBeGreaterThanOrEqual(200);
+  expect.soft(boxes.configure!.height).toBeLessThanOrEqual(80);
+  expect.soft(boxes.message!.width, "failure details must retain usable width").toBeGreaterThanOrEqual(200);
+  const overlaps = (left: { x: number; y: number; width: number; height: number },
+    right: { x: number; y: number; width: number; height: number }) =>
+    left.x < right.x + right.width && right.x < left.x + left.width
+    && left.y < right.y + right.height && right.y < left.y + left.height;
+  expect.soft(overlaps(boxes.message!, boxes.configure!), "failure details must not overlap reconfiguration").toBe(false);
+  expect.soft(overlaps(boxes.status!, boxes.configure!), "failed status must not overlap reconfiguration").toBe(false);
+  await expect(configure).toBeInViewport();
+  await expect(configure).toHaveCSS("writing-mode", "horizontal-tb");
+}
+
+test("DU07 HC07 failure retry + wide/narrow consent + dynamic 12s media + old artifact safety", async ({ page }, testInfo) => {
+  test.setTimeout(420_000);
+  await page.setViewportSize({ width: 1440, height: 700 });
   const directory = mkdtempSync(join(tmpdir(), "aiclip-du07-hc07-e2e-"));
   const mediaDirectory = process.env.AICLIP_DU07_E2E_MEDIA_DIR ?? join(directory, "media");
   mkdirSync(mediaDirectory, { recursive: true });
@@ -144,8 +182,8 @@ test("DU07 HC07 narrow consent + dynamic 12s preview/export with exact AAC tail"
   await page.getByRole("button", { name: "响度归一化开关" }).click();
   await expect.poll(async () => (await workspace(page, pid)).timeline.revision).toBe(6);
 
-  // First reproduce the intentional linear-only denial, then inspect the failed
-  // status and reconfiguration button in the same narrow window as HC07.
+  // Reproduce the intentional linear-only denial and measure every reported
+  // failure-layout viewport before attempting a direct, no-reload retry.
   await page.getByRole("button", { name: "渲染低清预览（640×360）" }).click();
   let dialog = page.getByRole("dialog", { name: "归一化单次许可范围" });
   await expect(dialog).toBeVisible();
@@ -156,21 +194,19 @@ test("DU07 HC07 narrow consent + dynamic 12s preview/export with exact AAC tail"
   const deniedPreview = state.jobs.find((j: any) => j.type === "timeline_preview");
   expect(deniedPreview.error_code).toBe("normalization_dynamic_authorization_required");
   const deniedPreviewId = deniedPreview.job_id as string;
-  await page.setViewportSize({ width: 360, height: 640 });
   const rendered = page.locator(".rendered-preview");
-  const configure = page.getByRole("button", { name: "配置本次归一化许可" });
-  await expect(configure).toBeInViewport();
-  const configureBox = await configure.boundingBox();
-  expect(configureBox!.width).toBeGreaterThanOrEqual(200);
-  expect(configureBox!.height).toBeLessThanOrEqual(80);
-  const status = rendered.getByRole("status");
-  await expect(status).toBeInViewport();
-  const statusBox = await status.boundingBox();
-  expect(statusBox!.width).toBeGreaterThanOrEqual(200);
-  await page.screenshot({ path: join(mediaDirectory, "du07-hc07-failed-narrow.png") });
+  for (const [name, width, height] of [["wide-1440", 1440, 700], ["wide-1100", 1100, 700], ["narrow-360", 360, 640]] as const) {
+    await page.setViewportSize({ width, height });
+    await expectFailureLayoutUsable(page, rendered, join(mediaDirectory, `du07-hc07-failure-layout-${name}.json`));
+    await page.screenshot({ path: join(mediaDirectory, `du07-hc07-failed-${name}.png`) });
+  }
 
-  await configure.click();
+  // HC07 specifically requires the primary render action to recover directly;
+  // do not use the separate configure shortcut or reload the page here.
+  await page.getByRole("button", { name: "渲染低清预览（640×360）" }).click();
   dialog = page.getByRole("dialog", { name: "归一化单次许可范围" });
+  await expect(dialog).toBeVisible();
+  await expect(dialog.getByRole("button", { name: /确认/ })).toBeEnabled();
   await dialog.getByLabel("允许本次动态限幅").check();
   await expect(dialog).toContainText(musicClip.id);
   await expect(dialog).toContainText("volume");
@@ -199,10 +235,16 @@ test("DU07 HC07 narrow consent + dynamic 12s preview/export with exact AAC tail"
   writeFileSync(previewPath, await (await page.request.get(previewArtifact.download_url)).body());
   const previewPackets = assertExactAacPackets(previewPath);
 
-  // Export is a separate purpose and cannot reuse the preview grant.
+  // Export is a separate purpose and cannot reuse the preview grant. Exercise
+  // the exact wide-window dimensions from HC07 before the narrow layout.
+  await page.setViewportSize({ width: 1440, height: 700 });
   await page.getByRole("button", { name: "导出当前 Timeline" }).click();
   dialog = page.getByRole("dialog", { name: "归一化单次许可范围" });
   await expect(dialog).toContainText("本次导出");
+  await expectConsentUsable(page, dialog, join(mediaDirectory, "du07-hc07-export-consent-wide-1440.png"));
+  await page.setViewportSize({ width: 1100, height: 700 });
+  await expectConsentUsable(page, dialog, join(mediaDirectory, "du07-hc07-export-consent-wide-1100.png"));
+  await page.setViewportSize({ width: 360, height: 640 });
   await dialog.getByLabel("允许本次动态限幅").check();
   await expect(dialog.getByRole("button", { name: "确认范围并授权本次处理" })).toBeEnabled();
   await expectConsentUsable(page, dialog, join(mediaDirectory, "du07-hc07-export-consent-narrow.png"));
@@ -229,6 +271,38 @@ test("DU07 HC07 narrow consent + dynamic 12s preview/export with exact AAC tail"
     worst = Math.max(worst, Math.abs(finalPcm[index] - previewPcm[index]));
   }
   expect(worst).toBeLessThan(0.00001);
+
+  // A later linear-only export is intentionally denied. The prior successful
+  // artifact must remain current, downloadable by API, and visible in delivery.
+  await page.getByRole("button", { name: "导出当前 Timeline" }).click();
+  dialog = page.getByRole("dialog", { name: "归一化单次许可范围" });
+  await expect(dialog).toBeVisible();
+  await dialog.locator(".clip-command-row").getByRole("button", { name: /确认/ }).click();
+  await expect.poll(async () => (await workspace(page, pid)).jobs
+    .find((j: any) => j.type === "timeline_export" && j.job_id !== exportJob.job_id)?.status,
+  { timeout: 120_000 }).toBe("failed");
+  state = await workspace(page, pid);
+  const failedExport = state.jobs.find((j: any) => j.type === "timeline_export" && j.job_id !== exportJob.job_id);
+  expect(failedExport.error_code).toBe("normalization_dynamic_authorization_required");
+  expect(state.last_success_artifact_id).toBe(artifact.artifact_id);
+  const preservedDownload = await page.request.get(artifact.download_url);
+  expect(preservedDownload.status()).toBe(200);
+  expect((await preservedDownload.body()).equals(readFileSync(finalPath))).toBe(true);
+  await page.getByRole("navigation", { name: "创作阶段" }).getByRole("button", { name: /成片交付/ }).click();
+  const oldArtifactLink = page.getByRole("link", { name: /下载 MP4/ });
+  await expect(oldArtifactLink).toBeVisible();
+  await expect(oldArtifactLink).toHaveAttribute("href", artifact.download_url);
+  const deliveryDownload = await page.request.get((await oldArtifactLink.getAttribute("href"))!);
+  expect(deliveryDownload.status()).toBe(200);
+  expect((await deliveryDownload.body()).equals(readFileSync(finalPath))).toBe(true);
+  const artifactSafety = {
+    successfulJobId: exportJob.job_id, failedJobId: failedExport.job_id,
+    artifactId: artifact.artifact_id, lastSuccessArtifactId: state.last_success_artifact_id,
+    preservedBytes: readFileSync(finalPath).length, apiDownloadStatus: preservedDownload.status(),
+    deliveryDownloadStatus: deliveryDownload.status(), byteIdentical: true,
+  };
+  writeFileSync(join(mediaDirectory, "du07-hc07-old-artifact-safety.json"), JSON.stringify(artifactSafety, null, 2));
+
   const metrics = {
     ffmpeg: execFileSync("ffmpeg", ["-version"], { encoding: "utf8" }).split("\n")[0],
     previewPath, finalPath, previewPackets, finalPackets, expectedSamples: EXPECTED_SAMPLES,
