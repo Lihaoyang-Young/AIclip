@@ -1,0 +1,27 @@
+# DU07 HC-07 布局与失败恢复：命令时间线
+
+工作树：`AIclip-du07-hc07-fix-20261217`；基线/PR29 Head：`0d6dfab4969c780134db35ac4fe61c71678f2261`。
+
+环境：Windows，项目虚拟环境 `AIclip-phase3-du05/.venv`（FastAPI 0.167.0），Windows FFmpeg/FFprobe 9.0.2，Chromium/Playwright，本地真实 Worker/FFmpeg。Provider 仅为 E2E loopback；未读取旧 Key、`.env` 或私有媒体，未调用付费 Qwen/ASR。
+
+## 首红与排障（全部保留）
+
+1. 保存 PR29 人类评论至 `raw/pr29-comments-before-r2.json`，然后先扩展正式浏览器断言，再修改产品。
+2. `hc07-r2-e2e-first-red-01.log`：环境首红。全局 Python 的 FastAPI 0.162.0 不支持项目路由 `max_body_size`，服务未启动，未进入产品测试；改用项目既有虚拟环境，不改依赖锁。
+3. `hc07-r2-e2e-first-red-02.log`：真实产品首红。1440×700 的重配按钮高 108px；随后 1100×700 失败详情不可见，测试停止。原始截图/数值在 `first-red-media/`，Playwright 自动失败图、上下文和 trace 在 `raw/first-red-playwright/`。
+4. `rendered-preview-unit-before-01.log`：新增组件用例在原状态 4/4 通过，说明 busy/confirm 状态可复位；不能据此否认浏览器中许可不可见导致的“卡住”。
+5. `typecheck-after-layout-01.log`、`consent-preview-unit-after-01.log`：首次布局修复后 typecheck 通过，相关组件 2 文件 7 测试通过。
+6. `hc07-r2-e2e-fix-01.log`：直接主按钮重试和动态预览已成功；测试探针仅比较 Y 轴，误把水平排列记为重叠，随后修正为 X/Y 均相交才判重叠。宽屏导出面板下边缘 701.8125 > 允许 701，仍未通过。未删除或放宽尺寸断言。
+7. `hc07-r2-e2e-fix-02.log`：1440×700 正文恢复为 240px、操作区 41px，面板底 659px；但“取消”按钮宽 40px < 既有 80px 操作宽度断言。1100×700 尚未执行到，不记为通过。统一操作按钮最小宽度 80px。
+8. `hc07-r2-e2e-fix-03.log`：**1 passed / 44.1s**。三种失败布局、无需刷新直接重试、1440/1100/360导出许可、动态preview/export及后续失败时旧成片下载全部通过。
+
+## 修复后累计检查
+
+- `web-check-after-01.log`：typecheck通过；21文件/125测试通过；生产build通过。
+- `du07-e2e-cumulative-01.log`：DU07、R031和HC07综合 **3 passed / 1.2m**，Windows FFmpeg9.0.2。
+- `backend-artifact-authorization-01.log`：旧产物保护与动态单次授权 **2 passed / 13.82s**，1个既有弃用警告。
+- `docs-check-after-01.log`：历史Tag/blob、62需求、14DU及链接检查通过。
+- `git diff --check`：通过。
+- 固定产品/正式测试：`0bb829965762f821917a2e696f8d33636e708191`（5个前端产品/测试文件）。
+
+独立Reviewer与修复后远端完整CI尚未执行；HC07仍待组员复验，不记为通过。
