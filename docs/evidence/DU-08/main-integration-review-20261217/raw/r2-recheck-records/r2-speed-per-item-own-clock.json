@@ -1,0 +1,73 @@
+{
+  "video": {
+    "rate": {
+      "num": 1,
+      "den": 2
+    },
+    "duration_us": 8000000,
+    "fade": {
+      "start_us": 0,
+      "duration_us": 2000000
+    },
+    "rotate_times": [
+      0,
+      4000000,
+      8000000
+    ],
+    "rotate_values": [
+      0.0,
+      90.0,
+      180.0
+    ],
+    "rotate_interpolations": [
+      "smoothstep",
+      "smoothstep",
+      "smoothstep"
+    ]
+  },
+  "audio": {
+    "rate": {
+      "num": 1,
+      "den": 2
+    },
+    "duration_us": 8000000,
+    "fade": {
+      "start_us": 2000000,
+      "duration_us": 2000000
+    },
+    "volume_times": [
+      0,
+      4000000,
+      8000000
+    ],
+    "volume_values": [
+      1.0,
+      0.5,
+      1.0
+    ],
+    "volume_interpolations": [
+      "linear",
+      "smoothstep",
+      "linear"
+    ]
+  },
+  "source_cue": {
+    "rate": {
+      "num": 1,
+      "den": 2
+    },
+    "timeline_start": 1000000,
+    "duration_us": 2000000,
+    "source_in": 500000,
+    "source_out": 1500000,
+    "linked_group": "link-989dcf2626e648d19880eed8"
+  },
+  "independent_subtitle": {
+    "rate": {
+      "num": 1,
+      "den": 1
+    },
+    "timeline_start": 1000000,
+    "duration_us": 1000000
+  }
+}

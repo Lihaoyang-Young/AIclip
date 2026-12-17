@@ -1,0 +1,2793 @@
+diff --git a/contracts/openapi.json b/contracts/openapi.json
+index 85f0147..e4c4079 100644
+--- a/contracts/openapi.json
++++ b/contracts/openapi.json
+@@ -3765,6 +3765,16 @@
+             "type": "boolean",
+             "title": "Loop",
+             "default": false
++          },
++          "audio_mode": {
++            "type": "string",
++            "enum": [
++              "linked",
++              "muted",
++              "none"
++            ],
++            "title": "Audio Mode",
++            "default": "linked"
+           }
+         },
+         "additionalProperties": false,
+@@ -3776,6 +3786,47 @@
+         ],
+         "title": "AddClipCommand"
+       },
++      "AddVideoTrackCommand": {
++        "properties": {
++          "type": {
++            "type": "string",
++            "const": "add_video_track",
++            "title": "Type"
++          },
++          "name": {
++            "anyOf": [
++              {
++                "type": "string",
++                "maxLength": 80,
++                "minLength": 1
++              },
++              {
++                "type": "null"
++              }
++            ],
++            "title": "Name"
++          },
++          "z_order": {
++            "anyOf": [
++              {
++                "type": "integer",
++                "maximum": 100.0,
++                "minimum": 0.0
++              },
++              {
++                "type": "null"
++              }
++            ],
++            "title": "Z Order"
++          }
++        },
++        "additionalProperties": false,
++        "type": "object",
++        "required": [
++          "type"
++        ],
++        "title": "AddVideoTrackCommand"
++      },
+       "AgentContext": {
+         "properties": {
+           "project_id": {
+@@ -4458,10 +4509,10 @@
+               "$ref": "#/components/schemas/AuthorizationGrantRequest"
+             },
+             "type": "array",
+-            "maxItems": 48000,
++            "maxItems": 60000,
+             "minItems": 1,
+             "title": "Grants",
+-            "description": "逐字段精确授权；上限为 MAX_CLIPS × 受保护属性全集（48000），覆盖受支持Agent提案可能产生的全部冲突。"
++            "description": "逐字段精确授权；上限为 MAX_CLIPS × 受保护属性全集（60000），覆盖受支持Agent提案可能产生的全部冲突。"
+           },
+           "idempotency_key": {
+             "type": "string",
+@@ -4499,6 +4550,8 @@
+               "volume",
+               "muted",
+               "text",
++              "playback_rate",
++              "z_order",
+               "effects.transform.scale",
+               "keyframes.transform.scale",
+               "effects.transform.position_x",
+@@ -4527,10 +4580,20 @@
+               "effects.ducking.attack_ms",
+               "effects.ducking.release_ms",
+               "effects.ducking.amount_db",
++              "effects.rotate.angle_deg",
++              "keyframes.rotate.angle_deg",
++              "effects.color.brightness",
++              "effects.color.contrast",
++              "effects.color.saturation",
++              "effects.color.preset",
++              "keyframes.color.brightness",
++              "effects.blur.sigma",
+               "transition",
+               "audio_gain_policy",
+               "visual_opacity_policy",
+               "audio_master_policy",
++              "effective.rotate.angle_deg",
++              "effective.color.brightness",
+               "effective.transform.scale",
+               "effective.transform.position_x",
+               "effective.transform.position_y",
+@@ -4610,6 +4673,8 @@
+               "volume",
+               "muted",
+               "text",
++              "playback_rate",
++              "z_order",
+               "effects.transform.scale",
+               "keyframes.transform.scale",
+               "effects.transform.position_x",
+@@ -4638,10 +4703,20 @@
+               "effects.ducking.attack_ms",
+               "effects.ducking.release_ms",
+               "effects.ducking.amount_db",
++              "effects.rotate.angle_deg",
++              "keyframes.rotate.angle_deg",
++              "effects.color.brightness",
++              "effects.color.contrast",
++              "effects.color.saturation",
++              "effects.color.preset",
++              "keyframes.color.brightness",
++              "effects.blur.sigma",
+               "transition",
+               "audio_gain_policy",
+               "visual_opacity_policy",
+               "audio_master_policy",
++              "effective.rotate.angle_deg",
++              "effective.color.brightness",
+               "effective.transform.scale",
+               "effective.transform.position_x",
+               "effective.transform.position_y",
+@@ -5187,7 +5262,10 @@
+               "volume",
+               "fade_in",
+               "fade_out",
+-              "ducking"
++              "ducking",
++              "rotate",
++              "color",
++              "blur"
+             ],
+             "title": "Registry Id"
+           },
+@@ -5365,6 +5443,73 @@
+                 "type": "object",
+                 "title": "DuckingParams",
+                 "description": "Music-only automatic ducking against the processed original track."
++              },
++              {
++                "properties": {
++                  "angle_deg": {
++                    "type": "number",
++                    "maximum": 180.0,
++                    "minimum": -180.0,
++                    "title": "Angle Deg",
++                    "default": 0.0
++                  }
++                },
++                "additionalProperties": false,
++                "type": "object",
++                "title": "RotateParams"
++              },
++              {
++                "properties": {
++                  "brightness": {
++                    "type": "number",
++                    "maximum": 1.0,
++                    "minimum": -1.0,
++                    "title": "Brightness",
++                    "default": 0.0
++                  },
++                  "contrast": {
++                    "type": "number",
++                    "maximum": 2.0,
++                    "minimum": 0.0,
++                    "title": "Contrast",
++                    "default": 1.0
++                  },
++                  "saturation": {
++                    "type": "number",
++                    "maximum": 2.0,
++                    "minimum": 0.0,
++                    "title": "Saturation",
++                    "default": 1.0
++                  },
++                  "preset": {
++                    "type": "string",
++                    "enum": [
++                      "custom",
++                      "vivid",
++                      "mono",
++                      "soft"
++                    ],
++                    "title": "Preset",
++                    "default": "custom"
++                  }
++                },
++                "additionalProperties": false,
++                "type": "object",
++                "title": "ColorParams"
++              },
++              {
++                "properties": {
++                  "sigma": {
++                    "type": "number",
++                    "maximum": 40.0,
++                    "minimum": 0.0,
++                    "title": "Sigma",
++                    "default": 0.0
++                  }
++                },
++                "additionalProperties": false,
++                "type": "object",
++                "title": "BlurParams"
+               }
+             ],
+             "additionalProperties": true,
+@@ -6652,6 +6797,16 @@
+             "type": "array",
+             "title": "Interpolations"
+           },
++          "playback_rate": {
++            "additionalProperties": true,
++            "type": "object",
++            "title": "Playback Rate"
++          },
++          "layers": {
++            "additionalProperties": true,
++            "type": "object",
++            "title": "Layers"
++          },
+           "normalization": {
+             "additionalProperties": true,
+             "type": "object",
+@@ -6688,7 +6843,10 @@
+               "volume",
+               "fade_in",
+               "fade_out",
+-              "ducking"
++              "ducking",
++              "rotate",
++              "color",
++              "blur"
+             ],
+             "title": "Registry Id"
+           }
+@@ -6968,7 +7126,9 @@
+             "type": "string",
+             "enum": [
+               "transform",
+-              "volume"
++              "volume",
++              "rotate",
++              "color"
+             ],
+             "title": "Registry Id"
+           },
+@@ -6998,6 +7158,68 @@
+         ],
+         "title": "SetKeyframesCommand"
+       },
++      "SetPlaybackRateCommand": {
++        "properties": {
++          "type": {
++            "type": "string",
++            "const": "set_playback_rate",
++            "title": "Type"
++          },
++          "clip_id": {
++            "type": "string",
++            "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]{0,127}$",
++            "title": "Clip Id"
++          },
++          "playback_rate": {
++            "$ref": "#/components/schemas/Rational"
++          },
++          "link_mode": {
++            "type": "string",
++            "enum": [
++              "linked",
++              "current"
++            ],
++            "title": "Link Mode",
++            "default": "linked"
++          }
++        },
++        "additionalProperties": false,
++        "type": "object",
++        "required": [
++          "type",
++          "clip_id",
++          "playback_rate"
++        ],
++        "title": "SetPlaybackRateCommand"
++      },
++      "SetTrackLayerCommand": {
++        "properties": {
++          "type": {
++            "type": "string",
++            "const": "set_track_layer",
++            "title": "Type"
++          },
++          "clip_id": {
++            "type": "string",
++            "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]{0,127}$",
++            "title": "Clip Id"
++          },
++          "z_order": {
++            "type": "integer",
++            "maximum": 100.0,
++            "minimum": 0.0,
++            "title": "Z Order"
++          }
++        },
++        "additionalProperties": false,
++        "type": "object",
++        "required": [
++          "type",
++          "clip_id",
++          "z_order"
++        ],
++        "title": "SetTrackLayerCommand"
++      },
+       "SetTransitionCommand": {
+         "properties": {
+           "type": {
+@@ -7029,7 +7251,12 @@
+               "fade_in",
+               "fade_out",
+               "fade_black",
+-              "cross_dissolve"
++              "cross_dissolve",
++              "fade_white",
++              "slide_left",
++              "wipe_left",
++              "zoom_in",
++              "blur"
+             ],
+             "title": "Transition Type"
+           },
+@@ -7787,6 +8014,15 @@
+                 {
+                   "$ref": "#/components/schemas/SetAudioMasterCommand"
+                 },
++                {
++                  "$ref": "#/components/schemas/SetPlaybackRateCommand"
++                },
++                {
++                  "$ref": "#/components/schemas/SetTrackLayerCommand"
++                },
++                {
++                  "$ref": "#/components/schemas/AddVideoTrackCommand"
++                },
+                 {
+                   "$ref": "#/components/schemas/UndoCommand"
+                 },
+@@ -7798,6 +8034,7 @@
+                 "propertyName": "type",
+                 "mapping": {
+                   "add_clip": "#/components/schemas/AddClipCommand",
++                  "add_video_track": "#/components/schemas/AddVideoTrackCommand",
+                   "delete_clip": "#/components/schemas/DeleteClipCommand",
+                   "move_clip": "#/components/schemas/MoveClipCommand",
+                   "redo": "#/components/schemas/RedoCommand",
+@@ -7808,6 +8045,8 @@
+                   "set_audio_master": "#/components/schemas/SetAudioMasterCommand",
+                   "set_effect": "#/components/schemas/SetEffectCommand",
+                   "set_keyframes": "#/components/schemas/SetKeyframesCommand",
++                  "set_playback_rate": "#/components/schemas/SetPlaybackRateCommand",
++                  "set_track_layer": "#/components/schemas/SetTrackLayerCommand",
+                   "set_transition": "#/components/schemas/SetTransitionCommand",
+                   "subtitle": "#/components/schemas/SubtitleCommand",
+                   "trim_clip": "#/components/schemas/TrimClipCommand",
+@@ -8234,7 +8473,12 @@
+             "enum": [
+               "hard_cut",
+               "fade_black",
+-              "cross_dissolve"
++              "cross_dissolve",
++              "fade_white",
++              "slide_left",
++              "wipe_left",
++              "zoom_in",
++              "blur"
+             ],
+             "title": "Type"
+           },
+diff --git a/server/agent.py b/server/agent.py
+index 846c8c1..bd030d8 100644
+--- a/server/agent.py
++++ b/server/agent.py
+@@ -65,13 +65,16 @@ _AGENT_SYSTEM_PROMPT = (
+     "commands只能使用以下命令字段：trim_clip(clip_id, source_in?, source_out?, timeline_end_us?, link_mode), "
+     "move_clip(clip_id, timeline_start, link_mode), reorder_clip(clip_id, target_index), "
+     "delete_clip(clip_id, link_mode), replace_clip(clip_id, asset_id, source_in?, source_out?, link_mode), "
+-    "add_clip(track_id, asset_id, source_in?, source_out?, timeline_start?, loop), "
++    "add_clip(track_id, asset_id, source_in?, source_out?, timeline_start?, loop, audio_mode?), "
+     "subtitle(clip_id?, text, timeline_start?, timeline_end?), set_audio(clip_id, volume?, muted?), "
++    "set_playback_rate(clip_id,playback_rate:{num,den},link_mode), set_track_layer(clip_id,z_order), "
+     "set_effect(clip_id,effect:{registry_id,version:1,params,keyframes}), "
+     "remove_effect(clip_id,registry_id), set_keyframes(clip_id,registry_id,property,keyframes), "
+     "set_transition(clip_id,to_clip_id?,transition_type,duration_us,start_us?,ripple_mode), "
+     "set_audio_master(normalization:off|normalize)。"
+     "音频轨可用volume与fade_in/fade_out(start_us,duration_us)，视频轨可用transform与fade；"
++    "DU08视频还可用rotate(angle_deg，可关键帧)、color(brightness可关键帧,contrast,saturation,preset=custom|vivid|mono|soft)、blur(sigma)；"
++    "扩展转场fade_white/slide_left/wipe_left/zoom_in/blur均为显式重叠，速度仅0.25～4且联动源字幕/原声；"
+     "自动避让ducking仅可用于audio-music轨，参数enabled(boolean),threshold_db,ratio,attack_ms,release_ms,amount_db，无keyframes；"
+     "相邻音频交叉淡化用同批显式重叠移轨与互补fade，J/L Cut用audio片段的move/trim的link_mode=current。"
+     "归一化目标/容差/preset由服务端冻结，不能输出目标、容差或allow_dynamic字段；"
+diff --git a/server/effects.py b/server/effects.py
+index 227d2cc..7d7d7e3 100644
+--- a/server/effects.py
++++ b/server/effects.py
+@@ -39,28 +39,44 @@ from server.audio_dsp import (
+     TARGET_TP_DBTP,
+ )
+ 
+-REGISTRY_VERSION = "du07.1"
++REGISTRY_VERSION = "du08.1"
+ TRANSFORM_DEFAULTS = {
+     "scale": 1.0, "position_x": 0.0, "position_y": 0.0, "opacity": 1.0,
+     "crop_left": 0.0, "crop_right": 0.0, "crop_top": 0.0, "crop_bottom": 0.0,
+ }
+-DEFAULTS = {"transform": TRANSFORM_DEFAULTS, "volume": {"gain": 1.0}}
++# DEFAULTS contains numeric properties eligible for shared scalar curves. Static
++# Registry fields are listed separately so non-animatable values never acquire a
++# keyframe protection path or silently become dynamic.
++DEFAULTS = {
++    "transform": TRANSFORM_DEFAULTS, "volume": {"gain": 1.0},
++    "rotate": {"angle_deg": 0.0}, "color": {"brightness": 0.0},
++}
++STATIC_EFFECT_FIELDS = {
++    "transform": tuple(TRANSFORM_DEFAULTS), "volume": ("gain",),
++    "rotate": ("angle_deg",),
++    "color": ("brightness", "contrast", "saturation", "preset"),
++    "blur": ("sigma",),
++}
++DYNAMIC_PROPERTIES = {name: tuple(values) for name, values in DEFAULTS.items()}
+ RANGES = {
+     "scale": (0.1, 4.0), "position_x": (-1.0, 1.0), "position_y": (-1.0, 1.0),
+     "opacity": (0.0, 1.0), "crop_left": (0.0, 0.9), "crop_right": (0.0, 0.9),
+     "crop_top": (0.0, 0.9), "crop_bottom": (0.0, 0.9), "gain": (0.0, 4.0),
++    "angle_deg": (-180.0, 180.0), "brightness": (-1.0, 1.0),
+ }
+ DUCKING_FIELDS = ("enabled", "threshold_db", "ratio", "attack_ms", "release_ms", "amount_db")
+ EFFECT_PROPERTIES = tuple(
+-    f"{prefix}.{registry}.{prop}"
+-    for registry, defaults in DEFAULTS.items() for prop in defaults
+-    for prefix in ("effects", "keyframes")
++    f"effects.{registry}.{prop}"
++    for registry, fields in STATIC_EFFECT_FIELDS.items() for prop in fields
++) + tuple(
++    f"keyframes.{registry}.{prop}"
++    for registry, fields in DYNAMIC_PROPERTIES.items() for prop in fields
+ ) + ("effects.fade_in.start_us", "effects.fade_in.duration_us",
+      "effects.fade_out.start_us", "effects.fade_out.duration_us",
+      *tuple(f"effects.ducking.{prop}" for prop in DUCKING_FIELDS), "transition")
+ POLICY_PROPERTIES = ("audio_gain_policy", "visual_opacity_policy") + tuple(
+     f"effective.transform.{p}" for p in TRANSFORM_DEFAULTS
+-)
++) + ("effective.rotate.angle_deg", "effective.color.brightness")
+ GLOBAL_POLICY_PROPERTIES = ("audio_master_policy",)
+ 
+ 
+@@ -105,8 +121,26 @@ class DuckingParams(StrictModel):
+     amount_db: float = Field(default=12.0, strict=True, ge=1.0, le=24.0, allow_inf_nan=False)
+ 
+ 
+-PARAM_MODELS = {"transform": TransformParams, "volume": VolumeParams,
+-                "fade_in": FadeParams, "fade_out": FadeParams, "ducking": DuckingParams}
++class RotateParams(StrictModel):
++    angle_deg: float = Field(default=0.0, strict=True, ge=-180.0, le=180.0, allow_inf_nan=False)
++
++
++class ColorParams(StrictModel):
++    brightness: float = Field(default=0.0, strict=True, ge=-1.0, le=1.0, allow_inf_nan=False)
++    contrast: float = Field(default=1.0, strict=True, ge=0.0, le=2.0, allow_inf_nan=False)
++    saturation: float = Field(default=1.0, strict=True, ge=0.0, le=2.0, allow_inf_nan=False)
++    preset: Literal["custom", "vivid", "mono", "soft"] = "custom"
++
++
++class BlurParams(StrictModel):
++    sigma: float = Field(default=0.0, strict=True, ge=0.0, le=40.0, allow_inf_nan=False)
++
++
++PARAM_MODELS = {
++    "transform": TransformParams, "volume": VolumeParams,
++    "fade_in": FadeParams, "fade_out": FadeParams, "ducking": DuckingParams,
++    "rotate": RotateParams, "color": ColorParams, "blur": BlurParams,
++}
+ 
+ 
+ class CurvePoint(StrictModel):
+@@ -129,7 +163,10 @@ class Keyframe(CurvePoint):
+ 
+ 
+ class Effect(StrictModel):
+-    registry_id: Literal["transform", "volume", "fade_in", "fade_out", "ducking"]
++    registry_id: Literal[
++        "transform", "volume", "fade_in", "fade_out", "ducking",
++        "rotate", "color", "blur",
++    ]
+     version: Literal[1] = 1
+     params: dict[str, Any] = Field(default_factory=dict, json_schema_extra={
+         "description": "Validated against the Registry schema selected by registry_id; unknown keys forbidden.",
+@@ -152,7 +189,7 @@ class Effect(StrictModel):
+         self.params = parsed.model_dump(include=set(self.params))
+         groups: dict[str, list[Keyframe]] = {}
+         for point in self.keyframes:
+-            if point.property not in DEFAULTS.get(self.registry_id, {}):
++            if point.property not in DYNAMIC_PROPERTIES.get(self.registry_id, {}):
+                 raise ValueError("unsupported dynamic property")
+             low, high = RANGES[point.property]
+             if not low <= point.value <= high:
+@@ -175,7 +212,7 @@ class Effect(StrictModel):
+         return self
+ 
+ 
+-def defaults(effect: Effect) -> dict[str, float | int]:
++def defaults(effect: Effect) -> dict[str, Any]:
+     return {**PARAM_MODELS[effect.registry_id]().model_dump(), **effect.params}
+ 
+ 
+@@ -243,6 +280,38 @@ def remap_effects(effects: list[Effect], offset_us: int, duration_us: int) -> li
+     return result
+ 
+ 
++def retime_effects(effects: list[Effect], old_rate: Any, new_rate: Any) -> list[Effect]:
++    """Preserve source-anchored curve events after a playback-rate change.
++
++    Times live on the output-local clock.  A source event at old local time t
++    moves to t*old_rate/new_rate.  Integer rounding happens once per timestamp;
++    collapsing two knots is rejected rather than silently deleting user work.
++    """
++    numerator = old_rate.num * new_rate.den
++    denominator = old_rate.den * new_rate.num
++
++    def retime(value: int) -> int:
++        return (value * numerator + denominator // 2) // denominator
++
++    result: list[Effect] = []
++    for original in effects:
++        effect = original.model_copy(deep=True)
++        if effect.registry_id in {"fade_in", "fade_out"}:
++            params = defaults(effect)
++            effect.params = {
++                "start_us": retime(int(params["start_us"])),
++                "duration_us": max(1, retime(int(params["duration_us"]))),
++            }
++        frames: list[Keyframe] = []
++        for point in effect.keyframes:
++            moved = point.model_copy(deep=True)
++            moved.time_us = retime(point.time_us)
++            frames.append(moved)
++        effect.keyframes = frames
++        result.append(Effect.model_validate(effect.model_dump()))
++    return result
++
++
+ def expression(effect: Effect, prop: str, variable: str = "T") -> str:
+     """Scalar FFmpeg expression; variable is local seconds, never user input."""
+     points = [p for p in effect.keyframes if p.property == prop]
+@@ -274,8 +343,14 @@ def _unit(name: str, field: str) -> str:
+         return "microseconds"
+     if field.startswith(("position", "crop")):
+         return "canvas_fraction"
+-    if field == "gain":
+-        return "ratio"
++    if field == "angle_deg":
++        return "degrees"
++    if field == "sigma":
++        return "pixels"
++    if field == "preset":
++        return "enum"
++    if field == "brightness":
++        return "normalized_offset"
+     return "ratio"
+ 
+ 
+@@ -311,31 +386,60 @@ def normalization_policy() -> dict[str, Any]:
+ 
+ 
+ def registry() -> dict[str, Any]:
++    extended = {"rotate", "color", "blur"}
++    transitions = {
++        "hard_cut": (None, "internal"), "fade_in": (None, "internal"),
++        "fade_out": (None, "internal"), "fade_black": (None, "internal"),
++        "cross_dissolve": ("fade", "overlap"),
++        "fade_white": ("fadewhite", "overlap"), "slide_left": ("slideleft", "overlap"),
++        "wipe_left": ("wipeleft", "overlap"), "zoom_in": ("zoomin", "overlap"),
++        "blur": ("hblur", "overlap"),
++    }
+     return {
+         "version": REGISTRY_VERSION,
+         "effects": [{
+             "id": name, "version": 1, "parameters": model.model_json_schema(),
+-            "dynamic_properties": list(DEFAULTS.get(name, {})),
++            "dynamic_properties": list(DYNAMIC_PROPERTIES.get(name, ())),
+             "units": {key: _unit(name, key) for key in model.model_fields},
+-            "preview": "rendered" if name == "ducking" else "approximate",
++            "preview": "rendered" if name == "ducking" or name in extended else "approximate",
+             "renderer": (
+-                "ffmpeg-du07" if name == "ducking"
++                "ffmpeg-du08" if name in extended
++                else "ffmpeg-du07" if name == "ducking"
+                 else "ffmpeg-du06-du07" if name in {"fade_in", "fade_out"} else "ffmpeg-du06"
+             ),
+             "tests": (
+-                ["tests/p3/test_du07.py", "tests/p3/test_du07_r031.py"] if name == "ducking"
++                ["tests/p3/test_du08.py"] if name in extended
++                else ["tests/p3/test_du07.py", "tests/p3/test_du07_r031.py"] if name == "ducking"
+                 else ["tests/p3/test_du06.py"] + (
+                     ["tests/p3/test_du07.py"] if name in {"fade_in", "fade_out"} else []
+                 )
+             ),
+         } for name, model in PARAM_MODELS.items()],
+         "transitions": [
+-            {"id": name, "preview": "rendered" if name in {"cross_dissolve", "fade_black"} else "immediate",
+-             "timing": "overlap" if name == "cross_dissolve" else "internal",
+-             "renderer": "ffmpeg-du06"}
+-            for name in ("hard_cut", "fade_in", "fade_out", "fade_black", "cross_dissolve")
++            {"id": name, "preview": "rendered" if native or name == "fade_black" else "immediate",
++             "timing": timing, "renderer": "ffmpeg-du08" if name in {
++                 "fade_white", "slide_left", "wipe_left", "zoom_in", "blur",
++             } else "ffmpeg-du06", **({"xfade": native} if native else {}),
++             "tests": ["tests/p3/test_du08.py"] if name in {
++                 "fade_white", "slide_left", "wipe_left", "zoom_in", "blur",
++             } else ["tests/p3/test_du06.py"]}
++            for name, (native, timing) in transitions.items()
+         ],
+         "interpolations": ["linear", "hold", "smoothstep"],
++        "playback_rate": {
++            "minimum": 0.25, "maximum": 4.0, "gui_presets": [0.5, 1.0, 2.0],
++            "clock": "clip_local_output", "source_mapping": "source_in+local*rate",
++            "linked_roles": ["video", "original", "source_subtitle"],
++            "tests": ["tests/p3/test_du08.py"],
++        },
++        "layers": {
++            "max_video_tracks": 4, "z_order_unique": True,
++            "overlay_effects": ["transform", "rotate", "color", "blur"],
++            "overlay_transform_properties": ["scale", "position_x", "position_y", "opacity"],
++            "unsupported_overlay_features": ["transition", "crop", "fade_in", "fade_out"],
++            "audio_modes": ["linked", "muted", "none"], "preview": "rendered",
++            "tests": ["tests/p3/test_du08.py"],
++        },
+         "normalization": {
+             **normalization_policy(),
+             "allow_dynamic_is_internal_capability_only": True,
+@@ -353,4 +457,6 @@ class RegistryResponse(StrictModel):
+     effects: list[dict[str, Any]]
+     transitions: list[dict[str, Any]]
+     interpolations: list[Literal["linear", "hold", "smoothstep"]]
++    playback_rate: dict[str, Any] = Field(default_factory=dict)
++    layers: dict[str, Any] = Field(default_factory=dict)
+     normalization: dict[str, Any] = Field(default_factory=dict)
+diff --git a/server/timeline.py b/server/timeline.py
+index a191cef..668bec1 100644
+--- a/server/timeline.py
++++ b/server/timeline.py
+@@ -29,6 +29,7 @@ from server.timeline_models import (
+     MAX_TIMELINE_US,
+     PROTECTED_PROPERTIES,
+     AddClipCommand,
++    AddVideoTrackCommand,
+     AgentContext,
+     DeleteClipCommand,
+     MoveClipCommand,
+@@ -38,6 +39,7 @@ from server.timeline_models import (
+     SetAudioCommand,
+     SetAudioMasterCommand,
+     SetEffectCommand, RemoveEffectCommand, SetKeyframesCommand, SetTransitionCommand,
++    SetPlaybackRateCommand, SetTrackLayerCommand,
+     Transition, TimelineCommandPreview,
+     SourceReference,
+     SubtitleCommand,
+@@ -58,14 +60,20 @@ from server.timeline_models import (
+     quantized_clip_frames,
+     quantized_duration_us,
+     source_duration_to_timeline_us,
++    source_offset_to_timeline_us,
+ )
+ from server.effects import (
+-    Effect, Keyframe, DEFAULTS, DUCKING_FIELDS, defaults, normalization_policy, remap_effects,
++    Effect, Keyframe, DEFAULTS, DUCKING_FIELDS, DYNAMIC_PROPERTIES, defaults,
++    normalization_policy, remap_effects, retime_effects,
+ )
+ 
+ _REMOVED_VALUE: dict[str, bool] = {"removed": True}
+ _HISTORY_LIMIT = 100
+ _EXPORT_KINDS = {"manual", "agent", "undo", "redo", "recovery"}
++_OVERLAP_TRANSITIONS = {
++    "cross_dissolve", "fade_white", "slide_left", "wipe_left", "zoom_in", "blur",
++}
++_MAX_VIDEO_TRACKS = 4
+ 
+ 
+ # These newly added Timeline fields have safe pre-R031 defaults.  They are
+@@ -96,10 +104,17 @@ def _is_audio_clip(clip: TimelineClip, timeline: Timeline | None) -> bool:
+ 
+ 
+ def _clip_field(clip: TimelineClip, name: str, timeline: Timeline | None = None) -> Any:
+-    if name.startswith("effective.transform."):
+-        prop = name.split(".")[-1]
+-        return {"value": _clip_field(clip, f"effects.transform.{prop}", timeline),
+-                "keyframes": _clip_field(clip, f"keyframes.transform.{prop}", timeline)}
++    if name == "playback_rate":
++        return clip.playback_rate.model_dump(mode="json")
++    if name == "z_order":
++        if timeline is None:
++            return None
++        track = next((item for item in timeline.tracks if item.id == clip.track_id), None)
++        return track.z_order if track is not None else None
++    if name.startswith("effective."):
++        _, registry_id, prop = name.split(".", 2)
++        return {"value": _clip_field(clip, f"effects.{registry_id}.{prop}", timeline),
++                "keyframes": _clip_field(clip, f"keyframes.{registry_id}.{prop}", timeline)}
+     if name == "audio_gain_policy":
+         policy = {"volume": clip.volume, "muted": clip.muted,
+                   "effects": [e.model_dump(mode="json") for e in clip.effects if e.registry_id == "volume"],
+@@ -934,6 +949,8 @@ class TimelineService:
+     def _apply(self, timeline: Timeline, command: Any, assets: dict[str, sqlite3.Row]) -> TimelineChange:
+         if isinstance(command, AddClipCommand):
+             return self._add(timeline, command, assets)
++        if isinstance(command, AddVideoTrackCommand):
++            return self._add_video_track(timeline, command)
+         if isinstance(command, SetAudioMasterCommand):
+             timeline.audio_master.normalization = command.normalization
+             return TimelineChange(
+@@ -958,12 +975,39 @@ class TimelineService:
+             return self._replace(timeline, track, clip, command, assets)
+         if isinstance(command, SetAudioCommand):
+             return self._set_audio(track, clip, command)
++        if isinstance(command, SetPlaybackRateCommand):
++            return self._set_playback_rate(timeline, track, clip, command)
++        if isinstance(command, SetTrackLayerCommand):
++            return self._set_track_layer(timeline, track, command)
+         if isinstance(command, (SetEffectCommand, RemoveEffectCommand, SetKeyframesCommand)):
+             return self._effect(track, clip, command)
+         if isinstance(command, SetTransitionCommand):
+             return self._transition(timeline, track, clip, command)
+         raise ServiceError(422, "unsupported_command", "不支持此编辑命令")
+ 
++    def _add_video_track(self, timeline: Timeline, command: AddVideoTrackCommand) -> TimelineChange:
++        videos = [track for track in timeline.tracks if track.kind == "video"]
++        if len(videos) >= _MAX_VIDEO_TRACKS:
++            raise ServiceError(413, "layer_limit", f"最多支持{_MAX_VIDEO_TRACKS}条视频轨")
++        z_order = command.z_order
++        if z_order is None:
++            z_order = max((track.z_order for track in videos), default=-1) + 1
++        if any(track.z_order == z_order for track in videos):
++            raise ServiceError(422, "layer_order_conflict", "视频轨层序必须唯一")
++        index = 2
++        existing = {track.id for track in timeline.tracks}
++        while f"video-v{index}" in existing:
++            index += 1
++        name = command.name or f"视频 V{index}"
++        track = TimelineTrack(
++            id=f"video-v{index}", kind="video", role="video", name=name, z_order=z_order,
++        )
++        insert_at = max(index for index, item in enumerate(timeline.tracks) if item.kind == "video") + 1
++        timeline.tracks.insert(insert_at, track)
++        return TimelineChange(
++            command=command.type, clip_ids=[], summary=f"已新增{name}，层序{z_order}",
++        )
++
+     def _add(
+         self, timeline: Timeline, command: AddClipCommand, assets: dict[str, sqlite3.Row],
+     ) -> TimelineChange:
+@@ -979,6 +1023,8 @@ class TimelineService:
+             raise ServiceError(422, "track_read_only", "请通过视频联动或字幕命令修改此轨")
+         if command.loop and track.role != "music":
+             raise ServiceError(422, "invalid_loop", "只有音乐轨片段支持循环")
++        if track.role != "video" and command.audio_mode != "linked":
++            raise ServiceError(422, "invalid_audio_mode", "原声选择只适用于视频片段")
+         default_in, default_out = _asset_range(asset)
+         source_in = default_in if command.source_in is None else command.source_in
+         source_out = default_out if command.source_out is None else command.source_out
+@@ -992,12 +1038,13 @@ class TimelineService:
+         )
+         track.clips.append(clip)
+         ids = [clip.id]
+-        if track.role == "video" and _asset_probe(asset).get("has_audio"):
++        if track.role == "video" and _asset_probe(asset).get("has_audio") and command.audio_mode != "none":
+             original = self._find_track(timeline, "audio-original")
+             audio = _new_media_clip(
+                 track=original, asset=asset, source_in=source_in, source_out=source_out,
+                 timeline_start=start, linked_group_id=group,
+             )
++            audio.muted = command.audio_mode == "muted"
+             original.clips.append(audio)
+             ids.append(audio.id)
+         return TimelineChange(command=command.type, clip_ids=ids, summary=f"已加入{track.name}")
+@@ -1061,9 +1108,14 @@ class TimelineService:
+                     for owner in timeline.tracks:
+                         owner.clips = [item for item in owner.clips if item.id != cue.id]
+                     continue
+-                cue.timeline_start = clip.timeline_start + new_start - source_in
++                cue.timeline_start = clip.timeline_start + source_offset_to_timeline_us(
++                    source_in, new_start, clip.playback_rate,
++                )
+                 cue.source_in, cue.source_out = new_start, new_end
+-                cue.duration_us = new_end - new_start
++                cue.playback_rate = clip.playback_rate
++                cue.duration_us = source_duration_to_timeline_us(
++                    new_start, new_end, clip.playback_rate,
++                )
+         return TimelineChange(
+             command=command.type, clip_ids=[item.id for item in linked],
+             summary="已裁切片段及其联动轨" if len(linked) > 1 else "已裁切当前片段",
+@@ -1231,6 +1283,73 @@ class TimelineService:
+             clip.muted = command.muted
+         return TimelineChange(command=command.type, clip_ids=[clip.id], summary="已更新音量/静音设置")
+ 
++    def _set_playback_rate(
++        self, timeline: Timeline, track: TimelineTrack, clip: TimelineClip,
++        command: SetPlaybackRateCommand,
++    ) -> TimelineChange:
++        if track.kind != "video":
++            raise ServiceError(422, "invalid_track_command", "变速命令以视频片段为联动入口")
++        if clip.loop:
++            raise ServiceError(422, "invalid_playback_rate", "循环片段不支持此变速命令")
++        linked = self._linked(timeline, clip, command.link_mode)
++        for item in linked:
++            self._editable(item)
++        new_rate = command.playback_rate
++        time_changes: list[dict[str, Any]] = []
++        for item in linked:
++            before_duration = item.duration_us
++            before_start = item.timeline_start
++            item_old_rate = item.playback_rate
++            try:
++                item.effects = retime_effects(item.effects, item_old_rate, new_rate)
++            except ValueError as exc:
++                raise ServiceError(422, "invalid_playback_rate_retime", str(exc)) from exc
++            if item.track_id == "subtitle-s1" and item.source is not None:
++                if not clip.source_in <= item.source_in < item.source_out <= clip.source_out:
++                    raise ServiceError(422, "invalid_subtitle_rate_mapping", "联动字幕源区间超出视频片段")
++                item.timeline_start = clip.timeline_start + source_offset_to_timeline_us(
++                    clip.source_in, item.source_in, new_rate,
++                )
++                item.duration_us = source_duration_to_timeline_us(
++                    item.source_in, item.source_out, new_rate,
++                )
++            else:
++                if item.loop:
++                    raise ServiceError(422, "invalid_playback_rate", "联动循环片段不支持变速")
++                item.duration_us = source_duration_to_timeline_us(
++                    item.source_in, item.source_out, new_rate,
++                )
++            item.playback_rate = new_rate
++            if before_start != item.timeline_start or before_duration != item.duration_us:
++                time_changes.append({
++                    "clip_id": item.id, "before_us": before_start,
++                    "after_us": item.timeline_start, "before_duration_us": before_duration,
++                    "after_duration_us": item.duration_us,
++                })
++        return TimelineChange(
++            command=command.type, clip_ids=[item.id for item in linked],
++            summary=f"已按{new_rate.num / new_rate.den:g}x调整画面、联动原声与源字幕；独立轨不移动",
++            time_changes=time_changes,
++        )
++
++    def _set_track_layer(
++        self, timeline: Timeline, track: TimelineTrack, command: SetTrackLayerCommand,
++    ) -> TimelineChange:
++        if track.kind != "video":
++            raise ServiceError(422, "invalid_track_command", "只有视频轨支持层序")
++        if any(item.kind == "video" and item.id != track.id and item.z_order == command.z_order
++               for item in timeline.tracks):
++            raise ServiceError(422, "layer_order_conflict", "视频轨层序必须唯一")
++        before = track.z_order
++        track.z_order = command.z_order
++        return TimelineChange(
++            command=command.type, clip_ids=[clip.id for clip in track.clips],
++            summary=f"{track.name}层序 {before} → {command.z_order}",
++            property_changes=[{
++                "clip_id": clip.id, "property": "z_order", "before": before, "after": command.z_order,
++            } for clip in track.clips],
++        )
++
+     def _effect(self, track: TimelineTrack, clip: TimelineClip, command: Any) -> TimelineChange:
+         registry_id = command.effect.registry_id if isinstance(command, SetEffectCommand) else command.registry_id
+         old = next((e for e in clip.effects if e.registry_id == registry_id), None)
+@@ -1281,12 +1400,12 @@ class TimelineService:
+             raise ServiceError(422, "invalid_transition", "请选择紧邻的下一个视频片段")
+         second = ordered[index + 1]
+         old = next((t for t in timeline.transitions if t.from_clip_id == clip.id), None)
+-        old_overlap = old.duration_us if old and old.type == "cross_dissolve" else 0
++        old_overlap = old.duration_us if old and old.type in _OVERLAP_TRANSITIONS else 0
+         if second.timeline_start != clip.timeline_start + clip.duration_us - old_overlap:
+             raise ServiceError(422, "transition_gap", "转场接缝不能有未声明空隙或重叠")
+         if command.transition_type == "hard_cut" and command.duration_us != 0:
+             raise ServiceError(422, "invalid_transition", "硬切时长必须为零")
+-        overlap = command.duration_us if command.transition_type == "cross_dissolve" else 0
++        overlap = command.duration_us if command.transition_type in _OVERLAP_TRANSITIONS else 0
+         expected_start = clip.duration_us - overlap
+         if command.start_us is not None and command.start_us != expected_start:
+             raise ServiceError(422, "invalid_transition_position", "相邻转场位置必须位于指定接缝")
+@@ -1348,11 +1467,31 @@ class TimelineService:
+         ids = [clip.id for _, clip in clips]
+         if len(ids) != len(set(ids)):
+             raise ServiceError(422, "invalid_timeline", "Clip ID必须全局唯一")
++        video_tracks = [track for track in timeline.tracks if track.kind == "video"]
++        if len(video_tracks) > _MAX_VIDEO_TRACKS:
++            raise ServiceError(413, "layer_limit", f"最多支持{_MAX_VIDEO_TRACKS}条视频轨")
++        orders = [track.z_order for track in video_tracks]
++        if len(orders) != len(set(orders)):
++            raise ServiceError(422, "layer_order_conflict", "视频轨层序必须唯一")
++        populated_video = [track for track in video_tracks if track.clips]
++        base_track_id = min(populated_video, key=lambda track: (track.z_order, track.id)).id if populated_video else None
+         for track, clip in clips:
++            if track.kind == "video" and track.id != base_track_id:
++                if any(t.from_clip_id == clip.id or t.to_clip_id == clip.id for t in timeline.transitions):
++                    raise ServiceError(422, "unsupported_overlay_transition", "叠加轨不支持转场，请放在基础层")
++                for effect in clip.effects:
++                    if effect.registry_id in {"fade_in", "fade_out"}:
++                        raise ServiceError(422, "unsupported_overlay_effect", "叠加轨不支持fade，请使用透明度曲线")
++                    if effect.registry_id == "transform":
++                        params = defaults(effect)
++                        if any(float(params.get(side, 0)) != 0 or any(k.property == side for k in effect.keyframes)
++                               for side in ("crop_left", "crop_right", "crop_top", "crop_bottom")):
++                            raise ServiceError(422, "unsupported_overlay_effect", "叠加轨不支持crop，请在基础层使用")
+             for effect in clip.effects:
+                 allowed = (
+                     (effect.registry_id == "volume" and track.kind == "audio")
+                     or (effect.registry_id == "transform" and track.kind == "video")
++                    or (effect.registry_id in {"rotate", "color", "blur"} and track.kind == "video")
+                     or (effect.registry_id in {"fade_in", "fade_out"} and track.kind in {"audio", "video"})
+                     or (effect.registry_id == "ducking" and track.role == "music")
+                 )
+@@ -1426,7 +1565,7 @@ class TimelineService:
+                     raise ServiceError(422, "invalid_transition", "硬切时长必须为零")
+             elif duration <= 0 or frame_index(duration, timeline.fps) < 1:
+                 raise ServiceError(422, "invalid_transition", "转场须至少一帧")
+-            overlap = duration if transition.type == "cross_dissolve" else 0
++            overlap = duration if transition.type in _OVERLAP_TRANSITIONS else 0
+             if second.timeline_start != first.timeline_start + first.duration_us - overlap:
+                 raise ServiceError(422, "transition_timing", "转场位置与显式重叠不一致")
+             for item in (first, second):
+@@ -1441,7 +1580,7 @@ class TimelineService:
+             ordered = sorted(track.clips, key=lambda item: (item.timeline_start, item.id))
+             for previous, current in zip(ordered, ordered[1:]):
+                 transition = transition_pairs.get((previous.id, current.id))
+-                if transition and transition.type == "cross_dissolve":
++                if transition and transition.type in _OVERLAP_TRANSITIONS:
+                     continue
+                 if current.timeline_start < previous.timeline_start + previous.duration_us:
+                     raise ServiceError(422, "clip_overlap", "同一视频轨不允许重叠；多层合成属于后续单元")
+@@ -1765,12 +1904,14 @@ class TimelineService:
+                                 or (control_changed and not changed_ducking_field
+                                     and bool(protected & {"audio_gain_policy"}))):
+                                 protected.add("audio_gain_policy")
+-                        for field in DEFAULTS["transform"]:
+-                            static, animated = f"effects.transform.{field}", f"keyframes.transform.{field}"
+-                            if (static in protected and _clip_field(before, animated, timeline) != _clip_field(after, animated, candidate)) or (
+-                                animated in protected and _clip_field(before, static, timeline) != _clip_field(after, static, candidate)
+-                            ):
+-                                protected.add(f"effective.transform.{field}")
++                        for registry_id in ("transform", "rotate", "color"):
++                            for field in DYNAMIC_PROPERTIES.get(registry_id, ()):
++                                static = f"effects.{registry_id}.{field}"
++                                animated = f"keyframes.{registry_id}.{field}"
++                                if (static in protected and _clip_field(before, animated, timeline) != _clip_field(after, animated, candidate)) or (
++                                    animated in protected and _clip_field(before, static, timeline) != _clip_field(after, static, candidate)
++                                ):
++                                    protected.add(f"effective.{registry_id}.{field}")
+                         opacity_fields = {"effects.transform.opacity", "keyframes.transform.opacity"}
+                         fade_fields = {f"effects.{e}.{p}" for e in ("fade_in", "fade_out")
+                                        for p in ("start_us", "duration_us")}
+diff --git a/server/timeline_models.py b/server/timeline_models.py
+index 464ca77..e44138b 100644
+--- a/server/timeline_models.py
++++ b/server/timeline_models.py
+@@ -23,7 +23,7 @@ ObjectId = Annotated[str, StringConstraints(pattern=r"^[A-Za-z0-9][A-Za-z0-9_-]{
+ ContextStage = Literal["planning", "assets", "editing", "delivery"]
+ ProtectedProperty = Literal[
+     "asset_id", "source_in", "source_out", "timeline_start",
+-    "duration_us", "volume", "muted", "text",
++    "duration_us", "volume", "muted", "text", "playback_rate", "z_order",
+     "effects.transform.scale", "keyframes.transform.scale",
+     "effects.transform.position_x", "keyframes.transform.position_x",
+     "effects.transform.position_y", "keyframes.transform.position_y",
+@@ -37,15 +37,19 @@ ProtectedProperty = Literal[
+     "effects.fade_out.start_us", "effects.fade_out.duration_us",
+     "effects.ducking.enabled", "effects.ducking.threshold_db", "effects.ducking.ratio",
+     "effects.ducking.attack_ms", "effects.ducking.release_ms", "effects.ducking.amount_db",
++    "effects.rotate.angle_deg", "keyframes.rotate.angle_deg",
++    "effects.color.brightness", "effects.color.contrast", "effects.color.saturation", "effects.color.preset",
++    "keyframes.color.brightness", "effects.blur.sigma",
+     "transition",
+     "audio_gain_policy", "visual_opacity_policy", "audio_master_policy",
++    "effective.rotate.angle_deg", "effective.color.brightness",
+     "effective.transform.scale", "effective.transform.position_x", "effective.transform.position_y",
+     "effective.transform.opacity", "effective.transform.crop_left", "effective.transform.crop_right",
+     "effective.transform.crop_top", "effective.transform.crop_bottom",
+ ]
+ PROTECTED_PROPERTIES: tuple[str, ...] = (
+     "asset_id", "source_in", "source_out", "timeline_start",
+-    "duration_us", "volume", "muted", "text",
++    "duration_us", "volume", "muted", "text", "playback_rate", "z_order",
+ ) + EFFECT_PROPERTIES + POLICY_PROPERTIES + GLOBAL_POLICY_PROPERTIES
+ # Exact-scope approval must be able to cover every protected field on every
+ # clip (MAX_CLIPS * len(PROTECTED_PROPERTIES)); never a blanket grant.
+@@ -152,7 +156,10 @@ class Transition(IRModel):
+     id: ObjectId
+     from_clip_id: ObjectId
+     to_clip_id: ObjectId
+-    type: Literal["hard_cut", "fade_black", "cross_dissolve"]
++    type: Literal[
++        "hard_cut", "fade_black", "cross_dissolve", "fade_white", "slide_left",
++        "wipe_left", "zoom_in", "blur",
++    ]
+     duration_us: StrictMicros
+     parameters: dict[str, Any] = Field(default_factory=dict)
+ 
+@@ -296,6 +303,7 @@ class AddClipCommand(IRModel):
+     source_out: StrictPositiveMicros | None = None
+     timeline_start: StrictMicros | None = None
+     loop: bool = False
++    audio_mode: Literal["linked", "muted", "none"] = "linked"
+ 
+ 
+ class SubtitleCommand(IRModel):
+@@ -341,13 +349,13 @@ class SetEffectCommand(IRModel):
+ class RemoveEffectCommand(IRModel):
+     type: Literal["remove_effect"]
+     clip_id: ObjectId
+-    registry_id: Literal["transform", "volume", "fade_in", "fade_out", "ducking"]
++    registry_id: Literal["transform", "volume", "fade_in", "fade_out", "ducking", "rotate", "color", "blur"]
+ 
+ 
+ class SetKeyframesCommand(IRModel):
+     type: Literal["set_keyframes"]
+     clip_id: ObjectId
+-    registry_id: Literal["transform", "volume"]
++    registry_id: Literal["transform", "volume", "rotate", "color"]
+     property: str = Field(min_length=1, max_length=40)
+     keyframes: list[CurvePoint] = Field(max_length=100)
+ 
+@@ -356,24 +364,54 @@ class SetTransitionCommand(IRModel):
+     type: Literal["set_transition"]
+     clip_id: ObjectId
+     to_clip_id: ObjectId | None = None
+-    transition_type: Literal["hard_cut", "fade_in", "fade_out", "fade_black", "cross_dissolve"]
++    transition_type: Literal[
++        "hard_cut", "fade_in", "fade_out", "fade_black", "cross_dissolve",
++        "fade_white", "slide_left", "wipe_left", "zoom_in", "blur",
++    ]
+     duration_us: StrictMicros
+     start_us: StrictMicros | None = None
+     ripple_mode: Literal["linked", "all_downstream"] = "linked"
+ 
+ 
++class SetPlaybackRateCommand(IRModel):
++    type: Literal["set_playback_rate"]
++    clip_id: ObjectId
++    playback_rate: Rational
++    link_mode: LinkMode = "linked"
++
++    @model_validator(mode="after")
++    def supported_rate(self) -> "SetPlaybackRateCommand":
++        num, den = self.playback_rate.num, self.playback_rate.den
++        if 4 * num < den or num > 4 * den:
++            raise ValueError("DU08 playback rate must be between 0.25 and 4")
++        return self
++
++
++class AddVideoTrackCommand(IRModel):
++    type: Literal["add_video_track"]
++    name: str | None = Field(default=None, min_length=1, max_length=80)
++    z_order: int | None = Field(default=None, strict=True, ge=0, le=100)
++
++
++class SetTrackLayerCommand(IRModel):
++    type: Literal["set_track_layer"]
++    clip_id: ObjectId
++    z_order: int = Field(strict=True, ge=0, le=100)
++
++
+ AgentCommand = Annotated[
+     TrimClipCommand | MoveClipCommand | ReorderClipCommand | DeleteClipCommand
+     | ReplaceClipCommand | AddClipCommand | SubtitleCommand | SetAudioCommand
+     | SetEffectCommand | RemoveEffectCommand | SetKeyframesCommand | SetTransitionCommand
+-    | SetAudioMasterCommand,
++    | SetAudioMasterCommand | SetPlaybackRateCommand | SetTrackLayerCommand,
+     Field(discriminator="type"),
+ ]
+ TimelineCommand = Annotated[
+     TrimClipCommand | MoveClipCommand | ReorderClipCommand | DeleteClipCommand
+     | ReplaceClipCommand | AddClipCommand | SubtitleCommand | SetAudioCommand
+     | SetEffectCommand | RemoveEffectCommand | SetKeyframesCommand | SetTransitionCommand
+-    | SetAudioMasterCommand | UndoCommand | RedoCommand,
++    | SetAudioMasterCommand | SetPlaybackRateCommand | SetTrackLayerCommand
++    | AddVideoTrackCommand | UndoCommand | RedoCommand,
+     Field(discriminator="type"),
+ ]
+ 
+@@ -434,10 +472,17 @@ class TimelineExportRequest(IRModel):
+     normalization_authorization_id: ObjectId | None = None
+ 
+ 
++def source_offset_to_timeline_us(source_in: int, source_out: int, rate: Rational) -> int:
++    """Map a non-negative source offset to output time; zero remains exactly zero."""
++    if source_out < source_in:
++        raise ValueError("source offset must be non-negative")
++    offset = (source_out - source_in) * rate.den
++    return (offset + rate.num // 2) // rate.num
++
++
+ def source_duration_to_timeline_us(source_in: int, source_out: int, rate: Rational) -> int:
+-    """Map a half-open source range to output time without float accumulation."""
+-    duration = (source_out - source_in) * rate.den
+-    return max(1, (duration + rate.num // 2) // rate.num)
++    """Map a half-open source range to a non-empty output duration."""
++    return max(1, source_offset_to_timeline_us(source_in, source_out, rate))
+ 
+ 
+ def source_time_at(clip: TimelineClip, output_time_us: int) -> int | None:
+diff --git a/server/timeline_render.py b/server/timeline_render.py
+index 1a1ef91..3e49050 100644
+--- a/server/timeline_render.py
++++ b/server/timeline_render.py
+@@ -255,6 +255,37 @@ def _atempo(rate: Rational) -> str:
+     return ",".join(filters)
+ 
+ 
++def _extended_visual_filters(clip: TimelineClip, *, transparent: bool = False) -> str:
++    """Compile bounded DU08 numeric effects in one frozen order."""
++    effects = {effect.registry_id: effect for effect in clip.effects}
++    filters: list[str] = []
++    rotate = effects.get("rotate")
++    if rotate and (float(defaults(rotate)["angle_deg"]) != 0 or rotate.keyframes):
++        angle = expression(rotate, "angle_deg", "t")
++        fill = "black@0" if transparent else "black"
++        filters.append(f"rotate=angle='({angle})*PI/180':ow=iw:oh=ih:fillcolor={fill}")
++    color = effects.get("color")
++    if color:
++        params = defaults(color)
++        preset = str(params["preset"])
++        base = {
++            "custom": (1.0, 1.0), "vivid": (1.15, 1.4),
++            "mono": (1.0, 0.0), "soft": (0.9, 0.85),
++        }[preset]
++        brightness = expression(color, "brightness", "t")
++        contrast = float(params["contrast"]) * base[0]
++        saturation = float(params["saturation"]) * base[1]
++        if preset != "custom" or brightness != "0" or contrast != 1 or saturation != 1:
++            filters.append(
++                f"eq=brightness='{brightness}':contrast={contrast:.12g}:"
++                f"saturation={saturation:.12g}:eval=frame"
++            )
++    blur = effects.get("blur")
++    if blur and float(defaults(blur)["sigma"]) > 0:
++        filters.append(f"gblur=sigma={float(defaults(blur)['sigma']):.12g}")
++    return ("," + ",".join(filters)) if filters else ""
++
++
+ class TimelineRenderer:
+     def __init__(
+         self, database: Any, projects: ProjectService, assets: AssetService, jobs: JobService,
+@@ -381,8 +412,10 @@ class TimelineRenderer:
+         output = workdir / "output.mp4"
+         warnings = list(timeline.metadata.get("warnings", []))
+         effects: list[str] = []
+-        if any(t.type == "cross_dissolve" for t in timeline.transitions):
+-            effects.append(f"交叉溶解 {sum(t.type == 'cross_dissolve' for t in timeline.transitions)} 处（显式重叠）")
++        overlap_types = {"cross_dissolve", "fade_white", "slide_left", "wipe_left", "zoom_in", "blur"}
++        overlap_count = sum(t.type in overlap_types for t in timeline.transitions)
++        if overlap_count:
++            effects.append(f"显式重叠画面转场 {overlap_count} 处（含交叉溶解/DU08扩展）")
+         if any(c.effects for t in timeline.tracks if t.kind == "video" for c in t.clips):
+             effects.append("已应用正式 IR 画面效果/关键帧")
+         if any(e.registry_id == "volume" for t in timeline.tracks if t.kind == "audio"
+@@ -453,9 +486,11 @@ class TimelineRenderer:
+     def _video(
+         self, timeline: Timeline, temp: Path, context: JobContext,
+     ) -> tuple[Path, dict[str, tuple[int, int]], int, str | None]:
++        populated = [track for track in timeline.tracks if track.kind == "video" and track.clips]
++        if len(populated) > 1:
++            return self._multilayer_video(timeline, temp, context, populated)
+         if timeline.transitions or any(c.effects for t in timeline.tracks if t.kind == "video" for c in t.clips):
+             return self._effects_video(timeline, temp, context)
+-        populated = [track for track in timeline.tracks if track.kind == "video" and track.clips]
+         if len(populated) != 1:
+             raise ServiceError(422, "unsupported_timeline", "DU-04正式渲染支持一个基础视频轨；多层合成属于DU-08")
+         track = populated[0]
+@@ -516,23 +551,26 @@ class TimelineRenderer:
+ 
+     def _effects_video(
+         self, timeline: Timeline, temp: Path, context: JobContext,
++        track: TimelineTrack | None = None,
+     ) -> tuple[Path, dict[str, tuple[int, int]], int, str | None]:
+         from server.timeline_models import frame_index
+-        tracks = [t for t in timeline.tracks if t.kind == "video" and t.clips]
++        tracks = [track] if track is not None else [
++            t for t in timeline.tracks if t.kind == "video" and t.clips
++        ]
+         if len(tracks) != 1:
+             raise ServiceError(422, "unsupported_timeline", "基础效果只支持一个顺序视频轨")
+         clips = sorted(tracks[0].clips, key=lambda c: (c.timeline_start, c.id))
+         transitions = {(t.from_clip_id, t.to_clip_id): t for t in timeline.transitions}
+         fade_map: dict[str, tuple[int, int]] = {}
+         args = ["-hide_banner", "-loglevel", "error", "-xerror", "-filter_complex_threads", "1"]
+-        pieces: list[tuple[Path, int, int]] = []
++        pieces: list[tuple[Path, int, int, str | None]] = []
+         previous_end = 0
+         for index, clip in enumerate(clips):
+             start, end = quantized_clip_frames(clip, timeline.fps)
+             if start > previous_end:
+                 gap = temp / f"gap-{index}.mov"
+                 self._black(timeline, start - previous_end, gap, context)
+-                pieces.append((gap, start - previous_end, 0))
++                pieces.append((gap, start - previous_end, 0, None))
+             incoming = transitions.get((clips[index - 1].id, clip.id)) if index else None
+             outgoing = transitions.get((clip.id, clips[index + 1].id)) if index + 1 < len(clips) else None
+             fi = frame_index(incoming.duration_us, timeline.fps) if incoming and incoming.type != "hard_cut" else 0
+@@ -544,26 +582,32 @@ class TimelineRenderer:
+                              fi if incoming and incoming.type == "fade_black" else 0,
+                              fo if outgoing and outgoing.type == "fade_black" else 0, path, context,
+                              explicit_fades=True)
+-            overlap = previous_end - start if incoming and incoming.type == "cross_dissolve" else 0
++            overlap = previous_end - start if incoming and incoming.type in {
++                "cross_dissolve", "fade_white", "slide_left", "wipe_left", "zoom_in", "blur",
++            } else 0
+             if start < previous_end and not overlap:
+-                raise ServiceError(422, "frame_overlap", "重叠缺少交叉溶解声明")
+-            pieces.append((path, end - start, overlap))
++                raise ServiceError(422, "frame_overlap", "重叠缺少显式重叠转场声明")
++            native = ({
++                "cross_dissolve": "fade", "fade_white": "fadewhite", "slide_left": "slideleft",
++                "wipe_left": "wipeleft", "zoom_in": "zoomin", "blur": "hblur",
++            }[incoming.type] if overlap and incoming else None)
++            pieces.append((path, end - start, overlap, native))
+             previous_end = end
+         total = frame_index(quantized_duration_us(timeline), timeline.fps)
+         if previous_end < total:
+             tail = temp / "tail.mov"
+             self._black(timeline, total - previous_end, tail, context)
+-            pieces.append((tail, total - previous_end, 0))
++            pieces.append((tail, total - previous_end, 0, None))
+         filters = []
+-        for index, (path, _, _) in enumerate(pieces):
++        for index, (path, _, _, _) in enumerate(pieces):
+             args += ["-i", str(path)]
+             filters.append(f"[{index}:v]settb=AVTB,setpts=PTS-STARTPTS,format=yuv420p[v{index}]")
+         label, length = "v0", pieces[0][1]
+         fps = timeline.fps.num / timeline.fps.den
+-        for index, (_, count, overlap) in enumerate(pieces[1:], 1):
++        for index, (_, count, overlap, native) in enumerate(pieces[1:], 1):
+             result = f"chain{index}"
+             if overlap:
+-                filters.append(f"[{label}][v{index}]xfade=transition=fade:duration={overlap/fps:.9f}:"
++                filters.append(f"[{label}][v{index}]xfade=transition={native}:duration={overlap/fps:.9f}:"
+                                f"offset={(length-overlap)/fps:.9f}[{result}]")
+             else:
+                 filters.append(f"[{label}][v{index}]concat=n=2:v=1:a=0[{result}]")
+@@ -575,6 +619,121 @@ class TimelineRenderer:
+         _run("ffmpeg", "合成效果与显式转场", args, cancel_event=context.cancel_event)
+         return output, fade_map, sum(t.type == "fade_black" for t in timeline.transitions), None
+ 
++    def _multilayer_video(
++        self, timeline: Timeline, temp: Path, context: JobContext,
++        populated: list[TimelineTrack],
++    ) -> tuple[Path, dict[str, tuple[int, int]], int, str | None]:
++        tracks = sorted(populated, key=lambda track: (track.z_order, track.id))
++        base, fade_map, fade_count, warning = self._effects_video(
++            timeline, temp, context, track=tracks[0],
++        )
++        args = ["-hide_banner", "-loglevel", "error", "-xerror", "-filter_complex_threads", "1", "-i", str(base)]
++        filters = ["[0:v]settb=AVTB,setpts=PTS-STARTPTS[base]"]
++        label = "base"
++        fps = timeline.fps.num / timeline.fps.den
++        input_index = 1
++        for track in tracks[1:]:
++            for clip in sorted(track.clips, key=lambda item: (item.timeline_start, item.id)):
++                start, end = quantized_clip_frames(clip, timeline.fps)
++                overlay = temp / f"overlay-{input_index:04d}.mov"
++                self._overlay_video_clip(timeline, clip, end - start, overlay, context)
++                args += ["-i", str(overlay)]
++                source = f"layer{input_index}"
++                result = f"composited{input_index}"
++                start_s, end_s = start / fps, end / fps
++                filters.append(
++                    f"[{input_index}:v]settb=AVTB,setpts=PTS-STARTPTS+{start_s:.9f}/TB,"
++                    f"format=rgba[{source}]"
++                )
++                filters.append(
++                    f"[{label}][{source}]overlay=x=0:y=0:format=auto:eof_action=pass:shortest=0:"
++                    f"enable='gte(t,{start_s:.9f})*lt(t,{end_s:.9f})'[{result}]"
++                )
++                label = result
++                input_index += 1
++                context.check(progress=0.15 + 0.35 * input_index / (1 + sum(len(t.clips) for t in tracks)))
++        from server.timeline_models import frame_index
++        total = max(1, frame_index(quantized_duration_us(timeline), timeline.fps))
++        output = temp / "multilayer.mov"
++        args += [
++            "-filter_complex", ";".join(filters), "-map", f"[{label}]", "-frames:v", str(total),
++            "-an", "-c:v", "libx264", "-preset", "veryfast", "-crf", "20", "-bf", "0",
++            "-pix_fmt", "yuv420p", "-video_track_timescale", str(timeline.fps.num * 1000), str(output),
++        ]
++        _run("ffmpeg", "合成有限透明视频层", args, cancel_event=context.cancel_event)
++        return output, fade_map, fade_count, warning
++
++    def _overlay_video_clip(
++        self, timeline: Timeline, clip: TimelineClip, frames: int,
++        output: Path, context: JobContext,
++    ) -> None:
++        path, asset = self._asset_path(timeline.project_id, self._owner(timeline.project_id), clip)
++        probe = _json_loads(asset["probe_json"])
++        stream = probe.get("video_stream_index")
++        if stream is None:
++            raise ServiceError(422, "asset_not_usable", "视频Asset缺少可渲染流")
++        seek_us = max(0, clip.source_in - 1_000_000)
++        start_us, end_us = clip.source_in - seek_us, clip.source_out - seek_us
++        fps = timeline.fps.num / timeline.fps.den
++        rate = clip.playback_rate
++        width, height = timeline.canvas.width, timeline.canvas.height
++        seconds = frames / fps
++        fit = (
++            f"trim=end={_seconds(end_us)},tpad=stop_mode=clone:stop=-1,"
++            f"setpts=(PTS-{_seconds(start_us)}/TB)*{rate.den}/{rate.num},"
++            f"fps={fps}:start_time=0,trim=end_frame={frames},"
++            f"scale=w='max(2,trunc(min({width},{height}*dar)/2)*2)'"
++            f":h='max(2,trunc(min({height},{width}/dar)/2)*2)',setsar=1,format=rgba"
++        )
++        clear = (
++            f"color=c=black:s={width}x{height}:r={fps}:d={seconds:.9f},"
++            "format=rgba,colorchannelmixer=aa=0"
++        )
++        graph = [
++            f"[0:{stream}]{fit}[fit]", f"{clear}[clear0]",
++            "[clear0][fit]overlay=x=(W-w)/2:y=(H-h)/2:format=auto:shortest=1[canvas]",
++        ]
++        extended = _extended_visual_filters(clip, transparent=True).removeprefix(",") or "null"
++        graph.append(f"[canvas]{extended}[styled]")
++        transform = next((effect for effect in clip.effects if effect.registry_id == "transform"), None)
++        if transform is None:
++            transform = Effect(registry_id="transform")
++        scale = expression(transform, "scale", "t")
++        graph.append(
++            f"[styled]scale=w='max(2,trunc({width}*({scale})/2)*2)'"
++            f":h='max(2,trunc({height}*({scale})/2)*2)':eval=frame,format=rgba[scaled]"
++        )
++        graph.append(f"{clear}[clear1]")
++        px, py = expression(transform, "position_x", "t"), expression(transform, "position_y", "t")
++        graph.append(
++            f"[clear1][scaled]overlay=x='(W-w)/2+W*({px})':y='(H-h)/2+H*({py})':"
++            "format=auto:shortest=1[placed]"
++        )
++        if float(defaults(transform)["opacity"]) != 1 or any(
++            point.property == "opacity" for point in transform.keyframes
++        ):
++            from server.timeline_models import frame_index_to_us
++            commands = output.parent / f"overlay-alpha-{clip.id}.cmd"
++            io_path(commands).write_text("\n".join(
++                f"{max(0, frame / fps - 0.0000001):.9f} colorchannelmixer@du08opacity aa "
++                f"{value_at(transform, 'opacity', frame_index_to_us(frame, timeline.fps)):.12g};"
++                for frame in range(frames)
++            ) + "\n", encoding="ascii")
++            graph.append(
++                f"[placed]{_sendcmd_filter(commands)},colorchannelmixer@du08opacity=aa=1,format=rgba[out]"
++            )
++        else:
++            graph.append("[placed]format=rgba[out]")
++        _run("ffmpeg", f"渲染透明叠加片段 {clip.id}", [
++            "-hide_banner", "-loglevel", "error", "-xerror", "-filter_threads", "1",
++            "-filter_complex_threads", "1", "-abort_on", "empty_output_stream",
++            "-ss", _seconds(seek_us), "-i", str(path.resolve()), "-an",
++            "-map_metadata", "-1", "-map_chapters", "-1",
++            "-filter_complex", ";".join(graph), "-map", "[out]", "-frames:v", str(frames),
++            "-c:v", "qtrle", "-pix_fmt", "rgba", "-video_track_timescale", str(timeline.fps.num * 1000),
++            str(output),
++        ], cancel_event=context.cancel_event)
++
+     def _black(
+         self, timeline: Timeline, frames: int, output: Path, context: JobContext,
+     ) -> None:
+@@ -620,6 +779,7 @@ class TimelineRenderer:
+                                 f"st={p['start_us']/1e6:.9f}:d={p['duration_us']/1e6:.9f}"
+             elif effect.registry_id == "transform":
+                 transform = effect
++        video_filter += _extended_visual_filters(clip)
+         filter_args = ["-vf", video_filter, "-map", f"0:{stream}"]
+         if transform:
+             # Evaluate curves once per target frame. Runtime commands avoid
+diff --git a/tests/p3/test_du05_contract.py b/tests/p3/test_du05_contract.py
+index 55ca453..e0faa48 100644
+--- a/tests/p3/test_du05_contract.py
++++ b/tests/p3/test_du05_contract.py
+@@ -149,7 +149,7 @@ def test_du05_openapi_exposes_versioned_contract_and_no_client_actor(tmp_path: P
+     grants_property = models["AuthorizationGrantRequest"]["properties"]["property"]
+     assert set(grants_property["enum"]) == {
+         "asset_id", "source_in", "source_out", "timeline_start",
+-        "duration_us", "volume", "muted", "text",
++        "duration_us", "volume", "muted", "text", "playback_rate", "z_order",
+         "effects.transform.scale", "keyframes.transform.scale",
+         "effects.transform.position_x", "keyframes.transform.position_x",
+         "effects.transform.position_y", "keyframes.transform.position_y",
+@@ -163,8 +163,12 @@ def test_du05_openapi_exposes_versioned_contract_and_no_client_actor(tmp_path: P
+         "effects.fade_out.start_us", "effects.fade_out.duration_us",
+         "effects.ducking.enabled", "effects.ducking.threshold_db", "effects.ducking.ratio",
+         "effects.ducking.attack_ms", "effects.ducking.release_ms", "effects.ducking.amount_db",
++        "effects.rotate.angle_deg", "keyframes.rotate.angle_deg",
++        "effects.color.brightness", "effects.color.contrast", "effects.color.saturation", "effects.color.preset",
++        "keyframes.color.brightness", "effects.blur.sigma",
+         "transition",
+         "audio_gain_policy", "visual_opacity_policy", "audio_master_policy",
++        "effective.rotate.angle_deg", "effective.color.brightness",
+         "effective.transform.scale", "effective.transform.position_x", "effective.transform.position_y",
+         "effective.transform.opacity", "effective.transform.crop_left", "effective.transform.crop_right",
+         "effective.transform.crop_top", "effective.transform.crop_bottom",
+diff --git a/tests/p3/test_du05_review_contract.py b/tests/p3/test_du05_review_contract.py
+index decf65b..ecb565e 100644
+--- a/tests/p3/test_du05_review_contract.py
++++ b/tests/p3/test_du05_review_contract.py
+@@ -294,19 +294,19 @@ def test_review_e8_twenty_one_conflicts_can_be_fully_approved_exact_scope(
+             )
+             assert over_limit.status_code == 413, over_limit.text
+             assert over_limit.json()["code"] == "authorization_limit"
+-            assert over_limit.json()["details"]["max_grants"] == 48_000
++            assert over_limit.json()["details"]["max_grants"] == 60_000
+             assert len(_doc_payloads(app, project_id, "authorization")) == 21
+             assert len(_doc_payloads(app, project_id, "authorization_consumption")) == 21
+ 
+ 
+ def test_review_e8_authorization_grant_schema_bound_matches_ir_ceiling() -> None:
+     expected_bound = timeline_models.MAX_CLIPS * len(timeline_models.PROTECTED_PROPERTIES)
+-    # DU06 adds exact effect/keyframe and physical-policy projections; the
+-    # ceiling must cover that full vocabulary, not the DU05-only eight fields.
+-    assert expected_bound == 48_000
++    # DU08 adds playback/layer and exact extended-effect/curve projections;
++    # the ceiling must cover that full vocabulary, not the DU05-only fields.
++    assert expected_bound == 60_000
+     from typing import get_args
+     assert set(get_args(timeline_models.ProtectedProperty)) == set(timeline_models.PROTECTED_PROPERTIES)
+-    assert len(set(timeline_models.PROTECTED_PROPERTIES)) == 48
++    assert len(set(timeline_models.PROTECTED_PROPERTIES)) == 60
+     assert getattr(timeline_models, "MAX_AUTHORIZATION_GRANTS", None) == expected_bound
+     valid = server_models.AuthorizationCreateRequest.model_validate({
+         "timeline_id": "timeline-1", "expected_revision": 4, "job_id": "job-1",
+diff --git a/tests/p3/test_du06_contract.py b/tests/p3/test_du06_contract.py
+index 77dc52e..a8c0621 100644
+--- a/tests/p3/test_du06_contract.py
++++ b/tests/p3/test_du06_contract.py
+@@ -33,15 +33,18 @@ def test_du06_public_registry_schema_units_authorization_and_generated_contract(
+             assert response.status_code == 200
+             actual = response.json()
+             assert actual == registry()
+-            assert actual["version"] == REGISTRY_VERSION == "du07.1"
++            assert actual["version"] == REGISTRY_VERSION == "du08.1"
+             assert [r["id"] for r in actual["effects"]] == [
+-                "transform", "volume", "fade_in", "fade_out", "ducking",
++                "transform", "volume", "fade_in", "fade_out", "ducking", "rotate", "color", "blur",
+             ]
+             for definition in actual["effects"]:
+                 schema = definition["parameters"]
+                 assert schema["additionalProperties"] is False
+                 assert set(schema["properties"]) == set(definition["units"])
+-                allowed_units = {"microseconds", "ratio", "canvas_fraction"}
++                allowed_units = {
++                    "microseconds", "ratio", "canvas_fraction", "degrees", "pixels",
++                    "enum", "normalized_offset",
++                }
+                 if definition["id"] == "ducking":
+                     allowed_units |= {"boolean", "dBFS", "ms", "dB"}
+                 for prop, rule in schema["properties"].items():
+@@ -50,6 +53,8 @@ def test_du06_public_registry_schema_units_authorization_and_generated_contract(
+                         assert rule["type"] == "boolean"
+                     elif definition["id"] == "ducking" and prop == "ratio":
+                         assert "exclusiveMinimum" in rule and "maximum" in rule
++                    elif definition["id"] == "color" and prop == "preset":
++                        assert set(rule["enum"]) == {"custom", "vivid", "mono", "soft"}
+                     else:
+                         assert "minimum" in rule and "maximum" in rule
+                     assert definition["units"][prop] in allowed_units
+diff --git a/tests/p3/test_du07_r030_review_fixes.py b/tests/p3/test_du07_r030_review_fixes.py
+index 1497ac5..5768b78 100644
+--- a/tests/p3/test_du07_r030_review_fixes.py
++++ b/tests/p3/test_du07_r030_review_fixes.py
+@@ -293,7 +293,7 @@ def test_r030_p001_cancel_between_mix_and_package_keeps_old_artifact(tmp_path, m
+ 
+ def test_r030_p002_registry_fade_metadata_matches_preview_capability():
+     actual = registry()
+-    assert actual["version"] == REGISTRY_VERSION == "du07.1"
++    assert actual["version"] == REGISTRY_VERSION == "du08.1"
+     definitions = {effect["id"]: effect for effect in actual["effects"]}
+     for name in ("fade_in", "fade_out"):
+         definition = definitions[name]
+diff --git a/tests/p3/test_du07_r031.py b/tests/p3/test_du07_r031.py
+index 3523a4c..35858c4 100644
+--- a/tests/p3/test_du07_r031.py
++++ b/tests/p3/test_du07_r031.py
+@@ -225,7 +225,7 @@ def _duck_effect(**overrides) -> dict:
+ 
+ def test_r031_registry_ducking_schema_normalization_metadata_and_protected_upper_bound():
+     actual = registry()
+-    assert actual["version"] == REGISTRY_VERSION == "du07.1"
++    assert actual["version"] == REGISTRY_VERSION == "du08.1"
+     definitions = {e["id"]: e for e in actual["effects"]}
+     duck = definitions["ducking"]
+     assert duck["preview"] == "rendered" and duck["renderer"] == "ffmpeg-du07"
+@@ -246,8 +246,8 @@ def test_r031_registry_ducking_schema_normalization_metadata_and_protected_upper
+     assert norm["max_attempts"] == 6
+     assert norm["allow_dynamic_is_internal_capability_only"] is True
+     assert norm["allow_dynamic_requires_single_use_authorization"] is True
+-    assert len(PROTECTED_PROPERTIES) == 48 and len(set(PROTECTED_PROPERTIES)) == 48
+-    assert MAX_AUTHORIZATION_GRANTS == 48_000
++    assert len(PROTECTED_PROPERTIES) == 60 and len(set(PROTECTED_PROPERTIES)) == 60
++    assert MAX_AUTHORIZATION_GRANTS == 60_000
+     from typing import get_args
+     assert set(get_args(__import__("server.timeline_models", fromlist=["ProtectedProperty"]).ProtectedProperty)) == set(PROTECTED_PROPERTIES)
+     assert set(EFFECT_PROPERTIES) | set(POLICY_PROPERTIES) | set(GLOBAL_POLICY_PROPERTIES) <= set(PROTECTED_PROPERTIES)
+diff --git a/tests/p3/test_du08.py b/tests/p3/test_du08.py
+new file mode 100644
+index 0000000..d6ad2ec
+--- /dev/null
++++ b/tests/p3/test_du08.py
+@@ -0,0 +1,453 @@
++"""DU08 product contract and real-FFmpeg vectors; loopback/local media only."""
++from __future__ import annotations
++
++import hashlib
++import json
++import subprocess
++from pathlib import Path
++
++import numpy as np
++import pytest
++from pydantic import ValidationError
++
++from server.effects import Effect, REGISTRY_VERSION, registry, retime_effects
++from server.timeline_models import (
++    MAX_AUTHORIZATION_GRANTS, PROTECTED_PROPERTIES, Rational, SetPlaybackRateCommand,
++    SetEffectCommand, Timeline, TimelineClip, TimelineCommandRequest,
++)
++from test_du05 import (
++    AgentProvider, _add, _clips, _command, _decode, _frame_rgb, _prepare_stack,
++    _probe, _project_get, _timeline, _upload, _video, _csrf,
++)
++from test_du07 import RenderContext, _approve, _task
++
++
++def _render(app, current: dict, output: Path) -> tuple[dict, Path]:
++    output.mkdir(parents=True, exist_ok=False)
++    result = app.state.timeline_service.renderer()._render(
++        Timeline.model_validate(current["timeline"]), output, RenderContext(),
++    )
++    path = Path(result["output"])
++    _decode(path)
++    return result, path
++
++
++def _pcm_samples(path: Path) -> int:
++    raw = subprocess.run([
++        "ffmpeg", "-nostdin", "-v", "error", "-xerror", "-i", str(path),
++        "-map", "0:a:0", "-ac", "2", "-ar", "48000", "-f", "s16le", "-",
++    ], check=True, capture_output=True, timeout=120).stdout
++    assert len(raw) % 4 == 0
++    return len(raw) // 4
++
++
++def _split_video(path: Path, *, seconds: int = 2, frequency: int = 440) -> Path:
++    """Red left/green right makes slide and wipe spatially distinguishable."""
++    subprocess.run([
++        "ffmpeg", "-nostdin", "-v", "error", "-xerror", "-y",
++        "-f", "lavfi", "-i", f"color=c=red:s=320x180:r=30:d={seconds}",
++        "-f", "lavfi", "-i", f"color=c=green:s=160x180:r=30:d={seconds}",
++        "-f", "lavfi", "-i", f"sine=frequency={frequency}:sample_rate=48000:duration={seconds}",
++        "-filter_complex", "[0:v][1:v]overlay=x=160:y=0:shortest=1[v]",
++        "-map", "[v]", "-map", "2:a:0", "-c:v", "libx264", "-pix_fmt", "yuv420p",
++        "-c:a", "aac", str(path),
++    ], check=True, capture_output=True, timeout=60)
++    return path
++
++
++def test_du08_registry_strict_effects_transitions_and_retime():
++    actual = registry()
++    assert actual["version"] == REGISTRY_VERSION == "du08.1"
++    definitions = {item["id"]: item for item in actual["effects"]}
++    assert definitions["rotate"]["dynamic_properties"] == ["angle_deg"]
++    assert definitions["color"]["dynamic_properties"] == ["brightness"]
++    assert definitions["blur"]["dynamic_properties"] == []
++    assert {item["id"] for item in actual["transitions"]} >= {
++        "fade_white", "slide_left", "wipe_left", "zoom_in", "blur",
++    }
++    assert actual["layers"]["max_video_tracks"] == 4
++    assert actual["playback_rate"]["gui_presets"] == [0.5, 1.0, 2.0]
++    assert len(PROTECTED_PROPERTIES) == len(set(PROTECTED_PROPERTIES)) == 60
++    assert MAX_AUTHORIZATION_GRANTS == 60_000
++    for bad in [
++        {"registry_id": "rotate", "params": {"angle_deg": 181}},
++        {"registry_id": "rotate", "params": {"angle_deg": True}},
++        {"registry_id": "color", "params": {"preset": "arbitrary"}},
++        {"registry_id": "color", "params": {"contrast": 2.1}},
++        {"registry_id": "color", "params": {"brightness": float("nan")}},
++        {"registry_id": "blur", "params": {"sigma": 41}},
++        {"registry_id": "blur", "params": {"unknown": 1}},
++        {"registry_id": "blur", "keyframes": [{"property": "sigma", "time_us": 0, "value": 2}]},
++    ]:
++        with pytest.raises(ValidationError):
++            Effect.model_validate(bad)
++    original = Effect(registry_id="rotate", keyframes=[
++        {"property": "angle_deg", "time_us": 0, "value": 0, "interpolation": "smoothstep"},
++        {"property": "angle_deg", "time_us": 2_000_000, "value": 90},
++        {"property": "angle_deg", "time_us": 4_000_000, "value": 180},
++    ])
++    moved = retime_effects([original], Rational(num=1, den=1), Rational(num=2, den=1))[0]
++    assert [point.time_us for point in moved.keyframes] == [0, 1_000_000, 2_000_000]
++    assert moved.keyframes[0].interpolation == "smoothstep"
++    request = TimelineCommandRequest.model_validate({
++        "timeline_id": "t1", "expected_revision": 1, "idempotency_key": "du08",
++        "commands": [
++            {"type": "add_video_track", "z_order": 2},
++            {"type": "set_track_layer", "clip_id": "c1", "z_order": 2},
++            {"type": "set_playback_rate", "clip_id": "c1", "playback_rate": {"num": 2, "den": 1}},
++            {"type": "set_transition", "clip_id": "c1", "to_clip_id": "c2",
++             "transition_type": "fade_white", "duration_us": 500_000},
++        ],
++    })
++    assert len(request.commands) == 4
++    with pytest.raises(ValidationError):
++        SetPlaybackRateCommand(clip_id="c1", playback_rate={"num": 5, "den": 1})
++
++
++def test_du08_rate_rational_boundaries_use_exact_integer_comparison():
++    scale = 10**20
++    for rate in ({"num": 4 * scale, "den": scale}, {"num": scale, "den": 4 * scale}):
++        command = SetPlaybackRateCommand(
++            type="set_playback_rate", clip_id="c1", playback_rate=rate,
++        )
++        assert command.playback_rate.model_dump() == rate
++    for rate in (
++        {"num": 4 * scale + 1, "den": scale},
++        {"num": scale, "den": 4 * scale + 1},
++    ):
++        with pytest.raises(ValidationError):
++            SetPlaybackRateCommand(type="set_playback_rate", clip_id="c1", playback_rate=rate)
++
++
++def test_du08_five_extended_transitions_real_product_render(tmp_path, monkeypatch):
++    with AgentProvider() as provider:
++        app, client, _worker, pid, _assets, current = _prepare_stack(
++            tmp_path, monkeypatch, provider, name="DU08Transitions", videos=0,
++        )
++        with client:
++            first = _upload(client, pid, _split_video(tmp_path / "split.mp4"),
++                            _project_get(client, pid)["project_revision"], key="split")
++            second = _upload(client, pid, _video(tmp_path / "blue.mp4", color="blue", duration=2),
++                             _project_get(client, pid)["project_revision"], key="blue")
++            current = _add(client, pid, current, first, key="add-split")
++            current = _add(client, pid, current, second, key="add-blue")
++            first_id, second_id = [clip["id"] for clip in _clips(current["timeline"], "video")]
++            observations = {}
++            for index, kind in enumerate(("fade_white", "slide_left", "wipe_left", "zoom_in", "blur")):
++                current = _command(client, pid, current, [{
++                    "type": "set_transition", "clip_id": first_id, "to_clip_id": second_id,
++                    "transition_type": kind, "duration_us": 500_000, "ripple_mode": "linked",
++                }], key=f"transition-{index}")
++                assert current["timeline"]["duration_us"] == 3_500_000
++                assert current["timeline"]["transitions"][0]["type"] == kind
++                _result, output = _render(app, current, tmp_path / f"render-{kind}")
++                probe = _probe(output)
++                video = next(stream for stream in probe["streams"] if stream["codec_type"] == "video")
++                assert int(video["nb_read_frames"]) == 105, (kind, video)
++                frame = _frame_rgb(output, 1.75)
++                left = frame[360, 64].astype(int)
++                observations[kind] = {
++                    "left_rgb": left.tolist(),
++                    "frame_sha256": hashlib.sha256(frame.tobytes()).hexdigest(),
++                    "output_sha256": hashlib.sha256(output.read_bytes()).hexdigest(),
++                }
++                if kind == "slide_left":
++                    assert left[1] > 120 and left[0] < 120, observations[kind]
++                if kind == "wipe_left":
++                    assert left[0] > 180 and left[1] < 100, observations[kind]
++                if kind == "fade_white":
++                    assert frame.mean() > 150, observations[kind]
++            assert len({item["frame_sha256"] for item in observations.values()}) == 5, observations
++            undone = _command(client, pid, current, [{"type": "undo"}], key="undo-transition")
++            assert undone["timeline"]["transitions"][0]["type"] == "zoom_in"
++
++
++def test_du08_playback_rate_retimes_linked_media_effects_and_subtitles(tmp_path, monkeypatch):
++    with AgentProvider() as provider:
++        app, client, _worker, pid, _assets, current = _prepare_stack(
++            tmp_path, monkeypatch, provider, name="DU08Speed", videos=0,
++        )
++        with client:
++            asset = _upload(client, pid, _video(tmp_path / "four.mp4", duration=4),
++                            _project_get(client, pid)["project_revision"], key="four")
++            current = _add(client, pid, current, asset, key="add-four")
++            video = _clips(current["timeline"], "video")[0]
++            current = _command(client, pid, current, [
++                {"type": "set_keyframes", "clip_id": video["id"], "registry_id": "rotate",
++                 "property": "angle_deg", "keyframes": [
++                     {"time_us": 0, "value": 0}, {"time_us": 2_000_000, "value": 90},
++                     {"time_us": 4_000_000, "value": 180},
++                 ]},
++                {"type": "subtitle", "text": "independent", "timeline_start": 1_000_000,
++                 "timeline_end": 2_000_000},
++            ], key="speed-setup")
++            fast = _command(client, pid, current, [{
++                "type": "set_playback_rate", "clip_id": video["id"],
++                "playback_rate": {"num": 2, "den": 1}, "link_mode": "linked",
++            }], key="speed-2x")
++            fast_video = _clips(fast["timeline"], "video")[0]
++            fast_audio = _clips(fast["timeline"], "original")[0]
++            assert fast_video["duration_us"] == fast_audio["duration_us"] == 2_000_000
++            assert "playback_rate" in fast_video["protected_properties"]
++            assert "playback_rate" in fast_audio["protected_properties"]
++            rotate = next(effect for effect in fast_video["effects"] if effect["registry_id"] == "rotate")
++            assert [point["time_us"] for point in rotate["keyframes"]] == [0, 1_000_000, 2_000_000]
++            independent = next(clip for clip in _clips(fast["timeline"], "subtitle") if clip["text"] == "independent")
++            assert (independent["timeline_start"], independent["duration_us"]) == (1_000_000, 1_000_000)
++            result, output = _render(app, fast, tmp_path / "fast")
++            assert int(next(s for s in _probe(output)["streams"] if s["codec_type"] == "video")["nb_read_frames"]) == 60
++            assert _pcm_samples(output) == 96_000
++            assert "00:00:01.000 --> 00:00:02.000" in result["subtitles_vtt"]
++
++            # Source-linked ASR cue mapping is exercised through the same command
++            # engine with a bound source/hash, including 0.5x in the other direction.
++            typed = Timeline.model_validate(fast["timeline"])
++            cue = TimelineClip(
++                id="source-cue", track_id="subtitle-s1", asset_id=asset["asset_id"],
++                source=fast_video["source"], source_in=500_000, source_out=1_500_000,
++                timeline_start=250_000, duration_us=500_000,
++                playback_rate=fast_video["playback_rate"], linked_group_id=fast_video["linked_group_id"],
++                text="source cue",
++            )
++            next(track for track in typed.tracks if track.id == "subtitle-s1").clips.append(cue)
++            service = app.state.timeline_service
++            # Use the real owner/asset lookup rather than constructing a substitute Asset.
++            with service.database.read() as connection:
++                project = connection.execute("SELECT owner_id FROM projects WHERE project_id=?", (pid,)).fetchone()
++                assets = service._assets(connection, project["owner_id"], pid)
++            candidate, _changes, _conflicts = service._prepare_candidate(
++                typed, [SetPlaybackRateCommand(type="set_playback_rate", clip_id=fast_video["id"], playback_rate={"num": 1, "den": 2})],
++                assets, origin="manual", actor_id="test",
++            )
++            mapped = next(clip for track in candidate.tracks for clip in track.clips if clip.id == "source-cue")
++            # From 2x to 0.5x the same 0.5–1.5s source cue occupies 1–3s output.
++            assert mapped.timeline_start == 1_000_000
++            assert mapped.duration_us == 2_000_000
++            assert mapped.playback_rate.model_dump() == {"num": 1, "den": 2}
++            slow_dir = tmp_path / "slow"
++            slow_dir.mkdir()
++            slow_result = service.renderer()._render(candidate, slow_dir, RenderContext())
++            slow_output = Path(slow_result["output"])
++            _decode(slow_output)
++            assert int(next(s for s in _probe(slow_output)["streams"] if s["codec_type"] == "video")["nb_read_frames"]) == 240
++            assert _pcm_samples(slow_output) == 384_000
++            assert "00:00:01.000 --> 00:00:03.000" in slow_result["subtitles_vtt"]
++            _agent_candidate, _agent_changes, agent_conflicts = service._prepare_candidate(
++                typed, [SetEffectCommand(
++                    type="set_effect", clip_id=fast_video["id"],
++                    effect={"registry_id": "rotate", "version": 1, "params": {"angle_deg": 45}, "keyframes": []},
++                )], assets, origin="agent", actor_id="agent:test",
++            )
++            assert any(conflict["clip_id"] == fast_video["id"]
++                       and conflict["property"] == "effective.rotate.angle_deg"
++                       for conflict in agent_conflicts), agent_conflicts
++
++
++def test_du08_diverged_linked_speed_and_protected_rate_agent_exact_approval(tmp_path, monkeypatch):
++    with AgentProvider() as provider:
++        app, client, worker, pid, _assets, current = _prepare_stack(
++            tmp_path, monkeypatch, provider, name="DU08DivergedRate", videos=0,
++        )
++        with client:
++            asset = _upload(client, pid, _video(tmp_path / "four-diverged.mp4", duration=4),
++                            _project_get(client, pid)["project_revision"], key="four-diverged")
++            current = _add(client, pid, current, asset, key="add-four-diverged")
++            video = _clips(current["timeline"], "video")[0]
++            audio = _clips(current["timeline"], "original")[0]
++            current = _command(client, pid, current, [
++                {"type": "set_effect", "clip_id": audio["id"], "effect": {
++                    "registry_id": "fade_in", "version": 1,
++                    "params": {"start_us": 1_000_000, "duration_us": 1_000_000}, "keyframes": [],
++                }},
++                {"type": "set_keyframes", "clip_id": audio["id"], "registry_id": "volume",
++                 "property": "gain", "keyframes": [
++                     {"time_us": 0, "value": 1.0, "interpolation": "linear"},
++                     {"time_us": 4_000_000, "value": 0.5, "interpolation": "linear"},
++                 ]},
++            ], key="audio-own-clock")
++            original_fade = next(effect for effect in _clips(current["timeline"], "original")[0]["effects"]
++                                 if effect["registry_id"] == "fade_in")
++            original_gain = next(effect for effect in _clips(current["timeline"], "original")[0]["effects"]
++                                 if effect["registry_id"] == "volume")["keyframes"]
++            diverged = _command(client, pid, current, [{
++                "type": "set_playback_rate", "clip_id": video["id"],
++                "playback_rate": {"num": 2, "den": 1}, "link_mode": "current",
++            }], key="video-only-2x")
++            assert _clips(diverged["timeline"], "video")[0]["duration_us"] == 2_000_000
++            diverged_audio = _clips(diverged["timeline"], "original")[0]
++            assert diverged_audio["duration_us"] == 4_000_000
++            assert diverged_audio["playback_rate"] == {"num": 1, "den": 1}
++            linked = _command(client, pid, diverged, [{
++                "type": "set_playback_rate", "clip_id": video["id"],
++                "playback_rate": {"num": 1, "den": 1}, "link_mode": "linked",
++            }], key="relinked-1x")
++            linked_audio = _clips(linked["timeline"], "original")[0]
++            assert linked_audio["duration_us"] == 4_000_000
++            assert linked_audio["playback_rate"] == {"num": 1, "den": 1}
++            assert next(effect for effect in linked_audio["effects"]
++                        if effect["registry_id"] == "fade_in")["params"] == original_fade["params"]
++            assert next(effect for effect in linked_audio["effects"]
++                        if effect["registry_id"] == "volume")["keyframes"] == original_gain
++
++            job = _task(client, worker, pid, provider, linked, [{
++                "type": "set_playback_rate", "clip_id": video["id"],
++                "playback_rate": {"num": 2, "den": 1}, "link_mode": "current",
++            }], "agent-protected-rate", selected=[video["id"]])
++            assert job["status"] == "waiting_approval", job
++            conflicts = job["result"]["conflicts"]
++            assert sorted((item["clip_id"], item["property"]) for item in conflicts) == [
++                (video["id"], "duration_us"), (video["id"], "playback_rate"),
++            ]
++            rate_conflict = next(item for item in conflicts if item["property"] == "playback_rate")
++            assert rate_conflict["old_value"] == {"num": 1, "den": 1}
++            assert rate_conflict["new_value"] == {"num": 2, "den": 1}
++            wrong = client.post(f"/api/projects/{pid}/authorizations", json={
++                "timeline_id": linked["timeline"]["id"], "expected_revision": linked["timeline"]["revision"],
++                "job_id": job["job_id"], "idempotency_key": "wrong-rate-grant",
++                "grants": [{"clip_id": video["id"], "property": "playback_rate"}],
++            }, headers=_csrf(client))
++            assert wrong.status_code == 409 and wrong.json()["code"] == "authorization_scope_mismatch"
++            assert _timeline(client, pid)["timeline"]["revision"] == linked["timeline"]["revision"]
++            approved = _approve(client, pid, linked, job)
++            assert approved["job"]["status"] == "succeeded"
++            after = _timeline(client, pid)
++            assert _clips(after["timeline"], "video")[0]["duration_us"] == 2_000_000
++            after_audio = _clips(after["timeline"], "original")[0]
++            assert after_audio["duration_us"] == 4_000_000
++            assert next(effect for effect in after_audio["effects"]
++                        if effect["registry_id"] == "fade_in")["params"] == original_fade["params"]
++
++
++def test_du08_dynamic_color_rotate_blur_combination_real_frames(tmp_path, monkeypatch):
++    with AgentProvider() as provider:
++        app, client, _worker, pid, _assets, current = _prepare_stack(
++            tmp_path, monkeypatch, provider, name="DU08Visuals", videos=0,
++        )
++        with client:
++            asset = _upload(client, pid, _split_video(tmp_path / "visual.mp4"),
++                            _project_get(client, pid)["project_revision"], key="visual")
++            current = _add(client, pid, current, asset, key="add-visual")
++            clip = _clips(current["timeline"], "video")[0]
++            knots = [0, 1_000_000, 2_000_000]
++            current = _command(client, pid, current, [
++                {"type": "set_effect", "clip_id": clip["id"], "effect": {
++                    "registry_id": "color", "version": 1,
++                    "params": {"contrast": 1, "saturation": 1, "preset": "custom"}, "keyframes": [],
++                }},
++                {"type": "set_keyframes", "clip_id": clip["id"], "registry_id": "color",
++                 "property": "brightness", "keyframes": [
++                     {"time_us": time, "value": value, "interpolation": "linear"}
++                     for time, value in zip(knots, (-0.2, 0, 0.2))
++                 ]},
++            ], key="dynamic-color")
++            _result, colored = _render(app, current, tmp_path / "color")
++            means = [float(_frame_rgb(colored, time).mean()) for time in (0.0, 1.0, 1.9)]
++            assert means[0] < means[1] < means[2], means
++            current = _command(client, pid, current, [
++                {"type": "set_effect", "clip_id": clip["id"], "effect": {
++                    "registry_id": "rotate", "version": 1, "params": {}, "keyframes": [],
++                }},
++                {"type": "set_keyframes", "clip_id": clip["id"], "registry_id": "rotate",
++                 "property": "angle_deg", "keyframes": [
++                     {"time_us": time, "value": value, "interpolation": "smoothstep"}
++                     for time, value in zip(knots, (0, 90, 180))
++                 ]},
++                {"type": "set_effect", "clip_id": clip["id"], "effect": {
++                    "registry_id": "blur", "version": 1, "params": {"sigma": 3}, "keyframes": [],
++                }},
++            ], key="visual-combination")
++            _result, combined = _render(app, current, tmp_path / "combined")
++            hashes = [hashlib.sha256(_frame_rgb(combined, time).tobytes()).hexdigest()
++                      for time in (0.0, 1.0, 1.9)]
++            assert len(set(hashes)) == 3
++            assert hashlib.sha256(_frame_rgb(colored, 1.0).tobytes()).hexdigest() != hashes[1]
++
++
++def test_du08_multilayer_pip_audio_choice_and_z_order_real_render(tmp_path, monkeypatch):
++    with AgentProvider() as provider:
++        app, client, _worker, pid, _assets, current = _prepare_stack(
++            tmp_path, monkeypatch, provider, name="DU08Layers", videos=0,
++        )
++        with client:
++            base = _upload(client, pid, _video(tmp_path / "base.mp4", color="red", duration=2),
++                           _project_get(client, pid)["project_revision"], key="base")
++            overlay = _upload(client, pid, _video(tmp_path / "overlay.mp4", color="blue", duration=2),
++                              _project_get(client, pid)["project_revision"], key="overlay")
++            current = _add(client, pid, current, base, key="add-base")
++            current = _command(client, pid, current, [{"type": "add_video_track", "z_order": 1}], key="add-v2")
++            assert [track["id"] for track in current["timeline"]["tracks"][:2]] == ["video-v1", "video-v2"]
++            current = _command(client, pid, current, [{
++                "type": "add_clip", "track_id": "video-v2", "asset_id": overlay["asset_id"],
++                "timeline_start": 0, "loop": False, "audio_mode": "muted",
++            }], key="add-overlay")
++            originals = _clips(current["timeline"], "original")
++            assert len(originals) == 2
++            assert next(clip for clip in originals if clip["asset_id"] == overlay["asset_id"])["muted"] is True
++            assert next(clip for clip in originals if clip["asset_id"] == base["asset_id"])["muted"] is False
++            overlay_clip = next(track for track in current["timeline"]["tracks"] if track["id"] == "video-v2")["clips"][0]
++            current = _command(client, pid, current, [{
++                "type": "set_effect", "clip_id": overlay_clip["id"], "effect": {
++                    "registry_id": "transform", "version": 1,
++                    "params": {"scale": 0.25, "position_x": 0.25, "position_y": 0.25}, "keyframes": [],
++                },
++            }], key="pip")
++            _result, normal = _render(app, current, tmp_path / "normal")
++            frame = _frame_rgb(normal, 1.0)
++            center = frame[360, 640].astype(int)
++            pip = frame[540, 1000].astype(int)
++            assert center[0] > 220 and center[2] < 30, center
++            assert pip[2] > 220 and pip[0] < 30, pip
++            base_clip = _clips(current["timeline"], "video")[0]
++            # _clips(role=video) remains the fixed base track; lowering it below V2
++            # makes its full-frame red picture the top overlay and must change output.
++            lowered = _command(client, pid, current, [{
++                "type": "set_track_layer", "clip_id": base_clip["id"], "z_order": 2,
++            }], key="lower-base")
++            lowered_base = next(track for track in lowered["timeline"]["tracks"] if track["id"] == "video-v1")["clips"][0]
++            assert "z_order" in lowered_base["protected_properties"]
++            _result, swapped = _render(app, lowered, tmp_path / "swapped")
++            swapped_frame = _frame_rgb(swapped, 1.0)
++            assert swapped_frame[540, 1000, 0] > 220 and swapped_frame[540, 1000, 2] < 30
++            assert hashlib.sha256(normal.read_bytes()).digest() != hashlib.sha256(swapped.read_bytes()).digest()
++            restored = _command(client, pid, lowered, [{"type": "undo"}], key="undo-layer")
++            restored_track = next(track for track in restored["timeline"]["tracks"] if track["id"] == "video-v1")
++            assert restored_track["z_order"] == 0
++
++
++def test_du08_layer_limits_and_overlay_unsupported_effects_fail_without_write(tmp_path, monkeypatch):
++    with AgentProvider() as provider:
++        app, client, _worker, pid, _assets, current = _prepare_stack(
++            tmp_path, monkeypatch, provider, name="DU08Bounds", videos=1,
++        )
++        with client:
++            current = _add(client, pid, current, _assets[0], key="add-bound-base")
++            for index, z in enumerate((1, 2, 3)):
++                current = _command(client, pid, current, [{"type": "add_video_track", "z_order": z}], key=f"layer-{z}")
++            revision = current["timeline"]["revision"]
++            rejected = _command(client, pid, current, [{"type": "add_video_track", "z_order": 4}],
++                                key="layer-too-many", expected_status=413)
++            assert rejected["code"] == "layer_limit"
++            assert _timeline(client, pid)["timeline"]["revision"] == revision
++            base_clip = _clips(current["timeline"], "video")[0]
++            conflict = _command(client, pid, current, [{
++                "type": "set_track_layer", "clip_id": base_clip["id"], "z_order": 1,
++            }], key="duplicate-layer-order", expected_status=422)
++            assert conflict["code"] == "layer_order_conflict"
++            current = _command(client, pid, current, [{
++                "type": "add_clip", "track_id": "video-v2", "asset_id": _assets[0]["asset_id"],
++                "timeline_start": 0, "loop": False, "audio_mode": "none",
++            }], key="overlay-without-audio")
++            assert len(_clips(current["timeline"], "original")) == 1
++            overlay_clip = next(track for track in current["timeline"]["tracks"] if track["id"] == "video-v2")["clips"][0]
++            overlay_revision = current["timeline"]["revision"]
++            for key, effect in (
++                ("fade", {"registry_id": "fade_in", "version": 1,
++                          "params": {"start_us": 0, "duration_us": 500_000}, "keyframes": []}),
++                ("crop", {"registry_id": "transform", "version": 1,
++                          "params": {"crop_left": 0.2}, "keyframes": []}),
++            ):
++                rejected = _command(client, pid, current, [{
++                    "type": "set_effect", "clip_id": overlay_clip["id"], "effect": effect,
++                }], key=f"unsupported-overlay-{key}", expected_status=422)
++                assert rejected["code"] == "unsupported_overlay_effect"
++                assert _timeline(client, pid)["timeline"]["revision"] == overlay_revision
+diff --git a/web/e2e/du06.spec.ts b/web/e2e/du06.spec.ts
+index 87607ed..7fc4fbc 100644
+--- a/web/e2e/du06.spec.ts
++++ b/web/e2e/du06.spec.ts
+@@ -95,13 +95,13 @@ test("DU06 GUI transition preflight + loopback Agent curves + real low-res previ
+   expect(first.effects[0].keyframes).toHaveLength(6);
+   await expect(page.locator(".preview-revision")).toContainText("近似预览（关键帧）");
+   const provider = await (await page.request.get(`${PROVIDER_ORIGIN}/requests`)).json();
+-  expect(provider.requests.at(-1).messages[1].content).toContain('"version":"du07.1"');
++  expect(provider.requests.at(-1).messages[1].content).toContain('"version":"du08.1"');
+   await page.getByRole("button", { name: "渲染低清预览（640×360）" }).click();
+   await expect(page.getByLabel("FFmpeg低清渲染预览")).toBeVisible({ timeout: 60_000 });
+   state = await workspace(page, pid);
+   const preview = state.jobs.find((j: any) => j.type === "timeline_preview");
+   expect(preview.status).toBe("succeeded");
+-  expect(state.effect_registry.version).toBe("du07.1");
++  expect(state.effect_registry.version).toBe("du08.1");
+   expect(state.preview_artifacts.map((a: any) => a.artifact_id)).toContain(preview.result.artifact_id);
+   expect(preview.result.config).toMatchObject({ width: 640, height: 360 });
+   expect(state.artifacts).toHaveLength(0);
+diff --git a/web/e2e/du08.spec.ts b/web/e2e/du08.spec.ts
+new file mode 100644
+index 0000000..f960d16
+--- /dev/null
++++ b/web/e2e/du08.spec.ts
+@@ -0,0 +1,153 @@
++import { execFileSync } from "node:child_process";
++import { createHash } from "node:crypto";
++import { mkdirSync, mkdtempSync, writeFileSync } from "node:fs";
++import { tmpdir } from "node:os";
++import { join } from "node:path";
++import { expect, test, type Page } from "@playwright/test";
++import { createProject, registerUser } from "./helpers";
++
++function mediaFixture(color: string, directory: string): string {
++  const path = join(directory, `${color}-2s.mp4`);
++  execFileSync("ffmpeg", [
++    "-nostdin", "-v", "error", "-xerror", "-y",
++    "-f", "lavfi", "-i", `color=c=${color}:s=320x180:r=30:d=2`,
++    "-f", "lavfi", "-i", `sine=frequency=${color === "red" ? 440 : color === "blue" ? 660 : 880}:sample_rate=48000:duration=2`,
++    "-c:v", "libx264", "-pix_fmt", "yuv420p", "-c:a", "aac", path,
++  ], { stdio: "pipe" });
++  return path;
++}
++
++async function workspace(page: Page, pid: string): Promise<any> {
++  const response = await page.request.get(`/api/projects/${pid}/workspace`);
++  expect(response.status()).toBe(200);
++  return response.json();
++}
++
++function probe(path: string): any {
++  return JSON.parse(execFileSync("ffprobe", [
++    "-v", "error", "-count_frames", "-show_streams", "-show_format", "-of", "json", path,
++  ], { encoding: "utf8" }));
++}
++
++function pixel(path: string, seconds: number, x: number, y: number): number[] {
++  return [...execFileSync("ffmpeg", [
++    "-v", "error", "-ss", String(seconds), "-i", path, "-frames:v", "1",
++    "-vf", `crop=2:2:${x}:${y},scale=1:1`, "-pix_fmt", "rgb24", "-f", "rawvideo", "-",
++  ])];
++}
++
++test("DU08 GUI extended transition + PIP + speed + combined effects + real preview/export", async ({ page }, testInfo) => {
++  test.setTimeout(300_000);
++  const directory = mkdtempSync(join(tmpdir(), "aiclip-du08-e2e-"));
++  const mediaDirectory = process.env.AICLIP_DU08_E2E_MEDIA_DIR ?? join(directory, "media");
++  mkdirSync(mediaDirectory, { recursive: true });
++  const red = mediaFixture("red", directory), blue = mediaFixture("blue", directory), green = mediaFixture("green", directory);
++  await registerUser(page, `du08-${crypto.randomUUID().slice(0, 8)}`);
++  await createProject(page, "DU08 扩展画面与多层合成", "assets");
++  const pid = /\/projects\/([^/]+)\//.exec(page.url())![1];
++  for (const media of [red, blue, green]) {
++    await page.getByLabel("上传真实 MP4", { exact: true }).setInputFiles(media);
++    await expect(page.getByRole("button", { name: new RegExp(media.split(/[\\/]/).pop()!.replace(".", "\\.")) })).toBeVisible({ timeout: 30_000 });
++  }
++  await page.getByRole("navigation", { name: "创作阶段" }).getByRole("button", { name: /智能剪辑/ }).click();
++  for (const name of ["red-2s.mp4（视频）", "green-2s.mp4（视频）"]) {
++    await page.getByLabel("选择素材").selectOption({ label: name });
++    await page.getByRole("button", { name: "加入时间轴" }).click();
++  }
++  await expect.poll(async () => (await workspace(page, pid)).timeline.tracks.find((t: any) => t.id === "video-v1").clips.length).toBe(2);
++
++  await page.getByRole("button", { name: /视频 V1 red-2s\.mp4 0\.000秒/ }).click();
++  await page.getByText("画面效果与关键帧", { exact: true }).click();
++  await page.getByLabel("转场", { exact: true }).selectOption("fade_white");
++  await page.getByLabel("转场时长秒", { exact: true }).fill("0.5");
++  await page.getByRole("button", { name: "预检转场与时间变化" }).click();
++  const confirmation = page.getByRole("region", { name: "提交前效果变化" });
++  await expect(confirmation).toContainText("4.000s → 3.500s");
++  await expect(confirmation).toBeInViewport();
++  await page.screenshot({ path: join(mediaDirectory, "du08-preflight.png"), fullPage: true });
++  await page.getByRole("button", { name: "应用已预检效果" }).click();
++  await expect.poll(async () => (await workspace(page, pid)).timeline.transitions[0]?.type).toBe("fade_white");
++
++  await page.getByRole("button", { name: "新增视频层" }).click();
++  await expect.poll(async () => (await workspace(page, pid)).timeline.tracks.some((t: any) => t.id === "video-v2")).toBe(true);
++  await page.getByLabel("目标视频层").selectOption("video-v2");
++  await page.getByLabel("新视频原声").selectOption("muted");
++  await page.getByLabel("选择素材").selectOption({ label: "blue-2s.mp4（视频）" });
++  await page.getByRole("button", { name: "加入时间轴" }).click();
++  await expect.poll(async () => (await workspace(page, pid)).timeline.tracks.find((t: any) => t.id === "video-v2").clips.length).toBe(1);
++  let state = await workspace(page, pid);
++  const original = state.timeline.tracks.find((t: any) => t.role === "original");
++  expect(original.clips.find((clip: any) => clip.asset_id === state.assets.find((a: any) => a.display_name === "blue-2s.mp4")?.asset_id)?.muted).toBe(true);
++
++  await page.getByRole("button", { name: /视频 V2 blue-2s\.mp4 0\.000秒/ }).click();
++  await page.getByText("画面效果与关键帧", { exact: true }).click();
++  await page.getByRole("button", { name: "预检右下画中画预设" }).click();
++  await page.getByRole("button", { name: "应用已预检效果" }).click();
++  await expect.poll(async () => {
++    const current = await workspace(page, pid);
++    return current.timeline.tracks.find((t: any) => t.id === "video-v2").clips[0].effects.some((e: any) => e.registry_id === "transform");
++  }).toBe(true);
++  await page.getByRole("button", { name: "预检旋转＋调色＋模糊组合" }).click();
++  await page.getByRole("button", { name: "应用已预检效果" }).click();
++  await expect.poll(async () => {
++    const current = await workspace(page, pid);
++    return current.timeline.tracks.find((t: any) => t.id === "video-v2").clips[0].effects.length;
++  }).toBe(4);
++  await page.getByLabel("播放速度").selectOption("2");
++  await page.getByRole("button", { name: "保存变速" }).click();
++  await expect.poll(async () => (await workspace(page, pid)).timeline.tracks.find((t: any) => t.id === "video-v2").clips[0].duration_us).toBe(1_000_000);
++  state = await workspace(page, pid);
++  expect(state.effect_registry.version).toBe("du08.1");
++  expect(state.timeline.duration_us).toBe(3_500_000);
++  const overlayClip = state.timeline.tracks.find((t: any) => t.id === "video-v2").clips[0];
++  expect(overlayClip.effects.map((effect: any) => effect.registry_id).sort()).toEqual(["blur", "color", "rotate", "transform"]);
++  const rotate = overlayClip.effects.find((effect: any) => effect.registry_id === "rotate");
++  expect(rotate.keyframes.map((point: any) => point.time_us)).toEqual([0, 500_000, 1_000_000]);
++  await expect(page.locator(".preview-mode")).toContainText("渲染预览");
++
++  await page.getByRole("button", { name: "渲染低清预览（640×360）" }).click();
++  await expect(page.getByLabel("FFmpeg低清渲染预览")).toBeVisible({ timeout: 90_000 });
++  await expect.poll(async () => (await workspace(page, pid)).jobs.find((job: any) => job.type === "timeline_preview")?.status,
++    { timeout: 90_000 }).toBe("succeeded");
++  state = await workspace(page, pid);
++  const preview = state.jobs.find((job: any) => job.type === "timeline_preview");
++  const previewUrl = await page.getByLabel("FFmpeg低清渲染预览").getAttribute("src");
++  const previewPath = join(mediaDirectory, "du08-preview.mp4");
++  writeFileSync(previewPath, await (await page.request.get(previewUrl!)).body());
++  const lowProbe = probe(previewPath);
++  expect(lowProbe.streams.find((stream: any) => stream.codec_type === "video")).toMatchObject({ width: 640, height: 360, nb_read_frames: "105" });
++  expect(state.artifacts).toHaveLength(0);
++
++  await page.getByRole("button", { name: "导出当前 Timeline" }).click();
++  await expect.poll(async () => (await workspace(page, pid)).jobs.find((job: any) => job.type === "timeline_export")?.status,
++    { timeout: 120_000 }).toBe("succeeded");
++  state = await workspace(page, pid);
++  const artifact = state.artifacts[0];
++  const finalPath = join(mediaDirectory, "du08-final.mp4");
++  const finalBytes = await (await page.request.get(artifact.download_url)).body();
++  writeFileSync(finalPath, finalBytes);
++  expect(createHash("sha256").update(finalBytes).digest("hex")).toBe(artifact.content_hash);
++  const finalProbe = probe(finalPath);
++  expect(finalProbe.streams.find((stream: any) => stream.codec_type === "video")).toMatchObject({
++    codec_name: "h264", pix_fmt: "yuv420p", width: 1280, height: 720, nb_read_frames: "105",
++  });
++  execFileSync("ffmpeg", ["-v", "error", "-xerror", "-i", finalPath, "-f", "null", "-"], { stdio: "pipe" });
++  const pcm = execFileSync("ffmpeg", ["-v", "error", "-i", finalPath, "-vn", "-ac", "2", "-ar", "48000", "-f", "s16le", "pipe:1"], { maxBuffer: 32 * 1024 * 1024 });
++  expect(pcm.length / 4).toBe(168_000);
++  // After the 1x? overlay has been sped to 1s, the base picture must survive;
++  // at 2s the outgoing green base is present and no stale blue PIP is frozen.
++  const late = pixel(finalPath, 2.0, 300, 200);
++  expect(late[1]).toBeGreaterThan(100);
++  const metrics = {
++    previewPath, finalPath, previewArtifact: preview.result.artifact_id,
++    finalSha: artifact.content_hash, lowProbe, finalProbe, decodedSamples: pcm.length / 4,
++    lateRgb: late, timeline: state.timeline,
++  };
++  writeFileSync(join(mediaDirectory, "du08-metrics.json"), JSON.stringify(metrics, null, 2));
++  await testInfo.attach("du08-metrics", { body: JSON.stringify(metrics, null, 2), contentType: "application/json" });
++  await expect(page.getByRole("button", { name: /视频 V2 blue-2s\.mp4 0\.000秒/ })).toBeVisible();
++  const overlayTrackBox = await page.locator('[data-track-id="video-v2"]').boundingBox();
++  expect(overlayTrackBox?.height).toBeGreaterThanOrEqual(50);
++  await page.screenshot({ path: join(mediaDirectory, "du08-editor.png"), fullPage: true });
++  expect((await page.request.get(artifact.download_url)).status()).toBe(200);
++});
+diff --git a/web/src/api/generated.ts b/web/src/api/generated.ts
+index 06fd4ba..ff909e2 100644
+--- a/web/src/api/generated.ts
++++ b/web/src/api/generated.ts
+@@ -596,6 +596,24 @@ export interface components {
+              * @default false
+              */
+             loop: boolean;
++            /**
++             * Audio Mode
++             * @default linked
++             * @enum {string}
++             */
++            audio_mode: "linked" | "muted" | "none";
++        };
++        /** AddVideoTrackCommand */
++        AddVideoTrackCommand: {
++            /**
++             * @description discriminator enum property added by openapi-typescript
++             * @enum {string}
++             */
++            type: "add_video_track";
++            /** Name */
++            name?: string | null;
++            /** Z Order */
++            z_order?: number | null;
+         };
+         /**
+          * AgentContext
+@@ -832,7 +850,7 @@ export interface components {
+             job_id: string;
+             /**
+              * Grants
+-             * @description 逐字段精确授权；上限为 MAX_CLIPS × 受保护属性全集（48000），覆盖受支持Agent提案可能产生的全部冲突。
++             * @description 逐字段精确授权；上限为 MAX_CLIPS × 受保护属性全集（60000），覆盖受支持Agent提案可能产生的全部冲突。
+              */
+             grants: components["schemas"]["AuthorizationGrantRequest"][];
+             /** Idempotency Key */
+@@ -846,7 +864,7 @@ export interface components {
+              * Property
+              * @enum {string}
+              */
+-            property: "asset_id" | "source_in" | "source_out" | "timeline_start" | "duration_us" | "volume" | "muted" | "text" | "effects.transform.scale" | "keyframes.transform.scale" | "effects.transform.position_x" | "keyframes.transform.position_x" | "effects.transform.position_y" | "keyframes.transform.position_y" | "effects.transform.opacity" | "keyframes.transform.opacity" | "effects.transform.crop_left" | "keyframes.transform.crop_left" | "effects.transform.crop_right" | "keyframes.transform.crop_right" | "effects.transform.crop_top" | "keyframes.transform.crop_top" | "effects.transform.crop_bottom" | "keyframes.transform.crop_bottom" | "effects.volume.gain" | "keyframes.volume.gain" | "effects.fade_in.start_us" | "effects.fade_in.duration_us" | "effects.fade_out.start_us" | "effects.fade_out.duration_us" | "effects.ducking.enabled" | "effects.ducking.threshold_db" | "effects.ducking.ratio" | "effects.ducking.attack_ms" | "effects.ducking.release_ms" | "effects.ducking.amount_db" | "transition" | "audio_gain_policy" | "visual_opacity_policy" | "audio_master_policy" | "effective.transform.scale" | "effective.transform.position_x" | "effective.transform.position_y" | "effective.transform.opacity" | "effective.transform.crop_left" | "effective.transform.crop_right" | "effective.transform.crop_top" | "effective.transform.crop_bottom";
++            property: "asset_id" | "source_in" | "source_out" | "timeline_start" | "duration_us" | "volume" | "muted" | "text" | "playback_rate" | "z_order" | "effects.transform.scale" | "keyframes.transform.scale" | "effects.transform.position_x" | "keyframes.transform.position_x" | "effects.transform.position_y" | "keyframes.transform.position_y" | "effects.transform.opacity" | "keyframes.transform.opacity" | "effects.transform.crop_left" | "keyframes.transform.crop_left" | "effects.transform.crop_right" | "keyframes.transform.crop_right" | "effects.transform.crop_top" | "keyframes.transform.crop_top" | "effects.transform.crop_bottom" | "keyframes.transform.crop_bottom" | "effects.volume.gain" | "keyframes.volume.gain" | "effects.fade_in.start_us" | "effects.fade_in.duration_us" | "effects.fade_out.start_us" | "effects.fade_out.duration_us" | "effects.ducking.enabled" | "effects.ducking.threshold_db" | "effects.ducking.ratio" | "effects.ducking.attack_ms" | "effects.ducking.release_ms" | "effects.ducking.amount_db" | "effects.rotate.angle_deg" | "keyframes.rotate.angle_deg" | "effects.color.brightness" | "effects.color.contrast" | "effects.color.saturation" | "effects.color.preset" | "keyframes.color.brightness" | "effects.blur.sigma" | "transition" | "audio_gain_policy" | "visual_opacity_policy" | "audio_master_policy" | "effective.rotate.angle_deg" | "effective.color.brightness" | "effective.transform.scale" | "effective.transform.position_x" | "effective.transform.position_y" | "effective.transform.opacity" | "effective.transform.crop_left" | "effective.transform.crop_right" | "effective.transform.crop_top" | "effective.transform.crop_bottom";
+         };
+         /** AuthorizationListResponse */
+         AuthorizationListResponse: {
+@@ -871,7 +889,7 @@ export interface components {
+              * Property
+              * @enum {string}
+              */
+-            property: "asset_id" | "source_in" | "source_out" | "timeline_start" | "duration_us" | "volume" | "muted" | "text" | "effects.transform.scale" | "keyframes.transform.scale" | "effects.transform.position_x" | "keyframes.transform.position_x" | "effects.transform.position_y" | "keyframes.transform.position_y" | "effects.transform.opacity" | "keyframes.transform.opacity" | "effects.transform.crop_left" | "keyframes.transform.crop_left" | "effects.transform.crop_right" | "keyframes.transform.crop_right" | "effects.transform.crop_top" | "keyframes.transform.crop_top" | "effects.transform.crop_bottom" | "keyframes.transform.crop_bottom" | "effects.volume.gain" | "keyframes.volume.gain" | "effects.fade_in.start_us" | "effects.fade_in.duration_us" | "effects.fade_out.start_us" | "effects.fade_out.duration_us" | "effects.ducking.enabled" | "effects.ducking.threshold_db" | "effects.ducking.ratio" | "effects.ducking.attack_ms" | "effects.ducking.release_ms" | "effects.ducking.amount_db" | "transition" | "audio_gain_policy" | "visual_opacity_policy" | "audio_master_policy" | "effective.transform.scale" | "effective.transform.position_x" | "effective.transform.position_y" | "effective.transform.opacity" | "effective.transform.crop_left" | "effective.transform.crop_right" | "effective.transform.crop_top" | "effective.transform.crop_bottom";
++            property: "asset_id" | "source_in" | "source_out" | "timeline_start" | "duration_us" | "volume" | "muted" | "text" | "playback_rate" | "z_order" | "effects.transform.scale" | "keyframes.transform.scale" | "effects.transform.position_x" | "keyframes.transform.position_x" | "effects.transform.position_y" | "keyframes.transform.position_y" | "effects.transform.opacity" | "keyframes.transform.opacity" | "effects.transform.crop_left" | "keyframes.transform.crop_left" | "effects.transform.crop_right" | "keyframes.transform.crop_right" | "effects.transform.crop_top" | "keyframes.transform.crop_top" | "effects.transform.crop_bottom" | "keyframes.transform.crop_bottom" | "effects.volume.gain" | "keyframes.volume.gain" | "effects.fade_in.start_us" | "effects.fade_in.duration_us" | "effects.fade_out.start_us" | "effects.fade_out.duration_us" | "effects.ducking.enabled" | "effects.ducking.threshold_db" | "effects.ducking.ratio" | "effects.ducking.attack_ms" | "effects.ducking.release_ms" | "effects.ducking.amount_db" | "effects.rotate.angle_deg" | "keyframes.rotate.angle_deg" | "effects.color.brightness" | "effects.color.contrast" | "effects.color.saturation" | "effects.color.preset" | "keyframes.color.brightness" | "effects.blur.sigma" | "transition" | "audio_gain_policy" | "visual_opacity_policy" | "audio_master_policy" | "effective.rotate.angle_deg" | "effective.color.brightness" | "effective.transform.scale" | "effective.transform.position_x" | "effective.transform.position_y" | "effective.transform.opacity" | "effective.transform.crop_left" | "effective.transform.crop_right" | "effective.transform.crop_top" | "effective.transform.crop_bottom";
+             /** Old Value */
+             old_value: unknown;
+             /** New Value */
+@@ -1079,7 +1097,7 @@ export interface components {
+              * Registry Id
+              * @enum {string}
+              */
+-            registry_id: "transform" | "volume" | "fade_in" | "fade_out" | "ducking";
++            registry_id: "transform" | "volume" | "fade_in" | "fade_out" | "ducking" | "rotate" | "color" | "blur";
+             /**
+              * Version
+              * @default 1
+@@ -1192,6 +1210,40 @@ export interface components {
+                  * @default 12
+                  */
+                 amount_db: number;
++            } | {
++                /**
++                 * Angle Deg
++                 * @default 0
++                 */
++                angle_deg: number;
++            } | {
++                /**
++                 * Brightness
++                 * @default 0
++                 */
++                brightness: number;
++                /**
++                 * Contrast
++                 * @default 1
++                 */
++                contrast: number;
++                /**
++                 * Saturation
++                 * @default 1
++                 */
++                saturation: number;
++                /**
++                 * Preset
++                 * @default custom
++                 * @enum {string}
++                 */
++                preset: "custom" | "vivid" | "mono" | "soft";
++            } | {
++                /**
++                 * Sigma
++                 * @default 0
++                 */
++                sigma: number;
+             };
+             /** Keyframes */
+             keyframes?: components["schemas"]["Keyframe"][];
+@@ -1710,6 +1762,14 @@ export interface components {
+             }[];
+             /** Interpolations */
+             interpolations: ("linear" | "hold" | "smoothstep")[];
++            /** Playback Rate */
++            playback_rate?: {
++                [key: string]: unknown;
++            };
++            /** Layers */
++            layers?: {
++                [key: string]: unknown;
++            };
+             /** Normalization */
+             normalization?: {
+                 [key: string]: unknown;
+@@ -1728,7 +1788,7 @@ export interface components {
+              * Registry Id
+              * @enum {string}
+              */
+-            registry_id: "transform" | "volume" | "fade_in" | "fade_out" | "ducking";
++            registry_id: "transform" | "volume" | "fade_in" | "fade_out" | "ducking" | "rotate" | "color" | "blur";
+         };
+         /** RenderOptionsRequest */
+         RenderOptionsRequest: {
+@@ -1844,12 +1904,41 @@ export interface components {
+              * Registry Id
+              * @enum {string}
+              */
+-            registry_id: "transform" | "volume";
++            registry_id: "transform" | "volume" | "rotate" | "color";
+             /** Property */
+             property: string;
+             /** Keyframes */
+             keyframes: components["schemas"]["CurvePoint"][];
+         };
++        /** SetPlaybackRateCommand */
++        SetPlaybackRateCommand: {
++            /**
++             * @description discriminator enum property added by openapi-typescript
++             * @enum {string}
++             */
++            type: "set_playback_rate";
++            /** Clip Id */
++            clip_id: string;
++            playback_rate: components["schemas"]["Rational"];
++            /**
++             * Link Mode
++             * @default linked
++             * @enum {string}
++             */
++            link_mode: "linked" | "current";
++        };
++        /** SetTrackLayerCommand */
++        SetTrackLayerCommand: {
++            /**
++             * @description discriminator enum property added by openapi-typescript
++             * @enum {string}
++             */
++            type: "set_track_layer";
++            /** Clip Id */
++            clip_id: string;
++            /** Z Order */
++            z_order: number;
++        };
+         /** SetTransitionCommand */
+         SetTransitionCommand: {
+             /**
+@@ -1865,7 +1954,7 @@ export interface components {
+              * Transition Type
+              * @enum {string}
+              */
+-            transition_type: "hard_cut" | "fade_in" | "fade_out" | "fade_black" | "cross_dissolve";
++            transition_type: "hard_cut" | "fade_in" | "fade_out" | "fade_black" | "cross_dissolve" | "fade_white" | "slide_left" | "wipe_left" | "zoom_in" | "blur";
+             /** Duration Us */
+             duration_us: number;
+             /** Start Us */
+@@ -2139,7 +2228,7 @@ export interface components {
+             /** Idempotency Key */
+             idempotency_key: string;
+             /** Commands */
+-            commands: (components["schemas"]["TrimClipCommand"] | components["schemas"]["MoveClipCommand"] | components["schemas"]["ReorderClipCommand"] | components["schemas"]["DeleteClipCommand"] | components["schemas"]["ReplaceClipCommand"] | components["schemas"]["AddClipCommand"] | components["schemas"]["SubtitleCommand"] | components["schemas"]["SetAudioCommand"] | components["schemas"]["SetEffectCommand"] | components["schemas"]["RemoveEffectCommand"] | components["schemas"]["SetKeyframesCommand"] | components["schemas"]["SetTransitionCommand"] | components["schemas"]["SetAudioMasterCommand"] | components["schemas"]["UndoCommand"] | components["schemas"]["RedoCommand"])[];
++            commands: (components["schemas"]["TrimClipCommand"] | components["schemas"]["MoveClipCommand"] | components["schemas"]["ReorderClipCommand"] | components["schemas"]["DeleteClipCommand"] | components["schemas"]["ReplaceClipCommand"] | components["schemas"]["AddClipCommand"] | components["schemas"]["SubtitleCommand"] | components["schemas"]["SetAudioCommand"] | components["schemas"]["SetEffectCommand"] | components["schemas"]["RemoveEffectCommand"] | components["schemas"]["SetKeyframesCommand"] | components["schemas"]["SetTransitionCommand"] | components["schemas"]["SetAudioMasterCommand"] | components["schemas"]["SetPlaybackRateCommand"] | components["schemas"]["SetTrackLayerCommand"] | components["schemas"]["AddVideoTrackCommand"] | components["schemas"]["UndoCommand"] | components["schemas"]["RedoCommand"])[];
+             context?: components["schemas"]["AgentContext"] | null;
+             /** Authorization Refs */
+             authorization_refs?: string[];
+@@ -2285,7 +2374,7 @@ export interface components {
+              * Type
+              * @enum {string}
+              */
+-            type: "hard_cut" | "fade_black" | "cross_dissolve";
++            type: "hard_cut" | "fade_black" | "cross_dissolve" | "fade_white" | "slide_left" | "wipe_left" | "zoom_in" | "blur";
+             /** Duration Us */
+             duration_us: number;
+             /** Parameters */
+diff --git a/web/src/components/EffectsInspector.test.tsx b/web/src/components/EffectsInspector.test.tsx
+index e267945..e495488 100644
+--- a/web/src/components/EffectsInspector.test.tsx
++++ b/web/src/components/EffectsInspector.test.tsx
+@@ -11,6 +11,7 @@ const timeline = { id: "tl1", project_id: "p1", revision: 3, duration_us: 11_000
+ } as unknown as Timeline;
+ beforeEach(() => {
+   vi.clearAllMocks();
++  Object.defineProperty(window.HTMLElement.prototype, "scrollIntoView", { configurable: true, value: vi.fn() });
+   vi.mocked(getEffectRegistry).mockResolvedValue({ version: "du06.1", effects: [{
+     id: "transform", version: 1, parameters: { properties: { scale: { default: 1, minimum: 0.1, maximum: 4 } } },
+     dynamic_properties: ["scale"], units: { scale: "ratio" }, preview: "approximate", renderer: "ffmpeg-du06",
+@@ -30,6 +31,7 @@ it("DU06 reads actual Registry and requires visible preflight before applying tr
+   await waitFor(() => expect(screen.getByLabelText("效果缩放")).toHaveAttribute("max", "4"));
+   fireEvent.click(screen.getByRole("button", { name: "预检转场与时间变化" }));
+   await waitFor(() => expect(screen.getByRole("region", { name: "提交前效果变化" })).toHaveTextContent("11.000s → 10.000s"));
++  await waitFor(() => expect(window.HTMLElement.prototype.scrollIntoView).toHaveBeenCalledWith({ block: "nearest" }));
+   expect(run).not.toHaveBeenCalled();
+   expect(previewTimelineCommands).toHaveBeenCalledWith("p1", expect.objectContaining({
+     expected_revision: 3, commands: [expect.objectContaining({
+@@ -41,6 +43,20 @@ it("DU06 reads actual Registry and requires visible preflight before applying tr
+   expect(screen.getByText(/预检已陈旧/)).toBeVisible();
+ });
+ 
++it("DU08 keeps transition preflight failure beside its button and reveals it", async () => {
++  vi.mocked(previewTimelineCommands).mockRejectedValue(new Error("转场与现有重叠冲突"));
++  const view = render(<EffectsInspector timeline={timeline} clip={clip} kind="video" disabled={false} run={vi.fn()} />);
++  const details = view.container.querySelector("details")!;
++  details.open = true; fireEvent(details, new Event("toggle"));
++  const button = screen.getByRole("button", { name: "预检转场与时间变化" });
++  fireEvent.click(button);
++  const alert = await screen.findByRole("alert");
++  expect(alert).toHaveTextContent("转场与现有重叠冲突");
++  expect(alert).toHaveClass("effects-preflight-error");
++  expect(button.parentElement).toContainElement(alert);
++  await waitFor(() => expect(window.HTMLElement.prototype.scrollIntoView).toHaveBeenCalledWith({ block: "nearest" }));
++});
++
+ it("uses the workspace Registry without a separate capability request", async () => {
+   const workspaceRegistry = {
+     version: "du06.1", effects: [{
+@@ -57,3 +73,30 @@ it("uses the workspace Registry without a separate capability request", async ()
+   await waitFor(() => expect(screen.getByLabelText("效果缩放")).toHaveAttribute("max", "4"));
+   expect(getEffectRegistry).not.toHaveBeenCalled();
+ });
++
++it("DU08 preflights the combined rotate color blur preset with shared keyframes", async () => {
++  const workspaceRegistry = {
++    version: "du08.1", effects: [{
++      id: "transform", version: 1,
++      parameters: { properties: { scale: { default: 1, minimum: 0.1, maximum: 4 } } },
++      dynamic_properties: ["scale"], units: { scale: "ratio" },
++      preview: "approximate", renderer: "ffmpeg-du06",
++    }],
++  };
++  vi.mocked(previewTimelineCommands).mockResolvedValue({ base_revision: 3, timeline, changes: [] });
++  const view = render(<EffectsInspector timeline={timeline} clip={clip} kind="video" disabled={false}
++    workspaceRegistry={workspaceRegistry} run={vi.fn()} />);
++  const details = view.container.querySelector("details")!;
++  details.open = true; fireEvent(details, new Event("toggle"));
++  fireEvent.change(screen.getByLabelText("旋转角度"), { target: { value: "90" } });
++  fireEvent.change(screen.getByLabelText("模糊强度"), { target: { value: "3" } });
++  fireEvent.click(screen.getByRole("button", { name: "预检旋转＋调色＋模糊组合" }));
++  await waitFor(() => expect(previewTimelineCommands).toHaveBeenCalled());
++  const request = vi.mocked(previewTimelineCommands).mock.calls[0][1];
++  expect(request.commands).toHaveLength(4);
++  expect(request.commands[0]).toMatchObject({ type: "set_effect", effect: { registry_id: "rotate" } });
++  expect(request.commands[1]).toMatchObject({ type: "set_keyframes", registry_id: "rotate", property: "angle_deg" });
++  expect(request.commands[2]).toMatchObject({ type: "set_effect", effect: { registry_id: "color", params: { preset: "vivid" } } });
++  expect(request.commands[3]).toMatchObject({ type: "set_effect", effect: { registry_id: "blur", params: { sigma: 3 } } });
++  expect(screen.getByRole("region", { name: "提交前效果变化" })).toBeVisible();
++});
+diff --git a/web/src/components/EffectsInspector.tsx b/web/src/components/EffectsInspector.tsx
+index f54e246..6157db4 100644
+--- a/web/src/components/EffectsInspector.tsx
++++ b/web/src/components/EffectsInspector.tsx
+@@ -1,4 +1,4 @@
+-import { useState } from "react";
++import { useEffect, useRef, useState } from "react";
+ import { getEffectRegistry, previewTimelineCommands, type EffectRegistry } from "../api/client";
+ import type { CommandPreview, Timeline, TimelineCommand, TimelineClip } from "../api/contracts";
+ import { parameter } from "../effects";
+@@ -16,22 +16,34 @@ export function EffectsInspector({ timeline, clip, kind, disabled, run, workspac
+   const [fetchedRegistry, setRegistry] = useState<EffectRegistry | null>(null);
+   const registry = workspaceRegistry ?? fetchedRegistry;
+   const [error, setError] = useState("");
++  const [errorOrigin, setErrorOrigin] = useState<"general" | "transition">("general");
++  const pendingRef = useRef<HTMLDivElement>(null);
++  const errorRef = useRef<HTMLParagraphElement>(null);
+   const [values, setValues] = useState<Record<string, string>>({});
+   const [duration, setDuration] = useState("1");
+   const [start, setStart] = useState("");
+-  const [transition, setTransition] = useState<"hard_cut" | "fade_in" | "fade_out" | "fade_black" | "cross_dissolve">("cross_dissolve");
++  const [transition, setTransition] = useState<"hard_cut" | "fade_in" | "fade_out" | "fade_black" | "cross_dissolve" | "fade_white" | "slide_left" | "wipe_left" | "zoom_in" | "blur">("cross_dissolve");
++  const [angle, setAngle] = useState("45");
++  const [sigma, setSigma] = useState("4");
++  const [look, setLook] = useState<"custom" | "vivid" | "mono" | "soft">("vivid");
+   const [ripple, setRipple] = useState<"linked" | "all_downstream">("linked");
+   const [pending, setPending] = useState<{ commands: TimelineCommand[]; preview: CommandPreview } | null>(null);
+   const [property, setProperty] = useState(kind === "audio" ? "gain" : "scale");
+   const [points, setPoints] = useState("");
+   const id = kind === "audio" ? "volume" : "transform";
+   const definition = registry?.effects.find((e) => e.id === id);
++  useEffect(() => {
++    if (pending) pendingRef.current?.scrollIntoView?.({ block: "nearest" });
++  }, [pending]);
++  useEffect(() => {
++    if (error) errorRef.current?.scrollIntoView?.({ block: "nearest" });
++  }, [error, errorOrigin]);
+   async function load() {
+     if (registry) return;
+-    try { setRegistry(await getEffectRegistry()); } catch (cause) { setError(String(cause)); }
++    try { setRegistry(await getEffectRegistry()); } catch (cause) { setErrorOrigin("general"); setError(String(cause)); }
+   }
+-  async function preflight(commands: TimelineCommand[]) {
+-    setError(""); setPending(null);
++  async function preflight(commands: TimelineCommand[], origin: "general" | "transition" = "general") {
++    setError(""); setErrorOrigin(origin); setPending(null);
+     try {
+       const preview = await previewTimelineCommands(timeline.project_id, {
+         timeline_id: timeline.id, expected_revision: timeline.revision,
+@@ -52,7 +64,7 @@ export function EffectsInspector({ timeline, clip, kind, disabled, run, workspac
+   return <details className="effects-inspector" onToggle={(event) => { if (event.currentTarget.open) void load(); }}>
+     <summary>画面效果与关键帧{kind === "audio" ? "（音量）" : ""}</summary>
+     <p>Registry {registry?.version ?? "载入中"} · 关键帧为片段局部微秒；预览近似，FFmpeg 为准。</p>
+-    {error && <p role="alert">{error}</p>}
++    {error && errorOrigin === "general" && <p ref={errorRef} role="alert">{error}</p>}
+     {definition && <div className="inspector-grid">
+       {Object.entries(definition.parameters.properties).map(([prop, rule]) => <label key={prop}>
+         {LABELS[prop] ?? prop}<input aria-label={`效果${LABELS[prop] ?? prop}`} type="number"
+@@ -72,7 +84,7 @@ export function EffectsInspector({ timeline, clip, kind, disabled, run, workspac
+         onChange={(event) => { setPoints(event.target.value); setPending(null); }} /></label>
+       <button disabled={disabled} type="button" onClick={() => {
+         try { void preflight([{ type: "set_keyframes", clip_id: clip.id, registry_id: id, property, keyframes: JSON.parse(points) }]); }
+-        catch { setError("关键帧 JSON 无效，草稿保留"); }
++        catch { setErrorOrigin("general"); setError("关键帧 JSON 无效，草稿保留"); }
+       }}>预检关键帧</button>
+       {kind === "video" && <>
+         <button disabled={disabled} type="button" onClick={() => preset("zoom")}>三点缓慢推近</button>
+@@ -83,6 +95,9 @@ export function EffectsInspector({ timeline, clip, kind, disabled, run, workspac
+       <label>转场<select aria-label="转场" value={transition} onChange={(e) => { setTransition(e.target.value as typeof transition); setPending(null); }}>
+         <option value="hard_cut">硬切</option><option value="fade_in">渐明</option><option value="fade_out">渐暗</option>
+         <option value="fade_black">淡黑</option><option value="cross_dissolve">交叉溶解</option>
++        <option value="fade_white">淡白</option><option value="slide_left">向左滑动</option>
++        <option value="wipe_left">向左擦除</option><option value="zoom_in">缩放转场</option>
++        <option value="blur">模糊转场</option>
+       </select></label>
+       <label>转场时长秒<input aria-label="转场时长秒" type="number" min={0} step={0.1} value={duration} onChange={(e) => { setDuration(e.target.value); setPending(null); }} /></label>
+       <label>转场局部位置秒（空为接缝）<input aria-label="转场局部位置秒" type="number" min={0} step={0.1} value={start} onChange={(e) => { setStart(e.target.value); setPending(null); }} /></label>
+@@ -96,13 +111,41 @@ export function EffectsInspector({ timeline, clip, kind, disabled, run, workspac
+         void preflight([{ type: "set_transition", clip_id: clip.id,
+           ...(["fade_in", "fade_out"].includes(transition) ? {} : { to_clip_id: next?.id }),
+           transition_type: transition, duration_us: transition === "hard_cut" ? 0 : Math.round(Number(duration) * 1e6),
+-          ...(start ? { start_us: Math.round(Number(start) * 1e6) } : {}), ripple_mode: ripple }]);
++          ...(start ? { start_us: Math.round(Number(start) * 1e6) } : {}), ripple_mode: ripple }], "transition");
+       }}>预检转场与时间变化</button>
++      {error && errorOrigin === "transition" && <p ref={errorRef} className="effects-preflight-error" role="alert">{error}</p>}
+       {["fade_in", "fade_out"].map((registry_id) => <button key={registry_id} type="button" disabled={disabled}
+         onClick={() => void preflight([{ type: "remove_effect", clip_id: clip.id, registry_id: registry_id as "fade_in" | "fade_out" }])}>
+         移除{registry_id === "fade_in" ? "渐明" : "渐暗"}</button>)}
+     </div>}
+-    {pending && <div role="region" aria-label="提交前效果变化">
++    {kind === "video" && <div className="inspector-grid du08-effects" aria-label="扩展画面预设">
++      <strong>扩展画面预设 · Registry {registry?.version ?? "du08"}</strong>
++      <label>旋转角度<input aria-label="旋转角度" type="number" min={-180} max={180} step={5} value={angle}
++        onChange={(event) => { setAngle(event.target.value); setPending(null); }} /></label>
++      <label>调色预设<select aria-label="调色预设" value={look} onChange={(event) => { setLook(event.target.value as typeof look); setPending(null); }}>
++        <option value="custom">原色</option><option value="vivid">鲜明</option>
++        <option value="mono">黑白</option><option value="soft">柔和</option>
++      </select></label>
++      <label>模糊强度<input aria-label="模糊强度" type="number" min={0} max={40} step={1} value={sigma}
++        onChange={(event) => { setSigma(event.target.value); setPending(null); }} /></label>
++      <button type="button" disabled={disabled} onClick={() => {
++        const knots = [0, Math.floor(clip.duration_us / 2), clip.duration_us];
++        void preflight([
++          { type: "set_effect", clip_id: clip.id, effect: { registry_id: "rotate", version: 1, params: {}, keyframes: [] } },
++          { type: "set_keyframes", clip_id: clip.id, registry_id: "rotate", property: "angle_deg", keyframes: knots.map((time_us, index) => ({
++            time_us, value: [0, Number(angle), 0][index], interpolation: "smoothstep", curve_start: 0, curve_end: 1,
++          })) },
++          { type: "set_effect", clip_id: clip.id, effect: { registry_id: "color", version: 1, params: { preset: look }, keyframes: [] } },
++          { type: "set_effect", clip_id: clip.id, effect: { registry_id: "blur", version: 1, params: { sigma: Number(sigma) }, keyframes: [] } },
++        ]);
++      }}>预检旋转＋调色＋模糊组合</button>
++      <button type="button" disabled={disabled} onClick={() => void preflight([{
++        type: "set_effect", clip_id: clip.id, effect: { registry_id: "transform", version: 1,
++          params: { scale: 0.25, position_x: 0.25, position_y: 0.25, opacity: 1 }, keyframes: [] },
++      }])}>预检右下画中画预设</button>
++      <p>扩展效果和多层画面以低清FFmpeg渲染预览为准；每片段最多4种效果。</p>
++    </div>}
++    {pending && <div ref={pendingRef} role="region" aria-label="提交前效果变化">
+       <strong>提交前确认：{(timeline.duration_us / 1e6).toFixed(3)}s → {(pending.preview.timeline.duration_us / 1e6).toFixed(3)}s</strong>
+       {pending.preview.changes.map((c, i) => <div key={i}><p>{c.summary}</p>
+         <pre>{JSON.stringify({ time_changes: c.time_changes ?? [], property_changes: c.property_changes ?? [] }, null, 2)}</pre></div>)}
+diff --git a/web/src/components/TimelineEditor.test.tsx b/web/src/components/TimelineEditor.test.tsx
+index f0ac881..8dad276 100644
+--- a/web/src/components/TimelineEditor.test.tsx
++++ b/web/src/components/TimelineEditor.test.tsx
+@@ -154,7 +154,7 @@ describe("DU-04 TimelineEditor real command contracts", () => {
+     await user.click(screen.getByRole("button", { name: "加入时间轴" }));
+     expect(editTimeline).toHaveBeenCalledWith("p1", expect.objectContaining({
+       expected_revision: 1,
+-      commands: [{ type: "add_clip", track_id: "video-v1", asset_id: "a1", loop: false }],
++      commands: [{ type: "add_clip", track_id: "video-v1", asset_id: "a1", loop: false, audio_mode: "linked" }],
+     }));
+     expect(createTimelineExport).not.toHaveBeenCalled();
+   });
+@@ -555,4 +555,46 @@ describe("DU-04 TimelineEditor real command contracts", () => {
+     expect(screen.getByRole("alert")).toHaveTextContent("刷新工作区失败");
+     expect(screen.getByRole("button", { name: "恢复旧计划字幕" })).toBeEnabled();
+   });
++
++  it("DU08 adds a bounded video layer through the unified command contract", async () => {
++    const user = userEvent.setup();
++    const { timeline } = setup();
++    vi.mocked(editTimeline).mockResolvedValue(response({ ...timeline, revision: 2 }));
++    await user.click(await screen.findByRole("button", { name: "新增视频层" }));
++    expect(editTimeline).toHaveBeenCalledWith("p1", expect.objectContaining({
++      commands: [{ type: "add_video_track" }],
++    }));
++  });
++
++  it("DU08 applies the explicit muted audio choice when adding video", async () => {
++    const user = userEvent.setup();
++    const { timeline } = setup();
++    await screen.findByRole("button", { name: /视频 V1 source\.mp4 0\.000秒/ });
++    vi.mocked(editTimeline).mockResolvedValue(response({ ...timeline, revision: 2 }));
++    await user.selectOptions(screen.getByLabelText("选择素材"), "a1");
++    await user.selectOptions(screen.getByLabelText("新视频原声"), "muted");
++    await user.click(screen.getByRole("button", { name: "加入时间轴" }));
++    expect(editTimeline).toHaveBeenCalledWith("p1", expect.objectContaining({
++      commands: [{ type: "add_clip", track_id: "video-v1", asset_id: "a1", loop: false, audio_mode: "muted" }],
++    }));
++  });
++
++  it("DU08 saves speed and layer order as exact selected-clip commands", async () => {
++    const user = userEvent.setup();
++    const { timeline } = setup();
++    await user.click(await screen.findByRole("button", { name: /视频 V1 source\.mp4 0\.000秒/ }));
++    vi.mocked(editTimeline).mockResolvedValue(response({ ...timeline, revision: 2 }));
++    await user.selectOptions(screen.getByLabelText("播放速度"), "2");
++    await user.click(screen.getByRole("button", { name: "保存变速" }));
++    expect(editTimeline).toHaveBeenLastCalledWith("p1", expect.objectContaining({
++      commands: [{ type: "set_playback_rate", clip_id: "c1", playback_rate: { num: 2, den: 1 }, link_mode: "linked" }],
++    }));
++    const order = screen.getByLabelText("视频层序");
++    await user.clear(order);
++    await user.type(order, "3");
++    await user.click(screen.getByRole("button", { name: "保存层序" }));
++    expect(editTimeline).toHaveBeenLastCalledWith("p1", expect.objectContaining({
++      commands: [{ type: "set_track_layer", clip_id: "c1", z_order: 3 }],
++    }));
++  });
+ });
+diff --git a/web/src/components/TimelineEditor.tsx b/web/src/components/TimelineEditor.tsx
+index 103d123..47c9826 100644
+--- a/web/src/components/TimelineEditor.tsx
++++ b/web/src/components/TimelineEditor.tsx
+@@ -180,6 +180,10 @@ export function TimelineEditor({ workspace, disabled, onRefresh, onBusyChange, o
+   const [attempt, setAttempt] = useState(0);
+   const [selectedId, setSelectedId] = useState<string | null>(null);
+   const [assetId, setAssetId] = useState("");
++  const [targetTrack, setTargetTrack] = useState("video-v1");
++  const [audioMode, setAudioMode] = useState<"linked" | "muted" | "none">("linked");
++  const [playbackRate, setPlaybackRate] = useState("1");
++  const [layerOrder, setLayerOrder] = useState("0");
+   const [linkMode, setLinkMode] = useState<LinkMode>("linked");
+   const [sourceIn, setSourceIn] = useState("0.000");
+   const [sourceOut, setSourceOut] = useState("0.000");
+@@ -345,6 +349,8 @@ export function TimelineEditor({ workspace, disabled, onRefresh, onBusyChange, o
+     setSubtitleStart(seconds(selected.clip.timeline_start));
+     setSubtitleEnd(seconds(selected.clip.timeline_start + selected.clip.duration_us));
+     setVolume(String(selected.clip.volume));
++    setPlaybackRate(String(selected.clip.playback_rate.num / selected.clip.playback_rate.den));
++    setLayerOrder(String(selected.track.z_order));
+     setMuted(selected.clip.muted);
+     setFadeIn(fadeSeconds(selected.clip, "fade_in"));
+     setFadeOut(fadeSeconds(selected.clip, "fade_out"));
+@@ -432,8 +438,10 @@ export function TimelineEditor({ workspace, disabled, onRefresh, onBusyChange, o
+   async function addAsset() {
+     const asset = workspace.assets.find((item) => item.asset_id === assetId);
+     if (!asset) return;
+-    const trackId = asset.media_type === "audio" ? "audio-music" : "video-v1";
+-    await run([{ type: "add_clip", track_id: trackId, asset_id: asset.asset_id, loop: false }], "已加入素材");
++    const trackId = asset.media_type === "audio" ? "audio-music" : targetTrack;
++    await run([{ type: "add_clip", track_id: trackId, asset_id: asset.asset_id, loop: false,
++      audio_mode: asset.media_type === "video" ? audioMode : "linked",
++    }], "已加入素材");
+   }
+ 
+   async function createExportJob(authorizationId: string | null) {
+@@ -647,6 +655,14 @@ export function TimelineEditor({ workspace, disabled, onRefresh, onBusyChange, o
+               <option value="">请选择视频或音频</option>
+               {workspace.assets.map((asset) => <option key={asset.asset_id} value={asset.asset_id}>{asset.display_name}（{asset.media_type === "audio" ? "音频" : "视频"}）</option>)}
+             </select></label>
++            <label>视频层<select aria-label="目标视频层" value={targetTrack} disabled={controlsDisabled} onChange={(event) => setTargetTrack(event.target.value)}>
++              {timeline.tracks.filter((track) => track.kind === "video").map((track) => <option key={track.id} value={track.id}>{track.name} · 层{track.z_order}</option>)}
++            </select></label>
++            <label>视频原声<select aria-label="新视频原声" value={audioMode} disabled={controlsDisabled} onChange={(event) => setAudioMode(event.target.value as typeof audioMode)}>
++              <option value="linked">开启</option><option value="muted">加入但静音</option><option value="none">不加入</option>
++            </select></label>
++            <button className="button button-quiet" type="button" disabled={controlsDisabled || timeline.tracks.filter((track) => track.kind === "video").length >= 4}
++              onClick={() => void run([{ type: "add_video_track" }], "已新增视频层")}>新增视频层</button>
+             <button className="button button-secondary" type="button" disabled={controlsDisabled || !assetId} onClick={() => void addAsset()}><Plus size={14} />加入时间轴</button>
+             <label>联动规则<select aria-label="联动规则" value={linkMode} disabled={controlsDisabled} onChange={(event) => setLinkMode(event.target.value as LinkMode)}>
+               <option value="linked">保持音画/源字幕联动</option><option value="current">仅编辑当前轨</option>
+@@ -654,11 +670,11 @@ export function TimelineEditor({ workspace, disabled, onRefresh, onBusyChange, o
+             <span>删除保留空隙；排序紧密重排；独立音乐和改时字幕不被暗中推动。</span>
+           </div>
+           <div className="timeline-content timeline-real-content">
+-            <div className="track-labels">
++            <div className="track-labels" style={{ gridTemplateRows: `23px repeat(${timeline.tracks.length}, 53px)` }}>
+               <div className="ruler-label">轨 / Clip</div>
+-              {timeline.tracks.map((track) => <div key={track.id}>{track.kind === "video" ? <Video size={15} /> : track.kind === "audio" ? <Music2 size={15} /> : <Captions size={15} />}<span>{track.name}</span></div>)}
++              {timeline.tracks.map((track) => <div key={track.id}>{track.kind === "video" ? <Video size={15} /> : track.kind === "audio" ? <Music2 size={15} /> : <Captions size={15} />}<span>{track.name}{track.kind === "video" ? ` · 层${track.z_order}` : ""}</span></div>)}
+             </div>
+-            <div className="tracks-area">
++            <div className="tracks-area" style={{ gridTemplateRows: `23px repeat(${timeline.tracks.length}, 53px)` }}>
+               <div className="time-ruler">{[0, 0.25, 0.5, 0.75, 1].map((ratio) => <span key={ratio}>{timeLabel(Math.round(timeline.duration_us * ratio))}</span>)}</div>
+               {timeline.tracks.map((track) => (
+                 <div
+@@ -764,6 +780,19 @@ export function TimelineEditor({ workspace, disabled, onRefresh, onBusyChange, o
+               </div>}
+               <div className="clip-command-row">
+                 {selected.track.role === "video" && <>
++                  <label>播放速度<select aria-label="播放速度" value={playbackRate} disabled={controlsDisabled} onChange={(event) => setPlaybackRate(event.target.value)}>
++                    {!["0.5", "1", "2"].includes(playbackRate) && <option value={playbackRate}>{playbackRate}x（当前）</option>}
++                    <option value="0.5">0.5x</option><option value="1">1x</option><option value="2">2x</option>
++                  </select></label>
++                  <button className="button button-secondary" type="button" disabled={controlsDisabled} onClick={() => {
++                    const rate = playbackRate === "0.5" ? { num: 1, den: 2 } : playbackRate === "2" ? { num: 2, den: 1 } : playbackRate === "1" ? { num: 1, den: 1 } : selected.clip.playback_rate;
++                    void run([{ type: "set_playback_rate", clip_id: selected.clip.id, playback_rate: rate, link_mode: linkMode }], "已保存变速及音画/源字幕映射");
++                  }}>保存变速</button>
++                  <label>视频层序<input aria-label="视频层序" type="number" min={0} max={100} step={1} value={layerOrder} disabled={controlsDisabled}
++                    onChange={(event) => setLayerOrder(event.target.value)} /></label>
++                  <button className="button button-secondary" type="button" disabled={controlsDisabled} onClick={() => void run([{
++                    type: "set_track_layer", clip_id: selected.clip.id, z_order: Number(layerOrder),
++                  }], "已保存视频层序")}>保存层序</button>
+                   <button className="button button-quiet" type="button" aria-label="前移片段" disabled={controlsDisabled || videoIndex <= 0} onClick={() => void run([{ type: "reorder_clip", clip_id: selected.clip.id, target_index: videoIndex - 1 }], "已前移")}><ArrowLeft size={14} />前移</button>
+                   <button className="button button-quiet" type="button" aria-label="后移片段" disabled={controlsDisabled || videoIndex < 0 || videoIndex >= (videoTrack?.clips.length ?? 0) - 1} onClick={() => void run([{ type: "reorder_clip", clip_id: selected.clip.id, target_index: videoIndex + 1 }], "已后移")}><ArrowRight size={14} />后移</button>
+                 </>}
+diff --git a/web/src/components/TimelinePreview.test.tsx b/web/src/components/TimelinePreview.test.tsx
+index e65ed3c..8b4bc76 100644
+--- a/web/src/components/TimelinePreview.test.tsx
++++ b/web/src/components/TimelinePreview.test.tsx
+@@ -410,3 +410,19 @@ describe("R031 ducking and normalization preview labeling", () => {
+     expect(status).toHaveTextContent(/FFmpeg/);
+   });
+ });
++
++describe("DU08 preview labels preserve visual-only and extended-render semantics", () => {
++  it("keeps the DU06 visual-keyframe label without claiming audio fades", () => {
++    const visual = previewTimeline();
++    const transform = {
++      registry_id: "transform", version: 1, params: { scale: 1 }, keyframes: [
++        { property: "scale", time_us: 0, value: 1, interpolation: "linear", curve_start: 0, curve_end: 1 },
++      ],
++    } as unknown as Effect;
++    visual.tracks[0].clips[0].effects = [transform];
++    render(<TimelinePreview timeline={visual} assets={[asset]} />);
++    const status = document.querySelector(".preview-revision");
++    expect(status).toHaveTextContent("近似预览（关键帧）");
++    expect(status).not.toHaveTextContent("音频淡化");
++  });
++});
+diff --git a/web/src/components/TimelinePreview.tsx b/web/src/components/TimelinePreview.tsx
+index 9a1c64a..29c2c42 100644
+--- a/web/src/components/TimelinePreview.tsx
++++ b/web/src/components/TimelinePreview.tsx
+@@ -65,7 +65,11 @@ export function TimelinePreview({ timeline, assets, onPlayheadChange }: { timeli
+   const hasAudioProcessing = timeline.audio_master?.normalization === "normalize"
+     || audioClips.some((clip) => (clip.effects ?? []).some((e) => e.registry_id === "ducking"
+       && (e.params as Record<string, unknown> | undefined)?.enabled !== false));
+-  const complex = (timeline.transitions ?? []).some((t) => t.type === "cross_dissolve" || t.type === "fade_black")
++  const du08Rendered = timeline.tracks.filter((track) => track.kind === "video" && track.clips.length > 0).length > 1
++    || (timeline.transitions ?? []).some((transition) => ["fade_white", "slide_left", "wipe_left", "zoom_in", "blur"].includes(transition.type))
++    || videoClips.some((clip) => (clip.effects ?? []).some((effect) => ["rotate", "color", "blur"].includes(effect.registry_id)));
++  const complex = du08Rendered
++    || (timeline.transitions ?? []).some((t) => t.type === "cross_dissolve" || t.type === "fade_black")
+     || hasAudioProcessing
+     || timeline.tracks.some((track) => track.kind === "audio"
+       && track.clips.some((clip) => (clip.effects ?? []).some((e) => e.registry_id === "fade_in" || e.registry_id === "fade_out")));
+@@ -387,7 +391,7 @@ export function TimelinePreview({ timeline, assets, onPlayheadChange }: { timeli
+         <span>{clock(playhead)} / {clock(timeline.duration_us)}</span>
+       </div>
+       {gainLimitedVolume && <span className="preview-warning" role="status" style={{ position: "absolute", left: 12, bottom: 5, color: "#f0b95c", fontSize: 10 }}>近似预览：当前浏览器无 WebAudio 增益，超过 1 的音量按 1 近似预览</span>}
+-      <span className="preview-revision">{hasAudioProcessing ? "渲染预览（避让/归一化以FFmpeg为准）" : gainLimitedVolume ? "近似预览（音量受限）" : audioApproximate ? "近似预览（关键帧/音频淡化）" : visualApproximate ? "近似预览（关键帧）" : currentProxy ? "代理即时预览" : "即时预览"} · Timeline revision {timeline.revision} · {complex ? (hasAudioProcessing ? "精确音画请用上方低清渲染预览核对（避让/归一化以FFmpeg为准）" : "渲染预览/精确音画请用上方低清渲染预览核对（避让/归一化以FFmpeg为准）") : "不触发全片渲染"}</span>
++      <span className="preview-revision">{hasAudioProcessing ? "渲染预览（避让/归一化以FFmpeg为准）" : du08Rendered ? "渲染预览（扩展画面以FFmpeg为准）" : gainLimitedVolume ? "近似预览（音量受限）" : audioApproximate ? "近似预览（关键帧/音频淡化）" : visualApproximate ? "近似预览（关键帧）" : currentProxy ? "代理即时预览" : "即时预览"} · Timeline revision {timeline.revision} · {complex ? (du08Rendered ? "扩展效果、多层画面与精确音画请用上方低清渲染预览核对" : hasAudioProcessing ? "精确音画请用上方低清渲染预览核对（避让/归一化以FFmpeg为准）" : "渲染预览/精确音画请用上方低清渲染预览核对（避让/归一化以FFmpeg为准）") : "不触发全片渲染"}</span>
+     </div>
+   );
+ }
+diff --git a/web/src/pages/WorkspacePage.tsx b/web/src/pages/WorkspacePage.tsx
+index 1407364..c1afeb4 100644
+--- a/web/src/pages/WorkspacePage.tsx
++++ b/web/src/pages/WorkspacePage.tsx
+@@ -400,6 +400,15 @@ export function WorkspacePage({ meta }: Props) {
+         ? `保存失败 · revision ${project.project_revision}`
+         : `已保存 · revision ${project.project_revision}`;
+   const showTimeline = requestedStage === "editing" && Boolean(workflow?.timeline) && !selectedAsset;
++  const timelineNeedsRenderedPreview = Boolean(workflow?.timeline && (
++    (workflow.timeline.transitions ?? []).some((transition) => transition.type !== "hard_cut")
++    || workflow.timeline.audio_master?.normalization === "normalize"
++    || workflow.timeline.tracks.filter((track) => track.kind === "video" && track.clips.length > 0).length > 1
++    || workflow.timeline.tracks.some((track) => track.kind === "audio" && track.clips.some((clip) =>
++      (clip.effects ?? []).some((effect) => ["fade_in", "fade_out", "ducking"].includes(effect.registry_id))))
++    || workflow.timeline.tracks.some((track) => track.kind === "video" && track.clips.some((clip) =>
++      (clip.effects ?? []).some((effect) => ["rotate", "color", "blur"].includes(effect.registry_id))))
++  ));
+ 
+   return (
+     <div className="workspace-page">
+@@ -483,7 +492,7 @@ export function WorkspacePage({ meta }: Props) {
+             <div><span className="section-kicker">当前阶段</span><h1 id="stage-title">{stage.label}</h1></div>
+             <div className="preview-heading-actions">
+               {selectedAsset && workflow?.timeline && requestedStage === "editing" && <button className="button button-quiet" type="button" onClick={() => setSelectedAsset(null)}>时间轴即时预览</button>}
+-              <span className="preview-mode">{requestedStage === 'planning' ? '脚本、分镜与拍摄清单' : showTimeline ? `${(workflow?.timeline?.transitions ?? []).some((t) => t.type !== "hard_cut") || workflow?.timeline?.audio_master?.normalization === "normalize" || workflow?.timeline?.tracks.some((t) => t.kind === "audio" && t.clips.some((c) => (c.effects ?? []).some((e) => ["fade_in", "fade_out"].includes(e.registry_id) || e.registry_id === "ducking"))) ? "渲染预览" : workflow?.timeline?.tracks.some((t) => t.clips.some((c) => (c.effects ?? []).some((e) => ["transform", "volume", "fade_in", "fade_out"].includes(e.registry_id)))) ? "近似预览" : "即时预览"} · Timeline revision ${workflow?.timeline?.revision}` : selectedAsset ? `${proxyAssets.has(selectedAsset.asset_id) ? "代理" : "原片"}预览 · hash已校验` : "预览区域 · 暂无内容"}</span>
++              <span className="preview-mode">{requestedStage === 'planning' ? '脚本、分镜与拍摄清单' : showTimeline ? `${timelineNeedsRenderedPreview ? "渲染预览" : workflow?.timeline?.tracks.some((t) => t.clips.some((c) => (c.effects ?? []).some((e) => ["transform", "volume", "fade_in", "fade_out"].includes(e.registry_id)))) ? "近似预览" : "即时预览"} · Timeline revision ${workflow?.timeline?.revision}` : selectedAsset ? `${proxyAssets.has(selectedAsset.asset_id) ? "代理" : "原片"}预览 · hash已校验` : "预览区域 · 暂无内容"}</span>
+             </div>
+           </div>
+           {workflow?.timeline?.metadata?.legacy_subtitles_pending === true && (
+diff --git a/web/src/styles.css b/web/src/styles.css
+index 3772faa..cc30647 100644
+--- a/web/src/styles.css
++++ b/web/src/styles.css
+@@ -582,6 +582,7 @@ input[aria-invalid="true"] { border-color: #c76a6a; }
+ .effects-inspector summary { cursor: pointer; font-weight: 600; padding: 8px; }
+ .effects-inspector textarea { min-width: 260px; font-family: monospace; }
+ .effects-inspector pre { max-height: 140px; overflow: auto; }
++.effects-preflight-error { grid-column: 1 / -1; margin: 0; padding: 8px 9px; border-radius: 7px; background: #fff1ef; color: #9a2f25; font-size: 12px; line-height: 1.5; overflow-wrap: anywhere; }
+ .rendered-preview { position: relative; z-index: 3; background: #182234; color: white; padding: 8px 8px 24px; display: flex; flex-direction: column; gap: 8px; height: 100%; min-height: 0; max-height: 100%; overflow-y: auto; }
+ .rendered-preview-heading { flex: 0 0 auto; display: flex; align-items: center; flex-wrap: wrap; gap: 8px; min-width: 0; }
+ .rendered-preview .button { min-width: 0; color: #26344b; background: #f4f7fc; white-space: normal; overflow-wrap: anywhere; }

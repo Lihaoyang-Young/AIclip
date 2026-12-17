@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="2" failures="0" skipped="0" tests="2" time="0.630" timestamp="2026-12-18T02:25:04.870296+08:00" hostname="RedmiBook14pro2026"><testcase classname="" name="runtime.main-integration-review.original-r2-probes.test_review_du08_speed" time="0.000"><error message="collection failure">ImportError while importing test module 'C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-du08-main-review-20261217\runtime\main-integration-review\original-r2-probes\test_review_du08_speed.py'.
+Hint: make sure your test modules/packages have valid Python names.
+Traceback:
+C:\Program Files\WindowsApps\PythonSoftwareFoundation.Python.3.13_3.13.3824.0_x64__qbz5n2kfra8p0\Lib\importlib\__init__.py:88: in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+runtime\main-integration-review\original-r2-probes\test_review_du08_speed.py:9: in &lt;module&gt;
+    from review_du08_helpers import (
+runtime\main-integration-review\original-r2-probes\review_du08_helpers.py:20: in &lt;module&gt;
+    from test_du05 import (  # noqa: E402
+E   ModuleNotFoundError: No module named 'test_du05'</error></testcase><testcase classname="" name="runtime.main-integration-review.original-r2-probes.test_review_du08_protection" time="0.000"><error message="collection failure">ImportError while importing test module 'C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-du08-main-review-20261217\runtime\main-integration-review\original-r2-probes\test_review_du08_protection.py'.
+Hint: make sure your test modules/packages have valid Python names.
+Traceback:
+C:\Program Files\WindowsApps\PythonSoftwareFoundation.Python.3.13_3.13.3824.0_x64__qbz5n2kfra8p0\Lib\importlib\__init__.py:88: in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+runtime\main-integration-review\original-r2-probes\test_review_du08_protection.py:11: in &lt;module&gt;
+    from review_du08_helpers import (
+runtime\main-integration-review\original-r2-probes\review_du08_helpers.py:20: in &lt;module&gt;
+    from test_du05 import (  # noqa: E402
+E   ModuleNotFoundError: No module named 'test_du05'</error></testcase></testsuite></testsuites>

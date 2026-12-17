@@ -1,0 +1,174 @@
+{
+  "job_id": "b36b0bbac89640cc9e9d7acc8206514b",
+  "job_status": "waiting_approval",
+  "conflicts": [
+    {
+      "clip_id": "clip-7c223d181b2046ddad3038c3",
+      "new_digest": "1462eddd0865ffe3459a70629815c62291c76eb1869a7757c304351e941b6d05",
+      "new_value": 4000000,
+      "old_digest": "27d8944c6408f87c97a0b5c16206a5fa461b6df6ae96289f5e8e7d793442c95e",
+      "old_value": 2000000,
+      "property": "duration_us"
+    },
+    {
+      "clip_id": "clip-7c223d181b2046ddad3038c3",
+      "new_digest": "4858f93311b106f12d4001fac88badc5d54bbb480849c4b6eee3f4f03eadf137",
+      "new_value": {
+        "den": 1,
+        "num": 1
+      },
+      "old_digest": "b3e5030acb7745465e291a972bd7ddd65196c805c2113ba8c055832b7e0b1cae",
+      "old_value": {
+        "den": 1,
+        "num": 2
+      },
+      "property": "playback_rate"
+    }
+  ],
+  "wrong_attempts": [
+    {
+      "key": "missing-duration",
+      "status": 409,
+      "body": {
+        "code": "authorization_scope_mismatch",
+        "message": "授权必须逐项且仅列明提案涉及的受保护字段",
+        "retryable": false,
+        "trace_id": "3121b76094034c33a263992818930d3a",
+        "details": {
+          "required": [
+            {
+              "clip_id": "clip-7c223d181b2046ddad3038c3",
+              "property": "duration_us"
+            },
+            {
+              "clip_id": "clip-7c223d181b2046ddad3038c3",
+              "property": "playback_rate"
+            }
+          ],
+          "requested": [
+            {
+              "clip_id": "clip-7c223d181b2046ddad3038c3",
+              "property": "playback_rate"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "key": "missing-rate",
+      "status": 409,
+      "body": {
+        "code": "authorization_scope_mismatch",
+        "message": "授权必须逐项且仅列明提案涉及的受保护字段",
+        "retryable": false,
+        "trace_id": "4af882f4568f4dff87b4b0bd7ed6d9ed",
+        "details": {
+          "required": [
+            {
+              "clip_id": "clip-7c223d181b2046ddad3038c3",
+              "property": "duration_us"
+            },
+            {
+              "clip_id": "clip-7c223d181b2046ddad3038c3",
+              "property": "playback_rate"
+            }
+          ],
+          "requested": [
+            {
+              "clip_id": "clip-7c223d181b2046ddad3038c3",
+              "property": "duration_us"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "key": "extra-grant",
+      "status": 409,
+      "body": {
+        "code": "authorization_scope_mismatch",
+        "message": "授权必须逐项且仅列明提案涉及的受保护字段",
+        "retryable": false,
+        "trace_id": "a7e5817e811249cdaecfb897562c9211",
+        "details": {
+          "required": [
+            {
+              "clip_id": "clip-7c223d181b2046ddad3038c3",
+              "property": "duration_us"
+            },
+            {
+              "clip_id": "clip-7c223d181b2046ddad3038c3",
+              "property": "playback_rate"
+            }
+          ],
+          "requested": [
+            {
+              "clip_id": "clip-7c223d181b2046ddad3038c3",
+              "property": "duration_us"
+            },
+            {
+              "clip_id": "clip-7c223d181b2046ddad3038c3",
+              "property": "playback_rate"
+            },
+            {
+              "clip_id": "clip-7c223d181b2046ddad3038c3",
+              "property": "transition"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "key": "wrong-clip",
+      "status": 409,
+      "body": {
+        "code": "authorization_scope_mismatch",
+        "message": "授权必须逐项且仅列明提案涉及的受保护字段",
+        "retryable": false,
+        "trace_id": "f6f2532c81b146b6859cf5702d0b7f9a",
+        "details": {
+          "required": [
+            {
+              "clip_id": "clip-7c223d181b2046ddad3038c3",
+              "property": "duration_us"
+            },
+            {
+              "clip_id": "clip-7c223d181b2046ddad3038c3",
+              "property": "playback_rate"
+            }
+          ],
+          "requested": [
+            {
+              "clip_id": "clip-8bd1ac50076f42a0be7dfba8",
+              "property": "duration_us"
+            },
+            {
+              "clip_id": "clip-8bd1ac50076f42a0be7dfba8",
+              "property": "playback_rate"
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "counts_before": {
+    "authorization": 0,
+    "consumption": 0
+  },
+  "approval_status": 201,
+  "job_after": "succeeded",
+  "timeline_revision_before": 4,
+  "timeline_revision_after": 5,
+  "project_revision_before": 7,
+  "project_revision_after": 8,
+  "authorization_docs": 2,
+  "consumption_docs": 2,
+  "auth_properties": [
+    "duration_us",
+    "playback_rate"
+  ],
+  "audio_effects_unchanged": true,
+  "replay_status": 200,
+  "replay_created": false,
+  "json_safe_fields_checked": 119
+}

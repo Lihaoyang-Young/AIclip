@@ -1,0 +1,85 @@
+{
+  "job_status": "waiting_approval",
+  "error_code": null,
+  "error_message": null,
+  "result": {
+    "base_revision": 3,
+    "candidate_fingerprint": "6f38c2a2dd4926c35381c16bb0b5439c8dd258c3ef4dbc12ef8e126978254b22",
+    "changes": [
+      {
+        "clip_ids": [
+          "clip-bf85336909e544eaae485476"
+        ],
+        "command": "set_playback_rate",
+        "property_changes": [],
+        "summary": "已按1x调整画面、联动原声与源字幕；独立轨不移动",
+        "time_changes": [
+          {
+            "after_duration_us": 2000000,
+            "after_us": 0,
+            "before_duration_us": 1000000,
+            "before_us": 0,
+            "clip_id": "clip-bf85336909e544eaae485476"
+          }
+        ]
+      }
+    ],
+    "commands": [
+      {
+        "clip_id": "clip-bf85336909e544eaae485476",
+        "link_mode": "current",
+        "playback_rate": {
+          "den": 1,
+          "num": 1
+        },
+        "type": "set_playback_rate"
+      }
+    ],
+    "conflicts": [
+      {
+        "clip_id": "clip-bf85336909e544eaae485476",
+        "new_digest": "27d8944c6408f87c97a0b5c16206a5fa461b6df6ae96289f5e8e7d793442c95e",
+        "new_value": 2000000,
+        "old_digest": "7becf1021641e948d71d940cdc4851f26e6231592414a72a8e9f3a36d9a4aadb",
+        "old_value": 1000000,
+        "property": "duration_us"
+      },
+      {
+        "clip_id": "clip-bf85336909e544eaae485476",
+        "new_digest": "4858f93311b106f12d4001fac88badc5d54bbb480849c4b6eee3f4f03eadf137",
+        "new_value": {
+          "den": 1,
+          "num": 1
+        },
+        "old_digest": "b3e5030acb7745465e291a972bd7ddd65196c805c2113ba8c055832b7e0b1cae",
+        "old_value": {
+          "den": 1,
+          "num": 2
+        },
+        "property": "playback_rate"
+      }
+    ],
+    "job_id": "7b7ed09252704911adc3cf49750fc0e0",
+    "model": "qwen3.8-omni-flash",
+    "proposal_id": "7b7ed09252704911adc3cf49750fc0e0",
+    "provider_calls": 1,
+    "status": "approval_required",
+    "summary": "离线Agent测试提案",
+    "timeline_id": "timeline-cd78211d9c1b42c997a5fe66"
+  },
+  "video_protected": [
+    "duration_us",
+    "playback_rate"
+  ],
+  "expected_status": "waiting_approval",
+  "expected_conflicts": [
+    [
+      "clip-bf85336909e544eaae485476",
+      "duration_us"
+    ],
+    [
+      "clip-bf85336909e544eaae485476",
+      "playback_rate"
+    ]
+  ]
+}

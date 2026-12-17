@@ -1,0 +1,51 @@
+{
+  "protected_count": 60,
+  "protected_unique": 60,
+  "max_grants": 60000,
+  "video_protected": [
+    "duration_us",
+    "effects.color.contrast",
+    "effects.color.preset",
+    "effects.color.saturation",
+    "keyframes.color.brightness",
+    "keyframes.rotate.angle_deg",
+    "playback_rate"
+  ],
+  "audio_protected": [
+    "duration_us",
+    "playback_rate"
+  ],
+  "rate_retimed_keyframes": {
+    "rotate": [
+      0,
+      500000,
+      1000000
+    ],
+    "color": [
+      0,
+      500000,
+      1000000
+    ]
+  },
+  "agent_effective_conflicts": [
+    "effective.color.brightness",
+    "effective.rotate.angle_deg"
+  ],
+  "agent_z_conflicts": [
+    [
+      "clip-4890a3ac4f96493b91e1c312",
+      "z_order"
+    ]
+  ],
+  "contract": {
+    "registry_version": "du08.1",
+    "openapi_paths": 33,
+    "grant_enum_count": 60,
+    "old_raw_hash": "2ad305ef4e93d2360ef3909ad95c092540b356bfc4b3c081db3d92b6841cf8dc",
+    "old_raw_ref": {
+      "kind": "timeline",
+      "revision": 5,
+      "hash": "2ad305ef4e93d2360ef3909ad95c092540b356bfc4b3c081db3d92b6841cf8dc"
+    }
+  }
+}

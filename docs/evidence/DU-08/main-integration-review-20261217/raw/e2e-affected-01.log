@@ -1,0 +1,31 @@
+
+> aiclip-web@3.0.0-du06 test:e2e
+> playwright test du08.spec.ts du07.spec.ts du07-r031.spec.ts du07-hc07.spec.ts du06.spec.ts du09.spec.ts --trace retain-on-failure
+
+[WebServer] INFO:     Started server process [7936]
+[WebServer] INFO:     Waiting for application startup.
+[WebServer] INFO:     Application startup complete.
+[WebServer] INFO:     Uvicorn running on http://127.0.0.1:18418 (Press CTRL+C to quit)
+
+Running 12 tests using 1 worker
+
+
+  ok  1 e2e\du06.spec.ts:35:1 鈥?DU06 GUI transition preflight + loopback Agent curves + real low-res preview/export + one undo (16.4s)
+
+  ok  2 e2e\du06.spec.ts:163:1 鈥?DU06 fixed browser/FFmpeg opacity vectors and Chinese subtitle timing (8.7s)
+
+  ok  3 e2e\du07-hc07.spec.ts:155:1 鈥?DU07 HC07 failure retry + wide/narrow consent + dynamic 12s media + old artifact safety (46.8s)
+
+  ok  4 e2e\du07-r031.spec.ts:70:1 鈥?DU07 R031 music ducking + normalization consent/preview/export real path (12.7s)
+
+  ok  5 e2e\du07.spec.ts:82:1 鈥?DU07 GUI audio fades + L/J-cut + crossfade real preview/export/undo (12.5s)
+
+  ok  6 e2e\du08.spec.ts:39:1 鈥?DU08 GUI extended transition + PIP + speed + combined effects + real preview/export (14.9s)
+  ok  7 e2e\du09.spec.ts:14:1 鈥?multi-checklist progress stays linked across tabs, saves and reloads (4.5s)
+  ok  8 e2e\du09.spec.ts:72:3 鈥?legacy conflict recovery by 鍒嗛暅鐘舵€?retains text after save failure and refresh (3.1s)
+  ok  9 e2e\du09.spec.ts:72:3 鈥?legacy conflict recovery by 娓呭崟鍕鹃€?retains text after save failure and refresh (3.1s)
+  ok 10 e2e\du09.spec.ts:111:1 鈥?restored draft requires revision review and still respects a later server conflict (3.0s)
+  ok 11 e2e\du09.spec.ts:163:1 鈥?idea 鈫?script 鈫?manual shot 鈫?checklist 鈫?refresh 鈫?assets (2.8s)
+  ok 12 e2e\du09.spec.ts:190:1 鈥?API failure keeps the idea draft available for retry (1.8s)
+
+  12 passed (2.5m)

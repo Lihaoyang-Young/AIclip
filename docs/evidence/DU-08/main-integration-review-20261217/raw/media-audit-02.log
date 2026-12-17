@@ -1,0 +1,180 @@
+{
+  "result": "PASS",
+  "preview": {
+    "path": "C:\\Users\\lpp\\AppData\\Local\\Temp\\opencode\\AIclip-du08-main-review-20261217\\docs\\evidence\\DU-08\\main-integration-review-20261217\\media\\du08-preview.mp4",
+    "bytes": 98805,
+    "sha256": "fe5565dfc6800bbfbd6ae67358538b2d2b375389153c2fa0a6b0ca22975e503a",
+    "video": {
+      "codec_name": "h264",
+      "pix_fmt": "yuv420p",
+      "width": 640,
+      "height": 360,
+      "avg_frame_rate": "30/1",
+      "duration": "3.500000",
+      "nb_read_frames": "105"
+    },
+    "audio": {
+      "codec_name": "aac",
+      "sample_rate": "48000",
+      "channels": 2,
+      "duration": "3.500000",
+      "duration_ts": 168000,
+      "initial_padding": 1024
+    },
+    "decoded_sample_frames": 168000,
+    "packets": {
+      "packet_count": 166,
+      "first_pts": -1024,
+      "last_pts": 167936,
+      "first_skip_samples": 1024,
+      "last_discard_padding": 960,
+      "last_packet_duration": 64,
+      "presented_end_samples": 168000,
+      "pts_contiguous": true,
+      "interior_skip_or_discard": false
+    },
+    "pixels": {
+      "t0.5_base": [
+        253,
+        0,
+        0
+      ],
+      "t0.5_pip": [
+        0,
+        0,
+        255
+      ],
+      "t1.0_former_pip": [
+        253,
+        0,
+        0
+      ],
+      "t2.0_base": [
+        0,
+        127,
+        0
+      ],
+      "t2.0_former_pip": [
+        0,
+        127,
+        0
+      ],
+      "t3.0_former_pip": [
+        0,
+        127,
+        0
+      ]
+    },
+    "full_decode": true
+  },
+  "final": {
+    "path": "C:\\Users\\lpp\\AppData\\Local\\Temp\\opencode\\AIclip-du08-main-review-20261217\\docs\\evidence\\DU-08\\main-integration-review-20261217\\media\\du08-final.mp4",
+    "bytes": 107321,
+    "sha256": "519ead2802c96be555b9a50e9552c58a098f563d42fd9f601829f3cad3d6362a",
+    "video": {
+      "codec_name": "h264",
+      "pix_fmt": "yuv420p",
+      "width": 1280,
+      "height": 720,
+      "avg_frame_rate": "30/1",
+      "duration": "3.500000",
+      "nb_read_frames": "105"
+    },
+    "audio": {
+      "codec_name": "aac",
+      "sample_rate": "48000",
+      "channels": 2,
+      "duration": "3.500000",
+      "duration_ts": 168000,
+      "initial_padding": 1024
+    },
+    "decoded_sample_frames": 168000,
+    "packets": {
+      "packet_count": 166,
+      "first_pts": -1024,
+      "last_pts": 167936,
+      "first_skip_samples": 1024,
+      "last_discard_padding": 960,
+      "last_packet_duration": 64,
+      "presented_end_samples": 168000,
+      "pts_contiguous": true,
+      "interior_skip_or_discard": false
+    },
+    "pixels": {
+      "t0.5_base": [
+        253,
+        0,
+        0
+      ],
+      "t0.5_pip": [
+        0,
+        0,
+        255
+      ],
+      "t1.0_former_pip": [
+        253,
+        0,
+        0
+      ],
+      "t2.0_base": [
+        0,
+        127,
+        0
+      ],
+      "t2.0_former_pip": [
+        0,
+        127,
+        0
+      ],
+      "t3.0_former_pip": [
+        0,
+        127,
+        0
+      ]
+    },
+    "full_decode": true
+  },
+  "preview_final_pcm_max_abs_difference": 0.0,
+  "timeline_assertions": {
+    "duration_us": 3500000,
+    "video_z_orders": [
+      0,
+      1
+    ],
+    "overlay_duration_us": 1000000,
+    "overlay_playback_rate": {
+      "num": 2,
+      "den": 1
+    },
+    "overlay_effects": [
+      "transform",
+      "rotate",
+      "color",
+      "blur"
+    ],
+    "rotate_keyframe_times_us": [
+      0,
+      500000,
+      1000000
+    ],
+    "rotate_keyframe_values": [
+      0,
+      45,
+      0
+    ],
+    "overlay_audio_muted": true
+  },
+  "fixed_developer_media_sha256": {
+    "du08-preview.mp4": "fe5565dfc6800bbfbd6ae67358538b2d2b375389153c2fa0a6b0ca22975e503a",
+    "du08-final.mp4": "519ead2802c96be555b9a50e9552c58a098f563d42fd9f601829f3cad3d6362a"
+  },
+  "reviewer_media_byte_identical_to_fixed_developer_media": true,
+  "contact_sheets_viewed": [
+    "media/du08-preview-contact.png",
+    "media/du08-final-contact.png"
+  ],
+  "screenshots_viewed": [
+    "media/du08-preflight.png",
+    "media/du08-editor.png"
+  ]
+}
