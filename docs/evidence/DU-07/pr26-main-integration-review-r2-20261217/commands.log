@@ -1,0 +1,38 @@
+PR #26 R2 independent review commands — Windows 2026-12-17
+Fixed product fix: 0aad467f397cfa354056f5de8e1d8b761f4d94bb
+Fixed evidence HEAD: 586cb04e9371f3bb5e21986bfd82e4608b0d645b
+R1 product/evidence: 1c0df21c80b3df4b16f8e601366e3b6bd4ca32df / 156374ef7ab95d4563199faa8e98234d10b1fa54
+R1 reviewer evidence commit: 9b1b9a815cfff0104b81bdb658cf07dc7699d81a
+Reviewer worktree: C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-du07-pr26-r2review-20261217
+Branch: review/phase3-du07-pr26-r2-20261217 (new from 586cb04; path/branch absent checked first)
+E: docs/evidence/DU-07/pr26-main-integration-review-r2-20261217
+R: runtime/pr26-r2-review-20261217
+
+1. Precheck/worktree:
+git worktree list | Select-String pr26-r2review -> none; git show-ref --verify branch -> invalid; Test-Path -> False.
+git worktree add -b review/phase3-du07-pr26-r2-20261217 <path> 586cb04e...
+git show -s 586cb04 -> parent 0aad467; git show --stat 0aad467 -> only TimelinePreview.tsx 3+/3-.
+git diff --name-status 156374e 586cb04 -> only web/src/components/TimelinePreview.tsx + Developer evidence files (e2e-followup.md, raw remote failure log/error-context/png, local e2e/web logs, summary).
+git diff 156374e 586cb04 -- web/e2e tests server contracts core -> empty.
+Read remote-ci-49950953652-e2e-failure.log, remote-du06-label-error-context.md, viewed remote-du06-label-failure.png; read e2e-followup.md, Developer raw du06-label-fix-e2e-01.log, du07-label-fix-e2e-01.log, label-fix-web-check-01.log, TimelinePreview.tsx and TimelinePreview.test.tsx.
+
+2. Frontend targeted (local lock-consistent node_modules copied from fixed Developer tree via robocopy; no install):
+(cwd web) npm run typecheck > E/web-typecheck-01.log -> pass.
+(cwd web) npx vitest run src/components/TimelinePreview.test.tsx src/components/RenderedPreview.test.tsx src/components/NormalizationConsent.test.tsx src/pages/WorkspacePage.test.tsx src/pages/WorkspacePage.du05.test.tsx src/pages/WorkspacePage.review.test.tsx > E/web-targeted-01.log
+-> 6 files / 31 tests passed in 6.26s (includes R031 ducking/normalize label tests).
+
+3. Independent DU06 official E2E entire spec (independent ports, checked before):
+pre listeners 15911=0,18911=0,19911=0.
+env AICLIP_E2E_WEB_PORT=15911, AICLIP_E2E_API_PORT=18911, AICLIP_E2E_PROVIDER_PORT=19911; reuseExistingServer=false in playwright.config; PATH prepend DU05 venv Scripts; PYTHONPATH=review tree.
+(cwd web) npx playwright test e2e/du06.spec.ts --reporter=list > E/e2e-du06-r2-01.log
+-> 2 passed (46.8s): original du06.spec.ts:35 case passed 16.5s, second case passed 7.0s.
+post listeners 0/0/0.
+Copied own passing screenshot web/test-results/.../du06-effects.png -> R/du06-effects.png SHA 28ba7b806838f1a8b8476f6bdad9e74a0157a8245b8a01e70e6624b42b635405; viewed it.
+
+4. Remote status query:
+gh pr view 26 --repo Lihaoyang-Young/AIclip --json ... > E/remote-pr26-status-final.json
+-> PR OPEN head586cb04, tests IN_PROGRESS, CodeRabbit SKIPPED; remote CI not signed.
+
+5. Audit E/audit_review.py -> E/audit-review.json/media-manifest.json; commit only E on own branch.
+NOT RUN: full Web 124, DU07 official E2E 2 (Developer ran; Reviewer targeted R031 component label tests passed and no DU07 code/E2E assertions changed), DSP245, full repo, other E2E, remote CI result, HC07/listening/server/provider/full phase3.
+No product/formal tests/old evidence edits; no push/PR/merge.

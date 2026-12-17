@@ -1,0 +1,125 @@
+{
+  "generated_utc": "2026-12-17T01:56:55.295785+00:00",
+  "head": "586cb04e9371f3bb5e21986bfd82e4608b0d645b",
+  "product_fix": "0aad467f397cfa354056f5de8e1d8b761f4d94bb",
+  "r1_head": "156374ef7ab95d4563199faa8e98234d10b1fa54",
+  "r1_product": "1c0df21c80b3df4b16f8e601366e3b6bd4ca32df",
+  "r1_review_commit": "9b1b9a815cfff0104b81bdb658cf07dc7699d81a",
+  "branch": "review/phase3-du07-pr26-r2-20261217",
+  "status_before_commit": "untracked only own evidence dir; product/formal tests unchanged",
+  "verdict": "PASS fixed single DU06 preview-label E2E fix; no findings; remote CI IN_PROGRESS not signed",
+  "findings": [],
+  "diff": {
+    "product_files": [
+      "web/src/components/TimelinePreview.tsx"
+    ],
+    "numstat": "3 add / 3 del",
+    "e2e_diff_empty": true,
+    "formal_tests_diff_empty": true,
+    "server_contracts_diff_empty": true,
+    "registry_unchanged": "du07.1",
+    "no_du08_features": true,
+    "visual_label": "近似预览（关键帧）",
+    "audio_label_unchanged": "近似预览（关键帧/音频淡化）",
+    "normalization_ducking_unchanged": "渲染预览（避让/归一化以FFmpeg为准）"
+  },
+  "remote_failure": {
+    "run": 49950953652,
+    "head": "156374e",
+    "passed": 29,
+    "failed": 1,
+    "failed_test": "web/e2e/du06.spec.ts:35 (line 96)",
+    "expected": "近似预览（关键帧）",
+    "received": "近似预览（关键帧/音频淡化）",
+    "remote_screenshot_sha256": "07cb81664dec28b5896d3f849b440fa2125bda20ba1ef2e082b82533d83542bf",
+    "remote_log_sha256": "478c7a1c5f5fd3af18225d059885c2dbbcd7da23b57dd60ac1aea43ecef5a7d6",
+    "error_context_sha256": "6504ff7685b2621ffe97d808a0a05c123f5ed5d651aae3143bd34bc297cecd2b"
+  },
+  "tests": {
+    "web_typecheck": true,
+    "web_targeted": {
+      "files": 6,
+      "tests": 31,
+      "time": "6.26s"
+    },
+    "du06_e2e": {
+      "passed": 2,
+      "time": "46.8s",
+      "first_case": "16.5s",
+      "second_case": "7.0s",
+      "ports": [
+        15911,
+        18911,
+        19911
+      ]
+    },
+    "own_screenshot_sha256": "28ba7b806838f1a8b8476f6bdad9e74a0157a8245b8a01e70e6624b42b635405",
+    "not_rerun": [
+      "full Web 124",
+      "DU07 official E2E 2 (Developer ran)",
+      "DSP245",
+      "full repo",
+      "other E2E"
+    ]
+  },
+  "remote_ci": {
+    "head": "586cb04e9371f3bb5e21986bfd82e4608b0d645b",
+    "state": "OPEN",
+    "tests_status": "IN_PROGRESS",
+    "signed": false
+  },
+  "scope_signed": "fixed PR #26 R2 single E2E preview-label engineering fix (product 0aad467, evidence 586cb04); not remote CI/HC07/listening/real provider/server/full phase3",
+  "runtime_files": 2,
+  "runtime_bytes": 101620,
+  "own_links": [
+    "report.md"
+  ],
+  "tracked_changes": [],
+  "files": [
+    {
+      "path": "docs/evidence/DU-07/pr26-main-integration-review-r2-20261217/audit_review.py",
+      "bytes": 8130,
+      "sha256": "637335df3f7ed7003fadb3dc84891dfd8d192e0ae677e9b47e39ff366a949e05"
+    },
+    {
+      "path": "docs/evidence/DU-07/pr26-main-integration-review-r2-20261217/commands.log",
+      "bytes": 3368,
+      "sha256": "24319eed5a59f6c64a053be689f7fa7c8d5b0b88ffd4b004a96bc6dfe8129791"
+    },
+    {
+      "path": "docs/evidence/DU-07/pr26-main-integration-review-r2-20261217/e2e-du06-r2-01.log",
+      "bytes": 562,
+      "sha256": "f579cb3e208c0d95d5c49b7ec2ca39b478794e85236415003d94db54919c0acb"
+    },
+    {
+      "path": "docs/evidence/DU-07/pr26-main-integration-review-r2-20261217/media-manifest.json",
+      "bytes": 375,
+      "sha256": "885461a812172b7942b79746c69d41073d63c719fbd619106bb0beb74e1682f2"
+    },
+    {
+      "path": "docs/evidence/DU-07/pr26-main-integration-review-r2-20261217/remote-pr26-status-final.json",
+      "bytes": 781,
+      "sha256": "d2a708b39bbffa14345ab34e9503fd4d0cfa5cbee4fc8a7564dd3fd90f245d48"
+    },
+    {
+      "path": "docs/evidence/DU-07/pr26-main-integration-review-r2-20261217/report.md",
+      "bytes": 6159,
+      "sha256": "02bb1ed087ab60c6946688d722dae20406111d2aec2680c28029caf2f4c9b160"
+    },
+    {
+      "path": "docs/evidence/DU-07/pr26-main-integration-review-r2-20261217/summary.md",
+      "bytes": 1924,
+      "sha256": "c64453a5f208569f276663b1cc3fda68cecb3e69aad4efc97e9fecc4346449dc"
+    },
+    {
+      "path": "docs/evidence/DU-07/pr26-main-integration-review-r2-20261217/web-targeted-01.log",
+      "bytes": 266,
+      "sha256": "c89ab7cc8a9e3ce020fa2b052f79844b32b4d372ae4eb27c9ce7ce8850639e88"
+    },
+    {
+      "path": "docs/evidence/DU-07/pr26-main-integration-review-r2-20261217/web-typecheck-01.log",
+      "bytes": 55,
+      "sha256": "5ad6421c9a7169f80b0a6c0a627005b80d1053527a696eaf4a18ee6c22f5b598"
+    }
+  ]
+}
