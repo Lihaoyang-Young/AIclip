@@ -25,3 +25,17 @@
 - 固定产品/正式测试：`0bb829965762f821917a2e696f8d33636e708191`（5个前端产品/测试文件）。
 
 独立Reviewer与修复后远端完整CI尚未执行；HC07仍待组员复验，不记为通过。
+
+## 独立R2与Low修复
+
+- 独立Reviewer对固定目标`1fdbbf6`给出工程PASS、无阻断、1项Low；独立证据提交`c2a931885302e35fd28aa725182a6ddf6b05502d`，以普通cherry-pick整合为`e95776cf6b1c8b2bb4f7b636abfb193733f452d2`，不改Reviewer原提交。
+- Low `DU07-HC07-R2-F01`：scope异步展开后，1440×700导出面板底759px；正式helper此前代滚。Reviewer原始负向探针和截图保留在`hc07-layout-retry-r2-review-20261217/`。
+- 正式E2E移除helper代滚、等待scope可操作后直接测量；`hc07-r3-no-helper-first-red-01.log`在原产品上稳定复现 **759 > 701**，首红保留。
+- 产品仅在`NormalizationConsent` reveal effect加入`scope`依赖，使挂载及scope展开后均执行产品自身`nearest`；未改授权、布局上限或测试尺寸门槛。
+- `typecheck-r3-01.log`通过；`component-r3-01.log`相关2文件7测试通过。
+- `hc07-r3-no-helper-fix-01.log`：**1 passed / 46.5s**，正式测试无辅助滚动。1440×700面板底674px，1100×700底675px，360×640底567.28125px；正文/操作区、直接重试、动态媒体和旧成片保护全部通过。
+- `web-check-r3-01.log`：完整Web21文件125测试、typecheck/build通过。
+- `docs-check-r3-01.log`：文档/历史/ID/链接检查通过。
+- `du07-e2e-cumulative-r3-01.log`：DU07、R031及严格HC07综合 **3 passed / 1.1m**。
+- Low修复固定产品/正式测试提交：`f288562b6a4cf47b75d168a8b193339cf5274a0b`，仅2个前端文件。
+- Low修复后由原Reviewer定点复查、最终远端CI和HC07仍待完成。
