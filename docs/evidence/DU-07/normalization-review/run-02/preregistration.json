@@ -1,0 +1,51 @@
+{
+  "started_utc": "2026-12-15T17:58:00.207479+00:00",
+  "workspace_root": "C:\\Users\\lpp\\AppData\\Local\\Temp\\opencode\\AIclip-phase3-du05",
+  "review_evidence_dir": "C:\\Users\\lpp\\AppData\\Local\\Temp\\opencode\\AIclip-phase3-du05\\docs\\evidence\\DU-07\\normalization-review",
+  "review_media_dir": "C:\\Users\\lpp\\AppData\\Local\\Temp\\opencode\\AIclip-phase3-du05\\runtime\\du07-normalization-review\\run-02",
+  "plan_sha256": "0a6d80a1f1396feba1963cd48a0c3e4586d08c1222f122dd899b2c87cbd3dfce",
+  "probe_script_sha256": "8660e26caea545e35ded8231169b288f7eb7c7c336e9d756701baf556fe4be7b",
+  "review_script_sha256": "26eb41791988d4667ad52f8601ba563c83abd2dedf9ee60a285ba244149815ae",
+  "probe_snapshot_in_run_sha256": "8660e26caea545e35ded8231169b288f7eb7c7c336e9d756701baf556fe4be7b",
+  "python_version": "3.13.14 (tags/v3.13.14:fd17997, Jun 10 2026, 13:03:48) [MSC v.1944 64 bit (AMD64)]",
+  "python_executable": "C:\\Users\\lpp\\AppData\\Local\\Temp\\opencode\\AIclip-phase3-du05\\.venv\\Scripts\\python.exe",
+  "platform": "Windows-11-10.0.26300-SP0",
+  "targets_unchanged": {
+    "target_i_lufs": -16.0,
+    "pcm_i_tolerance_lu": 0.3,
+    "aac_i_tolerance_lu": 0.5,
+    "target_tp_dbtp": -1.5,
+    "pcm_tp_max_dbtp": -1.4,
+    "aac_tp_max_dbtp": -1.0,
+    "max_attempts": 6,
+    "gain_bounds_db": [
+      -24.0,
+      36.0
+    ],
+    "step_bounds_db": [
+      -12.0,
+      18.0
+    ],
+    "ceiling_initial_dbfs": -2.0,
+    "ceiling_bounds_dbfs": [
+      -3.0,
+      -1.5
+    ],
+    "ceiling_step_db": 0.5
+  },
+  "vectors_pre_registered": [
+    "R01b_ceiling_drop_recover",
+    "R02b_ceiling_floor_fail",
+    "R03b_gain_upper_fail",
+    "R04_gain_lower_fail",
+    "R05_no_dynamic_permission",
+    "R06a_E01_short_0p25s",
+    "R06b_E02_short_0p5s",
+    "R06c_E03_short_1p0s",
+    "R07_fade_silence_dynamic",
+    "R08_one_sided",
+    "R09_antiphase_aac_tp",
+    "R10_attempt_stress"
+  ],
+  "scope": "independent DSP scheme review only; not product acceptance, not DU07 Reviewer sign-off"
+}

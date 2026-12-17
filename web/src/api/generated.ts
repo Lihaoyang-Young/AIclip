@@ -280,6 +280,40 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/projects/{project_id}/normalization-scope-previews": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Api Normalization Scope Preview */
+        post: operations["api_normalization_scope_preview_api_projects__project_id__normalization_scope_previews_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/projects/{project_id}/normalization-authorizations": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Api Create Normalization Authorization */
+        post: operations["api_create_normalization_authorization_api_projects__project_id__normalization_authorizations_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/projects/{project_id}/preview-jobs": {
         parameters: {
             query?: never;
@@ -767,6 +801,15 @@ export interface components {
              */
             created_at: string;
         };
+        /** AudioMaster */
+        AudioMaster: {
+            /**
+             * Normalization
+             * @default off
+             * @enum {string}
+             */
+            normalization: "off" | "normalize";
+        };
         /**
          * AuthResponse
          * @description Successful register/login/me; raw session and CSRF stay in cookies only.
@@ -789,7 +832,7 @@ export interface components {
             job_id: string;
             /**
              * Grants
-             * @description 逐字段精确授权；上限为 MAX_CLIPS × 受保护属性全集（41000），覆盖受支持Agent提案可能产生的全部冲突。
+             * @description 逐字段精确授权；上限为 MAX_CLIPS × 受保护属性全集（48000），覆盖受支持Agent提案可能产生的全部冲突。
              */
             grants: components["schemas"]["AuthorizationGrantRequest"][];
             /** Idempotency Key */
@@ -803,7 +846,7 @@ export interface components {
              * Property
              * @enum {string}
              */
-            property: "asset_id" | "source_in" | "source_out" | "timeline_start" | "duration_us" | "volume" | "muted" | "text" | "effects.transform.scale" | "keyframes.transform.scale" | "effects.transform.position_x" | "keyframes.transform.position_x" | "effects.transform.position_y" | "keyframes.transform.position_y" | "effects.transform.opacity" | "keyframes.transform.opacity" | "effects.transform.crop_left" | "keyframes.transform.crop_left" | "effects.transform.crop_right" | "keyframes.transform.crop_right" | "effects.transform.crop_top" | "keyframes.transform.crop_top" | "effects.transform.crop_bottom" | "keyframes.transform.crop_bottom" | "effects.volume.gain" | "keyframes.volume.gain" | "effects.fade_in.start_us" | "effects.fade_in.duration_us" | "effects.fade_out.start_us" | "effects.fade_out.duration_us" | "transition" | "audio_gain_policy" | "visual_opacity_policy" | "effective.transform.scale" | "effective.transform.position_x" | "effective.transform.position_y" | "effective.transform.opacity" | "effective.transform.crop_left" | "effective.transform.crop_right" | "effective.transform.crop_top" | "effective.transform.crop_bottom";
+            property: "asset_id" | "source_in" | "source_out" | "timeline_start" | "duration_us" | "volume" | "muted" | "text" | "effects.transform.scale" | "keyframes.transform.scale" | "effects.transform.position_x" | "keyframes.transform.position_x" | "effects.transform.position_y" | "keyframes.transform.position_y" | "effects.transform.opacity" | "keyframes.transform.opacity" | "effects.transform.crop_left" | "keyframes.transform.crop_left" | "effects.transform.crop_right" | "keyframes.transform.crop_right" | "effects.transform.crop_top" | "keyframes.transform.crop_top" | "effects.transform.crop_bottom" | "keyframes.transform.crop_bottom" | "effects.volume.gain" | "keyframes.volume.gain" | "effects.fade_in.start_us" | "effects.fade_in.duration_us" | "effects.fade_out.start_us" | "effects.fade_out.duration_us" | "effects.ducking.enabled" | "effects.ducking.threshold_db" | "effects.ducking.ratio" | "effects.ducking.attack_ms" | "effects.ducking.release_ms" | "effects.ducking.amount_db" | "transition" | "audio_gain_policy" | "visual_opacity_policy" | "audio_master_policy" | "effective.transform.scale" | "effective.transform.position_x" | "effective.transform.position_y" | "effective.transform.opacity" | "effective.transform.crop_left" | "effective.transform.crop_right" | "effective.transform.crop_top" | "effective.transform.crop_bottom";
         };
         /** AuthorizationListResponse */
         AuthorizationListResponse: {
@@ -828,7 +871,7 @@ export interface components {
              * Property
              * @enum {string}
              */
-            property: "asset_id" | "source_in" | "source_out" | "timeline_start" | "duration_us" | "volume" | "muted" | "text" | "effects.transform.scale" | "keyframes.transform.scale" | "effects.transform.position_x" | "keyframes.transform.position_x" | "effects.transform.position_y" | "keyframes.transform.position_y" | "effects.transform.opacity" | "keyframes.transform.opacity" | "effects.transform.crop_left" | "keyframes.transform.crop_left" | "effects.transform.crop_right" | "keyframes.transform.crop_right" | "effects.transform.crop_top" | "keyframes.transform.crop_top" | "effects.transform.crop_bottom" | "keyframes.transform.crop_bottom" | "effects.volume.gain" | "keyframes.volume.gain" | "effects.fade_in.start_us" | "effects.fade_in.duration_us" | "effects.fade_out.start_us" | "effects.fade_out.duration_us" | "transition" | "audio_gain_policy" | "visual_opacity_policy" | "effective.transform.scale" | "effective.transform.position_x" | "effective.transform.position_y" | "effective.transform.opacity" | "effective.transform.crop_left" | "effective.transform.crop_right" | "effective.transform.crop_top" | "effective.transform.crop_bottom";
+            property: "asset_id" | "source_in" | "source_out" | "timeline_start" | "duration_us" | "volume" | "muted" | "text" | "effects.transform.scale" | "keyframes.transform.scale" | "effects.transform.position_x" | "keyframes.transform.position_x" | "effects.transform.position_y" | "keyframes.transform.position_y" | "effects.transform.opacity" | "keyframes.transform.opacity" | "effects.transform.crop_left" | "keyframes.transform.crop_left" | "effects.transform.crop_right" | "keyframes.transform.crop_right" | "effects.transform.crop_top" | "keyframes.transform.crop_top" | "effects.transform.crop_bottom" | "keyframes.transform.crop_bottom" | "effects.volume.gain" | "keyframes.volume.gain" | "effects.fade_in.start_us" | "effects.fade_in.duration_us" | "effects.fade_out.start_us" | "effects.fade_out.duration_us" | "effects.ducking.enabled" | "effects.ducking.threshold_db" | "effects.ducking.ratio" | "effects.ducking.attack_ms" | "effects.ducking.release_ms" | "effects.ducking.amount_db" | "transition" | "audio_gain_policy" | "visual_opacity_policy" | "audio_master_policy" | "effective.transform.scale" | "effective.transform.position_x" | "effective.transform.position_y" | "effective.transform.opacity" | "effective.transform.crop_left" | "effective.transform.crop_right" | "effective.transform.crop_top" | "effective.transform.crop_bottom";
             /** Old Value */
             old_value: unknown;
             /** New Value */
@@ -1036,7 +1079,7 @@ export interface components {
              * Registry Id
              * @enum {string}
              */
-            registry_id: "transform" | "volume" | "fade_in" | "fade_out";
+            registry_id: "transform" | "volume" | "fade_in" | "fade_out" | "ducking";
             /**
              * Version
              * @default 1
@@ -1118,6 +1161,37 @@ export interface components {
                  * @default 1000000
                  */
                 duration_us: number;
+            } | {
+                /**
+                 * Enabled
+                 * @default true
+                 */
+                enabled: boolean;
+                /**
+                 * Threshold Db
+                 * @default -30
+                 */
+                threshold_db: number;
+                /**
+                 * Ratio
+                 * @default 4
+                 */
+                ratio: number;
+                /**
+                 * Attack Ms
+                 * @default 20
+                 */
+                attack_ms: number;
+                /**
+                 * Release Ms
+                 * @default 250
+                 */
+                release_ms: number;
+                /**
+                 * Amount Db
+                 * @default 12
+                 */
+                amount_db: number;
             };
             /** Keyframes */
             keyframes?: components["schemas"]["Keyframe"][];
@@ -1297,6 +1371,132 @@ export interface components {
              * @enum {string}
              */
             link_mode: "linked" | "current";
+        };
+        /** NormalizationAuthorizationCreateRequest */
+        NormalizationAuthorizationCreateRequest: {
+            /** Timeline Id */
+            timeline_id: string;
+            /** Expected Revision */
+            expected_revision: number;
+            /**
+             * Purpose
+             * @enum {string}
+             */
+            purpose: "preview" | "export";
+            /**
+             * Allow Dynamic
+             * @default false
+             */
+            allow_dynamic: boolean;
+            /** Ack Scope Digest */
+            ack_scope_digest: string;
+            /** Idempotency Key */
+            idempotency_key: string;
+        };
+        /** NormalizationAuthorizationResponse */
+        NormalizationAuthorizationResponse: {
+            /** Authorization Id */
+            authorization_id: string;
+            /**
+             * Status
+             * @constant
+             */
+            status: "active";
+            /** Timeline Id */
+            timeline_id: string;
+            /** Base Revision */
+            base_revision: number;
+            timeline_ref: components["schemas"]["PlanRefResponse"];
+            /**
+             * Purpose
+             * @enum {string}
+             */
+            purpose: "preview" | "export";
+            /** Expected Samples */
+            expected_samples: number;
+            /** Allow Dynamic */
+            allow_dynamic: boolean;
+            /** Overrides Protected Audio */
+            overrides_protected_audio: boolean;
+            /** Affected Protected Clips */
+            affected_protected_clips: {
+                [key: string]: unknown;
+            }[];
+            /** Audio Master */
+            audio_master: {
+                [key: string]: unknown;
+            };
+            /** Preset Id */
+            preset_id: string;
+            /** Algorithm Version */
+            algorithm_version: string;
+            /** Scope Digest */
+            scope_digest: string;
+            /** Candidate Fingerprint */
+            candidate_fingerprint: string;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /** Created */
+            created: boolean;
+        };
+        /** NormalizationScopePreviewRequest */
+        NormalizationScopePreviewRequest: {
+            /** Timeline Id */
+            timeline_id: string;
+            /** Expected Revision */
+            expected_revision: number;
+            /**
+             * Purpose
+             * @enum {string}
+             */
+            purpose: "preview" | "export";
+            /**
+             * Allow Dynamic
+             * @default false
+             */
+            allow_dynamic: boolean;
+        };
+        /** NormalizationScopePreviewResponse */
+        NormalizationScopePreviewResponse: {
+            /** Timeline Id */
+            timeline_id: string;
+            /** Base Revision */
+            base_revision: number;
+            timeline_ref: components["schemas"]["PlanRefResponse"];
+            /**
+             * Purpose
+             * @enum {string}
+             */
+            purpose: "preview" | "export";
+            /** Allow Dynamic */
+            allow_dynamic: boolean;
+            /** Audio Master */
+            audio_master: {
+                [key: string]: unknown;
+            };
+            /** Expected Samples */
+            expected_samples: number;
+            /** Overrides Protected Audio */
+            overrides_protected_audio: boolean;
+            /** Affected Protected Clips */
+            affected_protected_clips: {
+                [key: string]: unknown;
+            }[];
+            /** Preset Id */
+            preset_id: string;
+            /** Algorithm Version */
+            algorithm_version: string;
+            /** Authorization Required */
+            authorization_required: boolean;
+            /** Scope Digest */
+            scope_digest: string;
+            /** Candidate Fingerprint */
+            candidate_fingerprint: string;
+            /** Warnings */
+            warnings?: string[];
         };
         /** PlanCommand */
         PlanCommand: {
@@ -1510,6 +1710,10 @@ export interface components {
             }[];
             /** Interpolations */
             interpolations: ("linear" | "hold" | "smoothstep")[];
+            /** Normalization */
+            normalization?: {
+                [key: string]: unknown;
+            };
         };
         /** RemoveEffectCommand */
         RemoveEffectCommand: {
@@ -1524,7 +1728,7 @@ export interface components {
              * Registry Id
              * @enum {string}
              */
-            registry_id: "transform" | "volume" | "fade_in" | "fade_out";
+            registry_id: "transform" | "volume" | "fade_in" | "fade_out" | "ducking";
         };
         /** RenderOptionsRequest */
         RenderOptionsRequest: {
@@ -1602,6 +1806,19 @@ export interface components {
             volume?: number | null;
             /** Muted */
             muted?: boolean | null;
+        };
+        /** SetAudioMasterCommand */
+        SetAudioMasterCommand: {
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            type: "set_audio_master";
+            /**
+             * Normalization
+             * @enum {string}
+             */
+            normalization: "off" | "normalize";
         };
         /** SetEffectCommand */
         SetEffectCommand: {
@@ -1826,6 +2043,9 @@ export interface components {
             metadata?: {
                 [key: string]: unknown;
             };
+            audio_master?: components["schemas"]["AudioMaster"];
+            /** Protected Properties */
+            protected_properties?: "audio_master_policy"[];
         };
         /** TimelineChange */
         TimelineChange: {
@@ -1919,7 +2139,7 @@ export interface components {
             /** Idempotency Key */
             idempotency_key: string;
             /** Commands */
-            commands: (components["schemas"]["TrimClipCommand"] | components["schemas"]["MoveClipCommand"] | components["schemas"]["ReorderClipCommand"] | components["schemas"]["DeleteClipCommand"] | components["schemas"]["ReplaceClipCommand"] | components["schemas"]["AddClipCommand"] | components["schemas"]["SubtitleCommand"] | components["schemas"]["SetAudioCommand"] | components["schemas"]["SetEffectCommand"] | components["schemas"]["RemoveEffectCommand"] | components["schemas"]["SetKeyframesCommand"] | components["schemas"]["SetTransitionCommand"] | components["schemas"]["UndoCommand"] | components["schemas"]["RedoCommand"])[];
+            commands: (components["schemas"]["TrimClipCommand"] | components["schemas"]["MoveClipCommand"] | components["schemas"]["ReorderClipCommand"] | components["schemas"]["DeleteClipCommand"] | components["schemas"]["ReplaceClipCommand"] | components["schemas"]["AddClipCommand"] | components["schemas"]["SubtitleCommand"] | components["schemas"]["SetAudioCommand"] | components["schemas"]["SetEffectCommand"] | components["schemas"]["RemoveEffectCommand"] | components["schemas"]["SetKeyframesCommand"] | components["schemas"]["SetTransitionCommand"] | components["schemas"]["SetAudioMasterCommand"] | components["schemas"]["UndoCommand"] | components["schemas"]["RedoCommand"])[];
             context?: components["schemas"]["AgentContext"] | null;
             /** Authorization Refs */
             authorization_refs?: string[];
@@ -1981,6 +2201,8 @@ export interface components {
             expected_revision: number;
             /** Idempotency Key */
             idempotency_key: string;
+            /** Normalization Authorization Id */
+            normalization_authorization_id?: string | null;
         };
         /** TimelineHistoryEntry */
         TimelineHistoryEntry: {
@@ -3549,6 +3771,193 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["TimelineCommandPreview"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TimelineErrorResponse"];
+                };
+            };
+            /** @description Content Too Large */
+            413: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unprocessable Content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Too Many Requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    api_normalization_scope_preview_api_projects__project_id__normalization_scope_previews_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                project_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["NormalizationScopePreviewRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["NormalizationScopePreviewResponse"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TimelineErrorResponse"];
+                };
+            };
+            /** @description Content Too Large */
+            413: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unprocessable Content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Too Many Requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    api_create_normalization_authorization_api_projects__project_id__normalization_authorizations_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                project_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["NormalizationAuthorizationCreateRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["NormalizationAuthorizationResponse"];
+                };
+            };
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["NormalizationAuthorizationResponse"];
                 };
             };
             /** @description Unauthorized */

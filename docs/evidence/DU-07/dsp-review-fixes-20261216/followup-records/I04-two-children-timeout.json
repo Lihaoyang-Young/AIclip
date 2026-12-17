@@ -1,0 +1,109 @@
+{
+  "triggered": [
+    "compare_linear_output"
+  ],
+  "children": [
+    {
+      "stage": "version_ffmpeg",
+      "pid": 33468,
+      "rc": 0,
+      "stdout_thread_alive": false,
+      "stderr_thread_alive": false
+    },
+    {
+      "stage": "version_ffprobe",
+      "pid": 28896,
+      "rc": 0,
+      "stdout_thread_alive": false,
+      "stderr_thread_alive": false
+    },
+    {
+      "stage": "probe_input",
+      "pid": 29940,
+      "rc": 0,
+      "stdout_thread_alive": false,
+      "stderr_thread_alive": false
+    },
+    {
+      "stage": "scan_input_canonical",
+      "pid": 14168,
+      "rc": 0,
+      "stdout_thread_alive": false,
+      "stderr_thread_alive": false
+    },
+    {
+      "stage": "measure_input",
+      "pid": 33112,
+      "rc": 0,
+      "stdout_thread_alive": false,
+      "stderr_thread_alive": false
+    },
+    {
+      "stage": "render_attempt_1",
+      "pid": 33948,
+      "rc": 0,
+      "stdout_thread_alive": false,
+      "stderr_thread_alive": false
+    },
+    {
+      "stage": "scan_pcm_attempt_1",
+      "pid": 35848,
+      "rc": 0,
+      "stdout_thread_alive": false,
+      "stderr_thread_alive": false
+    },
+    {
+      "stage": "measure_pcm_attempt_1",
+      "pid": 24944,
+      "rc": 0,
+      "stdout_thread_alive": false,
+      "stderr_thread_alive": false
+    },
+    {
+      "stage": "encode_aac",
+      "pid": 29920,
+      "rc": 0,
+      "stdout_thread_alive": false,
+      "stderr_thread_alive": false
+    },
+    {
+      "stage": "probe_aac",
+      "pid": 11348,
+      "rc": 0,
+      "stdout_thread_alive": false,
+      "stderr_thread_alive": false
+    },
+    {
+      "stage": "scan_aac_decode_attempt_1",
+      "pid": 35288,
+      "rc": 0,
+      "stdout_thread_alive": false,
+      "stderr_thread_alive": false
+    },
+    {
+      "stage": "measure_aac_attempt_1",
+      "pid": 4824,
+      "rc": 0,
+      "stdout_thread_alive": false,
+      "stderr_thread_alive": false
+    },
+    {
+      "stage": "compare_linear_input",
+      "pid": 7436,
+      "rc": 1,
+      "stdout_thread_alive": false,
+      "stderr_thread_alive": false
+    },
+    {
+      "stage": "compare_linear_output",
+      "pid": 24600,
+      "rc": 1,
+      "stdout_thread_alive": false,
+      "stderr_thread_alive": false
+    }
+  ],
+  "pcm_unchanged": true,
+  "aac_unchanged": true,
+  "staging_cleaned": true,
+  "extra_threads": []
+}

@@ -1,0 +1,49 @@
+# DU-07 DSP implementation evidence commands (actual local runs, Windows)
+
+Environment:
+- workspace: AIclip-phase3-du07 (branch feat/phase3-du07; entry SHA 659497f474beba3eaf870c6a4ad808170671e2c2)
+- Python: C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-phase3-du05\.venv\Scripts\python.exe (Python 3.13.14, pytest 9.2.0)
+- FFmpeg/FFprobe: 2026-10-22-git-bf0e831606-full_build-www.gyan.dev (PATH)
+- No new dependencies installed, no network/Provider/old .env access, no browser/npm build in this scoped DSP task.
+
+1. D1 contract frozen before implementation/tests:
+   command: git add -- docs/evidence/DU-07/dsp-implementation/contract.md && git commit -m "docs: freeze DU07 DSP normalization contract before implementation"
+   result: commit 303235804562e0c8b343e12b35661bd5533ba404 (contract.md 22824 bytes).
+
+2. First red test log (honest test-first before server/audio_dsp.py existed):
+   command: .venv\Scripts\python.exe -m pytest tests/p3/test_du07_dsp_helpers.py tests/p3/test_du07_dsp_normalize.py -q  (using DU-05 .venv absolute path)
+   result: exit=2; 2 collection errors: ImportError cannot import name 'audio_dsp' from 'server' (both test files).
+   preserved raw: first-red.log
+
+3. Implementation/tests commit:
+   command: git add -- server/audio_dsp.py tests/p3/test_du07_dsp_helpers.py tests/p3/test_du07_dsp_normalize.py && git commit -m "feat: add streaming bounded audio normalization DSP with real FFmpeg tests"
+   result: commit be7192960035cc3a440ccc20b77c6c9e02ea432c (3 files; server/audio_dsp.py + 2 test files).
+
+4. Targeted progress runs (real FFmpeg/FFprobe; no mocks of DSP):
+   - pytest -q -k "off_config or validation_rejects or unsupported_channels or r05_no_dynamic or r06a or r06b" -> 7 passed, 28 deselected in 5.38s (progress-01-quick.log).
+   - pytest -q -k "n01 or n04 or n05 or mono_input or n07_multirate or lr_distinct" -> 9 passed, 26 deselected in 39.31s (progress-02-normal.log).
+   - pytest -q -k "r01b or r02b or r03b or r04 or r07 or r08 or r09 or existing_success or injected_encode or resource_estimate or quota_and_low_disk or cancel_during or timeout_during" -> 13 passed, 22 deselected in 41.76s (progress-03-counter.log).
+   - pytest -q -k "n02 or n03 or n06 or 44k1_high_crest or r10" -> 5 passed, 30 deselected in 72.91s (progress-04-heavy.log).
+   - pytest -q -k "resource_estimate or expected_samples_mismatch or off_config or validation_rejects" -> 4 passed, 38 deselected in 6.77s (progress-05-postedit.log).
+   (One early shell invocation with a mistyped relative venv path failed before running tests; no test/source effect, not used as evidence.)
+
+5. Final targeted test suite at implementation commit be7192960035cc3a440ccc20b77c6c9e02ea432c (working tree code/tests unchanged):
+   command: .venv\Scripts\python.exe -m pytest tests/p3/test_du07_dsp_helpers.py tests/p3/test_du07_dsp_normalize.py -v --durations=10
+   result: exit=0; 42 passed in 158.80s (0:02:38); slowest: N02 18.08s, R10 17.56s, N03 15.03s, N01 10.71s, N07 44.1k high-crest 10.04s.
+   preserved raw: pytest-final.log
+
+6. Vector evidence capture (real FFmpeg/FFprobe; synthetic media only in gitignored runtime/du07-dsp-evidence/vector-02; evidence stores JSON/hashes/commands only):
+   - First attempt command: .venv\Scripts\python.exe docs/evidence/DU-07/dsp-implementation/capture_vectors.py --run-id vector-01
+     result: script-side argument bug: N02/N03/N06/N07_44k1_high_crest vectors were passed allow_dynamic=False in the capture script tuple, so product correctly returned authorization_required; preserved under vector-01-script-arg-error/ (all files/logs kept); no product code or test assertion was changed.
+   - Corrected capture script only to pass allow_dynamic=True for those dynamic vectors; new run-id:
+     command: .venv\Scripts\python.exe docs/evidence/DU-07/dsp-implementation/capture_vectors.py --run-id vector-02
+     result: exit=0; 25/25 vectors completed without exceptions; total wall 131.607s; input git HEAD at run start be7192960035cc3a440ccc20b77c6c9e02ea432c.
+     outputs: vector-results.json (417456 bytes; strict JSON, no bare NaN/Inf, no paths; commands removed into vector-commands.jsonl 416 sanitized entries 161973 bytes), capture-vectors.log.
+     independent check: json.loads with parse_constant rejection; recursive finite walk; regex no drive-letter/backslash/workspace/runtime/AppData strings in vector-results.json and vector-commands.jsonl.
+
+7. Git/hash evidence:
+   - git status before evidence commit: only docs/evidence/DU-07/dsp-implementation/ untracked evidence files; no restricted product files modified.
+   - hashes.json generated after logs/results by streaming SHA-256 over source/test/evidence files (hashes.json itself excluded).
+
+Not run / retained limitations:
+- No 2 h actual media run (only formula/resource estimate ~3,024,065,664 B peak for 2 h 48 kHz stereo float32 PCM+AAC pair); no real speech/music listening; no browser/HTTP/UI/DB/CAS/authorization service test; no DU-06 Registry/keyframe/preview integration; no alternate FFmpeg version; no independent Reviewer R-07-2; HC-07 deferred/not passed; R031/AT031/DU07 not claimed complete.

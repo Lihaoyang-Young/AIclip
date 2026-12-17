@@ -1,0 +1,306 @@
+{
+  "fixed_product_tests_sha": "163a5031da54806b245a981f00817168b1c24e8c",
+  "audit_head": "163a5031da54806b245a981f00817168b1c24e8c",
+  "tests": {
+    "test_du07_dsp_helpers:passed": 6,
+    "test_du07_dsp_normalize:passed": 36,
+    "test_du07_dsp_review_fixes:passed": 81,
+    "test_reviewer_v2:passed": 31,
+    "test_reviewer_v2:skipped": 2,
+    "test_extra:passed": 22,
+    "test_du07_dsp_r2_fixes:passed": 69
+  },
+  "failures": [],
+  "skips": [
+    {
+      "case": {
+        "classname": "docs.evidence.DU-07.dsp-review-fixes-20261216.test_reviewer_v2",
+        "name": "test_initial_output_symlink_is_rejected",
+        "time": "0.089"
+      },
+      "reason": {
+        "type": "pytest.skip",
+        "message": "OS does not permit symlink creation in this environment"
+      }
+    },
+    {
+      "case": {
+        "classname": "docs.evidence.DU-07.dsp-review-fixes-20261216.test_reviewer_v2",
+        "name": "test_parent_retarget_before_publication_cannot_write_outside_workdir",
+        "time": "0.101"
+      },
+      "reason": {
+        "type": "pytest.skip",
+        "message": "OS does not permit symlink creation in this environment"
+      }
+    }
+  ],
+  "strict_json_files": 328,
+  "recorded_child_commands_reaped": 3435,
+  "original_r2_files": [
+    {
+      "name": "report.md",
+      "bytes": 17833,
+      "sha256": "eb4e99aea022399549aba95c40de95e91492a9d535a097b558d6920eb71b7447",
+      "copy_exact": true
+    },
+    {
+      "name": "summary.md",
+      "bytes": 1977,
+      "sha256": "b9ee7a881f8a2129143ab26ebeac145defa8d39b2a50a0f08fe2d6729b3c9dab",
+      "copy_exact": true
+    },
+    {
+      "name": "extra-01.log",
+      "bytes": 9974,
+      "sha256": "40591fdd4dc51de311d7501d6444ae979c8a0b3da715dddb5f4e21a93da53848",
+      "copy_exact": true
+    },
+    {
+      "name": "extra-01.xml",
+      "bytes": 8442,
+      "sha256": "503f42f7519f61f6de8ad91397ea949fb389d00639abb0e014533663845c10c3",
+      "copy_exact": true
+    },
+    {
+      "name": "extra-02.log",
+      "bytes": 11095,
+      "sha256": "15ceb0d74e9cc9bee9064b19df2c5a6af9d63c33d195c5ea6d511509c7539477",
+      "copy_exact": true
+    },
+    {
+      "name": "extra-02.xml",
+      "bytes": 9426,
+      "sha256": "a42a77296d7ecd14c3297237ec6d2668fdf31b6ebc71626a36860cda4621ba7b",
+      "copy_exact": true
+    },
+    {
+      "name": "suite-01.log",
+      "bytes": 22294,
+      "sha256": "a9f94776987a31b54d6d89eae1392bbccb078b2677649b6961ec2373c22446da",
+      "copy_exact": true
+    },
+    {
+      "name": "suite-01.xml",
+      "bytes": 25075,
+      "sha256": "66f3e77095393b9b72c0637783073582ea1dd02853710038ef8204666061f5a1",
+      "copy_exact": true
+    },
+    {
+      "name": "docs-check-fixed-01.log",
+      "bytes": 939,
+      "sha256": "50c4b475fffdb24ec2fec860ce258ac9d6dc28ec1a4fe585000ab594f538d2ff",
+      "copy_exact": true
+    }
+  ],
+  "original_r2_script_exact": true,
+  "canonical_e001_blobs": [
+    {
+      "path": "docs/evidence/DU-07/dsp-review-fixes-20261216/original-review-readonly-copy/commands.log",
+      "source_commit": "257421d0a4ac4f208ede9c93d6e5006428311a39",
+      "bytes": 6548,
+      "sha256": "df191c955a18125496ad4b1996e42da4d955bbe77da8f1986de1f1469bd3d18c",
+      "git_blob_exact": true
+    },
+    {
+      "path": "docs/evidence/DU-07/dsp-review-fixes-20261216/original-review-readonly-copy/original-audit.json",
+      "source_commit": "257421d0a4ac4f208ede9c93d6e5006428311a39",
+      "bytes": 86177,
+      "sha256": "b34d6e8bef7aded5149deda837d5551ff7acf654d09dd8f0b25b6a1f07ddc301",
+      "git_blob_exact": true
+    },
+    {
+      "path": "docs/evidence/DU-07/dsp-review-fixes-20261216/report.md",
+      "source_commit": "257421d0a4ac4f208ede9c93d6e5006428311a39",
+      "bytes": 16750,
+      "sha256": "fa17abebf50a92b27782f7748e15b69f0a741520544b399931526b29bbd3ed89",
+      "git_blob_exact": true
+    },
+    {
+      "path": "docs/evidence/DU-07/dsp-review-fixes-20261216/formal-02.log",
+      "source_commit": "257421d0a4ac4f208ede9c93d6e5006428311a39",
+      "bytes": 5362,
+      "sha256": "ea6ee29a17d0b511506f154f22b674ef8a32d79fe4de124413851166fa23c690",
+      "git_blob_exact": true
+    },
+    {
+      "path": "docs/evidence/DU-07/dsp-review-fixes-20261216/independent-01.log",
+      "source_commit": "257421d0a4ac4f208ede9c93d6e5006428311a39",
+      "bytes": 109968,
+      "sha256": "ee0a537ac1ffa82c1faa82bd9f0169a975283eeeccb9a670d37e443a6bf39973",
+      "git_blob_exact": true
+    },
+    {
+      "path": "docs/evidence/DU-07/dsp-review-fixes-20261216/followup-01.log",
+      "source_commit": "257421d0a4ac4f208ede9c93d6e5006428311a39",
+      "bytes": 7296,
+      "sha256": "47fd21e0abcd00b91c3f01a3020598f766bfaca38a2416d2f237206430bc430f",
+      "git_blob_exact": true
+    },
+    {
+      "path": "docs/evidence/DU-07/dsp-review-fixes-20261216/original-audit.json",
+      "source_commit": "257421d0a4ac4f208ede9c93d6e5006428311a39",
+      "bytes": 86177,
+      "sha256": "b34d6e8bef7aded5149deda837d5551ff7acf654d09dd8f0b25b6a1f07ddc301",
+      "git_blob_exact": true
+    }
+  ],
+  "docs_check_final": "passed exit 0",
+  "resources": [
+    {
+      "seconds": 1,
+      "wall_seconds": 1.2827387999859639,
+      "sample_count": 34,
+      "parent_rss_peak": 98312192,
+      "children_rss_peak": 42254336,
+      "combined_rss_peak": 139304960,
+      "workdir_bytes_peak": 785257,
+      "independent": {
+        "wav": {
+          "input_i": "-15.95",
+          "input_tp": "-15.26",
+          "input_lra": "0.00",
+          "input_thresh": "-25.95",
+          "output_i": "-16.05",
+          "output_tp": "-15.31",
+          "output_lra": "0.00",
+          "output_thresh": "-26.05",
+          "normalization_type": "linear",
+          "target_offset": "0.05"
+        },
+        "mov": {
+          "input_i": "-15.95",
+          "input_tp": "-15.18",
+          "input_lra": "0.00",
+          "input_thresh": "-25.95",
+          "output_i": "-16.05",
+          "output_tp": "-15.23",
+          "output_lra": "0.00",
+          "output_thresh": "-26.05",
+          "normalization_type": "linear",
+          "target_offset": "0.05"
+        }
+      },
+      "actual_2h_test": false,
+      "resource": {
+        "estimated_peak_bytes": 886140,
+        "quota_bytes": 8589934592,
+        "workdir_existing_bytes_before": 0,
+        "disk_free_bytes_checked": 113818832896,
+        "disk_reserve_bytes": 33554432,
+        "observed_staging_bytes_peak": 784886,
+        "observed_staging_files_peak": 3,
+        "snapshot_bytes": 384092,
+        "max_input_bytes": 8589934592,
+        "max_manifest_bytes": 16384,
+        "hard_write_policy": "checked_before_each_write"
+      }
+    },
+    {
+      "seconds": 180,
+      "wall_seconds": 67.41024559998186,
+      "sample_count": 1537,
+      "parent_rss_peak": 99827712,
+      "children_rss_peak": 69550080,
+      "combined_rss_peak": 169037824,
+      "workdir_bytes_peak": 142586029,
+      "independent": {
+        "wav": {
+          "input_i": "-15.95",
+          "input_tp": "-15.26",
+          "input_lra": "0.00",
+          "input_thresh": "-25.95",
+          "output_i": "-16.05",
+          "output_tp": "-15.28",
+          "output_lra": "0.00",
+          "output_thresh": "-26.05",
+          "normalization_type": "dynamic",
+          "target_offset": "0.05"
+        },
+        "mov": {
+          "input_i": "-15.95",
+          "input_tp": "-15.18",
+          "input_lra": "0.00",
+          "input_thresh": "-25.95",
+          "output_i": "-16.05",
+          "output_tp": "-15.20",
+          "output_lra": "0.00",
+          "output_thresh": "-26.05",
+          "normalization_type": "dynamic",
+          "target_offset": "0.05"
+        }
+      },
+      "actual_2h_test": false,
+      "resource": {
+        "estimated_peak_bytes": 144802140,
+        "quota_bytes": 8589934592,
+        "workdir_existing_bytes_before": 0,
+        "disk_free_bytes_checked": 113656586240,
+        "disk_reserve_bytes": 33554432,
+        "observed_staging_bytes_peak": 142585652,
+        "observed_staging_files_peak": 3,
+        "snapshot_bytes": 69120092,
+        "max_input_bytes": 8589934592,
+        "max_manifest_bytes": 16384,
+        "hard_write_policy": "checked_before_each_write"
+      }
+    },
+    {
+      "seconds": 30,
+      "wall_seconds": 11.991734000039287,
+      "sample_count": 279,
+      "parent_rss_peak": 98906112,
+      "children_rss_peak": 60219392,
+      "combined_rss_peak": 155701248,
+      "workdir_bytes_peak": 23757698,
+      "independent": {
+        "wav": {
+          "input_i": "-15.95",
+          "input_tp": "-15.26",
+          "input_lra": "0.00",
+          "input_thresh": "-25.95",
+          "output_i": "-16.05",
+          "output_tp": "-15.28",
+          "output_lra": "0.00",
+          "output_thresh": "-26.05",
+          "normalization_type": "dynamic",
+          "target_offset": "0.05"
+        },
+        "mov": {
+          "input_i": "-15.95",
+          "input_tp": "-15.18",
+          "input_lra": "0.00",
+          "input_thresh": "-25.95",
+          "output_i": "-16.05",
+          "output_tp": "-15.20",
+          "output_lra": "0.00",
+          "output_thresh": "-26.05",
+          "normalization_type": "dynamic",
+          "target_offset": "0.05"
+        }
+      },
+      "actual_2h_test": false,
+      "resource": {
+        "estimated_peak_bytes": 24202140,
+        "quota_bytes": 8589934592,
+        "workdir_existing_bytes_before": 0,
+        "disk_free_bytes_checked": 113795657728,
+        "disk_reserve_bytes": 33554432,
+        "observed_staging_bytes_peak": 23757698,
+        "observed_staging_files_peak": 3,
+        "snapshot_bytes": 11520092,
+        "max_input_bytes": 8589934592,
+        "max_manifest_bytes": 16384,
+        "hard_write_policy": "checked_before_each_write"
+      }
+    }
+  ],
+  "media_count": 843,
+  "synthetic_media_total_bytes": 630911567,
+  "independent_R2": "not_run",
+  "AT": "not_run",
+  "HC": "deferred_not_passed",
+  "two_hour": "not_run",
+  "POSIX_UNC": "not_run",
+  "notes": "Child command records can include fixture and repeat collection of same process; not independent process count."
+}

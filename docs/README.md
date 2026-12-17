@@ -4,7 +4,7 @@
 
 ## 先读什么
 
-- 当前进度：[ROADMAP](ROADMAP.md)；最近完成：[DU-03](../tasks/DU-03.md)（HC-03通过、PR #20已合并）；当前开发线只负责DU-04并持续推进，DU-09由其他组员负责，进度以组员确认为准。两者均无新增功能验收。责任纠正及保留现场见[并行计划变更记录](evidence/PLAN_PARALLEL_DU04_DU09_20261215.md)。
+- 当前进度：[ROADMAP](ROADMAP.md)与[RTM](RTM.md)。最新团队状态：DU-03已通过HC-03/PR #20；DU-04候选`0fd0bae`已由PR #23 yi-1127补验通过HC-04；HC-05 Draft24、HC-06 Draft25依赖式已发仍未过。当前开发线为DU07 R031实现候选（R030切片独立R2通过，R031/AT031/整DU07/HC-07未签），DU-09/10由其他组员负责，进度以组员确认为准。历史责任变更见[并行计划变更记录](evidence/PLAN_PARALLEL_DU04_DU09_20261215.md)。
 - 需求与硬边界：[PRD](PRD.md)、[ARCHITECTURE](ARCHITECTURE.md)、[ACCEPTANCE](ACCEPTANCE.md)。
 - 人类选择及后续替代关系：[DECISIONS](DECISIONS.md)；原始对话证据：[GRILL_ME_SOURCE](evidence/GRILL_ME_SOURCE.md)。
 - 新文档或归档文件加入 `docs/`、`tasks/`、`templates/` 后，必须运行 `python scripts/check_phase3.py`，不得靠删除链接检查掩盖断链。

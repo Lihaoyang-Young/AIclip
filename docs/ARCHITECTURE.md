@@ -124,7 +124,7 @@ DU-05在DU-04同一`TimelineService`上扩展而非另建写路径；SQLite sche
 
 `POST /api/projects/{id}/agent-tasks`先按`(project,owner,type=agent_edit,idempotency_key)`检查幂等：同键同`request_payload`重放直接返回原Job（200 created=false，不因后续project revision变化失效），同键不同体409 `idempotency_conflict`；新请求强制`expected_revision == 当前project_revision`（陈旧/未来值409 `revision_conflict`并返回当前项目revision），`jobs.create`在同一写事务按该expected_revision再次CAS，不把项目revision与Timeline revision混用。随后校验归属与上下文（项目、真实`active_stage`、`timeline_revision`、`playhead_us`、选中Clip/轨道、显式引用存在性；陈旧/已删除引用409 `context_stale`，不猜测替换）创建持久`agent_edit` Job，冻结指令、上下文、base Timeline ref/revision与Settings模型信息，202返回。Worker领取后在任何写事务之外通过既有Qwen兼容HTTP Settings（仅生产DashScope HTTPS或显式loopback）调用模型一次；失败/超时记录Job事件并以`provider_not_configured`/`provider_error`/`provider_timeout`失败，不吞错、不自动无限重试、不写Timeline。模型响应必须通过严格`{"summary","commands"}` Schema（extra forbid、仅8种编辑命令、禁止undo/redo/任意工具/代码/FFmpeg/文件字段）；上下文含`selected_clip_ids`时显式目标Clip必须在选中集合内，越界422 `outside_selected_scope`。候选在同一命令引擎的只读dry-run中整批执行与全量校验；任一命令失败整批不写。若改动/删除受保护属性且冲突数不超过`MAX_AUTHORIZATION_GRANTS`，`run_task`在单个`BEGIN IMMEDIATE`中原子复核Job running/lease_owner/lease_generation、`cancel_requested==0`、active Timeline ref/id/base_revision与项目active后写`waiting_approval`结果（含`candidate_fingerprint`与逐字段`conflicts`）及事件；若dry-run后Timeline已被推进，同事务把Job标记`cancelled/proposal_stale`并清空结果，不新产生过期提案。取消/lease丢失时旧Worker不能写待批准状态。冲突数理论受Timeline上限约束（`MAX_CLIPS × 受保护属性全集`）；若超过上限则在进入待批前明确413 `authorization_limit`。无受保护冲突时同样在单个`BEGIN IMMEDIATE`中复核lease/取消位与base revision CAS后整批提交、写Job成功结果与事件。手动编辑与Agent模型调用并发时不持有写锁；若期间发生手动编辑，迟到提交返回409 `revision_conflict`并记录失败事件，不覆盖新状态。
 
-`POST /api/projects/{id}/authorizations`（会话+CSRF）接收`{timeline_id, expected_revision, job_id, grants:[{clip_id, property}], idempotency_key}`：`grants`数量上界`MAX_AUTHORIZATION_GRANTS = MAX_CLIPS(1000) × len(PROTECTED_PROPERTIES)(41) = 41000`（DU05原8属性/8000，DU06增加效果/关键帧/物理策略投影后重算），覆盖受支持Agent提案（最多50命令、Timeline最多1000 Clip）可能产生的全部逐字段冲突全集；超过41000的请求由Schema `maxItems=41000`校验失败并由`/authorizations`端点映射为413 `authorization_limit`（`details.max_grants=41000`，不执行授权）。同一事务校验Job仍`waiting_approval`、提案base revision/候选指纹与当前Timeline一致、`grants`与重算冲突字段集合精确匹配（多列/少列/错对象/错属性/重复均拒绝409 `authorization_scope_mismatch`或422、错revision409）；随后写入`authorization`不可变授权文档（绑定owner_id、project_id、timeline_id、base_revision、job_id、clip_id、property、old_digest、new_digest、candidate_fingerprint），调用同一Agent提交路径核验并在同一事务写`authorization_consumption`消费事件（单次消费）、提交新revision与undo栈、更新Job succeeded并写`authorization_command`幂等收据；任一步失败整事务回滚，不留下授权或半提交。幂等重放返回原响应（200 `created=false`）；新幂等键或旧revision/被撤销提案返回409。`GET /api/projects/{id}/authorizations`由授权文档与消费事件派生consumed/invalidated/active状态。任何revision推进（含undo/redo、手动、Agent提交、旧字幕恢复）使旧提案失效，绑定旧revision的授权永久不可消费。
+`POST /api/projects/{id}/authorizations`（会话+CSRF）接收`{timeline_id, expected_revision, job_id, grants:[{clip_id, property}], idempotency_key}`：`grants`数量上界`MAX_AUTHORIZATION_GRANTS = MAX_CLIPS(1000) × len(PROTECTED_PROPERTIES)(48) = 48000`（DU05原8属性/8000，DU06增加效果/关键帧/物理策略投影后为41/41000，DU07 R031再增加6个ducking字段和1个全局audio_master_policy后重算；该上限只是capacity上界，单全局冲突仅占1条grant），覆盖受支持Agent提案（最多50命令、Timeline最多1000 Clip）可能产生的全部逐字段冲突全集；超过48000的请求由Schema `maxItems=48000`校验失败并由`/authorizations`端点映射为413 `authorization_limit`（`details.max_grants=48000`，不执行授权）。同一事务校验Job仍`waiting_approval`、提案base revision/候选指纹与当前Timeline一致、`grants`与重算冲突字段集合精确匹配（多列/少列/错对象/错属性/重复均拒绝409 `authorization_scope_mismatch`或422、错revision409）；随后写入`authorization`不可变授权文档（绑定owner_id、project_id、timeline_id、base_revision、job_id、clip_id、property、old_digest、new_digest、candidate_fingerprint），调用同一Agent提交路径核验并在同一事务写`authorization_consumption`消费事件（单次消费）、提交新revision与undo栈、更新Job succeeded并写`authorization_command`幂等收据；任一步失败整事务回滚，不留下授权或半提交。幂等重放返回原响应（200 `created=false`）；新幂等键或旧revision/被撤销提案返回409。`GET /api/projects/{id}/authorizations`由授权文档与消费事件派生consumed/invalidated/active状态。任何revision推进（含undo/redo、手动、Agent提交、旧字幕恢复）使旧提案失效，绑定旧revision的授权永久不可消费。
 
 旧字幕恢复在DU-05运行期采用**系统基线事务+历史rebase**：恢复Job提交新revision时同事务写`timeline_command`收据（kind=`recovery`），不把恢复本身加入undo栈，把保留的undo/redo栈中每个历史快照副本合并恢复字幕Clip与恢复元数据后存为不可变`timeline_history`快照（`_load_ref`支持该kind），替换栈引用；恢复事务在history.transactions可查，新编辑照常清空redo，旧成功Artifact不变。DU-04历史receipt不回填；DU-05运行期的恢复写必须入历史。**已知High DU05-R2-F01仍开放**：当前实现仅volume-only无关编辑用例通过，尚未按每个历史parent/source/range/position映射恢复字幕；move/trim/replace/delete/redo可能错位或缺失，不能声称任意undo/redo均保留正确字幕或pending=false始终正确。主会话另分支修复后须整合固定SHA并实测媒体/VTT，本DU不抢修或假关闭。
 
@@ -143,7 +143,7 @@ artifacts/last_success）以及完整`effect_registry`。GUI属性面板优先�
 
 基线 `9f4c1f9`，API/build `3.0.0-du06`，IR仍为v1、SQLite仍为v2。
 无效果/转场的旧快照按兼容缺省值读取，不改写旧payload/hash。
-`server/effects.py`为Registry真源（`du06.1`）；`GET /api/effects`鉴权返回
+`server/effects.py`为Registry真源（DU06历史为`du06.1`，DU07 R031起为`du07.1`，见下节）；`GET /api/effects`鉴权返回
 各参数严格JSON Schema、默认/范围/单位/动态属性/两端能力/测试引用。
 transform注册scale、position_x/y（画布比例）、opacity、crop四边；
 volume注册gain（0～4）；fade_in/out注册Clip局部start_us/duration_us。
@@ -194,6 +194,79 @@ Artifact kind=preview与render隔离；预览完整FFprobe/解码和租约fencin
 workflow_stage。旧预览只留历史，React按project/id/revision隔离并拒绝
 旧创建/轮询回包；正式成片仍1280×720 H264/yuv420p/AAC48k立体声。
 实际数据、失败与未测边界见[DU06证据](evidence/DU-06/implementation/summary.md)。
+
+## DU-07 R031 实际接入（原固定范围独立通过；PR #26 main整合复测中，HC-07未签）
+
+基线：R030修复固定产品`efe004b`/证据`4683d90`；D1与补充见
+[R031 D1](evidence/DU-07/r031-20261216/contract-d1.md)、
+[D1补充01](evidence/DU-07/r031-20261216/d1-addendum-01.md)及
+[实现证据](evidence/DU-07/r031-20261216/implementation/summary.md)。
+DSP两产品模块保持已审`163a503`字节；4份正式DSP tests只做跨平台故障注入/资源采样适配，Windows原断言保留。不新增SQLite DDL/关系表/第二Timeline/调度器。
+
+- **旧快照/旧冻结Job兼容**：`TimelineService._timeline_payload/_timeline_serialized/_ref`
+  是单一canonical边界；`Timeline`末尾新增`audio_master`、`protected_properties`
+  仅当默认(off/空)时从canonical JSON省略，旧raw payload/旧ref/旧历史hash保持不变；
+  `_load_ref`严格校验raw字节hash、payload_hash、typed Schema(`extra=forbid`/ObjectId/范围)
+  和canonical hash，未知字段或篡改500 `timeline_invalid`。`_store`、history/rebase、
+  字幕恢复、export/preview/subtitle Job冻结、renderer `_frozen_timeline`、
+  registry/preview input_digest/授权scope共用同一边界；旧行字节从不改写。
+- **Registry du07.1**：新增music-only `ducking@1`，严格参数`enabled(boolean)`、
+  `threshold_db[-60,-6]`、`ratio(1,20]`、`attack_ms[1,500]`、`release_ms[20,2000]`、
+  `amount_db[1,24]`，无动态属性/关键帧，轨道仅`audio-music`；单位显式。Registry
+  同时暴露只读normalization preset/目标/容差/6轮上限描述。每Clip最多4效果上限保持。
+- **自动避让**：ducking音乐在其自身volume/关键帧/fade/crossfade之后，对处理后原声轨
+  stem对齐求和得到的侧链应用FFmpeg `sidechaincompress`；无原声/静音/muted原声侧链为
+  零不duck。`amount_db`用WET/DRY `mix=1-10^(-amount/20)`精确封顶；main与sidechain
+  双方加1s保护尾再trim回精确48k样本（探测首红证明无保护尾会出现尾部静音，latency0
+  239样本延迟不可用）。侧链仅作能量检测，不做语义识别。手动显式关闭保留effect记录并
+  保护`effects.ducking.*`；Agent改参数/删除/改受保护原声侧链/以volume/gain/fade等效
+  绕过须按`audio_gain_policy`或逐字段精确授权。
+- **全局归一化**：Timeline `audio_master.normalization: off|normalize`
+  (默认off，48k限制)，`set_audio_master`走统一命令/AgentCommand/undo/redo/CAS；
+  手工改变保护Timeline级`audio_master_policy`。Agent在手工保护master或任意受保护音频
+  Clip存在时改master仅生成单个全局冲突`{clip_id: timeline.id, property: "audio_master_policy"}`，
+  old/new摘要包含当前audio_master与受影响受保护Clip策略，一条精确grant消费一次，
+  不伪造每Clip grants。渲染在完整最终混音精确PCM(`audio-mix.wav`)之后调用已审
+  `normalize_audio`；`NormalizationConfig.allow_dynamic`只作内部能力门，不是用户授权。
+  默认仅线性；线性不可行返回0动态并失败`normalization_dynamic_authorization_required`；
+  静音显式`silence_or_below_gate`/target_met=false warning；目标未达/资源/超时/取消失败
+  不发布、不改旧current/旧Artifact。成功使用DSP不可变`(pcm_output,aac_output,pair_manifest)`
+  的已测AAC以`-c:a copy`封装进最终MP4，不重建hint路径/不重编码AAC；发布前校验最终容器
+  默认解码全样本、包数/首priming/PTS连续/末discard exact，以及最终解码PCM hash与DSP
+  AAC解码hash逐位一致；最终MP4并在测试中独立loudnorm复测。
+- **FFmpeg精确尾部裁剪能力**：PR #26评论指向的Linux失败在原`8e1c059`上复现。Ubuntu FFmpeg 8.0.1与8.1把末AAC framepadding留给默认解码，无法产生精确discard；同一原始自定义mux和原生mux探针在Linux `n9.1-53-gc00b149001`均恢复精确样本、首skip/末discard。CI因此固定该构建并校验SHA256，DSP/PCM/AAC断言不变；部署文档同步工具链门槛，不能把8.x失败伪记为产品通过。
+- **渲染级单次授权/同意/发布fence**：`POST /normalization-scope-previews`只读返回当前
+  revision的精确保护对象/属性列表、audio_master、preset/algorithm、expected_samples、
+  `scope_digest`；`POST /normalization-authorizations`必须携带`ack_scope_digest`，
+  服务端同事务重算匹配才写不可变文档，否则409 `normalization_scope_mismatch`；需要
+  动态或覆盖受保护音频时分别按preview/export purpose创建，UI先显示范围和动态风险
+  再由用户确认。授权消费与Job enqueue在`jobs.create(before_create=...)`同一`BEGIN IMMEDIATE`
+  内完成；普通幂等重放/缓存命中和并发活跃去重不重复消费、不回显未采用的新授权id。
+  `jobs.retry`/`plans._queue_next`/worker路径不复制动态/覆盖权限；新执行必须新授权。
+  仅normalized preview/export在Artifact ready+成功receipt同一事务内复核active timeline ref/
+  revision/取消/租约/授权消费/最终输出hash；期间手改推进revision则Job失败`stale_job`、
+  pending文件清理、无ready归一化产物/无success receipt、旧Artifact/current/下载hash保留；
+  普通off路径保持DU03-06既有历史发布语义。成功发布同事务写不可变
+  `normalization_render_receipt`绑定revision/ref/candidate/authorization_id/输入输出hash/
+  artifact content_hash/测量/模式。
+- **受保护覆盖与侧链**：保护属性集扩至48（6个ducking字段+`audio_master_policy`），
+  `MAX_AUTHORIZATION_GRANTS=48000`仅为容量上界；全局scope合法目标仅`timeline.id`+
+  `audio_master_policy`，真实Clip冲突不得用timeline.id替代，未知Clip目标拒绝。
+  自动避让侧链使用processed original；Agent改受保护ducking所依赖原声clip的volume/
+  muted/gain/fade/source/timeline等变化通过music `audio_gain_policy`投影暴露，不建
+  通用依赖图；手工自身编辑保留既有保护语义。
+- **最小UI/预览/密钥/资源**：TimelineEditor新增music ducking开关/5参数输入、归一化
+  开关/提示、`NormalizationConsent`角色对话框（显示保护范围/摘要/动态风险）；ducking或
+  normalize开启时明确“渲染预览”，低清preview与正式export共用renderer、Registry du07.1、
+  normalization preset/algorithm且preview config纳入缓存键；旧du06.1预览缓存/在制任务
+  stale。正常取消/失败清理job临时目录并保留旧Artifact/current/IR历史/原片；DSP本次
+  不可变pair置于短系统临时工作区(避免审计DSP普通Windows路径超260限制)并无论成败清理；
+  normalize任务在创建任何stems/mix/视频临时文件或调用FFmpeg前，按冻结Timeline保守估算有效
+  stems/loop源上界/mix f32/DSP不可变pair/视频暂存，并以Job入队时冻结的配额上限及磁盘预留
+  预检，不足直接失败且零媒体写入；实际mix后保留精确复核与DSP逐写保护。验证仅限本机Windows临时目录、合成
+  媒体、真实FFmpeg/loudnorm/模块；真实Qwen/ASR/听感、2h全规模/真实盘满、POSIX/UNC/
+  跨账号服务器和全播放器未验；独立Reviewer/HC-07未签。
+
 ### DU05-R2-F01：恢复历史字幕契约修正
 
 本恢复分支已整合固定4180285（产品b8a51fd）候选并保留整个DU06扩展；

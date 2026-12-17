@@ -1,0 +1,556 @@
+{
+  "V01": {
+    "status": "passed_native_only",
+    "samples": 192000,
+    "windows": [
+      {
+        "window": [
+          0,
+          0.1
+        ],
+        "rms": 0.016329737803752888,
+        "expected_rms": 0.01632973772261865
+      },
+      {
+        "window": [
+          0.2,
+          0.3
+        ],
+        "rms": 0.07118047753835315,
+        "expected_rms": 0.07118047719768052
+      },
+      {
+        "window": [
+          0.4,
+          0.5
+        ],
+        "rms": 0.12754081891687866,
+        "expected_rms": 0.1275408183057076
+      },
+      {
+        "window": [
+          1,
+          1.1
+        ],
+        "rms": 0.14142135690802227,
+        "expected_rms": 0.14142135623730953
+      },
+      {
+        "window": [
+          3,
+          3.1
+        ],
+        "rms": 0.14142135690802227,
+        "expected_rms": 0.1414213562373094
+      },
+      {
+        "window": [
+          3.5,
+          3.6
+        ],
+        "rms": 0.12754081891687866,
+        "expected_rms": 0.12754081830570754
+      },
+      {
+        "window": [
+          3.7,
+          3.8
+        ],
+        "rms": 0.07118047753835315,
+        "expected_rms": 0.07118047719768053
+      },
+      {
+        "window": [
+          3.9,
+          4
+        ],
+        "rms": 0.016329737803752888,
+        "expected_rms": 0.016329737722618667
+      }
+    ],
+    "peak": 0.20000000298023224
+  },
+  "V02": {
+    "status": "passed_native_only",
+    "linear": [
+      {
+        "window": [
+          0.1,
+          0.2
+        ],
+        "rms": 0.05135658805183226,
+        "expected_rms": 0.051356587790480565
+      },
+      {
+        "window": [
+          0.45,
+          0.55
+        ],
+        "rms": 0.08844136012696281,
+        "expected_rms": 0.08844135972202903
+      },
+      {
+        "window": [
+          0.8,
+          0.9
+        ],
+        "rms": 0.12554879236536345,
+        "expected_rms": 0.12554879174839292
+      },
+      {
+        "window": [
+          0.95,
+          1.05
+        ],
+        "rms": 0.13921842688792074,
+        "expected_rms": 0.13921842618770322
+      },
+      {
+        "window": [
+          1.45,
+          1.55
+        ],
+        "rms": 0.10608565587342102,
+        "expected_rms": 0.10608565534925352
+      },
+      {
+        "window": [
+          1.95,
+          2.05
+        ],
+        "rms": 0.07160365343518493,
+        "expected_rms": 0.0716036530872572
+      },
+      {
+        "window": [
+          2.5,
+          2.6
+        ],
+        "rms": 0.07071067845401113,
+        "expected_rms": 0.07071067811865482
+      }
+    ],
+    "hold": [
+      {
+        "window": [
+          0.1,
+          0.2
+        ],
+        "rms": 0.03535533922700557,
+        "expected_rms": 0.035355339059327376
+      },
+      {
+        "window": [
+          0.45,
+          0.55
+        ],
+        "rms": 0.03535533922700557,
+        "expected_rms": 0.03535533905932738
+      },
+      {
+        "window": [
+          0.8,
+          0.9
+        ],
+        "rms": 0.03535533922700557,
+        "expected_rms": 0.035355339059327376
+      },
+      {
+        "window": [
+          0.95,
+          1.05
+        ],
+        "rms": 0.10307764112930325,
+        "expected_rms": 0.10307764064044153
+      },
+      {
+        "window": [
+          1.45,
+          1.55
+        ],
+        "rms": 0.14142135690802227,
+        "expected_rms": 0.14142135623730956
+      },
+      {
+        "window": [
+          1.95,
+          2.05
+        ],
+        "rms": 0.11180339940523448,
+        "expected_rms": 0.11180339887498913
+      },
+      {
+        "window": [
+          2.5,
+          2.6
+        ],
+        "rms": 0.07071067845401113,
+        "expected_rms": 0.07071067811865482
+      }
+    ],
+    "smoothstep": [
+      {
+        "window": [
+          0.1,
+          0.2
+        ],
+        "rms": 0.04204954750929758,
+        "expected_rms": 0.04204954729124302
+      },
+      {
+        "window": [
+          0.45,
+          0.55
+        ],
+        "rms": 0.08850710461859838,
+        "expected_rms": 0.08850710422573825
+      },
+      {
+        "window": [
+          0.8,
+          0.9
+        ],
+        "rms": 0.13481253962713957,
+        "expected_rms": 0.13481253896069578
+      },
+      {
+        "window": [
+          0.95,
+          1.05
+        ],
+        "rms": 0.14120607174729646,
+        "expected_rms": 0.14120607109485486
+      },
+      {
+        "window": [
+          1.45,
+          1.55
+        ],
+        "rms": 0.10611002201158518,
+        "expected_rms": 0.10611002151525079
+      },
+      {
+        "window": [
+          1.95,
+          2.05
+        ],
+        "rms": 0.07079698442604579,
+        "expected_rms": 0.07079698403642548
+      },
+      {
+        "window": [
+          2.5,
+          2.6
+        ],
+        "rms": 0.07071067845401113,
+        "expected_rms": 0.07071067811865482
+      }
+    ],
+    "frame_eval_diagnostic": {
+      "first_high_sample": 49162,
+      "ideal_change_sample": 48000,
+      "delay_samples": 1162,
+      "not_sample_accurate": true
+    }
+  },
+  "V03": {
+    "status": "passed_native_only",
+    "samples": 240000,
+    "windows": [
+      {
+        "window": [
+          1,
+          1.2
+        ],
+        "amp_400": 0.20000000094853126,
+        "amp_1000": 1.987389016261937e-16,
+        "expected_400": 0.2,
+        "expected_1000": 0,
+        "rms": 0.14142135690802227
+      },
+      {
+        "window": [
+          2.1,
+          2.2
+        ],
+        "amp_400": 0.16999583788677936,
+        "amp_1000": 0.03000003562020044,
+        "expected_400": 0.16999999999999993,
+        "expected_1000": 0.030000000000000072,
+        "rms": 0.12219909454262631
+      },
+      {
+        "window": [
+          2.45,
+          2.55
+        ],
+        "amp_400": 0.09999584030479204,
+        "amp_1000": 0.10000001091647827,
+        "expected_400": 0.1,
+        "expected_1000": 0.1,
+        "rms": 0.10016441643990379
+      },
+      {
+        "window": [
+          2.8,
+          2.9
+        ],
+        "amp_400": 0.029995855028603562,
+        "amp_1000": 0.17000000668638793,
+        "expected_400": 0.030000000000000072,
+        "expected_1000": 0.16999999999999993,
+        "rms": 0.12220148111369179
+      },
+      {
+        "window": [
+          3.5,
+          3.7
+        ],
+        "amp_400": 8.461830513936424e-17,
+        "amp_1000": 0.20000000039857055,
+        "expected_400": 0,
+        "expected_1000": 0.2,
+        "rms": 0.1414213565191413
+      }
+    ]
+  },
+  "V04": {
+    "status": "passed_native_only",
+    "uncorrelated_middle_rms": 0.1414190122116597,
+    "baseline_rms": 0.1414213562373095,
+    "coherent_middle_rms": 0.1997912824580203,
+    "coherent_gain_db": 3.00123073587681,
+    "samples": 240000,
+    "limitation": "Correlated/phase-inverted audio needs listening; no universal no-cancellation claim."
+  },
+  "V05": {
+    "status": "passed_native_only",
+    "onset_sample": 48001,
+    "last_nonzero_sample": 191999,
+    "visual_cut_us": 2000000,
+    "j_lead_us": 1000000,
+    "l_tail_us": 1000000,
+    "windows": [
+      {
+        "window": [
+          0.5,
+          0.7
+        ],
+        "amp_400": 0.20000000094853101,
+        "amp_1000": 1.1388470863874838e-16,
+        "unexpected_1600": 1.0939707154000973e-16,
+        "unexpected_2000": 7.074248979529584e-10
+      },
+      {
+        "window": [
+          1.2,
+          1.4
+        ],
+        "amp_400": 0.2000000002751974,
+        "amp_1000": 0.19999999966433513,
+        "unexpected_1600": 1.0378449210020947e-10,
+        "unexpected_2000": 2.8148416221509595e-09
+      },
+      {
+        "window": [
+          2.5,
+          2.7
+        ],
+        "amp_400": 0.20000000027519677,
+        "amp_1000": 0.1999999996643367,
+        "unexpected_1600": 1.0378534599811395e-10,
+        "unexpected_2000": 2.8148424406836324e-09
+      },
+      {
+        "window": [
+          3.5,
+          3.7
+        ],
+        "amp_400": 3.252188281752251e-16,
+        "amp_1000": 0.20000000039857055,
+        "unexpected_1600": 9.158468295989789e-16,
+        "unexpected_2000": 3.74179677052954e-15
+      },
+      {
+        "window": [
+          4.2,
+          4.4
+        ],
+        "amp_400": 0.0,
+        "amp_1000": 0.0,
+        "unexpected_1600": 0.0,
+        "unexpected_2000": 0.0
+      }
+    ],
+    "subtitle_arithmetic_only_not_product_test": {
+      "source_us": [
+        1200000,
+        1600000
+      ],
+      "audio_source_in_us": 1000000,
+      "audio_timeline_start_us": 1000000,
+      "mapped_timeline_us": [
+        1200000,
+        1600000
+      ],
+      "video_timeline_start_us": 2000000,
+      "video_anchored_wrong_us": [
+        2200000,
+        2600000
+      ]
+    }
+  },
+  "V06": {
+    "status": "failed",
+    "error": "AssertionError: dialogue was attenuated {'window': [3, 3.5], 'music_amp': 0.017319506859891743, 'voice_amp': 0.14142135362412228, 'music_gain_db': -16.812914478038188, 'voice_gain_db': -3.010300117137892}"
+  },
+  "V07": {
+    "status": "passed_native_only",
+    "input": {
+      "input_i": "-31.25",
+      "input_tp": "-27.99",
+      "input_lra": "0.00",
+      "input_thresh": "-41.25",
+      "output_i": "-15.95",
+      "output_tp": "-12.74",
+      "output_lra": "0.00",
+      "output_thresh": "-25.95",
+      "normalization_type": "dynamic",
+      "target_offset": "-0.05"
+    },
+    "pcm_remeasure": {
+      "input_i": "-16.05",
+      "input_tp": "-12.79",
+      "input_lra": "0.00",
+      "input_thresh": "-26.05",
+      "output_i": "-15.96",
+      "output_tp": "-12.74",
+      "output_lra": "0.00",
+      "output_thresh": "-25.96",
+      "normalization_type": "dynamic",
+      "target_offset": "-0.04"
+    },
+    "aac_remeasure": {
+      "input_i": "-16.05",
+      "input_tp": "-12.69",
+      "input_lra": "0.00",
+      "input_thresh": "-26.05",
+      "output_i": "-15.96",
+      "output_tp": "-12.65",
+      "output_lra": "0.00",
+      "output_thresh": "-25.96",
+      "normalization_type": "dynamic",
+      "target_offset": "-0.04"
+    },
+    "pcm_samples": 960000,
+    "aac_decoded_samples": 960000,
+    "pcm_peak": 0.2291056513786316,
+    "aac_peak": 0.232035830616951
+  },
+  "V08": {
+    "status": "passed_native_only",
+    "silence": {
+      "loudness": {
+        "input_i": "-inf",
+        "input_tp": "-inf",
+        "input_lra": "0.00",
+        "input_thresh": "-70.00",
+        "output_i": "-inf",
+        "output_tp": "-inf",
+        "output_lra": "0.00",
+        "output_thresh": "-70.00",
+        "normalization_type": "dynamic",
+        "target_offset": "inf"
+      },
+      "action": "silence_or_below_gate; bypass normalization",
+      "peak": 0.0,
+      "rms": 0.0
+    },
+    "below_gate": {
+      "loudness": {
+        "input_i": "-inf",
+        "input_tp": "-90.00",
+        "input_lra": "0.00",
+        "input_thresh": "-70.00",
+        "output_i": "-inf",
+        "output_tp": "-90.00",
+        "output_lra": "0.00",
+        "output_thresh": "-70.00",
+        "normalization_type": "dynamic",
+        "target_offset": "inf"
+      },
+      "action": "silence_or_below_gate; bypass normalization",
+      "peak": 3.162277789670043e-05,
+      "rms": 2.2360679908403544e-05
+    }
+  },
+  "V09": {
+    "status": "passed_native_only",
+    "individual": [
+      {
+        "input_rate": 32000,
+        "samples": 48000,
+        "amp_400": 0.1999996551684778,
+        "onset_sample": 5927,
+        "last_nonzero_sample": 29925,
+        "expected_range": [
+          5926,
+          29926
+        ]
+      },
+      {
+        "input_rate": 44100,
+        "samples": 48000,
+        "amp_400": 0.19999908866270608,
+        "onset_sample": 5927,
+        "last_nonzero_sample": 29925,
+        "expected_range": [
+          5926,
+          29926
+        ]
+      },
+      {
+        "input_rate": 48000,
+        "samples": 48000,
+        "amp_400": 0.20000000094853101,
+        "onset_sample": 5927,
+        "last_nonzero_sample": 29925,
+        "expected_range": [
+          5926,
+          29926
+        ]
+      },
+      {
+        "input_rate": 96000,
+        "samples": 48000,
+        "amp_400": 0.20000044469264505,
+        "onset_sample": 5926,
+        "last_nonzero_sample": 29925,
+        "expected_range": [
+          5926,
+          29926
+        ]
+      }
+    ],
+    "mixed_samples": 33600,
+    "mixed_amp_400": 0.399998744238186
+  },
+  "V10": {
+    "status": "passed_native_only",
+    "samples": 96000,
+    "unlimited_analytic_peak": 2.4,
+    "peak": 0.949999988079071,
+    "peak_dbfs": -0.4455280032165962,
+    "minimum_10ms_rms": 0.6717514120898569,
+    "limitation": "sample peak only; not AAC true-peak proof"
+  },
+  "V11": {
+    "status": "passed_native_only",
+    "decoded_samples_including_aac_padding": 48000,
+    "peak": 0.0,
+    "rms": 0.0,
+    "output_duration_s": 1.0,
+    "sample_rate": "48000",
+    "channels": 2
+  }
+}

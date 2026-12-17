@@ -1,0 +1,708 @@
+{
+  "probe": "r031-normalization-aac-copy-v1",
+  "script_sha256": "0a22f4c61d60040582711e9d4359454a37bc75ea7bd419e4c2ab144168d32b11",
+  "ffmpeg_version": "ffmpeg version 2026-10-22-git-bf0e831606-full_build-www.gyan.dev Copyright (c) 2000-2026 the FFmpeg developers",
+  "passed": true,
+  "cases": {
+    "linear_copy_5s": {
+      "config": {
+        "mode": "normalize",
+        "target_i_lufs": -16.0,
+        "target_tp_dbtp": -1.5,
+        "target_lra_lu": 11.0,
+        "allow_dynamic": false,
+        "algorithm_version": "bounded_crest_normalizer_v2",
+        "preset_id": "du07_frozen_v1"
+      },
+      "status": "target_met",
+      "mode": "linear_gain",
+      "target_met": true,
+      "failure_reason": null,
+      "outputs_published": true,
+      "attempts_used": 1,
+      "input_samples": 240000,
+      "output_pcm_samples": 240000,
+      "output_aac_decoded_samples": 240000,
+      "output_pcm_sha256": "a5cb2b10563e7a8ac352fc53783feb30143005daba70cd2acfdcb290a925e3db",
+      "output_aac_sha256": "73fdb68f9ada18955b6d63dbd3016208a7a15d61b7202d26a38a413236285283",
+      "pair_manifest_sha256": "81e9e51e6aefa2ee6a22a4f2c1430e81ca3f47e953bb70a0ab5afff08970dd86",
+      "pair_manifest_keys": [
+        "aac",
+        "input_sha256",
+        "pcm",
+        "samples",
+        "schema",
+        "version"
+      ],
+      "final_output": {
+        "pcm_measurement": {
+          "input_i": -15.95,
+          "input_tp": -12.74,
+          "input_lra": 0.0,
+          "input_thresh": -25.95,
+          "target_offset": 0.03,
+          "normalization_type": "dynamic",
+          "normalization_type_interpretation": "loudnorm_measurement_metadata_only",
+          "non_finite_raw": {}
+        },
+        "pcm_checks": {
+          "pcm_i_ok": true,
+          "pcm_tp_ok": true,
+          "pcm_sample_count_ok": true,
+          "all_pcm_checks_ok": true
+        },
+        "pcm_stats": {
+          "samples": 240000,
+          "peak": 0.230427027,
+          "rms": 0.119314844,
+          "crest_db": 5.716779,
+          "left_peak": 0.230427027,
+          "right_peak": 0.230427027,
+          "left_rms": 0.119314844,
+          "right_rms": 0.119314844,
+          "min_10ms_rms": 0.11433149,
+          "digital_silence_10ms_windows": 0,
+          "total_10ms_windows": 999,
+          "non_finite_samples": 0,
+          "stream_sha256": "ce71e0dbf22ae520d9a92525f970c734c9c8eddefe39ca57a5c052e72bb381f7"
+        },
+        "pcm_sha256": "a5cb2b10563e7a8ac352fc53783feb30143005daba70cd2acfdcb290a925e3db",
+        "pcm_stream_sha256": "ce71e0dbf22ae520d9a92525f970c734c9c8eddefe39ca57a5c052e72bb381f7",
+        "pcm_samples": 240000,
+        "aac_measurement": {
+          "input_i": -15.95,
+          "input_tp": -12.62,
+          "input_lra": 0.0,
+          "input_thresh": -25.95,
+          "target_offset": 0.03,
+          "normalization_type": "dynamic",
+          "normalization_type_interpretation": "loudnorm_measurement_metadata_only",
+          "non_finite_raw": {}
+        },
+        "aac_checks": {
+          "aac_i_ok": true,
+          "aac_tp_ok": true,
+          "aac_sample_count_ok": true,
+          "aac_probe_ok": true,
+          "all_target_checks_ok": true,
+          "all_aac_checks_ok": true
+        },
+        "aac_probe": {
+          "audio": {
+            "codec_name": "aac",
+            "sample_rate": 48000,
+            "channels": 2,
+            "channel_layout": "stereo",
+            "duration": 5.0
+          },
+          "format": {
+            "format_name": "mov,mp4,m4a,3gp,3g2,mj2",
+            "duration": 5.0
+          },
+          "checks": {
+            "codec_ok": true,
+            "sample_rate_ok": true,
+            "channels_ok": true,
+            "duration_ok": true,
+            "aac_probe_ok": true
+          }
+        },
+        "aac_stats": {
+          "samples": 240000,
+          "peak": 0.233699411,
+          "rms": 0.119309017,
+          "crest_db": 5.839687,
+          "left_peak": 0.233699411,
+          "right_peak": 0.233699411,
+          "left_rms": 0.119309017,
+          "right_rms": 0.119309017,
+          "min_10ms_rms": 0.113959831,
+          "digital_silence_10ms_windows": 0,
+          "total_10ms_windows": 999,
+          "non_finite_samples": 0,
+          "stream_sha256": "de11764506d445dc4f2eb49d0fa103a2f36bef486713d60d51d01f250b147c1f"
+        },
+        "aac_sha256": "73fdb68f9ada18955b6d63dbd3016208a7a15d61b7202d26a38a413236285283",
+        "aac_decoded_stream_sha256": "de11764506d445dc4f2eb49d0fa103a2f36bef486713d60d51d01f250b147c1f",
+        "aac_samples": 240000,
+        "published": true
+      },
+      "dynamic_processing": {
+        "applied": false,
+        "algorithm": "bounded_crest_normalizer_v2",
+        "mode": "linear_gain",
+        "requires_ui_authorization_for_dynamic_processing": false,
+        "requires_explicit_master_authorization": true,
+        "limiter_parameters": null,
+        "fidelity_claim": "sample_verified_uniform_linear_gain",
+        "reason": "target_met",
+        "linear_max_abs_error": 1.3748e-08,
+        "linear_samples_compared": 240000,
+        "linear_within_tolerance": true,
+        "linear_tolerance": 1e-05,
+        "uniform_gain_db": 15.25,
+        "cumulative_gain_db": 15.25,
+        "max_sample_reduction_db": 0.0,
+        "samples_reduced_gt_0_05db": 0,
+        "sample_fraction_reduced_gt_0_05db": 0.0,
+        "limited_10ms_blocks": 0,
+        "total_10ms_blocks_two_channels": 1000
+      },
+      "copy_audit": {
+        "source_m4a": {
+          "bytes": 111751,
+          "sha256": "73fdb68f9ada18955b6d63dbd3016208a7a15d61b7202d26a38a413236285283",
+          "audio": {
+            "codec_name": "aac",
+            "sample_rate": "48000",
+            "channels": 2,
+            "initial_padding": 1024,
+            "duration_ts": 240000,
+            "nb_read_frames": "235"
+          },
+          "packet_count": 236,
+          "first_pts": -1024,
+          "first_side": {
+            "skip_samples": 1024,
+            "discard_padding": 0
+          },
+          "last_side": {
+            "skip_samples": 0,
+            "discard_padding": 640
+          },
+          "decoded_samples": 240000,
+          "decoded_pcm_sha256": "de11764506d445dc4f2eb49d0fa103a2f36bef486713d60d51d01f250b147c1f",
+          "loudnorm": {
+            "input_i": "-15.95",
+            "input_tp": "-12.62",
+            "input_lra": "0.00",
+            "input_thresh": "-25.95",
+            "output_i": "-16.03",
+            "output_tp": "-12.65",
+            "output_lra": "0.00",
+            "output_thresh": "-26.03",
+            "normalization_type": "dynamic",
+            "target_offset": "0.03"
+          }
+        },
+        "final_mp4": {
+          "bytes": 122559,
+          "sha256": "25cfc776610e1f7e055a6ccc81446a7024ed640e40edba193e20d516070a27bc",
+          "audio": {
+            "codec_name": "aac",
+            "sample_rate": "48000",
+            "channels": 2,
+            "initial_padding": 1024,
+            "duration_ts": 240000,
+            "nb_read_frames": "235"
+          },
+          "video": {
+            "codec_name": "h264",
+            "pix_fmt": "yuv420p",
+            "width": 1280,
+            "height": 720,
+            "r_frame_rate": "30/1",
+            "nb_read_frames": "150"
+          },
+          "packet_count": 236,
+          "first_pts": -1024,
+          "last_pts": 239616,
+          "pts_gaps": [],
+          "first_side": {
+            "skip_samples": 1024,
+            "discard_padding": 0
+          },
+          "last_side": {
+            "skip_samples": 0,
+            "discard_padding": 640
+          },
+          "expected_discard_padding": 640,
+          "decoded_samples": 240000,
+          "decoded_pcm_sha256": "de11764506d445dc4f2eb49d0fa103a2f36bef486713d60d51d01f250b147c1f",
+          "decoded_max_abs_diff_vs_m4a": 0.0,
+          "loudnorm": {
+            "input_i": "-15.95",
+            "input_tp": "-12.62",
+            "input_lra": "0.00",
+            "input_thresh": "-25.95",
+            "output_i": "-16.03",
+            "output_tp": "-12.65",
+            "output_lra": "0.00",
+            "output_thresh": "-26.03",
+            "normalization_type": "dynamic",
+            "target_offset": "0.03"
+          }
+        },
+        "checks": {
+          "m4a_decoded_exact_samples": true,
+          "mp4_decoded_exact_samples": true,
+          "mp4_audio_codec_aac_48k_stereo": true,
+          "mp4_video_h264_yuv420p_1280x720_30fps": true,
+          "decoded_pcm_bit_exact_m4a_vs_mp4": true,
+          "mp4_packet_count_ceilN_1024_plus_priming": true,
+          "mp4_first_pts_minus1024": true,
+          "mp4_data_pts_step_1024_contiguous": true,
+          "mp4_all_durations_1024": true,
+          "mp4_first_skip_samples_1024": true,
+          "mp4_last_discard_padding_exact": true,
+          "mp4_audio_duration_ts_exact": true,
+          "mp4_initial_padding_1024": true,
+          "loudness_m4a_vs_mp4_eq_within_0.01lu": true,
+          "true_peak_m4a_vs_mp4_eq_within_0.01db": true
+        },
+        "passed": true
+      }
+    },
+    "dynamic_denied_4s": {
+      "config": {
+        "mode": "normalize",
+        "target_i_lufs": -16.0,
+        "target_tp_dbtp": -1.5,
+        "target_lra_lu": 11.0,
+        "allow_dynamic": false,
+        "algorithm_version": "bounded_crest_normalizer_v2",
+        "preset_id": "du07_frozen_v1"
+      },
+      "status": "authorization_required",
+      "mode": "none",
+      "target_met": false,
+      "failure_reason": "dynamic_processing_not_authorized",
+      "outputs_published": false,
+      "attempts_used": 0,
+      "input_samples": 192000,
+      "output_pcm_samples": null,
+      "pcm_output_is_none": true,
+      "aac_output_is_none": true,
+      "pair_manifest_is_none": true,
+      "mode_selection": {
+        "gain_required_db": 5.65,
+        "predicted_linear_tp_dbtp": 4.03,
+        "linear_feasible": false,
+        "allow_dynamic": false,
+        "requested_mode": "bounded_dynamic_crest",
+        "rule": "linear iff gain_required in [-24,+36] dB and predicted_tp <= -1.5 dBTP"
+      },
+      "dynamic_processing": {
+        "applied": false,
+        "algorithm": "bounded_crest_normalizer_v2",
+        "mode": "none",
+        "requires_ui_authorization_for_dynamic_processing": true,
+        "requires_explicit_master_authorization": true,
+        "limiter_parameters": null,
+        "fidelity_claim": "rejected_before_dynamic_render_authorization_required",
+        "reason": "dynamic_processing_not_authorized",
+        "requested_mode": "bounded_dynamic_crest"
+      },
+      "workdir_entries_after": [],
+      "checks": {
+        "status_authorization_required": true,
+        "failure_reason_dynamic_processing_not_authorized": true,
+        "target_not_met": true,
+        "no_outputs_published": true,
+        "no_output_files_in_workdir": true,
+        "no_attempts": true
+      },
+      "passed": true
+    },
+    "dynamic_authorized_20s": {
+      "config": {
+        "mode": "normalize",
+        "target_i_lufs": -16.0,
+        "target_tp_dbtp": -1.5,
+        "target_lra_lu": 11.0,
+        "allow_dynamic": true,
+        "algorithm_version": "bounded_crest_normalizer_v2",
+        "preset_id": "du07_frozen_v1"
+      },
+      "status": "target_met",
+      "mode": "bounded_dynamic_crest",
+      "target_met": true,
+      "failure_reason": null,
+      "outputs_published": true,
+      "attempts_used": 5,
+      "input_samples": 960000,
+      "output_pcm_samples": 960000,
+      "output_aac_decoded_samples": 960000,
+      "output_pcm_sha256": "a031554303308fb5cdfd9f228cc2a4bc9f65e9e679795eaac1dc07bba0025a70",
+      "output_aac_sha256": "4fb6799215021b6557f15ca22bb54c5a46b7b8468b9c6bd2932ab8b3d734a575",
+      "pair_manifest_keys": [
+        "aac",
+        "input_sha256",
+        "pcm",
+        "samples",
+        "schema",
+        "version"
+      ],
+      "final_output": {
+        "pcm_measurement": {
+          "input_i": -16.06,
+          "input_tp": -1.65,
+          "input_lra": 0.1,
+          "input_thresh": -26.06,
+          "target_offset": 0.02,
+          "normalization_type": "dynamic",
+          "normalization_type_interpretation": "loudnorm_measurement_metadata_only",
+          "non_finite_raw": {}
+        },
+        "pcm_checks": {
+          "pcm_i_ok": true,
+          "pcm_tp_ok": true,
+          "pcm_sample_count_ok": true,
+          "all_pcm_checks_ok": true
+        },
+        "pcm_stats": {
+          "samples": 960000,
+          "peak": 0.794328213,
+          "rms": 0.118658028,
+          "crest_db": 16.514057,
+          "left_peak": 0.794328213,
+          "right_peak": 0.794328213,
+          "left_rms": 0.118658028,
+          "right_rms": 0.118658028,
+          "min_10ms_rms": 0.041510681,
+          "digital_silence_10ms_windows": 0,
+          "total_10ms_windows": 3999,
+          "non_finite_samples": 0,
+          "stream_sha256": "3f1b8b95415472fb91ec1511e3dc1601bab74d3ad2b3f4704878fccb5d05ba86"
+        },
+        "pcm_sha256": "a031554303308fb5cdfd9f228cc2a4bc9f65e9e679795eaac1dc07bba0025a70",
+        "pcm_stream_sha256": "3f1b8b95415472fb91ec1511e3dc1601bab74d3ad2b3f4704878fccb5d05ba86",
+        "pcm_samples": 960000,
+        "aac_measurement": {
+          "input_i": -16.06,
+          "input_tp": -1.72,
+          "input_lra": 0.1,
+          "input_thresh": -26.06,
+          "target_offset": 0.02,
+          "normalization_type": "dynamic",
+          "normalization_type_interpretation": "loudnorm_measurement_metadata_only",
+          "non_finite_raw": {}
+        },
+        "aac_checks": {
+          "aac_i_ok": true,
+          "aac_tp_ok": true,
+          "aac_sample_count_ok": true,
+          "aac_probe_ok": true,
+          "all_target_checks_ok": true,
+          "all_aac_checks_ok": true
+        },
+        "aac_probe": {
+          "audio": {
+            "codec_name": "aac",
+            "sample_rate": 48000,
+            "channels": 2,
+            "channel_layout": "stereo",
+            "duration": 20.0
+          },
+          "format": {
+            "format_name": "mov,mp4,m4a,3gp,3g2,mj2",
+            "duration": 20.0
+          },
+          "checks": {
+            "codec_ok": true,
+            "sample_rate_ok": true,
+            "channels_ok": true,
+            "duration_ok": true,
+            "aac_probe_ok": true
+          }
+        },
+        "aac_stats": {
+          "samples": 960000,
+          "peak": 0.806372285,
+          "rms": 0.118653519,
+          "crest_db": 16.645099,
+          "left_peak": 0.806372285,
+          "right_peak": 0.806080818,
+          "left_rms": 0.118653496,
+          "right_rms": 0.118653541,
+          "min_10ms_rms": 0.041444779,
+          "digital_silence_10ms_windows": 0,
+          "total_10ms_windows": 3999,
+          "non_finite_samples": 0,
+          "stream_sha256": "3a5c93b280c7dcf318ff8c75547a2f40cb381f4893633e90db6e54039e216210"
+        },
+        "aac_sha256": "4fb6799215021b6557f15ca22bb54c5a46b7b8468b9c6bd2932ab8b3d734a575",
+        "aac_decoded_stream_sha256": "3a5c93b280c7dcf318ff8c75547a2f40cb381f4893633e90db6e54039e216210",
+        "aac_samples": 960000,
+        "published": true
+      },
+      "dynamic_processing": {
+        "applied": true,
+        "algorithm": "bounded_crest_normalizer_v2",
+        "mode": "bounded_dynamic_crest",
+        "requires_ui_authorization_for_dynamic_processing": true,
+        "requires_explicit_master_authorization": true,
+        "limiter_parameters": {
+          "type": "sample_peak_lookahead_limiter_alimiter",
+          "ceiling_dbfs": -2.0,
+          "ceiling_linear": 0.794328234724,
+          "attack_ms": 1.0,
+          "release_ms": 25.0,
+          "level": 0,
+          "latency": 1,
+          "asc": 0
+        },
+        "fidelity_claim": "dynamic_limiting_side_effects_reported",
+        "reason": "target_met",
+        "notes": "sample_peak_limiter_not_universal_true_peak_guarantee",
+        "cumulative_gain_db": 30.46,
+        "input_sample_crest_db": 32.8909,
+        "output_sample_crest_db": 16.514057,
+        "input_rms_dbfs": -34.781658,
+        "output_rms_dbfs": -18.514057,
+        "input_peak_dbfs": -1.890758,
+        "output_peak_dbfs": -2.0,
+        "ideal_linear_peak_dbfs": 28.569242,
+        "input_lra_raw_lu": 2.9,
+        "output_lra_raw_lu": 0.1,
+        "max_sample_reduction_db": 30.569242,
+        "samples_reduced_gt_0_05db": 26634,
+        "sample_fraction_reduced_gt_0_05db": 0.013871875,
+        "limited_10ms_blocks": 40,
+        "total_10ms_blocks_two_channels": 4000,
+        "mode_selection_requested": "bounded_dynamic_crest"
+      },
+      "copy_audit": {
+        "source_m4a": {
+          "bytes": 474208,
+          "sha256": "4fb6799215021b6557f15ca22bb54c5a46b7b8468b9c6bd2932ab8b3d734a575",
+          "audio": {
+            "codec_name": "aac",
+            "sample_rate": "48000",
+            "channels": 2,
+            "initial_padding": 1024,
+            "duration_ts": 960000,
+            "nb_read_frames": "938"
+          },
+          "packet_count": 939,
+          "first_pts": -1024,
+          "first_side": {
+            "skip_samples": 1024,
+            "discard_padding": 0
+          },
+          "last_side": {
+            "skip_samples": 0,
+            "discard_padding": 512
+          },
+          "decoded_samples": 960000,
+          "decoded_pcm_sha256": "3a5c93b280c7dcf318ff8c75547a2f40cb381f4893633e90db6e54039e216210",
+          "loudnorm": {
+            "input_i": "-16.06",
+            "input_tp": "-1.72",
+            "input_lra": "0.10",
+            "input_thresh": "-26.06",
+            "output_i": "-16.02",
+            "output_tp": "-1.58",
+            "output_lra": "0.10",
+            "output_thresh": "-26.02",
+            "normalization_type": "dynamic",
+            "target_offset": "0.02"
+          }
+        },
+        "final_mp4": {
+          "bytes": 513076,
+          "sha256": "78c6dc406b8f9ac0addb0f89fcec95507b94abd2785bc8adc010923519386b85",
+          "audio": {
+            "codec_name": "aac",
+            "sample_rate": "48000",
+            "channels": 2,
+            "initial_padding": 1024,
+            "duration_ts": 960000,
+            "nb_read_frames": "938"
+          },
+          "video": {
+            "codec_name": "h264",
+            "pix_fmt": "yuv420p",
+            "width": 1280,
+            "height": 720,
+            "r_frame_rate": "30/1",
+            "nb_read_frames": "600"
+          },
+          "packet_count": 939,
+          "first_pts": -1024,
+          "last_pts": 959488,
+          "pts_gaps": [],
+          "first_side": {
+            "skip_samples": 1024,
+            "discard_padding": 0
+          },
+          "last_side": {
+            "skip_samples": 0,
+            "discard_padding": 512
+          },
+          "expected_discard_padding": 512,
+          "decoded_samples": 960000,
+          "decoded_pcm_sha256": "3a5c93b280c7dcf318ff8c75547a2f40cb381f4893633e90db6e54039e216210",
+          "decoded_max_abs_diff_vs_m4a": 0.0,
+          "loudnorm": {
+            "input_i": "-16.06",
+            "input_tp": "-1.72",
+            "input_lra": "0.10",
+            "input_thresh": "-26.06",
+            "output_i": "-16.02",
+            "output_tp": "-1.58",
+            "output_lra": "0.10",
+            "output_thresh": "-26.02",
+            "normalization_type": "dynamic",
+            "target_offset": "0.02"
+          }
+        },
+        "checks": {
+          "m4a_decoded_exact_samples": true,
+          "mp4_decoded_exact_samples": true,
+          "mp4_audio_codec_aac_48k_stereo": true,
+          "mp4_video_h264_yuv420p_1280x720_30fps": true,
+          "decoded_pcm_bit_exact_m4a_vs_mp4": true,
+          "mp4_packet_count_ceilN_1024_plus_priming": true,
+          "mp4_first_pts_minus1024": true,
+          "mp4_data_pts_step_1024_contiguous": true,
+          "mp4_all_durations_1024": true,
+          "mp4_first_skip_samples_1024": true,
+          "mp4_last_discard_padding_exact": true,
+          "mp4_audio_duration_ts_exact": true,
+          "mp4_initial_padding_1024": true,
+          "loudness_m4a_vs_mp4_eq_within_0.01lu": true,
+          "true_peak_m4a_vs_mp4_eq_within_0.01db": true
+        },
+        "passed": true
+      },
+      "checks": {
+        "status_target_met": true,
+        "mode_bounded_dynamic_crest": true,
+        "outputs_published": true,
+        "attempts_within_1_to_6": true,
+        "exact_960000_samples": true,
+        "copy_passed": true
+      },
+      "passed": true
+    }
+  },
+  "commands": [
+    {
+      "argv": [
+        "ffmpeg",
+        "-nostdin",
+        "-v",
+        "error",
+        "-xerror",
+        "-y",
+        "-f",
+        "lavfi",
+        "-i",
+        "color=c=red:s=1280x720:r=30:d=5.0",
+        "-an",
+        "-c:v",
+        "libx264",
+        "-preset",
+        "veryfast",
+        "-crf",
+        "20",
+        "-bf",
+        "0",
+        "-pix_fmt",
+        "yuv420p",
+        "-video_track_timescale",
+        "30000",
+        "C:\\Users\\lpp\\AppData\\Local\\Temp\\opencode\\AIclip-du07-r031-20261216\\runtime\\r031-20261216\\normalization-probe-01\\base-240000.mov"
+      ],
+      "cwd": "C:\\Users\\lpp\\AppData\\Local\\Temp\\opencode\\AIclip-du07-r031-20261216\\runtime\\r031-20261216\\normalization-probe-01",
+      "returncode": 0,
+      "stderr_tail": ""
+    },
+    {
+      "argv": [
+        "ffmpeg",
+        "-nostdin",
+        "-v",
+        "error",
+        "-xerror",
+        "-y",
+        "-i",
+        "C:\\Users\\lpp\\AppData\\Local\\Temp\\opencode\\AIclip-du07-r031-20261216\\runtime\\r031-20261216\\normalization-probe-01\\base-240000.mov",
+        "-i",
+        "C:\\Users\\lpp\\AppData\\Local\\Temp\\opencode\\AIclip-du07-r031-20261216\\runtime\\r031-20261216\\normalization-probe-01\\work-a-linear\\.audio-versions\\4e5f76190dd048a99f8588de78986148\\aac.m4a",
+        "-map",
+        "0:v:0",
+        "-map",
+        "1:a:0",
+        "-c:v",
+        "copy",
+        "-c:a",
+        "copy",
+        "-movflags",
+        "+faststart",
+        "-video_track_timescale",
+        "30000",
+        "-t",
+        "5.000000",
+        "C:\\Users\\lpp\\AppData\\Local\\Temp\\opencode\\AIclip-du07-r031-20261216\\runtime\\r031-20261216\\normalization-probe-01\\final-linear.mp4"
+      ],
+      "cwd": "C:\\Users\\lpp\\AppData\\Local\\Temp\\opencode\\AIclip-du07-r031-20261216\\runtime\\r031-20261216\\normalization-probe-01",
+      "returncode": 0,
+      "stderr_tail": ""
+    },
+    {
+      "argv": [
+        "ffmpeg",
+        "-nostdin",
+        "-v",
+        "error",
+        "-xerror",
+        "-y",
+        "-f",
+        "lavfi",
+        "-i",
+        "color=c=red:s=1280x720:r=30:d=20.0",
+        "-an",
+        "-c:v",
+        "libx264",
+        "-preset",
+        "veryfast",
+        "-crf",
+        "20",
+        "-bf",
+        "0",
+        "-pix_fmt",
+        "yuv420p",
+        "-video_track_timescale",
+        "30000",
+        "C:\\Users\\lpp\\AppData\\Local\\Temp\\opencode\\AIclip-du07-r031-20261216\\runtime\\r031-20261216\\normalization-probe-01\\base-960000.mov"
+      ],
+      "cwd": "C:\\Users\\lpp\\AppData\\Local\\Temp\\opencode\\AIclip-du07-r031-20261216\\runtime\\r031-20261216\\normalization-probe-01",
+      "returncode": 0,
+      "stderr_tail": ""
+    },
+    {
+      "argv": [
+        "ffmpeg",
+        "-nostdin",
+        "-v",
+        "error",
+        "-xerror",
+        "-y",
+        "-i",
+        "C:\\Users\\lpp\\AppData\\Local\\Temp\\opencode\\AIclip-du07-r031-20261216\\runtime\\r031-20261216\\normalization-probe-01\\base-960000.mov",
+        "-i",
+        "C:\\Users\\lpp\\AppData\\Local\\Temp\\opencode\\AIclip-du07-r031-20261216\\runtime\\r031-20261216\\normalization-probe-01\\work-c-dynamic-authorized\\.audio-versions\\4c69d1e3148b4efe9c9c14cdfe2b688c\\aac.m4a",
+        "-map",
+        "0:v:0",
+        "-map",
+        "1:a:0",
+        "-c:v",
+        "copy",
+        "-c:a",
+        "copy",
+        "-movflags",
+        "+faststart",
+        "-video_track_timescale",
+        "30000",
+        "-t",
+        "20.000000",
+        "C:\\Users\\lpp\\AppData\\Local\\Temp\\opencode\\AIclip-du07-r031-20261216\\runtime\\r031-20261216\\normalization-probe-01\\final-dynamic.mp4"
+      ],
+      "cwd": "C:\\Users\\lpp\\AppData\\Local\\Temp\\opencode\\AIclip-du07-r031-20261216\\runtime\\r031-20261216\\normalization-probe-01",
+      "returncode": 0,
+      "stderr_tail": ""
+    }
+  ]
+}

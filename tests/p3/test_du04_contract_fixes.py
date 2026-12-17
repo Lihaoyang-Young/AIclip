@@ -251,7 +251,7 @@ def _persist_timeline(app: Any, project_id: str, timeline: Timeline) -> None:
         app.state.timeline_service.validate(
             timeline, app.state.timeline_service._assets(connection, owner_id, project_id),
         )
-        payload = _json_dumps(timeline.model_dump(mode="json"))
+        payload = app.state.timeline_service._timeline_serialized(timeline)
         ref = app.state.timeline_service._ref(timeline.revision, timeline)
         now = _now_text()
         connection.execute(

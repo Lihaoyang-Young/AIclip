@@ -78,7 +78,7 @@ class LegacySubtitleRestorer:
                 raise ServiceError(409, "approval_required", "请先在素材准备确认开剪，再恢复旧计划字幕")
             input_data = {
                 "edit_plan_ref": edit_ref, "analysis_settings": state.get("analysis_settings", {}),
-                "timeline_ref": ref, "timeline": timeline.model_dump(mode="json"),
+                "timeline_ref": ref, "timeline": self.timelines._timeline_payload(timeline),
                 "approval_id": approval["approval_id"],
             }
             project_revision = project["project_revision"]

@@ -1,0 +1,200 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="8" skipped="0" tests="22" time="35.750" timestamp="2026-12-16T12:22:51.877759+08:00" hostname="RedmiBook14pro2026"><testcase classname="docs.evidence.DU-07.dsp-r2-fixes-20261216.test_extra" name="test_source_named_lock_is_never_deleted" time="0.253"><failure message="AssertionError: {'error': 'media_unreadable', 'existed_before': True, 'exists_after': False, 'source_sha_before': '8e8b2d404928267316819964b8ba4fd3443def388e333aaaf036b91b0b947392', ...}&#10;assert (False)&#10; +  where False = exists()&#10; +    where exists = WindowsPath('C:/Users/lpp/AppData/Local/Temp/opencode/AIclip-recovery-du07-r2fix-20261216/runtime/dsp-r2-fixes-20261216/baseline-red-01/test_source_named_lock_is_neve0/work/.audio.lock').exists">tmp_path = WindowsPath('C:/Users/lpp/AppData/Local/Temp/opencode/AIclip-recovery-du07-r2fix-20261216/runtime/dsp-r2-fixes-20261216/baseline-red-01/test_source_named_lock_is_neve0')
+
+    def test_source_named_lock_is_never_deleted(tmp_path):
+        work = tmp_path / "work"
+        work.mkdir()
+        source = media(work / ".audio.lock")
+        before = sha(source)
+        error = None
+        try:
+            dsp.normalize_audio(source, work, CONFIG)
+        except dsp.AudioDspError as exc:
+            error = exc.code
+        facts = dict(error=error, existed_before=True, exists_after=source.exists(),
+                     source_sha_before=before, source_sha_after=sha(source) if source.exists() else None)
+        emit("R2-lock-name-source", **facts)
+&gt;       assert source.exists() and sha(source) == before, facts
+E       AssertionError: {'error': 'media_unreadable', 'existed_before': True, 'exists_after': False, 'source_sha_before': '8e8b2d404928267316819964b8ba4fd3443def388e333aaaf036b91b0b947392', ...}
+E       assert (False)
+E        +  where False = exists()
+E        +    where exists = WindowsPath('C:/Users/lpp/AppData/Local/Temp/opencode/AIclip-recovery-du07-r2fix-20261216/runtime/dsp-r2-fixes-20261216/baseline-red-01/test_source_named_lock_is_neve0/work/.audio.lock').exists
+
+docs\evidence\DU-07\dsp-r2-fixes-20261216\test_extra.py:103: AssertionError</failure></testcase><testcase classname="docs.evidence.DU-07.dsp-r2-fixes-20261216.test_extra" name="test_existing_lock_path_content_is_never_deleted" time="1.496"><failure message="AssertionError: {'error': None, 'status': 'target_met', 'original_file_exists': False, 'original_file_kept': False}&#10;assert False">tmp_path = WindowsPath('C:/Users/lpp/AppData/Local/Temp/opencode/AIclip-recovery-du07-r2fix-20261216/runtime/dsp-r2-fixes-20261216/baseline-red-01/test_existing_lock_path_conten0')
+
+    def test_existing_lock_path_content_is_never_deleted(tmp_path):
+        source = media(tmp_path / "source.wav")
+        work = tmp_path / "work"
+        work.mkdir()
+        artifact = work / ".audio.lock"
+        artifact.write_bytes(b"retained-user-file-do-not-delete")
+        result, error = None, None
+        try:
+            result = dsp.normalize_audio(source, work, CONFIG)
+        except dsp.AudioDspError as exc:
+            error = exc.code
+        facts = dict(error=error, status=result.status if result else None,
+                     original_file_exists=artifact.exists(),
+                     original_file_kept=artifact.exists() and artifact.read_bytes() == b"retained-user-file-do-not-delete")
+        emit("R2-lock-name-existing", **facts)
+&gt;       assert facts["original_file_kept"], facts
+E       AssertionError: {'error': None, 'status': 'target_met', 'original_file_exists': False, 'original_file_kept': False}
+E       assert False
+
+docs\evidence\DU-07\dsp-r2-fixes-20261216\test_extra.py:121: AssertionError</failure></testcase><testcase classname="docs.evidence.DU-07.dsp-r2-fixes-20261216.test_extra" name="test_resolver_rejects_corruption_not_only_length[wrong_hash]" time="1.621"><failure message="AssertionError: assert (None == 'invalid_pair_reference')">published = (WindowsPath('C:/Users/lpp/AppData/Local/Temp/opencode/AIclip-recovery-du07-r2fix-20261216/runtime/dsp-r2-fixes-202612...71ffc05df11b109040c65093c2b28758e6841faf57155781', '3cf39b795b5ae6ccabae24660da8d68ddd25a6799eb12452bb83be46b73e6b6b'))
+mutation = 'wrong_hash'
+
+    @pytest.mark.parametrize("mutation", ["wrong_hash", "missing_hash", "same_size_corrupt_media", "wrong_samples"])
+    def test_resolver_rejects_corruption_not_only_length(published, mutation):
+        source, work, old, raw, hashes = published
+        data = json.loads(raw)
+        if mutation == "wrong_hash":
+            data["pcm"]["sha256"] = "0"*64
+        elif mutation == "missing_hash":
+            data["aac"].pop("sha256")
+        elif mutation == "wrong_samples":
+            data["samples"] = False
+        else:
+            with old.pcm_output.open("r+b") as f:
+                f.write(b"DEAD")
+        if mutation != "same_size_corrupt_media":
+            old.pair_manifest.write_text(json.dumps(data), encoding="utf-8")
+        accepted, error = None, None
+        try:
+            pair = dsp.resolve_audio_pair(old.pair_manifest)
+            accepted = [p.name for p in pair]
+        except dsp.AudioDspValidationError as exc:
+            error = exc.code
+        emit("R2-resolver-" + mutation, accepted_pair=accepted, error=error,
+             recorded_pcm_hash=data["pcm"].get("sha256"), actual_pcm_hash=sha(old.pcm_output))
+&gt;       assert error == "invalid_pair_reference" and accepted is None
+E       AssertionError: assert (None == 'invalid_pair_reference')
+
+docs\evidence\DU-07\dsp-r2-fixes-20261216\test_extra.py:147: AssertionError</failure></testcase><testcase classname="docs.evidence.DU-07.dsp-r2-fixes-20261216.test_extra" name="test_resolver_rejects_corruption_not_only_length[missing_hash]" time="1.466"><failure message="AssertionError: assert (None == 'invalid_pair_reference')">published = (WindowsPath('C:/Users/lpp/AppData/Local/Temp/opencode/AIclip-recovery-du07-r2fix-20261216/runtime/dsp-r2-fixes-202612...71ffc05df11b109040c65093c2b28758e6841faf57155781', '3cf39b795b5ae6ccabae24660da8d68ddd25a6799eb12452bb83be46b73e6b6b'))
+mutation = 'missing_hash'
+
+    @pytest.mark.parametrize("mutation", ["wrong_hash", "missing_hash", "same_size_corrupt_media", "wrong_samples"])
+    def test_resolver_rejects_corruption_not_only_length(published, mutation):
+        source, work, old, raw, hashes = published
+        data = json.loads(raw)
+        if mutation == "wrong_hash":
+            data["pcm"]["sha256"] = "0"*64
+        elif mutation == "missing_hash":
+            data["aac"].pop("sha256")
+        elif mutation == "wrong_samples":
+            data["samples"] = False
+        else:
+            with old.pcm_output.open("r+b") as f:
+                f.write(b"DEAD")
+        if mutation != "same_size_corrupt_media":
+            old.pair_manifest.write_text(json.dumps(data), encoding="utf-8")
+        accepted, error = None, None
+        try:
+            pair = dsp.resolve_audio_pair(old.pair_manifest)
+            accepted = [p.name for p in pair]
+        except dsp.AudioDspValidationError as exc:
+            error = exc.code
+        emit("R2-resolver-" + mutation, accepted_pair=accepted, error=error,
+             recorded_pcm_hash=data["pcm"].get("sha256"), actual_pcm_hash=sha(old.pcm_output))
+&gt;       assert error == "invalid_pair_reference" and accepted is None
+E       AssertionError: assert (None == 'invalid_pair_reference')
+
+docs\evidence\DU-07\dsp-r2-fixes-20261216\test_extra.py:147: AssertionError</failure></testcase><testcase classname="docs.evidence.DU-07.dsp-r2-fixes-20261216.test_extra" name="test_resolver_rejects_corruption_not_only_length[same_size_corrupt_media]" time="1.545"><failure message="AssertionError: assert (None == 'invalid_pair_reference')">published = (WindowsPath('C:/Users/lpp/AppData/Local/Temp/opencode/AIclip-recovery-du07-r2fix-20261216/runtime/dsp-r2-fixes-202612...71ffc05df11b109040c65093c2b28758e6841faf57155781', '3cf39b795b5ae6ccabae24660da8d68ddd25a6799eb12452bb83be46b73e6b6b'))
+mutation = 'same_size_corrupt_media'
+
+    @pytest.mark.parametrize("mutation", ["wrong_hash", "missing_hash", "same_size_corrupt_media", "wrong_samples"])
+    def test_resolver_rejects_corruption_not_only_length(published, mutation):
+        source, work, old, raw, hashes = published
+        data = json.loads(raw)
+        if mutation == "wrong_hash":
+            data["pcm"]["sha256"] = "0"*64
+        elif mutation == "missing_hash":
+            data["aac"].pop("sha256")
+        elif mutation == "wrong_samples":
+            data["samples"] = False
+        else:
+            with old.pcm_output.open("r+b") as f:
+                f.write(b"DEAD")
+        if mutation != "same_size_corrupt_media":
+            old.pair_manifest.write_text(json.dumps(data), encoding="utf-8")
+        accepted, error = None, None
+        try:
+            pair = dsp.resolve_audio_pair(old.pair_manifest)
+            accepted = [p.name for p in pair]
+        except dsp.AudioDspValidationError as exc:
+            error = exc.code
+        emit("R2-resolver-" + mutation, accepted_pair=accepted, error=error,
+             recorded_pcm_hash=data["pcm"].get("sha256"), actual_pcm_hash=sha(old.pcm_output))
+&gt;       assert error == "invalid_pair_reference" and accepted is None
+E       AssertionError: assert (None == 'invalid_pair_reference')
+
+docs\evidence\DU-07\dsp-r2-fixes-20261216\test_extra.py:147: AssertionError</failure></testcase><testcase classname="docs.evidence.DU-07.dsp-r2-fixes-20261216.test_extra" name="test_resolver_rejects_corruption_not_only_length[wrong_samples]" time="1.634"><failure message="AssertionError: assert (None == 'invalid_pair_reference')">published = (WindowsPath('C:/Users/lpp/AppData/Local/Temp/opencode/AIclip-recovery-du07-r2fix-20261216/runtime/dsp-r2-fixes-202612...71ffc05df11b109040c65093c2b28758e6841faf57155781', '3cf39b795b5ae6ccabae24660da8d68ddd25a6799eb12452bb83be46b73e6b6b'))
+mutation = 'wrong_samples'
+
+    @pytest.mark.parametrize("mutation", ["wrong_hash", "missing_hash", "same_size_corrupt_media", "wrong_samples"])
+    def test_resolver_rejects_corruption_not_only_length(published, mutation):
+        source, work, old, raw, hashes = published
+        data = json.loads(raw)
+        if mutation == "wrong_hash":
+            data["pcm"]["sha256"] = "0"*64
+        elif mutation == "missing_hash":
+            data["aac"].pop("sha256")
+        elif mutation == "wrong_samples":
+            data["samples"] = False
+        else:
+            with old.pcm_output.open("r+b") as f:
+                f.write(b"DEAD")
+        if mutation != "same_size_corrupt_media":
+            old.pair_manifest.write_text(json.dumps(data), encoding="utf-8")
+        accepted, error = None, None
+        try:
+            pair = dsp.resolve_audio_pair(old.pair_manifest)
+            accepted = [p.name for p in pair]
+        except dsp.AudioDspValidationError as exc:
+            error = exc.code
+        emit("R2-resolver-" + mutation, accepted_pair=accepted, error=error,
+             recorded_pcm_hash=data["pcm"].get("sha256"), actual_pcm_hash=sha(old.pcm_output))
+&gt;       assert error == "invalid_pair_reference" and accepted is None
+E       AssertionError: assert (None == 'invalid_pair_reference')
+
+docs\evidence\DU-07\dsp-r2-fixes-20261216\test_extra.py:147: AssertionError</failure></testcase><testcase classname="docs.evidence.DU-07.dsp-r2-fixes-20261216.test_extra" name="test_resolver_obvious_bad_reference_rejected[oversize]" time="1.554" /><testcase classname="docs.evidence.DU-07.dsp-r2-fixes-20261216.test_extra" name="test_resolver_obvious_bad_reference_rejected[traversal]" time="1.442" /><testcase classname="docs.evidence.DU-07.dsp-r2-fixes-20261216.test_extra" name="test_resolver_obvious_bad_reference_rejected[absolute_version]" time="1.578" /><testcase classname="docs.evidence.DU-07.dsp-r2-fixes-20261216.test_extra" name="test_resolver_obvious_bad_reference_rejected[wrong_bytes]" time="1.526" /><testcase classname="docs.evidence.DU-07.dsp-r2-fixes-20261216.test_extra" name="test_logical_aac_hint_cannot_alias_commit_reference" time="1.467"><failure message="assert b'{&quot;schema&quot;:&quot;...46b73e6b6b&quot;}}' == b'legacy-succ...egal-aac-hint'&#10;  &#10;  At index 0 diff: b'{' != b'l'&#10;  Use -v to get more diff">tmp_path = WindowsPath('C:/Users/lpp/AppData/Local/Temp/opencode/AIclip-recovery-du07-r2fix-20261216/runtime/dsp-r2-fixes-20261216/baseline-red-01/test_logical_aac_hint_cannot_a0')
+
+    def test_logical_aac_hint_cannot_alias_commit_reference(tmp_path):
+        source = media(tmp_path / "source.wav")
+        work = tmp_path / "work"
+        work.mkdir()
+        pcm = work / "logical.wav"
+        aac = work / "logical.wav.pair.json"
+        aac.write_bytes(b"legacy-success-at-legal-aac-hint")
+        result, error = None, None
+        try:
+            result = dsp.normalize_audio(source, work, CONFIG, output_pcm_path=pcm, output_aac_path=aac)
+        except dsp.AudioDspError as exc:
+            error = exc.code
+        emit("R2-logical-reference-alias", error=error, status=result.status if result else None,
+             old_hint_kept=aac.read_bytes() == b"legacy-success-at-legal-aac-hint")
+&gt;       assert aac.read_bytes() == b"legacy-success-at-legal-aac-hint"
+E       assert b'{"schema":"...46b73e6b6b"}}' == b'legacy-succ...egal-aac-hint'
+E         
+E         At index 0 diff: b'{' != b'l'
+E         Use -v to get more diff
+
+docs\evidence\DU-07\dsp-r2-fixes-20261216\test_extra.py:184: AssertionError</failure></testcase><testcase classname="docs.evidence.DU-07.dsp-r2-fixes-20261216.test_extra" name="test_valid_previous_aac_at_logical_hint_is_never_replaced" time="3.029"><failure message="AssertionError: assert '9c53bd41f56b...b93d2ea26fa1d' == '3cf39b795b5a...3be46b73e6b6b'&#10;  &#10;  - 3cf39b795b5ae6ccabae24660da8d68ddd25a6799eb12452bb83be46b73e6b6b&#10;  + 9c53bd41f56b85482c79a8591628f0015f27923bd1a78f6b707b93d2ea26fa1d">published = (WindowsPath('C:/Users/lpp/AppData/Local/Temp/opencode/AIclip-recovery-du07-r2fix-20261216/runtime/dsp-r2-fixes-202612...71ffc05df11b109040c65093c2b28758e6841faf57155781', '3cf39b795b5ae6ccabae24660da8d68ddd25a6799eb12452bb83be46b73e6b6b'))
+
+    def test_valid_previous_aac_at_logical_hint_is_never_replaced(published):
+        source, work, old, raw, hashes = published
+        pcm = work / "different-logical.wav"
+        hint = work / "different-logical.wav.pair.json"
+        hint.write_bytes(old.aac_output.read_bytes())
+        original = sha(hint)
+        command(["ffmpeg", "-v", "error", "-xerror", "-i", str(hint), "-f", "null", "-"])
+        result = dsp.normalize_audio(source, work, CONFIG, output_pcm_path=pcm, output_aac_path=hint)
+        emit("R2-valid-aac-reference-alias", before_sha=original, after_sha=sha(hint),
+             status=result.status, previous_valid_aac_kept=sha(hint) == original,
+             unrelated_current_reference_kept=unchanged(published))
+&gt;       assert sha(hint) == original
+E       AssertionError: assert '9c53bd41f56b...b93d2ea26fa1d' == '3cf39b795b5a...3be46b73e6b6b'
+E         
+E         - 3cf39b795b5ae6ccabae24660da8d68ddd25a6799eb12452bb83be46b73e6b6b
+E         + 9c53bd41f56b85482c79a8591628f0015f27923bd1a78f6b707b93d2ea26fa1d
+
+docs\evidence\DU-07\dsp-r2-fixes-20261216\test_extra.py:198: AssertionError</failure></testcase><testcase classname="docs.evidence.DU-07.dsp-r2-fixes-20261216.test_extra" name="test_deadline_linearization_and_history[precommit]" time="2.939" /><testcase classname="docs.evidence.DU-07.dsp-r2-fixes-20261216.test_extra" name="test_deadline_linearization_and_history[postcommit]" time="3.024" /><testcase classname="docs.evidence.DU-07.dsp-r2-fixes-20261216.test_extra" name="test_readers_observe_single_pair_and_old_versions_survive" time="6.096" /><testcase classname="docs.evidence.DU-07.dsp-r2-fixes-20261216.test_extra" name="test_mux_box_tables_and_native_container_decode_match[1]" time="0.332" /><testcase classname="docs.evidence.DU-07.dsp-r2-fixes-20261216.test_extra" name="test_mux_box_tables_and_native_container_decode_match[1023]" time="0.309" /><testcase classname="docs.evidence.DU-07.dsp-r2-fixes-20261216.test_extra" name="test_mux_box_tables_and_native_container_decode_match[1024]" time="0.309" /><testcase classname="docs.evidence.DU-07.dsp-r2-fixes-20261216.test_extra" name="test_mux_box_tables_and_native_container_decode_match[1025]" time="0.369" /><testcase classname="docs.evidence.DU-07.dsp-r2-fixes-20261216.test_extra" name="test_mux_box_tables_and_native_container_decode_match[19199]" time="0.400" /><testcase classname="docs.evidence.DU-07.dsp-r2-fixes-20261216.test_extra" name="test_mux_box_tables_and_native_container_decode_match[19200]" time="0.399" /><testcase classname="docs.evidence.DU-07.dsp-r2-fixes-20261216.test_extra" name="test_mux_box_tables_and_native_container_decode_match[48001]" time="0.478" /></testsuite></testsuites>

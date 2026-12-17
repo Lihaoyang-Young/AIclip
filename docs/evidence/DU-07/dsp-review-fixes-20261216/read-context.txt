@@ -1,0 +1,534 @@
+
+FILE docs/PRD.md
+# AIclip 第三阶段产品需求
+
+版本：1.0 · 2026-12-11 · 计划状态：待开发。固定代码基线见 [仓库审查](REPOSITORY_REVIEW.md)。
+
+## 产品与范围
+
+面向新手的全流程视频创作工作台。既支持从一个创意出发完成拍摄规划，也支持直接上传已有素材；用户真实素材构成作品主体，AI 生成用于补充和转场。四个已确认工作包为拍摄助手、前端重构、转场增强、辅助生成。校园 Vlog 是标杆，口播和篮球集锦必须实证其场景差异。
+
+一台服务器，注册用户数不设固定上限，个人项目相互隔离。采用 React + TypeScript、FastAPI、Python Core、SQLite 与本地文件。第三阶段不设截止日；低优先级决定次序，不自动删除需求。
+
+## 需求权威与优先级
+
+下表是第三阶段需求的唯一权威定义。任务引用ID，验收步骤只在 [ACCEPTANCE](ACCEPTANCE.md) 维护，关联与实际状态只在 [RTM](RTM.md) 维护。P0为基础能力，P1为扩展，P2为后序能力。本包保守保留讨论中的P1/P2；不把未验证的Provider能力或候选建议冒充已确认细节。
+
+- 版本分支/对比、区域框选在R15/R16中以P2列出，R20要求不削减；因此安排DU-12，交付轻量形态，不能以低优先级静默删除。
+- 配额/管理员曾为部署建议、未单独表决；列为“保留候选”的DU-13工作项。是否改变其范围由负责人明确记录，不与已确认产品能力混淆。
+- 生成用途的确切菜单来自一张未能恢复图像内容的附图；用途类别采用对话文字，文案/默认勾选待核。关闭开关后保留已有素材是提案，见 [未决登记](OPEN_QUESTIONS.md)。
+
+| ID | 名称 | 级别 | 权威行为 | 决策来源 |
+| --- | --- | --- | --- | --- |
+| <a id="p3-r001"></a>P3-R001 | Git基线与历史 | P0 | 固定远端 SHA；保存第二阶段文档、任务、证据及原 AGENTS，开工时核对后创建本地基线 Tag 和 feat/phase3；不得覆盖历史 | R24、R25 |
+| <a id="p3-r002"></a>P3-R002 | 真实应用骨架与轻量原型 | P0 | React+TypeScript+FastAPI；项目首页及四阶段导航；轻量可交互布局读取真实后端健康与固定版本元信息，不建立完整 Mock 产品 | R5、R6、R19 |
+| <a id="p3-r003"></a>P3-R003 | 注册登录与并发唯一性 | P0 | 单服务器账号注册登录退出，安全密码哈希；不设固定人数上限，规范化用户名唯一性在数据库事务和唯一索引中保证 | R18；2026-12-15当前会话取消人数上限 |
+| <a id="p3-r004"></a>P3-R004 | 项目与媒体权限 | P0 | 每个项目及所有素材、预览、导出、任务、会话接口均检查所属用户，目录隔离和后端权限同时生效 | R18 |
+| <a id="p3-r005"></a>P3-R005 | 项目生命周期 | P0 | 新建、列表、打开、重命名、删除项目及关联资源；允许从创意或已有素材开始，随时切换阶段 | R18 |
+| <a id="p3-r006"></a>P3-R006 | SQLite持久化 | P0 | SQLite保存账号、索引、JSON项目状态、Timeline版本、计划、会话、任务与素材分析结果；媒体在本地；以媒体hash/模型/提示词和Skill版本构建分析缓存，复开项目不无故重复分析；事务与schema版本受管理 | R15、R18 |
+| <a id="p3-r007"></a>P3-R007 | 多素材与稳定ID回归 | P0 | 继承P2-R01，多MP4探测、稳定素材ID、追加素材不重编号，同名文件互不覆盖；区分视频可剪范围与容器时长 | R1、R25 |
+| <a id="p3-r008"></a>P3-R008 | 真实自动剪辑导出回归 | P0 | 继承P2-R02，Qwen素材理解、选段排序、目标时长、裁切理由和FFmpeg原片渲染；保留自定义prompt和空白默认路径 | R1、R14、R25 |
+| <a id="p3-r009"></a>P3-R009 | 字幕原声回归 | P0 | 继承P2-R03，真实ASR、源时间到成片时间映射、字幕写入画面、原声开关；无对白和识别失败可带提示导出 | R1、R25 |
+| <a id="p3-r010"></a>P3-R010 | 配乐淡黑回归 | P0 | 继承P2-R04，合法本地配乐混音循环、原声保留、基础淡黑和短片段回退，所有回退可见 | R1、R10、R25 |
+| <a id="p3-r011"></a>P3-R011 | Validator回归 | P0 | 继承P2-R06，程序先行，有限JSON及边界修复、一次模型重提；不合法计划禁止渲染 | R14、R25 |
+| <a id="p3-r012"></a>P3-R012 | 三种协作模式回归 | P0 | 继承P2-R07，auto/collaborative/fine的里程碑、Must/Should/May、版本绑定批准、阶段工具白名单和事件轨迹 | R14、R25 |
+| <a id="p3-r013"></a>P3-R013 | 评估计划补拍回归 | P0 | 继承P2-R08，复用CreationPlan识别覆盖与缺口，给动作、用途、降级建议，补拍后更新 | R1、R2、R25 |
+| <a id="p3-r014"></a>P3-R014 | 工作区与失败保留回归 | P0 | 继承P2-R09，同步对话、计划、确认、进度、失败和成片；失败重跑保留上次成功成片 | R6、R25 |
+| <a id="p3-r015"></a>P3-R015 | 持久任务与资源调度 | P0 | 分析、ASR、渲染走持久Job；可见进度、可重试；重启识别中断；配置并发、队列、超时、取消；注册数不等于并发数 | R18 |
+| <a id="p3-r016"></a>P3-R016 | 统一Timeline IR | P0 | Project/Asset/Timeline/Track/Clip/Effect/Transition/Keyframe共用版本化契约，非破坏性编辑；原片与片段实例分离 | R7、R8 |
+| <a id="p3-r017"></a>P3-R017 | 基础多轨编辑 | P0 | 视频、独立音频、字幕轨道；Clip裁切、移动、排序、删除、替换；明确联动和冲突规则 | R7、R8 |
+| <a id="p3-r018"></a>P3-R018 | 字幕与音频基本编辑 | P0 | 用户能改字幕文字与时间、原声音量、音乐位置和长度；独立轨编辑与源时间映射一致 | R7、R9 |
+| <a id="p3-r019"></a>P3-R019 | 基础即时预览 | P0 | 原片浏览器播放，定位、裁切、排序、字幕、音量立即预览；不用每次全片渲染 | R9 |
+| <a id="p3-r020"></a>P3-R020 | 统一原子编辑工具 | P0 | GUI和Agent共用后端命令与校验，首次全局规划编译为Timeline；复用现有Agent和外层工作流 | R14 |
+| <a id="p3-r021"></a>P3-R021 | Agent编辑事务 | P0 | 一次完整Agent编辑任务全成功提交或全部回滚，可一次撤销；长模型调用不占数据库写锁 | R15 |
+| <a id="p3-r022"></a>P3-R022 | 撤销重做与自动保存 | P0 | GUI和Agent修改均可撤销重做；保存状态明确，页面重开恢复已提交状态 | R15 |
+| <a id="p3-r023"></a>P3-R023 | 版本冲突检测 | P0 | 所有编辑提交带expected_revision；陈旧Agent、旧页面、预览回包不得覆盖新状态 | R15 |
+| <a id="p3-r024"></a>P3-R024 | 手动属性保护 | P0 | 用户手改的属性自动保护；Agent覆盖具体对象与属性须获授权，授权绑定修订和改动范围 | R15 |
+| <a id="p3-r025"></a>P3-R025 | 可控Agent上下文 | P0 | 项目、阶段、选中Clip、播放位置自动感知；上下文可见可移除，选择片段后可直接请求AI修改 | R16 |
+| <a id="p3-r026"></a>P3-R026 | Effect Registry | P0 | 注册效果参数、类型、范围、支持动态属性、预览模式、渲染实现与测试；未知效果拒绝 | R8、R10 |
+| <a id="p3-r027"></a>P3-R027 | 基础视频转场 | P0 | 硬切、渐明、渐暗、淡黑、交叉溶解均可设置位置和时长；重叠影响显式计算 | R10 |
+| <a id="p3-r028"></a>P3-R028 | 基础画面效果与关键帧 | P0 | 缩放、位置、透明度、裁切；常用属性含音量关键帧，支持线性/阶跃，平滑通过明确函数实现 | R8、R10 |
+| <a id="p3-r029"></a>P3-R029 | 混合预览与一致性 | P0 | 渐明渐暗即时预览、常用关键帧近似预览；复杂效果用低清FFmpeg预览；成片权威为FFmpeg | R9 |
+| <a id="p3-r030"></a>P3-R030 | 音量与音频衔接 | P0 | 音量、淡入淡出、交叉淡化和J-Cut/L-Cut；通过独立音画Clip关系实现，控制峰值 | R10 |
+| <a id="p3-r031"></a>P3-R031 | 自动避让与归一化 | P1 | 背景音乐对白避让、音量归一化，阈值与目标参数可追溯，保留用户手改属性 | R10 |
+| <a id="p3-r032"></a>P3-R032 | 扩展视频转场 | P1 | 淡白、滑动、擦除、缩放转场、模糊转场以Registry实现，具参数校验和预览说明 | R10 |
+| <a id="p3-r033"></a>P3-R033 | 扩展视觉效果 | P1 | 变速、旋转、亮度对比度饱和度、模糊、滤镜调色预设；在P0之外扩展动态属性（至少旋转或亮度一种）与多效果组合，支持范围显式声明 | R10 |
+| <a id="p3-r034"></a>P3-R034 | 多层视频与画中画 | P1 | 有限多层合成、层序、透明度、位置和画中画预设；不用专业蒙版和插件系统 | R8 |
+| <a id="p3-r035"></a>P3-R035 | 创意与叙事生成 | P0 | 对话生成创意、叙事结构和文字脚本；主动澄清但可跳过直接生成，结果持久化 | R2、R3 |
+| <a id="p3-r036"></a>P3-R036 | 分镜与拍摄指导 | P0 | 结构化分镜、景别、机位、运镜、必拍/选拍清单及拍摄进度，均可独立编辑 | R3 |
+| <a id="p3-r037"></a>P3-R037 | 规划双向编辑与局部再生成 | P0 | 脚本、分镜、拍摄清单支持自然语言与手工修改；局部重生成保留未选内容和手改保护 | R4 |
+| <a id="p3-r038"></a>P3-R038 | 柔性创作流程 | P0 | 拍摄计划供后续参考，允许实际素材偏离、回改计划、跳过拍摄从已有素材开剪 | R2 |
+| <a id="p3-r039"></a>P3-R039 | 分镜匹配与缺口 | P0 | 自动匹配已上传素材与分镜，展示依据、缺失、候选和可手动修正，补拍更新 | R2 |
+| <a id="p3-r040"></a>P3-R040 | Scene Skill增量升级 | P0 | 继承P2-R05，兼容现有加载与ID，结构化硬约束加Markdown知识；共享脚本拍摄、转场音频关键帧指导 | R17、R25 |
+| <a id="p3-r041"></a>P3-R041 | 三场景实证 | P0 | 继承P2-R10，校园Vlog完整闭环、口播语义句尾、篮球动作起止与叙事实片验证；修复历史降级 | R23、R25 |
+| <a id="p3-r042"></a>P3-R042 | 成片质量知识 | P1 | 在Scene Skill补充可解释的质量评估知识，给出结构、衔接、真实性建议，不冒充客观检测 | R17 |
+| <a id="p3-r043"></a>P3-R043 | 通用生成接口 | P0 | Provider按文生、图生、首尾帧等能力声明；Agent判断、构造请求、管理任务和融合；不自研一致性或风格算法 | R11 |
+| <a id="p3-r044"></a>P3-R044 | 生成开关与用途白名单 | P0 | 主界面可见总开关及可扩展用途菜单；关总开关或取消用途在服务端阻止对应工具调用 | R11、R12 |
+| <a id="p3-r045"></a>P3-R045 | 逐次生成授权 | P0 | 每次实际视频生成含重新生成均须用户明确确认，三种旧协作模式不能自动授予 | R12 |
+| <a id="p3-r046"></a>P3-R046 | 人工评估生成素材 | P0 | 生成后媒体合法性校验→预览→采用/重新生成/舍弃→插入；未经采用不自动入成片 | R13 |
+| <a id="p3-r047"></a>P3-R047 | 来源与辅助定位 | P0 | 生成素材统一Asset，保存origin、provider、模型、prompt摘要、参考、任务、许可信息；真实素材为作品主体 | R1、R11 |
+| <a id="p3-r048"></a>P3-R048 | 辅助生成用途 | P1 | 保留空镜、转场、片头片尾、解释性画面、图转视频用途入口；首尾帧按Provider能力接入 | R11、R12 |
+| <a id="p3-r049"></a>P3-R049 | 生成任务与失败治理 | P0 | 异步状态、超时、取消、失败重试、成本/用量可记录；未知计费状态不自动重复请求 | R18 |
+| <a id="p3-r050"></a>P3-R050 | 局部重新规划 | P1 | 指定片段或时间段重规划，保留范围外状态、手改保护与一次事务 | R14 |
+| <a id="p3-r051"></a>P3-R051 | 手动锁定与版本历史 | P1 | 手动锁Clip、可视化历史、查看来源及恢复；恢复产生新revision并使旧授权失效 | R15 |
+| <a id="p3-r052"></a>P3-R052 | 版本分支与对比 | P2 | 保留低优先版本分支和差异对比需求，使用同项目命名快照实现；无多人协同 | R15 |
+| <a id="p3-r053"></a>P3-R053 | 显式组合引用 | P1 | 时间区间、@素材/轨道/字幕、多个对象组合，引用可见可移除；服务端复核归属和revision | R16 |
+| <a id="p3-r054"></a>P3-R054 | 画面区域引用 | P2 | 保留画面框选定位上下文需求，携带归一化坐标、帧位置与revision；不承诺蒙版或生成算法 | R16 |
+| <a id="p3-r055"></a>P3-R055 | 分镜参考图 | P1 | 按分镜生成AI参考图，标示非实拍、允许重新生成与替换、关联分镜版本；实际图像Provider待验证 | R3 |
+| <a id="p3-r056"></a>P3-R056 | 项目封面与复制 | P1 | 项目封面可取素材帧或手选，复制项目为独立ID；媒体引用有清楚的复制/共享回收规则 | R18 |
+| <a id="p3-r057"></a>P3-R057 | 项目打包导入导出 | P1 | 便携包含版本化Project、媒体清单与必要资源；校验哈希、路径、schema、引用，排除账户密钥 | R18 |
+| <a id="p3-r058"></a>P3-R058 | 用户配额与轻量管理 | P1 | 保留存储配额和管理员管理的候选需求，按不删减原则安排轻量实现；管理员仅管理账户/限额/任务 | R18 |
+| <a id="p3-r059"></a>P3-R059 | 单服务器安全部署 | P0 | 模块化单体、SQLite+本地媒体，服务端密钥、HTTPS、备份恢复、健康、日志、资源限额和部署复验 | R18 |
+| <a id="p3-r060"></a>P3-R060 | 最终校园闭环 | P0 | 从创意→拍摄计划→素材→匹配评估→编辑→导出，在真实模型与FFmpeg和目标服务器完成 | R23 |
+| <a id="p3-r061"></a>P3-R061 | 新手体验与成片评审 | P0 | 最后DU组织3–5名新手独立使用，评估界面、交互、成片；记录成功率、耗时、求助和阻断 | R23 |
+| <a id="p3-r062"></a>P3-R062 | 完整覆盖与真实验收 | P0 | 全部需求、任务、测试、证据可追溯；每DU Developer和独立Reviewer通过后仅一个常规Human Checkpoint | R20、R24 |
+
+## 继承第二阶段的边界
+
+第二阶段P2-R01至P2-R10不改写历史结论。其原定义与AT-01至AT-12原文保存在 [历史PRD](../history/phase2/docs/PRD.md) 和 [历史验收](../history/phase2/docs/ACCEPTANCE.md)。第三阶段通过上表对应回归项恢复行为，不要求长期保留Streamlit或双EditPlan/Timeline模型。P2-R05映射Scene Skill增量升级，P2-R10映射三场景实证。P2阶段“通过”不自动等于第三阶段“通过”。
+
+## 明确不在本阶段交付的能力
+
+分镜预演视频、实时摄像头拍摄指导、多人实时共同编辑、跨设备同步产品、大规模Skill重构、用户动态创建/学习Skill、专业级蒙版合成与插件系统、局部渲染缓存优化，以及自研人物一致性/风格迁移/复杂多镜头生成算法。模型若自带相关能力，通用接口可声明和使用，不形成AIclip自研算法承诺。音频降噪仅曾作为P2建议列出、未进入R10确认效果表：保留到候选登记，不虚构必交付确认。
+
+## 非功能要求
+
+权限、事务、原片保护、失败不破坏已发布成片是硬约束。所有模型结果都不可信，必须通过归属、类型、时间、能力和参数检查。性能目标以 [验收基准](ACCEPTANCE.md#性能与资源基准) 为准，服务器型号与真实延迟未知时不得宣称达标。普通界面不暴露Provider、FFmpeg等实现细节；任务失败仍需给出可理解原因和下一步操作。
+
+
+FILE docs/ACCEPTANCE.md
+# 第三阶段验收契约
+
+状态：以下P3用例全部未执行。基线离线测试和CI结果仅见[仓库审查](REPOSITORY_REVIEW.md)，不能证明本文件新功能完成。
+
+## 所有DU的通用门槛 G-01至G-08
+
+1. G-01：目标需求与实现差异可定位；不存在静默减少清单、弱化断言或删除失败测试。新Schema须有有效/无效样例和调用链验证。
+2. G-02：真实前后端启动、类型检查、构建、相关后端测试和浏览器交互通过；有skip必须逐条说明，必要测试skip视为未通过。
+3. G-03：每DU交付真实可运行纵向路径；涉及编辑或效果时必须实际FFmpeg导出，固定模型替身可测错误分支，不能替代最终真实模型用例。
+4. G-04：两用户隔离、非法输入、版本冲突、失败保留、幂等和资源限额按本DU触及范围复验；服务端约束不能仅靠前端。
+5. G-05：累计已交付功能相关回归通过。DU-03/10/14有P2专项映射；后续改接口须回归被影响的历史行为。
+6. G-06：独立Reviewer读正式需求、代码差异和原始证据，亲自复测关键路径，阻断发现全部解决；复审记录指向修复后的同一提交。
+7. G-07：记录提交、环境、样例、实际命令、预期/实测值、失败和skip、截图/视频/IR/日志/成片hash。未经运行不写通过。
+8. G-08：AI全部通过后停在本DU唯一HC。Human检查实际UI、交互和创作质量，明确通过后才进入下一DU；不通过返回同一DU修复。
+
+2026-12-16人类明确的进入顺序例外：[HC-04延期、DU-05有条件提前开发](evidence/HC04_DEFERRED_DU05_CONDITIONAL_20261216.md)。仅允许DU-05实现与独立AI复核先行；HC-04仍未执行、未通过，HC-05仍单独保留，其他G门槛与本文件用例不变，不能把例外当作验收签字。
+
+建议DU-01建立统一验证入口，至少落实：Python测试、前端类型/构建、前端单元、浏览器E2E、文档链接/ID覆盖检查。命令以实际依赖锁和package scripts为准，不能把本计划的建议路径冒充已存在脚本。
+
+## 样例契约
+
+| 样例 | 数据与标注 | 使用 |
+| --- | --- | --- |
+| S1 校园完整素材 | 复用历史公开S1并登记许可、sha256、区间；可补自有校园素材；目标时长/容差、事件节点、对白核对区间预先冻结 | 真实粗剪、拍摄到导出、字幕与转场 |
+| S2 缺口与补拍 | 第二组独立素材、至少1个人工确认缺口和对应补拍、预期匹配/覆盖变化 | 评估、柔性拍摄计划和匹配 |
+| S3 媒体/状态异常 | 无音轨、静音、坏MP4、双视频轨、长音短画、末帧短Clip、超时、断worker、409、重复请求、缺音乐 | 自动化与故障恢复 |
+| S4 场景扩展 | 口播完整句子/语义依赖标注；篮球动作开始/关键动作/结果区间；原片与人工参考 | 修复历史降级、场景质量 |
+| S5 编辑与生成 | 色卡红蓝片、正弦音/对白/音乐、字幕、关键帧、图层、Provider真实生成及失败候选 | 音画采样、预览一致、人工采用 |
+
+D1式参数冻结必须发生在运行前：每个样例目标时长、字幕容差、必须事件/动作/句尾、转场策略、响度目标、源与输出hash、模型/Skill版本。禁止看过输出后放宽容差让它通过。历史S1 38秒实例仅作复现参照；不能要求所有新创作38秒。
+
+## 媒体与内容判断
+
+输出必须完整解码且具有预期轨道，默认正式规格H.264/yuv420p、AAC、720p30、48k立体声；无声输入可产生合法静音轨。时长以IR量化结果为准，默认误差最多2个输出帧（设计门槛）；字幕边界等确定性映射最多1帧，真实ASR文本/时间误差使用样例人工登记容差。
+音频接缝采样检查与试听共同判断，不能以存在音轨代替无意外静音/无爆音。画面效果起中末取样与人工观看结合。生成合法性只包括可读、时长/尺寸/编码、引用与来源，不等于画面质量；人工采用后才能插入。
+口播不得在标注完整句内部截断而破坏语义，篮球不得丢失标注关键动作起止；样例中的具体区间要先标注。校园事件节点需要可见依据。所有机器建议保留不确定性，不得虚构拍摄事实。
+
+## 逐需求验收用例
+
+每行对应一条PRD聚合需求，必须测试其中列出的全部子功能；例如多种转场要逐种真渲染，不能只测其中一种。所有用例默认为Developer执行、Reviewer独立复核，主观体验合并到所属DU唯一HC。下面断言是验收权威，不在任务书重复维护。
+
+### DU-02 / DU-03 累计补验安排
+
+开发负责人于 2026-12-13 明确选择：**保留总验收标准，允许 DU-02 先完成 HC-02，DU-03 在真实业务路径上累计补验 AT-004～006 并回链。** 这是执行时序调整，不删除或降低任何子项；DU-03 必须在 HC-03 前完成下列补验。RTM 中相关聚合需求在 DU-02 后保持“部分通过/待DU-03补验”，不得提前写成完整通过。
+
+- **AT-004**：DU-02 验项目 API 和 Asset/Job/Artifact 的真实数据库服务层归属；DU-03 补真实素材、Range、Job、下载 API 的正向及两用户越权。不存在路由的共同404不算通过。
+- **AT-005**：DU-02 验正常删除、目标隔离和删除状态协议；DU-03 补真实运行 Job 的安全停止/隔离、删除及晚回包不复活。
+- **AT-006**：DU-02 验迁移回滚、原子状态、缓存键和仓储失效；DU-03 补真实分析调用计数、重开命中、替换媒体及模型/prompt/Skill/参数变化失效。
+
+DU-02 的 HC-02 只验收已实现的账号和项目体验，不用空壳或替身冒充上述真实路径。DU-03 证据必须回链 DU-02 的原始记录与独立审查。
+
+| 用例 | 需求 | 执行与通过条件 | 最小证据 |
+| --- | --- | --- | --- |
+| <a id="p3-at001"></a>P3-AT001 | [P3-R001](PRD.md#p3-r001) Git基线与历史 | 核对源文件 Git blob 摘要和基线清单；历史文档链接可解析；原检出不变 | 前后状态、实测输出、成功及拒绝/失败分支；涉及GUI附交互，涉及媒体附IR与可解码产物 |
+| <a id="p3-at002"></a>P3-AT002 | [P3-R002](PRD.md#p3-r002) 真实应用骨架与轻量原型 | 启动前后端，刷新深链无空白；API 返回固定版本；原型截图和实际页面分别标注 | 前后状态、实测输出、成功及拒绝/失败分支；涉及GUI附交互，涉及媒体附IR与可解码产物 |
+| <a id="p3-at003"></a>P3-AT003 | [P3-R003](PRD.md#p3-r003) 注册登录与并发唯一性 | 已有10个账号时，不同新用户仍可并发注册成功；同一规范化用户名并发注册仅一个成功；数据库无明文密码，退出后会话无效 | 前后状态、实测输出、成功及拒绝/失败分支；涉及GUI附交互，涉及媒体附IR与可解码产物 |
+| <a id="p3-at004"></a>P3-AT004 | [P3-R004](PRD.md#p3-r004) 项目与媒体权限 | 用户B替换项目、素材、Job和下载ID访问用户A数据均被拒；未知ID不暴露数据 | 前后状态、实测输出、成功及拒绝/失败分支；涉及GUI附交互，涉及媒体附IR与可解码产物 |
+| <a id="p3-at005"></a>P3-AT005 | [P3-R005](PRD.md#p3-r005) 项目生命周期 | 新建两项目并改名，重启后可打开；删除仅目标项目；有运行任务时先安全停止再清理 | 前后状态、实测输出、成功及拒绝/失败分支；涉及GUI附交互，涉及媒体附IR与可解码产物 |
+| <a id="p3-at006"></a>P3-AT006 | [P3-R006](PRD.md#p3-r006) SQLite持久化 | 重启进程后计划、对话、索引相符；注入写入中断无半份JSON；迁移失败保留可恢复备份；复开相同项目不新增分析API调用，替换媒体或相关参数才使对应缓存失效 | 前后状态、实测输出、成功及拒绝/失败分支；涉及GUI附交互，涉及媒体附IR与可解码产物 |
+| <a id="p3-at007"></a>P3-AT007 | [P3-R007](PRD.md#p3-r007) 多素材与稳定ID回归 | 追加第三素材后前两ID、哈希不变；无音轨、双视频轨、长音短画、损坏文件均有正确结果 | 前后状态、实测输出、成功及拒绝/失败分支；涉及GUI附交互，涉及媒体附IR与可解码产物 |
+| <a id="p3-at008"></a>P3-AT008 | [P3-R008](PRD.md#p3-r008) 真实自动剪辑导出回归 | 真实S1从页面产生获准计划和MP4；片段与理由可追溯；完整解码且符合样例目标容差 | 前后状态、实测输出、成功及拒绝/失败分支；涉及GUI附交互，涉及媒体附IR与可解码产物 |
+| <a id="p3-at009"></a>P3-AT009 | [P3-R009](PRD.md#p3-r009) 字幕原声回归 | 字幕抽查与声画对齐；无音素材不虚构对白；ASR失败提示；静音导出音轨合法 | 前后状态、实测输出、成功及拒绝/失败分支；涉及GUI附交互，涉及媒体附IR与可解码产物 |
+| <a id="p3-at010"></a>P3-AT010 | [P3-R010](PRD.md#p3-r010) 配乐淡黑回归 | 检查接缝画面与音乐采样；缺失或损坏配乐回退仍可解码；淡黑不改变旧样例总时长 | 前后状态、实测输出、成功及拒绝/失败分支；涉及GUI附交互，涉及媒体附IR与可解码产物 |
+| <a id="p3-at011"></a>P3-AT011 | [P3-R011](PRD.md#p3-r011) Validator回归 | 未知ID、NaN、越界被拒；0.05秒内取整修复完整复查；耗尽重试停止且保留旧产物 | 前后状态、实测输出、成功及拒绝/失败分支；涉及GUI附交互，涉及媒体附IR与可解码产物 |
+| <a id="p3-at012"></a>P3-AT012 | [P3-R012](PRD.md#p3-r012) 三种协作模式回归 | 三模式等待点符合历史PRD；更新计划或授权撤销旧批准；阶段外工具和旧修订渲染被拒 | 前后状态、实测输出、成功及拒绝/失败分支；涉及GUI附交互，涉及媒体附IR与可解码产物 |
+| <a id="p3-at013"></a>P3-AT013 | [P3-R013](PRD.md#p3-r013) 评估计划补拍回归 | S2缺口对应人工标注；追加补拍后覆盖变化；不得把未拍内容写成真实素材证据 | 前后状态、实测输出、成功及拒绝/失败分支；涉及GUI附交互，涉及媒体附IR与可解码产物 |
+| <a id="p3-at014"></a>P3-AT014 | [P3-R014](PRD.md#p3-r014) 工作区与失败保留回归 | 新前端对话改目标后新版本可识别；失败仍可下载上一成功版本；未完成文件无成功入口 | 前后状态、实测输出、成功及拒绝/失败分支；涉及GUI附交互，涉及媒体附IR与可解码产物 |
+| <a id="p3-at015"></a>P3-AT015 | [P3-R015](PRD.md#p3-r015) 持久任务与资源调度 | 双重点击只有一个Job；杀worker重启显示interrupted且可重试；并发不超配置；取消无半成品发布 | 前后状态、实测输出、成功及拒绝/失败分支；涉及GUI附交互，涉及媒体附IR与可解码产物 |
+| <a id="p3-at016"></a>P3-AT016 | [P3-R016](PRD.md#p3-r016) 统一Timeline IR | 同一Asset创建两Clip独立编辑；序列化往返等价；前端Agent渲染读取同一revision | 前后状态、实测输出、成功及拒绝/失败分支；涉及GUI附交互，涉及媒体附IR与可解码产物 |
+| <a id="p3-at017"></a>P3-AT017 | [P3-R017](PRD.md#p3-r017) 基础多轨编辑 | GUI逐项编辑后真实导出；其他轨不会无提示错位；非法重叠与越界被阻止 | 前后状态、实测输出、成功及拒绝/失败分支；涉及GUI附交互，涉及媒体附IR与可解码产物 |
+| <a id="p3-at018"></a>P3-AT018 | [P3-R018](PRD.md#p3-r018) 字幕与音频基本编辑 | 手改一处字幕和音乐时间后预览、重开、导出相符；裁切后字幕不漂移 | 前后状态、实测输出、成功及拒绝/失败分支；涉及GUI附交互，涉及媒体附IR与可解码产物 |
+| <a id="p3-at019"></a>P3-AT019 | [P3-R019](PRD.md#p3-r019) 基础即时预览 | 拖动和字幕修改不触发全片渲染Job；展示当前revision；浏览器不支持编码时有代理回退 | 前后状态、实测输出、成功及拒绝/失败分支；涉及GUI附交互，涉及媒体附IR与可解码产物 |
+| <a id="p3-at020"></a>P3-AT020 | [P3-R020](PRD.md#p3-r020) 统一原子编辑工具 | 相同初始状态下GUI与Agent同命令产生等价IR；Agent不能直接写文件或拼任意FFmpeg | 前后状态、实测输出、成功及拒绝/失败分支；涉及GUI附交互，涉及媒体附IR与可解码产物 |
+| <a id="p3-at021"></a>P3-AT021 | [P3-R021](PRD.md#p3-r021) Agent编辑事务 | 第3个编辑命令失败，前2个均未生效；成功批次只产生一次可撤销事务 | 前后状态、实测输出、成功及拒绝/失败分支；涉及GUI附交互，涉及媒体附IR与可解码产物 |
+| <a id="p3-at022"></a>P3-AT022 | [P3-R022](PRD.md#p3-r022) 撤销重做与自动保存 | 混合三次GUI与一次Agent修改逐个撤销重做；刷新后结果一致；保存失败提示且保留本地草稿 | 前后状态、实测输出、成功及拒绝/失败分支；涉及GUI附交互，涉及媒体附IR与可解码产物 |
+| <a id="p3-at023"></a>P3-AT023 | [P3-R023](PRD.md#p3-r023) 版本冲突检测 | 两个请求读取r后一个先提交；另一个409并显示冲突，数据库只增加一次版本 | 前后状态、实测输出、成功及拒绝/失败分支；涉及GUI附交互，涉及媒体附IR与可解码产物 |
+| <a id="p3-at024"></a>P3-AT024 | [P3-R024](PRD.md#p3-r024) 手动属性保护 | 用户改音量后Agent改裁切可行、改音量被拦；授权仅允许列明字段；状态变更使旧批准失效 | 前后状态、实测输出、成功及拒绝/失败分支；涉及GUI附交互，涉及媒体附IR与可解码产物 |
+| <a id="p3-at025"></a>P3-AT025 | [P3-R025](PRD.md#p3-r025) 可控Agent上下文 | 选A片段在32秒发“这里”；请求含对应ID与revision；移除引用后不暗中附带它 | 前后状态、实测输出、成功及拒绝/失败分支；涉及GUI附交互，涉及媒体附IR与可解码产物 |
+| <a id="p3-at026"></a>P3-AT026 | [P3-R026](PRD.md#p3-r026) Effect Registry | 错误类型、越界参数、未支持动态属性无静默忽略；注册效果前后端能力列表一致 | 前后状态、实测输出、成功及拒绝/失败分支；涉及GUI附交互，涉及媒体附IR与可解码产物 |
+| <a id="p3-at027"></a>P3-AT027 | [P3-R027](PRD.md#p3-r027) 基础视频转场 | 5秒与6秒片段1秒交叉溶解输出10秒；字幕音频同步；短于转场长度时报错或明确批准回退 | 前后状态、实测输出、成功及拒绝/失败分支；涉及GUI附交互，涉及媒体附IR与可解码产物 |
+| <a id="p3-at028"></a>P3-AT028 | [P3-R028](PRD.md#p3-r028) 基础画面效果与关键帧 | 在起中末采样帧或音频与期望一致；关键帧时间越界被拒；预设推近、淡入实际导出生效 | 前后状态、实测输出、成功及拒绝/失败分支；涉及GUI附交互，涉及媒体附IR与可解码产物 |
+| <a id="p3-at029"></a>P3-AT029 | [P3-R029](PRD.md#p3-r029) 混合预览与一致性 | 同一revision比较浏览器与FFmpeg代表帧和字幕；陈旧预览回包不替换当前；近似与待渲染状态可见 | 前后状态、实测输出、成功及拒绝/失败分支；涉及GUI附交互，涉及媒体附IR与可解码产物 |
+| <a id="p3-at030"></a>P3-AT030 | [P3-R030](PRD.md#p3-r030) 音量与音频衔接 | 对白先入或延后可听可量测；接缝无意外静音；静音素材与多轨混音不过载 | 前后状态、实测输出、成功及拒绝/失败分支；涉及GUI附交互，涉及媒体附IR与可解码产物 |
+| <a id="p3-at031"></a>P3-AT031 | [P3-R031](PRD.md#p3-r031) 自动避让与归一化 | 含对白和间隙样例测音乐包络；归一化后响度在登记容差；用户保护音量未经许可不改 | 前后状态、实测输出、成功及拒绝/失败分支；涉及GUI附交互，涉及媒体附IR与可解码产物 |
+| <a id="p3-at032"></a>P3-AT032 | [P3-R032](PRD.md#p3-r032) 扩展视频转场 | 每种效果至少一组真渲染和短片段边界；不得仅显示菜单或生成未使用的参数 | 前后状态、实测输出、成功及拒绝/失败分支；涉及GUI附交互，涉及媒体附IR与可解码产物 |
+| <a id="p3-at033"></a>P3-AT033 | [P3-R033](PRD.md#p3-r033) 扩展视觉效果 | 变速同时验证画面音频字幕时长；旋转边界与色彩样例可对照；不支持项不可伪成功；至少一种P1动态属性在起中末采样符合关键帧，两种以上效果组合真实渲染生效 | 前后状态、实测输出、成功及拒绝/失败分支；涉及GUI附交互，涉及媒体附IR与可解码产物 |
+| <a id="p3-at034"></a>P3-AT034 | [P3-R034](PRD.md#p3-r034) 多层视频与画中画 | 同时间两层视频正确叠加；层序变更输出不同；原声选择可控，复杂预览可回退后端 | 前后状态、实测输出、成功及拒绝/失败分支；涉及GUI附交互，涉及媒体附IR与可解码产物 |
+| <a id="p3-at035"></a>P3-AT035 | [P3-R035](PRD.md#p3-r035) 创意与叙事生成 | 一句创意不回答问题也能形成脚本；补充要求更新版本；模型失败保留原脚本 | 前后状态、实测输出、成功及拒绝/失败分支；涉及GUI附交互，涉及媒体附IR与可解码产物 |
+| <a id="p3-at036"></a>P3-AT036 | [P3-R036](PRD.md#p3-r036) 分镜与拍摄指导 | 完成一个分镜后清单同步；必拍可查；刷新保留进度；用户能据指导实际拍摄 | 前后状态、实测输出、成功及拒绝/失败分支；涉及GUI附交互，涉及媒体附IR与可解码产物 |
+| <a id="p3-at037"></a>P3-AT037 | [P3-R037](PRD.md#p3-r037) 规划双向编辑与局部再生成 | 只重生成镜头2，其他ID与内容不变；脚本与清单引用一致；失效引用有提示 | 前后状态、实测输出、成功及拒绝/失败分支；涉及GUI附交互，涉及媒体附IR与可解码产物 |
+| <a id="p3-at038"></a>P3-AT038 | [P3-R038](PRD.md#p3-r038) 柔性创作流程 | 没有ShootingPlan也可导出；偏离计划时给建议而非硬阻断；阶段切换不丢数据 | 前后状态、实测输出、成功及拒绝/失败分支；涉及GUI附交互，涉及媒体附IR与可解码产物 |
+| <a id="p3-at039"></a>P3-AT039 | [P3-R039](PRD.md#p3-r039) 分镜匹配与缺口 | S2标注缺失被发现；人工改匹配持久化；补拍后只更新受影响分析并记录版本 | 前后状态、实测输出、成功及拒绝/失败分支；涉及GUI附交互，涉及媒体附IR与可解码产物 |
+| <a id="p3-at040"></a>P3-AT040 | [P3-R040](PRD.md#p3-r040) Scene Skill增量升级 | 旧三场景配置加载或明确迁移；两组素材同版本快照；越权覆盖硬规则被拒 | 前后状态、实测输出、成功及拒绝/失败分支；涉及GUI附交互，涉及媒体附IR与可解码产物 |
+| <a id="p3-at041"></a>P3-AT041 | [P3-R041](PRD.md#p3-r041) 三场景实证 | 口播和篮球各有人工标注区间、真实模型与成片；逐项核对，不得以成功导出代替内容正确 | 前后状态、实测输出、成功及拒绝/失败分支；涉及GUI附交互，涉及媒体附IR与可解码产物 |
+| <a id="p3-at042"></a>P3-AT042 | [P3-R042](PRD.md#p3-r042) 成片质量知识 | 三场景生成不同建议，引用实际区间；未知内容标不确定；建议不会自动覆盖用户状态 | 前后状态、实测输出、成功及拒绝/失败分支；涉及GUI附交互，涉及媒体附IR与可解码产物 |
+| <a id="p3-at043"></a>P3-AT043 | [P3-R043](PRD.md#p3-r043) 通用生成接口 | 至少一个真实Provider贯通支持能力；未支持能力调用前明确拒绝；替换适配器不改Timeline | 前后状态、实测输出、成功及拒绝/失败分支；涉及GUI附交互，涉及媒体附IR与可解码产物 |
+| <a id="p3-at044"></a>P3-AT044 | [P3-R044](PRD.md#p3-r044) 生成开关与用途白名单 | 直调API和Agent均不能绕过；排队任务开始前复核；普通剪辑关闭生成后正常运行 | 前后状态、实测输出、成功及拒绝/失败分支；涉及GUI附交互，涉及媒体附IR与可解码产物 |
+| <a id="p3-at045"></a>P3-AT045 | [P3-R045](PRD.md#p3-r045) 逐次生成授权 | auto模式仍弹逐次请求；批准绑定prompt/参考/用途/revision和单次调用；重放不重复付费 | 前后状态、实测输出、成功及拒绝/失败分支；涉及GUI附交互，涉及媒体附IR与可解码产物 |
+| <a id="p3-at046"></a>P3-AT046 | [P3-R046](PRD.md#p3-r046) 人工评估生成素材 | 非法或空文件不能采用；舍弃不插入；重新生成重新授权；采用后Clip可普通编辑导出 | 前后状态、实测输出、成功及拒绝/失败分支；涉及GUI附交互，涉及媒体附IR与可解码产物 |
+| <a id="p3-at047"></a>P3-AT047 | [P3-R047](PRD.md#p3-r047) 来源与辅助定位 | 资产来源标记贯通库和时间轴；成片用量可查看；不把AI片段描述为真实拍摄 | 前后状态、实测输出、成功及拒绝/失败分支；涉及GUI附交互，涉及媒体附IR与可解码产物 |
+| <a id="p3-at048"></a>P3-AT048 | [P3-R048](PRD.md#p3-r048) 辅助生成用途 | 支持用途分别完成一次采用插入；不支持时有能力原因和待验证记录，不用假文件通过 | 前后状态、实测输出、成功及拒绝/失败分支；涉及GUI附交互，涉及媒体附IR与可解码产物 |
+| <a id="p3-at049"></a>P3-AT049 | [P3-R049](PRD.md#p3-r049) 生成任务与失败治理 | 网络超时后先对账/查状态；重启不丢Provider任务ID；关闭开关后未发请求被拦 | 前后状态、实测输出、成功及拒绝/失败分支；涉及GUI附交互，涉及媒体附IR与可解码产物 |
+| <a id="p3-at050"></a>P3-AT050 | [P3-R050](PRD.md#p3-r050) 局部重新规划 | 只重剪10–20秒，范围外对象摘要不变；冲突返回可理解提示；失败无半份编辑 | 前后状态、实测输出、成功及拒绝/失败分支；涉及GUI附交互，涉及媒体附IR与可解码产物 |
+| <a id="p3-at051"></a>P3-AT051 | [P3-R051](PRD.md#p3-r051) 手动锁定与版本历史 | 锁定片段Agent不能改；恢复旧版本后可导出且原历史仍可查 | 前后状态、实测输出、成功及拒绝/失败分支；涉及GUI附交互，涉及媒体附IR与可解码产物 |
+| <a id="p3-at052"></a>P3-AT052 | [P3-R052](PRD.md#p3-r052) 版本分支与对比 | 从同一版本派生两方案并对比片段/属性差异；切换不覆盖另一方案；各自可渲染 | 前后状态、实测输出、成功及拒绝/失败分支；涉及GUI附交互，涉及媒体附IR与可解码产物 |
+| <a id="p3-at053"></a>P3-AT053 | [P3-R053](PRD.md#p3-r053) 显式组合引用 | 两片段+轨道引用定位准确；删除某引用后不再作为操作目标；失效对象要求重选 | 前后状态、实测输出、成功及拒绝/失败分支；涉及GUI附交互，涉及媒体附IR与可解码产物 |
+| <a id="p3-at054"></a>P3-AT054 | [P3-R054](PRD.md#p3-r054) 画面区域引用 | 框选传入正确画面坐标；缩放后映射一致；模型只能请求已注册能力，不能伪造区域编辑成功 | 前后状态、实测输出、成功及拒绝/失败分支；涉及GUI附交互，涉及媒体附IR与可解码产物 |
+| <a id="p3-at055"></a>P3-AT055 | [P3-R055](PRD.md#p3-r055) 分镜参考图 | 参考图显示、保存和重开；改分镜使旧图标旧版本；失败不阻断文字拍摄计划 | 前后状态、实测输出、成功及拒绝/失败分支；涉及GUI附交互，涉及媒体附IR与可解码产物 |
+| <a id="p3-at056"></a>P3-AT056 | [P3-R056](PRD.md#p3-r056) 项目封面与复制 | 复制后修改与删除任一项目不破坏另一；封面权限校验，项目列表可识别 | 前后状态、实测输出、成功及拒绝/失败分支；涉及GUI附交互，涉及媒体附IR与可解码产物 |
+| <a id="p3-at057"></a>P3-AT057 | [P3-R057](PRD.md#p3-r057) 项目打包导入导出 | 换干净目录导入可开可渲染；拒zip路径穿越、缺文件、未来schema；旧项目不被覆盖 | 前后状态、实测输出、成功及拒绝/失败分支；涉及GUI附交互，涉及媒体附IR与可解码产物 |
+| <a id="p3-at058"></a>P3-AT058 | [P3-R058](PRD.md#p3-r058) 用户配额与轻量管理 | 上传前和流式写入中拒超额；普通用户不能调管理接口；上限与审计可查 | 前后状态、实测输出、成功及拒绝/失败分支；涉及GUI附交互，涉及媒体附IR与可解码产物 |
+| <a id="p3-at059"></a>P3-AT059 | [P3-R059](PRD.md#p3-r059) 单服务器安全部署 | 干净服务器安装与升级回滚可复现；跨用户访问被拒；恢复备份可开项目并下载成片 | 前后状态、实测输出、成功及拒绝/失败分支；涉及GUI附交互，涉及媒体附IR与可解码产物 |
+| <a id="p3-at060"></a>P3-AT060 | [P3-R060](PRD.md#p3-r060) 最终校园闭环 | S1全链路及S2补拍闭环有原片、计划、截图、事件、成片与完整解码；普通用户独立可跑 | 前后状态、实测输出、成功及拒绝/失败分支；涉及GUI附交互，涉及媒体附IR与可解码产物 |
+| <a id="p3-at061"></a>P3-AT061 | [P3-R061](PRD.md#p3-r061) 新手体验与成片评审 | 至少3名完成独立测试；关键创作任务均可达、无未解决阻断；主观反馈和失败原样登记 | 前后状态、实测输出、成功及拒绝/失败分支；涉及GUI附交互，涉及媒体附IR与可解码产物 |
+| <a id="p3-at062"></a>P3-AT062 | [P3-R062](PRD.md#p3-r062) 完整覆盖与真实验收 | 检查RTM无孤立ID、无伪通过；14份检查记录；最终未通过项目不可宣称阶段完成 | 前后状态、实测输出、成功及拒绝/失败分支；涉及GUI附交互，涉及媒体附IR与可解码产物 |
+
+## 性能与资源基准
+
+服务器配置和预算尚未验证。以下为待DU-01/03建立、DU-14实测的**设计目标**，并非实测承诺：编辑控制/保存反馈在本地基准p95≤500ms，简单预览更新不等待全片渲染；普通API健康响应不被渲染阻塞；大文件上传采用流式限额，不整体加载内存。
+建立固定素材规模、分辨率、浏览器/服务器配置与重复次数，采集API p50/p95、首预览耗时、渲染墙钟时间/峰值RSS、磁盘、队列等待和模型时延/费用。模型推理和生成不设未经验证的秒级承诺。启动默认重渲染并发1是保守配置提案，必须在目标机器实测后冻结。注册用户数不等于并发渲染数。若目标不适用，记录测量和负责人批准的新门槛，不能静默改标准。
+
+## 最终发布门槛
+
+全部已确认需求及明确保留的P1/P2均具真实验收证据；保留候选未决时需负责人明确处置，不得悄悄省略。P0及硬约束失败、真实生成或部署受阻、必要测试未运行、三场景内容缺陷尚存时，不得宣布第三阶段完整通过。
+在目标服务器重跑S1完整链路和S2补拍、S4两场景、S5生成采用/关闭回归。3–5名新手在DU-14内独立完成登记任务，记录每项成功/失败、耗时、求助、主观评价；至少3人参加，无未解决阻断，各关键路径有独立成功记录。若人数或体验条件不满足则待验收，不伪造平均分。
+产品视觉、可理解性和成片质量由人类判断，工程测试通过不是替代。新手测试安排在最后一关，不增加中间HC。
+
+
+FILE docs/ARCHITECTURE.md
+# AIclip 第三阶段架构与核心契约
+
+状态：设计契约，尚未实现。源码现状与迁移映射见 [仓库审查](REPOSITORY_REVIEW.md)，产品范围见 [PRD](PRD.md)。DU可调整非关键实现细节；任何契约调整必须同步Schema、调用方、测试和本文件。下列接口名称是契约设计，不代表基线已有API。
+
+## 运行结构
+
+React + TypeScript → 同源HTTPS API → FastAPI模块化单体 → 领域服务/统一命令 → SQLite与项目文件。
+持久Job由同服务器单独worker进程领取，调用现有Analyzer、ASR、Agent、Validator和FFmpeg。重任务不占HTTP请求、不在SQLite写事务中等待模型。可用轮询获取Job/进度；SSE为可选实现，不能依赖连接存活维持任务。
+
+| 边界 | 负责 | 不越过的边界 |
+| --- | --- | --- |
+| Web | 页面、选择、播放、草稿、近似预览 | 不掌握服务端密钥、不直接决定权限或发布成片 |
+| API/身份 | 用户会话、归属、速率、输入限额、OpenAPI | 不信任客户端owner_id或磁盘路径 |
+| Project Repository | 账号、项目、JSON快照、revision、事务、迁移 | 不将大视频存数据库，不跨用户共享可访问路径 |
+| Command Service | GUI/Agent同一编辑命令、版本检查、保护、撤销 | 不允许Agent直接改JSON、数据库或任意FFmpeg |
+| Agent/工作流 | 全局规划、阶段里程碑、按需工具与上下文 | 不因auto模式绕过硬约束或生成逐次授权 |
+| Skill | 版本知识、策略、允许覆盖字段和规则引用 | Markdown知识不能解除服务端硬约束 |
+| Validator/Registry | 类型、范围、归属、时间、效果能力、修复边界 | 不静默接受未知效果和不支持的关键帧 |
+| Worker/Renderer | 冻结revision、资源配额、确定性编译、探测发布 | 不覆盖原片，不将临时或陈旧结果标当前成功 |
+
+## DU-01 实际入口
+
+本节的实现位置已建立，实际验证状态以 [RTM](RTM.md) 和 DU-01 证据为准：
+
+- `server/app.py` 的 `create_app()` 提供 `GET /api/health` 与 `GET /api/meta`。元信息含 `app_name`、`version=3.0.0-du01`、`du`、`release_stage=skeleton`、固定 `baseline_commit`、`build_commit` 和四阶段列表。构建提交只从 `AICLIP_BUILD_COMMIT` 注入，缺省为不代表提交的 `local`。
+- `server/models.py` 是响应 Pydantic 模型真源。`scripts/export_openapi.py` 生成 `contracts/openapi.json`，前端 `web/src/api/generated.ts` 由该文件生成；运行时仍校验响应，畸形数据不会冒充成功。
+- `web/` 使用 Vite + React + TypeScript。项目首页 `/` 提供从创意或素材进入的入口；`/workspace/planning`、`assets`、`editing`、`delivery` 为可刷新深链。开发服务器仅代理 `/api` 到本机 FastAPI，不启用宽松 CORS。
+- FastAPI 可同源托管 `web/dist`：真实静态文件优先，非 API 深链回退 `index.html`，未知 `/api` 路径保持 JSON 404；未构建时页面路径明确返回 `web_not_built`，API 不受影响。
+- 当前没有账号、持久项目、上传、AI 调用、Timeline 或渲染 API。页面中的素材、AI 与轨道均为标明边界的空态，不是业务成功证据。第二阶段 `app.py` 仅在 DU-01 保留作累计回归入口，不作为第三阶段长期双架构维护。
+
+## DU-02 实施契约（独立复核）
+
+以下为本DU的实际实现目标，状态与证据以 RTM 为准，不代表已完成：
+
+- SQLite 使用短事务和唯一约束管理 `users`、`sessions`、`projects`、`project_documents`、`assets`、`analysis_cache`、`jobs`、`artifacts` 与迁移记录。`Workspace` 对象锁不再承担跨进程持久化；项目索引和版本化 JSON 状态在同一事务更新。
+- 新增 `/api/auth/register|login|logout|me` 与 `/api/projects` 项目生命周期接口。密码采用成熟 Argon2id 哈希；数据库只存会话和 CSRF 令牌的 SHA-256 哈希，浏览器使用 HttpOnly 会话 Cookie 与 CSRF 双提交 Cookie。生产 Secure 与本地开发模式明确区分。缺失、不匹配或非 ASCII 的 CSRF 值统一返回403，不能形成500或业务写入。退出允许安全重试并重复清 Cookie，但不能用旧会话访问其他 API。
+- 注册不设固定人数上限；规范化用户名检查与插入在同一写事务内，并由唯一索引兜底。项目 owner 来自会话，修改采用 expected_revision CAS；删除通过状态机和 Job 协调，不能先删目录或让晚回包复活项目。无活跃 Job 的最终删除在同一事务清理 Artifact、缓存、文档、Asset 和已结束 Job，仅保留项目 tombstone；任一步失败全部回滚。
+- 项目、Asset、Job、Artifact 的仓储查询同时校验 project_id 和 owner_id；嵌套路由还须校验 ID 关系。未登录401，登录后他人和未知资源统一404。DU-03 的真实资源 API 出现时按累计补验安排复测，不能用不存在的路由冒充权限通过。
+- 缓存键包含完整有序媒体清单/hash/所选流/区间、模型、完整 prompt hash、Skill 快照、相关参数、分析器与结果 Schema；权威 JSON 存 SQLite。缓存输入和结果的常量时间文本比较使用UTF-8字节，中文target/result必须能重复命中，不能因非ASCII异常静默miss。外部大结果若落文件，必须临时写入、完整校验、不可变原子发布后才登记 ready。
+- 新前端使用项目级深链 `/projects/{id}/workspace/{stage}`，认证、项目和阶段全部来自真实 API；旧无项目 ID 的深链不得隐式选择或新建项目。DU-01 的四阶段、面板和断连断言迁移到真实项目上下文。
+- 应用导入和 OpenAPI 导出不得写入默认生产数据库；迁移由显式启动/lifespan 执行。测试使用隔离数据目录，不污染正式账号和项目。
+
+## C-01 ProjectState
+
+字段最少包括 schema_version、project_id、owner_id、name、active_stage、project_revision、scene_skill_snapshot、shooting_plan_ref、creation_plan_ref、asset_refs、active_timeline_id、conversation_ref、export_settings、generation_policy、last_success_artifact_id、timestamps。
+owner_id来自会话；阶段是可切换导航状态而非强制流水线。数据库是已提交状态权威，浏览器保留未提交草稿并显示“正在保存/已保存/保存失败”。重新打开恢复计划、匹配、对话、已提交编辑与任务状态。项目内“计划版本”和“Timeline版本”分别编号，并通过依赖引用关联。
+
+SQLite建议最少实体：users、sessions、projects、assets、timeline_revisions、edit_transactions、jobs、artifacts、authorizations、events；大结构存版本化JSON。表名可变，唯一约束、外键归属和事务语义不可省略。启用foreign_keys、busy_timeout；WAL可用，但备份必须使用一致性快照。单写者/短事务，不能靠Python对象锁保障跨进程安全。
+
+## C-02 Asset与分析缓存
+
+Asset包含稳定asset_id、project_id、media_type(video/audio/image)、origin(upload/generated)、display_name、内部storage_key、content_hash、probe_metadata、source_time_range、analysis_refs、provenance。
+路径只在服务端解析；API提供需鉴权的媒体地址，不返回任意可读绝对路径。
+同一Asset可供多个Clip引用。原片只读；替换Clip不改原始Asset。生成来源含Provider/model/request_id、prompt摘要或受保护原文、参考Asset、用途、时间、用量与许可信息（未知必须标未知）。
+
+分析缓存键至少含媒体哈希、所选流、分析模型、提示词/Skill版本和相关参数。重复开项目复用已有结果；素材或相关参数变更才失效。不能用“文件同名”判断相同媒体。旧Source.duration_s实际是可剪终点，迁移时取video_start_s与终点差值，不能当作从零开始的时长。
+
+## DU-03 当前真实粗剪入口
+
+- SQLite schema v2在保留v1 checksum前提下增加Asset上传幂等/hash大小、Job输入与fencing、计划批准和Job事件；已有v1升级前自动创建一致性备份。v1遗留Asset若缺探测、大小或MIME仍保留原行，但列表显式返回409 `asset_metadata_incomplete`，要求重新上传，不伪造可读元数据。
+- `POST /api/projects/{project_id}/assets` 在认证/CSRF后解析单文件multipart，路由级raw body限额在解析前生效，服务再分块校验实际文件大小、SHA-256、FFprobe和不可变发布；同键同内容200、不同内容409，新上传受项目CAS约束。`media_type=video|audio`明确区分分析与配乐输入。
+- `GET /api/projects/{project_id}/assets` 返回稳定Asset及整数微秒可剪区间，不返回owner/storage_key/绝对路径。`GET|HEAD .../media` 同时校验项目/owner/Asset和文件hash/size，支持200/206/416及inline/attachment。
+- `POST /assessment-jobs` 冻结目标、custom prompt、Skill、模型与选项并创建持久Job；`POST /plan-approvals` 在creation/cut批准后分别入队selection/render，没有独立的公开selection/render路由。新评估立即失效旧后代输入，retry更新当前Job指针。
+- 独立 `python -m server.worker` 使用SQLite原子租约和信号量限制资源；删除项目先取消，非运行任务可直接完成，最后的running生产者退出后finalize并回收目标文件。晚回包和旧租约不得复活资源。
+- Workspace公开CreationPlan/EditPlan的受控 `source_id→asset_id/content_hash`绑定，不暴露内部路径。缺口不得携带虚构已拍证据；补拍后的素材关联可由UI和API核对。
+- Renderer从原片执行真实FFmpeg，保存warnings、effects和映射后的WebVTT到Job结果；Artifact经规格校验、完整解码、不可变发布后才可下载。ready文件与pending/孤儿对账分离。
+- 分析缓存包含语义媒体/模型/prompt/Skill/target；selection使用去除revision/ref簿记的CreationPlan语义摘要，且cache material与实际Analyzer prompt一致。纯RenderOptions、协作模式和项目元信息仍冻结在Job输入，但不造成无谓的Provider重分析。上传孤儿只对超过宽限期的未引用文件对账，避免误删活跃上传。真实Qwen/ASR调用计数、S1/S2技术审查和HC-03已通过；S2低严重度精度残留、用户收尾节奏反馈及审核机新版媒体边界见RTM与HC-03记录，不因架构实现而自动消失。
+
+## C-03 ShootingPlan与CreationPlan
+
+ShootingPlan具有version、goal、script、storyboard_shots、checklist和progress。Shot有稳定ID、叙事用途、台词/动作、景别/机位/运镜、必拍标记、状态、参考图及其版本。引用一致性由服务端检查。
+CreationPlan复用当前叙事节点结构，扩充shot_id→asset/interval的匹配依据、缺口、补拍动作、用途、fallback、人工修正来源。拍摄计划只是参考；未匹配镜头不能阻断已有素材开剪。
+局部再生成必须指明目标集合和expected_revision，按编辑事务应用，未选产物与用户保护属性不被覆盖。
+
+2026-12-15起DU-09与DU-04并行：ShootingPlan使用自身version作为规划命令的expected_revision，在规划域提供同一写入口、独立候选快照、短数据库事务CAS、原子提交、属性保护和审计，不依赖尚未落地的Timeline IR或DU-05 undo/redo。规划revision与Timeline revision不得混用；后续统一命令服务通过明确适配收敛写路径，并回归R037，不能把规划保存退回last-write-wins。
+
+## C-04 Timeline IR v1
+
+Project → Timeline → Track → Clip → Effect/Transition → Keyframe。Asset为独立媒体资源。每个对象有稳定ID。Timeline含schema_version、revision、timebase、fps(有理数)、canvas(width/height)、audio_sample_rate、tracks、transitions、duration、metadata。
+设计默认时间单位为**整数微秒**，timebase=1000000；所有区间半开[start,end)，禁止NaN、Inf、布尔值代替数字。API与持久化不混用秒/毫秒/帧。旧秒数仅在输入适配边界转换。渲染时统一量化至目标帧，音频采样至48kHz；避免每段独立取整的累计误差。可替换为等价整数tick方案，但须迁移全部契约测试。
+
+Clip字段：id、asset_id、track_id、source_in/source_out、timeline_start、playback_rate(有理数)、effects、linked_group_id、protected_properties、locked、reason/source。
+source_*使用原片时间轴；timeline_start使用成片时间轴。恒定正速度r下：duration=(source_out-source_in)/r；输出t映射source_in+(t-timeline_start)*r。
+轨道type为video/audio/subtitle，视频层按显式z_order合成，音频相加，字幕有显式内容与显示时间。无视频区间按画布背景呈现，无音频区间为静音，不能隐式延长素材可剪范围。
+基本视频轨非转场重叠拒绝；多层合成需放不同视频轨。音频、字幕允许显式重叠且按混音/层级处理。音画联动组提供“保持联动/仅编辑当前轨”语义，裁切默认保持联动；移动采用显式ripple_group，不能暗中推动其他独立轨。
+
+DU-04实际实现补充（不改变上述契约）：固定轨ID为 `video-v1`、`audio-original`、`audio-music`、`subtitle-s1`，原声与音乐分属不同role；Clip另存派生 `duration_us`、素材hash/source引用、文字、音量、静音和显式loop。普通Clip满足 `duration_us=round((source_out-source_in)/playback_rate)`，loop仅用于明确循环的音乐输出长度。目标帧起点/终点分别由绝对Timeline微秒计算，禁止逐段float累计；音频以48kHz绝对样本边界裁切。相同Asset的每次使用具有不同Clip ID和独立候选对象。
+
+DU-04命令使用既有 `project_documents` 保存不可变Timeline快照及 `timeline_command` 收据，在同一个 `BEGIN IMMEDIATE` 中完成候选执行、全量校验、Timeline/收据写入、项目active ref和project_revision CAS；因此无需改动共享SQLite schema。409返回当前Timeline revision；幂等收据包含owner、原请求hash和服务端actor，重放返回原响应。删除明确保留空隙（输出黑色/静音），不暗中ripple；reorder从0紧密重排视频及其联动组，独立音乐/改时字幕不动。replace在保持联动时移除旧源原声/源字幕并为新源重建可用原声，不把旧文字悄然映射到新素材。ASR字幕保留源Asset/hash与源区间，trim求交并映射；只改文字继续联动，手改字幕时间则解除该cue联动。锁、越界、未知Asset/hash变化、同视频轨微秒或量化后重叠均拒绝，整批失败不写任何新revision。
+
+旧EditPlan只作为不可变迁移输入。新selection发布时在同一事务转换并设置active Timeline；其输入记录base Timeline ref，运行期间手改会使旧selection失败而不覆盖。旧render输入仍可由原适配器恢复；所有新批准render和手动export读取冻结Timeline IR。自动字幕在selection完成时生成并转换为正式字幕Clip，不在正式渲染时偷偷改变IR。新编辑使旧Artifact不再是current，但保留上一成功下载；新任务失败不删除它。
+
+DU-03旧计划若请求字幕却未持久化字幕，GET迁移只标记`legacy_subtitles_pending`并显示待恢复状态；不在读取时调用Provider，也不把空字幕当作迁移完成。原有开剪批准先创建持久`timeline_subtitles`任务，ASR在事务外运行并校验无效行，再以冻结Timeline ref做CAS新增带字幕的正式revision，随后从该IR创建render。恢复期间手改则拒绝旧结果；若字幕已提交而后续任务入队前中断，显式重试复用已提交结果，不重复ASR。恢复前手动导出明确409，旧成片仍可下载。该流程只用于旧计划升级，不新增分析模型或剪辑真源。
+
+恢复任务因编辑冲突失败或被取消后，原批准重放仍返回原任务；用户可通过`POST /api/projects/{id}/subtitle-recovery-jobs`显式基于当前Timeline revision重新排队。服务端仍要求已有开剪批准、归属与CSRF，并以新幂等键冻结当前IR；恢复时保留手改字幕。字幕提交事务还校验Job lease/fencing、取消位和当前任务指针，不让旧attempt复活。409响应的`current_revision`仅在已知相关版本时提供，Timeline错误契约将它声明为可选；资源413在OpenAPI明确列出。
+
+短片段迁移按旧Renderer的整数累计帧分配确定必要起点位移，保留源区间/hash和联动音频/字幕映射，在`legacy_frame_allocation`与`legacy_time_changes`记录实际变化；手动编辑仍拒绝重叠。非音乐loop拒绝；重排校验所有实际移动的锁定联动对象；仅当前视频替换会解除其旧源联动，后续裁切不改写旧素材原声。
+
+实际入口为 `GET /api/projects/{id}/timeline`、`POST /api/projects/{id}/commands`、`POST /api/projects/{id}/export-jobs`（新任务202，幂等重放200）。React在本地IR上即时定位/播放、字幕覆盖和音频同步，不创建全片Job；原片 `GET .../assets/{id}/media` 在 `?proxy=1` 时显式生成并完整解码校验缓存的640×360 H.264代理。代理按Asset ID+完整内容hash派生的有界文件名原子发布，原片不变。正式导出始终为FFmpeg H.264/yuv420p/AAC、720p30/48k立体声，并经FFprobe和完整解码后发布。
+
+音乐循环只重复已选源区间，先提取受控PCM再循环，不循环整个Asset。音频起点和终点按绝对48kHz样本位置计算，延迟采用整数样本。浏览器用WebAudio增益支持0～4音量；能力不可用时明确显示音量受限的近似预览。字幕纯改文字不重写时间，未编辑的微秒端点保留原值。409草稿在显式载入最新后仍保留供核对重提。
+
+Transition具有id、from_clip_id、to_clip_id、type、duration、parameters。cross_dissolve使用相邻Clip的显式重叠区，两个端点必须属于同一顺序链；5s+6s重叠1s输出10s。数据中已重叠时，Renderer不能再扣一次duration。设置转场的命令负责移动下游联动组，并在提交前展示时间变化。淡黑采用各片段内部淡出/淡入，默认保持总时长，延续P2行为。其他转场必须声明重叠/内部处理语义，禁止复用错误时长公式。
+
+Effect具有registry_id、version、params和keyframes。Registry定义参数范围、默认值、可动画属性、前端预览能力、后端实现和测试引用。
+Keyframe的时间是**Clip局部播放时间**，非源时间；裁切/变速时必须通过命令裁剪或重映射并展示变化。关键帧递增、时间范围合法，同一属性同一时间只能一值。v1定义linear、hold以及明确函数的smoothstep；禁止把“平滑”交给两端各自解释。
+初期动态属性为scale、position、opacity、volume；其他属性只在Registry明确支持时开放。未支持的动态属性不能退成静态参数而不提示。
+
+## DU-05 实际实现入口（R-05/HC-05 未执行）
+
+DU-05在DU-04同一`TimelineService`上扩展而非另建写路径；SQLite schema仍为v2，不新增DDL。`POST /api/projects/{id}/commands`的`commands`新增`undo`/`redo`（必须单独成批），请求可选`context`与`authorization_refs`且不包含客户端`actor`/`owner_id`；服务端按会话派生`user:{user_id}`或按Job派生`agent:job:{job_id}`。手动命令对候选前后同ID Clip做字段差异，仅将实际改变字段（`asset_id|source_in|source_out|timeline_start|duration_us|volume|muted|text`；普通Clip裁切源区间时不重复保护派生`duration_us`，只有循环音乐尾部单独改输出长度才保护`duration_us`）写入`protected_properties`；新增Clip默认不整体受保护，手动新增字幕保留既有默认保护；Agent创建的新对象不受保护，Agent提交不增加保护。每次提交（manual/agent/undo/redo）在一个短`BEGIN IMMEDIATE`中写不可变Timeline快照、扩展的`timeline_command`收据、项目`active_timeline_ref`与`project_revision`CAS，并在项目`state_json`维护`timeline_undo_stack`/`timeline_redo_stack`（保存快照引用，新编辑清空redo栈）。undo/redo加载历史快照内容后以`current_revision+1`写新快照与收据，不覆盖/删除旧revision；`GET /api/projects/{id}/timeline/history`及`/timeline`、`/commands`响应的可选`history`返回派生历史。新revision提交同事务使旧`waiting_approval` Agent提案变为`cancelled/proposal_stale`。
+
+`POST /api/projects/{id}/agent-tasks`校验归属与上下文（项目、真实`active_stage`、`timeline_revision`、`playhead_us`、选中Clip/轨道、显式引用存在性；陈旧/已删除引用409 `context_stale`，不猜测替换）后创建持久`agent_edit` Job，冻结指令、上下文、base Timeline ref/revision与Settings模型信息，202返回（幂等重放200返回原Job）。Worker领取后在任何写事务之外通过既有Qwen兼容HTTP Settings（仅生产DashScope HTTPS或显式loopback）调用模型一次；失败/超时记录Job事件并以`provider_not_configured`/`provider_error`/`provider_timeout`失败，不吞错、不自动无限重试、不写Timeline。模型响应必须通过严格`{"summary","commands"}` Schema（extra forbid、仅8种编辑命令、禁止undo/redo/任意工具/代码/FFmpeg/文件字段）；上下文含`selected_clip_ids`时显式目标Clip必须在选中集合内，越界422 `outside_selected_scope`。候选在同一命令引擎的只读dry-run中整批执行与全量校验；任一命令失败整批不写。若改动/删除受保护属性，Job转`waiting_approval`并在result列出候选命令、`candidate_fingerprint`与逐字段`conflicts`（clip_id、property、old_value/new_value、old_digest/new_digest），不创建授权；否则Worker在单个`BEGIN IMMEDIATE`中复核Job lease/取消位与base revision CAS后整批提交、写Job成功结果与事件。手动编辑与Agent模型调用并发时不持有写锁；若期间发生手动编辑，迟到提交返回409 `revision_conflict`并记录失败事件，不覆盖新状态。
+
+`POST /api/projects/{id}/authorizations`（会话+CSRF）接收`{timeline_id, expected_revision, job_id, grants:[{clip_id, property}], idempotency_key}`：同一事务校验Job仍`waiting_approval`、提案base revision/候选指纹与当前Timeline一致、`grants`与重算冲突字段集合精确匹配（多列/少列/错对象/错属性409 `authorization_scope_mismatch`）；随后写入`authorization`不可变授权文档（绑定owner_id、project_id、timeline_id、base_revision、job_id、clip_id、property、old_digest、new_digest、candidate_fingerprint），调用同一Agent提交路径核验并在同一事务写`authorization_consumption`消费事件（单次消费）、提交新revision与undo栈、更新Job succeeded并写`authorization_command`幂等收据；任一步失败整事务回滚，不留下授权或半提交。幂等重放返回原响应（200 `created=false`）；新幂等键或旧revision/被撤销提案返回409。`GET /api/projects/{id}/authorizations`由授权文档与消费事件派生consumed/invalidated/active状态。任何revision推进（含undo/redo、手动、Agent提交）使旧提案失效，绑定旧revision的授权永久不可消费。
+
+前端AI栏显示项目名、服务端真实阶段、Timeline revision、选中Clip/轨道/播放位置芯片；选中Clip、轨道、播放位置可移除，移除后不进入请求`AgentContext`与Provider提示（项目/阶段/Timeline revision为服务端重读的必需基线字段），并提供恢复已移除上下文入口。Agent任务运行期间不冻结TimelineEditor；待批准提案逐字段勾选后“允许本次覆盖”；时间轴显示保存中/已保存/保存失败草稿保留与撤销/重做按钮，外部Agent提交revision推进时同步较新Timeline并刷新历史且不覆盖仍在编辑的未保存属性草稿，陈旧workspace轮询回包不回滚较新revision。后续DU的effect/transition/keyframe/multi-layer/generation/锁定/版本分支/显式组合引用/区域能力仍不在本DU范围。
+
+## C-05 统一编辑事务
+
+请求包含project_id、timeline_id、expected_revision、idempotency_key、actor、context、commands、authorization_refs。命令集合包含add/trim/move/reorder/delete/replace_clip、subtitle、set_effect、set_transition、set_keyframes、undo/redo等；参数必须Schema验证，不能接受任意执行代码。
+
+1. 验身份、项目/资产归属、阶段、最新revision、用途开关和授权范围。
+2. 在独立候选快照执行全部命令，校验引用、能力、时间和保护字段。
+3. 事务内CAS检查revision未变，写新快照、inverse或旧快照、审计和revision+1；全部成功才提交。
+4. 事务失败不写部分编辑。Agent一次完整任务只产生一个可撤销提交。模型工作在事务外完成，提交仍须复核。
+5. 用户手改按对象+属性路径保护；Agent修改其他字段可行。覆盖批准绑定目标属性、旧/新值摘要和revision，任何相关变更使其过期。
+6. undo/redo和恢复历史都生成新revision，不复用旧数字；不得使陈旧批准重新有效。新编辑清理当前分支redo栈，保留可查历史。分支快照各有独立head，比较不修改任一方案。
+
+409返回current_revision和冲突摘要；客户端保留草稿并选择重读/重提，不无提示last-write-wins。非法参数422、未登录401、无权限403或统一404（策略一致），资源限额413/429，任务接受202。错误包含code、可理解message、retryable、trace_id，不泄露密钥或其他用户路径。
+
+## C-06 AgentContext与授权
+
+AgentContext含project_id、active_stage、timeline_revision、playhead、selected_clip_ids、selected_track_id、selected_time_range、explicit_references和可选region(frame_time、x/y/w/h归一化坐标)。上下文芯片对用户可见、可移除，区域选取不意味着蒙版或生成算法已经实现。服务端按权限与revision重读，删除的对象拒绝而非猜测。先传摘要，详细素材通过工具按需读取，避免重复上传全部视频。
+
+保留P2三协作模式：auto按预授权推进，collaborative确认创作计划与开剪，fine额外确认策略偏离。Must永不可放宽，Should的改变依模式确认，May可自主决定。
+视频生成使用独立的单次授权链，与上述模式正交。总开关、用途、Provider能力、生成请求指纹、参考媒体hash、当前revision、批准用户、expiry、consumed_at均在服务端验证。批准与Job创建/消费原子化，同一幂等键只创建一份任务。重生成是新请求；修改prompt、参考或用途须重新确认。排队到发请求前再次查开关；已发出的请求尝试取消，未知计费先对账，不盲目重试。
+
+## C-07 Job/Artifact状态机与发布
+
+queued → running → succeeded/failed/cancelled/interrupted；可包含waiting_approval，生成成功的候选媒体另有waiting_review → adopted/discarded。重试创建关联的新attempt，不改写原始失败记录。
+Job有user/project、type、input_revision、input_hash、provider_job_id、lease/heartbeat、progress、error_code、cost/usage、attempt、cancel_requested等。领取用数据库原子操作；重启发现租约过期则标interrupted，不假装仍在运行。每项目相同type+revision+输入指纹避免重复。
+Renderer冻结IR、Skill与媒体引用，写独立工作目录pending，成功后FFprobe+完整解码，先原子发布唯一文件，再事务登记Artifact；失败保留上次成功。文件发布与数据库不能形成单一ACID事务，因此使用staging记录与启动对账清理孤儿；只有数据库succeeded且文件校验存在才可下载。
+旧revision渲染完成可登记为历史Artifact，不自动替换新revision当前预览。项目删除先取消/隔离运行Job，再标记删除与回收文件，避免worker晚回包复活资源。
+
+## C-08 Preview/Render能力
+
+前端直接播放原片/代理；裁切、定位、排序、字幕、音量、基础渐变即时更新，常用关键帧近似合成。复杂转场、多层合成走低清FFmpeg预览；局部渲染缓存不在本阶段承诺。
+预览缓存键至少含timeline revision、asset hash、Registry版本、分辨率和渲染配置。对同一输入去重，旧响应不覆盖新画面。界面显示“即时预览/近似预览/渲染预览”和对应保存状态；正式成片始终以FFmpeg为准。
+前后端共享时间函数与Registry元数据；用测试矢量在固定时间采样比对，尤其变速、交叉溶解、字幕与J/L Cut。正式输出基线保留H.264/yuv420p/AAC、720p30/48k立体声，扩展画布与帧率必须逐项验证，不能自行宣传4K或任意fps已支持。
+
+## C-09 Generation Provider
+
+接口语义：capabilities、estimate(允许unknown)、submit、query、cancel(可不支持)、fetch_result。每种能力声明必需输入、时长/尺寸限制、支持参考帧和异步行为。产品用途白名单与模型能力是两个维度；不把“转场用途”误当“任意模型都支持首尾帧”。
+流程：建议→单次用户批准→生成Job→结果下载与合法媒体探测→候选预览→人工采用/重生成/舍弃→Asset→普通编辑工具插Clip。只有采用才插入，合法性不等于创作质量。AI不做自动质量研究。参考图使用图像Provider；是否与视频生成总开关共用需见未决项，不可隐藏费用。
+外部URL仅允许服务端配置Provider域名/签名下载，限制大小、超时、重定向与内网地址；不能把任意模型给出的URL当可信路径。
+
+## C-10 直接重构与回归
+
+P2的schemas/EditPlan仅作迁移输入和回归fixtures；正式状态收敛Timeline。旧对象不作为长期第二真源。Analyzer、CreationPlan、SceneSkill、授权规则、媒体探测、ASR和发布保护按职责复用；Renderer保留有价值的归一化、流选择、音频衔接与发布代码，再扩展为Timeline编译器。
+允许DU内短暂不运行；DU结束当前真实入口必须可运行，并验证到目前已交付的累计能力。尚未开发的未来功能可明确标未提供，不能拿空壳按钮冒充完成。P2整体回归在DU-03和最终关卡执行，涉及接口的后续DU执行相关回归。历史程序不必在第三阶段持续运行，但其行为断言必须迁到新API/页面/IR。
+
+
+## 最小API语义与契约样例
+
+以下路径是待实现设计，可在DU内调整命名；安全/版本/事务语义保持一致，OpenAPI应成为实际请求响应的机器可读契约。客户端类型由同一Schema生成或验证，避免另手写一套失配类型。
+
+| 入口语义 | 建议路径 | 关键约束 |
+| --- | --- | --- |
+| 账号 | POST /auth/register、/login、/logout；GET /auth/me | 不同用户并发注册、同规范用户名竞争、会话撤销、不接受客户端角色 |
+| 项目 | GET/POST /projects；GET/PATCH/DELETE /projects/{id} | 所有权、project_revision、删除与运行任务协调 |
+| 素材 | POST /projects/{id}/assets；GET /assets/{id}/media | 流式限额、稳定ID、同名隔离、Range权限 |
+| 规划 | GET /projects/{id}/plans；POST /projects/{id}/plan-commands | 目标对象/expected_revision、局部编辑、引用完整 |
+| Timeline | GET /projects/{id}/timeline；POST /projects/{id}/commands | CAS、幂等、整批原子提交、保护属性与撤销 |
+| Agent | POST /projects/{id}/agent-tasks | Context摘要、获准阶段、候选事务、提交时复验 |
+| 批准 | POST /projects/{id}/authorizations | 绑定revision/模式/对象，生成批准单次消费 |
+| 预览/导出 | POST /projects/{id}/preview-jobs、/export-jobs | 冻结输入，202返回持久job_id，不阻塞HTTP |
+| 任务 | GET /jobs/{id}；POST /jobs/{id}/cancel、/retry | 归属、幂等、取消/重试记录和计费未知处理 |
+| 生成 | GET /generation/capabilities；POST /projects/{id}/generation-jobs | 总开关、用途、能力与单次批准同时满足 |
+| 候选采用 | POST /generation-results/{id}/adopt 或 /discard | 先媒体校验，再人工采用；插入走同一事务 |
+| 项目便携 | POST /projects/{id}/export-package；POST /project-imports | 资源清单、hash、schema、路径与展开配额 |
+
+Timeline时间矢量（为说明时间，省略其他必需元数据，不能直接当完整Schema样例）：
+~~~json
+{
+  "schema_version": 1,
+  "revision": 12,
+  "timebase": 1000000,
+  "fps": {"num": 30, "den": 1},
+  "clips": [
+    {"id": "c1", "source_in": 0, "source_out": 5000000, "timeline_start": 0},
+    {"id": "c2", "source_in": 0, "source_out": 6000000, "timeline_start": 4000000}
+  ],
+  "transition": {"from_clip_id": "c1", "to_clip_id": "c2", "type": "cross_dissolve", "duration": 1000000},
+  "expected_end": 10000000
+}
+~~~
+实际clips位于各Track内并带asset_id等字段；该测试矢量仅用于验证5+6-1=10秒，不允许渲染器再次扣除重叠。
+
+编辑请求语义样例：
+~~~json
+{
+  "project_id": "p1",
+  "timeline_id": "tl1",
+  "expected_revision": 12,
+  "idempotency_key": "edit-request-unique-001",
+  "commands": [
+    {"type": "trim_clip", "clip_id": "c1", "source_in": 1000000, "source_out": 5000000},
+    {"type": "set_effect", "clip_id": "c2", "registry_id": "transform", "params": {"scale": 1.1}}
+  ]
+}
+~~~
+两个命令要么一起写新revision13，要么全部失败并保留12；actor和owner从会话生成，不能由请求决定。成功响应给transaction_id/new_revision/changes；冲突409给current_revision，不重放陈旧命令。DU实施时补齐完整JSON Schema、有效/无效样例和OpenAPI快照，不以本节省略字段样例作为已实现证据。
+
+
+FILE docs/RTM.md
+# 第三阶段需求追踪矩阵
+
+PRD为需求权威、ACCEPTANCE为用例权威。本表维护关联与**实际状态**，初始均未实现/未执行；不得继承P2“通过”。测试文件名称为建议落点，Coding Agent可调整路径但不得丢ID映射。
+
+| 需求 | 主DU | 用例 | 建议自动测试入口（待创建） | Developer / Reviewer证据 | Human | 状态 |
+| --- | --- | --- | --- | --- | --- | --- |
+| [P3-R001](PRD.md#p3-r001) | [DU-01](../tasks/DU-01.md) | [P3-AT001](ACCEPTANCE.md#p3-at001) | scripts/check_phase3.py | [Developer证据](evidence/DU-01/6279312/summary.md)；[Reviewer AI通过](evidence/DU-01/6279312/review.md) | [HC-01 通过](evidence/DU-01/6279312/human.md)（2026-12-13） | 通过 |
+| [P3-R002](PRD.md#p3-r002) | [DU-01](../tasks/DU-01.md) | [P3-AT002](ACCEPTANCE.md#p3-at002) | tests/p3/test_du01.py；web/src/App.test.tsx；web/e2e/du01.spec.ts | [Developer证据](evidence/DU-01/6279312/summary.md)；[Reviewer AI通过](evidence/DU-01/6279312/review.md) | [HC-01 通过](evidence/DU-01/6279312/human.md)（2026-12-13） | 通过 |
+| [P3-R003](PRD.md#p3-r003) | [DU-02](../tasks/DU-02.md) | [P3-AT003](ACCEPTANCE.md#p3-at003) | tests/p3/test_du02.py；web/e2e/du02.spec.ts | [DU-02证据](evidence/DU-02/6c39261/summary.md)；[Reviewer AI通过](evidence/DU-02/6c39261/review.md)；[基线](evidence/DU-02/b0b8551/baseline.md)；[取消人数上限变更审查](evidence/DU-03/651b6ba/review.md) | [HC-02历史通过](evidence/DU-02/6c39261/human.md)（旧契约）；[HC-03通过](evidence/DU-03/ddb0034/human.md)（含新注册体验） | 通过（不限注册变更AI+HC-03；HC-02为旧契约历史） |
+| [P3-R004](PRD.md#p3-r004) | [DU-02](../tasks/DU-02.md) | [P3-AT004](ACCEPTANCE.md#p3-at004) | tests/p3/test_du02.py；tests/p3/test_du03*.py；web/e2e | [DU-02证据](evidence/DU-02/6c39261/summary.md)；[Reviewer AI通过](evidence/DU-02/6c39261/review.md)；[DU-03累计补验](evidence/DU-03/dc81538/boundary-matrix.md)；[离线R2](evidence/DU-03/dd18ea7/review-r2-closure.md) | [HC-02 通过](evidence/DU-02/6c39261/human.md)；[HC-03累计通过](evidence/DU-03/ddb0034/human.md) | 通过（离线R2+真实累计补验+HC-03） |
+| [P3-R005](PRD.md#p3-r005) | [DU-02](../tasks/DU-02.md) | [P3-AT005](ACCEPTANCE.md#p3-at005) | tests/p3/test_du02.py；tests/p3/test_du03*.py；web/e2e | [DU-02证据](evidence/DU-02/6c39261/summary.md)；[Reviewer AI通过](evidence/DU-02/6c39261/review.md)；[DU-03累计补验](evidence/DU-03/dc81538/boundary-matrix.md)；[离线R2](evidence/DU-03/dd18ea7/review-r2-closure.md) | [HC-02 通过](evidence/DU-02/6c39261/human.md)；[HC-03累计通过](evidence/DU-03/ddb0034/human.md) | 通过（离线R2+真实累计补验+HC-03） |
+| [P3-R006](PRD.md#p3-r006) | [DU-02](../tasks/DU-02.md) | [P3-AT006](ACCEPTANCE.md#p3-at006) | tests/p3/test_du02.py；tests/p3/test_du03*.py；web/e2e | [DU-02证据](evidence/DU-02/6c39261/summary.md)；[Reviewer AI通过](evidence/DU-02/6c39261/review.md)；[DU-03累计补验](evidence/DU-03/dc81538/boundary-matrix.md)；[离线R2](evidence/DU-03/dd18ea7/review-r2-closure.md)；[真实计数/缓存](evidence/DU-03/5161caa/real-s1.md) | [HC-02 通过](evidence/DU-02/6c39261/human.md)；[HC-03累计通过](evidence/DU-03/ddb0034/human.md) | 通过（真实计数/缓存+HC-03） |
+| [P3-R007](PRD.md#p3-r007) | [DU-03](../tasks/DU-03.md) | [P3-AT007](ACCEPTANCE.md#p3-at007) | tests/p3/test_du03*.py；web/e2e/du03.spec.ts | [DU-03离线矩阵](evidence/DU-03/dc81538/boundary-matrix.md)；[离线R2](evidence/DU-03/dd18ea7/review-r2-closure.md)；[真实S1](evidence/DU-03/5161caa/real-s1.md)；[真实S2 v6](evidence/DU-03/ddb0034/review.md) | [HC-03 通过](evidence/DU-03/ddb0034/human.md) | 通过（AI+HC-03） |
+| [P3-R008](PRD.md#p3-r008) | [DU-03](../tasks/DU-03.md) | [P3-AT008](ACCEPTANCE.md#p3-at008) | tests/p3/test_du03*.py；web/e2e/du03.spec.ts | [DU-03离线矩阵](evidence/DU-03/dc81538/boundary-matrix.md)；[离线R2](evidence/DU-03/dd18ea7/review-r2-closure.md)；[真实失败修复](evidence/DU-03/eed9a37/real-failure.md)；[真实评估/选段与渲染修复](evidence/DU-03/d7755ff/summary.md)；[真实S1通过](evidence/DU-03/5161caa/review-s1.md) | [HC-03 通过](evidence/DU-03/ddb0034/human.md) | 通过（真实S1+HC-03） |
+| [P3-R009](PRD.md#p3-r009) | [DU-03](../tasks/DU-03.md) | [P3-AT009](ACCEPTANCE.md#p3-at009) | tests/p3/test_du03*.py；web/e2e/du03.spec.ts | [DU-03离线矩阵](evidence/DU-03/dc81538/boundary-matrix.md)；[离线R2](evidence/DU-03/dd18ea7/review-r2-closure.md)；[真实ASR/字幕](evidence/DU-03/5161caa/review-s1.md) | [HC-03 通过](evidence/DU-03/ddb0034/human.md) | 通过（真实ASR 2成功1失败提示+HC-03听音） |
+| [P3-R010](PRD.md#p3-r010) | [DU-03](../tasks/DU-03.md) | [P3-AT010](ACCEPTANCE.md#p3-at010) | tests/p3/test_du03*.py；web/e2e/du03.spec.ts | [DU-03离线矩阵](evidence/DU-03/dc81538/boundary-matrix.md)；[离线R2](evidence/DU-03/dd18ea7/review-r2-closure.md)；[真实同计划对照](evidence/DU-03/8eff7bc/review.md) | [HC-03 通过](evidence/DU-03/ddb0034/human.md) | 通过（对照+HC-03音画；收尾反馈保留） |
+| [P3-R011](PRD.md#p3-r011) | [DU-03](../tasks/DU-03.md) | [P3-AT011](ACCEPTANCE.md#p3-at011) | tests/p3/test_du03*.py；web/e2e/du03.spec.ts | [DU-03离线矩阵](evidence/DU-03/dc81538/boundary-matrix.md)；[离线R2](evidence/DU-03/dd18ea7/review-r2-closure.md)；[真实渲染校验](evidence/DU-03/d7755ff/review.md)；[真实S1](evidence/DU-03/5161caa/review-s1.md) | [HC-03 通过](evidence/DU-03/ddb0034/human.md) | 通过（AI+HC-03） |
+| [P3-R012](PRD.md#p3-r012) | [DU-03](../tasks/DU-03.md) | [P3-AT012](ACCEPTANCE.md#p3-at012) | tests/p3/test_du03*.py；web/e2e/du03.spec.ts | [DU-03离线矩阵](evidence/DU-03/dc81538/boundary-matrix.md)；[离线R2](evidence/DU-03/dd18ea7/review-r2-closure.md)；[累计E2E](evidence/DU-03/651b6ba/review.md)；[CI时序修复与独立Review](evidence/DU-03/57fc976/review.md) | [HC-03 通过](evidence/DU-03/ddb0034/human.md) | 通过（本地/远端CI+HC-03） |
+| [P3-R013](PRD.md#p3-r013) | [DU-03](../tasks/DU-03.md) | [P3-AT013](ACCEPTANCE.md#p3-at013) | tests/p3/test_du03*.py；web/e2e/du03.spec.ts | [DU-03离线矩阵](evidence/DU-03/dc81538/boundary-matrix.md)；[离线R2](evidence/DU-03/dd18ea7/review-r2-closure.md)；[历史真实S2失败](evidence/DU-03/c74a3d9/review.md)；[S2 v6结构与事实通过](evidence/DU-03/ddb0034/review.md) | [HC-03 通过](evidence/DU-03/ddb0034/human.md) | 通过（AI+HC-03；S2精度残留保留） |
+| [P3-R014](PRD.md#p3-r014) | [DU-03](../tasks/DU-03.md) | [P3-AT014](ACCEPTANCE.md#p3-at014) | tests/p3/test_du03*.py；web/e2e/du03.spec.ts | [DU-03离线矩阵](evidence/DU-03/dc81538/boundary-matrix.md)；[离线R2](evidence/DU-03/dd18ea7/review-r2-closure.md)；[真实Artifact保留](evidence/DU-03/5161caa/review-s1.md) | [HC-03 通过](evidence/DU-03/ddb0034/human.md) | 通过（HC-03未批准36秒重评后旧成片保留） |
+| [P3-R015](PRD.md#p3-r015) | [DU-03](../tasks/DU-03.md) | [P3-AT015](ACCEPTANCE.md#p3-at015) | tests/p3/test_du03*.py；web/e2e/du03.spec.ts | [DU-03离线矩阵](evidence/DU-03/dc81538/boundary-matrix.md)；[离线R2](evidence/DU-03/dd18ea7/review-r2-closure.md)；[原子并发关闭](evidence/DU-03/8eff7bc/review.md) | [HC-03 通过](evidence/DU-03/ddb0034/human.md) | 通过（AI+HC-03） |
+| [P3-R016](PRD.md#p3-r016) | [DU-04](../tasks/DU-04.md) | [P3-AT016](ACCEPTANCE.md#p3-at016) | tests/p3/test_du04*.py；web/e2e/du04.spec.ts | [独立R2](evidence/DU-04/flash-experiment/review-r2.md) | [HC-04延期、未通过](evidence/DU-04/flash-experiment/human.md) | IR/迁移技术通过；Agent同revision子项在有条件提前开发的DU-05累计验证 |
+| [P3-R017](PRD.md#p3-r017) | [DU-04](../tasks/DU-04.md) | [P3-AT017](ACCEPTANCE.md#p3-at017) | tests/p3/test_du04*.py；web/e2e/du04.spec.ts | [独立R2](evidence/DU-04/flash-experiment/review-r2.md) | [HC-04延期、未通过](evidence/DU-04/flash-experiment/human.md) | GUI逐项编辑真实导出技术通过；人审保留待补验 |
+| [P3-R018](PRD.md#p3-r018) | [DU-04](../tasks/DU-04.md) | [P3-AT018](ACCEPTANCE.md#p3-at018) | tests/p3/test_du04*.py；web/e2e/du04.spec.ts | [独立R2](evidence/DU-04/flash-experiment/review-r2.md) | [HC-04延期、未通过](evidence/DU-04/flash-experiment/human.md) | 字幕/音频/旧字幕恢复技术通过；旧ASR升级仅loopback边界验证 |
+| [P3-R019](PRD.md#p3-r019) | [DU-04](../tasks/DU-04.md) | [P3-AT019](ACCEPTANCE.md#p3-at019) | TimelinePreview/Editor/WorkspacePage.test.tsx；web/e2e/du04*.spec.ts | [独立R2](evidence/DU-04/flash-experiment/review-r2.md) | [HC-04延期、未通过](evidence/DU-04/flash-experiment/human.md) | 即时预览/实际PCM增益/代理技术通过；保留代理删除窄窗口Low延迟回收 |
+| [P3-R020](PRD.md#p3-r020) | [DU-05](../tasks/DU-05.md) | [P3-AT020](ACCEPTANCE.md#p3-at020) | tests/p3/test_du05*.py；AgentAssistant/TimelineEditor/WorkspacePage.du05测试；web/e2e/du05.spec.ts | [Developer实现](evidence/DU-05/implementation/summary.md)；[独立R1](evidence/DU-05/review-r1-resumed/review.md) | HC-05 延期未通过 | 同引擎/allowlist工程定向通过；整体R1退修，正式模型阻塞，未验收 |
+| [P3-R021](PRD.md#p3-r021) | [DU-05](../tasks/DU-05.md) | [P3-AT021](ACCEPTANCE.md#p3-at021) | tests/p3/test_du05*.py；web/e2e/du05.spec.ts | [Developer实现](evidence/DU-05/implementation/summary.md)；[独立R1](evidence/DU-05/review-r1-resumed/review.md) | HC-05 延期未通过 | 正常原子批次/回滚通过；E8规模授权未关闭，R2未执行 |
+| [P3-R022](PRD.md#p3-r022) | [DU-05](../tasks/DU-05.md) | [P3-AT022](ACCEPTANCE.md#p3-at022) | tests/p3/test_du05*.py；TimelineEditor.du05测试；web/e2e/du05.spec.ts | [Developer实现](evidence/DU-05/implementation/summary.md)；[独立R1](evidence/DU-05/review-r1-resumed/review.md) | HC-05 延期未通过 | R1不通过：E6恢复字幕与undo历史冲突，隔离修复中 |
+| [P3-R023](PRD.md#p3-r023) | [DU-05](../tasks/DU-05.md) | [P3-AT023](ACCEPTANCE.md#p3-at023) | tests/p3/test_du05*.py；WorkspacePage.du05测试；web/e2e/du05.spec.ts | [Developer实现](evidence/DU-05/implementation/summary.md)；[独立R1](evidence/DU-05/review-r1-resumed/review.md) | HC-05 延期未通过 | R1不通过：E1项目CAS/E7混合读快照；未复现永久陈旧UI |
+| [P3-R024](PRD.md#p3-r024) | [DU-05](../tasks/DU-05.md) | [P3-AT024](ACCEPTANCE.md#p3-at024) | tests/p3/test_du05*.py；AgentAssistant.du05测试；web/e2e/du05.spec.ts | [Developer实现](evidence/DU-05/implementation/summary.md)；[独立R1](evidence/DU-05/review-r1-resumed/review.md) | HC-05 延期未通过 | R1不通过：E2手改长度保护/E5待批竞态/E8授权规模，修复中 |
+| [P3-R025](PRD.md#p3-r025) | [DU-05](../tasks/DU-05.md) | [P3-AT025](ACCEPTANCE.md#p3-at025) | tests/p3/test_du05*.py；AgentAssistant/WorkspacePage.du05测试；web/e2e/du05.spec.ts | [Developer实现](evidence/DU-05/implementation/summary.md)；[独立R1](evidence/DU-05/review-r1-resumed/review.md) | HC-05 延期未通过 | 上下文工程定向通过；整体R1退修，正式模型/人类仍未验收 |
+| [P3-R026](PRD.md#p3-r026) | [DU-06](../tasks/DU-06.md) | [P3-AT026](ACCEPTANCE.md#p3-at026) | tests/p3/test_du06.py；涉及GUI配e2e/du06.spec.ts | 待记录 | HC-06 未执行 | 未实现/未执行 |
+| [P3-R027](PRD.md#p3-r027) | [DU-06](../tasks/DU-06.md) | [P3-AT027](ACCEPTANCE.md#p3-at027) | tests/p3/test_du06.py；涉及GUI配e2e/du06.spec.ts | 待记录 | HC-06 未执行 | 未实现/未执行 |
+| [P3-R028](PRD.md#p3-r028) | [DU-06](../tasks/DU-06.md) | [P3-AT028](ACCEPTANCE.md#p3-at028) | tests/p3/test_du06.py；涉及GUI配e2e/du06.spec.ts | 待记录 | HC-06 未执行 | 未实现/未执行 |
+| [P3-R029](PRD.md#p3-r029) | [DU-06](../tasks/DU-06.md) | [P3-AT029](ACCEPTANCE.md#p3-at029) | tests/p3/test_du06.py；涉及GUI配e2e/du06.spec.ts | 待记录 | HC-06 未执行 | 未实现/未执行 |
+| [P3-R030](PRD.md#p3-r030) | [DU-07](../tasks/DU-07.md) | [P3-AT030](ACCEPTANCE.md#p3-at030) | tests/p3/test_du07.py；涉及GUI配e2e/du07.spec.ts | [前期契约/DSP可行性](evidence/DU-07/preflight/summary.md)，非产品验收 | HC-07 延期未通过 | 产品未实现/AT未执行；仅native音频时序/包络准备 |
+| [P3-R031](PRD.md#p3-r031) | [DU-07](../tasks/DU-07.md) | [P3-AT031](ACCEPTANCE.md#p3-at031) | tests/p3/test_du07.py；涉及GUI配e2e/du07.spec.ts | [前期契约/DSP可行性](evidence/DU-07/preflight/summary.md)，V12响度失败保留 | HC-07 延期未通过 | 产品未实现/AT未执行；native12/13，压力归一化继续研究 |
+| [P3-R032](PRD.md#p3-r032) | [DU-08](../tasks/DU-08.md) | [P3-AT032](ACCEPTANCE.md#p3-at032) | tests/p3/test_du08.py；涉及GUI配e2e/du08.spec.ts | 待记录 | HC-08 未执行 | 未实现/未执行 |
+| [P3-R033](PRD.md#p3-r033) | [DU-08](../tasks/DU-08.md) | [P3-AT033](ACCEPTANCE.md#p3-at033) | tests/p3/test_du08.py；涉及GUI配e2e/du08.spec.ts | 待记录 | HC-08 未执行 | 未实现/未执行 |
+| [P3-R034](PRD.md#p3-r034) | [DU-08](../tasks/DU-08.md) | [P3-AT034](ACCEPTANCE.md#p3-at034) | tests/p3/test_du08.py；涉及GUI配e2e/du08.spec.ts | 待记录 | HC-08 未执行 | 未实现/未执行 |
+| [P3-R035](PRD.md#p3-r035) | [DU-09](../tasks/DU-09.md) | [P3-AT035](ACCEPTANCE.md#p3-at035) | tests/p3/test_du09.py；涉及GUI配e2e/du09.spec.ts | 待负责组员记录 | HC-09 未执行 | 其他组员负责；进度待确认 |
+| [P3-R036](PRD.md#p3-r036) | [DU-09](../tasks/DU-09.md) | [P3-AT036](ACCEPTANCE.md#p3-at036) | tests/p3/test_du09.py；涉及GUI配e2e/du09.spec.ts | 待负责组员记录 | HC-09 未执行 | 其他组员负责；进度待确认 |
+| [P3-R037](PRD.md#p3-r037) | [DU-09](../tasks/DU-09.md) | [P3-AT037](ACCEPTANCE.md#p3-at037) | tests/p3/test_du09.py；涉及GUI配e2e/du09.spec.ts | 待负责组员记录 | HC-09 未执行 | 其他组员负责；进度待确认 |
+| [P3-R038](PRD.md#p3-r038) | [DU-09](../tasks/DU-09.md) | [P3-AT038](ACCEPTANCE.md#p3-at038) | tests/p3/test_du09.py；涉及GUI配e2e/du09.spec.ts | 待负责组员记录 | HC-09 未执行 | 其他组员负责；进度待确认 |
+| [P3-R039](PRD.md#p3-r039) | [DU-10](../tasks/DU-10.md) | [P3-AT039](ACCEPTANCE.md#p3-at039) | tests/p3/test_du10.py；涉及GUI配e2e/du10.spec.ts | 待记录 | HC-10 未执行 | 未实现/未执行 |
+| [P3-R040](PRD.md#p3-r040) | [DU-10](../tasks/DU-10.md) | [P3-AT040](ACCEPTANCE.md#p3-at040) | tests/p3/test_du10.py；涉及GUI配e2e/du10.spec.ts | 待记录 | HC-10 未执行 | 未实现/未执行 |
+| [P3-R041](PRD.md#p3-r041) | [DU-10](../tasks/DU-10.md) | [P3-AT041](ACCEPTANCE.md#p3-at041) | tests/p3/test_du10.py；涉及GUI配e2e/du10.spec.ts | 待记录 | HC-10 未执行 | 未实现/未执行 |
+| [P3-R042](PRD.md#p3-r042) | [DU-10](../tasks/DU-10.md) | [P3-AT042](ACCEPTANCE.md#p3-at042) | tests/p3/test_du10.py；涉及GUI配e2e/du10.spec.ts | 待记录 | HC-10 未执行 | 未实现/未执行 |
+| [P3-R043](PRD.md#p3-r043) | [DU-11](../tasks/DU-11.md) | [P3-AT043](ACCEPTANCE.md#p3-at043) | tests/p3/test_du11.py；涉及GUI配e2e/du11.spec.ts | 待记录 | HC-11 未执行 | 未实现/未执行 |
+| [P3-R044](PRD.md#p3-r044) | [DU-11](../tasks/DU-11.md) | [P3-AT044](ACCEPTANCE.md#p3-at044) | tests/p3/test_du11.py；涉及GUI配e2e/du11.spec.ts | 待记录 | HC-11 未执行 | 未实现/未执行 |
+| [P3-R045](PRD.md#p3-r045) | [DU-11](../tasks/DU-11.md) | [P3-AT045](ACCEPTANCE.md#p3-at045) | tests/p3/test_du11.py；涉及GUI配e2e/du11.spec.ts | 待记录 | HC-11 未执行 | 未实现/未执行 |
+| [P3-R046](PRD.md#p3-r046) | [DU-11](../tasks/DU-11.md) | [P3-AT046](ACCEPTANCE.md#p3-at046) | tests/p3/test_du11.py；涉及GUI配e2e/du11.spec.ts | 待记录 | HC-11 未执行 | 未实现/未执行 |
+| [P3-R047](PRD.md#p3-r047) | [DU-11](../tasks/DU-11.md) | [P3-AT047](ACCEPTANCE.md#p3-at047) | tests/p3/test_du11.py；涉及GUI配e2e/du11.spec.ts | 待记录 | HC-11 未执行 | 未实现/未执行 |
+| [P3-R048](PRD.md#p3-r048) | [DU-11](../tasks/DU-11.md) | [P3-AT048](ACCEPTANCE.md#p3-at048) | tests/p3/test_du11.py；涉及GUI配e2e/du11.spec.ts | 待记录 | HC-11 未执行 | 未实现/未执行 |
+| [P3-R049](PRD.md#p3-r049) | [DU-11](../tasks/DU-11.md) | [P3-AT049](ACCEPTANCE.md#p3-at049) | tests/p3/test_du11.py；涉及GUI配e2e/du11.spec.ts | 待记录 | HC-11 未执行 | 未实现/未执行 |
+| [P3-R050](PRD.md#p3-r050) | [DU-12](../tasks/DU-12.md) | [P3-AT050](ACCEPTANCE.md#p3-at050) | tests/p3/test_du12.py；涉及GUI配e2e/du12.spec.ts | 待记录 | HC-12 未执行 | 未实现/未执行 |
+| [P3-R051](PRD.md#p3-r051) | [DU-12](../tasks/DU-12.md) | [P3-AT051](ACCEPTANCE.md#p3-at051) | tests/p3/test_du12.py；涉及GUI配e2e/du12.spec.ts | 待记录 | HC-12 未执行 | 未实现/未执行 |
+| [P3-R052](PRD.md#p3-r052) | [DU-12](../tasks/DU-12.md) | [P3-AT052](ACCEPTANCE.md#p3-at052) | tests/p3/test_du12.py；涉及GUI配e2e/du12.spec.ts | 待记录 | HC-12 未执行 | 未实现/未执行 |
+| [P3-R053](PRD.md#p3-r053) | [DU-12](../tasks/DU-12.md) | [P3-AT053](ACCEPTANCE.md#p3-at053) | tests/p3/test_du12.py；涉及GUI配e2e/du12.spec.ts | 待记录 | HC-12 未执行 | 未实现/未执行 |
+| [P3-R054](PRD.md#p3-r054) | [DU-12](../tasks/DU-12.md) | [P3-AT054](ACCEPTANCE.md#p3-at054) | tests/p3/test_du12.py；涉及GUI配e2e/du12.spec.ts | 待记录 | HC-12 未执行 | 未实现/未执行 |
+| [P3-R055](PRD.md#p3-r055) | [DU-13](../tasks/DU-13.md) | [P3-AT055](ACCEPTANCE.md#p3-at055) | tests/p3/test_du13.py；涉及GUI配e2e/du13.spec.ts | 待记录 | HC-13 未执行 | 未实现/未执行 |
+| [P3-R056](PRD.md#p3-r056) | [DU-13](../tasks/DU-13.md) | [P3-AT056](ACCEPTANCE.md#p3-at056) | tests/p3/test_du13.py；涉及GUI配e2e/du13.spec.ts | 待记录 | HC-13 未执行 | 未实现/未执行 |
+| [P3-R057](PRD.md#p3-r057) | [DU-13](../tasks/DU-13.md) | [P3-AT057](ACCEPTANCE.md#p3-at057) | tests/p3/test_du13.py；涉及GUI配e2e/du13.spec.ts | 待记录 | HC-13 未执行 | 未实现/未执行 |
+| [P3-R058](PRD.md#p3-r058) | [DU-13](../tasks/DU-13.md) | [P3-AT058](ACCEPTANCE.md#p3-at058) | tests/p3/test_du13.py；涉及GUI配e2e/du13.spec.ts | 待记录 | HC-13 未执行 | 未实现/未执行 |
+| [P3-R059](PRD.md#p3-r059) | [DU-14](../tasks/DU-14.md) | [P3-AT059](ACCEPTANCE.md#p3-at059) | tests/p3/test_du14.py；涉及GUI配e2e/du14.spec.ts | 待记录 | HC-14 未执行 | 未实现/未执行 |
+| [P3-R060](PRD.md#p3-r060) | [DU-14](../tasks/DU-14.md) | [P3-AT060](ACCEPTANCE.md#p3-at060) | tests/p3/test_du14.py；涉及GUI配e2e/du14.spec.ts | 待记录 | HC-14 未执行 | 未实现/未执行 |
+| [P3-R061](PRD.md#p3-r061) | [DU-14](../tasks/DU-14.md) | [P3-AT061](ACCEPTANCE.md#p3-at061) | tests/p3/test_du14.py；涉及GUI配e2e/du14.spec.ts | 待记录 | HC-14 未执行 | 未实现/未执行 |
+| [P3-R062](PRD.md#p3-r062) | [DU-14](../tasks/DU-14.md) | [P3-AT062](ACCEPTANCE.md#p3-at062) | tests/p3/test_du14.py；涉及GUI配e2e/du14.spec.ts | 待记录 | HC-14 未执行 | 未实现/未执行 |
+
+## 第二阶段回归映射
+
+| 历史需求 | P3覆盖ID | 原用例 | 历史结论 | 新架构复验 |
+| --- | --- | --- | --- | --- |
+| [P2-R01](../history/phase2/docs/PRD.md) | P3-R007 | [AT-01、11](../history/phase2/docs/ACCEPTANCE.md) | 通过 | DU-03及DU-14待执行 |
+| [P2-R02](../history/phase2/docs/PRD.md) | P3-R008 | [AT-02、11、12](../history/phase2/docs/ACCEPTANCE.md) | 通过 | DU-03及DU-14待执行 |
+| [P2-R03](../history/phase2/docs/PRD.md) | P3-R009 | [AT-03](../history/phase2/docs/ACCEPTANCE.md) | 通过；重跑字幕波动 | DU-03及DU-14待执行 |
+| [P2-R04](../history/phase2/docs/PRD.md) | P3-R010 | [AT-04](../history/phase2/docs/ACCEPTANCE.md) | 通过 | DU-03及DU-14待执行 |
+| [P2-R05](../history/phase2/docs/PRD.md) | P3-R040 | [AT-05、10](../history/phase2/docs/ACCEPTANCE.md) | 降级（校园复用通过） | DU-10及DU-14待执行 |
+| [P2-R06](../history/phase2/docs/PRD.md) | P3-R011 | [AT-06、11](../history/phase2/docs/ACCEPTANCE.md) | 通过 | DU-03及DU-14待执行 |
+| [P2-R07](../history/phase2/docs/PRD.md) | P3-R012 | [AT-07、11](../history/phase2/docs/ACCEPTANCE.md) | 通过 | DU-03及DU-14待执行 |
+| [P2-R08](../history/phase2/docs/PRD.md) | P3-R013 | [AT-08、12](../history/phase2/docs/ACCEPTANCE.md) | 通过 | DU-03及DU-14待执行 |
+| [P2-R09](../history/phase2/docs/PRD.md) | P3-R014 | [AT-09、11、12](../history/phase2/docs/ACCEPTANCE.md) | 通过 | DU-03及DU-14待执行 |
+| [P2-R10](../history/phase2/docs/PRD.md) | P3-R041 | [AT-10](../history/phase2/docs/ACCEPTANCE.md) | 口播句尾/篮球动作边界降级 | DU-10及DU-14待执行 |
+
+注意：上表P3映射与PRD核对，ID变更只能追加版本说明，禁止按行号自动复用旧ID。历史原证据保存在history/phase2，未重新下载历史视频或核对其内容。
+
+## 变更和状态字段
+
+实现状态：未实现/进行中/已实现；验证：未执行/通过/失败/阻塞/待人工；DU完成还需HC通过。每次记录包含commit、环境、样例、命令、预期/实际值、测试失败与skip、原始日志和产物hash。只有关联的全部必要用例及人工项满足才写通过。一个用例可引用一次完整运行证据，但不得复制一份开发者总结当独立Reviewer证据。
+
