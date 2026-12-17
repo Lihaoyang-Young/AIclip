@@ -61,7 +61,10 @@ test("DU08 GUI extended transition + PIP + speed + combined effects + real previ
   await page.getByLabel("转场", { exact: true }).selectOption("fade_white");
   await page.getByLabel("转场时长秒", { exact: true }).fill("0.5");
   await page.getByRole("button", { name: "预检转场与时间变化" }).click();
-  await expect(page.getByRole("region", { name: "提交前效果变化" })).toContainText("4.000s → 3.500s");
+  const confirmation = page.getByRole("region", { name: "提交前效果变化" });
+  await expect(confirmation).toContainText("4.000s → 3.500s");
+  await expect(confirmation).toBeInViewport();
+  await page.screenshot({ path: join(mediaDirectory, "du08-preflight.png"), fullPage: true });
   await page.getByRole("button", { name: "应用已预检效果" }).click();
   await expect.poll(async () => (await workspace(page, pid)).timeline.transitions[0]?.type).toBe("fade_white");
 

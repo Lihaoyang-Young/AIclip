@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { getEffectRegistry, previewTimelineCommands, type EffectRegistry } from "../api/client";
 import type { CommandPreview, Timeline, TimelineCommand, TimelineClip } from "../api/contracts";
 import { parameter } from "../effects";
@@ -16,6 +16,9 @@ export function EffectsInspector({ timeline, clip, kind, disabled, run, workspac
   const [fetchedRegistry, setRegistry] = useState<EffectRegistry | null>(null);
   const registry = workspaceRegistry ?? fetchedRegistry;
   const [error, setError] = useState("");
+  const [errorOrigin, setErrorOrigin] = useState<"general" | "transition">("general");
+  const pendingRef = useRef<HTMLDivElement>(null);
+  const errorRef = useRef<HTMLParagraphElement>(null);
   const [values, setValues] = useState<Record<string, string>>({});
   const [duration, setDuration] = useState("1");
   const [start, setStart] = useState("");
@@ -29,12 +32,18 @@ export function EffectsInspector({ timeline, clip, kind, disabled, run, workspac
   const [points, setPoints] = useState("");
   const id = kind === "audio" ? "volume" : "transform";
   const definition = registry?.effects.find((e) => e.id === id);
+  useEffect(() => {
+    if (pending) pendingRef.current?.scrollIntoView?.({ block: "nearest" });
+  }, [pending]);
+  useEffect(() => {
+    if (error) errorRef.current?.scrollIntoView?.({ block: "nearest" });
+  }, [error, errorOrigin]);
   async function load() {
     if (registry) return;
-    try { setRegistry(await getEffectRegistry()); } catch (cause) { setError(String(cause)); }
+    try { setRegistry(await getEffectRegistry()); } catch (cause) { setErrorOrigin("general"); setError(String(cause)); }
   }
-  async function preflight(commands: TimelineCommand[]) {
-    setError(""); setPending(null);
+  async function preflight(commands: TimelineCommand[], origin: "general" | "transition" = "general") {
+    setError(""); setErrorOrigin(origin); setPending(null);
     try {
       const preview = await previewTimelineCommands(timeline.project_id, {
         timeline_id: timeline.id, expected_revision: timeline.revision,
@@ -55,7 +64,7 @@ export function EffectsInspector({ timeline, clip, kind, disabled, run, workspac
   return <details className="effects-inspector" onToggle={(event) => { if (event.currentTarget.open) void load(); }}>
     <summary>画面效果与关键帧{kind === "audio" ? "（音量）" : ""}</summary>
     <p>Registry {registry?.version ?? "载入中"} · 关键帧为片段局部微秒；预览近似，FFmpeg 为准。</p>
-    {error && <p role="alert">{error}</p>}
+    {error && errorOrigin === "general" && <p ref={errorRef} role="alert">{error}</p>}
     {definition && <div className="inspector-grid">
       {Object.entries(definition.parameters.properties).map(([prop, rule]) => <label key={prop}>
         {LABELS[prop] ?? prop}<input aria-label={`效果${LABELS[prop] ?? prop}`} type="number"
@@ -75,7 +84,7 @@ export function EffectsInspector({ timeline, clip, kind, disabled, run, workspac
         onChange={(event) => { setPoints(event.target.value); setPending(null); }} /></label>
       <button disabled={disabled} type="button" onClick={() => {
         try { void preflight([{ type: "set_keyframes", clip_id: clip.id, registry_id: id, property, keyframes: JSON.parse(points) }]); }
-        catch { setError("关键帧 JSON 无效，草稿保留"); }
+        catch { setErrorOrigin("general"); setError("关键帧 JSON 无效，草稿保留"); }
       }}>预检关键帧</button>
       {kind === "video" && <>
         <button disabled={disabled} type="button" onClick={() => preset("zoom")}>三点缓慢推近</button>
@@ -102,8 +111,9 @@ export function EffectsInspector({ timeline, clip, kind, disabled, run, workspac
         void preflight([{ type: "set_transition", clip_id: clip.id,
           ...(["fade_in", "fade_out"].includes(transition) ? {} : { to_clip_id: next?.id }),
           transition_type: transition, duration_us: transition === "hard_cut" ? 0 : Math.round(Number(duration) * 1e6),
-          ...(start ? { start_us: Math.round(Number(start) * 1e6) } : {}), ripple_mode: ripple }]);
+          ...(start ? { start_us: Math.round(Number(start) * 1e6) } : {}), ripple_mode: ripple }], "transition");
       }}>预检转场与时间变化</button>
+      {error && errorOrigin === "transition" && <p ref={errorRef} className="effects-preflight-error" role="alert">{error}</p>}
       {["fade_in", "fade_out"].map((registry_id) => <button key={registry_id} type="button" disabled={disabled}
         onClick={() => void preflight([{ type: "remove_effect", clip_id: clip.id, registry_id: registry_id as "fade_in" | "fade_out" }])}>
         移除{registry_id === "fade_in" ? "渐明" : "渐暗"}</button>)}
@@ -135,7 +145,7 @@ export function EffectsInspector({ timeline, clip, kind, disabled, run, workspac
       }])}>预检右下画中画预设</button>
       <p>扩展效果和多层画面以低清FFmpeg渲染预览为准；每片段最多4种效果。</p>
     </div>}
-    {pending && <div role="region" aria-label="提交前效果变化">
+    {pending && <div ref={pendingRef} role="region" aria-label="提交前效果变化">
       <strong>提交前确认：{(timeline.duration_us / 1e6).toFixed(3)}s → {(pending.preview.timeline.duration_us / 1e6).toFixed(3)}s</strong>
       {pending.preview.changes.map((c, i) => <div key={i}><p>{c.summary}</p>
         <pre>{JSON.stringify({ time_changes: c.time_changes ?? [], property_changes: c.property_changes ?? [] }, null, 2)}</pre></div>)}
