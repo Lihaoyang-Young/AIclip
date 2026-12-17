@@ -1,6 +1,6 @@
 # DU-08 接入 HC07 已通过 main：冲突与预检可发现性证据
 
-状态：**Developer 本地整合与回归完成；独立增量 Review、完整远端 CI 和 HC08 均未通过/未完成。PR27 保持开放，不合并。**
+状态：**Developer 本地整合与回归完成；独立增量 Review 已 PASS、无阻断。完整远端 CI 和 HC08 仍未完成/未通过。PR27 保持开放，不合并。**
 
 ## 固定对象与授权边界
 
@@ -52,8 +52,14 @@ OpenAPI 从整合后的真实 `app.openapi()` 重建，**33 paths**；`web/src/a
 - [preview](media/du08-preview.mp4)、[final](media/du08-final.mp4)、[预检截图](media/du08-preflight.png)及[最终编辑器](media/du08-editor.png)均为本地合成素材和真实 FFmpeg 输出；无私有媒体。
 - 最终编辑器截图已实际查看：V1/V2 行均可见，V2 高度满足断言，低清预览和导出成功状态存在。HC08 的创作者体验仍须组员复验。
 
+## 独立 main 整合 Review
+
+- [独立报告](../main-integration-review-20261217/report.md)：固定 `2af8a0a` **PASS，无阻断，发现ID列表为空**；Reviewer原提交 `ef00153c86d89eb530fabda139b43f4969208c16`，普通cherry-pick整合为 `ad8c8c0a723222fcd243114f36a77585418a8ca2`。
+- Reviewer独立运行完整Web131、DU08后端8、DU07/R030/R031 42、DU05/DU06契约及DU09后端56、正式E2E12、原R2反例/扩展6＋protection60 1，全部0 failed/0 skipped。
+- 独立OpenAPI双亲审计、生成幂等、PR29 blob保护、原R2源码保护及真实媒体PCM/AAC/像素审计均通过；详见[审查索引](review.md)。
+
 ## 检查失败与保留边界
 
 - 全量 `git diff --cached --check` 曾命中 main 带入的 DU07/DU09 原始失败证据尾随空白，[原输出](raw/diff-check-inherited-first.log)保留；未改写历史证据。本轮实际编辑文件的 scoped `diff --check` 通过。
-- 尚未完成独立 main 整合 Review、完整远端 CI 或 HC08；未跑本地全仓 Python/全量 Playwright，最终以新远端 CI 为准。
+- 独立 main 整合 Review 已通过；尚未完成完整远端 CI 或 HC08。未跑本地全仓 Python/全量 Playwright，最终以新远端 CI 为准。
 - 不签真实 Provider/ASR、服务器/POSIX/UNC、真实 2h/盘满、全播放器或第三阶段。
