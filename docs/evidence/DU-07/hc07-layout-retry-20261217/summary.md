@@ -1,6 +1,6 @@
 # DU07 HC-07 同关卡修复：失败布局、直接重试与宽屏导出许可
 
-状态：**独立 R2 已 PASS（无阻断、1项Low）；该 Low 已完成 Developer 修复与本地回归，待原 Reviewer 定点复查。最终远端 CI 和组员 HC-07 复验未通过。PR29 保持开放，不合并。**
+状态：**独立 R2/R3 均 PASS，R2 的 Low F01 已在 R3 独立关闭，无新发现、无阻断。最终远端 CI 和组员 HC-07 复验仍未通过。PR29 保持开放，不合并。**
 
 ## 固定对象与范围
 
@@ -62,7 +62,8 @@
 - [独立 R2 报告](../hc07-layout-retry-r2-review-20261217/report.md)：固定目标 `1fdbbf6` 工程PASS，无阻断，1项Low；独立原提交 `c2a931885302e35fd28aa725182a6ddf6b05502d`，整合提交 `e95776cf6b1c8b2bb4f7b636abfb193733f452d2`。
 - Low F01 的 Reviewer 原始负向探针和 Developer 正式首红均保留。`f288562` 只增加 scope 更新后的 reveal，并移除正式 helper 的代滚；没有放宽任何视口、尺寸或媒体断言。
 - 最新严格场景实测：1440×700 面板底674px、1100×700底675px、360×640底567.28125px；正文分别240/240/302px，操作区41/41/80px。见[严格场景媒体与尺寸](r3-fix-media/du07-hc07-export-consent-wide-1440.json)。
-- 原 Reviewer 对该增量定点复查尚未完成，不能提前把 Low 标为独立关闭。
+- [独立 R3 报告](../hc07-layout-retry-r3-review-20261217/report.md)：固定目标 `16e43ff5b176beac8d83290826d7e037d7ea3a03` 增量PASS，F01独立关闭，无新发现、无阻断；Reviewer原提交 `4feaa6fdfccd031b8d3e376cf57954c2adbe8cb4`，整合提交 `874f6ff6d5f732408c4789e47af4c4af51010c54`。
+- R3独立复测完整Web125、严格HC07 E2E 1及DU07/R031 E2E 2通过；未运行全量Python/全量Playwright，最终覆盖以即将运行的完整远端CI为准。
 
 ## 限制与后续
 
