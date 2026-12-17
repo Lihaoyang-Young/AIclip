@@ -1702,11 +1702,11 @@ def test_edit_during_running_export_keeps_artifact_historical_and_old_success_sa
         release = threading.Event()
         original_render = TimelineRenderer._render
 
-        def gated_render(self: Any, frozen: Any, workdir: Any, context: Any, **kwargs: Any) -> Any:
+        def gated_render(self: Any, frozen: Any, workdir: Any, context: Any) -> Any:
             started.set()
             if not release.wait(timeout=30):
                 raise RuntimeError("test gate timed out")
-            return original_render(self, frozen, workdir, context, **kwargs)
+            return original_render(self, frozen, workdir, context)
 
         monkeypatch.setattr(TimelineRenderer, "_render", gated_render)
         with ThreadPoolExecutor(max_workers=1) as executor:

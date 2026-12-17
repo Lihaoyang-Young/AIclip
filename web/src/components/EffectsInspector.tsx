@@ -57,7 +57,7 @@ export function EffectsInspector({ timeline, clip, kind, disabled, run, workspac
       {Object.entries(definition.parameters.properties).map(([prop, rule]) => <label key={prop}>
         {LABELS[prop] ?? prop}<input aria-label={`效果${LABELS[prop] ?? prop}`} type="number"
           min={rule.minimum} max={rule.maximum} step={0.05} disabled={disabled}
-          value={values[prop] ?? String(parameter(clip.effects?.find((e) => e.registry_id === id), prop, Number(rule.default)))}
+          value={values[prop] ?? String(parameter(clip.effects?.find((e) => e.registry_id === id), prop, rule.default))}
           onChange={(event) => { setValues({ ...values, [prop]: event.target.value }); setPending(null); }} />
       </label>)}
       <button disabled={disabled} type="button" onClick={() => void preflight([{

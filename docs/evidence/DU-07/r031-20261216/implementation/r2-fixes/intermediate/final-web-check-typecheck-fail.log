@@ -1,9 +1,0 @@
-
-> aiclip-web@3.0.0-du06 check
-> npm run typecheck && npm run test && npm run build
-
-
-> aiclip-web@3.0.0-du06 typecheck
-> tsc --noEmit
-
-src/components/TimelinePreview.test.tsx(390,45): error TS2537: Type '{ registry_id: "transform" | "volume" | "fade_in" | "fade_out" | "ducking"; version: 1; params?: { [key: string]: unknown; } | { scale: number; position_x: number; position_y: number; opacity: number; crop_left: number; crop_right: number; crop_top: number; crop_bottom: number; } | ... 4 more ... | undefined; keyfra...' has no matching index signature for type 'number'.

@@ -69,13 +69,7 @@ _AGENT_SYSTEM_PROMPT = (
     "subtitle(clip_id?, text, timeline_start?, timeline_end?), set_audio(clip_id, volume?, muted?), "
     "set_effect(clip_id,effect:{registry_id,version:1,params,keyframes}), "
     "remove_effect(clip_id,registry_id), set_keyframes(clip_id,registry_id,property,keyframes), "
-    "set_transition(clip_id,to_clip_id?,transition_type,duration_us,start_us?,ripple_mode), "
-    "set_audio_master(normalization:off|normalize)。"
-    "音频轨可用volume与fade_in/fade_out(start_us,duration_us)，视频轨可用transform与fade；"
-    "自动避让ducking仅可用于audio-music轨，参数enabled(boolean),threshold_db,ratio,attack_ms,release_ms,amount_db，无keyframes；"
-    "相邻音频交叉淡化用同批显式重叠移轨与互补fade，J/L Cut用audio片段的move/trim的link_mode=current。"
-    "归一化目标/容差/preset由服务端冻结，不能输出目标、容差或allow_dynamic字段；"
-    "选中片段时不得修改全片set_audio_master。"
+    "set_transition(clip_id,to_clip_id?,transition_type,duration_us,start_us?,ripple_mode)。"
     "时间为整数微秒，区间半开；不得输出任何工具名、代码、文件路径或FFmpeg命令；"
     "只能引用上下文中明确给出的对象ID；受保护的手动属性不得假装已获批准。"
 )
@@ -241,8 +235,6 @@ class AgentService:
         }
         from server.effects import registry
         payload["effect_registry"] = registry()
-        payload["audio_master"] = timeline.audio_master.model_dump(mode="json")
-        payload["timeline_protected_properties"] = list(timeline.protected_properties)
         if context.get("playhead_us", 0) > 0:
             payload["playhead_us"] = context["playhead_us"]
         if context.get("selected_track_id"):
@@ -378,11 +370,6 @@ class AgentService:
             if command.type == "add_clip" or (command.type == "subtitle" and clip_id is None):
                 raise ServiceError(
                     422, "outside_selected_scope", "选中片段时AI只能修改所选片段，不能新建其他片段",
-                )
-            if command.type == "set_audio_master":
-                raise ServiceError(
-                    422, "outside_selected_scope",
-                    "选中片段时AI不能修改全片归一化策略；请移除选中上下文或使用明确全片操作",
                 )
             if clip_id is not None and clip_id not in selected:
                 raise ServiceError(

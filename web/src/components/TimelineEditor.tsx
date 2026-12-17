@@ -14,7 +14,6 @@ import {
 } from "../api/client";
 import type { Timeline, TimelineCommand, TimelineEnvelope, TimelineHistoryResponse } from "../api/contracts";
 import { EffectsInspector } from "./EffectsInspector";
-import { NormalizationConsent } from "./NormalizationConsent";
 
 const MICROS = 1_000_000;
 type Clip = Timeline["tracks"][number]["clips"][number];
@@ -31,9 +30,6 @@ type InspectorDraft = {
   subtitleEnd: string;
   volume: string;
   muted: boolean;
-  fadeIn: string;
-  fadeOut: string;
-  crossfade: string;
   replaceAsset: string;
 };
 
@@ -52,33 +48,6 @@ type Props = {
   onPreview: () => void;
   onSelectionChange?: (selection: TimelineSelection | null) => void;
 };
-
-type DuckDraft = {
-  enabled: boolean;
-  thresholdDb: string;
-  ratio: string;
-  attackMs: string;
-  releaseMs: string;
-  amountDb: string;
-};
-
-const DUCK_DEFAULTS: DuckDraft = {
-  enabled: true, thresholdDb: "-30", ratio: "4", attackMs: "20", releaseMs: "250", amountDb: "12",
-};
-
-function duckDraftFor(clip: Clip | undefined): DuckDraft {
-  const effect = clip?.effects?.find((item) => item.registry_id === "ducking");
-  if (!effect) return { ...DUCK_DEFAULTS };
-  const p = (effect.params ?? {}) as Record<string, unknown>;
-  return {
-    enabled: p.enabled !== false,
-    thresholdDb: String(p.threshold_db ?? -30),
-    ratio: String(p.ratio ?? 4),
-    attackMs: String(p.attack_ms ?? 20),
-    releaseMs: String(p.release_ms ?? 250),
-    amountDb: String(p.amount_db ?? 12),
-  };
-}
 
 function seconds(value: number): string {
   return (value / MICROS).toFixed(3);
@@ -105,58 +74,6 @@ function timeLabel(value: number): string {
 
 function assetName(assets: Asset[], id: string | null): string {
   return assets.find((asset) => asset.asset_id === id)?.display_name ?? "独立字幕";
-}
-
-function fadeParameters(clip: Clip, registryId: "fade_in" | "fade_out"): { startUs: number; durationUs: number } | null {
-  const effect = clip.effects?.find((item) => item.registry_id === registryId);
-  if (!effect) return null;
-  const params = effect.params as Record<string, unknown> | undefined;
-  const durationUs = Number(params?.duration_us ?? 1_000_000);
-  const startUs = Number(params?.start_us ?? 0);
-  return Number.isFinite(startUs) && Number.isFinite(durationUs) && durationUs >= 0
-    ? { startUs, durationUs } : null;
-}
-
-function fadeSeconds(clip: Clip, registryId: "fade_in" | "fade_out"): string {
-  const existing = fadeParameters(clip, registryId);
-  return existing && existing.durationUs > 0 ? seconds(existing.durationUs) : "0.000";
-}
-
-function hasNonBoundaryFade(clip: Clip): boolean {
-  return (["fade_in", "fade_out"] as const).some((registryId) => {
-    const existing = fadeParameters(clip, registryId);
-    if (!existing || existing.durationUs <= 0) return false;
-    const boundaryStart = registryId === "fade_in" ? 0 : clip.duration_us - existing.durationUs;
-    return existing.startUs !== boundaryStart;
-  });
-}
-
-function audioFadeCommands(clip: Clip, fadeIn: string, fadeOut: string): { commands: TimelineCommand[]; error?: string } {
-  const fadeInUs = micros(fadeIn);
-  const fadeOutUs = micros(fadeOut);
-  if (!Number.isSafeInteger(fadeInUs) || !Number.isSafeInteger(fadeOutUs) || fadeInUs < 0 || fadeOutUs < 0) {
-    return { commands: [], error: "淡入淡出时长必须是非负有限秒数。" };
-  }
-  if (fadeInUs > clip.duration_us || fadeOutUs > clip.duration_us) {
-    return { commands: [], error: "淡入或淡出时长不能超过片段时长。" };
-  }
-  const commands: TimelineCommand[] = [];
-  for (const [registryId, duration] of [["fade_in", fadeInUs], ["fade_out", fadeOutUs]] as const) {
-    const existing = fadeParameters(clip, registryId);
-    if (duration === 0) {
-      if (existing) commands.push({ type: "remove_effect", clip_id: clip.id, registry_id: registryId });
-      continue;
-    }
-    const boundaryStart = registryId === "fade_in" ? 0 : clip.duration_us - duration;
-    // Preserve an externally-authored non-boundary start when its duration is unchanged.
-    const startUs = existing && existing.durationUs === duration ? existing.startUs : boundaryStart;
-    if (existing && existing.startUs === startUs && existing.durationUs === duration) continue;
-    commands.push({
-      type: "set_effect", clip_id: clip.id,
-      effect: { registry_id: registryId, version: 1, params: { start_us: startUs, duration_us: duration }, keyframes: [] },
-    });
-  }
-  return { commands };
 }
 
 function sortedClips(track: Track): Clip[] {
@@ -193,15 +110,10 @@ export function TimelineEditor({ workspace, disabled, onRefresh, onBusyChange, o
   const [newSubtitleEnd, setNewSubtitleEnd] = useState("1.000");
   const [volume, setVolume] = useState("1");
   const [muted, setMuted] = useState(false);
-  const [fadeIn, setFadeIn] = useState("0.000");
-  const [fadeOut, setFadeOut] = useState("0.000");
-  const [crossfade, setCrossfade] = useState("");
   const [replaceAsset, setReplaceAsset] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
-  const [duckDraft, setDuckDraft] = useState<DuckDraft>({ ...DUCK_DEFAULTS });
-  const [showExportConsent, setShowExportConsent] = useState(false);
   const [dragTime, setDragTime] = useState<number | null>(null);
   const [conflictDraft, setConflictDraft] = useState<InspectorDraft | null>(null);
   const conflictDraftRef = useRef<InspectorDraft | null>(null);
@@ -331,9 +243,6 @@ export function TimelineEditor({ workspace, disabled, onRefresh, onBusyChange, o
       setSubtitleEnd(draft.subtitleEnd);
       setVolume(draft.volume);
       setMuted(draft.muted);
-      setFadeIn(draft.fadeIn);
-      setFadeOut(draft.fadeOut);
-      setCrossfade(draft.crossfade);
       setReplaceAsset(draft.replaceAsset);
       return;
     }
@@ -346,15 +255,7 @@ export function TimelineEditor({ workspace, disabled, onRefresh, onBusyChange, o
     setSubtitleEnd(seconds(selected.clip.timeline_start + selected.clip.duration_us));
     setVolume(String(selected.clip.volume));
     setMuted(selected.clip.muted);
-    setFadeIn(fadeSeconds(selected.clip, "fade_in"));
-    setFadeOut(fadeSeconds(selected.clip, "fade_out"));
-    const orderedAudio = selected.track.kind === "audio" ? sortedClips(selected.track) : [];
-    const nextAudio = orderedAudio[orderedAudio.findIndex((clip) => clip.id === selected.clip.id) + 1];
-    const overlap = nextAudio ? selected.clip.timeline_start + selected.clip.duration_us - nextAudio.timeline_start : 0;
-    setCrossfade(nextAudio && overlap > 0 && overlap < Math.min(selected.clip.duration_us, nextAudio.duration_us)
-      ? seconds(overlap) : "");
     setReplaceAsset("");
-    setDuckDraft(duckDraftFor(selected.clip));
     inspectorDirtyRef.current = false;
   }, [selectedId, timeline?.revision, conflictDraft]);
 
@@ -366,8 +267,7 @@ export function TimelineEditor({ workspace, disabled, onRefresh, onBusyChange, o
     }
     const draft: InspectorDraft | null = selected ? {
       clipId: selected.clip.id,
-      sourceIn, sourceOut, position, clipEnd, subtitleText, subtitleStart, subtitleEnd, volume, muted,
-      fadeIn, fadeOut, crossfade, replaceAsset,
+      sourceIn, sourceOut, position, clipEnd, subtitleText, subtitleStart, subtitleEnd, volume, muted, replaceAsset,
     } : null;
     const sequence = ++requestSequence.current;
     busyRef.current = true;
@@ -436,7 +336,7 @@ export function TimelineEditor({ workspace, disabled, onRefresh, onBusyChange, o
     await run([{ type: "add_clip", track_id: trackId, asset_id: asset.asset_id, loop: false }], "已加入素材");
   }
 
-  async function createExportJob(authorizationId: string | null) {
+  async function exportCurrent() {
     if (!timeline || busy || busyRef.current) return;
     busyRef.current = true;
     setBusy(true);
@@ -447,10 +347,8 @@ export function TimelineEditor({ workspace, disabled, onRefresh, onBusyChange, o
         timeline_id: timeline.id,
         expected_revision: timeline.revision,
         idempotency_key: `export-${crypto.randomUUID()}`,
-        ...(authorizationId ? { normalization_authorization_id: authorizationId } : {}),
       });
       setNotice(`已创建 revision ${timeline.revision} 的真实 FFmpeg 导出任务。`);
-      setShowExportConsent(false);
       await onRefresh();
     } catch (cause) {
       setError(cause instanceof Error ? cause.message : "导出失败，请重试。");
@@ -459,40 +357,6 @@ export function TimelineEditor({ workspace, disabled, onRefresh, onBusyChange, o
       setBusy(false);
       onBusyChange(false);
     }
-  }
-
-  async function exportCurrent() {
-    if (!timeline || busy || busyRef.current) return;
-    if (timeline.audio_master?.normalization === "normalize") {
-      setError(null);
-      setShowExportConsent(true);
-      return;
-    }
-    await createExportJob(null);
-  }
-
-  async function saveDucking() {
-    if (!selected || selected.track.role !== "music") return;
-    const values = [
-      Number(duckDraft.thresholdDb), Number(duckDraft.ratio),
-      Number(duckDraft.attackMs), Number(duckDraft.releaseMs), Number(duckDraft.amountDb),
-    ];
-    if (values.some((value) => !Number.isFinite(value))) {
-      setError("自动避让参数必须是有限数值。");
-      return;
-    }
-    await run([{
-      type: "set_effect", clip_id: selected.clip.id,
-      effect: {
-        registry_id: "ducking", version: 1,
-        params: {
-          enabled: duckDraft.enabled,
-          threshold_db: values[0], ratio: values[1], attack_ms: values[2],
-          release_ms: values[3], amount_db: values[4],
-        },
-        keyframes: [],
-      },
-    }], "已保存音乐自动避让");
   }
 
   async function recoverSubtitles() {
@@ -547,67 +411,11 @@ export function TimelineEditor({ workspace, disabled, onRefresh, onBusyChange, o
     void run([{ type: "move_clip", clip_id: id, timeline_start: start, link_mode: track.role === "video" || track.role === "original" ? linkMode : "current" }], "已拖动片段");
   }
 
-  async function saveAudioFades() {
-    if (!selected || selected.track.kind !== "audio") return;
-    const result = audioFadeCommands(selected.clip, fadeIn, fadeOut);
-    if (result.error) { setError(result.error); return; }
-    if (!result.commands.length) { setNotice("音频淡入淡出没有变化。"); return; }
-    await run(result.commands, "已保存音频淡入淡出");
-  }
-
-  async function applyCrossfade() {
-    if (!selected || selected.track.kind !== "audio" || !timeline) return;
-    const ordered = sortedClips(selected.track);
-    const next = ordered[ordered.findIndex((clip) => clip.id === selected.clip.id) + 1];
-    if (!next) { setError("当前音频轨没有下一段可用于交叉淡化。"); return; }
-    const overlapUs = micros(crossfade);
-    const minimumUs = Math.min(selected.clip.duration_us, next.duration_us);
-    if (!Number.isSafeInteger(overlapUs) || overlapUs <= 0
-      || overlapUs * timeline.audio_sample_rate < MICROS || overlapUs >= minimumUs) {
-      setError("交叉淡化必须大于0、至少一个采样间隔且小于两段时长。");
-      return;
-    }
-    const endUs = selected.clip.timeline_start + selected.clip.duration_us;
-    const existingOverlap = endUs - next.timeline_start;
-    const commands: TimelineCommand[] = [];
-    if (existingOverlap > 0) {
-      if (existingOverlap !== overlapUs) {
-        setError("两段已有重叠，请填写实际重叠时长或先调整位置。");
-        return;
-      }
-    } else if (next.timeline_start === endUs) {
-      if (next.timeline_start - overlapUs < 0) { setError("交叉淡化不能让下一段移动到负时间。"); return; }
-      commands.push({
-        type: "move_clip", clip_id: next.id,
-        timeline_start: next.timeline_start - overlapUs, link_mode: "current",
-      });
-    } else {
-      setError("只能与紧邻的下一段同轨音频交叉淡化。");
-      return;
-    }
-    commands.push({
-      type: "set_effect", clip_id: selected.clip.id,
-      effect: { registry_id: "fade_out", version: 1,
-        params: { start_us: selected.clip.duration_us - overlapUs, duration_us: overlapUs }, keyframes: [] },
-    });
-    commands.push({
-      type: "set_effect", clip_id: next.id,
-      effect: { registry_id: "fade_in", version: 1,
-        params: { start_us: 0, duration_us: overlapUs }, keyframes: [] },
-    });
-    if (!window.confirm("将用同一批次设置互补淡出/淡入；若两段首尾相接，仅把下一段音频提前形成重叠。画面与字幕时间不变，确认应用？")) return;
-    await run(commands, "已应用相邻音频交叉淡化");
-  }
-
   const controlsDisabled = disabled || busy || !timeline;
-  const normalizationEnabled = timeline?.audio_master?.normalization === "normalize";
   const legacySubtitlesPending = timeline?.metadata?.legacy_subtitles_pending === true;
   const videoTrack = timeline?.tracks.find((track) => track.role === "video");
   const hasVideo = Boolean(videoTrack?.clips.length);
   const videoIndex = selected && videoTrack ? sortedClips(videoTrack).findIndex((clip) => clip.id === selected.clip.id) : -1;
-  const selectedAudioOrder = selected?.track.kind === "audio" ? sortedClips(selected.track) : [];
-  const nextAudioClip = selected ? selectedAudioOrder[selectedAudioOrder.findIndex((clip) => clip.id === selected.clip.id) + 1] : undefined;
-  const selectedNonBoundaryFade = selected?.track.kind === "audio" && hasNonBoundaryFade(selected.clip);
 
   return (
     <section className="timeline-panel timeline-editor" aria-label="多轨时间轴">
@@ -618,20 +426,12 @@ export function TimelineEditor({ workspace, disabled, onRefresh, onBusyChange, o
           <button className="button button-secondary" type="button" aria-label="重做" disabled={controlsDisabled || !history?.can_redo} onClick={() => void run([{ type: "redo" }], "已重做")}><RotateCw size={14} />重做</button>
           <button className="button button-secondary" type="button" disabled={controlsDisabled} onClick={() => setAttempt((value) => value + 1)}><RefreshCw size={14} />载入最新</button>
           <button className="button button-primary" type="button" disabled={controlsDisabled || !hasVideo || legacySubtitlesPending} title={legacySubtitlesPending ? "旧计划字幕尚未恢复，请先恢复旧计划字幕后导出" : undefined} onClick={() => void exportCurrent()}><Download size={14} />导出当前 Timeline</button>
-          <button className="button button-secondary" type="button" aria-label="响度归一化开关" disabled={controlsDisabled} onClick={() => void run([{
-            type: "set_audio_master", normalization: normalizationEnabled ? "off" : "normalize",
-          }], normalizationEnabled ? "已关闭响度归一化" : "已开启响度归一化（完整最终混音，线性优先；动态需单次许可）")}>响度归一化：{normalizationEnabled ? "开启" : "关闭"}</button>
           <span className="timeline-duration">总时长 {timeline ? timeLabel(timeline.duration_us) : "00:00.000"}</span>
         </div>
       </div>
       {loadError && <div className="timeline-message is-error" role="alert"><AlertCircle size={15} />{loadError}<button type="button" onClick={() => setAttempt((value) => value + 1)}>重试</button></div>}
       {error && <div className="timeline-message is-error" role="alert"><AlertCircle size={15} />{error}</div>}
       {notice && <div className="timeline-message" role="status">{notice}</div>}
-      {normalizationEnabled && <p className="audio-cut-hint" role="status">响度归一化作用于完整最终混音：默认仅线性安全增益；线性不足时不会偷偷开启动态，必须在预览/导出时查看范围并单次确认；开启/关闭本身可被撤销，Agent 覆盖需授权。</p>}
-      {showExportConsent && timeline && normalizationEnabled && <NormalizationConsent
-        projectId={projectId} timeline={timeline} purpose="export" disabled={controlsDisabled}
-        onCancel={() => setShowExportConsent(false)}
-        onAuthorized={async (authorizationId) => { setShowExportConsent(false); await createExportJob(authorizationId); }} />}
       {timeline && legacySubtitlesPending && (
         <div className="timeline-message timeline-recovery" role="region" aria-label="旧计划字幕恢复">
           <AlertCircle size={15} />
@@ -743,24 +543,6 @@ export function TimelineEditor({ workspace, disabled, onRefresh, onBusyChange, o
                 <label>音量（0–4）<input aria-label="音量（0–4）" type="number" min={0} max={4} step={0.05} value={volume} disabled={controlsDisabled} onChange={(event) => setVolume(event.target.value)} /></label>
                 <label className="mute-control"><input type="checkbox" checked={muted} disabled={controlsDisabled} onChange={(event) => setMuted(event.target.checked)} />静音此片段</label>
                 <button className="button button-secondary" type="button" disabled={controlsDisabled} onClick={() => void run([{ type: "set_audio", clip_id: selected.clip.id, volume: Number(volume), muted }], "已调整声音")}>保存声音</button>
-                <label>音频淡入（秒）<input aria-label="音频淡入（秒）" type="number" min={0} step={0.05} value={fadeIn} disabled={controlsDisabled} onChange={(event) => setFadeIn(event.target.value)} /></label>
-                <label>音频淡出（秒）<input aria-label="音频淡出（秒）" type="number" min={0} step={0.05} value={fadeOut} disabled={controlsDisabled} onChange={(event) => setFadeOut(event.target.value)} /></label>
-                <button className="button button-secondary" type="button" disabled={controlsDisabled} onClick={() => void saveAudioFades()}>保存音频淡入淡出</button>
-                <label>交叉淡化（秒）<input aria-label="交叉淡化（秒）" type="number" min={0} step={0.05} value={crossfade} disabled={controlsDisabled} onChange={(event) => setCrossfade(event.target.value)} /></label>
-                <button className="button button-secondary" type="button" disabled={controlsDisabled || !nextAudioClip} title={nextAudioClip ? "与同轨紧邻下一段形成等幅线性交叉淡化" : "当前音频轨没有下一段"} onClick={() => void applyCrossfade()}>与下一段交叉淡化</button>
-                <p className="audio-cut-hint">J/L Cut：把“联动规则”设为“仅编辑当前轨”，再用上方成片位置/裁切提前或延后当前音频、延展音尾；画面与字幕不变，音频不得超过素材源区间。</p>
-                {selectedNonBoundaryFade && <p className="audio-cut-hint" role="status">检测到已有非首尾淡变：不改该淡变时长保存会保留原起点；修改时长会按片段首尾重新锚定。</p>}
-                {selected.track.role === "music" && <div className="ducking-editor">
-                  <strong>音乐自动避让（仅影响音乐；检测处理后原声能量/间隙，不识别语义对白，纯静音原声不降低音乐）</strong>
-                  <label className="mute-control"><input type="checkbox" aria-label="自动避让开关" checked={duckDraft.enabled} disabled={controlsDisabled} onChange={(event) => setDuckDraft({ ...duckDraft, enabled: event.target.checked })} />启用自动避让</label>
-                  <label>阈值 dBFS<input aria-label="自动避让阈值" type="number" min={-60} max={-6} step={1} value={duckDraft.thresholdDb} disabled={controlsDisabled} onChange={(event) => setDuckDraft({ ...duckDraft, thresholdDb: event.target.value })} /></label>
-                  <label>比率<input aria-label="自动避让比率" type="number" min={1.01} max={20} step={0.5} value={duckDraft.ratio} disabled={controlsDisabled} onChange={(event) => setDuckDraft({ ...duckDraft, ratio: event.target.value })} /></label>
-                  <label>起音 ms<input aria-label="自动避让起音" type="number" min={1} max={500} step={1} value={duckDraft.attackMs} disabled={controlsDisabled} onChange={(event) => setDuckDraft({ ...duckDraft, attackMs: event.target.value })} /></label>
-                  <label>释放 ms<input aria-label="自动避让释放" type="number" min={20} max={2000} step={10} value={duckDraft.releaseMs} disabled={controlsDisabled} onChange={(event) => setDuckDraft({ ...duckDraft, releaseMs: event.target.value })} /></label>
-                  <label>最大衰减 dB<input aria-label="自动避让最大衰减" type="number" min={1} max={24} step={0.5} value={duckDraft.amountDb} disabled={controlsDisabled} onChange={(event) => setDuckDraft({ ...duckDraft, amountDb: event.target.value })} /></label>
-                  <button className="button button-secondary" type="button" disabled={controlsDisabled} onClick={() => void saveDucking()}>保存自动避让</button>
-                  <p className="audio-cut-hint">关闭仍保留效果记录与保护；Agent 改参数/删除或改原声侧链需精确授权。</p>
-                </div>}
               </div>}
               <div className="clip-command-row">
                 {selected.track.role === "video" && <>

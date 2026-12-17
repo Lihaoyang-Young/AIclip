@@ -555,7 +555,7 @@ class PlanService:
                     "edit_plan_ref": state["edit_plan_ref"],
                     "analysis_settings": state.get("analysis_settings", {}),
                     "timeline_ref": timeline_ref,
-                    "timeline": self.timelines._timeline_payload(timeline),
+                    "timeline": timeline.model_dump(mode="json"),
                     "approval_id": approval_id,
                 }
                 digest = self.jobs.input_digest("timeline_subtitles", input_data)
@@ -585,21 +585,9 @@ class PlanService:
                 if timeline is not None and timeline_ref is not None:
                     input_data.update({
                         "timeline_ref": timeline_ref,
-                        "timeline": self.timelines._timeline_payload(timeline),
+                        "timeline": timeline.model_dump(mode="json"),
                         "export_kind": "approved_legacy_plan",
                     })
-                    if timeline.audio_master.normalization == "normalize":
-                        permission, authorization = self.timelines.normalization_permission_for_request(
-                            owner_id, project_id, timeline, timeline_ref,
-                            purpose="export", authorization_id=None,
-                        )
-                        if permission is not None and permission["overrides_protected_audio"]:
-                            raise ServiceError(
-                                409, "normalization_override_authorization_required",
-                                "自动渲染不能绕过归一化受保护音频覆盖；请手动查看范围并单次授权",
-                            )
-                        if permission is not None:
-                            input_data["normalization_permission"] = permission
                 digest = self.jobs.input_digest("render", input_data)
                 self.jobs.create(
                     owner_id=owner_id,

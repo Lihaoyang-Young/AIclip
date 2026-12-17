@@ -33,26 +33,15 @@ def test_du06_public_registry_schema_units_authorization_and_generated_contract(
             assert response.status_code == 200
             actual = response.json()
             assert actual == registry()
-            assert actual["version"] == REGISTRY_VERSION == "du07.1"
-            assert [r["id"] for r in actual["effects"]] == [
-                "transform", "volume", "fade_in", "fade_out", "ducking",
-            ]
+            assert actual["version"] == REGISTRY_VERSION == "du06.1"
+            assert [r["id"] for r in actual["effects"]] == ["transform", "volume", "fade_in", "fade_out"]
             for definition in actual["effects"]:
                 schema = definition["parameters"]
                 assert schema["additionalProperties"] is False
                 assert set(schema["properties"]) == set(definition["units"])
-                allowed_units = {"microseconds", "ratio", "canvas_fraction"}
-                if definition["id"] == "ducking":
-                    allowed_units |= {"boolean", "dBFS", "ms", "dB"}
                 for prop, rule in schema["properties"].items():
-                    assert "default" in rule
-                    if definition["id"] == "ducking" and prop == "enabled":
-                        assert rule["type"] == "boolean"
-                    elif definition["id"] == "ducking" and prop == "ratio":
-                        assert "exclusiveMinimum" in rule and "maximum" in rule
-                    else:
-                        assert "minimum" in rule and "maximum" in rule
-                    assert definition["units"][prop] in allowed_units
+                    assert "default" in rule and "minimum" in rule and "maximum" in rule
+                    assert definition["units"][prop] in {"microseconds", "ratio", "canvas_fraction"}
             schema = app.openapi()
             assert schema["info"]["version"] == "3.0.0-du06"
             grants = schema["components"]["schemas"]["AuthorizationGrantRequest"]["properties"]["property"]["enum"]

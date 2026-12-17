@@ -60,15 +60,9 @@ export function TimelinePreview({ timeline, assets, onPlayheadChange }: { timeli
   const currentAsset = assets.find((asset) => asset.asset_id === currentVideo?.asset_id);
   const currentProxy = currentAsset ? proxyAssets.has(currentAsset.asset_id) : false;
   const values = effectValues(currentVideo?.effects, playhead - (currentVideo?.timeline_start ?? 0));
-  const visualApproximate = videoClips.some((clip) => (clip.effects ?? []).some((e) => ["transform", "fade_in", "fade_out"].includes(e.registry_id)));
-  const audioApproximate = audioClips.some((clip) => (clip.effects ?? []).some((e) => ["volume", "fade_in", "fade_out"].includes(e.registry_id)));
-  const hasAudioProcessing = timeline.audio_master?.normalization === "normalize"
-    || audioClips.some((clip) => (clip.effects ?? []).some((e) => e.registry_id === "ducking"
-      && (e.params as Record<string, unknown> | undefined)?.enabled !== false));
-  const complex = (timeline.transitions ?? []).some((t) => t.type === "cross_dissolve" || t.type === "fade_black")
-    || hasAudioProcessing
-    || timeline.tracks.some((track) => track.kind === "audio"
-      && track.clips.some((clip) => (clip.effects ?? []).some((e) => e.registry_id === "fade_in" || e.registry_id === "fade_out")));
+  const approximate = videoClips.some((clip) => (clip.effects ?? []).some((e) => e.registry_id === "transform"))
+    || audioClips.some((clip) => (clip.effects ?? []).some((e) => e.registry_id === "volume"));
+  const complex = (timeline.transitions ?? []).some((t) => t.type === "cross_dissolve" || t.type === "fade_black");
   useEffect(() => {
     const surface = surfaceRef.current;
     if (!surface || typeof ResizeObserver === "undefined") return;
@@ -247,9 +241,7 @@ export function TimelinePreview({ timeline, assets, onPlayheadChange }: { timeli
       if (Math.abs(media.currentTime - expected) > 0.08) media.currentTime = expected;
       media.playbackRate = clip.playback_rate.num / clip.playback_rate.den;
       media.muted = clip.muted;
-      const effect = effectValues(clip.effects, playhead - clip.timeline_start);
-      const gain = clip.volume * effect.gain * effect.opacity;
-      if (applyClipGain(media, gain)) {
+      if (applyClipGain(media, clip.volume * effectValues(clip.effects, playhead - clip.timeline_start).gain)) {
         routed.set(id, media);
       } else if (routed.get(id) === media) {
         disconnectGraph(media);
@@ -387,7 +379,7 @@ export function TimelinePreview({ timeline, assets, onPlayheadChange }: { timeli
         <span>{clock(playhead)} / {clock(timeline.duration_us)}</span>
       </div>
       {gainLimitedVolume && <span className="preview-warning" role="status" style={{ position: "absolute", left: 12, bottom: 5, color: "#f0b95c", fontSize: 10 }}>近似预览：当前浏览器无 WebAudio 增益，超过 1 的音量按 1 近似预览</span>}
-      <span className="preview-revision">{hasAudioProcessing ? "渲染预览（避让/归一化以FFmpeg为准）" : gainLimitedVolume ? "近似预览（音量受限）" : audioApproximate ? "近似预览（关键帧/音频淡化）" : visualApproximate ? "近似预览（关键帧）" : currentProxy ? "代理即时预览" : "即时预览"} · Timeline revision {timeline.revision} · {complex ? (hasAudioProcessing ? "精确音画请用上方低清渲染预览核对（避让/归一化以FFmpeg为准）" : "渲染预览/精确音画请用上方低清渲染预览核对（避让/归一化以FFmpeg为准）") : "不触发全片渲染"}</span>
+      <span className="preview-revision">{gainLimitedVolume ? "近似预览（音量受限）" : approximate ? "近似预览（关键帧）" : currentProxy ? "代理即时预览" : "即时预览"} · Timeline revision {timeline.revision} · {complex ? "复杂转场需上方渲染预览" : "不触发全片渲染"}</span>
     </div>
   );
 }

@@ -275,19 +275,6 @@ class JobService:
         input_data = _json_loads(old["input_json"]) if old["input_json"] else {}
         if not isinstance(input_data, dict):
             raise ServiceError(500, "job_input_invalid", "任务输入损坏，不能重试")
-        if old["type"] in {"timeline_export", "timeline_preview", "render"} and (
-            isinstance(input_data.get("normalization_permission"), dict)
-            or old["error_code"] in {
-                "normalization_dynamic_authorization_required",
-                "normalization_override_authorization_required",
-                "normalization_authorization_invalid",
-                "normalization_authorization_consumed",
-            }
-        ):
-            raise ServiceError(
-                409, "normalization_authorization_required",
-                "归一化任务重试需要新的一次性授权；不能复制旧权限或复用旧Job",
-            )
         state_changes = None
         new_job_id = None
         pointers = {

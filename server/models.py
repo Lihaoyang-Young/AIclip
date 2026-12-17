@@ -624,68 +624,6 @@ class AuthorizationListResponse(IRModel):
     authorizations: list[AuthorizationRecord]
 
 
-class NormalizationScopePreviewRequest(IRModel):
-    timeline_id: ObjectId
-    expected_revision: int = Field(strict=True, ge=1)
-    purpose: Literal["preview", "export"]
-    allow_dynamic: bool = Field(default=False, strict=True)
-
-
-class NormalizationScopePreviewResponse(IRModel):
-    timeline_id: ObjectId
-    base_revision: int = Field(strict=True, ge=1)
-    timeline_ref: PlanRefResponse
-    purpose: Literal["preview", "export"]
-    allow_dynamic: bool
-    audio_master: dict[str, Any]
-    expected_samples: int = Field(strict=True, ge=1)
-    overrides_protected_audio: bool
-    affected_protected_clips: list[dict[str, Any]]
-    preset_id: str
-    algorithm_version: str
-    authorization_required: bool
-    scope_digest: str = Field(pattern=r"^[0-9a-f]{64}$")
-    candidate_fingerprint: str = Field(pattern=r"^[0-9a-f]{64}$")
-    warnings: list[str] = Field(default_factory=list)
-
-
-class NormalizationAuthorizationCreateRequest(IRModel):
-    timeline_id: ObjectId
-    expected_revision: int = Field(strict=True, ge=1)
-    purpose: Literal["preview", "export"]
-    allow_dynamic: bool = Field(default=False, strict=True)
-    ack_scope_digest: str = Field(pattern=r"^[0-9a-f]{64}$")
-    idempotency_key: str = Field(min_length=1, max_length=128)
-
-    @field_validator("idempotency_key")
-    @classmethod
-    def _normalization_key_printable(cls, value: str) -> str:
-        key = value.strip()
-        if not key or any(ord(character) < 32 or ord(character) == 127 for character in key):
-            raise ValueError("idempotency_key must be printable and non-empty")
-        return key
-
-
-class NormalizationAuthorizationResponse(IRModel):
-    authorization_id: ObjectId
-    status: Literal["active"]
-    timeline_id: ObjectId
-    base_revision: int = Field(strict=True, ge=1)
-    timeline_ref: PlanRefResponse
-    purpose: Literal["preview", "export"]
-    expected_samples: int = Field(strict=True, ge=1)
-    allow_dynamic: bool
-    overrides_protected_audio: bool
-    affected_protected_clips: list[dict[str, Any]]
-    audio_master: dict[str, Any]
-    preset_id: str
-    algorithm_version: str
-    scope_digest: str = Field(pattern=r"^[0-9a-f]{64}$")
-    candidate_fingerprint: str = Field(pattern=r"^[0-9a-f]{64}$")
-    created_at: datetime
-    created: bool
-
-
 class WorkspaceResponse(BaseModel):
     model_config = ConfigDict(extra="forbid")
 

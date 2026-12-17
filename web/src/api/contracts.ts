@@ -56,7 +56,3 @@ export type AuthorizationCreateRequest = paths["/api/projects/{project_id}/autho
 export type AuthorizationResponse = paths["/api/projects/{project_id}/authorizations"]["post"]["responses"][201]["content"]["application/json"];
 export type AuthorizationListResponse = paths["/api/projects/{project_id}/authorizations"]["get"]["responses"][200]["content"]["application/json"];
 export type AuthorizationRecord = AuthorizationResponse["authorizations"][number];
-export type NormalizationScopePreviewRequest = paths["/api/projects/{project_id}/normalization-scope-previews"]["post"]["requestBody"]["content"]["application/json"];
-export type NormalizationScopePreviewResponse = paths["/api/projects/{project_id}/normalization-scope-previews"]["post"]["responses"][200]["content"]["application/json"];
-export type NormalizationAuthorizationCreateRequest = paths["/api/projects/{project_id}/normalization-authorizations"]["post"]["requestBody"]["content"]["application/json"];
-export type NormalizationAuthorizationResponse = paths["/api/projects/{project_id}/normalization-authorizations"]["post"]["responses"][201]["content"]["application/json"];

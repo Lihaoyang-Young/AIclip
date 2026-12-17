@@ -9,37 +9,7 @@ from typing import Any, Literal
 
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 
-from server.audio_dsp import (
-    AAC_I_TOLERANCE_LU,
-    AAC_TP_MAX_DBTP,
-    AAC_BITRATE,
-    ALGORITHM_VERSION,
-    CEILING_INITIAL_DBFS,
-    CEILING_MAX_DBFS,
-    CEILING_MIN_DBFS,
-    CEILING_STEP_DB,
-    CHANNELS,
-    GAIN_MAX_DB,
-    GAIN_MIN_DB,
-    LIMITER_ATTACK_MS,
-    LIMITER_LATENCY,
-    LIMITER_LEVEL,
-    LIMITER_RELEASE_MS,
-    LIMITER_ASC,
-    MAX_ATTEMPTS,
-    MAX_NORMALIZATION_SAMPLES,
-    PCM_I_TOLERANCE_LU,
-    PCM_TP_MAX_DBTP,
-    PRESET_ID,
-    SAMPLE_RATE,
-    STEP_MAX_DB,
-    STEP_MIN_DB,
-    TARGET_I_LUFS,
-    TARGET_LRA_LU,
-    TARGET_TP_DBTP,
-)
-
-REGISTRY_VERSION = "du07.1"
+REGISTRY_VERSION = "du06.1"
 TRANSFORM_DEFAULTS = {
     "scale": 1.0, "position_x": 0.0, "position_y": 0.0, "opacity": 1.0,
     "crop_left": 0.0, "crop_right": 0.0, "crop_top": 0.0, "crop_bottom": 0.0,
@@ -50,18 +20,15 @@ RANGES = {
     "opacity": (0.0, 1.0), "crop_left": (0.0, 0.9), "crop_right": (0.0, 0.9),
     "crop_top": (0.0, 0.9), "crop_bottom": (0.0, 0.9), "gain": (0.0, 4.0),
 }
-DUCKING_FIELDS = ("enabled", "threshold_db", "ratio", "attack_ms", "release_ms", "amount_db")
 EFFECT_PROPERTIES = tuple(
     f"{prefix}.{registry}.{prop}"
     for registry, defaults in DEFAULTS.items() for prop in defaults
     for prefix in ("effects", "keyframes")
 ) + ("effects.fade_in.start_us", "effects.fade_in.duration_us",
-     "effects.fade_out.start_us", "effects.fade_out.duration_us",
-     *tuple(f"effects.ducking.{prop}" for prop in DUCKING_FIELDS), "transition")
+     "effects.fade_out.start_us", "effects.fade_out.duration_us", "transition")
 POLICY_PROPERTIES = ("audio_gain_policy", "visual_opacity_policy") + tuple(
     f"effective.transform.{p}" for p in TRANSFORM_DEFAULTS
 )
-GLOBAL_POLICY_PROPERTIES = ("audio_master_policy",)
 
 
 class StrictModel(BaseModel):
@@ -94,19 +61,8 @@ class FadeParams(StrictModel):
     duration_us: int = Field(default=1_000_000, strict=True, ge=1, le=7_200_000_000)
 
 
-class DuckingParams(StrictModel):
-    """Music-only automatic ducking against the processed original track."""
-
-    enabled: bool = Field(default=True, strict=True)
-    threshold_db: float = Field(default=-30.0, strict=True, ge=-60.0, le=-6.0, allow_inf_nan=False)
-    ratio: float = Field(default=4.0, strict=True, gt=1.0, le=20.0, allow_inf_nan=False)
-    attack_ms: float = Field(default=20.0, strict=True, ge=1.0, le=500.0, allow_inf_nan=False)
-    release_ms: float = Field(default=250.0, strict=True, ge=20.0, le=2000.0, allow_inf_nan=False)
-    amount_db: float = Field(default=12.0, strict=True, ge=1.0, le=24.0, allow_inf_nan=False)
-
-
 PARAM_MODELS = {"transform": TransformParams, "volume": VolumeParams,
-                "fade_in": FadeParams, "fade_out": FadeParams, "ducking": DuckingParams}
+                "fade_in": FadeParams, "fade_out": FadeParams}
 
 
 class CurvePoint(StrictModel):
@@ -129,7 +85,7 @@ class Keyframe(CurvePoint):
 
 
 class Effect(StrictModel):
-    registry_id: Literal["transform", "volume", "fade_in", "fade_out", "ducking"]
+    registry_id: Literal["transform", "volume", "fade_in", "fade_out"]
     version: Literal[1] = 1
     params: dict[str, Any] = Field(default_factory=dict, json_schema_extra={
         "description": "Validated against the Registry schema selected by registry_id; unknown keys forbidden.",
@@ -264,70 +220,17 @@ def expression(effect: Effect, prop: str, variable: str = "T") -> str:
     return f"if(lt({variable},{points[0].time_us/1e6:.12g}),{points[0].value:.12g},{result})"
 
 
-def _unit(name: str, field: str) -> str:
-    if name == "ducking":
-        return {
-            "enabled": "boolean", "threshold_db": "dBFS", "ratio": "ratio",
-            "attack_ms": "ms", "release_ms": "ms", "amount_db": "dB",
-        }[field]
-    if field.endswith("_us"):
-        return "microseconds"
-    if field.startswith(("position", "crop")):
-        return "canvas_fraction"
-    if field == "gain":
-        return "ratio"
-    return "ratio"
-
-
-def normalization_policy() -> dict[str, Any]:
-    """Server-frozen normalization preset/algorithm contract (not client editable)."""
-    return {
-        "scope": "full_final_mix",
-        "preset_id": PRESET_ID,
-        "algorithm_version": ALGORITHM_VERSION,
-        "target_i_lufs": TARGET_I_LUFS,
-        "pcm_i_tolerance_lu": PCM_I_TOLERANCE_LU,
-        "aac_i_tolerance_lu": AAC_I_TOLERANCE_LU,
-        "target_tp_dbtp": TARGET_TP_DBTP,
-        "pcm_tp_max_dbtp": PCM_TP_MAX_DBTP,
-        "aac_tp_max_dbtp": AAC_TP_MAX_DBTP,
-        "target_lra_lu": TARGET_LRA_LU,
-        "max_attempts": MAX_ATTEMPTS,
-        "gain_bounds_db": [GAIN_MIN_DB, GAIN_MAX_DB],
-        "per_step_gain_bounds_db": [STEP_MIN_DB, STEP_MAX_DB],
-        "limiter_ceiling_initial_dbfs": CEILING_INITIAL_DBFS,
-        "limiter_ceiling_bounds_dbfs": [CEILING_MIN_DBFS, CEILING_MAX_DBFS],
-        "limiter_ceiling_step_db": CEILING_STEP_DB,
-        "limiter_attack_ms": LIMITER_ATTACK_MS,
-        "limiter_release_ms": LIMITER_RELEASE_MS,
-        "limiter_level": LIMITER_LEVEL,
-        "limiter_latency": LIMITER_LATENCY,
-        "limiter_asc": LIMITER_ASC,
-        "aac_bitrate": AAC_BITRATE,
-        "sample_rate": SAMPLE_RATE,
-        "channels": CHANNELS,
-        "max_samples": MAX_NORMALIZATION_SAMPLES,
-    }
-
-
 def registry() -> dict[str, Any]:
     return {
         "version": REGISTRY_VERSION,
         "effects": [{
             "id": name, "version": 1, "parameters": model.model_json_schema(),
             "dynamic_properties": list(DEFAULTS.get(name, {})),
-            "units": {key: _unit(name, key) for key in model.model_fields},
-            "preview": "rendered" if name == "ducking" else "approximate",
-            "renderer": (
-                "ffmpeg-du07" if name == "ducking"
-                else "ffmpeg-du06-du07" if name in {"fade_in", "fade_out"} else "ffmpeg-du06"
-            ),
-            "tests": (
-                ["tests/p3/test_du07.py", "tests/p3/test_du07_r031.py"] if name == "ducking"
-                else ["tests/p3/test_du06.py"] + (
-                    ["tests/p3/test_du07.py"] if name in {"fade_in", "fade_out"} else []
-                )
-            ),
+            "units": {key: ("microseconds" if key.endswith("_us") else
+                            "canvas_fraction" if key.startswith(("position", "crop")) else "ratio")
+                      for key in model.model_fields},
+            "preview": "approximate" if name in DEFAULTS else "immediate",
+            "renderer": "ffmpeg-du06", "tests": ["tests/p3/test_du06.py"],
         } for name, model in PARAM_MODELS.items()],
         "transitions": [
             {"id": name, "preview": "rendered" if name in {"cross_dissolve", "fade_black"} else "immediate",
@@ -336,14 +239,6 @@ def registry() -> dict[str, Any]:
             for name in ("hard_cut", "fade_in", "fade_out", "fade_black", "cross_dissolve")
         ],
         "interpolations": ["linear", "hold", "smoothstep"],
-        "normalization": {
-            **normalization_policy(),
-            "allow_dynamic_is_internal_capability_only": True,
-            "allow_dynamic_requires_single_use_authorization": True,
-            "preview": "rendered",
-            "renderer": "ffmpeg-du07",
-            "tests": ["tests/p3/test_du07_r031.py"],
-        },
     }
 
 
@@ -353,4 +248,3 @@ class RegistryResponse(StrictModel):
     effects: list[dict[str, Any]]
     transitions: list[dict[str, Any]]
     interpolations: list[Literal["linear", "hold", "smoothstep"]]
-    normalization: dict[str, Any] = Field(default_factory=dict)

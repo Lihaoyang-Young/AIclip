@@ -27,23 +27,4 @@ describe("DU06 deterministic curves", () => {
       start_us: 1_000_000, duration_us: 2_000_000,
     }, keyframes: [] }], 2_000_000).opacity).toBe(0.5);
   });
-  it("evaluates audio fades by clip-local time for immediate preview gain", () => {
-    const effects = [
-      { registry_id: "volume" as const, version: 1 as const, params: {}, keyframes: [
-        { property: "gain", time_us: 0, value: 1, interpolation: "linear" as const, curve_start: 0, curve_end: 1 },
-        { property: "gain", time_us: 2_000_000, value: 0.5, interpolation: "linear" as const, curve_start: 0, curve_end: 1 },
-      ] },
-      { registry_id: "fade_in" as const, version: 1 as const, params: { start_us: 0, duration_us: 500_000 }, keyframes: [] },
-      { registry_id: "fade_out" as const, version: 1 as const, params: { start_us: 1_500_000, duration_us: 500_000 }, keyframes: [] },
-    ];
-    const at = (timeUs: number) => {
-      const values = effectValues(effects, timeUs);
-      return values.gain * values.opacity;
-    };
-    expect(at(0)).toBe(0);
-    expect(at(250_000)).toBeCloseTo(0.9375 * 0.5, 10);
-    expect(at(1_000_000)).toBeCloseTo(0.75, 10);
-    expect(at(1_750_000)).toBeCloseTo(0.5625 * 0.5, 10);
-    expect(at(2_000_000)).toBeCloseTo(0, 10);
-  });
 });

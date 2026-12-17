@@ -62,7 +62,7 @@ const PROPERTY_LABELS: Record<string, string> = {
   muted: "静音",
   text: "文字",
   transition: "镜头转场",
-  audio_gain_policy: "实际音量策略（含音量曲线、淡入淡出与关联转场）",
+  audio_gain_policy: "实际音量策略（含音量曲线与关联转场）",
   visual_opacity_policy: "实际透明度策略（含曲线、渐变与转场）",
 };
 

@@ -1,15 +1,14 @@
 # 第三阶段需求追踪矩阵
 
-## 2026-12-17 PR #26整合状态（优先于下方历史记录）
+## 2026-12-16 审核机整合状态（优先于下方历史记录）
 
-- P3-R016～R019：HC04已通过，PR #23已合并；[人审回执](https://github.com/Lihaoyang-Young/AIclip/pull/23#issuecomment-7760571543)。
-- P3-R020～R025：HC05及明确范围的真实Qwen裁切补验通过，最终`0cf8541`，PR #24已合并；[人审回执](https://github.com/Lihaoyang-Young/AIclip/pull/24#issuecomment-7772207224)，正式ASR不在该次通过范围。
-- P3-R026～R029：HC06手动体验通过，最终`6ac0a6c`，PR #25已合并；[人审回执](https://github.com/Lihaoyang-Young/AIclip/pull/25#issuecomment-7773407972)，付费模型修改保护效果不在该次通过范围。
-- P3-R030～R031：PR #26原`8e1c059`的DSP、R030、R031分别独立通过，R031 R2为`091067a`；main整合`1c0df21`本地Linux全仓620过/32skip、Windows定向13及前端124过，仍待独立整合Review与完整远端CI，HC07未通过。
-- P3-R032～R034：属于独立PR #27，不在本PR签收；HC08未通过。
-- P3-R035～R038：HC09已通过，PR #22已合并；[人审回执](https://github.com/Lihaoyang-Young/AIclip/pull/22#issuecomment-7758487055)。
+- P3-R016～R019：HC04已通过，PR #23已合并；[人审回执](https://github.com/Lihaoyang-Young/AIclip/pull/23#issuecomment-7760571543)。保留代理回收Low及两项非阻断体验建议；本次DU05整合的累计回归另行记录，不继承旧通过。
+- P3-R035～R038：HC09已通过，PR #22已合并；[人审回执](https://github.com/Lihaoyang-Young/AIclip/pull/22#issuecomment-7758487055)。下表首次暂不通过是历史，不是当前结论。
+- P3-R020～R025：PR #24固定`4cde044`与main `2d94641`已在审核机独立目录整合。本机后端375项及9子测试通过、3项平台/权限skip；前端103项、类型检查、构建、Chromium26项、28路径OpenAPI一致性及历史/文档检查通过。当前整合独立静态复核未发现新增阻断，固定提交的独立关键路径复测待补；正式模型和HC05未通过。详见[本轮原始证据](evidence/DU-05/main-integration-20261216/summary.md)，不以历史修复报告或离线模型冒充全面完成。
+- P3-R026～R029：远端PR #25草稿已有交付及成功CI，但依赖#24，尚未整合main/正式模型/HC06；此本地DU05分支不包含DU06产品。
+- P3-R030～R034：DU07模块/冒烟和DU08 FFmpeg预检属于准备证据，不是完整产品验收；此分支未整合这些工作。
 
-以下旧恢复补充与行内Developer/Reviewer状态均保留对应时点含义，不改写历史原始证据。
+以下旧恢复补充与行内Developer/Reviewer状态均保留对应时点含义；本次新增实测及独立复核将记录在当前整合证据中，不改写历史原始证据。
 
 ## DU-06 分支历史记录
 
@@ -67,8 +66,8 @@ PRD为需求权威、ACCEPTANCE为用例权威。本表维护关联与**实际�
 | [P3-R027](PRD.md#p3-r027) | [DU-06](../tasks/DU-06.md) | [P3-AT027](ACCEPTANCE.md#p3-at027) | tests/p3/test_du06_media.py、test_du06_boundaries.py、test_du06.py；web/e2e/du06.spec.ts | [契约/实测/首失败](evidence/DU-06/implementation/summary.md) | HC06延期未通过 | Developer实现/D2/D3验证中；R06待独立审查，正式Qwen阻塞 |
 | [P3-R028](PRD.md#p3-r028) | [DU-06](../tasks/DU-06.md) | [P3-AT028](ACCEPTANCE.md#p3-at028) | tests/p3/test_du06_media.py、test_du06_contract.py；web/src/effects.test.ts；web/e2e/du06.spec.ts | [契约/实测/首失败](evidence/DU-06/implementation/summary.md) | HC06延期未通过 | Developer实现/D2/D3验证中；R06待独立审查，正式Qwen阻塞 |
 | [P3-R029](PRD.md#p3-r029) | [DU-06](../tasks/DU-06.md) | [P3-AT029](ACCEPTANCE.md#p3-at029) | tests/p3/test_du06_boundaries.py、test_du06.py；RenderedPreview单元；web/e2e/du06.spec.ts | [契约/实测/首失败](evidence/DU-06/implementation/summary.md) | HC06延期未通过 | Developer实现/D2/D3验证中；R06待独立审查，正式Qwen阻塞 |
-| [P3-R030](PRD.md#p3-r030) | [DU-07](../tasks/DU-07.md) | [P3-AT030](ACCEPTANCE.md#p3-at030) | tests/p3/test_du07.py、test_du07_r030_review_fixes.py；web/e2e/du07.spec.ts | [R030修复证据](evidence/DU-07/r030-review-fixes-20261216/summary.md)；独立R2 `2103d56`关闭P001～P003 | HC-07未通过 | R030固定切片独立通过；main整合/完整CI及人耳听感另行验收 |
-| [P3-R031](PRD.md#p3-r031) | [DU-07](../tasks/DU-07.md) | [P3-AT031](ACCEPTANCE.md#p3-at031) | tests/p3/test_du07_r031.py；NormalizationConsent单元；web/e2e/du07-r031.spec.ts | [R031实现证据](evidence/DU-07/r031-20261216/implementation/summary.md)；独立R2 `091067a`关闭PRE01/UI01 | HC-07未通过 | R031固定工程范围独立通过；main整合/完整CI、真实听感与保留环境边界不代签 |
+| [P3-R030](PRD.md#p3-r030) | [DU-07](../tasks/DU-07.md) | [P3-AT030](ACCEPTANCE.md#p3-at030) | tests/p3/test_du07.py；涉及GUI配e2e/du07.spec.ts | 待记录 | HC-07 未执行 | 未实现/未执行 |
+| [P3-R031](PRD.md#p3-r031) | [DU-07](../tasks/DU-07.md) | [P3-AT031](ACCEPTANCE.md#p3-at031) | tests/p3/test_du07.py；涉及GUI配e2e/du07.spec.ts | 待记录 | HC-07 未执行 | 未实现/未执行 |
 | [P3-R032](PRD.md#p3-r032) | [DU-08](../tasks/DU-08.md) | [P3-AT032](ACCEPTANCE.md#p3-at032) | tests/p3/test_du08.py；涉及GUI配e2e/du08.spec.ts | 待记录 | HC-08 未执行 | 未实现/未执行 |
 | [P3-R033](PRD.md#p3-r033) | [DU-08](../tasks/DU-08.md) | [P3-AT033](ACCEPTANCE.md#p3-at033) | tests/p3/test_du08.py；涉及GUI配e2e/du08.spec.ts | 待记录 | HC-08 未执行 | 未实现/未执行 |
 | [P3-R034](PRD.md#p3-r034) | [DU-08](../tasks/DU-08.md) | [P3-AT034](ACCEPTANCE.md#p3-at034) | tests/p3/test_du08.py；涉及GUI配e2e/du08.spec.ts | 待记录 | HC-08 未执行 | 未实现/未执行 |
