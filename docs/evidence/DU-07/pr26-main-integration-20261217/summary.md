@@ -1,6 +1,6 @@
 # PR #26 main整合、Linux AAC/CI修复与评论补漏
 
-状态：固定整合/修复提交`1c0df21c80b3df4b16f8e601366e3b6bd4ca32df`完成本地全仓后端验证，待独立Reviewer与远端完整CI；**HC07未通过，不合并main**。
+状态：固定整合/修复提交`1c0df21c80b3df4b16f8e601366e3b6bd4ca32df`完成本地全仓后端验证并获独立Review `9b1b9a815cfff0104b81bdb658cf07dc7699d81a`通过；远端首轮CI后端/前端通过、E2E 29过1文案失败，后续`0aad467f397cfa354056f5de8e1d8b761f4d94bb`已修并待R2/新远端CI。**HC07未通过，不合并main**。
 
 ## 固定对象与冲突
 
