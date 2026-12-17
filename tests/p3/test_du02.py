@@ -1127,6 +1127,9 @@ def test_openapi_exposes_du03_asset_routes_and_unknown_api_error_shape(app: Any)
         # so missing legacy endpoints and unexpected API additions still fail.
         "/api/projects/{project_id}/plans",
         "/api/projects/{project_id}/plan-commands",
+        "/api/projects/{project_id}/shot-matches",
+        "/api/projects/{project_id}/match-commands",
+        "/api/projects/{project_id}/match-render",
         "/api/projects/{project_id}/assessment-jobs",
         "/api/projects/{project_id}/plan-approvals",
         "/api/projects/{project_id}/jobs",

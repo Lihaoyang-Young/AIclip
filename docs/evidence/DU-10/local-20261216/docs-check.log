@@ -1,0 +1,22 @@
+fatal: ambiguous argument 'phase2-final-20261208^{}': unknown revision or path not in the working tree.
+Use '--' to separate paths from revisions, like this:
+'git <command> [<revision>...] -- [<file>...]'
+Traceback (most recent call last):
+  File "D:\AIclip\du09\scripts\check_phase3.py", line 142, in <module>
+    raise SystemExit(main())
+                     ^^^^^^
+  File "D:\AIclip\du09\scripts\check_phase3.py", line 127, in main
+    history_count = check_history(errors)
+                    ^^^^^^^^^^^^^^^^^^^^^
+  File "D:\AIclip\du09\scripts\check_phase3.py", line 23, in check_history
+    tag_target = git("rev-parse", "phase2-final-20261208^{}")
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\AIclip\du09\scripts\check_phase3.py", line 19, in git
+    return subprocess.check_output(["git", "-C", str(ROOT), *args], text=True, encoding="utf-8").strip()
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\xuyin\AppData\Roaming\uv\python\cpython-3.12.14-windows-x86_64-none\Lib\subprocess.py", line 466, in check_output
+    return run(*popenargs, stdout=PIPE, timeout=timeout, check=True,
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\xuyin\AppData\Roaming\uv\python\cpython-3.12.14-windows-x86_64-none\Lib\subprocess.py", line 571, in run
+    raise CalledProcessError(retcode, process.args,
+subprocess.CalledProcessError: Command '['git', '-C', 'D:\\AIclip\\du09', 'rev-parse', 'phase2-final-20261208^{}']' returned non-zero exit status 128.

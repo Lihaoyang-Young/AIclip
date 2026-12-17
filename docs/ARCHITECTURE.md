@@ -197,3 +197,19 @@ Timeline时间矢量（为说明时间，省略其他必需元数据，不能直
 }
 ~~~
 两个命令要么一起写新revision13，要么全部失败并保留12；actor和owner从会话生成，不能由请求决定。成功响应给transaction_id/new_revision/changes；冲突409给current_revision，不重放陈旧命令。DU实施时补齐完整JSON Schema、有效/无效样例和OpenAPI快照，不以本节省略字段样例作为已实现证据。
+
+## DU10分镜素材匹配（2026-12-16）
+
+当前管线为 `complete-events-v1`：先对每Asset独立观察，不发送当前分镜或剪辑目标；再用纯文字把分镜映射到已观察event_id。配对不能自由提供时间，后端从事件取完整区间；不完整/不确定观察不能由文字模型提升置信度。事件依赖可由更早分镜的实际播放覆盖；若只选后句，可提供包含前置上下文的完整候选。清除歧义方案后重新核对依赖，导出再次检查，防止漏上下文。
+
+视频观察缓存以资产ID/hash/范围、Skill快照、模型/endpoint和管线版本命名；配对缓存另含分镜语义及相同观察输入契约。观察一经验证即保存，后续配对失败仍可复用。旧schema=2缓存保留但不复用，输入指纹包含新管线版本，使旧匹配过期。人工区间与明确保留的缺口不被自动覆盖。
+
+全局分配在50,000搜索节点预算内精确优化必拍覆盖数，再优化总覆盖数；自动区间互斥，人工区间预先占用，等价最优选择不同的分镜留待人工选择。超过预算不把部分搜索当最优，自动区间保留缺口并解释原因。
+
+MatchResponse新增video_provider_calls/video_cache_hits/pair_provider_calls/pair_cache_hits；provider_calls为实际视频+文字调用总数，cache_hits继续表示配对缓存命中。video_cache_hits只计配对未命中时实际查询观察缓存的命中次数，纯配对命中不重复计观察命中。MatchCandidate新增dependencies，表示播放前必须覆盖的完整源区间。API快照及生成类型已同步，无数据库表迁移；下面原有事务/渲染边界保持。
+
+GET /shot-matches、POST /match-commands、POST /match-render位于当前项目鉴权边界，使用同一CSRF和归属校验。MatchCommand区分refresh/manual，expected_revision和expected_plan_version防止陈旧写入；项目级持久claim跨进程互斥付费请求，CAS提交失败不破坏旧结果。匹配是project_documents内shot_matches独立版本，不借用DU05未来Timeline事务。
+
+缓存键包含分镜语义（排除拍摄勾选）、Asset hash与可剪区间、Skill完整Markdown快照、模型版本/endpoint及schema版本。缓存仅保存验证通过候选与原始响应/usage元数据引用。补拍不重跑未变pair。人工匹配保留；语义/Skill变化后needs_review阻止导出直至明确重新确认。
+
+match-render冻结匹配快照，经现有JobService创建render任务，Worker使用原Asset区间真实FFmpeg拼接。ArtifactService最终事务重新核对输入hash与匹配版本，避免渲染期间变动发布陈旧结果；上次成片不被失败覆盖。无数据库迁移，不更改DU04–08契约。

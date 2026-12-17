@@ -1,0 +1,478 @@
+........................................................................ [ 32%]
+........................................................................ [ 64%]
+.........................................................FFF...... [ 94%]
+.............                                                            [100%]
+================================== FAILURES ===================================
+________ EditorTest.test_short_clip_at_source_end_keeps_a_video_frame _________
+
+program = 'ffmpeg', stage = '拼接成片'
+args = ['-hide_banner', '-loglevel', 'error', '-xerror', '-f', 'concat', ...]
+cwd = WindowsPath('C:/Users/xuyin/AppData/Local/Packages/OpenAI.Codex_2p2nqsd0c76g0/AC/#!sandbox.{e3b61b08-70f9-4383-987d-fccb853bdaff}/Temp/tmpapk8z4vn/.render-iz_yb2zs')
+cancel_event = None
+
+    def _run(
+        program: str,
+        stage: str,
+        args: list[str],
+        *,
+        cwd: Path | None = None,
+        cancel_event: threading.Event | None = None,
+    ) -> str:
+        if cancel_event is None:
+            # Preserve the exact legacy path for existing callers and fault injection.
+            try:
+>               result = subprocess.run(
+                    [program, *args], check=True, stdin=subprocess.DEVNULL,
+                    capture_output=True, encoding="utf-8", errors="replace", timeout=900, cwd=cwd,
+                )
+
+core\editor.py:38: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+input = None, capture_output = True, timeout = 900, check = True
+popenargs = (['ffmpeg', '-hide_banner', '-loglevel', 'error', '-xerror', '-f', ...],)
+kwargs = {'stdin': -3, 'encoding': 'utf-8', 'errors': 'replace', 'cwd': WindowsPath('C:/Users/xuyin/AppData/Local/Packages/OpenAI.Codex_2p2nqsd0c76g0/AC/#!sandbox.{e3b61b08-70f9-4383-987d-fccb853bdaff}/Temp/tmpapk8z4vn/.render-iz_yb2zs'), ...}
+
+    def run(*popenargs,
+            input=None, capture_output=False, timeout=None, check=False, **kwargs):
+        """Run command with arguments and return a CompletedProcess instance.
+    
+        The returned instance will have attributes args, returncode, stdout and
+        stderr. By default, stdout and stderr are not captured, and those attributes
+        will be None. Pass stdout=PIPE and/or stderr=PIPE in order to capture them,
+        or pass capture_output=True to capture both.
+    
+        If check is True and the exit code was non-zero, it raises a
+        CalledProcessError. The CalledProcessError object will have the return code
+        in the returncode attribute, and output & stderr attributes if those streams
+        were captured.
+    
+        If timeout (seconds) is given and the process takes too long,
+         a TimeoutExpired exception will be raised.
+    
+        There is an optional argument "input", allowing you to
+        pass bytes or a string to the subprocess's stdin.  If you use this argument
+        you may not also use the Popen constructor's "stdin" argument, as
+        it will be used internally.
+    
+        By default, all communication is in bytes, and therefore any "input" should
+        be bytes, and the stdout and stderr will be bytes. If in text mode, any
+        "input" should be a string, and stdout and stderr will be strings decoded
+        according to locale encoding, or by "encoding" if set. Text mode is
+        triggered by setting any of text, encoding, errors or universal_newlines.
+    
+        The other arguments are the same as for the Popen constructor.
+        """
+        if input is not None:
+            if kwargs.get('stdin') is not None:
+                raise ValueError('stdin and input arguments may not both be used.')
+            kwargs['stdin'] = PIPE
+    
+        if capture_output:
+            if kwargs.get('stdout') is not None or kwargs.get('stderr') is not None:
+                raise ValueError('stdout and stderr arguments may not be used '
+                                 'with capture_output.')
+            kwargs['stdout'] = PIPE
+            kwargs['stderr'] = PIPE
+    
+        with Popen(*popenargs, **kwargs) as process:
+            try:
+                stdout, stderr = process.communicate(input, timeout=timeout)
+            except TimeoutExpired as exc:
+                process.kill()
+                if _mswindows:
+                    # Windows accumulates the output in a single blocking
+                    # read() call run on child threads, with the timeout
+                    # being done in a join() on those threads.  communicate()
+                    # _after_ kill() is required to collect that and add it
+                    # to the exception.
+                    exc.stdout, exc.stderr = process.communicate()
+                else:
+                    # POSIX _communicate already populated the output so
+                    # far into the TimeoutExpired exception.
+                    process.wait()
+                raise
+            except:  # Including KeyboardInterrupt, communicate handled that.
+                process.kill()
+                # We don't call process.wait() as .__exit__ does that for us.
+                raise
+            retcode = process.poll()
+            if check and retcode:
+>               raise CalledProcessError(retcode, process.args,
+                                         output=stdout, stderr=stderr)
+E               subprocess.CalledProcessError: Command '['ffmpeg', '-hide_banner', '-loglevel', 'error', '-xerror', '-f', 'concat', '-i', 'C:\\Users\\xuyin\\AppData\\Local\\Packages\\OpenAI.Codex_2p2nqsd0c76g0\\AC\\#!sandbox.{e3b61b08-70f9-4383-987d-fccb853bdaff}\\Temp\\tmpapk8z4vn\\.render-iz_yb2zs\\clips.ffconcat', '-map', '0:v:0', '-map', '0:a:0', '-c:v', 'copy', '-c:a', 'aac', '-b:a', '192k', '-movflags', '+faststart', 'C:\\Users\\xuyin\\AppData\\Local\\Packages\\OpenAI.Codex_2p2nqsd0c76g0\\AC\\#!sandbox.{e3b61b08-70f9-4383-987d-fccb853bdaff}\\Temp\\tmpapk8z4vn\\.render-iz_yb2zs\\pending.mp4']' returned non-zero exit status 4294967294.
+
+C:\Users\xuyin\AppData\Roaming\uv\python\cpython-3.12.14-windows-x86_64-none\Lib\subprocess.py:571: CalledProcessError
+
+The above exception was the direct cause of the following exception:
+
+self = <test_editor.EditorTest testMethod=test_short_clip_at_source_end_keeps_a_video_frame>
+
+    def test_short_clip_at_source_end_keeps_a_video_frame(self) -> None:
+        source = self.sources[1]
+        raw = json.dumps({
+            "workflow_id": PRESET_ID,
+            "clips": [{
+                "source_id": source.source_id,
+                "start": source.duration_s - 0.01,
+                "end": source.duration_s,
+                "reason": "原片末尾",
+            }],
+        })
+        plan = validate_plan(raw, self.sources, PRESET_ID)
+>       output = render(plan, self.sources, self.job_root)
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests\test_editor.py:108: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+core\editor.py:352: in render
+    return render_with_options(plan, sources, job_dir, RenderOptions()).path
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+core\editor.py:342: in render_with_options
+    _mux(manifest, pending, music, vtt, duration, cancel_event=cancel_event)
+core\editor.py:247: in _mux
+    _run("ffmpeg", "拼接成片", [
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+program = 'ffmpeg', stage = '拼接成片'
+args = ['-hide_banner', '-loglevel', 'error', '-xerror', '-f', 'concat', ...]
+cwd = WindowsPath('C:/Users/xuyin/AppData/Local/Packages/OpenAI.Codex_2p2nqsd0c76g0/AC/#!sandbox.{e3b61b08-70f9-4383-987d-fccb853bdaff}/Temp/tmpapk8z4vn/.render-iz_yb2zs')
+cancel_event = None
+
+    def _run(
+        program: str,
+        stage: str,
+        args: list[str],
+        *,
+        cwd: Path | None = None,
+        cancel_event: threading.Event | None = None,
+    ) -> str:
+        if cancel_event is None:
+            # Preserve the exact legacy path for existing callers and fault injection.
+            try:
+                result = subprocess.run(
+                    [program, *args], check=True, stdin=subprocess.DEVNULL,
+                    capture_output=True, encoding="utf-8", errors="replace", timeout=900, cwd=cwd,
+                )
+            except subprocess.CalledProcessError as exc:
+                detail = (exc.stderr or "").strip()
+>               raise RuntimeError(f"{stage}失败（{program} 退出码 {exc.returncode}）\n{detail}") from exc
+E               RuntimeError: 拼接成片失败（ffmpeg 退出码 4294967294）
+E               [in#0 @ 000001956978f800] Impossible to open 'C:\Users\xuyin\AppData\Local\Packages\OpenAI.Codex_2p2nqsd0c76g0\AC\0001.mov'
+E               [in#0 @ 000001956978f2c0] Error opening input: No such file or directory
+E               Error opening input file C:\Users\xuyin\AppData\Local\Packages\OpenAI.Codex_2p2nqsd0c76g0\AC\#!sandbox.{e3b61b08-70f9-4383-987d-fccb853bdaff}\Temp\tmpapk8z4vn\.render-iz_yb2zs\clips.ffconcat.
+E               Error opening input files: No such file or directory
+
+core\editor.py:44: RuntimeError
+_____ EditorTest.test_tc_05a_renders_in_plan_order_with_continuous_audio ______
+
+program = 'ffmpeg', stage = '拼接成片'
+args = ['-hide_banner', '-loglevel', 'error', '-xerror', '-f', 'concat', ...]
+cwd = WindowsPath('C:/Users/xuyin/AppData/Local/Packages/OpenAI.Codex_2p2nqsd0c76g0/AC/#!sandbox.{e3b61b08-70f9-4383-987d-fccb853bdaff}/Temp/tmp5v_y9_e7/成片/.render-g3bwxpha')
+cancel_event = None
+
+    def _run(
+        program: str,
+        stage: str,
+        args: list[str],
+        *,
+        cwd: Path | None = None,
+        cancel_event: threading.Event | None = None,
+    ) -> str:
+        if cancel_event is None:
+            # Preserve the exact legacy path for existing callers and fault injection.
+            try:
+>               result = subprocess.run(
+                    [program, *args], check=True, stdin=subprocess.DEVNULL,
+                    capture_output=True, encoding="utf-8", errors="replace", timeout=900, cwd=cwd,
+                )
+
+core\editor.py:38: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+input = None, capture_output = True, timeout = 900, check = True
+popenargs = (['ffmpeg', '-hide_banner', '-loglevel', 'error', '-xerror', '-f', ...],)
+kwargs = {'stdin': -3, 'encoding': 'utf-8', 'errors': 'replace', 'cwd': WindowsPath('C:/Users/xuyin/AppData/Local/Packages/OpenAI.Codex_2p2nqsd0c76g0/AC/#!sandbox.{e3b61b08-70f9-4383-987d-fccb853bdaff}/Temp/tmp5v_y9_e7/成片/.render-g3bwxpha'), ...}
+
+    def run(*popenargs,
+            input=None, capture_output=False, timeout=None, check=False, **kwargs):
+        """Run command with arguments and return a CompletedProcess instance.
+    
+        The returned instance will have attributes args, returncode, stdout and
+        stderr. By default, stdout and stderr are not captured, and those attributes
+        will be None. Pass stdout=PIPE and/or stderr=PIPE in order to capture them,
+        or pass capture_output=True to capture both.
+    
+        If check is True and the exit code was non-zero, it raises a
+        CalledProcessError. The CalledProcessError object will have the return code
+        in the returncode attribute, and output & stderr attributes if those streams
+        were captured.
+    
+        If timeout (seconds) is given and the process takes too long,
+         a TimeoutExpired exception will be raised.
+    
+        There is an optional argument "input", allowing you to
+        pass bytes or a string to the subprocess's stdin.  If you use this argument
+        you may not also use the Popen constructor's "stdin" argument, as
+        it will be used internally.
+    
+        By default, all communication is in bytes, and therefore any "input" should
+        be bytes, and the stdout and stderr will be bytes. If in text mode, any
+        "input" should be a string, and stdout and stderr will be strings decoded
+        according to locale encoding, or by "encoding" if set. Text mode is
+        triggered by setting any of text, encoding, errors or universal_newlines.
+    
+        The other arguments are the same as for the Popen constructor.
+        """
+        if input is not None:
+            if kwargs.get('stdin') is not None:
+                raise ValueError('stdin and input arguments may not both be used.')
+            kwargs['stdin'] = PIPE
+    
+        if capture_output:
+            if kwargs.get('stdout') is not None or kwargs.get('stderr') is not None:
+                raise ValueError('stdout and stderr arguments may not be used '
+                                 'with capture_output.')
+            kwargs['stdout'] = PIPE
+            kwargs['stderr'] = PIPE
+    
+        with Popen(*popenargs, **kwargs) as process:
+            try:
+                stdout, stderr = process.communicate(input, timeout=timeout)
+            except TimeoutExpired as exc:
+                process.kill()
+                if _mswindows:
+                    # Windows accumulates the output in a single blocking
+                    # read() call run on child threads, with the timeout
+                    # being done in a join() on those threads.  communicate()
+                    # _after_ kill() is required to collect that and add it
+                    # to the exception.
+                    exc.stdout, exc.stderr = process.communicate()
+                else:
+                    # POSIX _communicate already populated the output so
+                    # far into the TimeoutExpired exception.
+                    process.wait()
+                raise
+            except:  # Including KeyboardInterrupt, communicate handled that.
+                process.kill()
+                # We don't call process.wait() as .__exit__ does that for us.
+                raise
+            retcode = process.poll()
+            if check and retcode:
+>               raise CalledProcessError(retcode, process.args,
+                                         output=stdout, stderr=stderr)
+E               subprocess.CalledProcessError: Command '['ffmpeg', '-hide_banner', '-loglevel', 'error', '-xerror', '-f', 'concat', '-i', 'C:\\Users\\xuyin\\AppData\\Local\\Packages\\OpenAI.Codex_2p2nqsd0c76g0\\AC\\#!sandbox.{e3b61b08-70f9-4383-987d-fccb853bdaff}\\Temp\\tmp5v_y9_e7\\成片\\.render-g3bwxpha\\clips.ffconcat', '-map', '0:v:0', '-map', '0:a:0', '-c:v', 'copy', '-c:a', 'aac', '-b:a', '192k', '-movflags', '+faststart', 'C:\\Users\\xuyin\\AppData\\Local\\Packages\\OpenAI.Codex_2p2nqsd0c76g0\\AC\\#!sandbox.{e3b61b08-70f9-4383-987d-fccb853bdaff}\\Temp\\tmp5v_y9_e7\\成片\\.render-g3bwxpha\\pending.mp4']' returned non-zero exit status 4294967294.
+
+C:\Users\xuyin\AppData\Roaming\uv\python\cpython-3.12.14-windows-x86_64-none\Lib\subprocess.py:571: CalledProcessError
+
+The above exception was the direct cause of the following exception:
+
+self = <test_editor.EditorTest testMethod=test_tc_05a_renders_in_plan_order_with_continuous_audio>
+
+    def test_tc_05a_renders_in_plan_order_with_continuous_audio(self) -> None:
+        job_dir = self.job_root / "成片"
+>       output = render(self.plan, self.sources, job_dir)
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests\test_editor.py:65: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+core\editor.py:352: in render
+    return render_with_options(plan, sources, job_dir, RenderOptions()).path
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+core\editor.py:342: in render_with_options
+    _mux(manifest, pending, music, vtt, duration, cancel_event=cancel_event)
+core\editor.py:247: in _mux
+    _run("ffmpeg", "拼接成片", [
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+program = 'ffmpeg', stage = '拼接成片'
+args = ['-hide_banner', '-loglevel', 'error', '-xerror', '-f', 'concat', ...]
+cwd = WindowsPath('C:/Users/xuyin/AppData/Local/Packages/OpenAI.Codex_2p2nqsd0c76g0/AC/#!sandbox.{e3b61b08-70f9-4383-987d-fccb853bdaff}/Temp/tmp5v_y9_e7/成片/.render-g3bwxpha')
+cancel_event = None
+
+    def _run(
+        program: str,
+        stage: str,
+        args: list[str],
+        *,
+        cwd: Path | None = None,
+        cancel_event: threading.Event | None = None,
+    ) -> str:
+        if cancel_event is None:
+            # Preserve the exact legacy path for existing callers and fault injection.
+            try:
+                result = subprocess.run(
+                    [program, *args], check=True, stdin=subprocess.DEVNULL,
+                    capture_output=True, encoding="utf-8", errors="replace", timeout=900, cwd=cwd,
+                )
+            except subprocess.CalledProcessError as exc:
+                detail = (exc.stderr or "").strip()
+>               raise RuntimeError(f"{stage}失败（{program} 退出码 {exc.returncode}）\n{detail}") from exc
+E               RuntimeError: 拼接成片失败（ffmpeg 退出码 4294967294）
+E               [in#0 @ 000001d7d672f940] Impossible to open 'C:\Users\xuyin\AppData\Local\Packages\OpenAI.Codex_2p2nqsd0c76g0\AC\0001.mov'
+E               [in#0 @ 000001d7d672f400] Error opening input: No such file or directory
+E               Error opening input file C:\Users\xuyin\AppData\Local\Packages\OpenAI.Codex_2p2nqsd0c76g0\AC\#!sandbox.{e3b61b08-70f9-4383-987d-fccb853bdaff}\Temp\tmp5v_y9_e7\成片\.render-g3bwxpha\clips.ffconcat.
+E               Error opening input files: No such file or directory
+
+core\editor.py:44: RuntimeError
+_ EditorTest.test_tc_05b_failed_concat_cleans_up_without_affecting_successful_job _
+
+program = 'ffmpeg', stage = '拼接成片'
+args = ['-hide_banner', '-loglevel', 'error', '-xerror', '-f', 'concat', ...]
+cwd = WindowsPath('C:/Users/xuyin/AppData/Local/Packages/OpenAI.Codex_2p2nqsd0c76g0/AC/#!sandbox.{e3b61b08-70f9-4383-987d-fccb853bdaff}/Temp/tmpmtamjjau/success/.render-qc773pz2')
+cancel_event = None
+
+    def _run(
+        program: str,
+        stage: str,
+        args: list[str],
+        *,
+        cwd: Path | None = None,
+        cancel_event: threading.Event | None = None,
+    ) -> str:
+        if cancel_event is None:
+            # Preserve the exact legacy path for existing callers and fault injection.
+            try:
+>               result = subprocess.run(
+                    [program, *args], check=True, stdin=subprocess.DEVNULL,
+                    capture_output=True, encoding="utf-8", errors="replace", timeout=900, cwd=cwd,
+                )
+
+core\editor.py:38: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+input = None, capture_output = True, timeout = 900, check = True
+popenargs = (['ffmpeg', '-hide_banner', '-loglevel', 'error', '-xerror', '-f', ...],)
+kwargs = {'stdin': -3, 'encoding': 'utf-8', 'errors': 'replace', 'cwd': WindowsPath('C:/Users/xuyin/AppData/Local/Packages/Open...dex_2p2nqsd0c76g0/AC/#!sandbox.{e3b61b08-70f9-4383-987d-fccb853bdaff}/Temp/tmpmtamjjau/success/.render-qc773pz2'), ...}
+
+    def run(*popenargs,
+            input=None, capture_output=False, timeout=None, check=False, **kwargs):
+        """Run command with arguments and return a CompletedProcess instance.
+    
+        The returned instance will have attributes args, returncode, stdout and
+        stderr. By default, stdout and stderr are not captured, and those attributes
+        will be None. Pass stdout=PIPE and/or stderr=PIPE in order to capture them,
+        or pass capture_output=True to capture both.
+    
+        If check is True and the exit code was non-zero, it raises a
+        CalledProcessError. The CalledProcessError object will have the return code
+        in the returncode attribute, and output & stderr attributes if those streams
+        were captured.
+    
+        If timeout (seconds) is given and the process takes too long,
+         a TimeoutExpired exception will be raised.
+    
+        There is an optional argument "input", allowing you to
+        pass bytes or a string to the subprocess's stdin.  If you use this argument
+        you may not also use the Popen constructor's "stdin" argument, as
+        it will be used internally.
+    
+        By default, all communication is in bytes, and therefore any "input" should
+        be bytes, and the stdout and stderr will be bytes. If in text mode, any
+        "input" should be a string, and stdout and stderr will be strings decoded
+        according to locale encoding, or by "encoding" if set. Text mode is
+        triggered by setting any of text, encoding, errors or universal_newlines.
+    
+        The other arguments are the same as for the Popen constructor.
+        """
+        if input is not None:
+            if kwargs.get('stdin') is not None:
+                raise ValueError('stdin and input arguments may not both be used.')
+            kwargs['stdin'] = PIPE
+    
+        if capture_output:
+            if kwargs.get('stdout') is not None or kwargs.get('stderr') is not None:
+                raise ValueError('stdout and stderr arguments may not be used '
+                                 'with capture_output.')
+            kwargs['stdout'] = PIPE
+            kwargs['stderr'] = PIPE
+    
+        with Popen(*popenargs, **kwargs) as process:
+            try:
+                stdout, stderr = process.communicate(input, timeout=timeout)
+            except TimeoutExpired as exc:
+                process.kill()
+                if _mswindows:
+                    # Windows accumulates the output in a single blocking
+                    # read() call run on child threads, with the timeout
+                    # being done in a join() on those threads.  communicate()
+                    # _after_ kill() is required to collect that and add it
+                    # to the exception.
+                    exc.stdout, exc.stderr = process.communicate()
+                else:
+                    # POSIX _communicate already populated the output so
+                    # far into the TimeoutExpired exception.
+                    process.wait()
+                raise
+            except:  # Including KeyboardInterrupt, communicate handled that.
+                process.kill()
+                # We don't call process.wait() as .__exit__ does that for us.
+                raise
+            retcode = process.poll()
+            if check and retcode:
+>               raise CalledProcessError(retcode, process.args,
+                                         output=stdout, stderr=stderr)
+E               subprocess.CalledProcessError: Command '['ffmpeg', '-hide_banner', '-loglevel', 'error', '-xerror', '-f', 'concat', '-i', 'C:\\Users\\xuyin\\AppData\\Local\\Packages\\OpenAI.Codex_2p2nqsd0c76g0\\AC\\#!sandbox.{e3b61b08-70f9-4383-987d-fccb853bdaff}\\Temp\\tmpmtamjjau\\success\\.render-qc773pz2\\clips.ffconcat', '-map', '0:v:0', '-map', '0:a:0', '-c:v', 'copy', '-c:a', 'aac', '-b:a', '192k', '-movflags', '+faststart', 'C:\\Users\\xuyin\\AppData\\Local\\Packages\\OpenAI.Codex_2p2nqsd0c76g0\\AC\\#!sandbox.{e3b61b08-70f9-4383-987d-fccb853bdaff}\\Temp\\tmpmtamjjau\\success\\.render-qc773pz2\\pending.mp4']' returned non-zero exit status 4294967294.
+
+C:\Users\xuyin\AppData\Roaming\uv\python\cpython-3.12.14-windows-x86_64-none\Lib\subprocess.py:571: CalledProcessError
+
+The above exception was the direct cause of the following exception:
+
+self = <test_editor.EditorTest testMethod=test_tc_05b_failed_concat_cleans_up_without_affecting_successful_job>
+
+    def test_tc_05b_failed_concat_cleans_up_without_affecting_successful_job(self) -> None:
+>       successful = render(self.plan, self.sources, self.job_root / "success")
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests\test_editor.py:114: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+core\editor.py:352: in render
+    return render_with_options(plan, sources, job_dir, RenderOptions()).path
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+core\editor.py:342: in render_with_options
+    _mux(manifest, pending, music, vtt, duration, cancel_event=cancel_event)
+core\editor.py:247: in _mux
+    _run("ffmpeg", "拼接成片", [
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+program = 'ffmpeg', stage = '拼接成片'
+args = ['-hide_banner', '-loglevel', 'error', '-xerror', '-f', 'concat', ...]
+cwd = WindowsPath('C:/Users/xuyin/AppData/Local/Packages/OpenAI.Codex_2p2nqsd0c76g0/AC/#!sandbox.{e3b61b08-70f9-4383-987d-fccb853bdaff}/Temp/tmpmtamjjau/success/.render-qc773pz2')
+cancel_event = None
+
+    def _run(
+        program: str,
+        stage: str,
+        args: list[str],
+        *,
+        cwd: Path | None = None,
+        cancel_event: threading.Event | None = None,
+    ) -> str:
+        if cancel_event is None:
+            # Preserve the exact legacy path for existing callers and fault injection.
+            try:
+                result = subprocess.run(
+                    [program, *args], check=True, stdin=subprocess.DEVNULL,
+                    capture_output=True, encoding="utf-8", errors="replace", timeout=900, cwd=cwd,
+                )
+            except subprocess.CalledProcessError as exc:
+                detail = (exc.stderr or "").strip()
+>               raise RuntimeError(f"{stage}失败（{program} 退出码 {exc.returncode}）\n{detail}") from exc
+E               RuntimeError: 拼接成片失败（ffmpeg 退出码 4294967294）
+E               [in#0 @ 000002b15a4ef500] Impossible to open 'C:\Users\xuyin\AppData\Local\Packages\OpenAI.Codex_2p2nqsd0c76g0\AC\0001.mov'
+E               [in#0 @ 000002b15a4eefc0] Error opening input: No such file or directory
+E               Error opening input file C:\Users\xuyin\AppData\Local\Packages\OpenAI.Codex_2p2nqsd0c76g0\AC\#!sandbox.{e3b61b08-70f9-4383-987d-fccb853bdaff}\Temp\tmpmtamjjau\success\.render-qc773pz2\clips.ffconcat.
+E               Error opening input files: No such file or directory
+
+core\editor.py:44: RuntimeError
+============================== warnings summary ===============================
+.venv\Lib\site-packages\fastapi\testclient.py:1
+  D:\AIclip\du09\.venv\Lib\site-packages\fastapi\testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.
+    from starlette.testclient import TestClient as TestClient  # noqa
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ===========================
+FAILED tests/test_editor.py::EditorTest::test_short_clip_at_source_end_keeps_a_video_frame
+FAILED tests/test_editor.py::EditorTest::test_tc_05a_renders_in_plan_order_with_continuous_audio
+FAILED tests/test_editor.py::EditorTest::test_tc_05b_failed_concat_cleans_up_without_affecting_successful_job
+3 failed, 220 passed, 1 warning, 6 subtests passed in 166.38s (0:02:46)

@@ -704,6 +704,8 @@ class AnalysisService:
         return JobOutcome("waiting_approval", result, 0.8)
 
     def render(self, claimed: ClaimedJob, context: JobContext) -> JobOutcome:
+        if "shot_matches" in claimed.input:
+            return self.render_matches(claimed, context)
         settings = claimed.input["analysis_settings"]
         with self.database.read() as connection:
             project = connection.execute(
@@ -781,6 +783,35 @@ class AnalysisService:
             "effects": list(result.effects),
             "subtitles_vtt": result.subtitles_vtt,
         })
+
+    def render_matches(self, claimed, context):
+        from server.matching import MatchingService
+        from server.shooting import ShootingService
+        from core.schemas import Clip, EditPlan
+        from core.editor import render_with_options
+        matching = MatchingService(self.database, self.projects, self.assets,
+            ShootingService(self.database, self.projects, self.settings), self.settings)
+        snapshot = claimed.input['shot_matches']
+        current = matching.get(claimed.owner_id, claimed.project_id)
+        if current.stale or current.version != snapshot['version']:
+            raise ServiceError(409, 'matching_stale', '匹配已变化，旧任务不再导出')
+        uploads = []
+        for aid in dict.fromkeys(x['asset_id'] for x in claimed.input['clips']):
+            path, _ = self.assets.media_path(claimed.owner_id, claimed.project_id, aid)
+            uploads.append(Upload(aid, path))
+        sources = probe_uploads(uploads)
+        clips = tuple(Clip(x['asset_id'], x['start_us']/1e6, x['end_us']/1e6, x['evidence']) for x in claimed.input['clips'])
+        plan = EditPlan('storyboard-match-v1', clips)
+        folder = self.settings.work_root / f'{claimed.job_id}-{claimed.attempt}' / 'matched-render'
+        context.check(progress=0.1)
+        result = render_with_options(plan, sources, folder, RenderOptions(), cancel_event=context.cancel_event)
+        current = matching.get(claimed.owner_id, claimed.project_id)
+        if current.stale or current.version != snapshot['version']:
+            raise ServiceError(409, 'matching_stale', '渲染期间匹配变化，原成片保留')
+        artifact = self.artifacts.publish(claimed, output=result.path, revision=snapshot['version'],
+            expected_duration_us=round(sum(_segment_lengths(clips))/30*1e6),
+            result_details={'shot_matches':snapshot, 'warnings':list(result.warnings)}, cancel_event=context.cancel_event)
+        return JobOutcome('succeeded', {'artifact_id':artifact.artifact_id, 'download_url':artifact.download_url})
 
     def handlers(self) -> dict[str, Any]:
         return {"assessment": self.assess, "selection": self.select, "render": self.render}

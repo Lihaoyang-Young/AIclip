@@ -1,0 +1,100 @@
+EEE.EEE..                                                                [100%]
+=================================== ERRORS ====================================
+_________ ERROR at setup of test_gap_pickup_cache_manual_and_restart __________
+tests\p3\test_du10.py:28: in matching
+    asset = upload(context,tmp_path)
+            ^^^^^^^^^^^^^^^^^^^^^^^^
+tests\p3\test_du10.py:18: in upload
+    subprocess.run(['ffmpeg','-y','-v','error','-f','lavfi','-i','color=c=blue:s=160x90:r=30:d=2','-c:v','libx264','-pix_fmt','yuv420p',str(path)],check=True)
+C:\Users\xuyin\AppData\Roaming\uv\python\cpython-3.12.14-windows-x86_64-none\Lib\subprocess.py:548: in run
+    with Popen(*popenargs, **kwargs) as process:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+C:\Users\xuyin\AppData\Roaming\uv\python\cpython-3.12.14-windows-x86_64-none\Lib\subprocess.py:1026: in __init__
+    self._execute_child(args, executable, preexec_fn, close_fds,
+C:\Users\xuyin\AppData\Roaming\uv\python\cpython-3.12.14-windows-x86_64-none\Lib\subprocess.py:1538: in _execute_child
+    hp, ht, pid, tid = _winapi.CreateProcess(executable, args,
+E   FileNotFoundError: [WinError 2] 系统找不到指定的文件。
+_____ ERROR at setup of test_replay_conflicts_ownership_invalid_interval ______
+tests\p3\test_du10.py:28: in matching
+    asset = upload(context,tmp_path)
+            ^^^^^^^^^^^^^^^^^^^^^^^^
+tests\p3\test_du10.py:18: in upload
+    subprocess.run(['ffmpeg','-y','-v','error','-f','lavfi','-i','color=c=blue:s=160x90:r=30:d=2','-c:v','libx264','-pix_fmt','yuv420p',str(path)],check=True)
+C:\Users\xuyin\AppData\Roaming\uv\python\cpython-3.12.14-windows-x86_64-none\Lib\subprocess.py:548: in run
+    with Popen(*popenargs, **kwargs) as process:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+C:\Users\xuyin\AppData\Roaming\uv\python\cpython-3.12.14-windows-x86_64-none\Lib\subprocess.py:1026: in __init__
+    self._execute_child(args, executable, preexec_fn, close_fds,
+C:\Users\xuyin\AppData\Roaming\uv\python\cpython-3.12.14-windows-x86_64-none\Lib\subprocess.py:1538: in _execute_child
+    hp, ht, pid, tid = _winapi.CreateProcess(executable, args,
+E   FileNotFoundError: [WinError 2] 系统找不到指定的文件。
+___ ERROR at setup of test_input_change_during_provider_does_not_overwrite ____
+tests\p3\test_du10.py:28: in matching
+    asset = upload(context,tmp_path)
+            ^^^^^^^^^^^^^^^^^^^^^^^^
+tests\p3\test_du10.py:18: in upload
+    subprocess.run(['ffmpeg','-y','-v','error','-f','lavfi','-i','color=c=blue:s=160x90:r=30:d=2','-c:v','libx264','-pix_fmt','yuv420p',str(path)],check=True)
+C:\Users\xuyin\AppData\Roaming\uv\python\cpython-3.12.14-windows-x86_64-none\Lib\subprocess.py:548: in run
+    with Popen(*popenargs, **kwargs) as process:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+C:\Users\xuyin\AppData\Roaming\uv\python\cpython-3.12.14-windows-x86_64-none\Lib\subprocess.py:1026: in __init__
+    self._execute_child(args, executable, preexec_fn, close_fds,
+C:\Users\xuyin\AppData\Roaming\uv\python\cpython-3.12.14-windows-x86_64-none\Lib\subprocess.py:1538: in _execute_child
+    hp, ht, pid, tid = _winapi.CreateProcess(executable, args,
+E   FileNotFoundError: [WinError 2] 系统找不到指定的文件。
+_ ERROR at setup of test_manual_binding_requires_confirmation_after_semantic_change _
+tests\p3\test_du10.py:28: in matching
+    asset = upload(context,tmp_path)
+            ^^^^^^^^^^^^^^^^^^^^^^^^
+tests\p3\test_du10.py:18: in upload
+    subprocess.run(['ffmpeg','-y','-v','error','-f','lavfi','-i','color=c=blue:s=160x90:r=30:d=2','-c:v','libx264','-pix_fmt','yuv420p',str(path)],check=True)
+C:\Users\xuyin\AppData\Roaming\uv\python\cpython-3.12.14-windows-x86_64-none\Lib\subprocess.py:548: in run
+    with Popen(*popenargs, **kwargs) as process:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+C:\Users\xuyin\AppData\Roaming\uv\python\cpython-3.12.14-windows-x86_64-none\Lib\subprocess.py:1026: in __init__
+    self._execute_child(args, executable, preexec_fn, close_fds,
+C:\Users\xuyin\AppData\Roaming\uv\python\cpython-3.12.14-windows-x86_64-none\Lib\subprocess.py:1538: in _execute_child
+    hp, ht, pid, tid = _winapi.CreateProcess(executable, args,
+E   FileNotFoundError: [WinError 2] 系统找不到指定的文件。
+_ ERROR at setup of test_concurrent_request_keys_and_replayed_pending_do_not_duplicate_calls _
+tests\p3\test_du10.py:28: in matching
+    asset = upload(context,tmp_path)
+            ^^^^^^^^^^^^^^^^^^^^^^^^
+tests\p3\test_du10.py:18: in upload
+    subprocess.run(['ffmpeg','-y','-v','error','-f','lavfi','-i','color=c=blue:s=160x90:r=30:d=2','-c:v','libx264','-pix_fmt','yuv420p',str(path)],check=True)
+C:\Users\xuyin\AppData\Roaming\uv\python\cpython-3.12.14-windows-x86_64-none\Lib\subprocess.py:548: in run
+    with Popen(*popenargs, **kwargs) as process:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+C:\Users\xuyin\AppData\Roaming\uv\python\cpython-3.12.14-windows-x86_64-none\Lib\subprocess.py:1026: in __init__
+    self._execute_child(args, executable, preexec_fn, close_fds,
+C:\Users\xuyin\AppData\Roaming\uv\python\cpython-3.12.14-windows-x86_64-none\Lib\subprocess.py:1538: in _execute_child
+    hp, ht, pid, tid = _winapi.CreateProcess(executable, args,
+E   FileNotFoundError: [WinError 2] 系统找不到指定的文件。
+__________ ERROR at setup of test_gap_blocks_render_then_real_ffmpeg __________
+tests\p3\test_du10.py:28: in matching
+    asset = upload(context,tmp_path)
+            ^^^^^^^^^^^^^^^^^^^^^^^^
+tests\p3\test_du10.py:18: in upload
+    subprocess.run(['ffmpeg','-y','-v','error','-f','lavfi','-i','color=c=blue:s=160x90:r=30:d=2','-c:v','libx264','-pix_fmt','yuv420p',str(path)],check=True)
+C:\Users\xuyin\AppData\Roaming\uv\python\cpython-3.12.14-windows-x86_64-none\Lib\subprocess.py:548: in run
+    with Popen(*popenargs, **kwargs) as process:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+C:\Users\xuyin\AppData\Roaming\uv\python\cpython-3.12.14-windows-x86_64-none\Lib\subprocess.py:1026: in __init__
+    self._execute_child(args, executable, preexec_fn, close_fds,
+C:\Users\xuyin\AppData\Roaming\uv\python\cpython-3.12.14-windows-x86_64-none\Lib\subprocess.py:1538: in _execute_child
+    hp, ht, pid, tid = _winapi.CreateProcess(executable, args,
+E   FileNotFoundError: [WinError 2] 系统找不到指定的文件。
+============================== warnings summary ===============================
+.venv\Lib\site-packages\fastapi\testclient.py:1
+  D:\AIclip\du09\.venv\Lib\site-packages\fastapi\testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.
+    from starlette.testclient import TestClient as TestClient  # noqa
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ===========================
+ERROR tests/p3/test_du10.py::test_gap_pickup_cache_manual_and_restart - FileN...
+ERROR tests/p3/test_du10.py::test_replay_conflicts_ownership_invalid_interval
+ERROR tests/p3/test_du10.py::test_input_change_during_provider_does_not_overwrite
+ERROR tests/p3/test_du10.py::test_manual_binding_requires_confirmation_after_semantic_change
+ERROR tests/p3/test_du10.py::test_concurrent_request_keys_and_replayed_pending_do_not_duplicate_calls
+ERROR tests/p3/test_du10.py::test_gap_blocks_render_then_real_ffmpeg - FileNo...
+3 passed, 1 warning, 6 errors in 4.25s

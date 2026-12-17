@@ -1,0 +1,24 @@
+FF......                                                                 [100%]
+================================== FAILURES ===================================
+__________________ test_gap_pickup_cache_manual_and_restart ___________________
+tests\p3\test_du10.py:55: in test_gap_pickup_cache_manual_and_restart
+    assert MatchingService(svc.database,svc.projects,svc.assets,svc.shooting,svc.settings).get(owner,pid)==r
+E   AssertionError: assert MatchResponse...作建议，内容仍需核对）']) == MatchResponse...作建议，内容仍需核对）'])
+E     
+E     Use -v to get more diff
+______________ test_replay_conflicts_ownership_invalid_interval _______________
+tests\p3\test_du10.py:60: in test_replay_conflicts_ownership_invalid_interval
+    assert svc.execute(owner,pid,c)==r and len(calls)==3
+E   AssertionError: assert (MatchResponse...留缺口，不推断已完成。']) == MatchResponse...留缺口，不推断已完成。'])
+E     
+E     Use -v to get more diff)
+============================== warnings summary ===============================
+.venv\Lib\site-packages\fastapi\testclient.py:1
+  D:\AIclip\du09\.venv\Lib\site-packages\fastapi\testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.
+    from starlette.testclient import TestClient as TestClient  # noqa
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ===========================
+FAILED tests/p3/test_du10.py::test_gap_pickup_cache_manual_and_restart - Asse...
+FAILED tests/p3/test_du10.py::test_replay_conflicts_ownership_invalid_interval
+2 failed, 6 passed, 1 warning in 6.32s

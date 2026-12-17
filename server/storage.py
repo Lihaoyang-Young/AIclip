@@ -130,7 +130,15 @@ class AtomicFileStore:
             if hash_file(temporary, chunk_size=chunk_size) != actual_hash:
                 raise OSError("published content readback hash mismatch")
             try:
-                os.link(temporary, target)
+                try:
+                    os.link(temporary, target)
+                except PermissionError:
+                    if os.name != 'nt':
+                        raise
+                    # Windows rename is atomic and refuses an existing target.
+                    # Unlike replace, it preserves no-clobber publication when
+                    # a restricted filesystem disallows creating hard links.
+                    os.rename(temporary, target)
                 published = True
             except FileExistsError:
                 if (

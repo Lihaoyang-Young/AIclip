@@ -126,6 +126,7 @@ function installApi({ authenticated = true, initialProjects = [], onRequest }: {
       const custom = await onRequest(url, init);
       if (custom) return custom;
     }
+    if (url.pathname.endsWith("/shot-matches") && method === "GET") return jsonResponse({version:0,plan_version:0,input_hash:"",stale:true,skill_id:"campus",skill_version:"",skill_snapshot:{},model_snapshot:{},provider_calls:0,cache_hits:0,video_provider_calls:0,video_cache_hits:0,pair_provider_calls:0,pair_cache_hits:0,analysis_traces:[],rows:[],advice:[]});
     if (url.pathname === "/api/meta") return jsonResponse(APP_META);
     if (url.pathname === "/api/auth/me") return hasSession ? jsonResponse(auth) : errorResponse(401, "unauthorized", "请先登录。");
     if (url.pathname === "/api/auth/login" && method === "POST") {

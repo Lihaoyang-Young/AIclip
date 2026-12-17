@@ -31,7 +31,11 @@ const server = http.createServer((request, response) => {
       const selection = text.includes("只根据已确认的创作计划");
       const planning = text.includes('storyboard_shots');
       const localPlanning = planningTask?.action === 'regenerate';
-      const content = localPlanning ? {
+      const matching = text.includes('storyboard-match-v1');
+      const matchingAsset = /source_id=([a-f0-9]+)/.exec(text)?.[1];
+      const observing = text.includes('source-observation-v1');
+      const aligning = planningTask?.task === 'align-observed-events-v1';
+      const content = observing ? {events:[{event_id:'event-1',kind:'scene',start_us:0,end_us:1000000,description:'Offline fixture: red test frame',evidence:'Offline fixture, not content acceptance',confidence:'supported',complete:true,requires:[]}]} : aligning ? {candidates:[{event_id:'event-1',confidence:'supported',evidence:'Offline fixture alignment'}]} : matching ? { candidates: [{asset_id:matchingAsset, start_us:0, end_us:1000000, evidence:'Offline fixture: red test frame', confidence:'supported'}] } : localPlanning ? {
         patches: planningTask.selected_objects.map(({ target }) => ({ ...target, changes: target.kind === 'shot' ? { movement: '缓慢横移' } : target.kind === 'plan' ? { narrative: '突出团队合作的叙事' } : { text: '选中内容的局部补充' } })),
       } : planning ? {
         schema_version: 1, version: 1, goal: '校园篮球赛', narrative: '准备、比赛、收尾', protected_properties: {},
@@ -82,3 +86,13 @@ const server = http.createServer((request, response) => {
 
 server.listen(19091, "127.0.0.1", () => console.log("Offline Playwright provider ready"));
 process.on("SIGTERM", () => server.close(() => process.exit(0)));
+
+if (process.env.AICLIP_E2E_STOP_FILE) {
+  const { existsSync } = await import('node:fs');
+  const monitor = setInterval(() => {
+    if (existsSync(process.env.AICLIP_E2E_STOP_FILE)) {
+      clearInterval(monitor);
+      server.close(() => process.exit(0));
+    }
+  }, 100);
+}

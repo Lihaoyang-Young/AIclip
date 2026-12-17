@@ -1484,6 +1484,302 @@
         }
       }
     },
+    "/api/projects/{project_id}/shot-matches": {
+      "get": {
+        "tags": [
+          "matching"
+        ],
+        "summary": "Api Matches",
+        "operationId": "api_matches_api_projects__project_id__shot_matches_get",
+        "parameters": [
+          {
+            "name": "project_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Project Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MatchResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "422": {
+            "description": "Unprocessable Content",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Too Many Requests"
+          }
+        }
+      }
+    },
+    "/api/projects/{project_id}/match-commands": {
+      "post": {
+        "tags": [
+          "matching"
+        ],
+        "summary": "Api Match Command",
+        "operationId": "api_match_command_api_projects__project_id__match_commands_post",
+        "parameters": [
+          {
+            "name": "project_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Project Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MatchCommand"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MatchResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "422": {
+            "description": "Unprocessable Content",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Too Many Requests"
+          }
+        }
+      }
+    },
+    "/api/projects/{project_id}/match-render": {
+      "post": {
+        "tags": [
+          "matching"
+        ],
+        "summary": "Api Match Render",
+        "operationId": "api_match_render_api_projects__project_id__match_render_post",
+        "parameters": [
+          {
+            "name": "project_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Project Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MatchRenderCommand"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/JobCreateResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "422": {
+            "description": "Unprocessable Content",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Too Many Requests"
+          }
+        }
+      }
+    },
     "/api/projects/{project_id}/assessment-jobs": {
       "post": {
         "tags": [
@@ -3380,6 +3676,342 @@
           "password"
         ],
         "title": "LoginRequest"
+      },
+      "MatchCandidate": {
+        "properties": {
+          "asset_id": {
+            "type": "string",
+            "maxLength": 80,
+            "minLength": 1,
+            "title": "Asset Id"
+          },
+          "start_us": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Start Us"
+          },
+          "end_us": {
+            "type": "integer",
+            "exclusiveMinimum": 0.0,
+            "title": "End Us"
+          },
+          "evidence": {
+            "type": "string",
+            "maxLength": 4000,
+            "minLength": 1,
+            "title": "Evidence"
+          },
+          "confidence": {
+            "type": "string",
+            "enum": [
+              "supported",
+              "uncertain"
+            ],
+            "title": "Confidence",
+            "default": "uncertain"
+          },
+          "dependencies": {
+            "items": {
+              "$ref": "#/components/schemas/MatchDependency"
+            },
+            "type": "array",
+            "maxItems": 40,
+            "title": "Dependencies"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "asset_id",
+          "start_us",
+          "end_us",
+          "evidence"
+        ],
+        "title": "MatchCandidate"
+      },
+      "MatchCommand": {
+        "properties": {
+          "action": {
+            "type": "string",
+            "enum": [
+              "refresh",
+              "manual"
+            ],
+            "title": "Action"
+          },
+          "expected_revision": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Expected Revision"
+          },
+          "expected_plan_version": {
+            "type": "integer",
+            "minimum": 1.0,
+            "title": "Expected Plan Version"
+          },
+          "idempotency_key": {
+            "type": "string",
+            "maxLength": 128,
+            "minLength": 8,
+            "pattern": "^[a-zA-Z0-9_-]+$",
+            "title": "Idempotency Key"
+          },
+          "skill_id": {
+            "type": "string",
+            "enum": [
+              "campus",
+              "talk",
+              "basketball"
+            ],
+            "title": "Skill Id",
+            "default": "campus"
+          },
+          "shot_id": {
+            "type": "string",
+            "maxLength": 80,
+            "title": "Shot Id",
+            "default": ""
+          },
+          "selection": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/MatchCandidate"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "action",
+          "expected_revision",
+          "expected_plan_version",
+          "idempotency_key"
+        ],
+        "title": "MatchCommand"
+      },
+      "MatchDependency": {
+        "properties": {
+          "asset_id": {
+            "type": "string",
+            "maxLength": 80,
+            "minLength": 1,
+            "title": "Asset Id"
+          },
+          "start_us": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Start Us"
+          },
+          "end_us": {
+            "type": "integer",
+            "exclusiveMinimum": 0.0,
+            "title": "End Us"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "asset_id",
+          "start_us",
+          "end_us"
+        ],
+        "title": "MatchDependency"
+      },
+      "MatchRenderCommand": {
+        "properties": {
+          "expected_revision": {
+            "type": "integer",
+            "minimum": 1.0,
+            "title": "Expected Revision"
+          },
+          "expected_project_revision": {
+            "type": "integer",
+            "minimum": 1.0,
+            "title": "Expected Project Revision"
+          },
+          "idempotency_key": {
+            "type": "string",
+            "maxLength": 128,
+            "minLength": 8,
+            "title": "Idempotency Key"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "expected_revision",
+          "expected_project_revision",
+          "idempotency_key"
+        ],
+        "title": "MatchRenderCommand"
+      },
+      "MatchResponse": {
+        "properties": {
+          "version": {
+            "type": "integer",
+            "title": "Version"
+          },
+          "plan_version": {
+            "type": "integer",
+            "title": "Plan Version"
+          },
+          "input_hash": {
+            "type": "string",
+            "title": "Input Hash"
+          },
+          "stale": {
+            "type": "boolean",
+            "title": "Stale"
+          },
+          "skill_id": {
+            "type": "string",
+            "title": "Skill Id"
+          },
+          "skill_version": {
+            "type": "string",
+            "title": "Skill Version"
+          },
+          "skill_snapshot": {
+            "additionalProperties": true,
+            "type": "object",
+            "title": "Skill Snapshot"
+          },
+          "model_snapshot": {
+            "additionalProperties": true,
+            "type": "object",
+            "title": "Model Snapshot"
+          },
+          "rows": {
+            "items": {
+              "$ref": "#/components/schemas/MatchRow"
+            },
+            "type": "array",
+            "title": "Rows"
+          },
+          "analysis_traces": {
+            "items": {
+              "additionalProperties": true,
+              "type": "object"
+            },
+            "type": "array",
+            "title": "Analysis Traces"
+          },
+          "provider_calls": {
+            "type": "integer",
+            "title": "Provider Calls",
+            "default": 0
+          },
+          "cache_hits": {
+            "type": "integer",
+            "title": "Cache Hits",
+            "default": 0
+          },
+          "video_provider_calls": {
+            "type": "integer",
+            "title": "Video Provider Calls",
+            "default": 0
+          },
+          "video_cache_hits": {
+            "type": "integer",
+            "title": "Video Cache Hits",
+            "default": 0
+          },
+          "pair_provider_calls": {
+            "type": "integer",
+            "title": "Pair Provider Calls",
+            "default": 0
+          },
+          "pair_cache_hits": {
+            "type": "integer",
+            "title": "Pair Cache Hits",
+            "default": 0
+          },
+          "advice": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Advice"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "version",
+          "plan_version",
+          "input_hash",
+          "stale",
+          "skill_id",
+          "skill_version",
+          "rows"
+        ],
+        "title": "MatchResponse"
+      },
+      "MatchRow": {
+        "properties": {
+          "shot_id": {
+            "type": "string",
+            "title": "Shot Id"
+          },
+          "purpose": {
+            "type": "string",
+            "title": "Purpose"
+          },
+          "required": {
+            "type": "boolean",
+            "title": "Required"
+          },
+          "candidates": {
+            "items": {
+              "$ref": "#/components/schemas/MatchCandidate"
+            },
+            "type": "array",
+            "title": "Candidates"
+          },
+          "selected": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/MatchCandidate"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "manual": {
+            "type": "boolean",
+            "title": "Manual",
+            "default": false
+          },
+          "needs_review": {
+            "type": "boolean",
+            "title": "Needs Review",
+            "default": false
+          },
+          "semantic_hash": {
+            "type": "string",
+            "title": "Semantic Hash",
+            "default": ""
+          },
+          "gap": {
+            "type": "string",
+            "title": "Gap",
+            "default": ""
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "shot_id",
+          "purpose",
+          "required",
+          "candidates"
+        ],
+        "title": "MatchRow"
       },
       "MetaResponse": {
         "properties": {
