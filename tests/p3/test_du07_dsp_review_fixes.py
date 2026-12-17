@@ -6,11 +6,14 @@ Set AICLIP_DSP_FIX_EVIDENCE to retain JSON/commands outside media basetemp.
 from __future__ import annotations
 
 import ctypes
+import errno
 import hashlib
 import json
 import os
 from pathlib import Path
 import re
+import shutil
+import signal
 import stat
 import subprocess
 import sys
@@ -125,15 +128,20 @@ def test_r001_locked_old_members_never_need_replacement(published, locked_member
 def test_r001_real_second_new_destination_sharing_violation(published, monkeypatch):
     source, work, old, _, _ = published
     original = os.replace
-    handles, faults = [], []
+    handles, blockers, faults = [], [], []
 
     def replace(src, dst):
         destination = Path(dst)
         if destination.name == "pcm.wav":
             original(src, dst)
             second = destination.with_name("aac.m4a")
-            second.write_bytes(b"locked-unpublished-destination")
-            handles.append(second.open("rb"))  # Actual Windows deny-delete handle.
+            if os.name == "nt":
+                second.write_bytes(b"locked-unpublished-destination")
+                handles.append(second.open("rb"))  # Actual Windows deny-delete handle.
+            else:
+                second.mkdir()
+                (second / "blocker").write_bytes(b"nonempty-directory-blocks-replace")
+                blockers.append(second)
             return
         try:
             return original(src, dst)
@@ -148,10 +156,15 @@ def test_r001_real_second_new_destination_sharing_violation(published, monkeypat
     finally:
         for handle in handles:
             handle.close()
+        for blocker in blockers:
+            shutil.rmtree(blocker, ignore_errors=True)
     assert raised.value.code == "publish_failed"
-    # MoveFileEx may map the deny-delete open handle to ACCESS_DENIED (5)
-    # rather than SHARING_VIOLATION (32). The actual OS replace failed in both.
-    assert faults and faults[-1]["winerror"] in (5, 32)
+    # Windows uses deny-delete handles; POSIX uses a real non-empty directory
+    # because advisory locks do not make rename(2) fail.
+    if os.name == "nt":
+        assert faults and faults[-1]["winerror"] in (5, 32)
+    else:
+        assert faults and faults[-1]["errno"] in (errno.EACCES, errno.EPERM, errno.EISDIR, errno.ENOTEMPTY)
     assert_old_kept(published)
     emit("R001-second-new-target-lock", error=raised.value.code, faults=faults,
          old_reference_and_both_members_kept=True)
@@ -160,17 +173,22 @@ def test_r001_real_second_new_destination_sharing_violation(published, monkeypat
 def test_r001_real_first_new_destination_sharing_violation(published, monkeypatch):
     source, work, old, _, _ = published
     original = os.replace
-    handles, faults = [], []
+    handles, blockers, faults = [], [], []
 
     def replace(src, dst):
         destination = Path(dst)
         if destination.name == "pcm.wav":
-            destination.write_bytes(b"locked-unpublished-first-destination")
-            handles.append(destination.open("rb"))
+            if os.name == "nt":
+                destination.write_bytes(b"locked-unpublished-first-destination")
+                handles.append(destination.open("rb"))
+            else:
+                destination.mkdir()
+                (destination / "blocker").write_bytes(b"nonempty-directory-blocks-replace")
+                blockers.append(destination)
         try:
             return original(src, dst)
         except OSError as exc:
-            faults.append(exc.winerror)
+            faults.append(dict(winerror=getattr(exc, "winerror", None), errno=exc.errno))
             raise
 
     monkeypatch.setattr(dsp.os, "replace", replace)
@@ -180,32 +198,62 @@ def test_r001_real_first_new_destination_sharing_violation(published, monkeypatc
     finally:
         for handle in handles:
             handle.close()
-    assert raised.value.code == "publish_failed" and faults and faults[-1] in (5, 32)
+        for blocker in blockers:
+            shutil.rmtree(blocker, ignore_errors=True)
+    assert raised.value.code == "publish_failed" and faults
+    if os.name == "nt":
+        assert faults[-1]["winerror"] in (5, 32)
+    else:
+        assert faults[-1]["errno"] in (errno.EACCES, errno.EPERM, errno.EISDIR, errno.ENOTEMPTY)
     assert_old_kept(published)
     emit("R001-first-new-target-lock", error=raised.value.code, actual_os_faults=faults,
          old_reference_and_both_members_kept=True)
 
 
 @pytest.mark.parametrize("fault", ["lock", "readonly"])
-def test_r001_actual_reference_permission_failure_preserves_consumable_pair(published, fault):
+def test_r001_actual_reference_permission_failure_preserves_consumable_pair(published, fault, monkeypatch):
     source, work, old, _, _ = published
     handle = None
+    work_mode = stat.S_IMODE(work.stat().st_mode)
+    if os.name != "nt":
+        original_replace = os.replace
+
+        def replace(src, dst):
+            parent = Path(dst).parent
+            if Path(dst) == old.pair_manifest:
+                previous = stat.S_IMODE(parent.stat().st_mode)
+                parent.chmod(0o555)
+                try:
+                    # rename(2) checks parent-directory write permission, not
+                    # the old file's mode or an advisory open-handle lock.
+                    return original_replace(src, dst)
+                finally:
+                    parent.chmod(previous)
+            return original_replace(src, dst)
+
+        monkeypatch.setattr(dsp.os, "replace", replace)
     try:
-        if fault == "lock":
+        if os.name == "nt" and fault == "lock":
             handle = old.pair_manifest.open("rb")
-        else:
+        elif fault == "readonly":
             old.pair_manifest.chmod(stat.S_IREAD)
         with pytest.raises(dsp.AudioDspError) as raised:
             dsp.normalize_audio(source, work, CONFIG)
     finally:
         if handle:
             handle.close()
+        work.chmod(work_mode)
         old.pair_manifest.chmod(stat.S_IREAD | stat.S_IWRITE)
     assert raised.value.code == "publish_failed"
     cause = raised.value.__cause__
-    assert isinstance(cause, OSError) and cause.winerror in (5, 32)
+    assert isinstance(cause, OSError)
+    if os.name == "nt":
+        assert cause.winerror in (5, 32)
+    else:
+        assert cause.errno in (errno.EACCES, errno.EPERM)
     assert_old_kept(published)
-    emit("R001-reference-" + fault, error=raised.value.code, winerror=cause.winerror,
+    emit("R001-reference-" + fault, error=raised.value.code,
+         winerror=getattr(cause, "winerror", None), errno=cause.errno,
          old_reference_and_pair_kept=True)
 
 
@@ -420,6 +468,10 @@ def test_r002_concurrent_mutation_while_real_render_child_is_live(published, mon
          render_completed_from_snapshot=True, quota=quota, peak_bytes=max(sizes))
 
 
+@pytest.mark.skipif(
+    os.name != "nt",
+    reason="NTFS mandatory sharing fence; POSIX requires external source-writer coordination",
+)
 @pytest.mark.parametrize("mutation", ["replace", "inplace"])
 def test_r002_real_source_commit_fence_blocks_last_syscall_window(published, monkeypatch, mutation):
     source, work, old, _, _ = published
@@ -603,19 +655,24 @@ def test_interprocess_guard_rejects_writers_and_recovers_after_process_death(cas
         # is NOT a worker crash and can leave its live interpreter holding lock.
         # Kill ONLY the worker PID received from this exact child's handshake.
         if payload_pid is not None:
-            kernel = ctypes.WinDLL("kernel32", use_last_error=True)
-            kernel.OpenProcess.argtypes = [ctypes.c_ulong, ctypes.c_int, ctypes.c_ulong]
-            kernel.OpenProcess.restype = ctypes.c_void_p
-            kernel.TerminateProcess.argtypes = [ctypes.c_void_p, ctypes.c_uint]
-            kernel.WaitForSingleObject.argtypes = [ctypes.c_void_p, ctypes.c_ulong]
-            kernel.CloseHandle.argtypes = [ctypes.c_void_p]
-            handle = kernel.OpenProcess(0x100001, False, payload_pid)
-            assert handle, "cannot terminate own handshake-identified test worker"
-            try:
-                assert kernel.TerminateProcess(handle, 91)
-                assert kernel.WaitForSingleObject(handle, 5000) == 0
-            finally:
-                kernel.CloseHandle(handle)
+            if os.name == "nt":
+                kernel = ctypes.WinDLL("kernel32", use_last_error=True)
+                kernel.OpenProcess.argtypes = [ctypes.c_ulong, ctypes.c_int, ctypes.c_ulong]
+                kernel.OpenProcess.restype = ctypes.c_void_p
+                kernel.TerminateProcess.argtypes = [ctypes.c_void_p, ctypes.c_uint]
+                kernel.WaitForSingleObject.argtypes = [ctypes.c_void_p, ctypes.c_ulong]
+                kernel.CloseHandle.argtypes = [ctypes.c_void_p]
+                handle = kernel.OpenProcess(0x100001, False, payload_pid)
+                assert handle, "cannot terminate own handshake-identified test worker"
+                try:
+                    assert kernel.TerminateProcess(handle, 91)
+                    assert kernel.WaitForSingleObject(handle, 5000) == 0
+                finally:
+                    kernel.CloseHandle(handle)
+            else:
+                # POSIX launches the interpreter directly; kill only the exact
+                # handshake-identified worker, never an unrelated process group.
+                os.kill(payload_pid, signal.SIGKILL)
         else:
             child.kill()
         child.wait(timeout=5)
@@ -656,30 +713,38 @@ def test_real_synthetic_resource_and_independent_pcm_aac_measurement(tmp_path, m
     original = subprocess.Popen
     stop = threading.Event()
 
-    class Counters(ctypes.Structure):
-        _fields_ = [("cb", ctypes.c_ulong), ("PageFaultCount", ctypes.c_ulong),
-                    ("PeakWorkingSetSize", ctypes.c_size_t), ("WorkingSetSize", ctypes.c_size_t),
-                    ("QuotaPeakPagedPoolUsage", ctypes.c_size_t), ("QuotaPagedPoolUsage", ctypes.c_size_t),
-                    ("QuotaPeakNonPagedPoolUsage", ctypes.c_size_t), ("QuotaNonPagedPoolUsage", ctypes.c_size_t),
-                    ("PagefileUsage", ctypes.c_size_t), ("PeakPagefileUsage", ctypes.c_size_t)]
+    if os.name == "nt":
+        class Counters(ctypes.Structure):
+            _fields_ = [("cb", ctypes.c_ulong), ("PageFaultCount", ctypes.c_ulong),
+                        ("PeakWorkingSetSize", ctypes.c_size_t), ("WorkingSetSize", ctypes.c_size_t),
+                        ("QuotaPeakPagedPoolUsage", ctypes.c_size_t), ("QuotaPagedPoolUsage", ctypes.c_size_t),
+                        ("QuotaPeakNonPagedPoolUsage", ctypes.c_size_t), ("QuotaNonPagedPoolUsage", ctypes.c_size_t),
+                        ("PagefileUsage", ctypes.c_size_t), ("PeakPagefileUsage", ctypes.c_size_t)]
 
-    kernel = ctypes.WinDLL("kernel32", use_last_error=True)
-    psapi = ctypes.WinDLL("psapi", use_last_error=True)
-    kernel.OpenProcess.restype = ctypes.c_void_p
-    kernel.OpenProcess.argtypes = [ctypes.c_ulong, ctypes.c_int, ctypes.c_ulong]
-    kernel.CloseHandle.argtypes = [ctypes.c_void_p]
-    psapi.GetProcessMemoryInfo.argtypes = [ctypes.c_void_p, ctypes.POINTER(Counters), ctypes.c_ulong]
+        kernel = ctypes.WinDLL("kernel32", use_last_error=True)
+        psapi = ctypes.WinDLL("psapi", use_last_error=True)
+        kernel.OpenProcess.restype = ctypes.c_void_p
+        kernel.OpenProcess.argtypes = [ctypes.c_ulong, ctypes.c_int, ctypes.c_ulong]
+        kernel.CloseHandle.argtypes = [ctypes.c_void_p]
+        psapi.GetProcessMemoryInfo.argtypes = [ctypes.c_void_p, ctypes.POINTER(Counters), ctypes.c_ulong]
 
-    def rss(pid):
-        handle = kernel.OpenProcess(0x410, 0, pid)
-        if not handle:
-            return 0
-        try:
-            counters = Counters()
-            counters.cb = ctypes.sizeof(counters)
-            return counters.WorkingSetSize if psapi.GetProcessMemoryInfo(handle, ctypes.byref(counters), counters.cb) else 0
-        finally:
-            kernel.CloseHandle(handle)
+        def rss(pid):
+            handle = kernel.OpenProcess(0x410, 0, pid)
+            if not handle:
+                return 0
+            try:
+                counters = Counters()
+                counters.cb = ctypes.sizeof(counters)
+                return counters.WorkingSetSize if psapi.GetProcessMemoryInfo(handle, ctypes.byref(counters), counters.cb) else 0
+            finally:
+                kernel.CloseHandle(handle)
+    else:
+        def rss(pid):
+            try:
+                fields = Path(f"/proc/{pid}/statm").read_text(encoding="ascii").split()
+                return int(fields[1]) * os.sysconf("SC_PAGE_SIZE")
+            except (OSError, IndexError, ValueError):
+                return 0
 
     def track(*args, **kwargs):
         child = original(*args, **kwargs)

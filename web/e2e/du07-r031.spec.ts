@@ -55,10 +55,16 @@ function assertExactAacPackets(path: string, expectedSamples: number): void {
   const expectedDiscard = dataPackets * 1024 - expectedSamples;
   for (let index = 1; index < packets.length; index++) {
     expect(Number(packets[index].pts)).toBe((index - 1) * 1024);
-    expect(Number(packets[index].duration)).toBe(1024);
+    if (index < packets.length - 1) expect(Number(packets[index].duration)).toBe(1024);
     const side = packets[index].side_data_list?.[0] ?? {};
+    expect(Number(side.skip_samples ?? 0)).toBe(0);
     expect(Number(side.discard_padding ?? 0)).toBe(index === packets.length - 1 ? expectedDiscard : 0);
   }
+  const last = packets[packets.length - 1];
+  const lastDuration = Number(last.duration);
+  expect([1024, 1024 - expectedDiscard]).toContain(lastDuration);
+  const presentedEnd = Number(last.pts) + lastDuration - (lastDuration === 1024 ? expectedDiscard : 0);
+  expect(presentedEnd).toBe(expectedSamples);
 }
 
 test("DU07 R031 music ducking + normalization consent/preview/export real path", async ({ page }, testInfo) => {

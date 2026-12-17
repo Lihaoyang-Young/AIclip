@@ -74,6 +74,18 @@ CreationPlan复用当前叙事节点结构，扩充shot_id→asset/interval的�
 
 2026-12-15起DU-09与DU-04并行：ShootingPlan使用自身version作为规划命令的expected_revision，在规划域提供同一写入口、独立候选快照、短数据库事务CAS、原子提交、属性保护和审计，不依赖尚未落地的Timeline IR或DU-05 undo/redo。规划revision与Timeline revision不得混用；后续统一命令服务通过明确适配收敛写路径，并回归R037，不能把规划保存退回last-write-wins。
 
+### DU09 已实现规划边界（2026-12-15）
+
+实现位置：`server/shooting_models.py`、`server/shooting.py` 和 `web/src/components/PlanningPanel.tsx`。`GET /api/projects/{id}/plans` 返回当前 ShootingPlan、其独立版本、进度与提示；`POST /api/projects/{id}/plan-commands` 仅接受 generate/edit/regenerate/protect。会话、归属和CSRF复用现有边界，命令体上限128KiB。
+
+不新增数据库迁移：使用既有 project_documents 存放 shooting_plan 快照、shooting_command 审计和 shooting_request_* 模型幂等预占。快照/审计/项目引用在同一 BEGIN IMMEDIATE 事务保存。模型调用在事务外运行，提交前重验当前规划 version、归属与项目状态；陈旧候选409，不发布。重复在途请求被持久预占拒绝；中断请求保留记录，不自动重放付费调用。
+
+脚本有稳定ID和shot_ids；分镜有叙事用途、动作/对白、景别/机位/运镜、必拍及状态；清单有稳定ID、shot_id、文字/备注和完成状态。引用必须存在，每镜须有脚本和清单。手工字段自动保护，AI局部命令仅能写明确选中对象的可写属性，不能修改ID、引用、进度或保护元数据。进度由手工分镜/清单动作联动，矛盾批次整体拒绝。
+
+规划版本独立于 project_revision。规划保存只更新 shooting_plan_ref，保留现有 CreationPlan、粗剪与成片状态；没有规划不阻断素材工作流。跨阶段未提交草稿存在当前浏览器 sessionStorage，409/失败保留；载入最新计划不自动覆盖草稿。分析缓存的 jsonschema 校验移到实际使用处导入，原校验规则保持。
+
+实际通过范围和阻塞见 [DU09证据](evidence/DU-09/local-20261215/summary.md)，此实现说明不代表正式验收通过。DU05/DU10未来适配仍须重跑其范围内回归。
+
 ## C-04 Timeline IR v1
 
 Project → Timeline → Track → Clip → Effect/Transition → Keyframe。Asset为独立媒体资源。每个对象有稳定ID。Timeline含schema_version、revision、timebase、fps(有理数)、canvas(width/height)、audio_sample_rate、tracks、transitions、duration、metadata。
@@ -183,13 +195,13 @@ workflow_stage。旧预览只留历史，React按project/id/revision隔离并拒
 旧创建/轮询回包；正式成片仍1280×720 H264/yuv420p/AAC48k立体声。
 实际数据、失败与未测边界见[DU06证据](evidence/DU-06/implementation/summary.md)。
 
-## DU-07 R031 实际接入（固定c09a311工程独立通过；完整DU07/HC-07未签）
+## DU-07 R031 实际接入（PR #29已合并；HC-07通过）
 
 基线：R030修复固定产品`efe004b`/证据`4683d90`；D1与补充见
 [R031 D1](evidence/DU-07/r031-20261216/contract-d1.md)、
 [D1补充01](evidence/DU-07/r031-20261216/d1-addendum-01.md)及
-[实现证据](evidence/DU-07/r031-20261216/implementation/summary.md)。修复后固定产品/测试`c09a311`、证据`8e1c059`，独立R2 `091067a`关闭PRE01/UI01并仅签R031工程范围。
-DSP两模块及4份正式DSP tests保持已审`163a503`字节；不新增SQLite DDL/关系表/第二Timeline/调度器。
+[实现证据](evidence/DU-07/r031-20261216/implementation/summary.md)。原R031固定产品/测试`c09a311`、证据`8e1c059`经独立R2 `091067a`通过；PR #29最终验收版本`b9a3361`已通过HC-07及完整远端CI，合并为main `f0ca94b`。
+DSP两产品模块保持已审`163a503`字节；4份正式DSP tests只做跨平台故障注入/资源采样适配，Windows原断言保留。不新增SQLite DDL/关系表/第二Timeline/调度器。
 
 - **旧快照/旧冻结Job兼容**：`TimelineService._timeline_payload/_timeline_serialized/_ref`
   是单一canonical边界；`Timeline`末尾新增`audio_master`、`protected_properties`
@@ -222,6 +234,7 @@ DSP两模块及4份正式DSP tests保持已审`163a503`字节；不新增SQLite 
   的已测AAC以`-c:a copy`封装进最终MP4，不重建hint路径/不重编码AAC；发布前校验最终容器
   默认解码全样本、包数/首priming/PTS连续/末discard exact，以及最终解码PCM hash与DSP
   AAC解码hash逐位一致；最终MP4并在测试中独立loudnorm复测。
+- **FFmpeg精确尾部裁剪能力**：PR #26评论指向的Linux失败在原`8e1c059`上复现。Ubuntu FFmpeg 8.0.1与8.1把末AAC framepadding留给默认解码，无法产生精确discard；同一原始自定义mux和原生mux探针在Linux `n9.1-53-gc00b149001`均恢复精确样本、首skip/末discard。CI因此固定该构建并校验SHA256，DSP/PCM/AAC断言不变；部署文档同步工具链门槛，不能把8.x失败伪记为产品通过。
 - **渲染级单次授权/同意/发布fence**：`POST /normalization-scope-previews`只读返回当前
   revision的精确保护对象/属性列表、audio_master、preset/algorithm、expected_samples、
   `scope_digest`；`POST /normalization-authorizations`必须携带`ack_scope_digest`，
@@ -252,9 +265,9 @@ DSP两模块及4份正式DSP tests保持已审`163a503`字节；不新增SQLite 
   stems/loop源上界/mix f32/DSP不可变pair/视频暂存，并以Job入队时冻结的配额上限及磁盘预留
   预检，不足直接失败且零媒体写入；实际mix后保留精确复核与DSP逐写保护。验证仅限本机Windows临时目录、合成
   媒体、真实FFmpeg/loudnorm/模块；真实Qwen/ASR/听感、2h全规模/真实盘满、POSIX/UNC/
-  跨账号服务器和全播放器未验；独立R2证据091067a已签固定R031工程范围，HC-07与完整DU07未签。
+  跨账号服务器和全播放器未验；独立R2证据091067a已签固定R031工程范围，PR #29最终`b9a3361`已通过HC-07并合并，保留环境边界不因此扩展。
 
-## DU-08 实际接入（R2修复12f8ddd，待独立R2/HC-08）
+## DU-08 实际接入（原独立R2通过；main整合复核/HC-08待完成）
 
 本地D1/实现证据见[DU08契约](evidence/DU-08/local-20261216/contract-d1.md)、[补充](evidence/DU-08/local-20261216/d1-addendum-01.md)与[实现汇总](evidence/DU-08/local-20261216/implementation/summary.md)。复用同一Timeline命令、CAS、授权、undo/redo、preview/export和冻结IR，无新增DDL/第二真源。
 
@@ -264,7 +277,7 @@ DSP两模块及4份正式DSP tests保持已审`163a503`字节；不新增SQLite 
 - **有限多层**：手动`add_video_track`最多4条视频轨，插入现有视频轨后；Track z_order唯一0～100，`set_track_layer(clip_id,z_order)`只解释目标Clip所属视频轨。最低z populated轨为基础顺序层，其余用qtrle/RGBA透明中间文件按z叠加；叠加轨支持transform scale/position/opacity和rotate/color/blur，crop/fade/transition明确`unsupported_overlay_*`，不静默忽略。
 - **原声选择**：`add_clip.audio_mode=linked|muted|none`默认linked保持旧行为；muted创建但静音联动原声，none不创建，后续仍走同一`set_audio`和最终mix/ducking/normalization。浏览器多层/扩展效果标渲染预览，真实低清与正式输出共用renderer。
 - **保护/兼容**：DU08保护全集60、授权容量60000，新增playback_rate/z_order、6静态效果、2动态曲线和2等效策略；每条仍精确Clip/property/digest，非 blanket grant。静态rotate/color与曲线互改由effective策略拦截。未新增Timeline默认字段，旧raw/hash/canonical边界不变；旧二进制前向读新效果/命令不在回滚承诺。
-- **实测边界**：原候选独立Review发现current→linked分歧重定时、playback_rate冲突JSON序列化两Medium和精确有理数边界Low；R2按每个对象自身旧速率重定时、playback_rate字典冲突/精确授权、整数比较修复。原3反例、新2项、最终累计107后端和DU08 E2E1通过；此前105后端、107web和E2E5为原固定件结果。未跑全仓三根/DSP245/其余E2E，未做真实2h/盘满/POSIX/UNC/服务器/全播放器、创作质量或HC08；独立Reviewer须另固定提交R2复核。
+- **实测边界**：原候选独立Review发现current→linked分歧重定时、playback_rate冲突JSON序列化两Medium和精确有理数边界Low；R2按每个对象自身旧速率重定时、playback_rate字典冲突/精确授权、整数比较修复。原Reviewer `8e930cd`已对固定产品`12f8ddd`/证据`a047fbd`独立关闭三项并无新阻断；原3反例、新2项、DU08正式8项、R030/R031定向10项、独立扩展3项和DU08 E2E1通过，此前105后端、107web和E2E5为历史结果。当前main `f0ca94b`整合必须重新执行受影响与累计回归、独立增量复核和完整CI；未做真实2h/盘满/POSIX/UNC/服务器/全播放器、创作质量或HC08。
 
 ### DU05-R2-F01：恢复历史字幕契约修正
 

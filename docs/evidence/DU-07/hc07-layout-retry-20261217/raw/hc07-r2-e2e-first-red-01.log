@@ -1,0 +1,68 @@
+
+> aiclip-web@3.0.0-du06 test:e2e
+> playwright test --grep failure retry --trace retain-on-failure
+
+[WebServer] Traceback (most recent call last):
+[WebServer]   File "<frozen runpy>", line 203, in _run_module_as_main
+[WebServer]   File "<frozen runpy>", line 88, in _run_code
+[WebServer]   File "C:\Users\lpp\AppData\Local\Packages\PythonSoftwareFoundation.Python.3.13_qbz5n2kfra8p0\LocalCache\local-packages\Python313\site-packages\uvicorn\__main__.py", line 4, in <module>
+[WebServer]     uvicorn.main()
+[WebServer]     ~~~~~~~~~~~~^^
+[WebServer]   File "C:\Users\lpp\AppData\Local\Packages\PythonSoftwareFoundation.Python.3.13_qbz5n2kfra8p0\LocalCache\local-packages\Python313\site-packages\click\core.py", line 1631, in __call__
+[WebServer]     return self.main(*args, **kwargs)
+[WebServer]            ~~~~~~~~~^^^^^^^^^^^^^^^^^
+[WebServer]   File "C:\Users\lpp\AppData\Local\Packages\PythonSoftwareFoundation.Python.3.13_qbz5n2kfra8p0\LocalCache\local-packages\Python313\site-packages\click\core.py", line 1552, in main
+[WebServer]     rv = self.invoke(ctx)
+[WebServer]   File "C:\Users\lpp\AppData\Local\Packages\PythonSoftwareFoundation.Python.3.13_qbz5n2kfra8p0\LocalCache\local-packages\Python313\site-packages\click\core.py", line 1415, in invoke
+[WebServer]     return ctx.invoke(self.callback, **ctx.params)
+[WebServer]            ~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[WebServer]   File "C:\Users\lpp\AppData\Local\Packages\PythonSoftwareFoundation.Python.3.13_qbz5n2kfra8p0\LocalCache\local-packages\Python313\site-packages\click\core.py", line 910, in invoke
+[WebServer]     return callback(*args, **kwargs)
+[WebServer]   File "C:\Users\lpp\AppData\Local\Packages\PythonSoftwareFoundation.Python.3.13_qbz5n2kfra8p0\LocalCache\local-packages\Python313\site-packages\uvicorn\main.py", line 448, in main
+[WebServer]     run(
+[WebServer]     ~~~^
+[WebServer]         app,
+[WebServer]         ^^^^
+[WebServer]     ...<49 lines>...
+[WebServer]         reset_contextvars=reset_contextvars,
+[WebServer]         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[WebServer]     )
+[WebServer]     ^
+[WebServer]   File "C:\Users\lpp\AppData\Local\Packages\PythonSoftwareFoundation.Python.3.13_qbz5n2kfra8p0\LocalCache\local-packages\Python313\site-packages\uvicorn\main.py", line 620, in run
+[WebServer]     config.load_app()
+[WebServer]     ~~~~~~~~~~~~~~~^^
+[WebServer]   File "C:\Users\lpp\AppData\Local\Packages\PythonSoftwareFoundation.Python.3.13_qbz5n2kfra8p0\LocalCache\local-packages\Python313\site-packages\uvicorn\config.py", line 434, in load_app
+[WebServer]     return import_from_string(self.app)
+[WebServer]   File "C:\Users\lpp\AppData\Local\Packages\PythonSoftwareFoundation.Python.3.13_qbz5n2kfra8p0\LocalCache\local-packages\Python313\site-packages\uvicorn\importer.py", line 19, in import_from_string
+[WebServer]     module = importlib.import_module(module_str)
+[WebServer]   File "C:\Program Files\WindowsApps\PythonSoftwareFoundation.Python.3.13_3.13.3824.0_x64__qbz5n2kfra8p0\Lib\importlib\__init__.py", line 88, in import_module
+[WebServer]     return _bootstrap._gcd_import(name[level:], package, level)
+[WebServer]            ~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[WebServer]   File "<frozen importlib._bootstrap>", line 1395, in _gcd_import
+[WebServer]   File "<frozen importlib._bootstrap>", line 1360, in _find_and_load
+[WebServer]   File "<frozen importlib._bootstrap>", line 1310, in _find_and_load_unlocked
+[WebServer]   File "<frozen importlib._bootstrap>", line 488, in _call_with_frames_removed
+[WebServer]   File "<frozen importlib._bootstrap>", line 1395, in _gcd_import
+[WebServer]   File "<frozen importlib._bootstrap>", line 1360, in _find_and_load
+[WebServer]   File "<frozen importlib._bootstrap>", line 1331, in _find_and_load_unlocked
+[WebServer]   File "<frozen importlib._bootstrap>", line 935, in _load_unlocked
+[WebServer]   File "<frozen importlib._bootstrap_external>", line 1023, in exec_module
+[WebServer]   File "<frozen importlib._bootstrap>", line 488, in _call_with_frames_removed
+[WebServer]   File "C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-du07-hc07-fix-20261217\server\__init__.py", line 8, in <module>
+[WebServer]     from server.app import create_app
+[WebServer]   File "C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-du07-hc07-fix-20261217\server\app.py", line 1135, in <module>
+[WebServer]     app: FastAPI = create_app()
+[WebServer]                    ~~~~~~~~~~^^
+[WebServer]   File "C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-du07-hc07-fix-20261217\server\app.py", line 529, in create_app
+[WebServer]     @app.post(
+[WebServer]      ~~~~~~~~^
+[WebServer]         "/api/projects/{project_id}/assets",
+[WebServer]         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[WebServer]     ...<25 lines>...
+[WebServer]         },
+[WebServer]         ^^
+[WebServer]     )
+[WebServer]     ^
+[WebServer] TypeError: FastAPI.post() got an unexpected keyword argument 'max_body_size'
+Error: Process from config.webServer was not able to start. Exit code: 1
+

@@ -1,0 +1,34 @@
+Run 49565492196, job 152616440128, fixed source 0e90da593c1425e2437471463035ad150f790aab, attempt 1.
+https://github.com/Lihaoyang-Young/AIclip/actions/runs/49565492196
+Selected original job log lines (not a complete log):
+2026-12-15T14:41:49.7673060Z ================== 195 passed, 1 warning in 116.47s (0:01:56) ==================
+2026-12-15T14:41:59.6868138Z  [32m✓[39m src/App.test.tsx [2m([22m[2m14 tests[22m[2m)[22m[33m 1066[2mms[22m[39m
+2026-12-15T14:42:00.5196773Z  [32m✓[39m src/components/PlanningPanel.test.tsx [2m([22m[2m11 tests[22m[2m)[22m[33m 334[2mms[22m[39m
+2026-12-15T14:42:01.4204177Z  [32m✓[39m src/components/WorkflowPanel.test.tsx [2m([22m[2m5 tests[22m[2m)[22m[33m 311[2mms[22m[39m
+2026-12-15T14:42:01.9356984Z  [32m✓[39m src/api/client.test.ts [2m([22m[2m9 tests[22m[2m)[22m[32m 18[2mms[22m[39m
+2026-12-15T14:42:02.4362992Z  [32m✓[39m src/api/shooting.test.ts [2m([22m[2m4 tests[22m[2m)[22m[32m 11[2mms[22m[39m
+2026-12-15T14:42:02.4434422Z [2m      Tests [22m [1m[32m43 passed[39m[22m[90m (43)[39m
+2026-12-15T14:42:08.2560230Z ✓ 2232 modules transformed.
+2026-12-15T14:42:08.3324276Z [32m✓ built in 272ms[39m
+2026-12-15T14:42:32.0805272Z Running 17 tests using 1 worker
+2026-12-15T14:42:34.0661458Z   ✓   1 e2e/du01.spec.ts:5:1 › project home reads real API metadata and both entries create real projects (1.6s)
+2026-12-15T14:42:36.6038009Z   ✓   2 e2e/du01.spec.ts:21:1 › four-stage navigation and project deep-link refresh stay usable (2.5s)
+2026-12-15T14:42:38.4278583Z   ✓   3 e2e/du01.spec.ts:40:1 › a disconnected metadata request produces a visible error and retry recovers (1.8s)
+2026-12-15T14:42:39.8427886Z   ✓   4 e2e/du01.spec.ts:53:1 › 1024px layout keeps project navigation and workspace controls in view (1.4s)
+2026-12-15T14:42:41.4736075Z   ✓   5 e2e/du01.spec.ts:66:1 › FastAPI serves the built project SPA deep link without a blank refresh (1.6s)
+2026-12-15T14:42:42.9426692Z   ✓   6 e2e/du01.spec.ts:78:1 › capture authenticated project home and workspace review screenshots (1.5s)
+2026-12-15T14:42:46.4490925Z   ✓   7 e2e/du02.spec.ts:4:1 › register, logout/login, two-project lifecycle, refresh and second-user isolation (3.5s)
+2026-12-15T14:42:47.6467013Z   ✓   8 e2e/du02.spec.ts:59:1 › small screens keep registration, logout and real project creation reachable (1.2s)
+2026-12-15T14:42:50.0694239Z   ✓   9 e2e/du03.spec.ts:34:1 › upload a real MP4, preview it and recover the Asset after refresh (2.4s)
+2026-12-15T14:42:53.7936991Z   ✓  10 e2e/du03.spec.ts:90:1 › local audio uploads, previews and reaches assessment only as selected music (3.7s)
+2026-12-15T14:42:55.4838813Z   ✓  11 e2e/du03.spec.ts:110:1 › a lost successful upload response retries with the same key without duplication (1.7s)
+2026-12-15T14:44:26.3051094Z   ✘  12 e2e/du03.spec.ts:169:1 › Chromium completes assessment, approvals, real Worker FFmpeg render and download (1.5m)
+2026-12-15T14:44:31.1727136Z   ✓  13 e2e/du09.spec.ts:14:1 › multi-checklist progress stays linked across tabs, saves and reloads (4.4s)
+2026-12-15T14:44:33.8199864Z   ✓  14 e2e/du09.spec.ts:72:3 › legacy conflict recovery by 分镜状态 retains text after save failure and refresh (2.6s)
+2026-12-15T14:44:36.5097696Z   ✓  15 e2e/du09.spec.ts:72:3 › legacy conflict recovery by 清单勾选 retains text after save failure and refresh (2.7s)
+2026-12-15T14:44:38.7785111Z   ✓  16 e2e/du09.spec.ts:112:1 › idea → script → manual shot → checklist → refresh → assets (2.3s)
+2026-12-15T14:44:40.4066075Z   ✓  17 e2e/du09.spec.ts:139:1 › API failure keeps the idea draft available for retry (1.6s)
+2026-12-15T14:44:40.5095942Z     Test timeout of 90000ms exceeded.
+2026-12-15T14:44:40.5097779Z     test-results/du03-Chromium-completes-as-f44c9--FFmpeg-render-and-download/test-failed-1.png
+2026-12-15T14:44:40.5099561Z     Error Context: test-results/du03-Chromium-completes-as-f44c9--FFmpeg-render-and-download/error-context.md
+2026-12-15T14:44:40.5104592Z   1 failed

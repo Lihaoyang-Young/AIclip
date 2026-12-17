@@ -154,6 +154,11 @@ function installApi({ authenticated = true, initialProjects = [], onRequest }: {
       projects = [...projects, created];
       return jsonResponse(created, 201);
     }
+    const planningMatch = /^\/api\/projects\/([^/]+)\/plans$/.exec(url.pathname);
+    if (planningMatch && method === 'GET') {
+      const current = projects.find((item) => item.project_id === decodeURIComponent(planningMatch[1]));
+      return current ? jsonResponse({ plan: null, current_revision: 0, progress: { total: 0, filmed: 0, required: 0, required_filmed: 0 }, questions: [], warnings: [] }) : errorResponse(404, 'project_not_found', '项目不存在或无权访问。');
+    }
     const workspaceMatch = /^\/api\/projects\/([^/]+)\/workspace$/.exec(url.pathname);
     if (workspaceMatch && method === "GET") {
       const current = projects.find((item) => item.project_id === decodeURIComponent(workspaceMatch[1]));

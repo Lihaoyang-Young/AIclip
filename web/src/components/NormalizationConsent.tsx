@@ -20,6 +20,14 @@ export function NormalizationConsent({ projectId, timeline, purpose, disabled, o
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const sequence = useRef(0);
+  const root = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    // A retry can open below the current scroll position, and asynchronous scope
+    // details can expand the dialog after its initially small mount layout.
+    // Reveal the same single-purpose dialog without changing authorization state.
+    root.current?.scrollIntoView?.({ block: "nearest" });
+  }, [scope]);
 
   async function refresh(allow: boolean) {
     const id = ++sequence.current;
@@ -69,26 +77,28 @@ export function NormalizationConsent({ projectId, timeline, purpose, disabled, o
     }
   }
 
-  return <div className="normalization-consent" role="dialog" aria-label="归一化单次许可范围">
-    <strong>{purpose === "preview" ? "本次低清预览" : "本次导出"}的响度归一化许可范围</strong>
-    <p>归一化作用于完整最终混音。默认仅线性安全增益；本地 FFmpeg 处理不调用付费 Provider，费用与技术许可分开；以下确认仅对当前 revision 与本次{purpose === "preview" ? "预览" : "导出"}单次生效。</p>
-    <label>
-      <input type="checkbox" aria-label="允许本次动态限幅" checked={allowDynamic} disabled={disabled || busy}
-        onChange={(event) => { const value = event.target.checked; setAllowDynamic(value); void refresh(value); }} />
-      允许本次动态限幅（线性不可行时可能使用显著压缩/限幅，最高约30dB衰减，非无损）
-    </label>
-    {scope && <>
-      <p role="status">范围摘要 <code>{scope.scope_digest}</code> · Timeline revision {scope.base_revision} · {scope.allow_dynamic ? "允许动态（仍需按结果报告）" : "仅线性"}</p>
-      {scope.overrides_protected_audio && <div role="alert">
-        本次归一化会改变以下受保护音频片段的有效输出（用户须明确同意此范围）：
-        <ul>{scope.affected_protected_clips.map((clip) => <li key={String(clip.clip_id)}>
-          <code>{String(clip.clip_id)}</code>：{Array.isArray(clip.protected_properties) ? clip.protected_properties.join("、") : "受保护音频属性"}
-        </li>)}</ul>
-      </div>}
-      {(scope.warnings ?? []).map((warning, index) => <p key={index} className="audio-cut-hint">{warning}</p>)}
-    </>}
-    {error && <p role="alert">{error} · 未创建或未使用任何许可；当前成片与时间轴未被替换。</p>}
-    <div className="clip-command-row">
+  return <div ref={root} className="normalization-consent" role="dialog" aria-label="归一化单次许可范围">
+    <div className="normalization-consent-body">
+      <strong>{purpose === "preview" ? "本次低清预览" : "本次导出"}的响度归一化许可范围</strong>
+      <p>归一化作用于完整最终混音。默认仅线性安全增益；本地 FFmpeg 处理不调用付费 Provider，费用与技术许可分开；以下确认仅对当前 revision 与本次{purpose === "preview" ? "预览" : "导出"}单次生效。</p>
+      <label>
+        <input type="checkbox" aria-label="允许本次动态限幅" checked={allowDynamic} disabled={disabled || busy}
+          onChange={(event) => { const value = event.target.checked; setAllowDynamic(value); void refresh(value); }} />
+        允许本次动态限幅（线性不可行时可能使用显著压缩/限幅，最高约30dB衰减，非无损）
+      </label>
+      {scope && <>
+        <p role="status">范围摘要 <code>{scope.scope_digest}</code> · Timeline revision {scope.base_revision} · {scope.allow_dynamic ? "允许动态（仍需按结果报告）" : "仅线性"}</p>
+        {scope.overrides_protected_audio && <div role="alert">
+          本次归一化会改变以下受保护音频片段的有效输出（用户须明确同意此范围）：
+          <ul>{scope.affected_protected_clips.map((clip) => <li key={String(clip.clip_id)}>
+            <code>{String(clip.clip_id)}</code>：{Array.isArray(clip.protected_properties) ? clip.protected_properties.join("、") : "受保护音频属性"}
+          </li>)}</ul>
+        </div>}
+        {(scope.warnings ?? []).map((warning, index) => <p key={index} className="audio-cut-hint">{warning}</p>)}
+      </>}
+      {error && <p role="alert">{error} · 未创建或未使用任何许可；当前成片与时间轴未被替换。</p>}
+    </div>
+    <div className="clip-command-row normalization-consent-actions">
       <button className="button button-secondary" type="button" disabled={disabled || busy} onClick={() => void refresh(allowDynamic)}>重新读取当前范围</button>
       <button className="button button-primary" type="button" disabled={disabled || busy || !scope} onClick={() => void confirm()}>
         {scope?.authorization_required ? "确认范围并授权本次处理" : `确认并${purpose === "preview" ? "渲染预览" : "导出"}`}

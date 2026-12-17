@@ -1,0 +1,81 @@
+
+> aiclip-web@3.0.0-du06 test:e2e
+> playwright test --grep failure retry --trace retain-on-failure
+
+[WebServer] INFO:     Started server process [15276]
+[WebServer] INFO:     Waiting for application startup.
+[WebServer] INFO:     Application startup complete.
+[WebServer] INFO:     Uvicorn running on http://127.0.0.1:18114 (Press CTRL+C to quit)
+
+Running 1 test using 1 worker
+
+  x  1 e2e\du07-hc07.spec.ts:147:1 鈥?DU07 HC07 failure retry + wide/narrow consent + dynamic 12s media + old artifact safety (17.0s)
+
+
+  1) e2e\du07-hc07.spec.ts:147:1 鈥?DU07 HC07 failure retry + wide/narrow consent + dynamic 12s media + old artifact safety 
+
+    Error: failure details must not overlap reconfiguration
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: false
+    Received: true
+
+      139 |   const overlaps = (left: { y: number; height: number }, right: { y: number; height: number }) =>
+      140 |     left.y < right.y + right.height && right.y < left.y + left.height;
+    > 141 |   expect.soft(overlaps(boxes.message!, boxes.configure!), "failure details must not overlap reconfiguration").toBe(false);
+          |                                                                                                               ^
+      142 |   expect.soft(overlaps(boxes.status!, boxes.configure!), "failed status must not overlap reconfiguration").toBe(false);
+      143 |   await expect(configure).toBeInViewport();
+      144 |   await expect(configure).toHaveCSS("writing-mode", "horizontal-tb");
+        at expectFailureLayoutUsable (C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-du07-hc07-fix-20261217\web\e2e\du07-hc07.spec.ts:141:111)
+        at C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-du07-hc07-fix-20261217\web\e2e\du07-hc07.spec.ts:194:5
+
+    Error: failure details must not overlap reconfiguration
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: false
+    Received: true
+
+      139 |   const overlaps = (left: { y: number; height: number }, right: { y: number; height: number }) =>
+      140 |     left.y < right.y + right.height && right.y < left.y + left.height;
+    > 141 |   expect.soft(overlaps(boxes.message!, boxes.configure!), "failure details must not overlap reconfiguration").toBe(false);
+          |                                                                                                               ^
+      142 |   expect.soft(overlaps(boxes.status!, boxes.configure!), "failed status must not overlap reconfiguration").toBe(false);
+      143 |   await expect(configure).toBeInViewport();
+      144 |   await expect(configure).toHaveCSS("writing-mode", "horizontal-tb");
+        at expectFailureLayoutUsable (C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-du07-hc07-fix-20261217\web\e2e\du07-hc07.spec.ts:141:111)
+        at C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-du07-hc07-fix-20261217\web\e2e\du07-hc07.spec.ts:194:5
+
+    Error: expect(received).toBeLessThanOrEqual(expected)
+
+    Expected: <= 701
+    Received:    701.8125
+
+       97 |   expect(box!.x + box!.width).toBeLessThanOrEqual(viewport.width + 1);
+       98 |   expect(box!.y).toBeGreaterThanOrEqual(0);
+    >  99 |   expect(box!.y + box!.height).toBeLessThanOrEqual(viewport.height + 1);
+          |                                ^
+      100 |   const horizontal = await dialog.evaluate((element) => ({
+      101 |     clientWidth: element.clientWidth, scrollWidth: element.scrollWidth,
+      102 |   }));
+        at expectConsentUsable (C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-du07-hc07-fix-20261217\web\e2e\du07-hc07.spec.ts:99:32)
+        at C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-du07-hc07-fix-20261217\web\e2e\du07-hc07.spec.ts:238:3
+
+    attachment #1: screenshot (image/png) 鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€
+    test-results\du07-hc07-DU07-HC07-failur-d0e53-s-media-old-artifact-safety\test-failed-1.png
+    鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€
+
+    Error Context: test-results\du07-hc07-DU07-HC07-failur-d0e53-s-media-old-artifact-safety\error-context.md
+
+    attachment #3: trace (application/zip) 鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€
+    test-results\du07-hc07-DU07-HC07-failur-d0e53-s-media-old-artifact-safety\trace.zip
+    Usage:
+
+        npx playwright show-trace test-results\du07-hc07-DU07-HC07-failur-d0e53-s-media-old-artifact-safety\trace.zip
+
+    鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€
+
+  1 failed
+    e2e\du07-hc07.spec.ts:147:1 鈥?DU07 HC07 failure retry + wide/narrow consent + dynamic 12s media + old artifact safety 

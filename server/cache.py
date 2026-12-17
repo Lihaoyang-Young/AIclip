@@ -14,8 +14,6 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any, BinaryIO, Mapping, Sequence
 
-from jsonschema import Draft202012Validator
-
 from core.filesystem import io_path
 from server.database import Database
 from server.services import ResourceService, ServiceError, _json_dumps, _json_loads
@@ -179,6 +177,9 @@ class AnalysisCacheService:
         parsed_result = _json_loads(serialized_result)
         serialized_schema = _strict_canonical(schema)
         parsed_schema = _json_loads(serialized_schema)
+        # Planning/authentication never validate analysis-cache results. Keep
+        # the media validator at its use boundary rather than at app import.
+        from jsonschema import Draft202012Validator
         Draft202012Validator.check_schema(parsed_schema)
         Draft202012Validator(parsed_schema).validate(parsed_result)
         return serialized_result, hashlib.sha256(serialized_result.encode("utf-8")).hexdigest()

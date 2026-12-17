@@ -1,0 +1,47 @@
+
+> aiclip-web@3.0.0-du06 test:e2e
+> playwright test --grep failure retry --trace retain-on-failure
+
+[WebServer] INFO:     Started server process [14060]
+[WebServer] INFO:     Waiting for application startup.
+[WebServer] INFO:     Application startup complete.
+[WebServer] INFO:     Uvicorn running on http://127.0.0.1:18115 (Press CTRL+C to quit)
+
+Running 1 test using 1 worker
+
+  x  1 e2e\du07-hc07.spec.ts:153:1 鈥?DU07 HC07 failure retry + wide/narrow consent + dynamic 12s media + old artifact safety (18.3s)
+
+
+  1) e2e\du07-hc07.spec.ts:153:1 鈥?DU07 HC07 failure retry + wide/narrow consent + dynamic 12s media + old artifact safety 
+
+    Error: expect(received).toBeGreaterThanOrEqual(expected)
+
+    Expected: >= 80
+    Received:    40
+
+      117 |     await expect(button).toBeInViewport();
+      118 |     const rect = await button.boundingBox();
+    > 119 |     expect(rect!.width).toBeGreaterThanOrEqual(80);
+          |                         ^
+      120 |     expect(rect!.height).toBeLessThanOrEqual(80);
+      121 |     await expect(button).toHaveCSS("writing-mode", "horizontal-tb");
+      122 |   }
+        at expectConsentUsable (C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-du07-hc07-fix-20261217\web\e2e\du07-hc07.spec.ts:119:25)
+        at C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-du07-hc07-fix-20261217\web\e2e\du07-hc07.spec.ts:244:3
+
+    attachment #1: screenshot (image/png) 鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€
+    test-results\du07-hc07-DU07-HC07-failur-d0e53-s-media-old-artifact-safety\test-failed-1.png
+    鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€
+
+    Error Context: test-results\du07-hc07-DU07-HC07-failur-d0e53-s-media-old-artifact-safety\error-context.md
+
+    attachment #3: trace (application/zip) 鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€
+    test-results\du07-hc07-DU07-HC07-failur-d0e53-s-media-old-artifact-safety\trace.zip
+    Usage:
+
+        npx playwright show-trace test-results\du07-hc07-DU07-HC07-failur-d0e53-s-media-old-artifact-safety\trace.zip
+
+    鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€
+
+  1 failed
+    e2e\du07-hc07.spec.ts:153:1 鈥?DU07 HC07 failure retry + wide/narrow consent + dynamic 12s media + old artifact safety 

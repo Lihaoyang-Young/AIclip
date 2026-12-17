@@ -101,6 +101,85 @@ def _high_crest_wav(path: Path, seconds: float = 4.0) -> Path:
     return _write_wav_from_arrays(path, tone, tone)
 
 
+@pytest.mark.parametrize("last_duration,tail_mode", [(1024, "full_with_discard"), (768, "trimmed")])
+def test_r031_aac_tail_duration_exact_full_or_trimmed(last_duration, tail_mode, tmp_path, monkeypatch):
+    """AAC tail metadata may be full+discard or already trimmed, never arbitrary."""
+    import server.timeline_render as timeline_render
+
+    expected_samples = 96_000
+    data_packets = math.ceil(expected_samples / 1024)
+    expected_discard = data_packets * 1024 - expected_samples
+    packets = []
+    for index in range(data_packets + 1):
+        packet = {
+            "pts": -1024 if index == 0 else (index - 1) * 1024,
+            "duration": last_duration if index == data_packets else 1024,
+        }
+        if index == 0:
+            packet["side_data_list"] = [{"skip_samples": 1024, "discard_padding": 0}]
+        elif index == data_packets:
+            packet["side_data_list"] = [{"skip_samples": 0, "discard_padding": expected_discard}]
+        packets.append(packet)
+
+    def fake_run(program, stage, args, **kwargs):
+        assert program == "ffprobe"
+        if stage == "核验归一化音频包":
+            return json.dumps({"streams": [{
+                "codec_type": "audio", "codec_name": "aac", "sample_rate": "48000",
+                "channels": 2, "initial_padding": 1024, "duration_ts": expected_samples,
+            }]})
+        assert stage == "核验归一化AAC包时序"
+        return json.dumps({"packets": packets})
+
+    renderer = object.__new__(timeline_render.TimelineRenderer)
+    monkeypatch.setattr(renderer, "_decode_stream_facts", lambda path, cancel: (expected_samples, "same-pcm"))
+    monkeypatch.setattr(timeline_render, "_run", fake_run)
+    facts = renderer._audit_normalized_output(
+        tmp_path / "final.mp4", tmp_path / "source.m4a", expected_samples,
+        type("Context", (), {"cancel_event": None})(),
+    )
+    assert facts["decoded_samples"] == facts["presented_end_samples"] == expected_samples
+    assert facts["last_packet_duration"] == last_duration
+    assert facts["last_packet_duration_mode"] == tail_mode
+    assert facts["last_discard_padding"] == expected_discard
+    assert facts["all_packets_duration_1024"] is (last_duration == 1024)
+
+
+@pytest.mark.parametrize("last_duration", [0, 1, 767, 769, 1023, 1025])
+def test_r031_aac_tail_duration_rejects_nonexact_or_double_trim(last_duration, tmp_path, monkeypatch):
+    import server.timeline_render as timeline_render
+    from server.services import ServiceError
+
+    expected_samples = 96_000
+    data_packets = math.ceil(expected_samples / 1024)
+    expected_discard = data_packets * 1024 - expected_samples
+    packets = [{"pts": -1024, "duration": 1024,
+                "side_data_list": [{"skip_samples": 1024, "discard_padding": 0}]}]
+    for index in range(1, data_packets + 1):
+        packets.append({
+            "pts": (index - 1) * 1024,
+            "duration": last_duration if index == data_packets else 1024,
+            **({"side_data_list": [{"skip_samples": 0, "discard_padding": expected_discard}]}
+               if index == data_packets else {}),
+        })
+
+    def fake_run(program, stage, args, **kwargs):
+        payload = {"streams": [{
+            "codec_type": "audio", "codec_name": "aac", "sample_rate": "48000",
+            "channels": 2, "initial_padding": 1024, "duration_ts": expected_samples,
+        }]} if stage == "核验归一化音频包" else {"packets": packets}
+        return json.dumps(payload)
+
+    renderer = object.__new__(timeline_render.TimelineRenderer)
+    monkeypatch.setattr(renderer, "_decode_stream_facts", lambda path, cancel: (expected_samples, "same-pcm"))
+    monkeypatch.setattr(timeline_render, "_run", fake_run)
+    with pytest.raises(ServiceError, match="AAC"):
+        renderer._audit_normalized_output(
+            tmp_path / "final.mp4", tmp_path / "source.m4a", expected_samples,
+            type("Context", (), {"cancel_event": None})(),
+        )
+
+
 def _video_with_wav(path: Path, wav_path: Path, *, seconds: float = 6.0, color: str = "red") -> Path:
     subprocess.run([
         "ffmpeg", "-nostdin", "-v", "error", "-xerror", "-y",
@@ -1229,6 +1308,93 @@ def test_r031_normalized_cancel_resource_failure_keep_old_and_retry_guard(tmp_pa
             )
             assert retry.status_code == 409
             assert retry.json()["code"] == "normalization_authorization_required"
+
+
+def test_r031_dynamic_12s_preview_and_export_exact_aac_tail(tmp_path, monkeypatch):
+    """HC07 regression: Windows 9.0.2 exposes the 12s AAC tail as 512+discard512."""
+    with AgentProvider() as provider:
+        app, client, worker, pid, _assets, current = _prepare_stack(
+            tmp_path, monkeypatch, provider, name="R031HC07Dynamic12", videos=0,
+        )
+        with client:
+            video = _upload(
+                client, pid, _video_only(tmp_path / "video12.mp4", seconds=12.0),
+                _project_get(client, pid)["project_revision"], key="upload-video12",
+            )
+            audio = _upload(
+                client, pid, _high_crest_wav(tmp_path / "crest12.wav", seconds=12.0),
+                _project_get(client, pid)["project_revision"], media_type="audio", key="upload-crest12",
+            )
+            current = _add(client, pid, current, video, key="add-video12")
+            current = _add(client, pid, current, audio, track="audio-music", key="add-crest12")
+            current = _command(client, pid, current, [
+                {"type": "set_audio_master", "normalization": "normalize"},
+            ], key="normalize12-on")
+            outputs = {}
+            authorizations = []
+            for purpose in ("preview", "export"):
+                scope_resp = client.post(
+                    f"/api/projects/{pid}/normalization-scope-previews",
+                    json={"timeline_id": current["timeline"]["id"],
+                          "expected_revision": current["timeline"]["revision"],
+                          "purpose": purpose, "allow_dynamic": True},
+                    headers=_csrf(client),
+                )
+                assert scope_resp.status_code == 200, scope_resp.text
+                scope = scope_resp.json()
+                auth_resp = client.post(
+                    f"/api/projects/{pid}/normalization-authorizations",
+                    json={"timeline_id": current["timeline"]["id"],
+                          "expected_revision": current["timeline"]["revision"],
+                          "purpose": purpose, "allow_dynamic": True,
+                          "ack_scope_digest": scope["scope_digest"],
+                          "idempotency_key": f"dynamic12-{purpose}-auth"},
+                    headers=_csrf(client),
+                )
+                assert auth_resp.status_code == 201, auth_resp.text
+                authorization_id = auth_resp.json()["authorization_id"]
+                authorizations.append(authorization_id)
+                endpoint = "preview-jobs" if purpose == "preview" else "export-jobs"
+                job_resp = client.post(
+                    f"/api/projects/{pid}/{endpoint}",
+                    json={"timeline_id": current["timeline"]["id"],
+                          "expected_revision": current["timeline"]["revision"],
+                          "idempotency_key": f"dynamic12-{purpose}",
+                          "normalization_authorization_id": authorization_id},
+                    headers=_csrf(client),
+                )
+                assert job_resp.status_code == 202, job_resp.text
+                assert worker.run_once()
+                state = _workspace(client, pid)
+                job = _job_by_id(state, job_resp.json()["job"]["job_id"])
+                assert job["status"] == "succeeded", job
+                norm = job["result"]["normalization"]
+                assert norm["status"] == "target_met" and norm["mode"] == "bounded_dynamic_crest"
+                assert norm["allow_dynamic"] is True and norm["target_met"] is True
+                assert norm["output_aac_decoded_samples"] == 576_000
+                final = norm["final_validation"]
+                assert final["decoded_samples"] == final["presented_end_samples"] == 576_000
+                assert final["packet_count"] == 564 and final["last_discard_padding"] == 512
+                assert final["last_packet_duration"] in {512, 1024}
+                assert final["last_pts"] == 575_488
+                artifact = next(a for a in state["preview_artifacts" if purpose == "preview" else "artifacts"]
+                                if a["job_id"] == job["job_id"])
+                path = tmp_path / f"dynamic12-{purpose}.mp4"
+                path.write_bytes(client.get(artifact["download_url"]).content)
+                pcm, facts = audit_aac_output(path, 576_000)
+                assert facts["last_packet_duration"] in {512, 1024}
+                assert facts["presented_end_samples"] == 576_000
+                assert facts["last_discard_padding"] == 512
+                probe = json.loads(subprocess.run([
+                    "ffprobe", "-v", "error", "-show_streams", "-of", "json", str(path),
+                ], check=True, capture_output=True, timeout=60).stdout)
+                video_stream = next(s for s in probe["streams"] if s["codec_type"] == "video")
+                assert (video_stream["width"], video_stream["height"]) == (
+                    (640, 360) if purpose == "preview" else (1280, 720)
+                )
+                outputs[purpose] = pcm
+            assert len(set(authorizations)) == 2
+            assert float(np.max(np.abs(outputs["preview"] - outputs["export"]))) <= 1e-5
 
 
 def _measure_loudnorm(path: Path) -> dict:

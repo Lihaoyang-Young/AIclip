@@ -1,0 +1,108 @@
+# DU09 独立复核追加：原始18项浏览器路由修复复验
+
+日期：2026-12-15（Windows本地）。基线HEAD仍为 `0e90da593c1425e2437471463035ad150f790aab`。
+
+## 结论
+
+**REV09-WT-01 在本报告所指未提交工作区上复验关闭：原始完整18项浏览器测试全部通过，无skip、无flaky、无重试。** 总耗时为原始JSON报告记录的 **57007.634ms（日志57.0s）**。
+
+这是未提交源码字节的本地独立复核，不是新固定提交审查，也不代表真实远端CI已核验或HC-09人类已签通过。原 `review.md` 的17/1未通过结论、首次失败报告和独立诊断均原样保留，本报告作为后续补记。
+
+## 独立diff核对及报告隔离
+
+不仅阅读了Developer说明，还从HEAD和上次保存的 `after-source.patch` 在内存重建上次被审查的du09.spec.ts，并核验其SHA-256等于上次 `after.json`。当前文件严格等于该文件唯一一次将 `/workspace/idea` 替换为 `/workspace/planning` 的结果。其他19份已检查文件hash均未变化；产品实现、断言、超时、正式Playwright配置、Worker和FFmpeg实现不变。
+
+详见 `route-fixed/diff-verification.json` 和 `route-fixed/one-line-route-change.patch`。
+
+已有runner的label只区分日志名，原JSON/XML/HTML输出路径固定。为避免覆盖首次17/1和独立诊断，本轮没有直接在原输出路径重跑；新增 `followup_runner.py` 复用原runner的环境保护、logger和snapshot，并用新增派生Playwright配置将全部输出隔离在 `route-fixed/`。测试目录仍是原 `web/e2e` 全部18项，继承相同global setup、helpers、Provider、浏览器、workers和超时，没有注入诊断替身或修改正式配置。
+
+生产前端继续使用上一轮同产品源码hash构建的系统临时dist；本轮只有测试URL变化，产品源码和原构建身份未变。未再次把195后端/47前端/构建标成本轮新运行。
+
+## 原始完整18项实际结果
+
+| 序号 | 原始用例位置及内容 | 结果 | 耗时ms |
+| --- | --- | --- | --- |
+| 1 | du01.spec.ts:5 项目首页真实API及两种创建入口 | passed | 1730 |
+| 2 | du01.spec.ts:21 四阶段导航及深链刷新 | passed | 2408 |
+| 3 | du01.spec.ts:40 元信息断连错误及重试 | passed | 1864 |
+| 4 | du01.spec.ts:53 1024px布局 | passed | 1487 |
+| 5 | du01.spec.ts:66 FastAPI托管真实构建SPA深链 | passed | 1952 |
+| 6 | du01.spec.ts:78 登录项目首页和工作区截图 | passed | 1696 |
+| 7 | du02.spec.ts:4 注册/登录/两项目生命周期/用户隔离 | passed | 3827 |
+| 8 | du02.spec.ts:59 小屏账号与项目入口 | passed | 1468 |
+| 9 | du03.spec.ts:34 真实MP4上传/预览/刷新恢复 | passed | 2654 |
+| 10 | du03.spec.ts:90 本地音频上传/预览/配乐选择及评估 | passed | 3549 |
+| 11 | du03.spec.ts:110 上传成功响应丢失后的同键重试 | passed | 1948 |
+| 12 | du03.spec.ts:169 Chromium评估/批准/真实Worker与FFmpeg渲染/下载 | **passed** | **7080** |
+| 13 | du09.spec.ts:14 多清单跨标签联动/保存/刷新 | passed | 5375 |
+| 14 | du09.spec.ts:72 按分镜状态恢复旧冲突，失败及刷新保留文字 | passed | 2885 |
+| 15 | du09.spec.ts:72 按清单勾选恢复旧冲突，失败及刷新保留文字 | passed | 3396 |
+| 16 | du09.spec.ts:111 恢复草稿版本核对、后续真实409及再恢复主动保存 | **passed** | **2943** |
+| 17 | du09.spec.ts:163 创意/脚本/手改分镜/清单/刷新/素材阶段 | passed | 2812 |
+| 18 | du09.spec.ts:190 API失败保留创意供重试 | passed | 1875 |
+
+每项retry均为0；原始JSON stats为expected=18、unexpected=0、skipped=0、flaky=0。第12项仍保留90000ms原上限。
+
+第16项现在实际运行的是修复后的原始用例，已走到版本核对、第二次远端更新、请求携带旧已核对revision且真实409、reload不自动rebase、重新核对后主动保存及刷新断言，不是沿用上次独立诊断的通过结果。
+
+原始产物均使用新 `-route-fixed` 名称：
+
+- `route-fixed/browser-full-route-fixed.log`
+- `route-fixed/browser-full-route-fixed.json` / `.xml`
+- `route-fixed/playwright-report-route-fixed/index.html`
+- `route-fixed/test-results-route-fixed/`
+- `route-fixed/worker-route-fixed.log`
+- `route-fixed/results-summary.json`（从原始JSON逐项提取，保留毫秒耗时）
+- `route-fixed/commands.jsonl`（准确子命令、工作目录、退出码及墙钟耗时）
+
+本轮执行入口：
+
+```powershell
+.\.venv\Scripts\python.exe -B docs/evidence/DU-09/hc09-progress-fix/revision-review/followup_runner.py before
+.\.venv\Scripts\python.exe -B docs/evidence/DU-09/hc09-progress-fix/revision-review/followup_runner.py browser
+.\.venv\Scripts\python.exe -B docs/evidence/DU-09/hc09-progress-fix/revision-review/followup_runner.py checks
+.\.venv\Scripts\python.exe -B docs/evidence/DU-09/hc09-progress-fix/revision-review/followup_runner.py independent-docs
+.\.venv\Scripts\python.exe -B docs/evidence/DU-09/hc09-progress-fix/revision-review/followup_runner.py summarize
+.\.venv\Scripts\python.exe -B docs/evidence/DU-09/hc09-progress-fix/revision-review/followup_runner.py after
+.\.venv\Scripts\python.exe -B docs/evidence/DU-09/hc09-progress-fix/revision-review/followup_runner.py audit
+```
+
+实际浏览器子命令为本地已有 `node web/node_modules/@playwright/test/cli.js test --config <本目录/route-fixed/browser-route-fixed.config.mts>`。已有Chromium成功使用，无下载、无断言或超时调整。
+
+## 补充契约/文档检查：如实保留未通过项
+
+1. `python -B scripts/export_openapi.py --check`：**exit 0，paths=21，与app.openapi()一致**。只读比较，未重新生成契约。
+2. `python -B scripts/check_phase3.py`：**exit 1**。在历史检查入口因本地缺少 `phase2-final-20261208` Tag而中断；未创建Tag、未fetch、未伪称历史核验通过。
+3. 为不让Tag问题遮住其余检查，独立调用原脚本的 `check_requirements` 和 `check_links`：需求/验收/RTM/HC映射检查未报错，覆盖62条需求、14个DU；检查791条相对链接时仍**exit 1**，因为当前检出缺少多处历史证据目标。原始错误包含 `docs/evidence/GRILL_ME_SOURCE.md`、`docs/evidence/LOCAL_TESTS.md`、DU01/02/03历史证据等，不能把全部文档检查登记通过。
+4. `git diff --check`：exit 0。契约、生成类型、检查脚本及四份状态文档的额外hash前后不变。
+
+原始日志：`route-fixed/openapi-check-route-fixed.log`、`phase3-check-route-fixed.log`、`phase3-requirements-links-route-fixed.log`、`whitespace-check-route-fixed.log`。
+
+这些检查没有修改项目文件或补造缺失历史文件；文档/历史环境缺口与本次唯一测试URL替换分别记录。本轮浏览器阻断关闭不等于全套文档/历史校验通过。
+
+## 当前源码与检查文件hash
+
+- 当前 `web/e2e/du09.spec.ts` SHA-256：`08834f1d78bf09b0decd9d0f014a3c9c25a325078d2fd6c12133441237fa49ec`。
+- 上次同文件：`b92dc732ab34f46bdb59b67203a6e6ca46709c533490de61498fa539ffa2b2ea`。
+- 当前已检查源码集合相对HEAD的diff SHA-256：`1d605886e8723f78ac0b5c12afd3070d6366144589994763541af61356002309`。
+- 产品 `PlanningPanel.tsx` 仍为：`daf9104fe2c64da3d51af274c4d7ebef54918b9aaf66e64ad4e5e61e5c683a10`。
+- 当前20份检查文件和源码diff在本轮运行前后完全一致，`SOURCE_INVARIANT=True`。
+- 额外检查的OpenAPI、生成类型、两份检查脚本和四份状态文档共8份hash也前后一致。
+
+完整记录为 `route-fixed/before.json` / `after.json`、`before-source.patch` / `after-source.patch`、`before-worktree.patch` / `after-worktree.patch`、`extra-hashes-before.json` / `extra-hashes-after.json`。
+
+## 证据秘密与体积核查
+
+审计结果保存在 `route-fixed/evidence-audit.json`。这是对本审查目录及trace ZIP文本条目的本地启发式检查，不是对所有可能秘密格式的绝对证明；没有读取私有.env或外部凭证文件，扫描结果不复制候选值。
+
+- 未发现匹配真实Provider密钥/云AccessKey/私钥PEM的候选；没有.env、私钥或数据库等敏感命名文件需要打开。
+- **原失败trace含隔离测试账号的固定测试口令、Cookie/CSRF等测试授权轨迹。** 它们来自本地合成测试，不是生产凭证，但不能把原始trace等同为可无条件公开分享的材料。
+- 审计时105份文件合计 **8,022,098 bytes，约8.02MB**（是生成本补记之前的快照）；无单个超过10MiB的文件。
+- 最大文件为首次失败trace的两份相同副本，各 **1,343,527 bytes**：一份在原test-results，另一份在HTML报告data目录。二者hash相同，存在约1.34MB的包装冗余；其余较大文件主要为原始JSON、HTML报告和trace查看器资源。
+- 没有删除或重写任何旧文件。原 `evidence-manifest.json` 中全部 **75份** 文件hash仍一致，包括原review.md、17/1首次报告和独立诊断。
+
+## 交接原文与剩余边界
+
+`route-fixed/state-excerpts.txt` 原样保存本轮读取的状态行及行号：HC09_HANDOFF.md:3，ROADMAP.md:17/60/62/64，RTM.md:41–44，DECISIONS.md:103/105/107/109。为避免在证据Markdown中复制相对链接后改变其解析目录，完整原文保存为txt；本轮未改这些状态文档。
+
+仍须明确：真实远端完整CI及最新评论没有联网核验；没有新固定提交；HC-09未代签通过。可以补充“指定未提交工作区的本地18/18及独立复核关闭REV09-WT-01”，不能直接更新为“远端CI通过/DU09通过”。文档校验的Tag与缺历史证据问题亦保持未通过/待补状态。

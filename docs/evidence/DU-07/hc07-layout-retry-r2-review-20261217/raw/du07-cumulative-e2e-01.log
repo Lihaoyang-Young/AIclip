@@ -1,0 +1,17 @@
+
+> aiclip-web@3.0.0-du06 test:e2e
+> playwright test e2e/du07.spec.ts e2e/du07-r031.spec.ts --trace retain-on-failure
+
+[WebServer] INFO:     Started server process [2408]
+[WebServer] INFO:     Waiting for application startup.
+[WebServer] INFO:     Application startup complete.
+[WebServer] INFO:     Uvicorn running on http://127.0.0.1:18218 (Press CTRL+C to quit)
+
+Running 2 tests using 1 worker
+
+
+  ok 1 e2e\du07-r031.spec.ts:70:1 鈥?DU07 R031 music ducking + normalization consent/preview/export real path (10.9s)
+
+  ok 2 e2e\du07.spec.ts:82:1 鈥?DU07 GUI audio fades + L/J-cut + crossfade real preview/export/undo (9.8s)
+
+  2 passed (32.0s)

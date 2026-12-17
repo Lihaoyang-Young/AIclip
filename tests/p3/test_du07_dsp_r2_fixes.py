@@ -87,7 +87,10 @@ def test_r004_lock_named_source_and_real_aliases_are_read_only(case, alias):
     shutil.copyfile(original, source)
     before = sha(source)
     if alias == "extended":
-        source_arg = "\\\\?\\" + str(source)
+        source_arg = (
+            "\\\\?\\" + str(source) if os.name == "nt" else
+            source.parent / ".." / source.parent.name / source.name
+        )
     elif alias == "hardlink":
         source_arg = work / "source-hardlink.wav"
         os.link(source, source_arg)  # Actual NTFS hardlink, no privilege bypass.
@@ -105,7 +108,12 @@ def test_r004_workdir_alias_uses_same_kernel_guard_and_unknown_files_survive(cas
     unknown = work / ".audio.lock"
     unknown.write_bytes(b"unknown")
     before = tree(work)
-    aliases = (work, Path(str(work).upper()), Path("\\\\?\\" + str(work)))
+    if os.name == "nt":
+        aliases = (work, Path(str(work).upper()), Path("\\\\?\\" + str(work)))
+    else:
+        alias = work.parent / (work.name + "-symlink")
+        alias.symlink_to(work, target_is_directory=True)
+        aliases = (work, work.parent / ".." / work.parent.name / work.name, alias)
     with dsp._workdir_guard(work):
         for alias in aliases:
             with pytest.raises(dsp.AudioDspResourceError) as exc:
