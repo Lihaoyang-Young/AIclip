@@ -4,7 +4,7 @@
 
 HC04、HC05、HC06及HC09均有明确人类通过回执，PR #22～25已合并；回执分别见[HC04](https://github.com/Lihaoyang-Young/AIclip/pull/23#issuecomment-7760571543)、[HC05](https://github.com/Lihaoyang-Young/AIclip/pull/24#issuecomment-7772207224)、[HC06](https://github.com/Lihaoyang-Young/AIclip/pull/25#issuecomment-7773407972)及[HC09](https://github.com/Lihaoyang-Young/AIclip/pull/22#issuecomment-7758487055)。下方延期、Draft及待整合状态均为历史，不覆盖这些事实。
 
-PR #26原固定候选`8e1c059`包含DU07 DSP/R030/R031，分别经独立Reviewer通过；R031 R2 `091067a`关闭PRE01/UI01，无新阻断。本分支以普通merge接入main `9ec9e06`，merge `eb64505`/修复`1c0df21`的Linux全仓后端620通过、32个平台/权限跳过，Windows定向13及前端124通过；仍待独立整合Review和完整远端CI，**HC07未通过**。DU08在独立PR #27，不包含于本PR，不进入DU10或自动合并部署。
+PR #26原固定候选及main整合已通过独立Review与完整远端CI run `49954539767`。误合并`2494445`后，组员已用`ecdddc8`从main回退；HC07首次人审不通过，阻断为Windows9.0.2动态归一化AAC末包校验及窄窗口授权UI。新分支以`3aec742`完整恢复PR26 `586cb04`文件树，修复`8fa1453`本地Windows9.0.2受影响后端42、Web124、既有DU07 E2E2及新增动态窄窗口E2E1通过；独立Review、新PR完整CI及HC07复验另行登记，**当前HC07仍未通过，禁止提前合并**。见[修复证据](evidence/DU-07/hc07-aac-consent-20261217/summary.md)。DU08在独立PR #27，不包含于本PR，不进入DU10或自动合并部署。
 
 **F02最新恢复补充：**新独立R2对`4180285`明确不通过（F02 High、长根L01未关闭）。
 本轮[Developer修复与累计实值](evidence/DU-05/review-f02-fixes-20261216/summary.md)，
@@ -42,7 +42,7 @@ web91/check、官方E2E21，见[恢复汇总](evidence/DU-06/recovery-20261216/s
 | [DU-04](../tasks/DU-04.md) 多轨Timeline与基础手动编辑 | 在多轨时间轴裁切、移动、替换、删片、改字幕和音乐，再导出实际变化。 | DU-03 | 9 | 时间坐标、音画联动、源引用与前端预览 | HC-04通过；PR #23已合并，保留已记录的Low及两项非阻断体验建议 |
 | [DU-05](../tasks/DU-05.md) 人机编辑事务与保护 | GUI手改后让AI只改选中片段，观察保护、冲突，并一次撤销AI整批编辑。 | DU-04 | 9 | 事务回滚、撤销与陈旧Agent覆盖 | [HC-05 人工体验通过](https://github.com/Lihaoyang-Young/AIclip/pull/24#issuecomment-7772207224)，验收版本 0cf8541 |
 | [DU-06](../tasks/DU-06.md) 基础画面效果、关键帧与混合预览 | 用GUI或AI给两镜头加交叉溶解、推近和透明度变化，预览后导出相同效果。 | DU-05 | 9 | 重叠时长、关键帧解释与两端一致性 | [HC-06人工体验通过](https://github.com/Lihaoyang-Young/AIclip/pull/25#issuecomment-7773407972)，最终`6ac0a6c`，PR #25已合并 |
-| [DU-07](../tasks/DU-07.md) 音频衔接、避让与归一化 | 把对白提前到下个画面，音乐在对白时降低，输出音量自然连贯的成片。 | DU-06 | 8 | 音画独立时间、混音边界与响度 | PR #26原`8e1c059`各工程范围独立通过；main整合`1c0df21`本地Linux全仓620过/32skip、Windows13/前端124过，待独立整合Review与完整远端CI；HC07未通过 |
+| [DU-07](../tasks/DU-07.md) 音频衔接、避让与归一化 | 把对白提前到下个画面，音乐在对白时降低，输出音量自然连贯的成片。 | DU-06 | 8 | 音画独立时间、混音边界与响度 | PR26工程/CI原已通过但误合并后由main `ecdddc8`回退；HC07首次不通过。`3aec742`完整恢复＋`8fa1453`修复AAC末包/窄窗口，本地42后端、124Web、3条DU07 E2E通过；独立Review/新PR CI/HC07复验待完成，不合并 |
 | [DU-08](../tasks/DU-08.md) 扩展画面效果与多层合成 | 用画中画、变速与滤镜完成短片，真实预览并导出。 | DU-07技术依赖；无人值守HC延期例外 | 9 | 变速映射、图层顺序与效果组合 | 独立PR #27，固定工程另有独立通过结论但不属于本PR；HC08未通过，不在此签收 |
 | [DU-09](../tasks/DU-09.md) 可编辑拍摄规划工作区 | 输入创意得到脚本分镜和清单，手工修改一镜并记录拍摄完成状态。 | DU-03；与DU-04并行 | 8 | 多个规划产物的一致性、局部再生成 | HC-09通过；PR #22已合并，原进度联动阻断已复验关闭 |
 | [DU-10](../tasks/DU-10.md) 素材匹配与三场景Skill验证 | 把实拍素材匹配到分镜，补缺口后导出；同一工具验证校园、口播、篮球。 | DU-09 | 8 | 语义/动作边界和历史降级修复 | 未开始 |
