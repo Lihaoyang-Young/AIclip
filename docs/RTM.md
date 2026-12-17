@@ -5,7 +5,7 @@
 - P3-R016～R019：HC04已通过，PR #23已合并；[人审回执](https://github.com/Lihaoyang-Young/AIclip/pull/23#issuecomment-7760571543)。
 - P3-R020～R025：HC05及明确范围的真实Qwen裁切补验通过，最终`0cf8541`，PR #24已合并；[人审回执](https://github.com/Lihaoyang-Young/AIclip/pull/24#issuecomment-7772207224)，正式ASR不在该次通过范围。
 - P3-R026～R029：HC06手动体验通过，最终`6ac0a6c`，PR #25已合并；[人审回执](https://github.com/Lihaoyang-Young/AIclip/pull/25#issuecomment-7773407972)，付费模型修改保护效果不在该次通过范围。
-- P3-R030～R031：PR #26原`8e1c059`的DSP、R030、R031分别独立通过，R031 R2为`091067a`；当前main整合与完整CI重新验证，HC07仍未通过。
+- P3-R030～R031：PR #26原`8e1c059`的DSP、R030、R031分别独立通过，R031 R2为`091067a`；main整合`1c0df21`本地Linux全仓620过/32skip、Windows定向13及前端124过，仍待独立整合Review与完整远端CI，HC07未通过。
 - P3-R032～R034：属于独立PR #27，不在本PR签收；HC08未通过。
 - P3-R035～R038：HC09已通过，PR #22已合并；[人审回执](https://github.com/Lihaoyang-Young/AIclip/pull/22#issuecomment-7758487055)。
 

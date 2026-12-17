@@ -6,6 +6,8 @@
 
 评论审计覆盖PR #23～27：无未解决review thread；PR #26 reviewer要求解决main冲突并排查Linux `aac_sample_count_mismatch`，纳入本轮。PR #23～25的非阻断UI建议单独保留，不借冲突处理暗改旧验收范围。
 
+实测闭环：merge `eb64505`及修复`1c0df21`保留原候选/main双亲；Linux固定FFmpeg9.1全仓620过/32skip，Windows定向13、前端124、OpenAPI33及文档检查通过。Ubuntu8.0.1/8.1 AAC尾部裁剪原始失败与9.1对照、DSP便携首红均归档。CI固定9.1构建及SHA，不改精确断言；NTFS源写fence两项在非Windows明示平台限制。尚待独立整合Review和远端完整CI，不签HC07。证据见[PR26整合记录](evidence/DU-07/pr26-main-integration-20261217/summary.md)。
+
 ## 2026-12-16 F02：恢复字幕的专有父实例组
 
 新独立R2不通过，F01原六例修复不代表E6整体关闭；F02 High复现于合法current-only替换后
