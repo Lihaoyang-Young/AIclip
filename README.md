@@ -14,7 +14,7 @@ DU-05在DU-04基础上收敛GUI与Agent写路径：`POST /api/projects/{id}/comm
 
 - Python 3.13
 - Node.js 24 与 npm
-- DU-03 媒体上传、分析与导出需要 FFmpeg/FFprobe；DU-02 的账号和项目路径本身不发起媒体处理
+- DU-03 媒体上传、分析与导出需要 FFmpeg/FFprobe；DU-02 的账号和项目路径本身不发起媒体处理。DU07精确AAC样本/priming/discard验收需要经实测支持尾部裁剪的FFmpeg：CI固定`n9.1-53-gc00b149001`并校验归档SHA256；Ubuntu 8.0.1/8.1探针不满足，不能靠跳过测试替代
 
 在仓库根目录创建隔离环境并安装锁定依赖：
 

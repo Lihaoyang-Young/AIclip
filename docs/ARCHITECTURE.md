@@ -195,13 +195,13 @@ workflow_stage。旧预览只留历史，React按project/id/revision隔离并拒
 旧创建/轮询回包；正式成片仍1280×720 H264/yuv420p/AAC48k立体声。
 实际数据、失败与未测边界见[DU06证据](evidence/DU-06/implementation/summary.md)。
 
-## DU-07 R031 实际接入（Developer测试完成，待独立复核；HC-07未签）
+## DU-07 R031 实际接入（原固定范围独立通过；PR #26 main整合复测中，HC-07未签）
 
 基线：R030修复固定产品`efe004b`/证据`4683d90`；D1与补充见
 [R031 D1](evidence/DU-07/r031-20261216/contract-d1.md)、
 [D1补充01](evidence/DU-07/r031-20261216/d1-addendum-01.md)及
 [实现证据](evidence/DU-07/r031-20261216/implementation/summary.md)。
-DSP两模块及4份正式DSP tests保持已审`163a503`字节；不新增SQLite DDL/关系表/第二Timeline/调度器。
+DSP两产品模块保持已审`163a503`字节；4份正式DSP tests只做跨平台故障注入/资源采样适配，Windows原断言保留。不新增SQLite DDL/关系表/第二Timeline/调度器。
 
 - **旧快照/旧冻结Job兼容**：`TimelineService._timeline_payload/_timeline_serialized/_ref`
   是单一canonical边界；`Timeline`末尾新增`audio_master`、`protected_properties`
@@ -234,6 +234,7 @@ DSP两模块及4份正式DSP tests保持已审`163a503`字节；不新增SQLite 
   的已测AAC以`-c:a copy`封装进最终MP4，不重建hint路径/不重编码AAC；发布前校验最终容器
   默认解码全样本、包数/首priming/PTS连续/末discard exact，以及最终解码PCM hash与DSP
   AAC解码hash逐位一致；最终MP4并在测试中独立loudnorm复测。
+- **FFmpeg精确尾部裁剪能力**：PR #26评论指向的Linux失败在原`8e1c059`上复现。Ubuntu FFmpeg 8.0.1与8.1把末AAC framepadding留给默认解码，无法产生精确discard；同一原始自定义mux和原生mux探针在Linux `n9.1-53-gc00b149001`均恢复精确样本、首skip/末discard。CI因此固定该构建并校验SHA256，DSP/PCM/AAC断言不变；部署文档同步工具链门槛，不能把8.x失败伪记为产品通过。
 - **渲染级单次授权/同意/发布fence**：`POST /normalization-scope-previews`只读返回当前
   revision的精确保护对象/属性列表、audio_master、preset/algorithm、expected_samples、
   `scope_digest`；`POST /normalization-authorizations`必须携带`ack_scope_digest`，

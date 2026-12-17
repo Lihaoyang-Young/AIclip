@@ -5,7 +5,7 @@
 ## 目标拓扑与基础设施
 
 一台服务器运行反向代理/静态React、FastAPI、同机worker、SQLite和本地媒体目录。无需PostgreSQL、Redis、MinIO和微服务。外部Qwen/ASR/生成Provider通过服务端配置访问；无本地推理GPU必需承诺。
-建议Linux LTS+进程服务管理，容器可选，须由实际服务器决定。SQLite文件必须在支持本地文件锁的持久盘，不能放网络共享盘。前端和API同源部署，反向代理HTTPS、上传与请求超时显式配置。
+建议Linux LTS+进程服务管理，容器可选，须由实际服务器决定。DU07精确AAC路径还须登记并复测FFmpeg/FFprobe能力：CI固定`n9.1-53-gc00b149001`（Linux归档SHA256 `940f44aa4b756eabbb9c0787b835dfb038ce8241d84d8f411495d9bda5a2fa23`）；Ubuntu 8.0.1/8.1的默认解码尾部padding实测不符合精确断言。部署不得只改测试或跳过该项，且本文仍不代表已部署。SQLite文件必须在支持本地文件锁的持久盘，不能放网络共享盘。前端和API同源部署，反向代理HTTPS、上传与请求超时显式配置。
 
 ~~~text
 runtime/
