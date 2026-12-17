@@ -1,0 +1,2227 @@
+diff --git a/docs/DECISIONS.md b/docs/DECISIONS.md
+index f0e7145..be01812 100644
+--- a/docs/DECISIONS.md
++++ b/docs/DECISIONS.md
+@@ -1,5 +1,11 @@
+ # 第三阶段25轮决策记录
+ 
++## 2026-12-17 HC07同关卡布局与失败恢复退修
++
++PR29组员对`0d6dfab`的复验仍未通过，返回同一DU07/HC07，不新设人类关卡。授权UI继续采用可换行工具区和独立失败反馈区，禁止预览/时间轴内的许可正文被flex压缩；宽屏导出正文内部滚动、操作区固定，许可打开时进入可见位置。此决定只调整交互布局与可见性，不改变单次授权、purpose、revision/CAS、DSP/AAC或响度目标，也不以下载断言代替人类试听。
++
++正式浏览器回归同时覆盖1440×700、1100×700、360×640，失败后从主按钮直接重试，以及成功导出后再次失败时旧成片的API/交付页字节一致下载。首红、中间测试探针修正和最终实测见[第二轮退修证据](evidence/DU-07/hc07-layout-retry-20261217/summary.md)；独立Review、远端CI和HC07仍分别验收，未通过前不合并。
++
+ ## 2026-12-17 HC07回退恢复与AAC末包契约
+ 
+ 尊重组员对误合并PR26的`ecdddc8` main回退，不重写main、原分支或审查历史。从该main新建分支，以`3aec742`反向恢复完整DU07并验证其文件树与`586cb04`一致，再提交`8fa1453`修复；禁止在新PR明确HC07通过前合并或自动合并。
+diff --git a/docs/ROADMAP.md b/docs/ROADMAP.md
+index 0a3a7a9..e7d99a0 100644
+--- a/docs/ROADMAP.md
++++ b/docs/ROADMAP.md
+@@ -6,6 +6,8 @@ HC04、HC05、HC06及HC09均有明确人类通过回执，PR #22～25已合并
+ 
+ PR #26原固定候选及main整合已通过独立Review与完整远端CI run `49954539767`。误合并`2494445`后，组员已用`ecdddc8`从main回退；HC07首次人审不通过，阻断为Windows9.0.2动态归一化AAC末包校验及窄窗口授权UI。新分支以`3aec742`完整恢复PR26 `586cb04`文件树，修复`8fa1453`本地Windows9.0.2受影响后端42、Web124、既有DU07 E2E2及新增动态窄窗口E2E1通过；独立Review、新PR完整CI及HC07复验另行登记，**当前HC07仍未通过，禁止提前合并**。见[修复证据](evidence/DU-07/hc07-aac-consent-20261217/summary.md)。DU08在独立PR #27，不包含于本PR，不进入DU10或自动合并部署。
+ 
++PR29对`0d6dfab`的HC07复验仍未通过：既有AAC/听感路径获组员正向反馈，但失败区布局、失败后直接重试及宽屏导出许可三项退回DU07。第二轮Developer已保留首红并修复，Windows9.0.2综合/累计DU07 E2E3、Web125、后端定向2通过；1440×700/1100×700正文和按钮、无需刷新重试及后续失败时旧成片字节一致下载均有实测。独立Review、修复后完整CI与同一HC07复验待完成，仍禁止合并。见[第二轮证据](evidence/DU-07/hc07-layout-retry-20261217/summary.md)。
++
+ **F02最新恢复补充：**新独立R2对`4180285`明确不通过（F02 High、长根L01未关闭）。
+ 本轮[Developer修复与累计实值](evidence/DU-05/review-f02-fixes-20261216/summary.md)，
+ 新独立复审仍待主会话安排，不宣称DU05完成。DU06同步使用新的隔离候选，
+@@ -42,7 +44,7 @@ web91/check、官方E2E21，见[恢复汇总](evidence/DU-06/recovery-20261216/s
+ | [DU-04](../tasks/DU-04.md) 多轨Timeline与基础手动编辑 | 在多轨时间轴裁切、移动、替换、删片、改字幕和音乐，再导出实际变化。 | DU-03 | 9 | 时间坐标、音画联动、源引用与前端预览 | HC-04通过；PR #23已合并，保留已记录的Low及两项非阻断体验建议 |
+ | [DU-05](../tasks/DU-05.md) 人机编辑事务与保护 | GUI手改后让AI只改选中片段，观察保护、冲突，并一次撤销AI整批编辑。 | DU-04 | 9 | 事务回滚、撤销与陈旧Agent覆盖 | [HC-05 人工体验通过](https://github.com/Lihaoyang-Young/AIclip/pull/24#issuecomment-7772207224)，验收版本 0cf8541 |
+ | [DU-06](../tasks/DU-06.md) 基础画面效果、关键帧与混合预览 | 用GUI或AI给两镜头加交叉溶解、推近和透明度变化，预览后导出相同效果。 | DU-05 | 9 | 重叠时长、关键帧解释与两端一致性 | [HC-06人工体验通过](https://github.com/Lihaoyang-Young/AIclip/pull/25#issuecomment-7773407972)，最终`6ac0a6c`，PR #25已合并 |
+-| [DU-07](../tasks/DU-07.md) 音频衔接、避让与归一化 | 把对白提前到下个画面，音乐在对白时降低，输出音量自然连贯的成片。 | DU-06 | 8 | 音画独立时间、混音边界与响度 | PR26工程/CI原已通过但误合并后由main `ecdddc8`回退；HC07首次不通过。`3aec742`完整恢复＋`8fa1453`修复AAC末包/窄窗口，本地42后端、124Web、3条DU07 E2E通过；独立Review `78d0454`无阻断通过，新PR CI/HC07复验待完成，不合并 |
++| [DU-07](../tasks/DU-07.md) 音频衔接、避让与归一化 | 把对白提前到下个画面，音乐在对白时降低，输出音量自然连贯的成片。 | DU-06 | 8 | 音画独立时间、混音边界与响度 | PR26工程/CI原已通过但误合并后由main `ecdddc8`回退；HC07首次不通过。`3aec742`完整恢复＋`8fa1453`修复AAC末包/窄窗口，本地42后端、124Web、3条DU07 E2E通过；独立Review `78d0454`无阻断通过；PR29 CI `50053531444`通过但HC07第二次仍不通过，第二轮退修Developer回归已过，独立Review/新CI/复验待完成，不合并 |
+ | [DU-08](../tasks/DU-08.md) 扩展画面效果与多层合成 | 用画中画、变速与滤镜完成短片，真实预览并导出。 | DU-07技术依赖；无人值守HC延期例外 | 9 | 变速映射、图层顺序与效果组合 | 独立PR #27，固定工程另有独立通过结论但不属于本PR；HC08未通过，不在此签收 |
+ | [DU-09](../tasks/DU-09.md) 可编辑拍摄规划工作区 | 输入创意得到脚本分镜和清单，手工修改一镜并记录拍摄完成状态。 | DU-03；与DU-04并行 | 8 | 多个规划产物的一致性、局部再生成 | HC-09通过；PR #22已合并，原进度联动阻断已复验关闭 |
+ | [DU-10](../tasks/DU-10.md) 素材匹配与三场景Skill验证 | 把实拍素材匹配到分镜，补缺口后导出；同一工具验证校园、口播、篮球。 | DU-09 | 8 | 语义/动作边界和历史降级修复 | 未开始 |
+diff --git a/docs/RTM.md b/docs/RTM.md
+index 4123d3a..c5eebd6 100644
+--- a/docs/RTM.md
++++ b/docs/RTM.md
+@@ -5,7 +5,7 @@
+ - P3-R016～R019：HC04已通过，PR #23已合并；[人审回执](https://github.com/Lihaoyang-Young/AIclip/pull/23#issuecomment-7760571543)。
+ - P3-R020～R025：HC05及明确范围的真实Qwen裁切补验通过，最终`0cf8541`，PR #24已合并；[人审回执](https://github.com/Lihaoyang-Young/AIclip/pull/24#issuecomment-7772207224)，正式ASR不在该次通过范围。
+ - P3-R026～R029：HC06手动体验通过，最终`6ac0a6c`，PR #25已合并；[人审回执](https://github.com/Lihaoyang-Young/AIclip/pull/25#issuecomment-7773407972)，付费模型修改保护效果不在该次通过范围。
+-- P3-R030～R031：PR #26工程、独立整合Review与完整远端CI原已通过；误合并后main以`ecdddc8`回退。HC07首次人审不通过，AAC末包及窄窗口授权两项由`3aec742`完整恢复＋`8fa1453`修复；本地Windows9.0.2后端42、Web124、DU07 E2E3通过，[证据](evidence/DU-07/hc07-aac-consent-20261217/summary.md)。独立Review `78d0454`已无阻断通过；新PR完整CI及HC07复验仍待完成，当前不得合并。
++- P3-R030～R031：PR #26工程、独立整合Review与完整远端CI原已通过；误合并后main以`ecdddc8`回退。HC07首次人审不通过，AAC末包及窄窗口授权两项由`3aec742`完整恢复＋`8fa1453`修复；本地Windows9.0.2后端42、Web124、DU07 E2E3通过，[证据](evidence/DU-07/hc07-aac-consent-20261217/summary.md)。独立Review `78d0454`已无阻断通过；PR29完整CI `50053531444`通过，但组员对`0d6dfab`的HC07复验仍不通过，退回失败区布局、直接重试和宽屏导出许可三项。第二轮修复的Developer实测为Web125、DU07 E2E3、后端定向2及旧成片字节保护，[证据](evidence/DU-07/hc07-layout-retry-20261217/summary.md)；独立Review、修复后完整CI及同一HC07复验仍待完成，当前不得合并。
+ - P3-R032～R034：属于独立PR #27，不在本PR签收；HC08未通过。
+ - P3-R035～R038：HC09已通过，PR #22已合并；[人审回执](https://github.com/Lihaoyang-Young/AIclip/pull/22#issuecomment-7758487055)。
+ 
+@@ -67,8 +67,8 @@ PRD为需求权威、ACCEPTANCE为用例权威。本表维护关联与**实际
+ | [P3-R027](PRD.md#p3-r027) | [DU-06](../tasks/DU-06.md) | [P3-AT027](ACCEPTANCE.md#p3-at027) | tests/p3/test_du06_media.py、test_du06_boundaries.py、test_du06.py；web/e2e/du06.spec.ts | [契约/实测/首失败](evidence/DU-06/implementation/summary.md) | HC06延期未通过 | Developer实现/D2/D3验证中；R06待独立审查，正式Qwen阻塞 |
+ | [P3-R028](PRD.md#p3-r028) | [DU-06](../tasks/DU-06.md) | [P3-AT028](ACCEPTANCE.md#p3-at028) | tests/p3/test_du06_media.py、test_du06_contract.py；web/src/effects.test.ts；web/e2e/du06.spec.ts | [契约/实测/首失败](evidence/DU-06/implementation/summary.md) | HC06延期未通过 | Developer实现/D2/D3验证中；R06待独立审查，正式Qwen阻塞 |
+ | [P3-R029](PRD.md#p3-r029) | [DU-06](../tasks/DU-06.md) | [P3-AT029](ACCEPTANCE.md#p3-at029) | tests/p3/test_du06_boundaries.py、test_du06.py；RenderedPreview单元；web/e2e/du06.spec.ts | [契约/实测/首失败](evidence/DU-06/implementation/summary.md) | HC06延期未通过 | Developer实现/D2/D3验证中；R06待独立审查，正式Qwen阻塞 |
+-| [P3-R030](PRD.md#p3-r030) | [DU-07](../tasks/DU-07.md) | [P3-AT030](ACCEPTANCE.md#p3-at030) | tests/p3/test_du07.py、test_du07_r030_review_fixes.py；web/e2e/du07.spec.ts | [R030修复证据](evidence/DU-07/r030-review-fixes-20261216/summary.md)；独立R2 `2103d56`；[HC07修复](evidence/DU-07/hc07-aac-consent-20261217/summary.md) | HC-07首次不通过，复验待执行 | 原R030及PR26 CI通过；完整恢复后Windows9.0.2累计回归过，独立复核/新PR CI/人耳另行验收 |
+-| [P3-R031](PRD.md#p3-r031) | [DU-07](../tasks/DU-07.md) | [P3-AT031](ACCEPTANCE.md#p3-at031) | tests/p3/test_du07_r031.py；NormalizationConsent单元；web/e2e/du07-r031.spec.ts、du07-hc07.spec.ts | [R031实现证据](evidence/DU-07/r031-20261216/implementation/summary.md)；独立R2 `091067a`；[AAC/UI修复与媒体](evidence/DU-07/hc07-aac-consent-20261217/summary.md) | HC-07首次不通过，复验待执行 | Windows9.0.2动态preview/export与窄窗口实测通过；独立Review/新PR CI/真实听感与保留环境边界不代签 |
++| [P3-R030](PRD.md#p3-r030) | [DU-07](../tasks/DU-07.md) | [P3-AT030](ACCEPTANCE.md#p3-at030) | tests/p3/test_du07.py、test_du07_r030_review_fixes.py；web/e2e/du07.spec.ts | [R030修复证据](evidence/DU-07/r030-review-fixes-20261216/summary.md)；独立R2 `2103d56`；[HC07修复](evidence/DU-07/hc07-aac-consent-20261217/summary.md) | HC-07第二次仍不通过，第二轮修复后复验待执行 | 原R030及PR26 CI通过；PR29第二次退修的失败布局/重试回归已过，独立复核、新CI及人耳另行验收 |
++| [P3-R031](PRD.md#p3-r031) | [DU-07](../tasks/DU-07.md) | [P3-AT031](ACCEPTANCE.md#p3-at031) | tests/p3/test_du07_r031.py；NormalizationConsent单元；web/e2e/du07-r031.spec.ts、du07-hc07.spec.ts | [R031实现证据](evidence/DU-07/r031-20261216/implementation/summary.md)；独立R2 `091067a`；[AAC/UI修复与媒体](evidence/DU-07/hc07-aac-consent-20261217/summary.md)；[失败恢复/宽屏导出](evidence/DU-07/hc07-layout-retry-20261217/summary.md) | HC-07第二次仍不通过，第二轮修复后复验待执行 | Windows9.0.2动态preview/export、宽/窄窗口、直接重试与旧成片下载实测通过；独立Review/新PR CI/真实听感与保留环境边界不代签 |
+ | [P3-R032](PRD.md#p3-r032) | [DU-08](../tasks/DU-08.md) | [P3-AT032](ACCEPTANCE.md#p3-at032) | tests/p3/test_du08.py；涉及GUI配e2e/du08.spec.ts | 待记录 | HC-08 未执行 | 未实现/未执行 |
+ | [P3-R033](PRD.md#p3-r033) | [DU-08](../tasks/DU-08.md) | [P3-AT033](ACCEPTANCE.md#p3-at033) | tests/p3/test_du08.py；涉及GUI配e2e/du08.spec.ts | 待记录 | HC-08 未执行 | 未实现/未执行 |
+ | [P3-R034](PRD.md#p3-r034) | [DU-08](../tasks/DU-08.md) | [P3-AT034](ACCEPTANCE.md#p3-at034) | tests/p3/test_du08.py；涉及GUI配e2e/du08.spec.ts | 待记录 | HC-08 未执行 | 未实现/未执行 |
+diff --git a/docs/evidence/DU-07/hc07-layout-retry-20261217/HC07_RECHECK_R2_20261217.md b/docs/evidence/DU-07/hc07-layout-retry-20261217/HC07_RECHECK_R2_20261217.md
+new file mode 100644
+index 0000000..f4f34e1
+--- /dev/null
++++ b/docs/evidence/DU-07/hc07-layout-retry-20261217/HC07_RECHECK_R2_20261217.md
+@@ -0,0 +1,39 @@
++# HC-07 同一关卡复验指南：失败布局 / 直接重试 / 宽屏导出
++
++> 本指南只用于 PR29 最新修复后的同一 HC-07 复验。CI、Chromium、Reviewer 均不代签人类听感与创作质量。请在体验后明确回复“HC-07 验收通过”，或“HC-07 不通过”并附时间、窗口尺寸、素材类型、revision、问题与截图。
++
++## 入口与环境
++
++- PR：<https://github.com/Lihaoyang-Young/AIclip/pull/29>
++- 分支：`fix/phase3-du07-hc07-aac-consent-20261217`
++- 以 PR 最新 Head 和最新完整 CI 为准；不要用旧 `0d6dfab` 作为修复后版本。
++- 沿用既有本地启动方式与独立数据目录，使用 Windows FFmpeg/FFprobe 9.0.2。原详细启动命令见[上一轮指南](../hc07-aac-consent-20261217/HC07_RECHECK_20261217.md)。
++- 不需要付费 Provider；请使用自己的可分享校园对白和配乐，或本地合成技术样例。不要上传私有媒体到证据区。
++
++## 本次重点体验（5 步）
++
++1. **线性失败与布局**
++   沿用两段有声对白、原声交叉淡化、12 秒配乐音量 2、默认避让和归一化开启。不要勾选动态限幅，确认线性预览并等待“线性增益不足”失败。分别在 1440×700、1100×700 和窄窗口检查失败文字、状态及“配置本次归一化许可”：不得竖排、互相遮挡或不可见。
++
++2. **无需刷新直接重试**
++   不刷新页面，直接再点主按钮“渲染低清预览（640×360）”。许可面板应自动进入可见位置；重新读取范围，勾选“允许本次动态限幅”，确认并单次授权。应创建新预览 Job 并成功，不需要刷新，也不应复用上次的动态授权。
++
++3. **宽屏导出许可**
++   点击“导出当前 Timeline”，分别在 Edge 1440×700 和 1100×700 检查：黄色面板完整位于视口内；正文有实际高度且可滚动；动态勾选可到达；“重新读取当前范围”、确认按钮和“取消”均可见可点。再缩窄窗口确认布局仍可用。
++
++4. **正式导出与既有音频效果**
++   勾选动态后单次授权正式导出。确认预览/成片时长、对白清晰度、交叉淡化、避让、听感和音画同步；preview/export 授权必须各自单次生效。
++
++5. **后续失败不得破坏旧成片**
++   成功成片后，再发起一次不勾选动态的线性导出，使其按预期失败。进入“成片交付”，确认上一成功成片仍显示并可完整下载播放；下载内容应与旧成功版本一致，失败任务不得替换它。
++
++## 可核对的自动证据
++
++- [Developer 证据与边界](summary.md)
++- [原始命令和首红](commands.log)
++- [人类原始反馈](human.md)
++- 修复后[截图、尺寸 JSON、真实媒体指标](fix-03-media/du07-hc07-metrics.json)和[旧成片字节保护记录](fix-03-media/du07-hc07-old-artifact-safety.json)。
++
++## 验收边界
++
++合成媒体和 Chromium 自动路径用于可重复技术验证，不代替组员的 Edge 实测、真实对白/音乐听感或最终创作质量判断。当前 HC-07 仍未通过；PR 必须保持开放，不合并、不自动合并，也不进入 DU08。
+diff --git a/docs/evidence/DU-07/hc07-layout-retry-20261217/commands.log b/docs/evidence/DU-07/hc07-layout-retry-20261217/commands.log
+new file mode 100644
+index 0000000..9582f96
+--- /dev/null
++++ b/docs/evidence/DU-07/hc07-layout-retry-20261217/commands.log
+@@ -0,0 +1,27 @@
++# DU07 HC-07 布局与失败恢复：命令时间线
++
++工作树：`AIclip-du07-hc07-fix-20261217`；基线/PR29 Head：`0d6dfab4969c780134db35ac4fe61c71678f2261`。
++
++环境：Windows，项目虚拟环境 `AIclip-phase3-du05/.venv`（FastAPI 0.167.0），Windows FFmpeg/FFprobe 9.0.2，Chromium/Playwright，本地真实 Worker/FFmpeg。Provider 仅为 E2E loopback；未读取旧 Key、`.env` 或私有媒体，未调用付费 Qwen/ASR。
++
++## 首红与排障（全部保留）
++
++1. 保存 PR29 人类评论至 `raw/pr29-comments-before-r2.json`，然后先扩展正式浏览器断言，再修改产品。
++2. `hc07-r2-e2e-first-red-01.log`：环境首红。全局 Python 的 FastAPI 0.162.0 不支持项目路由 `max_body_size`，服务未启动，未进入产品测试；改用项目既有虚拟环境，不改依赖锁。
++3. `hc07-r2-e2e-first-red-02.log`：真实产品首红。1440×700 的重配按钮高 108px；随后 1100×700 失败详情不可见，测试停止。原始截图/数值在 `first-red-media/`，Playwright 自动失败图、上下文和 trace 在 `raw/first-red-playwright/`。
++4. `rendered-preview-unit-before-01.log`：新增组件用例在原状态 4/4 通过，说明 busy/confirm 状态可复位；不能据此否认浏览器中许可不可见导致的“卡住”。
++5. `typecheck-after-layout-01.log`、`consent-preview-unit-after-01.log`：首次布局修复后 typecheck 通过，相关组件 2 文件 7 测试通过。
++6. `hc07-r2-e2e-fix-01.log`：直接主按钮重试和动态预览已成功；测试探针仅比较 Y 轴，误把水平排列记为重叠，随后修正为 X/Y 均相交才判重叠。宽屏导出面板下边缘 701.8125 > 允许 701，仍未通过。未删除或放宽尺寸断言。
++7. `hc07-r2-e2e-fix-02.log`：1440×700 正文恢复为 240px、操作区 41px，面板底 659px；但“取消”按钮宽 40px < 既有 80px 操作宽度断言。1100×700 尚未执行到，不记为通过。统一操作按钮最小宽度 80px。
++8. `hc07-r2-e2e-fix-03.log`：**1 passed / 44.1s**。三种失败布局、无需刷新直接重试、1440/1100/360导出许可、动态preview/export及后续失败时旧成片下载全部通过。
++
++## 修复后累计检查
++
++- `web-check-after-01.log`：typecheck通过；21文件/125测试通过；生产build通过。
++- `du07-e2e-cumulative-01.log`：DU07、R031和HC07综合 **3 passed / 1.2m**，Windows FFmpeg9.0.2。
++- `backend-artifact-authorization-01.log`：旧产物保护与动态单次授权 **2 passed / 13.82s**，1个既有弃用警告。
++- `docs-check-after-01.log`：历史Tag/blob、62需求、14DU及链接检查通过。
++- `git diff --check`：通过。
++- 固定产品/正式测试：`0bb829965762f821917a2e696f8d33636e708191`（5个前端产品/测试文件）。
++
++独立Reviewer与修复后远端完整CI尚未执行；HC07仍待组员复验，不记为通过。
+diff --git a/docs/evidence/DU-07/hc07-layout-retry-20261217/first-red-media/du07-hc07-failed-wide-1440.png b/docs/evidence/DU-07/hc07-layout-retry-20261217/first-red-media/du07-hc07-failed-wide-1440.png
+new file mode 100644
+index 0000000..d3475dc
+Binary files /dev/null and b/docs/evidence/DU-07/hc07-layout-retry-20261217/first-red-media/du07-hc07-failed-wide-1440.png differ
+diff --git a/docs/evidence/DU-07/hc07-layout-retry-20261217/first-red-media/du07-hc07-failure-layout-wide-1440.json b/docs/evidence/DU-07/hc07-layout-retry-20261217/first-red-media/du07-hc07-failure-layout-wide-1440.json
+new file mode 100644
+index 0000000..60695a2
+--- /dev/null
++++ b/docs/evidence/DU-07/hc07-layout-retry-20261217/first-red-media/du07-hc07-failure-layout-wide-1440.json
+@@ -0,0 +1,26 @@
++{
++  "viewport": {
++    "width": 1440,
++    "height": 700
++  },
++  "boxes": {
++    "status": {
++      "x": 925.84375,
++      "y": 185,
++      "width": 205.15625,
++      "height": 42
++    },
++    "message": {
++      "x": 255,
++      "y": 235,
++      "width": 662.84375,
++      "height": 108
++    },
++    "configure": {
++      "x": 925.84375,
++      "y": 235,
++      "width": 205.15625,
++      "height": 108
++    }
++  }
++}
+\ No newline at end of file
+diff --git a/docs/evidence/DU-07/hc07-layout-retry-20261217/fix-01-media/du07-hc07-dynamic-preview.mp4 b/docs/evidence/DU-07/hc07-layout-retry-20261217/fix-01-media/du07-hc07-dynamic-preview.mp4
+new file mode 100644
+index 0000000..23893ec
+Binary files /dev/null and b/docs/evidence/DU-07/hc07-layout-retry-20261217/fix-01-media/du07-hc07-dynamic-preview.mp4 differ
+diff --git a/docs/evidence/DU-07/hc07-layout-retry-20261217/fix-01-media/du07-hc07-failed-narrow-360.png b/docs/evidence/DU-07/hc07-layout-retry-20261217/fix-01-media/du07-hc07-failed-narrow-360.png
+new file mode 100644
+index 0000000..8f608d2
+Binary files /dev/null and b/docs/evidence/DU-07/hc07-layout-retry-20261217/fix-01-media/du07-hc07-failed-narrow-360.png differ
+diff --git a/docs/evidence/DU-07/hc07-layout-retry-20261217/fix-01-media/du07-hc07-failed-wide-1100.png b/docs/evidence/DU-07/hc07-layout-retry-20261217/fix-01-media/du07-hc07-failed-wide-1100.png
+new file mode 100644
+index 0000000..ec2b097
+Binary files /dev/null and b/docs/evidence/DU-07/hc07-layout-retry-20261217/fix-01-media/du07-hc07-failed-wide-1100.png differ
+diff --git a/docs/evidence/DU-07/hc07-layout-retry-20261217/fix-01-media/du07-hc07-failed-wide-1440.png b/docs/evidence/DU-07/hc07-layout-retry-20261217/fix-01-media/du07-hc07-failed-wide-1440.png
+new file mode 100644
+index 0000000..d700ec7
+Binary files /dev/null and b/docs/evidence/DU-07/hc07-layout-retry-20261217/fix-01-media/du07-hc07-failed-wide-1440.png differ
+diff --git a/docs/evidence/DU-07/hc07-layout-retry-20261217/fix-01-media/du07-hc07-failure-layout-narrow-360.json b/docs/evidence/DU-07/hc07-layout-retry-20261217/fix-01-media/du07-hc07-failure-layout-narrow-360.json
+new file mode 100644
+index 0000000..753d711
+--- /dev/null
++++ b/docs/evidence/DU-07/hc07-layout-retry-20261217/fix-01-media/du07-hc07-failure-layout-narrow-360.json
+@@ -0,0 +1,26 @@
++{
++  "viewport": {
++    "width": 360,
++    "height": 640
++  },
++  "boxes": {
++    "status": {
++      "x": 21,
++      "y": 228,
++      "width": 318,
++      "height": 21
++    },
++    "message": {
++      "x": 21,
++      "y": 257,
++      "width": 318,
++      "height": 280
++    },
++    "configure": {
++      "x": 21,
++      "y": 545,
++      "width": 318,
++      "height": 40
++    }
++  }
++}
+\ No newline at end of file
+diff --git a/docs/evidence/DU-07/hc07-layout-retry-20261217/fix-01-media/du07-hc07-failure-layout-wide-1100.json b/docs/evidence/DU-07/hc07-layout-retry-20261217/fix-01-media/du07-hc07-failure-layout-wide-1100.json
+new file mode 100644
+index 0000000..0988281
+--- /dev/null
++++ b/docs/evidence/DU-07/hc07-layout-retry-20261217/fix-01-media/du07-hc07-failure-layout-wide-1100.json
+@@ -0,0 +1,26 @@
++{
++  "viewport": {
++    "width": 1100,
++    "height": 700
++  },
++  "boxes": {
++    "status": {
++      "x": 457.390625,
++      "y": 165.5,
++      "width": 380.609375,
++      "height": 21
++    },
++    "message": {
++      "x": 216,
++      "y": 202,
++      "width": 414,
++      "height": 42
++    },
++    "configure": {
++      "x": 638,
++      "y": 202,
++      "width": 200,
++      "height": 40
++    }
++  }
++}
+\ No newline at end of file
+diff --git a/docs/evidence/DU-07/hc07-layout-retry-20261217/fix-01-media/du07-hc07-failure-layout-wide-1440.json b/docs/evidence/DU-07/hc07-layout-retry-20261217/fix-01-media/du07-hc07-failure-layout-wide-1440.json
+new file mode 100644
+index 0000000..7e820bb
+--- /dev/null
++++ b/docs/evidence/DU-07/hc07-layout-retry-20261217/fix-01-media/du07-hc07-failure-layout-wide-1440.json
+@@ -0,0 +1,26 @@
++{
++  "viewport": {
++    "width": 1440,
++    "height": 700
++  },
++  "boxes": {
++    "status": {
++      "x": 496.390625,
++      "y": 168.5,
++      "width": 634.609375,
++      "height": 21
++    },
++    "message": {
++      "x": 255,
++      "y": 205,
++      "width": 668,
++      "height": 21
++    },
++    "configure": {
++      "x": 931,
++      "y": 205,
++      "width": 200,
++      "height": 40
++    }
++  }
++}
+\ No newline at end of file
+diff --git a/docs/evidence/DU-07/hc07-layout-retry-20261217/fix-01-media/du07-hc07-preview-consent-narrow.png b/docs/evidence/DU-07/hc07-layout-retry-20261217/fix-01-media/du07-hc07-preview-consent-narrow.png
+new file mode 100644
+index 0000000..6bb04d4
+Binary files /dev/null and b/docs/evidence/DU-07/hc07-layout-retry-20261217/fix-01-media/du07-hc07-preview-consent-narrow.png differ
+diff --git a/docs/evidence/DU-07/hc07-layout-retry-20261217/fix-01-media/du07-hc07-preview-protected-scope-narrow.png b/docs/evidence/DU-07/hc07-layout-retry-20261217/fix-01-media/du07-hc07-preview-protected-scope-narrow.png
+new file mode 100644
+index 0000000..7387d9d
+Binary files /dev/null and b/docs/evidence/DU-07/hc07-layout-retry-20261217/fix-01-media/du07-hc07-preview-protected-scope-narrow.png differ
+diff --git a/docs/evidence/DU-07/hc07-layout-retry-20261217/fix-02-media/du07-hc07-dynamic-preview.mp4 b/docs/evidence/DU-07/hc07-layout-retry-20261217/fix-02-media/du07-hc07-dynamic-preview.mp4
+new file mode 100644
+index 0000000..23893ec
+Binary files /dev/null and b/docs/evidence/DU-07/hc07-layout-retry-20261217/fix-02-media/du07-hc07-dynamic-preview.mp4 differ
+diff --git a/docs/evidence/DU-07/hc07-layout-retry-20261217/fix-02-media/du07-hc07-export-consent-wide-1440.json b/docs/evidence/DU-07/hc07-layout-retry-20261217/fix-02-media/du07-hc07-export-consent-wide-1440.json
+new file mode 100644
+index 0000000..ee4d5de
+--- /dev/null
++++ b/docs/evidence/DU-07/hc07-layout-retry-20261217/fix-02-media/du07-hc07-export-consent-wide-1440.json
+@@ -0,0 +1,34 @@
++{
++  "viewport": {
++    "width": 1440,
++    "height": 700
++  },
++  "dialog": {
++    "x": 0,
++    "y": 344,
++    "width": 1440,
++    "height": 315
++  },
++  "body": {
++    "x": 13,
++    "y": 357,
++    "width": 1414,
++    "height": 240
++  },
++  "actions": {
++    "x": 13,
++    "y": 605,
++    "width": 1414,
++    "height": 41
++  },
++  "dynamic": {
++    "x": 17,
++    "y": 422.375,
++    "width": 13,
++    "height": 42
++  },
++  "horizontal": {
++    "clientWidth": 1438,
++    "scrollWidth": 1438
++  }
++}
+\ No newline at end of file
+diff --git a/docs/evidence/DU-07/hc07-layout-retry-20261217/fix-02-media/du07-hc07-failed-narrow-360.png b/docs/evidence/DU-07/hc07-layout-retry-20261217/fix-02-media/du07-hc07-failed-narrow-360.png
+new file mode 100644
+index 0000000..8f608d2
+Binary files /dev/null and b/docs/evidence/DU-07/hc07-layout-retry-20261217/fix-02-media/du07-hc07-failed-narrow-360.png differ
+diff --git a/docs/evidence/DU-07/hc07-layout-retry-20261217/fix-02-media/du07-hc07-failed-wide-1100.png b/docs/evidence/DU-07/hc07-layout-retry-20261217/fix-02-media/du07-hc07-failed-wide-1100.png
+new file mode 100644
+index 0000000..ec2b097
+Binary files /dev/null and b/docs/evidence/DU-07/hc07-layout-retry-20261217/fix-02-media/du07-hc07-failed-wide-1100.png differ
+diff --git a/docs/evidence/DU-07/hc07-layout-retry-20261217/fix-02-media/du07-hc07-failed-wide-1440.png b/docs/evidence/DU-07/hc07-layout-retry-20261217/fix-02-media/du07-hc07-failed-wide-1440.png
+new file mode 100644
+index 0000000..b9f529b
+Binary files /dev/null and b/docs/evidence/DU-07/hc07-layout-retry-20261217/fix-02-media/du07-hc07-failed-wide-1440.png differ
+diff --git a/docs/evidence/DU-07/hc07-layout-retry-20261217/fix-02-media/du07-hc07-failure-layout-narrow-360.json b/docs/evidence/DU-07/hc07-layout-retry-20261217/fix-02-media/du07-hc07-failure-layout-narrow-360.json
+new file mode 100644
+index 0000000..753d711
+--- /dev/null
++++ b/docs/evidence/DU-07/hc07-layout-retry-20261217/fix-02-media/du07-hc07-failure-layout-narrow-360.json
+@@ -0,0 +1,26 @@
++{
++  "viewport": {
++    "width": 360,
++    "height": 640
++  },
++  "boxes": {
++    "status": {
++      "x": 21,
++      "y": 228,
++      "width": 318,
++      "height": 21
++    },
++    "message": {
++      "x": 21,
++      "y": 257,
++      "width": 318,
++      "height": 280
++    },
++    "configure": {
++      "x": 21,
++      "y": 545,
++      "width": 318,
++      "height": 40
++    }
++  }
++}
+\ No newline at end of file
+diff --git a/docs/evidence/DU-07/hc07-layout-retry-20261217/fix-02-media/du07-hc07-failure-layout-wide-1100.json b/docs/evidence/DU-07/hc07-layout-retry-20261217/fix-02-media/du07-hc07-failure-layout-wide-1100.json
+new file mode 100644
+index 0000000..0988281
+--- /dev/null
++++ b/docs/evidence/DU-07/hc07-layout-retry-20261217/fix-02-media/du07-hc07-failure-layout-wide-1100.json
+@@ -0,0 +1,26 @@
++{
++  "viewport": {
++    "width": 1100,
++    "height": 700
++  },
++  "boxes": {
++    "status": {
++      "x": 457.390625,
++      "y": 165.5,
++      "width": 380.609375,
++      "height": 21
++    },
++    "message": {
++      "x": 216,
++      "y": 202,
++      "width": 414,
++      "height": 42
++    },
++    "configure": {
++      "x": 638,
++      "y": 202,
++      "width": 200,
++      "height": 40
++    }
++  }
++}
+\ No newline at end of file
+diff --git a/docs/evidence/DU-07/hc07-layout-retry-20261217/fix-02-media/du07-hc07-failure-layout-wide-1440.json b/docs/evidence/DU-07/hc07-layout-retry-20261217/fix-02-media/du07-hc07-failure-layout-wide-1440.json
+new file mode 100644
+index 0000000..7e820bb
+--- /dev/null
++++ b/docs/evidence/DU-07/hc07-layout-retry-20261217/fix-02-media/du07-hc07-failure-layout-wide-1440.json
+@@ -0,0 +1,26 @@
++{
++  "viewport": {
++    "width": 1440,
++    "height": 700
++  },
++  "boxes": {
++    "status": {
++      "x": 496.390625,
++      "y": 168.5,
++      "width": 634.609375,
++      "height": 21
++    },
++    "message": {
++      "x": 255,
++      "y": 205,
++      "width": 668,
++      "height": 21
++    },
++    "configure": {
++      "x": 931,
++      "y": 205,
++      "width": 200,
++      "height": 40
++    }
++  }
++}
+\ No newline at end of file
+diff --git a/docs/evidence/DU-07/hc07-layout-retry-20261217/fix-02-media/du07-hc07-preview-consent-narrow.json b/docs/evidence/DU-07/hc07-layout-retry-20261217/fix-02-media/du07-hc07-preview-consent-narrow.json
+new file mode 100644
+index 0000000..1886c65
+--- /dev/null
++++ b/docs/evidence/DU-07/hc07-layout-retry-20261217/fix-02-media/du07-hc07-preview-consent-narrow.json
+@@ -0,0 +1,34 @@
++{
++  "viewport": {
++    "width": 360,
++    "height": 640
++  },
++  "dialog": {
++    "x": 21,
++    "y": 0,
++    "width": 318,
++    "height": 384
++  },
++  "body": {
++    "x": 33,
++    "y": 12,
++    "width": 294,
++    "height": 233
++  },
++  "actions": {
++    "x": 33,
++    "y": 253,
++    "width": 294,
++    "height": 119
++  },
++  "dynamic": {
++    "x": 37,
++    "y": 170.125,
++    "width": 13,
++    "height": 42
++  },
++  "horizontal": {
++    "clientWidth": 318,
++    "scrollWidth": 318
++  }
++}
+\ No newline at end of file
+diff --git a/docs/evidence/DU-07/hc07-layout-retry-20261217/fix-02-media/du07-hc07-preview-consent-narrow.png b/docs/evidence/DU-07/hc07-layout-retry-20261217/fix-02-media/du07-hc07-preview-consent-narrow.png
+new file mode 100644
+index 0000000..6bb04d4
+Binary files /dev/null and b/docs/evidence/DU-07/hc07-layout-retry-20261217/fix-02-media/du07-hc07-preview-consent-narrow.png differ
+diff --git a/docs/evidence/DU-07/hc07-layout-retry-20261217/fix-02-media/du07-hc07-preview-protected-scope-narrow.png b/docs/evidence/DU-07/hc07-layout-retry-20261217/fix-02-media/du07-hc07-preview-protected-scope-narrow.png
+new file mode 100644
+index 0000000..0ec18b8
+Binary files /dev/null and b/docs/evidence/DU-07/hc07-layout-retry-20261217/fix-02-media/du07-hc07-preview-protected-scope-narrow.png differ
+diff --git a/docs/evidence/DU-07/hc07-layout-retry-20261217/fix-03-media/du07-hc07-dynamic-final.mp4 b/docs/evidence/DU-07/hc07-layout-retry-20261217/fix-03-media/du07-hc07-dynamic-final.mp4
+new file mode 100644
+index 0000000..98fd9a2
+Binary files /dev/null and b/docs/evidence/DU-07/hc07-layout-retry-20261217/fix-03-media/du07-hc07-dynamic-final.mp4 differ
+diff --git a/docs/evidence/DU-07/hc07-layout-retry-20261217/fix-03-media/du07-hc07-dynamic-preview.mp4 b/docs/evidence/DU-07/hc07-layout-retry-20261217/fix-03-media/du07-hc07-dynamic-preview.mp4
+new file mode 100644
+index 0000000..23893ec
+Binary files /dev/null and b/docs/evidence/DU-07/hc07-layout-retry-20261217/fix-03-media/du07-hc07-dynamic-preview.mp4 differ
+diff --git a/docs/evidence/DU-07/hc07-layout-retry-20261217/fix-03-media/du07-hc07-export-consent-narrow.json b/docs/evidence/DU-07/hc07-layout-retry-20261217/fix-03-media/du07-hc07-export-consent-narrow.json
+new file mode 100644
+index 0000000..e2698a3
+--- /dev/null
++++ b/docs/evidence/DU-07/hc07-layout-retry-20261217/fix-03-media/du07-hc07-export-consent-narrow.json
+@@ -0,0 +1,34 @@
++{
++  "viewport": {
++    "width": 360,
++    "height": 640
++  },
++  "dialog": {
++    "x": 0,
++    "y": 0.28125,
++    "width": 360,
++    "height": 416
++  },
++  "body": {
++    "x": 13,
++    "y": 13.28125,
++    "width": 334,
++    "height": 302
++  },
++  "actions": {
++    "x": 13,
++    "y": 323.28125,
++    "width": 334,
++    "height": 80
++  },
++  "dynamic": {
++    "x": 17,
++    "y": 148.21875,
++    "width": 13,
++    "height": 42
++  },
++  "horizontal": {
++    "clientWidth": 358,
++    "scrollWidth": 358
++  }
++}
+\ No newline at end of file
+diff --git a/docs/evidence/DU-07/hc07-layout-retry-20261217/fix-03-media/du07-hc07-export-consent-narrow.png b/docs/evidence/DU-07/hc07-layout-retry-20261217/fix-03-media/du07-hc07-export-consent-narrow.png
+new file mode 100644
+index 0000000..808722a
+Binary files /dev/null and b/docs/evidence/DU-07/hc07-layout-retry-20261217/fix-03-media/du07-hc07-export-consent-narrow.png differ
+diff --git a/docs/evidence/DU-07/hc07-layout-retry-20261217/fix-03-media/du07-hc07-export-consent-wide-1100.json b/docs/evidence/DU-07/hc07-layout-retry-20261217/fix-03-media/du07-hc07-export-consent-wide-1100.json
+new file mode 100644
+index 0000000..7925860
+--- /dev/null
++++ b/docs/evidence/DU-07/hc07-layout-retry-20261217/fix-03-media/du07-hc07-export-consent-wide-1100.json
+@@ -0,0 +1,34 @@
++{
++  "viewport": {
++    "width": 1100,
++    "height": 700
++  },
++  "dialog": {
++    "x": 0,
++    "y": 324,
++    "width": 1100,
++    "height": 315
++  },
++  "body": {
++    "x": 13,
++    "y": 337,
++    "width": 1074,
++    "height": 240
++  },
++  "actions": {
++    "x": 13,
++    "y": 585,
++    "width": 1074,
++    "height": 41
++  },
++  "dynamic": {
++    "x": 17,
++    "y": 425.5625,
++    "width": 13,
++    "height": 42
++  },
++  "horizontal": {
++    "clientWidth": 1098,
++    "scrollWidth": 1098
++  }
++}
+\ No newline at end of file
+diff --git a/docs/evidence/DU-07/hc07-layout-retry-20261217/fix-03-media/du07-hc07-export-consent-wide-1100.png b/docs/evidence/DU-07/hc07-layout-retry-20261217/fix-03-media/du07-hc07-export-consent-wide-1100.png
+new file mode 100644
+index 0000000..50e6c65
+Binary files /dev/null and b/docs/evidence/DU-07/hc07-layout-retry-20261217/fix-03-media/du07-hc07-export-consent-wide-1100.png differ
+diff --git a/docs/evidence/DU-07/hc07-layout-retry-20261217/fix-03-media/du07-hc07-export-consent-wide-1440.json b/docs/evidence/DU-07/hc07-layout-retry-20261217/fix-03-media/du07-hc07-export-consent-wide-1440.json
+new file mode 100644
+index 0000000..ee4d5de
+--- /dev/null
++++ b/docs/evidence/DU-07/hc07-layout-retry-20261217/fix-03-media/du07-hc07-export-consent-wide-1440.json
+@@ -0,0 +1,34 @@
++{
++  "viewport": {
++    "width": 1440,
++    "height": 700
++  },
++  "dialog": {
++    "x": 0,
++    "y": 344,
++    "width": 1440,
++    "height": 315
++  },
++  "body": {
++    "x": 13,
++    "y": 357,
++    "width": 1414,
++    "height": 240
++  },
++  "actions": {
++    "x": 13,
++    "y": 605,
++    "width": 1414,
++    "height": 41
++  },
++  "dynamic": {
++    "x": 17,
++    "y": 422.375,
++    "width": 13,
++    "height": 42
++  },
++  "horizontal": {
++    "clientWidth": 1438,
++    "scrollWidth": 1438
++  }
++}
+\ No newline at end of file
+diff --git a/docs/evidence/DU-07/hc07-layout-retry-20261217/fix-03-media/du07-hc07-export-consent-wide-1440.png b/docs/evidence/DU-07/hc07-layout-retry-20261217/fix-03-media/du07-hc07-export-consent-wide-1440.png
+new file mode 100644
+index 0000000..f3e5484
+Binary files /dev/null and b/docs/evidence/DU-07/hc07-layout-retry-20261217/fix-03-media/du07-hc07-export-consent-wide-1440.png differ
+diff --git a/docs/evidence/DU-07/hc07-layout-retry-20261217/fix-03-media/du07-hc07-failed-narrow-360.png b/docs/evidence/DU-07/hc07-layout-retry-20261217/fix-03-media/du07-hc07-failed-narrow-360.png
+new file mode 100644
+index 0000000..8f608d2
+Binary files /dev/null and b/docs/evidence/DU-07/hc07-layout-retry-20261217/fix-03-media/du07-hc07-failed-narrow-360.png differ
+diff --git a/docs/evidence/DU-07/hc07-layout-retry-20261217/fix-03-media/du07-hc07-failed-wide-1100.png b/docs/evidence/DU-07/hc07-layout-retry-20261217/fix-03-media/du07-hc07-failed-wide-1100.png
+new file mode 100644
+index 0000000..ec2b097
+Binary files /dev/null and b/docs/evidence/DU-07/hc07-layout-retry-20261217/fix-03-media/du07-hc07-failed-wide-1100.png differ
+diff --git a/docs/evidence/DU-07/hc07-layout-retry-20261217/fix-03-media/du07-hc07-failed-wide-1440.png b/docs/evidence/DU-07/hc07-layout-retry-20261217/fix-03-media/du07-hc07-failed-wide-1440.png
+new file mode 100644
+index 0000000..b9f529b
+Binary files /dev/null and b/docs/evidence/DU-07/hc07-layout-retry-20261217/fix-03-media/du07-hc07-failed-wide-1440.png differ
+diff --git a/docs/evidence/DU-07/hc07-layout-retry-20261217/fix-03-media/du07-hc07-failure-layout-narrow-360.json b/docs/evidence/DU-07/hc07-layout-retry-20261217/fix-03-media/du07-hc07-failure-layout-narrow-360.json
+new file mode 100644
+index 0000000..753d711
+--- /dev/null
++++ b/docs/evidence/DU-07/hc07-layout-retry-20261217/fix-03-media/du07-hc07-failure-layout-narrow-360.json
+@@ -0,0 +1,26 @@
++{
++  "viewport": {
++    "width": 360,
++    "height": 640
++  },
++  "boxes": {
++    "status": {
++      "x": 21,
++      "y": 228,
++      "width": 318,
++      "height": 21
++    },
++    "message": {
++      "x": 21,
++      "y": 257,
++      "width": 318,
++      "height": 280
++    },
++    "configure": {
++      "x": 21,
++      "y": 545,
++      "width": 318,
++      "height": 40
++    }
++  }
++}
+\ No newline at end of file
+diff --git a/docs/evidence/DU-07/hc07-layout-retry-20261217/fix-03-media/du07-hc07-failure-layout-wide-1100.json b/docs/evidence/DU-07/hc07-layout-retry-20261217/fix-03-media/du07-hc07-failure-layout-wide-1100.json
+new file mode 100644
+index 0000000..0988281
+--- /dev/null
++++ b/docs/evidence/DU-07/hc07-layout-retry-20261217/fix-03-media/du07-hc07-failure-layout-wide-1100.json
+@@ -0,0 +1,26 @@
++{
++  "viewport": {
++    "width": 1100,
++    "height": 700
++  },
++  "boxes": {
++    "status": {
++      "x": 457.390625,
++      "y": 165.5,
++      "width": 380.609375,
++      "height": 21
++    },
++    "message": {
++      "x": 216,
++      "y": 202,
++      "width": 414,
++      "height": 42
++    },
++    "configure": {
++      "x": 638,
++      "y": 202,
++      "width": 200,
++      "height": 40
++    }
++  }
++}
+\ No newline at end of file
+diff --git a/docs/evidence/DU-07/hc07-layout-retry-20261217/fix-03-media/du07-hc07-failure-layout-wide-1440.json b/docs/evidence/DU-07/hc07-layout-retry-20261217/fix-03-media/du07-hc07-failure-layout-wide-1440.json
+new file mode 100644
+index 0000000..7e820bb
+--- /dev/null
++++ b/docs/evidence/DU-07/hc07-layout-retry-20261217/fix-03-media/du07-hc07-failure-layout-wide-1440.json
+@@ -0,0 +1,26 @@
++{
++  "viewport": {
++    "width": 1440,
++    "height": 700
++  },
++  "boxes": {
++    "status": {
++      "x": 496.390625,
++      "y": 168.5,
++      "width": 634.609375,
++      "height": 21
++    },
++    "message": {
++      "x": 255,
++      "y": 205,
++      "width": 668,
++      "height": 21
++    },
++    "configure": {
++      "x": 931,
++      "y": 205,
++      "width": 200,
++      "height": 40
++    }
++  }
++}
+\ No newline at end of file
+diff --git a/docs/evidence/DU-07/hc07-layout-retry-20261217/fix-03-media/du07-hc07-metrics.json b/docs/evidence/DU-07/hc07-layout-retry-20261217/fix-03-media/du07-hc07-metrics.json
+new file mode 100644
+index 0000000..795f499
+--- /dev/null
++++ b/docs/evidence/DU-07/hc07-layout-retry-20261217/fix-03-media/du07-hc07-metrics.json
+@@ -0,0 +1,59 @@
++{
++  "ffmpeg": "ffmpeg version 9.0.2-full_build-www.gyan.dev Copyright (c) 2000-2026 the FFmpeg developers\r",
++  "previewPath": "C:\\Users\\lpp\\AppData\\Local\\Temp\\opencode\\AIclip-du07-hc07-fix-20261217\\docs\\evidence\\DU-07\\hc07-layout-retry-20261217\\fix-03-media\\du07-hc07-dynamic-preview.mp4",
++  "finalPath": "C:\\Users\\lpp\\AppData\\Local\\Temp\\opencode\\AIclip-du07-hc07-fix-20261217\\docs\\evidence\\DU-07\\hc07-layout-retry-20261217\\fix-03-media\\du07-hc07-dynamic-final.mp4",
++  "previewPackets": {
++    "packetCount": 564,
++    "firstPts": -1024,
++    "lastPts": 575488,
++    "lastDuration": 512,
++    "expectedDiscard": 512,
++    "presentedEnd": 576000
++  },
++  "finalPackets": {
++    "packetCount": 564,
++    "firstPts": -1024,
++    "lastPts": 575488,
++    "lastDuration": 512,
++    "expectedDiscard": 512,
++    "presentedEnd": 576000
++  },
++  "expectedSamples": 576000,
++  "previewSamples": 576000,
++  "finalSamples": 576000,
++  "maxPcmDifference": 0,
++  "previewValidation": {
++    "all_packets_duration_1024": false,
++    "data_packets": 563,
++    "decoded_pcm_sha256": "03087947b9cf89db4bcf68004320b3905f2bcc7ac1adfba2aa3615eefb233d20",
++    "decoded_samples": 576000,
++    "first_pts": -1024,
++    "initial_padding": 1024,
++    "last_discard_padding": 512,
++    "last_packet_duration": 512,
++    "last_packet_duration_mode": "trimmed",
++    "last_pts": 575488,
++    "matches_dsp_aac_decoded_sha256": "03087947b9cf89db4bcf68004320b3905f2bcc7ac1adfba2aa3615eefb233d20",
++    "packet_count": 564,
++    "presented_end_samples": 576000,
++    "pts_contiguous": true
++  },
++  "finalValidation": {
++    "all_packets_duration_1024": false,
++    "data_packets": 563,
++    "decoded_pcm_sha256": "03087947b9cf89db4bcf68004320b3905f2bcc7ac1adfba2aa3615eefb233d20",
++    "decoded_samples": 576000,
++    "first_pts": -1024,
++    "initial_padding": 1024,
++    "last_discard_padding": 512,
++    "last_packet_duration": 512,
++    "last_packet_duration_mode": "trimmed",
++    "last_pts": 575488,
++    "matches_dsp_aac_decoded_sha256": "03087947b9cf89db4bcf68004320b3905f2bcc7ac1adfba2aa3615eefb233d20",
++    "packet_count": 564,
++    "presented_end_samples": 576000,
++    "pts_contiguous": true
++  },
++  "previewAuthorization": "norm-auth-a4714283569e4c88bdf60bc6",
++  "exportAuthorization": "norm-auth-40d29484db8a46f1b97848a3"
++}
+\ No newline at end of file
+diff --git a/docs/evidence/DU-07/hc07-layout-retry-20261217/fix-03-media/du07-hc07-old-artifact-safety.json b/docs/evidence/DU-07/hc07-layout-retry-20261217/fix-03-media/du07-hc07-old-artifact-safety.json
+new file mode 100644
+index 0000000..97b6d5d
+--- /dev/null
++++ b/docs/evidence/DU-07/hc07-layout-retry-20261217/fix-03-media/du07-hc07-old-artifact-safety.json
+@@ -0,0 +1,10 @@
++{
++  "successfulJobId": "267c0271a4674251bd256e9ba7477be9",
++  "failedJobId": "497b55b9eb6449a8bf54d45a0f36c5e3",
++  "artifactId": "2f0f04fdaa3843649f3371e2271c17c3",
++  "lastSuccessArtifactId": "2f0f04fdaa3843649f3371e2271c17c3",
++  "preservedBytes": 315439,
++  "apiDownloadStatus": 200,
++  "deliveryDownloadStatus": 200,
++  "byteIdentical": true
++}
+\ No newline at end of file
+diff --git a/docs/evidence/DU-07/hc07-layout-retry-20261217/fix-03-media/du07-hc07-preview-consent-narrow.json b/docs/evidence/DU-07/hc07-layout-retry-20261217/fix-03-media/du07-hc07-preview-consent-narrow.json
+new file mode 100644
+index 0000000..1886c65
+--- /dev/null
++++ b/docs/evidence/DU-07/hc07-layout-retry-20261217/fix-03-media/du07-hc07-preview-consent-narrow.json
+@@ -0,0 +1,34 @@
++{
++  "viewport": {
++    "width": 360,
++    "height": 640
++  },
++  "dialog": {
++    "x": 21,
++    "y": 0,
++    "width": 318,
++    "height": 384
++  },
++  "body": {
++    "x": 33,
++    "y": 12,
++    "width": 294,
++    "height": 233
++  },
++  "actions": {
++    "x": 33,
++    "y": 253,
++    "width": 294,
++    "height": 119
++  },
++  "dynamic": {
++    "x": 37,
++    "y": 170.125,
++    "width": 13,
++    "height": 42
++  },
++  "horizontal": {
++    "clientWidth": 318,
++    "scrollWidth": 318
++  }
++}
+\ No newline at end of file
+diff --git a/docs/evidence/DU-07/hc07-layout-retry-20261217/fix-03-media/du07-hc07-preview-consent-narrow.png b/docs/evidence/DU-07/hc07-layout-retry-20261217/fix-03-media/du07-hc07-preview-consent-narrow.png
+new file mode 100644
+index 0000000..6bb04d4
+Binary files /dev/null and b/docs/evidence/DU-07/hc07-layout-retry-20261217/fix-03-media/du07-hc07-preview-consent-narrow.png differ
+diff --git a/docs/evidence/DU-07/hc07-layout-retry-20261217/fix-03-media/du07-hc07-preview-protected-scope-narrow.png b/docs/evidence/DU-07/hc07-layout-retry-20261217/fix-03-media/du07-hc07-preview-protected-scope-narrow.png
+new file mode 100644
+index 0000000..8dae0c3
+Binary files /dev/null and b/docs/evidence/DU-07/hc07-layout-retry-20261217/fix-03-media/du07-hc07-preview-protected-scope-narrow.png differ
+diff --git a/docs/evidence/DU-07/hc07-layout-retry-20261217/human.md b/docs/evidence/DU-07/hc07-layout-retry-20261217/human.md
+new file mode 100644
+index 0000000..6411a7d
+--- /dev/null
++++ b/docs/evidence/DU-07/hc07-layout-retry-20261217/human.md
+@@ -0,0 +1,29 @@
++# DU-07 · HC-07 同关卡复验记录（布局与失败恢复）
++
++状态：**组员本轮明确“暂未通过”，返回 DU-07 修复；修复后的 HC-07 仍待人类复验，未通过、未合并。**
++
++## 人类原始反馈
++
++- PR：#29；复验 Head：`0d6dfab4969c780134db35ac4fe61c71678f2261`。
++- 人类验收者：组员 `yi-1127`。
++- 时间：2026-12-17 13:12:14 UTC。
++- 原文：<https://github.com/Lihaoyang-Young/AIclip/pull/29#issuecomment-7807047803>。
++- 环境：Windows、FFmpeg/FFprobe 9.0.2、Timeline revision 8；两段校园对白、1 秒原声交叉淡化、12 秒配乐、音量 2、默认自动避让。
++- 原文快照：[pr29-comments-before-r2.json](raw/pr29-comments-before-r2.json)。
++
++组员确认通过的部分：预览授权正文、线性保护、刷新后的动态单次授权、低清预览、窄窗口正式导出授权、12 秒预览/成片下载播放与听感音画同步、撤销/重做和设置恢复；AAC 报错不再出现。
++
++本轮三项阻断：
++
++1. 线性增益不足失败后，失败状态和“配置本次归一化许可”按钮被挤压、竖排并重叠。
++2. 失败后直接点击“渲染低清预览”表现为卡住，需要刷新才能重试；要求无需刷新即可重新配置、单次授权和重试。
++3. 开启归一化后导出，在 Edge 1440×700、1100×700 下仅露出浅黄色边缘；面板内高 24px、正文 0，滚动也不能阅读。780×700 正文为 377px。要求补宽窗口正文、勾选及按钮可操作回归。
++
++另要求补验：已有成功成片后，再次导出失败时旧成片仍可下载。
++
++## 修复后状态
++
++- Developer 首红、修复和自动实测：见 [summary.md](summary.md) 与原始日志。
++- 自动 Chromium 回归不代替 Edge 人工复验；合成媒体不代替真实对白/音乐听感。
++- 组员修复后复验、时间及结论：**待填写**。
++- 在组员明确回复“HC-07 验收通过”之前，PR 保持开放，不合并、不自动合并，不进入 DU08。
+diff --git a/docs/evidence/DU-07/hc07-layout-retry-20261217/raw/backend-artifact-authorization-01.log b/docs/evidence/DU-07/hc07-layout-retry-20261217/raw/backend-artifact-authorization-01.log
+new file mode 100644
+index 0000000..31eaa78
+--- /dev/null
++++ b/docs/evidence/DU-07/hc07-layout-retry-20261217/raw/backend-artifact-authorization-01.log
+@@ -0,0 +1,8 @@
++..                                                                       [100%]
++============================== warnings summary ===============================
++..\AIclip-phase3-du05\.venv\Lib\site-packages\fastapi\testclient.py:1
++  C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-phase3-du05\.venv\Lib\site-packages\fastapi\testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.
++    from starlette.testclient import TestClient as TestClient  # noqa
++
++-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
++2 passed, 1 warning in 13.82s
+diff --git a/docs/evidence/DU-07/hc07-layout-retry-20261217/raw/consent-preview-unit-after-01.log b/docs/evidence/DU-07/hc07-layout-retry-20261217/raw/consent-preview-unit-after-01.log
+new file mode 100644
+index 0000000..8e48cef
+--- /dev/null
++++ b/docs/evidence/DU-07/hc07-layout-retry-20261217/raw/consent-preview-unit-after-01.log
+@@ -0,0 +1,13 @@
++
++> aiclip-web@3.0.0-du06 test
++> vitest run src/components/RenderedPreview.test.tsx src/components/NormalizationConsent.test.tsx
++
++
++ RUN  v5.1.2 C:/Users/lpp/AppData/Local/Temp/opencode/AIclip-du07-hc07-fix-20261217/web
++
++
++ Test Files  2 passed (2)
++      Tests  7 passed (7)
++   Start at  21:32:36
++   Duration  2.95s (environment 56%, tests 24%, setup 13%, import 4%, transform 2%)
++
+diff --git a/docs/evidence/DU-07/hc07-layout-retry-20261217/raw/docs-check-after-01.log b/docs/evidence/DU-07/hc07-layout-retry-20261217/raw/docs-check-after-01.log
+new file mode 100644
+index 0000000..0a377b7
+--- /dev/null
++++ b/docs/evidence/DU-07/hc07-layout-retry-20261217/raw/docs-check-after-01.log
+@@ -0,0 +1,4 @@
++本地 Tag 与历史 Git blob：54 项
++需求/验收映射：62 条；DU：14 个
++活动文档相对链接：1122 条
++第三阶段基线、ID 覆盖和链接检查通过。
+diff --git a/docs/evidence/DU-07/hc07-layout-retry-20261217/raw/du07-e2e-cumulative-01.log b/docs/evidence/DU-07/hc07-layout-retry-20261217/raw/du07-e2e-cumulative-01.log
+new file mode 100644
+index 0000000..2241ab2
+--- /dev/null
++++ b/docs/evidence/DU-07/hc07-layout-retry-20261217/raw/du07-e2e-cumulative-01.log
+@@ -0,0 +1,19 @@
++
++> aiclip-web@3.0.0-du06 test:e2e
++> playwright test du07.spec.ts du07-r031.spec.ts du07-hc07.spec.ts --trace retain-on-failure
++
++[WebServer] INFO:     Started server process [32512]
++[WebServer] INFO:     Waiting for application startup.
++[WebServer] INFO:     Application startup complete.
++[WebServer] INFO:     Uvicorn running on http://127.0.0.1:18117 (Press CTRL+C to quit)
++
++Running 3 tests using 1 worker
++
++
++  ok 1 e2e\du07-hc07.spec.ts:153:1 鈥?DU07 HC07 failure retry + wide/narrow consent + dynamic 12s media + old artifact safety (33.1s)
++
++  ok 2 e2e\du07-r031.spec.ts:70:1 鈥?DU07 R031 music ducking + normalization consent/preview/export real path (11.3s)
++
++  ok 3 e2e\du07.spec.ts:82:1 鈥?DU07 GUI audio fades + L/J-cut + crossfade real preview/export/undo (10.6s)
++
++  3 passed (1.2m)
+diff --git a/docs/evidence/DU-07/hc07-layout-retry-20261217/raw/first-red-playwright/error-context.md b/docs/evidence/DU-07/hc07-layout-retry-20261217/raw/first-red-playwright/error-context.md
+new file mode 100644
+index 0000000..59a689c
+--- /dev/null
++++ b/docs/evidence/DU-07/hc07-layout-retry-20261217/raw/first-red-playwright/error-context.md
+@@ -0,0 +1,398 @@
++# Instructions
++
++- Following Playwright test failed.
++- Explain why, be concise, respect Playwright best practices.
++- Provide a snippet of code with the fix, if possible.
++
++# Test info
++
++- Name: du07-hc07.spec.ts >> DU07 HC07 failure retry + wide/narrow consent + dynamic 12s media + old artifact safety
++- Location: e2e\du07-hc07.spec.ts:147:1
++
++# Error details
++
++```
++Error: expect(received).toBeLessThanOrEqual(expected)
++
++Expected: <= 80
++Received:    108
++```
++
++```
++Error: failure details must not overlap reconfiguration
++
++expect(received).toBe(expected) // Object.is equality
++
++Expected: false
++Received: true
++```
++
++```
++Error: expect(locator).toBeVisible() failed
++
++Locator:  locator('.rendered-preview').locator(':scope > p').last()
++Expected: visible
++Received: hidden
++Timeout:  5000ms
++
++Call log:
++  - Expect "toBeVisible" locator('.rendered-preview').locator(':scope > p').last() with timeout 5000ms
++  - waiting for locator('.rendered-preview').locator(':scope > p').last()
++    14 × locator resolved to <p>线性增益不足以达到登记响度/峰值目标，未开启动态限幅；请显式查看风险并单次授权后重试</p>
++       - unexpected value "hidden"
++
++```
++
++```yaml
++- link "跳到工作区":
++  - /url: "#workspace-main"
++- banner:
++  - link "返回 AIclip 项目首页":
++    - /url: /
++    - text: AIclip
++  - link "返回项目首页":
++    - /url: /
++  - strong: DU07 HC07 动态归一化复验
++  - status: 已保存 · revision 10
++  - text: 3.0.0-du06
++  - button "退出登录": 退出
++  - button "收起素材栏" [expanded]
++  - button "收起 AI 助手" [expanded]
++- navigation "创作阶段":
++  - button "01 拍摄规划"
++  - button "02 素材准备"
++  - button "03 智能剪辑"
++  - button "04 成片交付"
++- main:
++  - complementary "素材库":
++    - heading "素材库" [level=2]
++    - text: 2 上传真实 MP4
++    - button "上传真实 MP4"
++    - paragraph: 逐文件校验并保留原始素材；同名文件不会互相覆盖。
++    - text: 上传配乐/音频
++    - button "上传配乐/音频"
++    - text: dialogue-video-12s.mp4 完成
++    - progressbar "dialogue-video-12s.mp4 上传进度"
++    - text: high-crest-music-12s.wav 完成
++    - progressbar "high-crest-music-12s.wav 上传进度"
++    - list "已上传素材":
++      - listitem:
++        - button "dialogue-video-12s.mp4 12.00 秒 · 11 KB 无音轨，将使用合法静音 SHA-256 6dcfb859f0e7…":
++          - strong: dialogue-video-12s.mp4
++          - text: 12.00 秒 · 11 KB 无音轨，将使用合法静音
++          - code: SHA-256 6dcfb859f0e7…
++      - listitem:
++        - button "high-crest-music-12s.wav 12.00 秒 · 2.2 MB 本地配乐/音频 SHA-256 b090b09dbbc9…":
++          - strong: high-crest-music-12s.wav
++          - text: 12.00 秒 · 2.2 MB 本地配乐/音频
++          - code: SHA-256 b090b09dbbc9…
++    - text: 原片只读保存；真实素材始终是作品的主体，AI补充素材会单独标记。
++  - region "智能剪辑":
++    - text: 当前阶段
++    - heading "智能剪辑" [level=1]
++    - text: 渲染预览 · Timeline revision 6
++    - button "渲染低清预览（640×360）"
++    - status: 渲染预览 · failed · revision 6
++    - paragraph: 线性增益不足以达到登记响度/峰值目标，未开启动态限幅；请显式查看风险并单次授权后重试
++    - button "配置本次归一化许可"
++    - text: 渲染预览（避让/归一化以FFmpeg为准） · Timeline revision 6 · 精确音画请用上方低清渲染预览核对（避让/归一化以FFmpeg为准）
++    - region "真实粗剪工作流":
++      - paragraph: 已准备好手动剪辑。可在下方时间轴修改片段、字幕和配乐，完成后导出当前版本。
++  - complementary "AI 剪辑助手":
++    - heading "AI 剪辑助手" [level=2]
++    - text: DU-06 当前上下文 项目 DU07 HC07 动态归一化复验 阶段 智能剪辑 Timeline revision 6 片段 high-crest-music-12s.wav
++    - button "移除上下文：片段 high-crest-music-12s.wav"
++    - text: 轨道 音乐 M1
++    - button "移除上下文：轨道 音乐 M1"
++    - text: 播放位置 00:00.000
++    - button "移除上下文：播放位置"
++    - text: 告诉 AI 想怎么改
++    - textbox "告诉 AI 想怎么改":
++      - /placeholder: 例如：把选中的片段缩短到 0.5 秒
++    - button "发送给 AI" [disabled]
++    - paragraph: AI 只能使用与 GUI 相同的受控编辑命令；不直接写文件、数据库或调用 FFmpeg。
++  - region "多轨时间轴":
++    - heading "多轨时间轴" [level=2]
++    - text: 2 个片段 · Timeline revision 6 · 已保存
++    - button "撤销"
++    - button "重做" [disabled]
++    - button "载入最新"
++    - button "导出当前 Timeline"
++    - button "响度归一化开关": 响度归一化：开启
++    - status: 已更新完整混音响度归一化设置
++    - status: 响度归一化作用于完整最终混音：默认仅线性安全增益；线性不足时不会偷偷开启动态，必须在预览/导出时查看范围并单次确认；开启/关闭本身可被撤销，Agent 覆盖需授权。
++    - text: 选择素材
++    - combobox "选择素材":
++      - option "请选择视频或音频"
++      - option "dialogue-video-12s.mp4（视频）"
++      - option "high-crest-music-12s.wav（音频）" [selected]
++    - button "加入时间轴"
++    - text: 联动规则
++    - combobox "联动规则":
++      - option "保持音画/源字幕联动" [selected]
++      - option "仅编辑当前轨"
++    - text: 删除保留空隙；排序紧密重排；独立音乐和改时字幕不被暗中推动。 轨 / Clip 视频 V1 原声 A1 音乐 M1 字幕 S1 00:00.000 00:03.000 00:06.000 00:09.000 00:12.000
++    - button "视频 V1 dialogue-video-12s.mp4 0.000秒": dialogue-video-12s.mp4 00:00.000 · 12.000s
++    - button "音乐 M1 high-crest-music-12s.wav 0.000秒" [pressed]: high-crest-music-12s.wav 00:00.000 · 12.000s
++    - strong: 音乐 M1 · high-crest-music-12s.wav
++    - code: clip-37114c17565240b2a6649b55
++    - group: 画面效果与关键帧（音量）
++    - text: 保留原片从（秒）
++    - spinbutton "保留原片从（秒）": "0.000"
++    - text: 到（秒）
++    - spinbutton "到（秒）": "12.000"
++    - button "保存裁切"
++    - text: 成片位置（秒）
++    - spinbutton "成片位置（秒）": "0.000"
++    - button "保存位置"
++    - text: 音量（0–4）
++    - spinbutton "音量（0–4）": "2"
++    - checkbox "静音此片段"
++    - text: 静音此片段
++    - button "保存声音"
++    - text: 音频淡入（秒）
++    - spinbutton "音频淡入（秒）": "0.000"
++    - text: 音频淡出（秒）
++    - spinbutton "音频淡出（秒）": "0.000"
++    - button "保存音频淡入淡出"
++    - text: 交叉淡化（秒）
++    - spinbutton "交叉淡化（秒）"
++    - button "与下一段交叉淡化" [disabled]
++    - paragraph: J/L Cut：把“联动规则”设为“仅编辑当前轨”，再用上方成片位置/裁切提前或延后当前音频、延展音尾；画面与字幕不变，音频不得超过素材源区间。
++    - strong: 音乐自动避让（仅影响音乐；检测处理后原声能量/间隙，不识别语义对白，纯静音原声不降低音乐）
++    - checkbox "自动避让开关" [checked]
++    - text: 启用自动避让 阈值 dBFS
++    - spinbutton "自动避让阈值": "-30"
++    - text: 比率
++    - spinbutton "自动避让比率": "4"
++    - text: 起音 ms
++    - spinbutton "自动避让起音": "20"
++    - text: 释放 ms
++    - spinbutton "自动避让释放": "250"
++    - text: 最大衰减 dB
++    - spinbutton "自动避让最大衰减": "12"
++    - button "保存自动避让"
++    - paragraph: 关闭仍保留效果记录与保护；Agent 改参数/删除或改原声侧链需精确授权。
++    - text: 替换为
++    - combobox "替换为":
++      - option "选择同类素材" [selected]
++      - option "high-crest-music-12s.wav"
++    - button "替换片段" [disabled]
++    - button "删除片段"
++    - text: 新字幕
++    - textbox "新字幕":
++      - /placeholder: 输入一句要显示的文字
++    - text: 开始秒
++    - spinbutton "新字幕开始秒": "0.000"
++    - text: 结束秒
++    - spinbutton "新字幕结束秒": "1.000"
++    - button "添加字幕" [disabled]
++- contentinfo: 多轨编辑 · 预览与导出 版本 3.0.0-du06 · 构建 du06-e2e
++```
++
++# Test source
++
++```ts
++  27  |   wav.write("RIFF", 0); wav.writeUInt32LE(36 + dataBytes, 4); wav.write("WAVE", 8);
++  28  |   wav.write("fmt ", 12); wav.writeUInt32LE(16, 16); wav.writeUInt16LE(1, 20);
++  29  |   wav.writeUInt16LE(2, 22); wav.writeUInt32LE(SAMPLE_RATE, 24);
++  30  |   wav.writeUInt32LE(SAMPLE_RATE * 4, 28); wav.writeUInt16LE(4, 32); wav.writeUInt16LE(16, 34);
++  31  |   wav.write("data", 36); wav.writeUInt32LE(dataBytes, 40);
++  32  |   for (let index = 0; index < frames; index++) {
++  33  |     const t = index / SAMPLE_RATE;
++  34  |     const phase = t % 2;
++  35  |     const burst = phase >= 1 && phase < 1.002 ? 1 : 0;
++  36  |     // Volume=2 in the UI makes the effective mix identical to the audited
++  37  |     // 0.005/0.8 dynamic vector without changing any normalization target.
++  38  |     const value = 0.0025 * Math.sin(2 * Math.PI * 440 * t)
++  39  |       + 0.4 * Math.sin(2 * Math.PI * 11000 * t) * burst;
++  40  |     const sample = Math.max(-32768, Math.min(32767, Math.round(value * 32767)));
++  41  |     wav.writeInt16LE(sample, 44 + index * 4);
++  42  |     wav.writeInt16LE(sample, 46 + index * 4);
++  43  |   }
++  44  |   writeFileSync(path, wav);
++  45  |   return path;
++  46  | }
++  47  | 
++  48  | async function workspace(page: Page, pid: string): Promise<any> {
++  49  |   const response = await page.request.get(`/api/projects/${pid}/workspace`);
++  50  |   expect(response.status()).toBe(200);
++  51  |   return response.json();
++  52  | }
++  53  | 
++  54  | function audioPcm(path: string): Float32Array {
++  55  |   const raw = execFileSync("ffmpeg", [
++  56  |     "-v", "error", "-xerror", "-i", path, "-vn", "-ac", "2", "-ar", "48000", "-f", "f32le", "pipe:1",
++  57  |   ], { maxBuffer: 64 * 1024 * 1024 });
++  58  |   return new Float32Array(raw.buffer, raw.byteOffset, Math.floor(raw.byteLength / 4));
++  59  | }
++  60  | 
++  61  | function assertExactAacPackets(path: string): Record<string, unknown> {
++  62  |   const packets = JSON.parse(execFileSync("ffprobe", [
++  63  |     "-v", "error", "-select_streams", "a:0", "-show_packets",
++  64  |     "-show_entries", "packet=pts,duration:packet_side_data=skip_samples,discard_padding",
++  65  |     "-of", "json", path,
++  66  |   ], { encoding: "utf8" })).packets as Array<Record<string, any>>;
++  67  |   const dataPackets = Math.ceil(EXPECTED_SAMPLES / 1024);
++  68  |   const expectedDiscard = dataPackets * 1024 - EXPECTED_SAMPLES;
++  69  |   expect(packets).toHaveLength(dataPackets + 1);
++  70  |   expect(Number(packets[0].pts)).toBe(-1024);
++  71  |   expect(Number(packets[0].duration)).toBe(1024);
++  72  |   expect(Number((packets[0].side_data_list?.[0] ?? {}).skip_samples ?? 0)).toBe(1024);
++  73  |   for (let index = 1; index < packets.length; index++) {
++  74  |     expect(Number(packets[index].pts)).toBe((index - 1) * 1024);
++  75  |     if (index < packets.length - 1) expect(Number(packets[index].duration)).toBe(1024);
++  76  |     const side = packets[index].side_data_list?.[0] ?? {};
++  77  |     expect(Number(side.skip_samples ?? 0)).toBe(0);
++  78  |     expect(Number(side.discard_padding ?? 0)).toBe(index === packets.length - 1 ? expectedDiscard : 0);
++  79  |   }
++  80  |   const last = packets[packets.length - 1];
++  81  |   const lastDuration = Number(last.duration);
++  82  |   expect([1024, 1024 - expectedDiscard]).toContain(lastDuration);
++  83  |   const presentedEnd = Number(last.pts) + lastDuration - (lastDuration === 1024 ? expectedDiscard : 0);
++  84  |   expect(presentedEnd).toBe(EXPECTED_SAMPLES);
++  85  |   return { packetCount: packets.length, firstPts: Number(packets[0].pts), lastPts: Number(last.pts),
++  86  |     lastDuration, expectedDiscard, presentedEnd };
++  87  | }
++  88  | 
++  89  | async function expectConsentUsable(page: Page, dialog: Locator, screenshot: string): Promise<void> {
++  90  |   await expect(dialog).toBeVisible();
++  91  |   await dialog.evaluate((element) => element.scrollIntoView({ block: "start" }));
++  92  |   await expect(dialog).toHaveCSS("color", "rgb(30, 41, 59)");
++  93  |   const box = await dialog.boundingBox();
++  94  |   const viewport = page.viewportSize()!;
++  95  |   expect(box).not.toBeNull();
++  96  |   expect(box!.x).toBeGreaterThanOrEqual(0);
++  97  |   expect(box!.x + box!.width).toBeLessThanOrEqual(viewport.width + 1);
++  98  |   expect(box!.y).toBeGreaterThanOrEqual(0);
++  99  |   expect(box!.y + box!.height).toBeLessThanOrEqual(viewport.height + 1);
++  100 |   const horizontal = await dialog.evaluate((element) => ({
++  101 |     clientWidth: element.clientWidth, scrollWidth: element.scrollWidth,
++  102 |   }));
++  103 |   expect(horizontal.scrollWidth).toBeLessThanOrEqual(horizontal.clientWidth + 1);
++  104 |   const body = dialog.locator(".normalization-consent-body");
++  105 |   const bodyBox = await body.boundingBox();
++  106 |   expect.soft(bodyBox!.height, "consent body must retain readable height").toBeGreaterThanOrEqual(96);
++  107 |   const dynamic = dialog.getByLabel("允许本次动态限幅");
++  108 |   await dynamic.scrollIntoViewIfNeeded();
++  109 |   await expect.soft(dynamic, "dynamic checkbox must be reachable inside the consent body").toBeInViewport();
++  110 |   const actions = dialog.locator(".clip-command-row");
++  111 |   await expect(actions).toBeInViewport();
++  112 |   for (const button of await dialog.getByRole("button").all()) {
++  113 |     await expect(button).toBeInViewport();
++  114 |     const rect = await button.boundingBox();
++  115 |     expect(rect!.width).toBeGreaterThanOrEqual(80);
++  116 |     expect(rect!.height).toBeLessThanOrEqual(80);
++  117 |     await expect(button).toHaveCSS("writing-mode", "horizontal-tb");
++  118 |   }
++  119 |   await page.screenshot({ path: screenshot });
++  120 | }
++  121 | 
++  122 | async function expectFailureLayoutUsable(page: Page, rendered: Locator, metricsPath: string): Promise<void> {
++  123 |   const configure = rendered.getByRole("button", { name: "配置本次归一化许可" });
++  124 |   const status = rendered.getByRole("status");
++  125 |   const message = rendered.locator(":scope > p").last();
++  126 |   await expect(configure).toBeVisible();
++> 127 |   await expect(message).toBeVisible();
++      |                         ^ Error: expect(locator).toBeVisible() failed
++  128 |   await configure.scrollIntoViewIfNeeded();
++  129 |   const boxes = {
++  130 |     status: await status.boundingBox(),
++  131 |     message: await message.boundingBox(),
++  132 |     configure: await configure.boundingBox(),
++  133 |   };
++  134 |   writeFileSync(metricsPath, JSON.stringify({ viewport: page.viewportSize(), boxes }, null, 2));
++  135 |   expect.soft(boxes.status!.width, "failed status must not collapse to a vertical strip").toBeGreaterThanOrEqual(200);
++  136 |   expect.soft(boxes.configure!.width, "reconfiguration action must not collapse to a vertical strip").toBeGreaterThanOrEqual(200);
++  137 |   expect.soft(boxes.configure!.height).toBeLessThanOrEqual(80);
++  138 |   expect.soft(boxes.message!.width, "failure details must retain usable width").toBeGreaterThanOrEqual(200);
++  139 |   const overlaps = (left: { y: number; height: number }, right: { y: number; height: number }) =>
++  140 |     left.y < right.y + right.height && right.y < left.y + left.height;
++  141 |   expect.soft(overlaps(boxes.message!, boxes.configure!), "failure details must not overlap reconfiguration").toBe(false);
++  142 |   expect.soft(overlaps(boxes.status!, boxes.configure!), "failed status must not overlap reconfiguration").toBe(false);
++  143 |   await expect(configure).toBeInViewport();
++  144 |   await expect(configure).toHaveCSS("writing-mode", "horizontal-tb");
++  145 | }
++  146 | 
++  147 | test("DU07 HC07 failure retry + wide/narrow consent + dynamic 12s media + old artifact safety", async ({ page }, testInfo) => {
++  148 |   test.setTimeout(420_000);
++  149 |   await page.setViewportSize({ width: 1440, height: 700 });
++  150 |   const directory = mkdtempSync(join(tmpdir(), "aiclip-du07-hc07-e2e-"));
++  151 |   const mediaDirectory = process.env.AICLIP_DU07_E2E_MEDIA_DIR ?? join(directory, "media");
++  152 |   mkdirSync(mediaDirectory, { recursive: true });
++  153 |   const video = videoFixture(directory);
++  154 |   const music = highCrestWav(directory);
++  155 |   await registerUser(page, `du07hc07-${crypto.randomUUID().slice(0, 8)}`);
++  156 |   await createProject(page, "DU07 HC07 动态归一化复验", "assets");
++  157 |   const pid = /\/projects\/([^/]+)\//.exec(page.url())![1];
++  158 |   await page.getByLabel("上传真实 MP4", { exact: true }).setInputFiles(video);
++  159 |   await expect(page.getByRole("button", { name: /dialogue-video-12s\.mp4/ })).toBeVisible({ timeout: 30_000 });
++  160 |   await page.getByLabel("上传配乐/音频", { exact: true }).setInputFiles(music);
++  161 |   await expect(page.getByRole("button", { name: /high-crest-music-12s\.wav/ })).toBeVisible({ timeout: 30_000 });
++  162 |   await page.getByRole("navigation", { name: "创作阶段" }).getByRole("button", { name: /智能剪辑/ }).click();
++  163 |   for (const [label, revision] of [["dialogue-video-12s.mp4（视频）", 2], ["high-crest-music-12s.wav（音频）", 3]] as const) {
++  164 |     await page.getByLabel("选择素材").selectOption({ label });
++  165 |     await page.getByRole("button", { name: "加入时间轴" }).click();
++  166 |     await expect(page.locator(".timeline-toolbar")).toContainText(`Timeline revision ${revision}`);
++  167 |   }
++  168 |   await page.getByRole("button", { name: /音乐 M1 high-crest-music-12s\.wav/ }).click();
++  169 |   await page.getByLabel("音量（0–4）").fill("2");
++  170 |   await page.getByRole("button", { name: "保存声音" }).click();
++  171 |   await expect.poll(async () => (await workspace(page, pid)).timeline.revision).toBe(4);
++  172 |   await page.getByLabel("自动避让开关").check();
++  173 |   await page.getByRole("button", { name: "保存自动避让" }).click();
++  174 |   await expect.poll(async () => (await workspace(page, pid)).timeline.revision).toBe(5);
++  175 |   const musicClip = (await workspace(page, pid)).timeline.tracks.find((t: any) => t.role === "music").clips[0];
++  176 |   await page.getByRole("button", { name: "响度归一化开关" }).click();
++  177 |   await expect.poll(async () => (await workspace(page, pid)).timeline.revision).toBe(6);
++  178 | 
++  179 |   // Reproduce the intentional linear-only denial and measure every reported
++  180 |   // failure-layout viewport before attempting a direct, no-reload retry.
++  181 |   await page.getByRole("button", { name: "渲染低清预览（640×360）" }).click();
++  182 |   let dialog = page.getByRole("dialog", { name: "归一化单次许可范围" });
++  183 |   await expect(dialog).toBeVisible();
++  184 |   await dialog.locator(".clip-command-row").getByRole("button", { name: /确认/ }).click();
++  185 |   await expect.poll(async () => (await workspace(page, pid)).jobs.find((j: any) => j.type === "timeline_preview")?.status,
++  186 |     { timeout: 120_000 }).toBe("failed");
++  187 |   let state = await workspace(page, pid);
++  188 |   const deniedPreview = state.jobs.find((j: any) => j.type === "timeline_preview");
++  189 |   expect(deniedPreview.error_code).toBe("normalization_dynamic_authorization_required");
++  190 |   const deniedPreviewId = deniedPreview.job_id as string;
++  191 |   const rendered = page.locator(".rendered-preview");
++  192 |   for (const [name, width, height] of [["wide-1440", 1440, 700], ["wide-1100", 1100, 700], ["narrow-360", 360, 640]] as const) {
++  193 |     await page.setViewportSize({ width, height });
++  194 |     await expectFailureLayoutUsable(page, rendered, join(mediaDirectory, `du07-hc07-failure-layout-${name}.json`));
++  195 |     await page.screenshot({ path: join(mediaDirectory, `du07-hc07-failed-${name}.png`) });
++  196 |   }
++  197 | 
++  198 |   // HC07 specifically requires the primary render action to recover directly;
++  199 |   // do not use the separate configure shortcut or reload the page here.
++  200 |   await page.getByRole("button", { name: "渲染低清预览（640×360）" }).click();
++  201 |   dialog = page.getByRole("dialog", { name: "归一化单次许可范围" });
++  202 |   await expect(dialog).toBeVisible();
++  203 |   await expect(dialog.getByRole("button", { name: /确认/ })).toBeEnabled();
++  204 |   await dialog.getByLabel("允许本次动态限幅").check();
++  205 |   await expect(dialog).toContainText(musicClip.id);
++  206 |   await expect(dialog).toContainText("volume");
++  207 |   await expect(dialog).toContainText("effects.ducking.enabled");
++  208 |   await expect(dialog.getByRole("button", { name: "确认范围并授权本次处理" })).toBeEnabled();
++  209 |   await expectConsentUsable(page, dialog, join(mediaDirectory, "du07-hc07-preview-consent-narrow.png"));
++  210 |   const protectedScope = dialog.getByRole("alert").filter({ hasText: "受保护音频片段" });
++  211 |   await protectedScope.scrollIntoViewIfNeeded();
++  212 |   await expect(protectedScope).toBeInViewport();
++  213 |   await expect(dialog.getByRole("button", { name: "确认范围并授权本次处理" })).toBeInViewport();
++  214 |   await page.screenshot({ path: join(mediaDirectory, "du07-hc07-preview-protected-scope-narrow.png") });
++  215 |   await dialog.getByRole("button", { name: "确认范围并授权本次处理" }).click();
++  216 |   await expect.poll(async () => (await workspace(page, pid)).jobs
++  217 |     .find((j: any) => j.type === "timeline_preview" && j.job_id !== deniedPreviewId)?.status, { timeout: 120_000 })
++  218 |     .toMatch(/^(succeeded|failed|cancelled|interrupted)$/);
++  219 |   state = await workspace(page, pid);
++  220 |   const previewJob = state.jobs.find((j: any) => j.type === "timeline_preview" && j.job_id !== deniedPreviewId);
++  221 |   expect(previewJob.status).toBe("succeeded");
++  222 |   await expect(page.getByLabel("FFmpeg低清渲染预览")).toBeVisible({ timeout: 5_000 });
++  223 |   expect(previewJob.result.normalization.mode).toBe("bounded_dynamic_crest");
++  224 |   expect(previewJob.result.normalization.final_validation.decoded_samples).toBe(EXPECTED_SAMPLES);
++  225 |   expect(previewJob.result.normalization.final_validation.presented_end_samples).toBe(EXPECTED_SAMPLES);
++  226 |   expect([512, 1024]).toContain(previewJob.result.normalization.final_validation.last_packet_duration);
++  227 |   const previewArtifact = state.preview_artifacts.find((a: any) => a.job_id === previewJob.job_id);
++```
+\ No newline at end of file
+diff --git a/docs/evidence/DU-07/hc07-layout-retry-20261217/raw/first-red-playwright/test-failed-1.png b/docs/evidence/DU-07/hc07-layout-retry-20261217/raw/first-red-playwright/test-failed-1.png
+new file mode 100644
+index 0000000..6bd71ef
+Binary files /dev/null and b/docs/evidence/DU-07/hc07-layout-retry-20261217/raw/first-red-playwright/test-failed-1.png differ
+diff --git a/docs/evidence/DU-07/hc07-layout-retry-20261217/raw/first-red-playwright/trace.zip b/docs/evidence/DU-07/hc07-layout-retry-20261217/raw/first-red-playwright/trace.zip
+new file mode 100644
+index 0000000..1cd4022
+Binary files /dev/null and b/docs/evidence/DU-07/hc07-layout-retry-20261217/raw/first-red-playwright/trace.zip differ
+diff --git a/docs/evidence/DU-07/hc07-layout-retry-20261217/raw/hc07-r2-e2e-first-red-01.log b/docs/evidence/DU-07/hc07-layout-retry-20261217/raw/hc07-r2-e2e-first-red-01.log
+new file mode 100644
+index 0000000..460ee60
+--- /dev/null
++++ b/docs/evidence/DU-07/hc07-layout-retry-20261217/raw/hc07-r2-e2e-first-red-01.log
+@@ -0,0 +1,68 @@
++
++> aiclip-web@3.0.0-du06 test:e2e
++> playwright test --grep failure retry --trace retain-on-failure
++
++[WebServer] Traceback (most recent call last):
++[WebServer]   File "<frozen runpy>", line 203, in _run_module_as_main
++[WebServer]   File "<frozen runpy>", line 88, in _run_code
++[WebServer]   File "C:\Users\lpp\AppData\Local\Packages\PythonSoftwareFoundation.Python.3.13_qbz5n2kfra8p0\LocalCache\local-packages\Python313\site-packages\uvicorn\__main__.py", line 4, in <module>
++[WebServer]     uvicorn.main()
++[WebServer]     ~~~~~~~~~~~~^^
++[WebServer]   File "C:\Users\lpp\AppData\Local\Packages\PythonSoftwareFoundation.Python.3.13_qbz5n2kfra8p0\LocalCache\local-packages\Python313\site-packages\click\core.py", line 1631, in __call__
++[WebServer]     return self.main(*args, **kwargs)
++[WebServer]            ~~~~~~~~~^^^^^^^^^^^^^^^^^
++[WebServer]   File "C:\Users\lpp\AppData\Local\Packages\PythonSoftwareFoundation.Python.3.13_qbz5n2kfra8p0\LocalCache\local-packages\Python313\site-packages\click\core.py", line 1552, in main
++[WebServer]     rv = self.invoke(ctx)
++[WebServer]   File "C:\Users\lpp\AppData\Local\Packages\PythonSoftwareFoundation.Python.3.13_qbz5n2kfra8p0\LocalCache\local-packages\Python313\site-packages\click\core.py", line 1415, in invoke
++[WebServer]     return ctx.invoke(self.callback, **ctx.params)
++[WebServer]            ~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
++[WebServer]   File "C:\Users\lpp\AppData\Local\Packages\PythonSoftwareFoundation.Python.3.13_qbz5n2kfra8p0\LocalCache\local-packages\Python313\site-packages\click\core.py", line 910, in invoke
++[WebServer]     return callback(*args, **kwargs)
++[WebServer]   File "C:\Users\lpp\AppData\Local\Packages\PythonSoftwareFoundation.Python.3.13_qbz5n2kfra8p0\LocalCache\local-packages\Python313\site-packages\uvicorn\main.py", line 448, in main
++[WebServer]     run(
++[WebServer]     ~~~^
++[WebServer]         app,
++[WebServer]         ^^^^
++[WebServer]     ...<49 lines>...
++[WebServer]         reset_contextvars=reset_contextvars,
++[WebServer]         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
++[WebServer]     )
++[WebServer]     ^
++[WebServer]   File "C:\Users\lpp\AppData\Local\Packages\PythonSoftwareFoundation.Python.3.13_qbz5n2kfra8p0\LocalCache\local-packages\Python313\site-packages\uvicorn\main.py", line 620, in run
++[WebServer]     config.load_app()
++[WebServer]     ~~~~~~~~~~~~~~~^^
++[WebServer]   File "C:\Users\lpp\AppData\Local\Packages\PythonSoftwareFoundation.Python.3.13_qbz5n2kfra8p0\LocalCache\local-packages\Python313\site-packages\uvicorn\config.py", line 434, in load_app
++[WebServer]     return import_from_string(self.app)
++[WebServer]   File "C:\Users\lpp\AppData\Local\Packages\PythonSoftwareFoundation.Python.3.13_qbz5n2kfra8p0\LocalCache\local-packages\Python313\site-packages\uvicorn\importer.py", line 19, in import_from_string
++[WebServer]     module = importlib.import_module(module_str)
++[WebServer]   File "C:\Program Files\WindowsApps\PythonSoftwareFoundation.Python.3.13_3.13.3824.0_x64__qbz5n2kfra8p0\Lib\importlib\__init__.py", line 88, in import_module
++[WebServer]     return _bootstrap._gcd_import(name[level:], package, level)
++[WebServer]            ~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
++[WebServer]   File "<frozen importlib._bootstrap>", line 1395, in _gcd_import
++[WebServer]   File "<frozen importlib._bootstrap>", line 1360, in _find_and_load
++[WebServer]   File "<frozen importlib._bootstrap>", line 1310, in _find_and_load_unlocked
++[WebServer]   File "<frozen importlib._bootstrap>", line 488, in _call_with_frames_removed
++[WebServer]   File "<frozen importlib._bootstrap>", line 1395, in _gcd_import
++[WebServer]   File "<frozen importlib._bootstrap>", line 1360, in _find_and_load
++[WebServer]   File "<frozen importlib._bootstrap>", line 1331, in _find_and_load_unlocked
++[WebServer]   File "<frozen importlib._bootstrap>", line 935, in _load_unlocked
++[WebServer]   File "<frozen importlib._bootstrap_external>", line 1023, in exec_module
++[WebServer]   File "<frozen importlib._bootstrap>", line 488, in _call_with_frames_removed
++[WebServer]   File "C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-du07-hc07-fix-20261217\server\__init__.py", line 8, in <module>
++[WebServer]     from server.app import create_app
++[WebServer]   File "C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-du07-hc07-fix-20261217\server\app.py", line 1135, in <module>
++[WebServer]     app: FastAPI = create_app()
++[WebServer]                    ~~~~~~~~~~^^
++[WebServer]   File "C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-du07-hc07-fix-20261217\server\app.py", line 529, in create_app
++[WebServer]     @app.post(
++[WebServer]      ~~~~~~~~^
++[WebServer]         "/api/projects/{project_id}/assets",
++[WebServer]         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
++[WebServer]     ...<25 lines>...
++[WebServer]         },
++[WebServer]         ^^
++[WebServer]     )
++[WebServer]     ^
++[WebServer] TypeError: FastAPI.post() got an unexpected keyword argument 'max_body_size'
++Error: Process from config.webServer was not able to start. Exit code: 1
++
+diff --git a/docs/evidence/DU-07/hc07-layout-retry-20261217/raw/hc07-r2-e2e-first-red-02.log b/docs/evidence/DU-07/hc07-layout-retry-20261217/raw/hc07-r2-e2e-first-red-02.log
+new file mode 100644
+index 0000000..84e028f
+--- /dev/null
++++ b/docs/evidence/DU-07/hc07-layout-retry-20261217/raw/hc07-r2-e2e-first-red-02.log
+@@ -0,0 +1,88 @@
++
++> aiclip-web@3.0.0-du06 test:e2e
++> playwright test --grep failure retry --trace retain-on-failure
++
++[WebServer] INFO:     Started server process [15108]
++[WebServer] INFO:     Waiting for application startup.
++[WebServer] INFO:     Application startup complete.
++[WebServer] INFO:     Uvicorn running on http://127.0.0.1:18113 (Press CTRL+C to quit)
++
++Running 1 test using 1 worker
++
++  x  1 e2e\du07-hc07.spec.ts:147:1 鈥?DU07 HC07 failure retry + wide/narrow consent + dynamic 12s media + old artifact safety (10.9s)
++
++
++  1) e2e\du07-hc07.spec.ts:147:1 鈥?DU07 HC07 failure retry + wide/narrow consent + dynamic 12s media + old artifact safety 
++
++    Error: expect(received).toBeLessThanOrEqual(expected)
++
++    Expected: <= 80
++    Received:    108
++
++      135 |   expect.soft(boxes.status!.width, "failed status must not collapse to a vertical strip").toBeGreaterThanOrEqual(200);
++      136 |   expect.soft(boxes.configure!.width, "reconfiguration action must not collapse to a vertical strip").toBeGreaterThanOrEqual(200);
++    > 137 |   expect.soft(boxes.configure!.height).toBeLessThanOrEqual(80);
++          |                                        ^
++      138 |   expect.soft(boxes.message!.width, "failure details must retain usable width").toBeGreaterThanOrEqual(200);
++      139 |   const overlaps = (left: { y: number; height: number }, right: { y: number; height: number }) =>
++      140 |     left.y < right.y + right.height && right.y < left.y + left.height;
++        at expectFailureLayoutUsable (C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-du07-hc07-fix-20261217\web\e2e\du07-hc07.spec.ts:137:40)
++        at C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-du07-hc07-fix-20261217\web\e2e\du07-hc07.spec.ts:194:5
++
++    Error: failure details must not overlap reconfiguration
++
++    expect(received).toBe(expected) // Object.is equality
++
++    Expected: false
++    Received: true
++
++      139 |   const overlaps = (left: { y: number; height: number }, right: { y: number; height: number }) =>
++      140 |     left.y < right.y + right.height && right.y < left.y + left.height;
++    > 141 |   expect.soft(overlaps(boxes.message!, boxes.configure!), "failure details must not overlap reconfiguration").toBe(false);
++          |                                                                                                               ^
++      142 |   expect.soft(overlaps(boxes.status!, boxes.configure!), "failed status must not overlap reconfiguration").toBe(false);
++      143 |   await expect(configure).toBeInViewport();
++      144 |   await expect(configure).toHaveCSS("writing-mode", "horizontal-tb");
++        at expectFailureLayoutUsable (C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-du07-hc07-fix-20261217\web\e2e\du07-hc07.spec.ts:141:111)
++        at C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-du07-hc07-fix-20261217\web\e2e\du07-hc07.spec.ts:194:5
++
++    Error: expect(locator).toBeVisible() failed
++
++    Locator:  locator('.rendered-preview').locator(':scope > p').last()
++    Expected: visible
++    Received: hidden
++    Timeout:  5000ms
++
++    Call log:
++      - Expect "toBeVisible" locator('.rendered-preview').locator(':scope > p').last() with timeout 5000ms
++      - waiting for locator('.rendered-preview').locator(':scope > p').last()
++        14 脳 locator resolved to <p>绾挎€у鐩婁笉瓒充互杈惧埌鐧昏鍝嶅害/宄板€肩洰鏍囷紝鏈紑鍚姩鎬侀檺骞咃紱璇锋樉寮忔煡鐪嬮闄╁苟鍗曟鎺堟潈鍚庨噸璇?/p>
++           - unexpected value "hidden"
++
++
++      125 |   const message = rendered.locator(":scope > p").last();
++      126 |   await expect(configure).toBeVisible();
++    > 127 |   await expect(message).toBeVisible();
++          |                         ^
++      128 |   await configure.scrollIntoViewIfNeeded();
++      129 |   const boxes = {
++      130 |     status: await status.boundingBox(),
++        at expectFailureLayoutUsable (C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-du07-hc07-fix-20261217\web\e2e\du07-hc07.spec.ts:127:25)
++        at C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-du07-hc07-fix-20261217\web\e2e\du07-hc07.spec.ts:194:5
++
++    attachment #1: screenshot (image/png) 鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€
++    test-results\du07-hc07-DU07-HC07-failur-d0e53-s-media-old-artifact-safety\test-failed-1.png
++    鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€
++
++    Error Context: test-results\du07-hc07-DU07-HC07-failur-d0e53-s-media-old-artifact-safety\error-context.md
++
++    attachment #3: trace (application/zip) 鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€
++    test-results\du07-hc07-DU07-HC07-failur-d0e53-s-media-old-artifact-safety\trace.zip
++    Usage:
++
++        npx playwright show-trace test-results\du07-hc07-DU07-HC07-failur-d0e53-s-media-old-artifact-safety\trace.zip
++
++    鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€
++
++  1 failed
++    e2e\du07-hc07.spec.ts:147:1 鈥?DU07 HC07 failure retry + wide/narrow consent + dynamic 12s media + old artifact safety 
+diff --git a/docs/evidence/DU-07/hc07-layout-retry-20261217/raw/hc07-r2-e2e-fix-01.log b/docs/evidence/DU-07/hc07-layout-retry-20261217/raw/hc07-r2-e2e-fix-01.log
+new file mode 100644
+index 0000000..5314e79
+--- /dev/null
++++ b/docs/evidence/DU-07/hc07-layout-retry-20261217/raw/hc07-r2-e2e-fix-01.log
+@@ -0,0 +1,81 @@
++
++> aiclip-web@3.0.0-du06 test:e2e
++> playwright test --grep failure retry --trace retain-on-failure
++
++[WebServer] INFO:     Started server process [15276]
++[WebServer] INFO:     Waiting for application startup.
++[WebServer] INFO:     Application startup complete.
++[WebServer] INFO:     Uvicorn running on http://127.0.0.1:18114 (Press CTRL+C to quit)
++
++Running 1 test using 1 worker
++
++  x  1 e2e\du07-hc07.spec.ts:147:1 鈥?DU07 HC07 failure retry + wide/narrow consent + dynamic 12s media + old artifact safety (17.0s)
++
++
++  1) e2e\du07-hc07.spec.ts:147:1 鈥?DU07 HC07 failure retry + wide/narrow consent + dynamic 12s media + old artifact safety 
++
++    Error: failure details must not overlap reconfiguration
++
++    expect(received).toBe(expected) // Object.is equality
++
++    Expected: false
++    Received: true
++
++      139 |   const overlaps = (left: { y: number; height: number }, right: { y: number; height: number }) =>
++      140 |     left.y < right.y + right.height && right.y < left.y + left.height;
++    > 141 |   expect.soft(overlaps(boxes.message!, boxes.configure!), "failure details must not overlap reconfiguration").toBe(false);
++          |                                                                                                               ^
++      142 |   expect.soft(overlaps(boxes.status!, boxes.configure!), "failed status must not overlap reconfiguration").toBe(false);
++      143 |   await expect(configure).toBeInViewport();
++      144 |   await expect(configure).toHaveCSS("writing-mode", "horizontal-tb");
++        at expectFailureLayoutUsable (C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-du07-hc07-fix-20261217\web\e2e\du07-hc07.spec.ts:141:111)
++        at C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-du07-hc07-fix-20261217\web\e2e\du07-hc07.spec.ts:194:5
++
++    Error: failure details must not overlap reconfiguration
++
++    expect(received).toBe(expected) // Object.is equality
++
++    Expected: false
++    Received: true
++
++      139 |   const overlaps = (left: { y: number; height: number }, right: { y: number; height: number }) =>
++      140 |     left.y < right.y + right.height && right.y < left.y + left.height;
++    > 141 |   expect.soft(overlaps(boxes.message!, boxes.configure!), "failure details must not overlap reconfiguration").toBe(false);
++          |                                                                                                               ^
++      142 |   expect.soft(overlaps(boxes.status!, boxes.configure!), "failed status must not overlap reconfiguration").toBe(false);
++      143 |   await expect(configure).toBeInViewport();
++      144 |   await expect(configure).toHaveCSS("writing-mode", "horizontal-tb");
++        at expectFailureLayoutUsable (C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-du07-hc07-fix-20261217\web\e2e\du07-hc07.spec.ts:141:111)
++        at C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-du07-hc07-fix-20261217\web\e2e\du07-hc07.spec.ts:194:5
++
++    Error: expect(received).toBeLessThanOrEqual(expected)
++
++    Expected: <= 701
++    Received:    701.8125
++
++       97 |   expect(box!.x + box!.width).toBeLessThanOrEqual(viewport.width + 1);
++       98 |   expect(box!.y).toBeGreaterThanOrEqual(0);
++    >  99 |   expect(box!.y + box!.height).toBeLessThanOrEqual(viewport.height + 1);
++          |                                ^
++      100 |   const horizontal = await dialog.evaluate((element) => ({
++      101 |     clientWidth: element.clientWidth, scrollWidth: element.scrollWidth,
++      102 |   }));
++        at expectConsentUsable (C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-du07-hc07-fix-20261217\web\e2e\du07-hc07.spec.ts:99:32)
++        at C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-du07-hc07-fix-20261217\web\e2e\du07-hc07.spec.ts:238:3
++
++    attachment #1: screenshot (image/png) 鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€
++    test-results\du07-hc07-DU07-HC07-failur-d0e53-s-media-old-artifact-safety\test-failed-1.png
++    鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€
++
++    Error Context: test-results\du07-hc07-DU07-HC07-failur-d0e53-s-media-old-artifact-safety\error-context.md
++
++    attachment #3: trace (application/zip) 鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€
++    test-results\du07-hc07-DU07-HC07-failur-d0e53-s-media-old-artifact-safety\trace.zip
++    Usage:
++
++        npx playwright show-trace test-results\du07-hc07-DU07-HC07-failur-d0e53-s-media-old-artifact-safety\trace.zip
++
++    鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€
++
++  1 failed
++    e2e\du07-hc07.spec.ts:147:1 鈥?DU07 HC07 failure retry + wide/narrow consent + dynamic 12s media + old artifact safety 
+diff --git a/docs/evidence/DU-07/hc07-layout-retry-20261217/raw/hc07-r2-e2e-fix-02.log b/docs/evidence/DU-07/hc07-layout-retry-20261217/raw/hc07-r2-e2e-fix-02.log
+new file mode 100644
+index 0000000..8098211
+--- /dev/null
++++ b/docs/evidence/DU-07/hc07-layout-retry-20261217/raw/hc07-r2-e2e-fix-02.log
+@@ -0,0 +1,47 @@
++
++> aiclip-web@3.0.0-du06 test:e2e
++> playwright test --grep failure retry --trace retain-on-failure
++
++[WebServer] INFO:     Started server process [14060]
++[WebServer] INFO:     Waiting for application startup.
++[WebServer] INFO:     Application startup complete.
++[WebServer] INFO:     Uvicorn running on http://127.0.0.1:18115 (Press CTRL+C to quit)
++
++Running 1 test using 1 worker
++
++  x  1 e2e\du07-hc07.spec.ts:153:1 鈥?DU07 HC07 failure retry + wide/narrow consent + dynamic 12s media + old artifact safety (18.3s)
++
++
++  1) e2e\du07-hc07.spec.ts:153:1 鈥?DU07 HC07 failure retry + wide/narrow consent + dynamic 12s media + old artifact safety 
++
++    Error: expect(received).toBeGreaterThanOrEqual(expected)
++
++    Expected: >= 80
++    Received:    40
++
++      117 |     await expect(button).toBeInViewport();
++      118 |     const rect = await button.boundingBox();
++    > 119 |     expect(rect!.width).toBeGreaterThanOrEqual(80);
++          |                         ^
++      120 |     expect(rect!.height).toBeLessThanOrEqual(80);
++      121 |     await expect(button).toHaveCSS("writing-mode", "horizontal-tb");
++      122 |   }
++        at expectConsentUsable (C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-du07-hc07-fix-20261217\web\e2e\du07-hc07.spec.ts:119:25)
++        at C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-du07-hc07-fix-20261217\web\e2e\du07-hc07.spec.ts:244:3
++
++    attachment #1: screenshot (image/png) 鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€
++    test-results\du07-hc07-DU07-HC07-failur-d0e53-s-media-old-artifact-safety\test-failed-1.png
++    鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€
++
++    Error Context: test-results\du07-hc07-DU07-HC07-failur-d0e53-s-media-old-artifact-safety\error-context.md
++
++    attachment #3: trace (application/zip) 鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€
++    test-results\du07-hc07-DU07-HC07-failur-d0e53-s-media-old-artifact-safety\trace.zip
++    Usage:
++
++        npx playwright show-trace test-results\du07-hc07-DU07-HC07-failur-d0e53-s-media-old-artifact-safety\trace.zip
++
++    鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€
++
++  1 failed
++    e2e\du07-hc07.spec.ts:153:1 鈥?DU07 HC07 failure retry + wide/narrow consent + dynamic 12s media + old artifact safety 
+diff --git a/docs/evidence/DU-07/hc07-layout-retry-20261217/raw/hc07-r2-e2e-fix-03.log b/docs/evidence/DU-07/hc07-layout-retry-20261217/raw/hc07-r2-e2e-fix-03.log
+new file mode 100644
+index 0000000..9c640f7
+--- /dev/null
++++ b/docs/evidence/DU-07/hc07-layout-retry-20261217/raw/hc07-r2-e2e-fix-03.log
+@@ -0,0 +1,15 @@
++
++> aiclip-web@3.0.0-du06 test:e2e
++> playwright test --grep failure retry --trace retain-on-failure
++
++[WebServer] INFO:     Started server process [1396]
++[WebServer] INFO:     Waiting for application startup.
++[WebServer] INFO:     Application startup complete.
++[WebServer] INFO:     Uvicorn running on http://127.0.0.1:18116 (Press CTRL+C to quit)
++
++Running 1 test using 1 worker
++
++
++  ok 1 e2e\du07-hc07.spec.ts:153:1 鈥?DU07 HC07 failure retry + wide/narrow consent + dynamic 12s media + old artifact safety (31.8s)
++
++  1 passed (44.1s)
+diff --git a/docs/evidence/DU-07/hc07-layout-retry-20261217/raw/pr29-comments-before-r2.json b/docs/evidence/DU-07/hc07-layout-retry-20261217/raw/pr29-comments-before-r2.json
+new file mode 100644
+index 0000000..b98cd0c
+--- /dev/null
++++ b/docs/evidence/DU-07/hc07-layout-retry-20261217/raw/pr29-comments-before-r2.json
+@@ -0,0 +1 @@
++{"comments":[{"id":"IC_kwDOVwaKfM8AAAAB0UaZdA","author":{"login":"coderabbitai"},"authorAssociation":"NONE","body":"<!-- coderabbit-ai-generated:v1 -->\n\n<!-- This is an auto-generated comment: summarize by coderabbit.ai -->\nReview skipped: 1480 files exceed the limit of 150\n\n<!-- walkthrough_start -->\n\n## Walkthrough\n\n> [!WARNING]\n> Review details and warnings were omitted to fit the comment limit.\n\n<!-- walkthrough_end -->","createdAt":"2026-12-17T12:32:23Z","includesCreatedEdit":false,"isMinimized":false,"minimizedReason":"","reactionGroups":[],"url":"https://github.com/Lihaoyang-Young/AIclip/pull/29#issuecomment-7806032244","viewerDidAuthor":false},{"id":"IC_kwDOVwaKfM8AAAAB0UwWrA","author":{"login":"LYY-p-nex"},"authorAssociation":"COLLABORATOR","body":"## 完整远端 CI 已通过，申请继续 HC-07 人工复验\n\n成功Run：<https://github.com/Lihaoyang-Young/AIclip/actions/runs/50053531444>，明确绑定当前Head `0d6dfab4969c780134db35ac4fe61c71678f2261`。\n\n- 后端：**629 passed / 32 skipped / 0 failed**（462.88s）\n- 前端：**21 files / 124 tests passed**，typecheck/build通过\n- Chromium：**31 passed**（2.8m），含新增HC07窄窗口动态路径\n- OpenAPI 33 paths、生成TS一致及文档/历史检查通过\n- PR状态：OPEN、CLEAN / MERGEABLE；未合并、未开启自动合并\n\nWindows 9.0.2本地复测及独立Review链接见PR正文。AAC末包两种合法形态、非法反例、12秒动态preview/export、授权单次消费、旧产物保护和窄窗口截图均有原始证据。\n\n请按[HC07复验指南](https://github.com/Lihaoyang-Young/AIclip/blob/fix/phase3-du07-hc07-aac-consent-20261217/docs/evidence/DU-07/hc07-aac-consent-20261217/HC07_RECHECK_20261217.md)体验真实对白/音乐，并在本PR明确回复：\n\n- **“HC-07验收通过”**；或\n- **“HC-07不通过”＋时间、素材类型、revision、问题与截图**。\n\n当前HC07仍未由人类签通过；CI/AI不代签听感与创作质量。请继续保持PR开放，不合并或自动合并。\n","createdAt":"2026-12-17T12:46:41Z","includesCreatedEdit":false,"isMinimized":false,"minimizedReason":"","reactionGroups":[],"url":"https://github.com/Lihaoyang-Young/AIclip/pull/29#issuecomment-7806391980","viewerDidAuthor":true},{"id":"IC_kwDOVwaKfM8AAAAB0VYYew","author":{"login":"yi-1127"},"authorAssociation":"COLLABORATOR","body":"@LYY-p-nex **HC-07 本轮复验暂未通过，请先保持 PR 开放，不要合并或开启自动合并。**\n\n复验版本 `0d6dfab`，Windows、FFmpeg / FFprobe 9.0.2，Timeline revision 8。两段校园对白视频、1 秒原声交叉淡化、12 秒配乐、音量 2、默认自动避让。\n\n**已通过**：预览授权正文可读，线性保护正常。刷新后单次授权动态限幅，低清预览成功，未再出现 AAC 报错。缩窄窗口后可单独授权正式导出。预览和成片均为 12 秒，下载播放、听感和音画同步正常。撤销、重做及刷新后设置恢复正常。\n\n**请修复以下三项交互问题：**\n\n1. 不勾选动态限幅，申请线性归一化预览。触发线性增益不足提示后，右侧失败状态文字和「配置本次归一化许可」按钮仍挤成竖排并重叠。请保证状态和操作区有足够空间，必要时分行显示。\n2. 上述失败后，用户直接再点「渲染低清预览」时界面卡住，刷新页面后才可重试。请排查失败后的交互状态，确保无需刷新即可重新配置、单次授权和重试。\n3. 归一化开启时点「导出当前 Timeline」，宽窗口下只露出浅黄色边缘，滚动也看不到授权正文。Edge 实测 1440×700 和 1100×700 下，许可面板内高仅 24px，正文高度 0；780×700 下正文恢复至 377px。请检查时间轴纵向布局对面板的压缩，并补充宽窗口下正文可读、勾选和确认按钮可操作的回归测试。\n\n另有一项人工验证待补：已有成功成片后，再次导出失败时旧成片能否继续下载。请在修复后回复最新提交和 CI 链接，方便继续复验。等我明确回复「HC-07 验收通过」后再合并。","createdAt":"2026-12-17T13:12:14Z","includesCreatedEdit":false,"isMinimized":false,"minimizedReason":"","reactionGroups":[],"url":"https://github.com/Lihaoyang-Young/AIclip/pull/29#issuecomment-7807047803","viewerDidAuthor":false}]}
+diff --git a/docs/evidence/DU-07/hc07-layout-retry-20261217/raw/rendered-preview-unit-before-01.log b/docs/evidence/DU-07/hc07-layout-retry-20261217/raw/rendered-preview-unit-before-01.log
+new file mode 100644
+index 0000000..6cd7c10
+--- /dev/null
++++ b/docs/evidence/DU-07/hc07-layout-retry-20261217/raw/rendered-preview-unit-before-01.log
+@@ -0,0 +1,13 @@
++
++> aiclip-web@3.0.0-du06 test
++> vitest run src/components/RenderedPreview.test.tsx
++
++
++ RUN  v5.1.2 C:/Users/lpp/AppData/Local/Temp/opencode/AIclip-du07-hc07-fix-20261217/web
++
++
++ Test Files  1 passed (1)
++      Tests  4 passed (4)
++   Start at  21:30:19
++   Duration  2.78s (environment 51%, tests 34%, setup 12%, transform 2%, import 1%)
++
+diff --git a/docs/evidence/DU-07/hc07-layout-retry-20261217/raw/typecheck-after-layout-01.log b/docs/evidence/DU-07/hc07-layout-retry-20261217/raw/typecheck-after-layout-01.log
+new file mode 100644
+index 0000000..cfba6ce
+--- /dev/null
++++ b/docs/evidence/DU-07/hc07-layout-retry-20261217/raw/typecheck-after-layout-01.log
+@@ -0,0 +1,4 @@
++
++> aiclip-web@3.0.0-du06 typecheck
++> tsc --noEmit
++
+diff --git a/docs/evidence/DU-07/hc07-layout-retry-20261217/raw/web-check-after-01.log b/docs/evidence/DU-07/hc07-layout-retry-20261217/raw/web-check-after-01.log
+new file mode 100644
+index 0000000..8e19e92
+--- /dev/null
++++ b/docs/evidence/DU-07/hc07-layout-retry-20261217/raw/web-check-after-01.log
+@@ -0,0 +1,39 @@
++
++> aiclip-web@3.0.0-du06 check
++> npm run typecheck && npm run test && npm run build
++
++
++> aiclip-web@3.0.0-du06 typecheck
++> tsc --noEmit
++
++
++> aiclip-web@3.0.0-du06 test
++> vitest run
++
++
++ RUN  v5.1.2 C:/Users/lpp/AppData/Local/Temp/opencode/AIclip-du07-hc07-fix-20261217/web
++
++
++ Test Files  21 passed (21)
++      Tests  125 passed (125)
++   Start at  21:38:05
++   Duration  8.47s (environment 53%, tests 29%, setup 13%, import 5%, transform 1%)
++
++Environment  jsdom was created 21 times 路 38.93s total, 53% of tracked time
++             create it once per worker with pool: 'vmThreads' (keeps per-file isolation) or isolate: false (shares it across files)
++             learn more: https://vitest.dev/guide/improving-performance#test-environments
++
++
++> aiclip-web@3.0.0-du06 build
++> tsc --noEmit && vite build
++
++[36mvite v8.4.2 [32mbuilding client environment for production...[36m[39m
++transforming...
++鉁?2240 modules transformed.
++rendering chunks...
++computing gzip size...
++dist/index.html                   0.54 kB 鈹?gzip:   0.37 kB
++dist/assets/index-DvP1oIpc.css   46.80 kB 鈹?gzip:  10.27 kB
++dist/assets/index-DUG1XMk-.js   421.20 kB 鈹?gzip: 128.91 kB
++
++[32m鉁?built in 626ms[39m
+diff --git a/docs/evidence/DU-07/hc07-layout-retry-20261217/summary.md b/docs/evidence/DU-07/hc07-layout-retry-20261217/summary.md
+new file mode 100644
+index 0000000..04cc35e
+--- /dev/null
++++ b/docs/evidence/DU-07/hc07-layout-retry-20261217/summary.md
+@@ -0,0 +1,58 @@
++# DU07 HC-07 同关卡修复：失败布局、直接重试与宽屏导出许可
++
++状态：**Developer 修复与本地验证已完成；独立 Reviewer、最终远端 CI 和组员 HC-07 复验均未签通过。PR29 保持开放，不合并。**
++
++## 固定对象与范围
++
++- 基线及人类复验 Head：`0d6dfab4969c780134db35ac4fe61c71678f2261`。
++- 固定产品/正式测试提交：`0bb829965762f821917a2e696f8d33636e708191`；相对基线仅 5 个前端产品/测试文件变化。
++- 人类原始反馈与三项阻断见 [human.md](human.md)。
++- 仅处理同一 HC-07 的预览失败布局、失败后无需刷新重试、宽屏导出许可和旧成功成片保护。
++- 不修改 DSP/封装算法、响度目标、AAC 精确末包契约、OpenAPI、授权 purpose/token 单次语义；不进入 DU08/09/10。
++
++## 首红证据
++
++在修改产品前扩展 `web/e2e/du07-hc07.spec.ts`，以真实本地服务、Worker、Chromium 和 Windows FFmpeg 9.0.2 运行：
++
++- `raw/hc07-r2-e2e-first-red-01.log` 是全局 FastAPI 0.162.0 导致的服务启动环境失败；随后改用项目既有 FastAPI 0.167.0 虚拟环境。
++- `raw/hc07-r2-e2e-first-red-02.log` 是真实产品首红：1440×700 的重配按钮高 108px；1100×700 的失败详情不可见。数值和截图保存在 `first-red-media/`，自动失败上下文/trace 保存在 `raw/first-red-playwright/`。
++- 原代码上的新增组件测试 4/4 通过，说明请求 busy 状态可以复位；这不抵消真实浏览器中面板不可见造成的交互阻断。
++
++## 产品修复
++
++1. `RenderedPreview.tsx` / `styles.css`：顶部状态与主按钮使用可换行工具区；失败详情和重配按钮使用独立反馈区；不再落入固定高度 Grid 的隐式行。预览容器可纵向滚动，文字和按钮不收缩成竖条。
++2. `NormalizationConsent.tsx`：许可面板挂载时滚动到最近可见位置，只改变可见性，不改变授权状态或范围。
++3. `styles.css`：预览及时间轴内的许可面板禁止 flex 纵向压缩；宽屏时间轴许可使用视口高度上限，正文内部滚动，操作区固定且按钮最小宽 80px；窄屏继续换行/单列。
++
++## 回归覆盖
++
++同一条正式 E2E 现在覆盖：
++
++- 线性归一化真实失败后，在 1440×700、1100×700、360×640 测量状态、详情和重配按钮的可见性、尺寸与二维矩形不重叠。
++- 不刷新、不用另一个快捷按钮，直接再次点击主“渲染低清预览”，重新读取范围、勾选动态、单次授权并成功生成新 Job。
++- 1440×700 与 1100×700 导出许可的对话框边界、正文高度、动态勾选可达性、固定操作区及全部按钮尺寸；随后检查 360×640。
++- 动态 12 秒 preview/export 的精确 AAC 包、decoded/presented 样本数和 PCM 一致性继续原样断言。
++- 成功导出后再发起线性导出并真实失败；检查 `last_success_artifact_id` 不变、旧下载 URL 字节一致、交付页仍指向并可下载旧成功成片。
++
++## Developer 实测结果
++
++| 检查 | 实际结果 | 原始证据 |
++| --- | --- | --- |
++| 新综合真实浏览器场景，Windows FFmpeg 9.0.2 | **1 passed / 44.1s**（场景31.8s） | [日志](raw/hc07-r2-e2e-fix-03.log) |
++| DU07既有＋R031＋新综合累计E2E | **3 passed / 1.2m** | [日志](raw/du07-e2e-cumulative-01.log) |
++| 完整Web typecheck、单测、生产build | **21 files / 125 tests passed**，build成功 | [日志](raw/web-check-after-01.log) |
++| 旧产物保护＋动态单次授权后端定向 | **2 passed / 13.82s / 0 skip**；1个既有Starlette弃用警告 | [日志](raw/backend-artifact-authorization-01.log) |
++| 文档、历史、ID和链接检查 | 通过 | [日志](raw/docs-check-after-01.log) |
++
++最终浏览器数值：
++
++- 1440×700导出许可：dialog高315、正文240、操作区41px，面板底659px；1100×700同为正文240、操作区41px，面板底639px。两者的正文、动态勾选、全部操作按钮与横向溢出断言通过。
++- 1440×700、1100×700、360×640失败状态/详情/重配按钮均可见，宽度与二维不重叠断言通过；从主按钮直接重试并完成动态预览，无刷新。
++- 动态preview/export各564包、末包512/discard512、decoded/presented576000，PCM最大逐样本差0；授权ID不同，既有精确AAC断言原样保留。
++- 成功导出后再真实失败，`last_success_artifact_id`保持原值；旧成片API和交付页下载均HTTP200，315439字节逐字节一致。
++
++原始截图、尺寸JSON、媒体和旧成片保护结果见[最终媒体清单](fix-03-media/du07-hc07-metrics.json)及[旧成片保护](fix-03-media/du07-hc07-old-artifact-safety.json)。
++
++## 限制与后续
++
++完整命令和中间失败见 [commands.log](commands.log)。Chromium不是组员Edge实测，合成媒体不代替真实校园对白/音乐听感；Developer结果不代签独立Review、远端CI或HC07。真实服务器、付费Provider、全平台/全播放器仍未验。只有组员明确回复“HC-07验收通过”后才可考虑合并；当前不进入DU08。
+diff --git a/tasks/DU-07.md b/tasks/DU-07.md
+index 31cb780..f9a3cf6 100644
+--- a/tasks/DU-07.md
++++ b/tasks/DU-07.md
+@@ -2,6 +2,8 @@
+ 
+ 状态：PR #26原DSP/R030/R031及main整合独立Review、完整远端CI run `49954539767`均通过；误合并`2494445`后，组员已用`ecdddc8`从main回退。HC07首次人审**不通过**：Windows9.0.2动态归一化AAC末包校验和窄窗口授权UI两项阻断。新分支以`3aec742`完整恢复PR26 `586cb04`文件树，固定修复`8fa1453`在Windows9.0.2取得受影响后端42、Web124、既有DU07 E2E2及新增动态窄窗口E2E1通过；首红、真实媒体与截图见[HC07修复证据](../docs/evidence/DU-07/hc07-aac-consent-20261217/summary.md)。独立Review `78d0454`已无阻断通过；新PR完整CI和HC07复验另记，**当前仍未通过，不合并、不签真实听感/服务器/第三阶段**。主负责Developer；独立Reviewer；唯一常规人类关卡HC-07。相对复杂度8/9，无承诺天数。
+ 
++2026-12-17 PR29组员对`0d6dfab`复验仍**不通过**：AAC与既有听感路径已获人类正向反馈，但线性失败状态/按钮重叠、失败后直接重试表现为卡住、1440×700及1100×700导出许可正文被压为0三项退回本DU；另要求补验后续失败时旧成片下载。第二轮首红、布局/可见性修复、正式浏览器回归与旧成片保护见[同一HC07退修证据](../docs/evidence/DU-07/hc07-layout-retry-20261217/summary.md)。Developer本地综合E2E、累计DU07 E2E3、Web125及定向后端2已通过；独立Review、修复后完整远端CI和同一HC07人类复验仍待完成，不合并、不进入DU08。
++
+ ## 目标与进入条件
+ 
+ 把对白提前到下个画面，音乐在对白时降低，输出音量自然连贯的成片。
+diff --git a/web/e2e/du07-hc07.spec.ts b/web/e2e/du07-hc07.spec.ts
+index a5da56e..2d7c5b4 100644
+--- a/web/e2e/du07-hc07.spec.ts
++++ b/web/e2e/du07-hc07.spec.ts
+@@ -1,5 +1,5 @@
+ import { execFileSync } from "node:child_process";
+-import { mkdirSync, mkdtempSync, writeFileSync } from "node:fs";
++import { mkdirSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs";
+ import { tmpdir } from "node:os";
+ import { join } from "node:path";
+ import { expect, test, type Locator, type Page } from "@playwright/test";
+@@ -101,8 +101,18 @@ async function expectConsentUsable(page: Page, dialog: Locator, screenshot: stri
+     clientWidth: element.clientWidth, scrollWidth: element.scrollWidth,
+   }));
+   expect(horizontal.scrollWidth).toBeLessThanOrEqual(horizontal.clientWidth + 1);
++  const body = dialog.locator(".normalization-consent-body");
++  const bodyBox = await body.boundingBox();
++  expect.soft(bodyBox!.height, "consent body must retain readable height").toBeGreaterThanOrEqual(96);
++  const dynamic = dialog.getByLabel("允许本次动态限幅");
++  await dynamic.scrollIntoViewIfNeeded();
++  await expect.soft(dynamic, "dynamic checkbox must be reachable inside the consent body").toBeInViewport();
+   const actions = dialog.locator(".clip-command-row");
+   await expect(actions).toBeInViewport();
++  writeFileSync(screenshot.replace(/\.png$/, ".json"), JSON.stringify({
++    viewport, dialog: box, body: bodyBox, actions: await actions.boundingBox(),
++    dynamic: await dynamic.boundingBox(), horizontal,
++  }, null, 2));
+   for (const button of await dialog.getByRole("button").all()) {
+     await expect(button).toBeInViewport();
+     const rect = await button.boundingBox();
+@@ -113,8 +123,36 @@ async function expectConsentUsable(page: Page, dialog: Locator, screenshot: stri
+   await page.screenshot({ path: screenshot });
+ }
+ 
+-test("DU07 HC07 narrow consent + dynamic 12s preview/export with exact AAC tail", async ({ page }, testInfo) => {
+-  test.setTimeout(300_000);
++async function expectFailureLayoutUsable(page: Page, rendered: Locator, metricsPath: string): Promise<void> {
++  const configure = rendered.getByRole("button", { name: "配置本次归一化许可" });
++  const status = rendered.getByRole("status");
++  const message = rendered.locator(".rendered-preview-feedback p").last();
++  await expect(configure).toBeVisible();
++  await expect(message).toBeVisible();
++  await configure.scrollIntoViewIfNeeded();
++  const boxes = {
++    status: await status.boundingBox(),
++    message: await message.boundingBox(),
++    configure: await configure.boundingBox(),
++  };
++  writeFileSync(metricsPath, JSON.stringify({ viewport: page.viewportSize(), boxes }, null, 2));
++  expect.soft(boxes.status!.width, "failed status must not collapse to a vertical strip").toBeGreaterThanOrEqual(200);
++  expect.soft(boxes.configure!.width, "reconfiguration action must not collapse to a vertical strip").toBeGreaterThanOrEqual(200);
++  expect.soft(boxes.configure!.height).toBeLessThanOrEqual(80);
++  expect.soft(boxes.message!.width, "failure details must retain usable width").toBeGreaterThanOrEqual(200);
++  const overlaps = (left: { x: number; y: number; width: number; height: number },
++    right: { x: number; y: number; width: number; height: number }) =>
++    left.x < right.x + right.width && right.x < left.x + left.width
++    && left.y < right.y + right.height && right.y < left.y + left.height;
++  expect.soft(overlaps(boxes.message!, boxes.configure!), "failure details must not overlap reconfiguration").toBe(false);
++  expect.soft(overlaps(boxes.status!, boxes.configure!), "failed status must not overlap reconfiguration").toBe(false);
++  await expect(configure).toBeInViewport();
++  await expect(configure).toHaveCSS("writing-mode", "horizontal-tb");
++}
++
++test("DU07 HC07 failure retry + wide/narrow consent + dynamic 12s media + old artifact safety", async ({ page }, testInfo) => {
++  test.setTimeout(420_000);
++  await page.setViewportSize({ width: 1440, height: 700 });
+   const directory = mkdtempSync(join(tmpdir(), "aiclip-du07-hc07-e2e-"));
+   const mediaDirectory = process.env.AICLIP_DU07_E2E_MEDIA_DIR ?? join(directory, "media");
+   mkdirSync(mediaDirectory, { recursive: true });
+@@ -144,8 +182,8 @@ test("DU07 HC07 narrow consent + dynamic 12s preview/export with exact AAC tail"
+   await page.getByRole("button", { name: "响度归一化开关" }).click();
+   await expect.poll(async () => (await workspace(page, pid)).timeline.revision).toBe(6);
+ 
+-  // First reproduce the intentional linear-only denial, then inspect the failed
+-  // status and reconfiguration button in the same narrow window as HC07.
++  // Reproduce the intentional linear-only denial and measure every reported
++  // failure-layout viewport before attempting a direct, no-reload retry.
+   await page.getByRole("button", { name: "渲染低清预览（640×360）" }).click();
+   let dialog = page.getByRole("dialog", { name: "归一化单次许可范围" });
+   await expect(dialog).toBeVisible();
+@@ -156,21 +194,19 @@ test("DU07 HC07 narrow consent + dynamic 12s preview/export with exact AAC tail"
+   const deniedPreview = state.jobs.find((j: any) => j.type === "timeline_preview");
+   expect(deniedPreview.error_code).toBe("normalization_dynamic_authorization_required");
+   const deniedPreviewId = deniedPreview.job_id as string;
+-  await page.setViewportSize({ width: 360, height: 640 });
+   const rendered = page.locator(".rendered-preview");
+-  const configure = page.getByRole("button", { name: "配置本次归一化许可" });
+-  await expect(configure).toBeInViewport();
+-  const configureBox = await configure.boundingBox();
+-  expect(configureBox!.width).toBeGreaterThanOrEqual(200);
+-  expect(configureBox!.height).toBeLessThanOrEqual(80);
+-  const status = rendered.getByRole("status");
+-  await expect(status).toBeInViewport();
+-  const statusBox = await status.boundingBox();
+-  expect(statusBox!.width).toBeGreaterThanOrEqual(200);
+-  await page.screenshot({ path: join(mediaDirectory, "du07-hc07-failed-narrow.png") });
++  for (const [name, width, height] of [["wide-1440", 1440, 700], ["wide-1100", 1100, 700], ["narrow-360", 360, 640]] as const) {
++    await page.setViewportSize({ width, height });
++    await expectFailureLayoutUsable(page, rendered, join(mediaDirectory, `du07-hc07-failure-layout-${name}.json`));
++    await page.screenshot({ path: join(mediaDirectory, `du07-hc07-failed-${name}.png`) });
++  }
+ 
+-  await configure.click();
++  // HC07 specifically requires the primary render action to recover directly;
++  // do not use the separate configure shortcut or reload the page here.
++  await page.getByRole("button", { name: "渲染低清预览（640×360）" }).click();
+   dialog = page.getByRole("dialog", { name: "归一化单次许可范围" });
++  await expect(dialog).toBeVisible();
++  await expect(dialog.getByRole("button", { name: /确认/ })).toBeEnabled();
+   await dialog.getByLabel("允许本次动态限幅").check();
+   await expect(dialog).toContainText(musicClip.id);
+   await expect(dialog).toContainText("volume");
+@@ -199,10 +235,16 @@ test("DU07 HC07 narrow consent + dynamic 12s preview/export with exact AAC tail"
+   writeFileSync(previewPath, await (await page.request.get(previewArtifact.download_url)).body());
+   const previewPackets = assertExactAacPackets(previewPath);
+ 
+-  // Export is a separate purpose and cannot reuse the preview grant.
++  // Export is a separate purpose and cannot reuse the preview grant. Exercise
++  // the exact wide-window dimensions from HC07 before the narrow layout.
++  await page.setViewportSize({ width: 1440, height: 700 });
+   await page.getByRole("button", { name: "导出当前 Timeline" }).click();
+   dialog = page.getByRole("dialog", { name: "归一化单次许可范围" });
+   await expect(dialog).toContainText("本次导出");
++  await expectConsentUsable(page, dialog, join(mediaDirectory, "du07-hc07-export-consent-wide-1440.png"));
++  await page.setViewportSize({ width: 1100, height: 700 });
++  await expectConsentUsable(page, dialog, join(mediaDirectory, "du07-hc07-export-consent-wide-1100.png"));
++  await page.setViewportSize({ width: 360, height: 640 });
+   await dialog.getByLabel("允许本次动态限幅").check();
+   await expect(dialog.getByRole("button", { name: "确认范围并授权本次处理" })).toBeEnabled();
+   await expectConsentUsable(page, dialog, join(mediaDirectory, "du07-hc07-export-consent-narrow.png"));
+@@ -229,6 +271,38 @@ test("DU07 HC07 narrow consent + dynamic 12s preview/export with exact AAC tail"
+     worst = Math.max(worst, Math.abs(finalPcm[index] - previewPcm[index]));
+   }
+   expect(worst).toBeLessThan(0.00001);
++
++  // A later linear-only export is intentionally denied. The prior successful
++  // artifact must remain current, downloadable by API, and visible in delivery.
++  await page.getByRole("button", { name: "导出当前 Timeline" }).click();
++  dialog = page.getByRole("dialog", { name: "归一化单次许可范围" });
++  await expect(dialog).toBeVisible();
++  await dialog.locator(".clip-command-row").getByRole("button", { name: /确认/ }).click();
++  await expect.poll(async () => (await workspace(page, pid)).jobs
++    .find((j: any) => j.type === "timeline_export" && j.job_id !== exportJob.job_id)?.status,
++  { timeout: 120_000 }).toBe("failed");
++  state = await workspace(page, pid);
++  const failedExport = state.jobs.find((j: any) => j.type === "timeline_export" && j.job_id !== exportJob.job_id);
++  expect(failedExport.error_code).toBe("normalization_dynamic_authorization_required");
++  expect(state.last_success_artifact_id).toBe(artifact.artifact_id);
++  const preservedDownload = await page.request.get(artifact.download_url);
++  expect(preservedDownload.status()).toBe(200);
++  expect((await preservedDownload.body()).equals(readFileSync(finalPath))).toBe(true);
++  await page.getByRole("navigation", { name: "创作阶段" }).getByRole("button", { name: /成片交付/ }).click();
++  const oldArtifactLink = page.getByRole("link", { name: /下载 MP4/ });
++  await expect(oldArtifactLink).toBeVisible();
++  await expect(oldArtifactLink).toHaveAttribute("href", artifact.download_url);
++  const deliveryDownload = await page.request.get((await oldArtifactLink.getAttribute("href"))!);
++  expect(deliveryDownload.status()).toBe(200);
++  expect((await deliveryDownload.body()).equals(readFileSync(finalPath))).toBe(true);
++  const artifactSafety = {
++    successfulJobId: exportJob.job_id, failedJobId: failedExport.job_id,
++    artifactId: artifact.artifact_id, lastSuccessArtifactId: state.last_success_artifact_id,
++    preservedBytes: readFileSync(finalPath).length, apiDownloadStatus: preservedDownload.status(),
++    deliveryDownloadStatus: deliveryDownload.status(), byteIdentical: true,
++  };
++  writeFileSync(join(mediaDirectory, "du07-hc07-old-artifact-safety.json"), JSON.stringify(artifactSafety, null, 2));
++
+   const metrics = {
+     ffmpeg: execFileSync("ffmpeg", ["-version"], { encoding: "utf8" }).split("\n")[0],
+     previewPath, finalPath, previewPackets, finalPackets, expectedSamples: EXPECTED_SAMPLES,
+diff --git a/web/src/components/NormalizationConsent.tsx b/web/src/components/NormalizationConsent.tsx
+index d76ddb0..f4b6104 100644
+--- a/web/src/components/NormalizationConsent.tsx
++++ b/web/src/components/NormalizationConsent.tsx
+@@ -20,6 +20,13 @@ export function NormalizationConsent({ projectId, timeline, purpose, disabled, o
+   const [busy, setBusy] = useState(false);
+   const [error, setError] = useState("");
+   const sequence = useRef(0);
++  const root = useRef<HTMLDivElement>(null);
++
++  useEffect(() => {
++    // A retry can open below the current scroll position in the preview/timeline.
++    // Reveal the same single-purpose dialog without changing its authorization state.
++    root.current?.scrollIntoView?.({ block: "nearest" });
++  }, []);
+ 
+   async function refresh(allow: boolean) {
+     const id = ++sequence.current;
+@@ -69,7 +76,7 @@ export function NormalizationConsent({ projectId, timeline, purpose, disabled, o
+     }
+   }
+ 
+-  return <div className="normalization-consent" role="dialog" aria-label="归一化单次许可范围">
++  return <div ref={root} className="normalization-consent" role="dialog" aria-label="归一化单次许可范围">
+     <div className="normalization-consent-body">
+       <strong>{purpose === "preview" ? "本次低清预览" : "本次导出"}的响度归一化许可范围</strong>
+       <p>归一化作用于完整最终混音。默认仅线性安全增益；本地 FFmpeg 处理不调用付费 Provider，费用与技术许可分开；以下确认仅对当前 revision 与本次{purpose === "preview" ? "预览" : "导出"}单次生效。</p>
+diff --git a/web/src/components/RenderedPreview.test.tsx b/web/src/components/RenderedPreview.test.tsx
+index 3573084..b920a94 100644
+--- a/web/src/components/RenderedPreview.test.tsx
++++ b/web/src/components/RenderedPreview.test.tsx
+@@ -1,10 +1,16 @@
+ import { act, fireEvent, render, screen, waitFor } from "@testing-library/react";
+ import { afterEach, describe, expect, it, vi } from "vitest";
+ import { RenderedPreview } from "./RenderedPreview";
+-import { createTimelinePreview, getJob } from "../api/client";
++import {
++  createTimelinePreview, getJob, previewNormalizationScope,
++  type NormalizationScopePreviewResponse,
++} from "../api/client";
+ import type { Job, Timeline } from "../api/client";
+ 
+-vi.mock("../api/client", () => ({ createTimelinePreview: vi.fn(), getJob: vi.fn(), cancelJob: vi.fn() }));
++vi.mock("../api/client", () => ({
++  createTimelinePreview: vi.fn(), getJob: vi.fn(), cancelJob: vi.fn(),
++  previewNormalizationScope: vi.fn(), createNormalizationAuthorization: vi.fn(),
++}));
+ const timeline = { id: "tl1", project_id: "p1", revision: 3 } as Timeline;
+ const job = (status: Job["status"], revision = 3) => ({
+   job_id: "preview1", project_id: "p1", type: "timeline_preview", status,
+@@ -39,4 +45,34 @@ describe("DU06 low-res rendered preview fencing", () => {
+     await waitFor(() => expect(screen.getByLabelText("FFmpeg低清渲染预览")).toBeInTheDocument(), { timeout: 2000 });
+     expect(getJob).toHaveBeenCalledWith("p1", "preview1");
+   });
++
++  it("reopens consent after a failed normalized job and retries without a page reload", async () => {
++    const normalized = { ...timeline, audio_master: { normalization: "normalize" } } as Timeline;
++    vi.mocked(previewNormalizationScope).mockResolvedValue({
++      timeline_id: timeline.id, base_revision: timeline.revision,
++      timeline_ref: { kind: "timeline", revision: timeline.revision, hash: "a".repeat(64) },
++      purpose: "preview", allow_dynamic: false, audio_master: { normalization: "normalize" },
++      expected_samples: 96_000, overrides_protected_audio: false, affected_protected_clips: [],
++      preset_id: "du07_frozen_v1", algorithm_version: "bounded_crest_normalizer_v2",
++      authorization_required: false, scope_digest: "b".repeat(64), candidate_fingerprint: "c".repeat(64), warnings: [],
++    } as NormalizationScopePreviewResponse);
++    vi.mocked(createTimelinePreview)
++      .mockResolvedValueOnce({ job: { ...job("failed"), error_message: "线性增益不足" }, project: {} as never, created: true })
++      .mockResolvedValueOnce({ job: job("succeeded"), project: {} as never, created: true });
++    render(<RenderedPreview timeline={normalized} />);
++
++    fireEvent.click(screen.getByRole("button", { name: /渲染低清预览/ }));
++    const firstConfirm = await screen.findByRole("button", { name: "确认并渲染预览" });
++    await waitFor(() => expect(firstConfirm).toBeEnabled());
++    fireEvent.click(firstConfirm);
++    await screen.findByRole("button", { name: "配置本次归一化许可" });
++
++    fireEvent.click(screen.getByRole("button", { name: /渲染低清预览/ }));
++    const retryConfirm = await screen.findByRole("button", { name: "确认并渲染预览" });
++    await waitFor(() => expect(retryConfirm).toBeEnabled());
++    fireEvent.click(retryConfirm);
++    await waitFor(() => expect(screen.getByLabelText("FFmpeg低清渲染预览")).toBeInTheDocument());
++    expect(createTimelinePreview).toHaveBeenCalledTimes(2);
++    expect(screen.queryByRole("dialog", { name: "归一化单次许可范围" })).not.toBeInTheDocument();
++  });
+ });
+diff --git a/web/src/components/RenderedPreview.tsx b/web/src/components/RenderedPreview.tsx
+index 80241ec..3a4f83f 100644
+--- a/web/src/components/RenderedPreview.tsx
++++ b/web/src/components/RenderedPreview.tsx
+@@ -40,17 +40,21 @@ export function RenderedPreview({ timeline }: { timeline: Timeline }) {
+   const ready = job?.status === "succeeded" && result?.timeline_id === timeline.id
+     && result?.timeline_revision === timeline.revision && typeof result?.artifact_id === "string";
+   return <div className="rendered-preview" aria-label="低清渲染预览">
+-    <button className="button button-secondary" type="button" disabled={busy || ["queued", "running"].includes(job?.status ?? "")}
+-      onClick={() => { if (normalized) setShowConsent(true); else void create(); }}>渲染低清预览（640×360）</button>
+-    <span role="status">{job ? `渲染预览 · ${job.status} · revision ${timeline.revision}` : normalized ? "含响度归一化：需先确认本次许可范围，低清预览与成片使用相同配置" : "转场/音频淡化待低清渲染；下方即时画面与音量为近似"}</span>
++    <div className="rendered-preview-heading">
++      <button className="button button-secondary" type="button" disabled={busy || ["queued", "running"].includes(job?.status ?? "")}
++        onClick={() => { if (normalized) setShowConsent(true); else void create(); }}>渲染低清预览（640×360）</button>
++      <span role="status">{job ? `渲染预览 · ${job.status} · revision ${timeline.revision}` : normalized ? "含响度归一化：需先确认本次许可范围，低清预览与成片使用相同配置" : "转场/音频淡化待低清渲染；下方即时画面与音量为近似"}</span>
++    </div>
+     {showConsent && <NormalizationConsent projectId={timeline.project_id} timeline={timeline} purpose="preview"
+       disabled={busy} onCancel={() => setShowConsent(false)} onAuthorized={(authId) => create(authId)} />}
+     {job && ["queued", "running"].includes(job.status) && <button type="button" onClick={() => {
+       void cancelJob(timeline.project_id, job.job_id).then((next) => { if (current.current === identity) setJob(next); }).catch((cause) => setError(String(cause)));
+     }}>取消低清预览</button>}
+-    {error && <p role="alert">{error} · 可重试；正式成片未被替换。</p>}
+-    {job && ["failed", "cancelled", "interrupted"].includes(job.status) && <p>{job.error_message ?? "预览未完成，可重新渲染"}</p>}
+-    {job?.status === "failed" && normalized && !showConsent && <button className="button button-secondary" type="button" onClick={() => setShowConsent(true)}>配置本次归一化许可</button>}
++    {(error || (job && ["failed", "cancelled", "interrupted"].includes(job.status))) && <div className="rendered-preview-feedback">
++      {error && <p role="alert">{error} · 可重试；正式成片未被替换。</p>}
++      {job && ["failed", "cancelled", "interrupted"].includes(job.status) && <p>{job.error_message ?? "预览未完成，可重新渲染"}</p>}
++      {job?.status === "failed" && normalized && !showConsent && <button className="button button-secondary" type="button" onClick={() => setShowConsent(true)}>配置本次归一化许可</button>}
++    </div>}
+     {ready && <video aria-label="FFmpeg低清渲染预览" controls preload="metadata"
+       src={`/api/projects/${encodeURIComponent(timeline.project_id)}/artifacts/${encodeURIComponent(String(result.artifact_id))}/download`} />}
+   </div>;
+diff --git a/web/src/styles.css b/web/src/styles.css
+index dd94a71..3772faa 100644
+--- a/web/src/styles.css
++++ b/web/src/styles.css
+@@ -582,10 +582,16 @@ input[aria-invalid="true"] { border-color: #c76a6a; }
+ .effects-inspector summary { cursor: pointer; font-weight: 600; padding: 8px; }
+ .effects-inspector textarea { min-width: 260px; font-family: monospace; }
+ .effects-inspector pre { max-height: 140px; overflow: auto; }
+-.rendered-preview { position: relative; z-index: 3; background: #182234; color: white; padding: 8px 8px 24px; display: grid; grid-template-columns: auto minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr); gap: 8px; height: 100%; max-height: 100%; }
++.rendered-preview { position: relative; z-index: 3; background: #182234; color: white; padding: 8px 8px 24px; display: flex; flex-direction: column; gap: 8px; height: 100%; min-height: 0; max-height: 100%; overflow-y: auto; }
++.rendered-preview-heading { flex: 0 0 auto; display: flex; align-items: center; flex-wrap: wrap; gap: 8px; min-width: 0; }
+ .rendered-preview .button { min-width: 0; color: #26344b; background: #f4f7fc; white-space: normal; overflow-wrap: anywhere; }
+-.rendered-preview > [role="status"] { min-width: 0; align-self: center; overflow-wrap: anywhere; }
+-.rendered-preview video { grid-column: 1 / -1; width: 100%; height: 100%; min-height: 0; max-height: 100%; object-fit: contain; }
++.rendered-preview-heading > .button { flex: 0 1 auto; min-height: 36px; }
++.rendered-preview-heading > [role="status"] { flex: 1 1 240px; min-width: 0; overflow-wrap: anywhere; }
++.rendered-preview-feedback { flex: 0 0 auto; display: flex; align-items: flex-start; flex-wrap: wrap; gap: 8px; min-width: 0; }
++.rendered-preview-feedback p { flex: 1 1 280px; min-width: 0; margin: 0; overflow-wrap: anywhere; }
++.rendered-preview-feedback .button { flex: 0 1 auto; min-width: min(200px, 100%); }
++.rendered-preview > button { align-self: flex-start; }
++.rendered-preview video { flex: 1 1 auto; width: 100%; min-height: 120px; max-height: 100%; object-fit: contain; }
+ .timeline-preview { overflow: hidden; background: #000; }
+ .timeline-preview:has(.rendered-preview) { flex-direction: column; justify-content: flex-start; align-items: stretch; overflow: auto; }
+ .preview-picture { flex-shrink: 0; background: #000; overflow: hidden; position: relative; }
+@@ -603,12 +609,18 @@ input[aria-invalid="true"] { border-color: #c76a6a; }
+ .normalization-consent ul { padding-left: 22px; }
+ .normalization-consent code { overflow-wrap: anywhere; word-break: break-word; }
+ .normalization-consent-actions { flex: 0 0 auto; margin-top: 0; padding-top: 8px; border-top: 1px solid #dbe1ea; background: #ffffff; }
+-.rendered-preview .normalization-consent { max-height: min(60dvh, 480px); }
+-.timeline-editor .normalization-consent { background: #fff7e8; border: 1px solid #d9b56b; margin: 8px 0; }
++.normalization-consent-actions .button { min-width: 80px; white-space: normal; overflow-wrap: anywhere; }
++.rendered-preview .normalization-consent { flex: 0 0 auto; max-height: min(60dvh, 480px); }
++.timeline-editor .normalization-consent { flex: 0 0 auto; background: #fff7e8; border: 1px solid #d9b56b; margin: 8px 0; }
+ .timeline-editor .normalization-consent-actions { background: #fff7e8; }
++@media (min-width: 801px) {
++  .timeline-editor .normalization-consent { max-height: min(45dvh, 420px); }
++}
+ @media (max-width: 640px) {
+-  .rendered-preview { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto auto minmax(0, 1fr); }
+-  .rendered-preview > .button, .rendered-preview > [role="status"] { grid-column: 1 / -1; width: 100%; }
++  .rendered-preview-heading { align-items: stretch; }
++  .rendered-preview-heading > .button, .rendered-preview-heading > [role="status"] { flex: 1 1 100%; width: 100%; }
++  .rendered-preview-feedback { flex-direction: column; align-items: stretch; }
++  .rendered-preview-feedback .button { width: 100%; min-height: 40px; }
+   .normalization-consent-actions { align-items: stretch; }
+   .normalization-consent-actions .button { flex: 1 1 150px; min-width: 0; white-space: normal; overflow-wrap: anywhere; }
+ }

@@ -1,0 +1,258 @@
+# DU07 / HC07 R2 独立 Review：实际命令、退出状态与数量
+
+工作树：`C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-du07-hc07-r2review-20261217`
+
+目标：`1fdbbf6a3a267cef54908054541db6da80b0fa04`
+
+所有 E2E 均为 loopback Provider + 本地合成媒体 + 真实本地 FastAPI/Worker/FFmpeg；未读取 `.env`、旧 Key 或私有媒体，未调用付费 Qwen/ASR。以下“exit”来自实际工具进程完成状态，不仅根据日志文件是否存在判断。
+
+## 1. 固定工作树与恢复盘点
+
+```powershell
+# 在主工作树只读执行，目标路径事先确认不存在
+git worktree add -b review/phase3-du07-hc07-r2-20261217 `
+  'C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-du07-hc07-r2review-20261217' `
+  1fdbbf6a3a267cef54908054541db6da80b0fa04
+# exit 0
+
+git status --short --branch
+# 恢复时：## review/phase3-du07-hc07-r2-20261217
+# 仅 ?? docs/evidence/DU-07/hc07-layout-retry-r2-review-20261217/
+
+git rev-parse HEAD
+# 1fdbbf6a3a267cef54908054541db6da80b0fa04
+```
+
+已读暂停文件 `C:\Users\lpp\AppData\Local\Temp\opencode\hc07-r2-pause-20261217.md`。恢复时逐一盘点既有 raw/media 文件；后续探针使用新文件名、新媒体目录和新端口，没有删除或覆盖暂停前日志、JSON、截图或媒体。
+
+环境实测（2026-12-17T22:39:30+08:00）：
+
+```text
+Node v24.22.1
+npm 11.19.1
+Python 3.13.14
+FastAPI 0.167.0
+ffmpeg version 9.0.2-full_build-www.gyan.dev
+HEAD 1fdbbf6a3a267cef54908054541db6da80b0fa04
+```
+
+Python：`C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-phase3-du05\.venv\Scripts\python.exe`。
+
+FFmpeg bin：`C:\Users\lpp\AppData\Local\Temp\opencode\ffmpeg-gyan-9.0.2\ffmpeg-9.0.2-full_build\bin`。
+
+## 2. 完整差异与固定范围
+
+```powershell
+cmd /c "git diff --no-ext-diff --unified=3 `
+  0d6dfab4969c780134db35ac4fe61c71678f2261..1fdbbf6a3a267cef54908054541db6da80b0fa04 `
+  > docs\evidence\DU-07\hc07-layout-retry-r2-review-20261217\raw\baseline-to-target-full.diff"
+# exit 0；文本 diff 全部读取，二进制另行打开/解码
+
+git diff --exit-code `
+  0bb829965762f821917a2e696f8d33636e708191..1fdbbf6a3a267cef54908054541db6da80b0fa04 `
+  -- server tests contracts web
+# exit 0，无输出：证据提交未改产品/正式测试
+
+git diff --name-only `
+  0d6dfab4969c780134db35ac4fe61c71678f2261..1fdbbf6a3a267cef54908054541db6da80b0fa04 `
+  -- server contracts tests
+# exit 0，无输出：未改后端、契约或后端测试
+
+git diff --check `
+  0d6dfab4969c780134db35ac4fe61c71678f2261..1fdbbf6a3a267cef54908054541db6da80b0fa04
+# exit 0
+
+git log --oneline --decorate --no-merges `
+  0d6dfab4969c780134db35ac4fe61c71678f2261..1fdbbf6a3a267cef54908054541db6da80b0fa04
+# 0bb8299 fix(du07): restore consent layout and direct retry
+# 1fdbbf6 docs(du07): archive HC07 layout retry evidence
+```
+
+`0d6dfab..0bb8299` 的产品/正式测试文件实测只有：`RenderedPreview.tsx`、`NormalizationConsent.tsx`、`styles.css`、`RenderedPreview.test.tsx`、`du07-hc07.spec.ts`。
+
+## 3. 独立 npm 安装与 Web 检查
+
+工作目录均为独立树的 `web/`；日志通过 `Tee-Object` 保留。
+
+```powershell
+npm ci *>&1 | Tee-Object -FilePath `
+  '..\docs\evidence\DU-07\hc07-layout-retry-r2-review-20261217\raw\npm-ci-01.log'
+# 完成，exit 0
+# added 134 packages, audited 135 packages; found 0 vulnerabilities
+
+npm run test -- src/components/RenderedPreview.test.tsx `
+  src/components/NormalizationConsent.test.tsx *>&1 | Tee-Object -FilePath `
+  '..\docs\evidence\DU-07\hc07-layout-retry-r2-review-20261217\raw\component-tests-01.log'
+# exit 0；Test Files 2 passed (2)，Tests 7 passed (7)
+
+npm run check *>&1 | Tee-Object -FilePath `
+  '..\docs\evidence\DU-07\hc07-layout-retry-r2-review-20261217\raw\web-check-01.log'
+# exit 0
+# typecheck: pass
+# Test Files 21 passed (21)，Tests 125 passed (125)
+# production build: pass，2240 modules transformed
+```
+
+组件 7 条是 Web 125 条的子集，不重复累计为额外正式覆盖。
+
+## 4. 正式浏览器路径
+
+通用 PATH 前置：
+
+```powershell
+$env:PATH = 'C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-phase3-du05\.venv\Scripts;' +
+  'C:\Users\lpp\AppData\Local\Temp\opencode\ffmpeg-gyan-9.0.2\ffmpeg-9.0.2-full_build\bin;' + $env:PATH
+```
+
+### 4.1 HC07 综合路径
+
+```powershell
+$env:AICLIP_E2E_WEB_PORT = '16218'
+$env:AICLIP_E2E_API_PORT = '18218'
+$env:AICLIP_E2E_PROVIDER_PORT = '19218'
+$env:AICLIP_DU07_E2E_MEDIA_DIR = 'C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-du07-hc07-r2review-20261217\docs\evidence\DU-07\hc07-layout-retry-r2-review-20261217\media'
+npm run test:e2e -- e2e/du07-hc07.spec.ts --trace retain-on-failure *>&1 |
+  Tee-Object -FilePath '..\docs\evidence\DU-07\hc07-layout-retry-r2-review-20261217\raw\du07-hc07-e2e-01.log'
+# exit 0；1 passed (50.1s)，场景 30.5s，0 skip
+```
+
+覆盖真实线性失败、三种失败布局、主按钮不刷新重试、动态 preview、1440/1100/360 导出许可、动态 export、精确 AAC/PCM、成功后再次失败及旧成片 API/交付页字节一致。
+
+### 4.2 累计 DU07 / R031
+
+```powershell
+# 同一组 16218/18218/19218 端口；前一组服务已退出
+npm run test:e2e -- e2e/du07.spec.ts e2e/du07-r031.spec.ts `
+  --trace retain-on-failure *>&1 | Tee-Object -FilePath `
+  '..\docs\evidence\DU-07\hc07-layout-retry-r2-review-20261217\raw\du07-cumulative-e2e-01.log'
+# exit 0；2 passed (32.0s)，0 skip
+# du07-r031: 10.9s；du07: 9.8s
+```
+
+## 5. 后端授权/旧成片定向
+
+```powershell
+& 'C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-phase3-du05\.venv\Scripts\python.exe' -m pytest `
+  'tests/p3/test_du07_r031.py::test_r031_dynamic_denied_then_single_use_scope_consent_dynamic_and_no_replay' `
+  'tests/p3/test_du07_r031.py::test_r031_dynamic_12s_preview_and_export_exact_aac_tail' `
+  -q *>&1 | Tee-Object -FilePath `
+  'docs\evidence\DU-07\hc07-layout-retry-r2-review-20261217\raw\backend-auth-artifact-01.log'
+# exit 0；2 passed, 1 warning in 54.57s；0 skip
+# 唯一警告为既有 StarletteDeprecationWarning
+```
+
+实际断言含旧 Artifact 字节保留、坏 scope digest、错误 purpose、授权单次消费、token 重放拒绝、通用 retry 不复制动态权限及 12 秒 AAC 尾部。
+
+## 6. Reviewer 自动 reveal 观察探针
+
+探针源文件只新增在证据目录 `probe/`，复用未修改的正式 `du07-hc07.spec.ts`。它记录产品自己的 `{block:"nearest"}`，不替代正式测试。
+
+### 6.1 首次配置失败（保留）
+
+```powershell
+# 端口 16219/18219/19219，媒体目录 probe-media
+npm run test:e2e -- --config `
+  '../docs/evidence/DU-07/hc07-layout-retry-r2-review-20261217/probe/playwright.config.ts' *>&1 |
+  Tee-Object -FilePath '..\docs\evidence\DU-07\hc07-layout-retry-r2-review-20261217\raw\auto-reveal-probe-01.log'
+# exit 1；SyntaxError: Cannot use 'import.meta' outside a module
+# 未启动任何测试；在 probe/package.json 增加 type=module 仅修复审查工具
+```
+
+### 6.2 StrictMode 记录数量误判（保留）
+
+```powershell
+# 同端口/媒体目录，同一配置
+npm run test:e2e -- --config `
+  '../docs/evidence/DU-07/hc07-layout-retry-r2-review-20261217/probe/playwright.config.ts' *>&1 |
+  Tee-Object -FilePath '..\docs\evidence\DU-07\hc07-layout-retry-r2-review-20261217\raw\auto-reveal-probe-02.log'
+# exit 1；正式业务路径走完，Reviewer afterEach Expected 4 / Received 8
+# 原因是 React 开发 StrictMode 对 4 组 mount effect 各记录两次；不是产品断言失败
+```
+
+### 6.3 新 v2 探针复查
+
+```powershell
+$env:AICLIP_E2E_WEB_PORT = '16219'
+$env:AICLIP_E2E_API_PORT = '18219'
+$env:AICLIP_E2E_PROVIDER_PORT = '19219'
+$env:AICLIP_DU07_E2E_MEDIA_DIR = 'C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-du07-hc07-r2review-20261217\docs\evidence\DU-07\hc07-layout-retry-r2-review-20261217\probe-media-v2'
+$env:AICLIP_REVIEW_PROBE_JSON = 'C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-du07-hc07-r2review-20261217\docs\evidence\DU-07\hc07-layout-retry-r2-review-20261217\raw\auto-reveal-scroll-v2.json'
+npm run test:e2e -- --config `
+  '../docs/evidence/DU-07/hc07-layout-retry-r2-review-20261217/probe/playwright-v2.config.ts' *>&1 |
+  Tee-Object -FilePath '..\docs\evidence\DU-07\hc07-layout-retry-r2-review-20261217\raw\auto-reveal-probe-03.log'
+# exit 0；1 passed (1.2m)，场景 52.4s
+# 4 组唯一几何、8 条记录；所有 mount 矩形在对应视口内
+```
+
+v2 只把审查工具的数量断言改成 4 组唯一几何/8 条 StrictMode 记录，没有修改任何正式产品或正式测试断言。
+
+## 7. 屏蔽测试辅助滚动的严格负向探针（F01）
+
+目的：正式 helper 在测量前执行 `dialog.scrollIntoView({block:"start"})`。本探针只屏蔽这一代滚，保留产品 mount `nearest`、业务请求和全部正式断言，用来区分产品自动 reveal 与测试补偿。
+
+```powershell
+$env:AICLIP_E2E_WEB_PORT = '16220'
+$env:AICLIP_E2E_API_PORT = '18220'
+$env:AICLIP_E2E_PROVIDER_PORT = '19220'
+$env:AICLIP_DU07_E2E_MEDIA_DIR = 'C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-du07-hc07-r2review-20261217\docs\evidence\DU-07\hc07-layout-retry-r2-review-20261217\probe-no-helper-media'
+$env:AICLIP_REVIEW_PROBE_JSON = 'C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-du07-hc07-r2review-20261217\docs\evidence\DU-07\hc07-layout-retry-r2-review-20261217\raw\no-helper-scroll.json'
+npm run test:e2e -- --config `
+  '../docs/evidence/DU-07/hc07-layout-retry-r2-review-20261217/probe/playwright-no-helper.config.ts' *>&1 |
+  Tee-Object -FilePath '..\docs\evidence\DU-07\hc07-layout-retry-r2-review-20261217\raw\no-helper-scroll-probe-01.log'
+# exit 1；1 failed，保留为 F01 原始证据
+# 直接窄屏 preview 重试完成并进入导出：scope 后 bottom=641（640 视口）
+# 1440×700 export scope 后：y=444,height=315,bottom=759；正式断言允许 <=701
+# Error: Expected <= 701 / Received 759
+```
+
+已实际打开对应失败截图：正文和动态勾选可读，底部操作区在首屏外，需手动向下滚约 59px。正式未修改 E2E 在 helper 正常滚动后通过，因此这不是原 24px/正文 0 复发，也不是未经修改正式测试的红色；它是 Low 初始可见性/测试严格性残留。
+
+## 8. 实际媒体检查
+
+```powershell
+# HC07 动态 preview/final 完整解码（工作目录为独立仓库根）
+ffmpeg -v error -xerror -i 'docs\evidence\DU-07\hc07-layout-retry-r2-review-20261217\media\du07-hc07-dynamic-preview.mp4' -f null -
+ffmpeg -v error -xerror -i 'docs\evidence\DU-07\hc07-layout-retry-r2-review-20261217\media\du07-hc07-dynamic-final.mp4' -f null -
+# 两者 exit 0，无解码错误
+
+# 累计 DU07 / R031 final 完整解码
+ffmpeg -v error -xerror -i 'docs\evidence\DU-07\hc07-layout-retry-r2-review-20261217\media\du07-final.mp4' -f null -
+ffmpeg -v error -xerror -i 'docs\evidence\DU-07\hc07-layout-retry-r2-review-20261217\media\du07-r031-final.mp4' -f null -
+# 两者 exit 0，无解码错误
+
+ffprobe -v error -show_format -show_streams -of json `
+  'docs\evidence\DU-07\hc07-layout-retry-r2-review-20261217\media\du07-hc07-dynamic-final.mp4'
+# exit 0；原始输出 raw/ffprobe-final.json
+# H.264/yuv420p 1280x720 30fps，360帧，12秒
+# AAC-LC 48000Hz stereo，duration_ts=576000，315439 bytes
+
+ffmpeg -hide_banner -nostats -i 'docs\evidence\DU-07\hc07-layout-retry-r2-review-20261217\media\du07-hc07-dynamic-final.mp4' `
+  -map 0:a:0 -af loudnorm=print_format=json -f null NUL
+# exit 0；原始输出 raw/loudnorm-final.log
+# input_i=-16.03，input_tp=-1.12，input_lra=0.10
+```
+
+同时读取正式测试实时生成的 AAC/PCM metrics，而不是只读 Developer 总结：HC07 preview/final 均 564 packet、576000 decoded/presented samples、末包/discard 512、PCM 最大差 0；DU07 和 R031 既有路径的精确样本/包断言也通过。
+
+## 9. 证据文件校验
+
+```powershell
+# 用项目 Python 逐个 json.load 本目录全部 JSON，并解析 report.md/summary.md 的本地 Markdown 链接
+# 完整脚本由 shell here-string 执行，输出保留于 raw/evidence-validation-01.log
+# exit 0；JSON parsed: 39；Markdown local links checked: 2
+
+git diff --check
+# exit 0
+
+Get-NetTCPConnection -State Listen -ErrorAction SilentlyContinue |
+  Where-Object { $_.LocalPort -in 16218,16219,16220,18218,18219,18220,19218,19219,19220 }
+# exit 0，无输出：本审查使用的端口均已释放
+```
+
+最终还生成 `manifest.sha256`，覆盖证据目录内除清单自身外的全部文件，便于核对提交后字节。
+
+## 10. 未执行项
+
+- 未执行完整 Python 全量、完整全量 Playwright、修复后远端 CI。
+- 未执行 Edge 人工、人耳创作质量、真实服务器、公网部署或付费 Provider 验收。
+- 未 push、merge、操作 main/PR27、部署或进入 DU08。
