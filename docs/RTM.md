@@ -5,7 +5,7 @@
 - P3-R016～R019：HC04已通过，PR #23已合并；[人审回执](https://github.com/Lihaoyang-Young/AIclip/pull/23#issuecomment-7760571543)。
 - P3-R020～R025：HC05及明确范围的真实Qwen裁切补验通过，最终`0cf8541`，PR #24已合并；[人审回执](https://github.com/Lihaoyang-Young/AIclip/pull/24#issuecomment-7772207224)，正式ASR不在该次通过范围。
 - P3-R026～R029：HC06手动体验通过，最终`6ac0a6c`，PR #25已合并；[人审回执](https://github.com/Lihaoyang-Young/AIclip/pull/25#issuecomment-7773407972)，付费模型修改保护效果不在该次通过范围。
-- P3-R030～R031：PR #26工程、独立整合Review与完整远端CI原已通过；误合并后main以`ecdddc8`回退。HC07首次人审不通过，AAC末包及窄窗口授权两项由`3aec742`完整恢复＋`8fa1453`修复；本地Windows9.0.2后端42、Web124、DU07 E2E3通过，[证据](evidence/DU-07/hc07-aac-consent-20261217/summary.md)。独立复核、新PR完整CI及HC07复验仍待完成，当前不得合并。
+- P3-R030～R031：PR #26工程、独立整合Review与完整远端CI原已通过；误合并后main以`ecdddc8`回退。HC07首次人审不通过，AAC末包及窄窗口授权两项由`3aec742`完整恢复＋`8fa1453`修复；本地Windows9.0.2后端42、Web124、DU07 E2E3通过，[证据](evidence/DU-07/hc07-aac-consent-20261217/summary.md)。独立Review `78d0454`已无阻断通过；新PR完整CI及HC07复验仍待完成，当前不得合并。
 - P3-R032～R034：属于独立PR #27，不在本PR签收；HC08未通过。
 - P3-R035～R038：HC09已通过，PR #22已合并；[人审回执](https://github.com/Lihaoyang-Young/AIclip/pull/22#issuecomment-7758487055)。
 
