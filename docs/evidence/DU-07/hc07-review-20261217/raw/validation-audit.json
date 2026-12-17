@@ -1,0 +1,190 @@
+{
+  "expected_samples": 96000,
+  "expected_discard": 256,
+  "cases": [
+    {
+      "case": "valid_full_with_discard",
+      "expected": "accept",
+      "actual": "accept",
+      "last_packet_duration": 1024,
+      "last_packet_duration_mode": "full_with_discard",
+      "last_discard_padding": 256,
+      "presented_end_samples": 96000,
+      "passed": true
+    },
+    {
+      "case": "valid_trimmed",
+      "expected": "accept",
+      "actual": "accept",
+      "last_packet_duration": 768,
+      "last_packet_duration_mode": "trimmed",
+      "last_discard_padding": 256,
+      "presented_end_samples": 96000,
+      "passed": true
+    },
+    {
+      "case": "reject_tail_duration_0",
+      "expected": "reject",
+      "actual": "reject",
+      "status_code": 422,
+      "code": "invalid_artifact",
+      "message": "归一化成片AAC末包时长不符合精确尾裁剪约束",
+      "passed": true
+    },
+    {
+      "case": "reject_tail_duration_1",
+      "expected": "reject",
+      "actual": "reject",
+      "status_code": 422,
+      "code": "invalid_artifact",
+      "message": "归一化成片AAC末包时长不符合精确尾裁剪约束",
+      "passed": true
+    },
+    {
+      "case": "reject_tail_duration_767",
+      "expected": "reject",
+      "actual": "reject",
+      "status_code": 422,
+      "code": "invalid_artifact",
+      "message": "归一化成片AAC末包时长不符合精确尾裁剪约束",
+      "passed": true
+    },
+    {
+      "case": "reject_tail_duration_769",
+      "expected": "reject",
+      "actual": "reject",
+      "status_code": 422,
+      "code": "invalid_artifact",
+      "message": "归一化成片AAC末包时长不符合精确尾裁剪约束",
+      "passed": true
+    },
+    {
+      "case": "reject_tail_duration_1023",
+      "expected": "reject",
+      "actual": "reject",
+      "status_code": 422,
+      "code": "invalid_artifact",
+      "message": "归一化成片AAC末包时长不符合精确尾裁剪约束",
+      "passed": true
+    },
+    {
+      "case": "reject_tail_duration_1025",
+      "expected": "reject",
+      "actual": "reject",
+      "status_code": 422,
+      "code": "invalid_artifact",
+      "message": "归一化成片AAC末包时长不符合精确尾裁剪约束",
+      "passed": true
+    },
+    {
+      "case": "reject_first_pts",
+      "expected": "reject",
+      "actual": "reject",
+      "status_code": 422,
+      "code": "invalid_artifact",
+      "message": "归一化成片AAC包时长/起始pts不符合要求",
+      "passed": true
+    },
+    {
+      "case": "reject_pts_jump",
+      "expected": "reject",
+      "actual": "reject",
+      "status_code": 422,
+      "code": "invalid_artifact",
+      "message": "归一化成片AAC包PTS存在跳变",
+      "passed": true
+    },
+    {
+      "case": "reject_first_priming",
+      "expected": "reject",
+      "actual": "reject",
+      "status_code": 422,
+      "code": "invalid_artifact",
+      "message": "归一化成片AAC首包skip_samples不符合要求",
+      "passed": true
+    },
+    {
+      "case": "reject_stream_initial_padding",
+      "expected": "reject",
+      "actual": "reject",
+      "status_code": 422,
+      "code": "invalid_artifact",
+      "message": "归一化成片AAC priming不符合要求",
+      "passed": true
+    },
+    {
+      "case": "reject_stream_duration_ts",
+      "expected": "reject",
+      "actual": "reject",
+      "status_code": 422,
+      "code": "invalid_artifact",
+      "message": "归一化成片AAC时长样本数不符合要求",
+      "passed": true
+    },
+    {
+      "case": "reject_last_discard",
+      "expected": "reject",
+      "actual": "reject",
+      "status_code": 422,
+      "code": "invalid_artifact",
+      "message": "归一化成片AAC尾包discard_padding不符合要求",
+      "passed": true
+    },
+    {
+      "case": "reject_middle_discard",
+      "expected": "reject",
+      "actual": "reject",
+      "status_code": 422,
+      "code": "invalid_artifact",
+      "message": "归一化成片中间AAC包出现意外裁剪",
+      "passed": true
+    },
+    {
+      "case": "reject_middle_skip",
+      "expected": "reject",
+      "actual": "reject",
+      "status_code": 422,
+      "code": "invalid_artifact",
+      "message": "归一化成片中间AAC包出现意外裁剪",
+      "passed": true
+    },
+    {
+      "case": "reject_packet_count",
+      "expected": "reject",
+      "actual": "reject",
+      "status_code": 422,
+      "code": "invalid_artifact",
+      "message": "归一化成片AAC包数不符合精确样本约束",
+      "passed": true
+    },
+    {
+      "case": "reject_pcm_hash_mismatch",
+      "expected": "reject",
+      "actual": "reject",
+      "status_code": 422,
+      "code": "invalid_artifact",
+      "message": "归一化成品音频样本或已测AAC解码一致校验失败",
+      "passed": true
+    },
+    {
+      "case": "reject_final_decoded_count",
+      "expected": "reject",
+      "actual": "reject",
+      "status_code": 422,
+      "code": "invalid_artifact",
+      "message": "归一化成品音频样本或已测AAC解码一致校验失败",
+      "passed": true
+    },
+    {
+      "case": "reject_source_decoded_count",
+      "expected": "reject",
+      "actual": "reject",
+      "status_code": 422,
+      "code": "invalid_artifact",
+      "message": "归一化成品音频样本或已测AAC解码一致校验失败",
+      "passed": true
+    }
+  ],
+  "passed": 20,
+  "failed": 0
+}

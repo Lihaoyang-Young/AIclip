@@ -1,0 +1,652 @@
+diff --git a/server/timeline_render.py b/server/timeline_render.py
+index e098743..1a1ef91 100644
+--- a/server/timeline_render.py
++++ b/server/timeline_render.py
+@@ -859,8 +859,25 @@ class TimelineRenderer:
+         if len(packets) != data_packets + 1:
+             raise ServiceError(422, "invalid_artifact", "归一化成片AAC包数不符合精确样本约束")
+         pts = [int(packet.get("pts")) for packet in packets]
+-        if pts[0] != -1024 or any(int(p.get("duration", 0)) != 1024 for p in packets):
++        durations = [int(packet.get("duration", 0)) for packet in packets]
++        # MP4/muxer versions expose an AAC tail either as a full 1024-sample
++        # packet plus discard_padding, or as an already-shortened final packet
++        # with the same discard_padding.  Both are exact only when the presented
++        # endpoint is the frozen Timeline sample count; every earlier packet is
++        # still required to be a full, contiguous AAC frame.
++        if pts[0] != -1024 or any(duration != 1024 for duration in durations[:-1]):
+             raise ServiceError(422, "invalid_artifact", "归一化成片AAC包时长/起始pts不符合要求")
++        trimmed_duration = 1024 - expected_discard
++        if durations[-1] == 1024:
++            presented_end = pts[-1] + durations[-1] - expected_discard
++            tail_mode = "full_with_discard"
++        elif durations[-1] == trimmed_duration:
++            presented_end = pts[-1] + durations[-1]
++            tail_mode = "trimmed"
++        else:
++            raise ServiceError(422, "invalid_artifact", "归一化成片AAC末包时长不符合精确尾裁剪约束")
++        if presented_end != expected_samples:
++            raise ServiceError(422, "invalid_artifact", "归一化成片AAC末包呈现终点不符合预期样本数")
+         for index in range(1, len(pts)):
+             if pts[index] - pts[index - 1] != 1024:
+                 raise ServiceError(422, "invalid_artifact", "归一化成片AAC包PTS存在跳变")
+@@ -883,9 +900,12 @@ class TimelineRenderer:
+             "first_pts": pts[0],
+             "last_pts": pts[-1],
+             "last_discard_padding": expected_discard,
++            "last_packet_duration": durations[-1],
++            "last_packet_duration_mode": tail_mode,
++            "presented_end_samples": presented_end,
+             "initial_padding": 1024,
+             "pts_contiguous": True,
+-            "all_packets_duration_1024": True,
++            "all_packets_duration_1024": all(duration == 1024 for duration in durations),
+         }
+ 
+     def _build_mix(
+diff --git a/tests/p3/test_du07_r030_review_fixes.py b/tests/p3/test_du07_r030_review_fixes.py
+index dc49891..1497ac5 100644
+--- a/tests/p3/test_du07_r030_review_fixes.py
++++ b/tests/p3/test_du07_r030_review_fixes.py
+@@ -58,7 +58,7 @@ def audit_aac_output(path: Path, expected_samples: int) -> tuple[np.ndarray, dic
+     assert len(packets) == data_packets + 1, (len(packets), data_packets + 1)
+     pts = [int(packet["pts"]) for packet in packets]
+     durations = [int(packet["duration"]) for packet in packets]
+-    assert pts[0] == -1024 and durations.count(1024) == len(packets), (pts[:3], set(durations))
++    assert pts[0] == -1024 and all(duration == 1024 for duration in durations[:-1]), (pts[:3], set(durations))
+     expected_pts = [index * 1024 for index in range(data_packets)]
+     assert pts[1:] == expected_pts, [
+         (index + 1, pts[index], pts[index + 1], pts[index + 1] - pts[index])
+@@ -68,6 +68,12 @@ def audit_aac_output(path: Path, expected_samples: int) -> tuple[np.ndarray, dic
+     assert int(first_side.get("skip_samples", 0)) == 1024
+     assert int(first_side.get("discard_padding", 0)) == 0
+     expected_discard = data_packets * 1024 - expected_samples
++    assert durations[-1] in {1024, 1024 - expected_discard}
++    presented_end = (
++        pts[-1] + durations[-1] - expected_discard
++        if durations[-1] == 1024 else pts[-1] + durations[-1]
++    )
++    assert presented_end == expected_samples
+     for index, packet in enumerate(packets[1:], start=1):
+         side = (packet.get("side_data_list") or [{}])[0]
+         skip = int(side.get("skip_samples", 0))
+@@ -78,7 +84,8 @@ def audit_aac_output(path: Path, expected_samples: int) -> tuple[np.ndarray, dic
+         path=str(path.resolve()), bytes=path.stat().st_size,
+         decoded_samples=len(pcm), expected_samples=expected_samples,
+         packet_count=len(packets), data_packets=data_packets,
+-        first_pts=pts[0], last_pts=pts[-1], all_duration_1024=True,
++        first_pts=pts[0], last_pts=pts[-1], all_duration_1024=all(d == 1024 for d in durations),
++        last_packet_duration=durations[-1], presented_end_samples=presented_end,
+         pts_contiguous=True, last_discard_padding=expected_discard,
+         audio_duration_ts=audio.get("duration_ts"), duration_s=float(probe["format"]["duration"]),
+     )
+diff --git a/tests/p3/test_du07_r031.py b/tests/p3/test_du07_r031.py
+index 3b6e76e..3523a4c 100644
+--- a/tests/p3/test_du07_r031.py
++++ b/tests/p3/test_du07_r031.py
+@@ -101,6 +101,85 @@ def _high_crest_wav(path: Path, seconds: float = 4.0) -> Path:
+     return _write_wav_from_arrays(path, tone, tone)
+ 
+ 
++@pytest.mark.parametrize("last_duration,tail_mode", [(1024, "full_with_discard"), (768, "trimmed")])
++def test_r031_aac_tail_duration_exact_full_or_trimmed(last_duration, tail_mode, tmp_path, monkeypatch):
++    """AAC tail metadata may be full+discard or already trimmed, never arbitrary."""
++    import server.timeline_render as timeline_render
++
++    expected_samples = 96_000
++    data_packets = math.ceil(expected_samples / 1024)
++    expected_discard = data_packets * 1024 - expected_samples
++    packets = []
++    for index in range(data_packets + 1):
++        packet = {
++            "pts": -1024 if index == 0 else (index - 1) * 1024,
++            "duration": last_duration if index == data_packets else 1024,
++        }
++        if index == 0:
++            packet["side_data_list"] = [{"skip_samples": 1024, "discard_padding": 0}]
++        elif index == data_packets:
++            packet["side_data_list"] = [{"skip_samples": 0, "discard_padding": expected_discard}]
++        packets.append(packet)
++
++    def fake_run(program, stage, args, **kwargs):
++        assert program == "ffprobe"
++        if stage == "核验归一化音频包":
++            return json.dumps({"streams": [{
++                "codec_type": "audio", "codec_name": "aac", "sample_rate": "48000",
++                "channels": 2, "initial_padding": 1024, "duration_ts": expected_samples,
++            }]})
++        assert stage == "核验归一化AAC包时序"
++        return json.dumps({"packets": packets})
++
++    renderer = object.__new__(timeline_render.TimelineRenderer)
++    monkeypatch.setattr(renderer, "_decode_stream_facts", lambda path, cancel: (expected_samples, "same-pcm"))
++    monkeypatch.setattr(timeline_render, "_run", fake_run)
++    facts = renderer._audit_normalized_output(
++        tmp_path / "final.mp4", tmp_path / "source.m4a", expected_samples,
++        type("Context", (), {"cancel_event": None})(),
++    )
++    assert facts["decoded_samples"] == facts["presented_end_samples"] == expected_samples
++    assert facts["last_packet_duration"] == last_duration
++    assert facts["last_packet_duration_mode"] == tail_mode
++    assert facts["last_discard_padding"] == expected_discard
++    assert facts["all_packets_duration_1024"] is (last_duration == 1024)
++
++
++@pytest.mark.parametrize("last_duration", [0, 1, 767, 769, 1023, 1025])
++def test_r031_aac_tail_duration_rejects_nonexact_or_double_trim(last_duration, tmp_path, monkeypatch):
++    import server.timeline_render as timeline_render
++    from server.services import ServiceError
++
++    expected_samples = 96_000
++    data_packets = math.ceil(expected_samples / 1024)
++    expected_discard = data_packets * 1024 - expected_samples
++    packets = [{"pts": -1024, "duration": 1024,
++                "side_data_list": [{"skip_samples": 1024, "discard_padding": 0}]}]
++    for index in range(1, data_packets + 1):
++        packets.append({
++            "pts": (index - 1) * 1024,
++            "duration": last_duration if index == data_packets else 1024,
++            **({"side_data_list": [{"skip_samples": 0, "discard_padding": expected_discard}]}
++               if index == data_packets else {}),
++        })
++
++    def fake_run(program, stage, args, **kwargs):
++        payload = {"streams": [{
++            "codec_type": "audio", "codec_name": "aac", "sample_rate": "48000",
++            "channels": 2, "initial_padding": 1024, "duration_ts": expected_samples,
++        }]} if stage == "核验归一化音频包" else {"packets": packets}
++        return json.dumps(payload)
++
++    renderer = object.__new__(timeline_render.TimelineRenderer)
++    monkeypatch.setattr(renderer, "_decode_stream_facts", lambda path, cancel: (expected_samples, "same-pcm"))
++    monkeypatch.setattr(timeline_render, "_run", fake_run)
++    with pytest.raises(ServiceError, match="AAC"):
++        renderer._audit_normalized_output(
++            tmp_path / "final.mp4", tmp_path / "source.m4a", expected_samples,
++            type("Context", (), {"cancel_event": None})(),
++        )
++
++
+ def _video_with_wav(path: Path, wav_path: Path, *, seconds: float = 6.0, color: str = "red") -> Path:
+     subprocess.run([
+         "ffmpeg", "-nostdin", "-v", "error", "-xerror", "-y",
+@@ -1231,6 +1310,93 @@ def test_r031_normalized_cancel_resource_failure_keep_old_and_retry_guard(tmp_pa
+             assert retry.json()["code"] == "normalization_authorization_required"
+ 
+ 
++def test_r031_dynamic_12s_preview_and_export_exact_aac_tail(tmp_path, monkeypatch):
++    """HC07 regression: Windows 9.0.2 exposes the 12s AAC tail as 512+discard512."""
++    with AgentProvider() as provider:
++        app, client, worker, pid, _assets, current = _prepare_stack(
++            tmp_path, monkeypatch, provider, name="R031HC07Dynamic12", videos=0,
++        )
++        with client:
++            video = _upload(
++                client, pid, _video_only(tmp_path / "video12.mp4", seconds=12.0),
++                _project_get(client, pid)["project_revision"], key="upload-video12",
++            )
++            audio = _upload(
++                client, pid, _high_crest_wav(tmp_path / "crest12.wav", seconds=12.0),
++                _project_get(client, pid)["project_revision"], media_type="audio", key="upload-crest12",
++            )
++            current = _add(client, pid, current, video, key="add-video12")
++            current = _add(client, pid, current, audio, track="audio-music", key="add-crest12")
++            current = _command(client, pid, current, [
++                {"type": "set_audio_master", "normalization": "normalize"},
++            ], key="normalize12-on")
++            outputs = {}
++            authorizations = []
++            for purpose in ("preview", "export"):
++                scope_resp = client.post(
++                    f"/api/projects/{pid}/normalization-scope-previews",
++                    json={"timeline_id": current["timeline"]["id"],
++                          "expected_revision": current["timeline"]["revision"],
++                          "purpose": purpose, "allow_dynamic": True},
++                    headers=_csrf(client),
++                )
++                assert scope_resp.status_code == 200, scope_resp.text
++                scope = scope_resp.json()
++                auth_resp = client.post(
++                    f"/api/projects/{pid}/normalization-authorizations",
++                    json={"timeline_id": current["timeline"]["id"],
++                          "expected_revision": current["timeline"]["revision"],
++                          "purpose": purpose, "allow_dynamic": True,
++                          "ack_scope_digest": scope["scope_digest"],
++                          "idempotency_key": f"dynamic12-{purpose}-auth"},
++                    headers=_csrf(client),
++                )
++                assert auth_resp.status_code == 201, auth_resp.text
++                authorization_id = auth_resp.json()["authorization_id"]
++                authorizations.append(authorization_id)
++                endpoint = "preview-jobs" if purpose == "preview" else "export-jobs"
++                job_resp = client.post(
++                    f"/api/projects/{pid}/{endpoint}",
++                    json={"timeline_id": current["timeline"]["id"],
++                          "expected_revision": current["timeline"]["revision"],
++                          "idempotency_key": f"dynamic12-{purpose}",
++                          "normalization_authorization_id": authorization_id},
++                    headers=_csrf(client),
++                )
++                assert job_resp.status_code == 202, job_resp.text
++                assert worker.run_once()
++                state = _workspace(client, pid)
++                job = _job_by_id(state, job_resp.json()["job"]["job_id"])
++                assert job["status"] == "succeeded", job
++                norm = job["result"]["normalization"]
++                assert norm["status"] == "target_met" and norm["mode"] == "bounded_dynamic_crest"
++                assert norm["allow_dynamic"] is True and norm["target_met"] is True
++                assert norm["output_aac_decoded_samples"] == 576_000
++                final = norm["final_validation"]
++                assert final["decoded_samples"] == final["presented_end_samples"] == 576_000
++                assert final["packet_count"] == 564 and final["last_discard_padding"] == 512
++                assert final["last_packet_duration"] in {512, 1024}
++                assert final["last_pts"] == 575_488
++                artifact = next(a for a in state["preview_artifacts" if purpose == "preview" else "artifacts"]
++                                if a["job_id"] == job["job_id"])
++                path = tmp_path / f"dynamic12-{purpose}.mp4"
++                path.write_bytes(client.get(artifact["download_url"]).content)
++                pcm, facts = audit_aac_output(path, 576_000)
++                assert facts["last_packet_duration"] in {512, 1024}
++                assert facts["presented_end_samples"] == 576_000
++                assert facts["last_discard_padding"] == 512
++                probe = json.loads(subprocess.run([
++                    "ffprobe", "-v", "error", "-show_streams", "-of", "json", str(path),
++                ], check=True, capture_output=True, timeout=60).stdout)
++                video_stream = next(s for s in probe["streams"] if s["codec_type"] == "video")
++                assert (video_stream["width"], video_stream["height"]) == (
++                    (640, 360) if purpose == "preview" else (1280, 720)
++                )
++                outputs[purpose] = pcm
++            assert len(set(authorizations)) == 2
++            assert float(np.max(np.abs(outputs["preview"] - outputs["export"]))) <= 1e-5
++
++
+ def _measure_loudnorm(path: Path) -> dict:
+     import re
+     proc = subprocess.run([
+diff --git a/web/e2e/du07-hc07.spec.ts b/web/e2e/du07-hc07.spec.ts
+new file mode 100644
+index 0000000..a5da56e
+--- /dev/null
++++ b/web/e2e/du07-hc07.spec.ts
+@@ -0,0 +1,243 @@
++import { execFileSync } from "node:child_process";
++import { mkdirSync, mkdtempSync, writeFileSync } from "node:fs";
++import { tmpdir } from "node:os";
++import { join } from "node:path";
++import { expect, test, type Locator, type Page } from "@playwright/test";
++import { createProject, registerUser } from "./helpers";
++
++const SAMPLE_RATE = 48_000;
++const SECONDS = 12;
++const EXPECTED_SAMPLES = SAMPLE_RATE * SECONDS;
++
++function videoFixture(directory: string): string {
++  const path = join(directory, "dialogue-video-12s.mp4");
++  execFileSync("ffmpeg", [
++    "-nostdin", "-v", "error", "-xerror", "-y",
++    "-f", "lavfi", "-i", `color=c=blue:s=320x180:r=30:d=${SECONDS}`,
++    "-an", "-c:v", "libx264", "-pix_fmt", "yuv420p", "-preset", "veryfast", path,
++  ], { stdio: "pipe" });
++  return path;
++}
++
++function highCrestWav(directory: string): string {
++  const path = join(directory, "high-crest-music-12s.wav");
++  const frames = EXPECTED_SAMPLES;
++  const dataBytes = frames * 4;
++  const wav = Buffer.alloc(44 + dataBytes);
++  wav.write("RIFF", 0); wav.writeUInt32LE(36 + dataBytes, 4); wav.write("WAVE", 8);
++  wav.write("fmt ", 12); wav.writeUInt32LE(16, 16); wav.writeUInt16LE(1, 20);
++  wav.writeUInt16LE(2, 22); wav.writeUInt32LE(SAMPLE_RATE, 24);
++  wav.writeUInt32LE(SAMPLE_RATE * 4, 28); wav.writeUInt16LE(4, 32); wav.writeUInt16LE(16, 34);
++  wav.write("data", 36); wav.writeUInt32LE(dataBytes, 40);
++  for (let index = 0; index < frames; index++) {
++    const t = index / SAMPLE_RATE;
++    const phase = t % 2;
++    const burst = phase >= 1 && phase < 1.002 ? 1 : 0;
++    // Volume=2 in the UI makes the effective mix identical to the audited
++    // 0.005/0.8 dynamic vector without changing any normalization target.
++    const value = 0.0025 * Math.sin(2 * Math.PI * 440 * t)
++      + 0.4 * Math.sin(2 * Math.PI * 11000 * t) * burst;
++    const sample = Math.max(-32768, Math.min(32767, Math.round(value * 32767)));
++    wav.writeInt16LE(sample, 44 + index * 4);
++    wav.writeInt16LE(sample, 46 + index * 4);
++  }
++  writeFileSync(path, wav);
++  return path;
++}
++
++async function workspace(page: Page, pid: string): Promise<any> {
++  const response = await page.request.get(`/api/projects/${pid}/workspace`);
++  expect(response.status()).toBe(200);
++  return response.json();
++}
++
++function audioPcm(path: string): Float32Array {
++  const raw = execFileSync("ffmpeg", [
++    "-v", "error", "-xerror", "-i", path, "-vn", "-ac", "2", "-ar", "48000", "-f", "f32le", "pipe:1",
++  ], { maxBuffer: 64 * 1024 * 1024 });
++  return new Float32Array(raw.buffer, raw.byteOffset, Math.floor(raw.byteLength / 4));
++}
++
++function assertExactAacPackets(path: string): Record<string, unknown> {
++  const packets = JSON.parse(execFileSync("ffprobe", [
++    "-v", "error", "-select_streams", "a:0", "-show_packets",
++    "-show_entries", "packet=pts,duration:packet_side_data=skip_samples,discard_padding",
++    "-of", "json", path,
++  ], { encoding: "utf8" })).packets as Array<Record<string, any>>;
++  const dataPackets = Math.ceil(EXPECTED_SAMPLES / 1024);
++  const expectedDiscard = dataPackets * 1024 - EXPECTED_SAMPLES;
++  expect(packets).toHaveLength(dataPackets + 1);
++  expect(Number(packets[0].pts)).toBe(-1024);
++  expect(Number(packets[0].duration)).toBe(1024);
++  expect(Number((packets[0].side_data_list?.[0] ?? {}).skip_samples ?? 0)).toBe(1024);
++  for (let index = 1; index < packets.length; index++) {
++    expect(Number(packets[index].pts)).toBe((index - 1) * 1024);
++    if (index < packets.length - 1) expect(Number(packets[index].duration)).toBe(1024);
++    const side = packets[index].side_data_list?.[0] ?? {};
++    expect(Number(side.skip_samples ?? 0)).toBe(0);
++    expect(Number(side.discard_padding ?? 0)).toBe(index === packets.length - 1 ? expectedDiscard : 0);
++  }
++  const last = packets[packets.length - 1];
++  const lastDuration = Number(last.duration);
++  expect([1024, 1024 - expectedDiscard]).toContain(lastDuration);
++  const presentedEnd = Number(last.pts) + lastDuration - (lastDuration === 1024 ? expectedDiscard : 0);
++  expect(presentedEnd).toBe(EXPECTED_SAMPLES);
++  return { packetCount: packets.length, firstPts: Number(packets[0].pts), lastPts: Number(last.pts),
++    lastDuration, expectedDiscard, presentedEnd };
++}
++
++async function expectConsentUsable(page: Page, dialog: Locator, screenshot: string): Promise<void> {
++  await expect(dialog).toBeVisible();
++  await dialog.evaluate((element) => element.scrollIntoView({ block: "start" }));
++  await expect(dialog).toHaveCSS("color", "rgb(30, 41, 59)");
++  const box = await dialog.boundingBox();
++  const viewport = page.viewportSize()!;
++  expect(box).not.toBeNull();
++  expect(box!.x).toBeGreaterThanOrEqual(0);
++  expect(box!.x + box!.width).toBeLessThanOrEqual(viewport.width + 1);
++  expect(box!.y).toBeGreaterThanOrEqual(0);
++  expect(box!.y + box!.height).toBeLessThanOrEqual(viewport.height + 1);
++  const horizontal = await dialog.evaluate((element) => ({
++    clientWidth: element.clientWidth, scrollWidth: element.scrollWidth,
++  }));
++  expect(horizontal.scrollWidth).toBeLessThanOrEqual(horizontal.clientWidth + 1);
++  const actions = dialog.locator(".clip-command-row");
++  await expect(actions).toBeInViewport();
++  for (const button of await dialog.getByRole("button").all()) {
++    await expect(button).toBeInViewport();
++    const rect = await button.boundingBox();
++    expect(rect!.width).toBeGreaterThanOrEqual(80);
++    expect(rect!.height).toBeLessThanOrEqual(80);
++    await expect(button).toHaveCSS("writing-mode", "horizontal-tb");
++  }
++  await page.screenshot({ path: screenshot });
++}
++
++test("DU07 HC07 narrow consent + dynamic 12s preview/export with exact AAC tail", async ({ page }, testInfo) => {
++  test.setTimeout(300_000);
++  const directory = mkdtempSync(join(tmpdir(), "aiclip-du07-hc07-e2e-"));
++  const mediaDirectory = process.env.AICLIP_DU07_E2E_MEDIA_DIR ?? join(directory, "media");
++  mkdirSync(mediaDirectory, { recursive: true });
++  const video = videoFixture(directory);
++  const music = highCrestWav(directory);
++  await registerUser(page, `du07hc07-${crypto.randomUUID().slice(0, 8)}`);
++  await createProject(page, "DU07 HC07 动态归一化复验", "assets");
++  const pid = /\/projects\/([^/]+)\//.exec(page.url())![1];
++  await page.getByLabel("上传真实 MP4", { exact: true }).setInputFiles(video);
++  await expect(page.getByRole("button", { name: /dialogue-video-12s\.mp4/ })).toBeVisible({ timeout: 30_000 });
++  await page.getByLabel("上传配乐/音频", { exact: true }).setInputFiles(music);
++  await expect(page.getByRole("button", { name: /high-crest-music-12s\.wav/ })).toBeVisible({ timeout: 30_000 });
++  await page.getByRole("navigation", { name: "创作阶段" }).getByRole("button", { name: /智能剪辑/ }).click();
++  for (const [label, revision] of [["dialogue-video-12s.mp4（视频）", 2], ["high-crest-music-12s.wav（音频）", 3]] as const) {
++    await page.getByLabel("选择素材").selectOption({ label });
++    await page.getByRole("button", { name: "加入时间轴" }).click();
++    await expect(page.locator(".timeline-toolbar")).toContainText(`Timeline revision ${revision}`);
++  }
++  await page.getByRole("button", { name: /音乐 M1 high-crest-music-12s\.wav/ }).click();
++  await page.getByLabel("音量（0–4）").fill("2");
++  await page.getByRole("button", { name: "保存声音" }).click();
++  await expect.poll(async () => (await workspace(page, pid)).timeline.revision).toBe(4);
++  await page.getByLabel("自动避让开关").check();
++  await page.getByRole("button", { name: "保存自动避让" }).click();
++  await expect.poll(async () => (await workspace(page, pid)).timeline.revision).toBe(5);
++  const musicClip = (await workspace(page, pid)).timeline.tracks.find((t: any) => t.role === "music").clips[0];
++  await page.getByRole("button", { name: "响度归一化开关" }).click();
++  await expect.poll(async () => (await workspace(page, pid)).timeline.revision).toBe(6);
++
++  // First reproduce the intentional linear-only denial, then inspect the failed
++  // status and reconfiguration button in the same narrow window as HC07.
++  await page.getByRole("button", { name: "渲染低清预览（640×360）" }).click();
++  let dialog = page.getByRole("dialog", { name: "归一化单次许可范围" });
++  await expect(dialog).toBeVisible();
++  await dialog.locator(".clip-command-row").getByRole("button", { name: /确认/ }).click();
++  await expect.poll(async () => (await workspace(page, pid)).jobs.find((j: any) => j.type === "timeline_preview")?.status,
++    { timeout: 120_000 }).toBe("failed");
++  let state = await workspace(page, pid);
++  const deniedPreview = state.jobs.find((j: any) => j.type === "timeline_preview");
++  expect(deniedPreview.error_code).toBe("normalization_dynamic_authorization_required");
++  const deniedPreviewId = deniedPreview.job_id as string;
++  await page.setViewportSize({ width: 360, height: 640 });
++  const rendered = page.locator(".rendered-preview");
++  const configure = page.getByRole("button", { name: "配置本次归一化许可" });
++  await expect(configure).toBeInViewport();
++  const configureBox = await configure.boundingBox();
++  expect(configureBox!.width).toBeGreaterThanOrEqual(200);
++  expect(configureBox!.height).toBeLessThanOrEqual(80);
++  const status = rendered.getByRole("status");
++  await expect(status).toBeInViewport();
++  const statusBox = await status.boundingBox();
++  expect(statusBox!.width).toBeGreaterThanOrEqual(200);
++  await page.screenshot({ path: join(mediaDirectory, "du07-hc07-failed-narrow.png") });
++
++  await configure.click();
++  dialog = page.getByRole("dialog", { name: "归一化单次许可范围" });
++  await dialog.getByLabel("允许本次动态限幅").check();
++  await expect(dialog).toContainText(musicClip.id);
++  await expect(dialog).toContainText("volume");
++  await expect(dialog).toContainText("effects.ducking.enabled");
++  await expect(dialog.getByRole("button", { name: "确认范围并授权本次处理" })).toBeEnabled();
++  await expectConsentUsable(page, dialog, join(mediaDirectory, "du07-hc07-preview-consent-narrow.png"));
++  const protectedScope = dialog.getByRole("alert").filter({ hasText: "受保护音频片段" });
++  await protectedScope.scrollIntoViewIfNeeded();
++  await expect(protectedScope).toBeInViewport();
++  await expect(dialog.getByRole("button", { name: "确认范围并授权本次处理" })).toBeInViewport();
++  await page.screenshot({ path: join(mediaDirectory, "du07-hc07-preview-protected-scope-narrow.png") });
++  await dialog.getByRole("button", { name: "确认范围并授权本次处理" }).click();
++  await expect.poll(async () => (await workspace(page, pid)).jobs
++    .find((j: any) => j.type === "timeline_preview" && j.job_id !== deniedPreviewId)?.status, { timeout: 120_000 })
++    .toMatch(/^(succeeded|failed|cancelled|interrupted)$/);
++  state = await workspace(page, pid);
++  const previewJob = state.jobs.find((j: any) => j.type === "timeline_preview" && j.job_id !== deniedPreviewId);
++  expect(previewJob.status).toBe("succeeded");
++  await expect(page.getByLabel("FFmpeg低清渲染预览")).toBeVisible({ timeout: 5_000 });
++  expect(previewJob.result.normalization.mode).toBe("bounded_dynamic_crest");
++  expect(previewJob.result.normalization.final_validation.decoded_samples).toBe(EXPECTED_SAMPLES);
++  expect(previewJob.result.normalization.final_validation.presented_end_samples).toBe(EXPECTED_SAMPLES);
++  expect([512, 1024]).toContain(previewJob.result.normalization.final_validation.last_packet_duration);
++  const previewArtifact = state.preview_artifacts.find((a: any) => a.job_id === previewJob.job_id);
++  const previewPath = join(mediaDirectory, "du07-hc07-dynamic-preview.mp4");
++  writeFileSync(previewPath, await (await page.request.get(previewArtifact.download_url)).body());
++  const previewPackets = assertExactAacPackets(previewPath);
++
++  // Export is a separate purpose and cannot reuse the preview grant.
++  await page.getByRole("button", { name: "导出当前 Timeline" }).click();
++  dialog = page.getByRole("dialog", { name: "归一化单次许可范围" });
++  await expect(dialog).toContainText("本次导出");
++  await dialog.getByLabel("允许本次动态限幅").check();
++  await expect(dialog.getByRole("button", { name: "确认范围并授权本次处理" })).toBeEnabled();
++  await expectConsentUsable(page, dialog, join(mediaDirectory, "du07-hc07-export-consent-narrow.png"));
++  await dialog.getByRole("button", { name: "确认范围并授权本次处理" }).click();
++  await expect.poll(async () => (await workspace(page, pid)).jobs.find((j: any) => j.type === "timeline_export")?.status,
++    { timeout: 120_000 }).toMatch(/^(succeeded|failed|cancelled|interrupted)$/);
++  state = await workspace(page, pid);
++  const exportJob = state.jobs.find((j: any) => j.type === "timeline_export");
++  expect(exportJob.status).toBe("succeeded");
++  expect(exportJob.result.normalization.mode).toBe("bounded_dynamic_crest");
++  expect(exportJob.result.normalization.final_validation.decoded_samples).toBe(EXPECTED_SAMPLES);
++  expect(exportJob.result.normalization.final_validation.presented_end_samples).toBe(EXPECTED_SAMPLES);
++  expect(exportJob.result.normalization_authorization_id)
++    .not.toBe(previewJob.result.normalization_authorization_id);
++  const artifact = state.artifacts.find((a: any) => a.job_id === exportJob.job_id);
++  const finalPath = join(mediaDirectory, "du07-hc07-dynamic-final.mp4");
++  writeFileSync(finalPath, await (await page.request.get(artifact.download_url)).body());
++  const finalPackets = assertExactAacPackets(finalPath);
++  const previewPcm = audioPcm(previewPath), finalPcm = audioPcm(finalPath);
++  expect(previewPcm.length).toBe(EXPECTED_SAMPLES * 2);
++  expect(finalPcm.length).toBe(EXPECTED_SAMPLES * 2);
++  let worst = 0;
++  for (let index = 0; index < finalPcm.length; index++) {
++    worst = Math.max(worst, Math.abs(finalPcm[index] - previewPcm[index]));
++  }
++  expect(worst).toBeLessThan(0.00001);
++  const metrics = {
++    ffmpeg: execFileSync("ffmpeg", ["-version"], { encoding: "utf8" }).split("\n")[0],
++    previewPath, finalPath, previewPackets, finalPackets, expectedSamples: EXPECTED_SAMPLES,
++    previewSamples: previewPcm.length / 2, finalSamples: finalPcm.length / 2, maxPcmDifference: worst,
++    previewValidation: previewJob.result.normalization.final_validation,
++    finalValidation: exportJob.result.normalization.final_validation,
++    previewAuthorization: previewJob.result.normalization_authorization_id,
++    exportAuthorization: exportJob.result.normalization_authorization_id,
++  };
++  writeFileSync(join(mediaDirectory, "du07-hc07-metrics.json"), JSON.stringify(metrics, null, 2));
++  await testInfo.attach("du07-hc07-metrics", { body: JSON.stringify(metrics, null, 2), contentType: "application/json" });
++});
+diff --git a/web/e2e/du07-r031.spec.ts b/web/e2e/du07-r031.spec.ts
+index 3536b54..aa35fa7 100644
+--- a/web/e2e/du07-r031.spec.ts
++++ b/web/e2e/du07-r031.spec.ts
+@@ -55,10 +55,16 @@ function assertExactAacPackets(path: string, expectedSamples: number): void {
+   const expectedDiscard = dataPackets * 1024 - expectedSamples;
+   for (let index = 1; index < packets.length; index++) {
+     expect(Number(packets[index].pts)).toBe((index - 1) * 1024);
+-    expect(Number(packets[index].duration)).toBe(1024);
++    if (index < packets.length - 1) expect(Number(packets[index].duration)).toBe(1024);
+     const side = packets[index].side_data_list?.[0] ?? {};
++    expect(Number(side.skip_samples ?? 0)).toBe(0);
+     expect(Number(side.discard_padding ?? 0)).toBe(index === packets.length - 1 ? expectedDiscard : 0);
+   }
++  const last = packets[packets.length - 1];
++  const lastDuration = Number(last.duration);
++  expect([1024, 1024 - expectedDiscard]).toContain(lastDuration);
++  const presentedEnd = Number(last.pts) + lastDuration - (lastDuration === 1024 ? expectedDiscard : 0);
++  expect(presentedEnd).toBe(expectedSamples);
+ }
+ 
+ test("DU07 R031 music ducking + normalization consent/preview/export real path", async ({ page }, testInfo) => {
+diff --git a/web/e2e/du07.spec.ts b/web/e2e/du07.spec.ts
+index 73ea364..d29fbd5 100644
+--- a/web/e2e/du07.spec.ts
++++ b/web/e2e/du07.spec.ts
+@@ -65,13 +65,18 @@ function assertExactAacPackets(path: string, expectedSamples: number): Record<st
+   const expectedDiscard = dataPackets * 1024 - expectedSamples;
+   for (let index = 1; index < packets.length; index++) {
+     expect(Number(packets[index].pts)).toBe((index - 1) * 1024);
+-    expect(Number(packets[index].duration)).toBe(1024);
++    if (index < packets.length - 1) expect(Number(packets[index].duration)).toBe(1024);
+     const side = packets[index].side_data_list?.[0] ?? {};
+     expect(Number(side.skip_samples ?? 0)).toBe(0);
+     expect(Number(side.discard_padding ?? 0)).toBe(index === packets.length - 1 ? expectedDiscard : 0);
+   }
++  const last = packets[packets.length - 1];
++  const lastDuration = Number(last.duration);
++  expect([1024, 1024 - expectedDiscard]).toContain(lastDuration);
++  const presentedEnd = Number(last.pts) + lastDuration - (lastDuration === 1024 ? expectedDiscard : 0);
++  expect(presentedEnd).toBe(expectedSamples);
+   return { expectedSamples, dataPackets, packetCount: packets.length,
+-    firstPts: Number(packets[0].pts), lastPts: Number(packets[packets.length - 1].pts), expectedDiscard };
++    firstPts: Number(packets[0].pts), lastPts: Number(last.pts), lastDuration, presentedEnd, expectedDiscard };
+ }
+ 
+ test("DU07 GUI audio fades + L/J-cut + crossfade real preview/export/undo", async ({ page }, testInfo) => {
+diff --git a/web/src/components/NormalizationConsent.tsx b/web/src/components/NormalizationConsent.tsx
+index f2e6bbd..d76ddb0 100644
+--- a/web/src/components/NormalizationConsent.tsx
++++ b/web/src/components/NormalizationConsent.tsx
+@@ -70,25 +70,27 @@ export function NormalizationConsent({ projectId, timeline, purpose, disabled, o
+   }
+ 
+   return <div className="normalization-consent" role="dialog" aria-label="归一化单次许可范围">
+-    <strong>{purpose === "preview" ? "本次低清预览" : "本次导出"}的响度归一化许可范围</strong>
+-    <p>归一化作用于完整最终混音。默认仅线性安全增益；本地 FFmpeg 处理不调用付费 Provider，费用与技术许可分开；以下确认仅对当前 revision 与本次{purpose === "preview" ? "预览" : "导出"}单次生效。</p>
+-    <label>
+-      <input type="checkbox" aria-label="允许本次动态限幅" checked={allowDynamic} disabled={disabled || busy}
+-        onChange={(event) => { const value = event.target.checked; setAllowDynamic(value); void refresh(value); }} />
+-      允许本次动态限幅（线性不可行时可能使用显著压缩/限幅，最高约30dB衰减，非无损）
+-    </label>
+-    {scope && <>
+-      <p role="status">范围摘要 <code>{scope.scope_digest}</code> · Timeline revision {scope.base_revision} · {scope.allow_dynamic ? "允许动态（仍需按结果报告）" : "仅线性"}</p>
+-      {scope.overrides_protected_audio && <div role="alert">
+-        本次归一化会改变以下受保护音频片段的有效输出（用户须明确同意此范围）：
+-        <ul>{scope.affected_protected_clips.map((clip) => <li key={String(clip.clip_id)}>
+-          <code>{String(clip.clip_id)}</code>：{Array.isArray(clip.protected_properties) ? clip.protected_properties.join("、") : "受保护音频属性"}
+-        </li>)}</ul>
+-      </div>}
+-      {(scope.warnings ?? []).map((warning, index) => <p key={index} className="audio-cut-hint">{warning}</p>)}
+-    </>}
+-    {error && <p role="alert">{error} · 未创建或未使用任何许可；当前成片与时间轴未被替换。</p>}
+-    <div className="clip-command-row">
++    <div className="normalization-consent-body">
++      <strong>{purpose === "preview" ? "本次低清预览" : "本次导出"}的响度归一化许可范围</strong>
++      <p>归一化作用于完整最终混音。默认仅线性安全增益；本地 FFmpeg 处理不调用付费 Provider，费用与技术许可分开；以下确认仅对当前 revision 与本次{purpose === "preview" ? "预览" : "导出"}单次生效。</p>
++      <label>
++        <input type="checkbox" aria-label="允许本次动态限幅" checked={allowDynamic} disabled={disabled || busy}
++          onChange={(event) => { const value = event.target.checked; setAllowDynamic(value); void refresh(value); }} />
++        允许本次动态限幅（线性不可行时可能使用显著压缩/限幅，最高约30dB衰减，非无损）
++      </label>
++      {scope && <>
++        <p role="status">范围摘要 <code>{scope.scope_digest}</code> · Timeline revision {scope.base_revision} · {scope.allow_dynamic ? "允许动态（仍需按结果报告）" : "仅线性"}</p>
++        {scope.overrides_protected_audio && <div role="alert">
++          本次归一化会改变以下受保护音频片段的有效输出（用户须明确同意此范围）：
++          <ul>{scope.affected_protected_clips.map((clip) => <li key={String(clip.clip_id)}>
++            <code>{String(clip.clip_id)}</code>：{Array.isArray(clip.protected_properties) ? clip.protected_properties.join("、") : "受保护音频属性"}
++          </li>)}</ul>
++        </div>}
++        {(scope.warnings ?? []).map((warning, index) => <p key={index} className="audio-cut-hint">{warning}</p>)}
++      </>}
++      {error && <p role="alert">{error} · 未创建或未使用任何许可；当前成片与时间轴未被替换。</p>}
++    </div>
++    <div className="clip-command-row normalization-consent-actions">
+       <button className="button button-secondary" type="button" disabled={disabled || busy} onClick={() => void refresh(allowDynamic)}>重新读取当前范围</button>
+       <button className="button button-primary" type="button" disabled={disabled || busy || !scope} onClick={() => void confirm()}>
+         {scope?.authorization_required ? "确认范围并授权本次处理" : `确认并${purpose === "preview" ? "渲染预览" : "导出"}`}
+diff --git a/web/src/styles.css b/web/src/styles.css
+index df7158a..dd94a71 100644
+--- a/web/src/styles.css
++++ b/web/src/styles.css
+@@ -582,8 +582,9 @@ input[aria-invalid="true"] { border-color: #c76a6a; }
+ .effects-inspector summary { cursor: pointer; font-weight: 600; padding: 8px; }
+ .effects-inspector textarea { min-width: 260px; font-family: monospace; }
+ .effects-inspector pre { max-height: 140px; overflow: auto; }
+-.rendered-preview { position: relative; z-index: 3; background: #182234; color: white; padding: 8px 8px 24px; display: grid; grid-template-columns: auto 1fr; grid-template-rows: auto minmax(0, 1fr); gap: 8px; height: 100%; max-height: 100%; }
+-.rendered-preview .button { color: #26344b; background: #f4f7fc; }
++.rendered-preview { position: relative; z-index: 3; background: #182234; color: white; padding: 8px 8px 24px; display: grid; grid-template-columns: auto minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr); gap: 8px; height: 100%; max-height: 100%; }
++.rendered-preview .button { min-width: 0; color: #26344b; background: #f4f7fc; white-space: normal; overflow-wrap: anywhere; }
++.rendered-preview > [role="status"] { min-width: 0; align-self: center; overflow-wrap: anywhere; }
+ .rendered-preview video { grid-column: 1 / -1; width: 100%; height: 100%; min-height: 0; max-height: 100%; object-fit: contain; }
+ .timeline-preview { overflow: hidden; background: #000; }
+ .timeline-preview:has(.rendered-preview) { flex-direction: column; justify-content: flex-start; align-items: stretch; overflow: auto; }
+@@ -593,7 +594,21 @@ input[aria-invalid="true"] { border-color: #c76a6a; }
+ .timeline-preview:has(.rendered-preview) > .subtitle-overlay { display: none; }
+ .timeline-preview:has(.rendered-preview) > .preview-transport { display: none; }
+ .timeline-preview:has(.rendered-preview) .rendered-preview { width: 100%; box-sizing: border-box; flex-shrink: 0; align-content: flex-start; }
+-.normalization-consent { grid-column: 1 / -1; background: #ffffff; color: #1e293b; padding: 12px; border-radius: 8px; display: flex; flex-direction: column; gap: 8px; line-height: 1.45; }
++.normalization-consent { grid-column: 1 / -1; min-width: 0; min-height: 0; max-width: 100%; max-height: min(65dvh, 560px); box-sizing: border-box; overflow: hidden; background: #ffffff; color: #1e293b; padding: 12px; border-radius: 8px; display: flex; flex-direction: column; gap: 8px; line-height: 1.45; }
++.normalization-consent-body { flex: 1 1 auto; min-width: 0; min-height: 0; display: flex; flex-direction: column; gap: 8px; overflow-y: auto; overscroll-behavior: contain; scrollbar-gutter: stable; }
++.normalization-consent-body > * { flex: 0 0 auto; min-width: 0; overflow-wrap: anywhere; }
++.normalization-consent-body > label { display: flex; align-items: flex-start; gap: 7px; }
++.normalization-consent-body > label input { flex: 0 0 auto; margin-top: 3px; }
+ .normalization-consent p, .normalization-consent ul { margin: 0; }
+-.normalization-consent code { word-break: break-all; }
++.normalization-consent ul { padding-left: 22px; }
++.normalization-consent code { overflow-wrap: anywhere; word-break: break-word; }
++.normalization-consent-actions { flex: 0 0 auto; margin-top: 0; padding-top: 8px; border-top: 1px solid #dbe1ea; background: #ffffff; }
++.rendered-preview .normalization-consent { max-height: min(60dvh, 480px); }
+ .timeline-editor .normalization-consent { background: #fff7e8; border: 1px solid #d9b56b; margin: 8px 0; }
++.timeline-editor .normalization-consent-actions { background: #fff7e8; }
++@media (max-width: 640px) {
++  .rendered-preview { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto auto minmax(0, 1fr); }
++  .rendered-preview > .button, .rendered-preview > [role="status"] { grid-column: 1 / -1; width: 100%; }
++  .normalization-consent-actions { align-items: stretch; }
++  .normalization-consent-actions .button { flex: 1 1 150px; min-width: 0; white-space: normal; overflow-wrap: anywhere; }
++}

@@ -1,0 +1,89 @@
+{
+  "ffmpeg": "ffmpeg version 9.0.2-full_build-www.gyan.dev Copyright (c) 2000-2026 the FFmpeg developers",
+  "expected_samples_per_channel": 576000,
+  "expected_data_packets": 563,
+  "expected_discard": 512,
+  "preview": {
+    "label": "preview",
+    "file": "du07-hc07-dynamic-preview.mp4",
+    "file_bytes": 308750,
+    "file_sha256": "60a614c39d76decc6d519b270ecf84ea3ff249043a764c4888c0126208c6cc7a",
+    "codec": "aac",
+    "sample_rate": 48000,
+    "channels": 2,
+    "video_size": [
+      640,
+      360
+    ],
+    "initial_padding": 1024,
+    "audio_duration_ts": 576000,
+    "packet_count": 564,
+    "first_pts": -1024,
+    "last_pts": 575488,
+    "pts_contiguous": true,
+    "all_nonfinal_durations_1024": true,
+    "last_packet_duration": 512,
+    "last_discard_padding": 512,
+    "presented_end_samples": 576000,
+    "decoded_samples_per_channel": 576000,
+    "decoded_pcm_sha256": "03087947b9cf89db4bcf68004320b3905f2bcc7ac1adfba2aa3615eefb233d20",
+    "full_av_decode": "passed"
+  },
+  "export": {
+    "label": "export",
+    "file": "du07-hc07-dynamic-final.mp4",
+    "file_bytes": 315439,
+    "file_sha256": "b17c4a8efacfe57aa7c21067d91c8970228072ddb6c27492b0f4a037b3638933",
+    "codec": "aac",
+    "sample_rate": 48000,
+    "channels": 2,
+    "video_size": [
+      1280,
+      720
+    ],
+    "initial_padding": 1024,
+    "audio_duration_ts": 576000,
+    "packet_count": 564,
+    "first_pts": -1024,
+    "last_pts": 575488,
+    "pts_contiguous": true,
+    "all_nonfinal_durations_1024": true,
+    "last_packet_duration": 512,
+    "last_discard_padding": 512,
+    "presented_end_samples": 576000,
+    "decoded_samples_per_channel": 576000,
+    "decoded_pcm_sha256": "03087947b9cf89db4bcf68004320b3905f2bcc7ac1adfba2aa3615eefb233d20",
+    "full_av_decode": "passed"
+  },
+  "pcm_byte_identical": true,
+  "screenshots": [
+    {
+      "file": "du07-hc07-export-consent-narrow.png",
+      "width": 360,
+      "height": 640,
+      "bytes": 42215,
+      "sha256": "610383ae4051ec4647b4f20cb4b532f572abca062e730fab2afda3a2bfa008a2"
+    },
+    {
+      "file": "du07-hc07-failed-narrow.png",
+      "width": 360,
+      "height": 640,
+      "bytes": 49073,
+      "sha256": "7ec8dd0626adef152a17ff7115b6d43055ef6a50c8d7e176225aa58e3009db13"
+    },
+    {
+      "file": "du07-hc07-preview-consent-narrow.png",
+      "width": 360,
+      "height": 640,
+      "bytes": 44615,
+      "sha256": "464c281a890f68aa324982475aea9750fc8d3d8bc543765b9278628693a6acfa"
+    },
+    {
+      "file": "du07-hc07-preview-protected-scope-narrow.png",
+      "width": 360,
+      "height": 640,
+      "bytes": 34794,
+      "sha256": "3c86810386d484e19b7949713ca03afae096241fa5af2f97b1457a5703711f19"
+    }
+  ]
+}

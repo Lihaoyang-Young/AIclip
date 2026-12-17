@@ -1,0 +1,47 @@
+
+> aiclip-web@3.0.0-du06 test:e2e
+> playwright test du07-hc07.spec.ts --trace retain-on-failure
+
+[WebServer] INFO:     Started server process [9796]
+[WebServer] INFO:     Waiting for application startup.
+[WebServer] INFO:     Application startup complete.
+[WebServer] INFO:     Uvicorn running on http://127.0.0.1:18108 (Press CTRL+C to quit)
+
+Running 1 test using 1 worker
+
+  x  1 e2e\du07-hc07.spec.ts:114:1 鈥?DU07 HC07 narrow consent + dynamic 12s preview/export with exact AAC tail (10.9s)
+
+
+  1) e2e\du07-hc07.spec.ts:114:1 鈥?DU07 HC07 narrow consent + dynamic 12s preview/export with exact AAC tail 
+
+    Error: expect(received).toBeLessThanOrEqual(expected)
+
+    Expected: <= 641
+    Received:    950.96875
+
+       95 |   expect(box!.x + box!.width).toBeLessThanOrEqual(viewport.width + 1);
+       96 |   expect(box!.y).toBeGreaterThanOrEqual(0);
+    >  97 |   expect(box!.y + box!.height).toBeLessThanOrEqual(viewport.height + 1);
+          |                                ^
+       98 |   const horizontal = await dialog.evaluate((element) => ({
+       99 |     clientWidth: element.clientWidth, scrollWidth: element.scrollWidth,
+      100 |   }));
+        at expectConsentUsable (C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-du07-hc07-fix-20261217\web\e2e\du07-hc07.spec.ts:97:32)
+        at C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-du07-hc07-fix-20261217\web\e2e\du07-hc07.spec.ts:176:3
+
+    attachment #1: screenshot (image/png) 鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€
+    test-results\du07-hc07-DU07-HC07-narrow-25473--export-with-exact-AAC-tail\test-failed-1.png
+    鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€
+
+    Error Context: test-results\du07-hc07-DU07-HC07-narrow-25473--export-with-exact-AAC-tail\error-context.md
+
+    attachment #3: trace (application/zip) 鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€
+    test-results\du07-hc07-DU07-HC07-narrow-25473--export-with-exact-AAC-tail\trace.zip
+    Usage:
+
+        npx playwright show-trace test-results\du07-hc07-DU07-HC07-narrow-25473--export-with-exact-AAC-tail\trace.zip
+
+    鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€
+
+  1 failed
+    e2e\du07-hc07.spec.ts:114:1 鈥?DU07 HC07 narrow consent + dynamic 12s preview/export with exact AAC tail 

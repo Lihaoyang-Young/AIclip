@@ -1,0 +1,140 @@
+# Commands and outcomes
+
+所有命令均在独立 review worktree 执行，Developer 树只读。 shell 为 Windows PowerShell。以下记录保留关键环境、参数与退出结果；完整输出见同目录原始日志。
+
+## 1. 现场与 worktree
+
+```powershell
+# 在恢复仓库先检查：review 路径不存在、review branch 无匹配、目标提交存在。
+git status --short --branch
+git rev-parse HEAD
+git show -s --format='%H %T %s' 8fa14533a84b219955e177c0389a3825df870d4b
+git branch --all --list '*review/phase3-du07-hc07-20261217*'
+git worktree list --porcelain
+
+git worktree add -b review/phase3-du07-hc07-20261217 `
+  C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-du07-hc07-review-20261217 `
+  8fa14533a84b219955e177c0389a3825df870d4b
+```
+
+结果：新 worktree/branch 创建成功，HEAD=`8fa14533a84b219955e177c0389a3825df870d4b`；未覆盖任何已有路径或分支。
+
+## 2. 需求、PR 评论与完整 diff
+
+```powershell
+gh api repos/Lihaoyang-Young/AIclip/issues/comments/7793024895
+gh api repos/Lihaoyang-Young/AIclip/issues/comments/7793123418
+
+git diff --no-ext-diff --binary 3aec742..8fa14533a84b219955e177c0389a3825df870d4b `
+  > docs/evidence/DU-07/hc07-review-20261217/raw/3aec742-to-8fa1453.diff
+git diff --name-status 3aec742..8fa14533a84b219955e177c0389a3825df870d4b
+git diff --exit-code 3aec742 586cb04
+git diff --exit-code 3aec742..8fa1453 -- server/audio_dsp.py server/audio_dsp_mux.py
+git ls-tree 3aec742 -- server/audio_dsp.py server/audio_dsp_mux.py
+git ls-tree 8fa1453 -- server/audio_dsp.py server/audio_dsp_mux.py
+```
+
+结果：两个 `gh api` 均 0；完整 652 行 diff 已逐段读取；恢复 tree 与 PR26 tree 相同；8 文件与预期完全一致；DSP diff 为 0。第一次将完整性结果写入日志的 PowerShell 包装命令含构造错误，退出 1 且未写日志；随后拆清变量并用同一 git 检查完整重跑，所有断言及两个 `git diff --exit-code` 均为 0，见 `raw/source-integrity.log`。此失败不是产品或测试失败。
+
+## 3. 工具链
+
+```powershell
+Get-FileHash -Algorithm SHA256 `
+  C:\Users\lpp\AppData\Local\Temp\opencode\ffmpeg-gyan-9.0.2\ffmpeg-9.0.2-full_build.zip
+& C:\Users\lpp\AppData\Local\Temp\opencode\ffmpeg-gyan-9.0.2\ffmpeg-9.0.2-full_build\bin\ffmpeg.exe -version
+& C:\Users\lpp\AppData\Local\Temp\opencode\ffmpeg-gyan-9.0.2\ffmpeg-9.0.2-full_build\bin\ffprobe.exe -version
+& C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-phase3-du05\.venv\Scripts\python.exe --version
+node --version
+npm --version
+```
+
+结果：ZIP SHA256 精确匹配 `759d0a9831c436a0eb331ad36f236c06cb04aaa0005da46571f0e9d3d9206f6b`；FFmpeg/ffprobe 9.0.2；Python 3.13.14；Node 24.22.1；npm 11.19.1。见 `raw/environment.log`。
+
+## 4. 后端定向（真实 FFmpeg 9.0.2）
+
+```powershell
+$env:PATH = 'C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-phase3-du05\.venv\Scripts;' +
+  'C:\Users\lpp\AppData\Local\Temp\opencode\ffmpeg-gyan-9.0.2\ffmpeg-9.0.2-full_build\bin;' + $env:PATH
+$env:PYTHONPATH = 'C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-du07-hc07-review-20261217'
+$env:PYTHONUTF8 = '1'
+$env:PYTHONIOENCODING = 'utf-8'
+& C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-phase3-du05\.venv\Scripts\python.exe `
+  -m pytest tests/p3/test_du07_r031.py `
+  -k 'aac_tail_duration or dynamic_12s or dynamic_denied_then' `
+  -vv --tb=short --junitxml=docs/evidence/DU-07/hc07-review-20261217/raw/backend-targeted-902.xml
+```
+
+结果：exit 0；`10 passed, 21 deselected, 1 warning in 49.82s`。PATH 中实际解析的 `python/ffmpeg/ffprobe` 均为上述锁定路径。
+
+## 5. 本树前端安装
+
+```powershell
+# cwd: review-tree/web
+npm ci
+```
+
+结果：exit 0；134 packages added，0 vulnerabilities。见 `raw/npm-ci.log`。
+
+## 6. 新 HC07 E2E（独立端口与真实媒体）
+
+```powershell
+$env:PATH = 'C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-phase3-du05\.venv\Scripts;' +
+  'C:\Users\lpp\AppData\Local\Temp\opencode\ffmpeg-gyan-9.0.2\ffmpeg-9.0.2-full_build\bin;' + $env:PATH
+$env:PYTHONPATH = 'C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-du07-hc07-review-20261217'
+$env:AICLIP_E2E_WEB_PORT = '35173'
+$env:AICLIP_E2E_API_PORT = '35180'
+$env:AICLIP_E2E_PROVIDER_PORT = '35191'
+$env:AICLIP_DU07_E2E_MEDIA_DIR = 'C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-du07-hc07-review-20261217\docs\evidence\DU-07\hc07-review-20261217\raw\e2e-hc07-media'
+# cwd: review-tree/web
+npm run test:e2e -- du07-hc07.spec.ts --reporter=list `
+  --output=C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-du07-hc07-review-20261217\docs\evidence\DU-07\hc07-review-20261217\raw\e2e-hc07-output
+```
+
+结果：exit 0；`1 passed (1.1m)`，测试 43.3s。运行前 Web/API/Provider 端口均 `InUse=False`，运行后再次均 `False`，`port_cleanup_failed=false`。`web/playwright.config.ts` 三个 webServer 均 `reuseExistingServer: false`。端口 JSON、日志、媒体、metrics 和截图均已保存。
+
+## 7. 前端定向及完整检查
+
+```powershell
+# cwd: review-tree/web
+npm test -- src/components/NormalizationConsent.test.tsx `
+  src/components/RenderedPreview.test.tsx src/components/TimelinePreview.test.tsx
+npm run check
+```
+
+结果：定向 exit 0，3 files / 21 tests passed；完整 check exit 0，typecheck 通过、21 files / 124 tests passed、Vite production build 通过。见 `raw/frontend-targeted.log`、`raw/web-check.log`。
+
+## 8. Reviewer 独立媒体与负向探针
+
+```powershell
+$env:PYTHONPATH = 'C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-du07-hc07-review-20261217'
+$env:PATH = 'C:\Users\lpp\AppData\Local\Temp\opencode\ffmpeg-gyan-9.0.2\ffmpeg-9.0.2-full_build\bin;' + $env:PATH
+& C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-phase3-du05\.venv\Scripts\python.exe docs/evidence/DU-07/hc07-review-20261217/raw/audit_media.py
+& C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-phase3-du05\.venv\Scripts\python.exe docs/evidence/DU-07/hc07-review-20261217/raw/audit_validation.py
+```
+
+结果：两者 exit 0。媒体探针独立完整解码 preview/export、提取全部包、验证 PTS/priming/discard/presented endpoint、解码 PCM hash 并检查截图 PNG 尺寸；preview/export PCM 字节一致。负向探针 20/20 通过，含 2 个合法形态与 18 个非法/拒绝分支。脚本与原始 JSON/log 一并保留。
+
+## 9. Developer 回执归档
+
+```powershell
+Copy-Item C:\Users\lpp\AppData\Local\Temp\opencode\du07-hc07-*.log `
+  docs/evidence/DU-07/hc07-review-20261217/developer-receipts/
+Copy-Item C:\Users\lpp\AppData\Local\Temp\opencode\du07-hc07-aac-902-before\result.json `
+  docs/evidence/DU-07/hc07-review-20261217/developer-receipts/du07-hc07-aac-902-before-result.json
+```
+
+实际复制采用明确文件清单，不用通配结果替代审查。已读取并保留动态首红、AAC 探针、UI `02/03/04` 首红/迭代、最终 `05`、后端 10/42、web 124 和既有 E2E 2。它们仅标记为 Developer receipts。
+
+## 10. 证据提交
+
+```powershell
+git add -- docs/evidence/DU-07/hc07-review-20261217
+# 原始 Developer 回执含有历史输出自身的尾随空格；不得清洗原始日志。
+# 第一次不加排除的 diff --cached --check 因此退出 2，commit 尚未执行。
+git diff --cached --check -- . `
+  ':(exclude)docs/evidence/DU-07/hc07-review-20261217/developer-receipts/**'
+git commit -m "docs(du07): add independent HC07 fix review"
+git status --short --branch
+```
+
+未执行 push、PR、merge；未修改 Developer 树、产品或正式测试。原始回执的尾随空格原样保留，排除只适用于证据 whitespace 检查，不是测试或产品断言豁免。
