@@ -859,8 +859,25 @@ class TimelineRenderer:
         if len(packets) != data_packets + 1:
             raise ServiceError(422, "invalid_artifact", "归一化成片AAC包数不符合精确样本约束")
         pts = [int(packet.get("pts")) for packet in packets]
-        if pts[0] != -1024 or any(int(p.get("duration", 0)) != 1024 for p in packets):
+        durations = [int(packet.get("duration", 0)) for packet in packets]
+        # MP4/muxer versions expose an AAC tail either as a full 1024-sample
+        # packet plus discard_padding, or as an already-shortened final packet
+        # with the same discard_padding.  Both are exact only when the presented
+        # endpoint is the frozen Timeline sample count; every earlier packet is
+        # still required to be a full, contiguous AAC frame.
+        if pts[0] != -1024 or any(duration != 1024 for duration in durations[:-1]):
             raise ServiceError(422, "invalid_artifact", "归一化成片AAC包时长/起始pts不符合要求")
+        trimmed_duration = 1024 - expected_discard
+        if durations[-1] == 1024:
+            presented_end = pts[-1] + durations[-1] - expected_discard
+            tail_mode = "full_with_discard"
+        elif durations[-1] == trimmed_duration:
+            presented_end = pts[-1] + durations[-1]
+            tail_mode = "trimmed"
+        else:
+            raise ServiceError(422, "invalid_artifact", "归一化成片AAC末包时长不符合精确尾裁剪约束")
+        if presented_end != expected_samples:
+            raise ServiceError(422, "invalid_artifact", "归一化成片AAC末包呈现终点不符合预期样本数")
         for index in range(1, len(pts)):
             if pts[index] - pts[index - 1] != 1024:
                 raise ServiceError(422, "invalid_artifact", "归一化成片AAC包PTS存在跳变")
@@ -883,9 +900,12 @@ class TimelineRenderer:
             "first_pts": pts[0],
             "last_pts": pts[-1],
             "last_discard_padding": expected_discard,
+            "last_packet_duration": durations[-1],
+            "last_packet_duration_mode": tail_mode,
+            "presented_end_samples": presented_end,
             "initial_padding": 1024,
             "pts_contiguous": True,
-            "all_packets_duration_1024": True,
+            "all_packets_duration_1024": all(duration == 1024 for duration in durations),
         }
 
     def _build_mix(

@@ -58,7 +58,7 @@ def audit_aac_output(path: Path, expected_samples: int) -> tuple[np.ndarray, dic
     assert len(packets) == data_packets + 1, (len(packets), data_packets + 1)
     pts = [int(packet["pts"]) for packet in packets]
     durations = [int(packet["duration"]) for packet in packets]
-    assert pts[0] == -1024 and durations.count(1024) == len(packets), (pts[:3], set(durations))
+    assert pts[0] == -1024 and all(duration == 1024 for duration in durations[:-1]), (pts[:3], set(durations))
     expected_pts = [index * 1024 for index in range(data_packets)]
     assert pts[1:] == expected_pts, [
         (index + 1, pts[index], pts[index + 1], pts[index + 1] - pts[index])
@@ -68,6 +68,12 @@ def audit_aac_output(path: Path, expected_samples: int) -> tuple[np.ndarray, dic
     assert int(first_side.get("skip_samples", 0)) == 1024
     assert int(first_side.get("discard_padding", 0)) == 0
     expected_discard = data_packets * 1024 - expected_samples
+    assert durations[-1] in {1024, 1024 - expected_discard}
+    presented_end = (
+        pts[-1] + durations[-1] - expected_discard
+        if durations[-1] == 1024 else pts[-1] + durations[-1]
+    )
+    assert presented_end == expected_samples
     for index, packet in enumerate(packets[1:], start=1):
         side = (packet.get("side_data_list") or [{}])[0]
         skip = int(side.get("skip_samples", 0))
@@ -78,7 +84,8 @@ def audit_aac_output(path: Path, expected_samples: int) -> tuple[np.ndarray, dic
         path=str(path.resolve()), bytes=path.stat().st_size,
         decoded_samples=len(pcm), expected_samples=expected_samples,
         packet_count=len(packets), data_packets=data_packets,
-        first_pts=pts[0], last_pts=pts[-1], all_duration_1024=True,
+        first_pts=pts[0], last_pts=pts[-1], all_duration_1024=all(d == 1024 for d in durations),
+        last_packet_duration=durations[-1], presented_end_samples=presented_end,
         pts_contiguous=True, last_discard_padding=expected_discard,
         audio_duration_ts=audio.get("duration_ts"), duration_s=float(probe["format"]["duration"]),
     )
