@@ -1,0 +1,371 @@
+{
+  "generated_utc": "2026-12-17T01:39:48.924321+00:00",
+  "head": "156374ef7ab95d4563199faa8e98234d10b1fa54",
+  "product_fixed": "1c0df21c80b3df4b16f8e601366e3b6bd4ca32df",
+  "merge": {
+    "parents": [
+      "8e1c05981bd0bfa2fd01ea84c05d1ef503db0a0d",
+      "9ec9e06550a63e1cf5b7ad19084db2c75706b890"
+    ],
+    "main_ancestor": true,
+    "candidate_ancestor": true,
+    "main_only_files_preserved": [
+      "server/shooting.py",
+      "server/shooting_models.py",
+      "tests/p3/test_du09.py",
+      "web/src/components/PlanningPanel.tsx",
+      "web/src/components/planningProgress.ts",
+      "web/src/api/shooting.ts",
+      "web/src/workspaceSnapshot.ts",
+      "tests/p3/test_du04.py",
+      "tests/p3/test_du05_recovery_mapping.py",
+      "tests/p3/test_du06.py",
+      "tests/p3/test_du06_media.py",
+      "web/e2e/du03.spec.ts",
+      "web/e2e/du04.spec.ts",
+      "web/e2e/du09.spec.ts"
+    ],
+    "workspace_planning_and_du07_preview_coexist": true
+  },
+  "main": "9ec9e06550a63e1cf5b7ad19084db2c75706b890",
+  "candidate": "8e1c05981bd0bfa2fd01ea84c05d1ef503db0a0d",
+  "branch": "review/phase3-du07-pr26-20261217",
+  "status_before_commit": "untracked only own evidence dir; product/formal tests unchanged",
+  "verdict": "PASS fixed PR #26 integration engineering scope; no findings; remote CI IN_PROGRESS not signed",
+  "findings": [],
+  "openapi": {
+    "main_paths": 31,
+    "fixed_paths": 33,
+    "added": [
+      "/api/projects/{project_id}/normalization-authorizations",
+      "/api/projects/{project_id}/normalization-scope-previews"
+    ],
+    "generated_ts_exact": true,
+    "generated_ts_sha256": "5b71da43890202df38f30f4ac94d17cafd971d867c57d05dbab5e91d5460f99b"
+  },
+  "ffmpeg": {
+    "archive": "C:\\Users\\lpp\\AppData\\Local\\Temp\\opencode\\ffmpeg-btbn-9.1-pinned\\ffmpeg-n9.1-53-gc00b149001-linux64-gpl-9.1.tar.xz",
+    "archive_sha256": "940f44aa4b756eabbb9c0787b835dfb038ce8241d84d8f411495d9bda5a2fa23",
+    "archive_bytes": 64495816,
+    "workflow_sha_matches": true,
+    "probe_8_0_1": {
+      "custom": 96256,
+      "native": 96256,
+      "last_side_data": null
+    },
+    "probe_9_1": {
+      "custom": 96000,
+      "native": 96000,
+      "first_skip": 1024,
+      "last_discard": 256,
+      "initial_padding": 1024
+    }
+  },
+  "comment": {
+    "html_url": "https://github.com/Lihaoyang-Young/AIclip/pull/26#issuecomment-7790203017",
+    "id": 7790203017,
+    "user": "yi-1127",
+    "created_at": "2026-12-17T00:15:33Z",
+    "body": "麻烦在 HC-07 人工验收前先处理以下两项，方便我们按最新版本验收。\n\n1. 当前 `8e1c059` 与 `main` 存在合并冲突，唯一一项检查已跳过。请同步最新主分支、解决冲突，并在 #26 上重新跑完整 CI。\n2. 基于本分支的 #27 在 [Linux CI](https://github.com/Lihaoyang-Young/AIclip/actions/runs/49847713637/job/153598144759) 中有 48 项失败、84 项错误，其中 129 项集中在 DU-07 测试文件。日志多次出现 `aac_sample_count_mismatch`。请在 DU-07 分支单独复测音频归一化和 DSP 相关用例，排查 AAC 样本数差异。如果能复现，请修复并回归。如果未复现，请附上运行环境和测试结果，方便继续在 #27 排查。\n\n处理后请在这里回复最新提交号和 CI 链接，我们再接着做 HC-07 验收。谢谢！"
+  },
+  "remote_ci": {
+    "state": "OPEN",
+    "headRefOid": "156374ef7ab95d4563199faa8e98234d10b1fa54",
+    "statusCheckRollup": [
+      {
+        "__typename": "CheckRun",
+        "completedAt": "0001-01-01T00:00:00Z",
+        "conclusion": "",
+        "detailsUrl": "https://github.com/Lihaoyang-Young/AIclip/actions/runs/49950953652/job/153962463058",
+        "name": "tests",
+        "startedAt": "2026-12-17T01:28:57Z",
+        "status": "IN_PROGRESS",
+        "workflowName": "Offline tests"
+      },
+      {
+        "__typename": "CheckRun",
+        "completedAt": "2026-12-17T01:29:15Z",
+        "conclusion": "SKIPPED",
+        "detailsUrl": "https://app.coderabbit.ai/change-stack/Lihaoyang-Young/AIclip/pull/26",
+        "name": "CodeRabbit",
+        "startedAt": "2026-12-17T01:29:15Z",
+        "status": "COMPLETED",
+        "workflowName": ""
+      }
+    ]
+  },
+  "tests": {
+    "windows_13": {
+      "attrs": {
+        "name": "pytest",
+        "errors": "0",
+        "failures": "0",
+        "skipped": "0",
+        "tests": "13",
+        "time": "22.102",
+        "timestamp": "2026-12-17T09:31:57.529961+08:00",
+        "hostname": "RedmiBook14pro2026"
+      },
+      "cases": 13,
+      "passed": 13,
+      "failed": [],
+      "skipped": [],
+      "time": "22.102"
+    },
+    "r030_strict_5": {
+      "attrs": {
+        "name": "pytest",
+        "errors": "0",
+        "failures": "0",
+        "skipped": "0",
+        "tests": "5",
+        "time": "21.729",
+        "timestamp": "2026-12-17T09:32:33.189548+08:00",
+        "hostname": "RedmiBook14pro2026"
+      },
+      "cases": 5,
+      "passed": 5,
+      "failed": [],
+      "skipped": [],
+      "time": "21.729"
+    },
+    "r031_22": {
+      "attrs": {
+        "name": "pytest",
+        "errors": "0",
+        "failures": "0",
+        "skipped": "0",
+        "tests": "22",
+        "time": "97.491",
+        "timestamp": "2026-12-17T09:32:55.646924+08:00",
+        "hostname": "RedmiBook14pro2026"
+      },
+      "cases": 22,
+      "passed": 22,
+      "failed": [],
+      "skipped": [],
+      "time": "97.491"
+    },
+    "linux_targeted": {
+      "attrs": {
+        "name": "pytest",
+        "errors": "0",
+        "failures": "0",
+        "skipped": "2",
+        "tests": "14",
+        "time": "10.014",
+        "timestamp": "2026-12-17T09:35:07.987908+08:00",
+        "hostname": "RedmiBook14pro2026"
+      },
+      "cases": 14,
+      "passed": 12,
+      "failed": [],
+      "skipped": [
+        [
+          "tests.p3.test_du07_dsp_review_fixes",
+          "test_r002_real_source_commit_fence_blocks_last_syscall_window[replace]",
+          "NTFS mandatory sharing fence; POSIX requires external source-writer coordination"
+        ],
+        [
+          "tests.p3.test_du07_dsp_review_fixes",
+          "test_r002_real_source_commit_fence_blocks_last_syscall_window[inplace]",
+          "NTFS mandatory sharing fence; POSIX requires external source-writer coordination"
+        ]
+      ],
+      "time": "10.014"
+    },
+    "developer_linux_root": {
+      "cases": 652,
+      "passed": 620,
+      "skipped": 32
+    },
+    "developer_first_red": {
+      "failures": "12",
+      "errors": "1"
+    },
+    "developer_green": {
+      "passed": 192,
+      "skipped": 2
+    },
+    "web_targeted": {
+      "files": 5,
+      "tests": 40,
+      "typecheck": true
+    },
+    "openapi_paths": 33
+  },
+  "scope_signed": "fixed PR #26 integration/AAC/CI engineering (product 1c0df21, evidence 156374e); not HC07/listening/real provider/server/remote CI/full phase3",
+  "runtime_files": 260,
+  "runtime_bytes": 59426963,
+  "own_links": [
+    "report.md"
+  ],
+  "tracked_changes": [],
+  "files": [
+    {
+      "path": "docs/evidence/DU-07/pr26-main-integration-review-20261217/aac-probe-8.0.1-r2-final.json",
+      "bytes": 19380,
+      "sha256": "2a0dec381bd9085ba80eacf031a8fde0cf2883c5bacb69a8deac9ed021465fe6"
+    },
+    {
+      "path": "docs/evidence/DU-07/pr26-main-integration-review-20261217/aac-probe-8.0.1-r2-final.log",
+      "bytes": 814,
+      "sha256": "82f6bda092818cf0293606d8b0c1f1323828ce3b46b5519f9df09b4ce2a23723"
+    },
+    {
+      "path": "docs/evidence/DU-07/pr26-main-integration-review-20261217/aac-probe-8.0.1-r2-path-setup-fail.log",
+      "bytes": 41,
+      "sha256": "d1a2f935b65cf083dee984b9425be17b5bb97db72492c6f616b4bea127f1049b"
+    },
+    {
+      "path": "docs/evidence/DU-07/pr26-main-integration-review-20261217/aac-probe-8.0.1-r2-venv-fail.log",
+      "bytes": 894,
+      "sha256": "57456a7379d86a09c2042c3ac5b2e45050741ab63e2e953727721b20ffde9c07"
+    },
+    {
+      "path": "docs/evidence/DU-07/pr26-main-integration-review-20261217/aac-probe-9.1-r2-final.json",
+      "bytes": 20001,
+      "sha256": "be3f1d835cf6c51511cdfc65cadd742a8708d19112f810133dfa01511e0952e7"
+    },
+    {
+      "path": "docs/evidence/DU-07/pr26-main-integration-review-20261217/aac-probe-9.1-r2-final.log",
+      "bytes": 1077,
+      "sha256": "204ab1ab919b627fedc33c72a02f62ed47a617443b1c0c5697a7ceb9d79d887f"
+    },
+    {
+      "path": "docs/evidence/DU-07/pr26-main-integration-review-20261217/audit-review-01-schema-fail.log",
+      "bytes": 367,
+      "sha256": "5ad378adf2204ec837d570332fcead17d14033f73e347877edd299259748a72a"
+    },
+    {
+      "path": "docs/evidence/DU-07/pr26-main-integration-review-20261217/audit_review.py",
+      "bytes": 11477,
+      "sha256": "0244fb6e905791b5b471b1027f0fbcf9af8ae3f332211ba6914a5a2f85bbc07b"
+    },
+    {
+      "path": "docs/evidence/DU-07/pr26-main-integration-review-20261217/check-exitcodes.json",
+      "bytes": 54,
+      "sha256": "8f155b9fc597c5c11c7995d840fb10d65ced4115c74ddcf1a7702820e9e7a3bc"
+    },
+    {
+      "path": "docs/evidence/DU-07/pr26-main-integration-review-20261217/commands.log",
+      "bytes": 6460,
+      "sha256": "7e0863b6bd1a7566d8e5d3712150e3d2d81962549ecba432f27c3a5a564bc5f1"
+    },
+    {
+      "path": "docs/evidence/DU-07/pr26-main-integration-review-20261217/docs-check-01.log",
+      "bytes": 177,
+      "sha256": "896f1c65bc04368b90db08b1755fee347fd4fe2ebd291e6a9c949cae1692ead1"
+    },
+    {
+      "path": "docs/evidence/DU-07/pr26-main-integration-review-20261217/generated-ts-check-01.log",
+      "bytes": 128,
+      "sha256": "cad47bcfaab02b1256dc32f516c817b7efed3923e4931622a2bb305a55e7984b"
+    },
+    {
+      "path": "docs/evidence/DU-07/pr26-main-integration-review-20261217/generated-ts-check-02.log",
+      "bytes": 185,
+      "sha256": "f0ab7f863d09229ab7b1be787147882696a30fa94767f824292182dd16fb913c"
+    },
+    {
+      "path": "docs/evidence/DU-07/pr26-main-integration-review-20261217/linux-target-01.log",
+      "bytes": 732,
+      "sha256": "5b7539849ae4c335a6321cce60c2b6009a8981bf571043fb29d47c92c613b648"
+    },
+    {
+      "path": "docs/evidence/DU-07/pr26-main-integration-review-20261217/linux-target-01.xml",
+      "bytes": 2894,
+      "sha256": "b6afa4eef52f9dc15fa637a4b66b2172294bc3289e8f6765bdbafa529968ccc5"
+    },
+    {
+      "path": "docs/evidence/DU-07/pr26-main-integration-review-20261217/media-manifest.json",
+      "bytes": 63531,
+      "sha256": "e2bc5718b9f26818adaa0bc4f428a5a6b63e56eda61a23dbe416ea2e5e36de51"
+    },
+    {
+      "path": "docs/evidence/DU-07/pr26-main-integration-review-20261217/openapi-check-01.log",
+      "bytes": 144,
+      "sha256": "9493db02db45567d4eb2466ee86c1b6cc5203159f8844965e65df038c163cf90"
+    },
+    {
+      "path": "docs/evidence/DU-07/pr26-main-integration-review-20261217/pr26-comment-fetched.json",
+      "bytes": 1037,
+      "sha256": "b10f9d6768ad764b4e8cf8d6ffae3c3cd235dc45effcec105f2245d5d47a3360"
+    },
+    {
+      "path": "docs/evidence/DU-07/pr26-main-integration-review-20261217/r030-strict-01.log",
+      "bytes": 634,
+      "sha256": "e0fc99a0490fe75f7cb2dd00c75415b563bd04bbe398e03f84d6a316b15cffee"
+    },
+    {
+      "path": "docs/evidence/DU-07/pr26-main-integration-review-20261217/r030-strict-01.xml",
+      "bytes": 990,
+      "sha256": "7e4072bcd66a30bc26a52c10c05dc14353f021fd8bcc197eef31619c2817fe2f"
+    },
+    {
+      "path": "docs/evidence/DU-07/pr26-main-integration-review-20261217/r031-22-01.log",
+      "bytes": 645,
+      "sha256": "d1085a1618185d55a28c5f967cf7b83a9298eb9bf089ffb6e22ab3914e44931f"
+    },
+    {
+      "path": "docs/evidence/DU-07/pr26-main-integration-review-20261217/r031-22-01.xml",
+      "bytes": 3301,
+      "sha256": "34bca2033e2ad4e47a2d1cb2a86f899dba77fa499ac55558ceb8e55bff8e714b"
+    },
+    {
+      "path": "docs/evidence/DU-07/pr26-main-integration-review-20261217/remote-pr26-status-final.json",
+      "bytes": 781,
+      "sha256": "6a7726227728f5c07f0b08a824cea89c52a7fa9e42ac0506dd124c910fafdcfd"
+    },
+    {
+      "path": "docs/evidence/DU-07/pr26-main-integration-review-20261217/remote-pr26-status.json",
+      "bytes": 781,
+      "sha256": "6a7726227728f5c07f0b08a824cea89c52a7fa9e42ac0506dd124c910fafdcfd"
+    },
+    {
+      "path": "docs/evidence/DU-07/pr26-main-integration-review-20261217/report.md",
+      "bytes": 13076,
+      "sha256": "d6d43c1b2640ce015e4dce898b4bd5c6137cb43b2c4324ac5445734e175d2686"
+    },
+    {
+      "path": "docs/evidence/DU-07/pr26-main-integration-review-20261217/run_aac_probes.sh",
+      "bytes": 1334,
+      "sha256": "f8da13d3626814d32a79825504bfd46435aaaacf3dc5de59304bb6a9b13155c4"
+    },
+    {
+      "path": "docs/evidence/DU-07/pr26-main-integration-review-20261217/run_linux_targeted.sh",
+      "bytes": 2317,
+      "sha256": "871057843ab3a3e2801f6deb39475c066d3ce3014bdd26a5f1aafee38a2d67e3"
+    },
+    {
+      "path": "docs/evidence/DU-07/pr26-main-integration-review-20261217/summary.md",
+      "bytes": 3087,
+      "sha256": "e5d71653d197e6d184e09ee0de2b41ed2c714836798e0c397a0f7aa105be8ca7"
+    },
+    {
+      "path": "docs/evidence/DU-07/pr26-main-integration-review-20261217/web-targeted-01.log",
+      "bytes": 264,
+      "sha256": "ff8200ecd81aa09db375e420305af5fcadebddcf6c6217fa648a575eee4c837f"
+    },
+    {
+      "path": "docs/evidence/DU-07/pr26-main-integration-review-20261217/web-typecheck-01.log",
+      "bytes": 55,
+      "sha256": "5ad6421c9a7169f80b0a6c0a627005b80d1053527a696eaf4a18ee6c22f5b598"
+    },
+    {
+      "path": "docs/evidence/DU-07/pr26-main-integration-review-20261217/windows-13.log",
+      "bytes": 603,
+      "sha256": "c2a90707c28228dc7d85f01344bcaa71d00098ffeb64d1c8668305031e9f0eab"
+    },
+    {
+      "path": "docs/evidence/DU-07/pr26-main-integration-review-20261217/windows-13.xml",
+      "bytes": 2160,
+      "sha256": "78d431fd1bc73ca51487fd850f360546dde26e99a64860594d58e5ff6c0cf560"
+    },
+    {
+      "path": "docs/evidence/DU-07/pr26-main-integration-review-20261217/workflow-yaml-check.log",
+      "bytes": 18,
+      "sha256": "033cd3143fd1768402c12d880072d68c73d0c4a22fc3bcfb008668c7688c6f9e"
+    }
+  ]
+}

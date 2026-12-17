@@ -1,0 +1,12 @@
+Python 3.14.4
+ffmpeg version 8.0.1-3ubuntu2 Copyright (c) 2000-2025 the FFmpeg developers
+ffprobe version 8.0.1-3ubuntu2 Copyright (c) 2007-2025 the FFmpeg developers
+Traceback (most recent call last):
+  File "/mnt/c/Users/lpp/AppData/Local/Temp/opencode/AIclip-du07-pr26-review-20261217/docs/evidence/DU-07/pr26-main-integration-20261217/aac_tail_probe.py", line 17, in <module>
+    from server.audio_dsp_mux import package_aac  # noqa: E402
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/mnt/c/Users/lpp/AppData/Local/Temp/opencode/AIclip-du07-pr26-review-20261217/server/__init__.py", line 8, in <module>
+    from server.app import create_app
+  File "/mnt/c/Users/lpp/AppData/Local/Temp/opencode/AIclip-du07-pr26-review-20261217/server/app.py", line 20, in <module>
+    from fastapi import Depends, FastAPI, Query, Request, Response
+ModuleNotFoundError: No module named 'fastapi'

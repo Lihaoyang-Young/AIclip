@@ -1,0 +1,41 @@
+Python 3.14.4
+ffmpeg version 8.0.1-3ubuntu2 Copyright (c) 2000-2025 the FFmpeg developers
+ffprobe version 8.0.1-3ubuntu2 Copyright (c) 2007-2025 the FFmpeg developers
+{
+  "custom.m4a": {
+    "decoded_samples": 96256,
+    "packet_count": 95,
+    "first": {
+      "pts": -1024,
+      "duration": 1024,
+      "side_data_list": [
+        {
+          "skip_samples": 1024,
+          "discard_padding": 0
+        }
+      ]
+    },
+    "last": {
+      "pts": 95232,
+      "duration": 768
+    }
+  },
+  "native.m4a": {
+    "decoded_samples": 96256,
+    "packet_count": 95,
+    "first": {
+      "pts": -1024,
+      "duration": 1024,
+      "side_data_list": [
+        {
+          "skip_samples": 1024,
+          "discard_padding": 0
+        }
+      ]
+    },
+    "last": {
+      "pts": 95232,
+      "duration": 768
+    }
+  }
+}

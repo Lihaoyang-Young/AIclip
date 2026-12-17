@@ -1,0 +1,171 @@
+{
+  "generated_utc": "2026-12-17T01:39:48.924321+00:00",
+  "head": "156374ef7ab95d4563199faa8e98234d10b1fa54",
+  "product_fixed": "1c0df21c80b3df4b16f8e601366e3b6bd4ca32df",
+  "merge": {
+    "parents": [
+      "8e1c05981bd0bfa2fd01ea84c05d1ef503db0a0d",
+      "9ec9e06550a63e1cf5b7ad19084db2c75706b890"
+    ],
+    "main_ancestor": true,
+    "candidate_ancestor": true,
+    "main_only_files_preserved": [
+      "server/shooting.py",
+      "server/shooting_models.py",
+      "tests/p3/test_du09.py",
+      "web/src/components/PlanningPanel.tsx",
+      "web/src/components/planningProgress.ts",
+      "web/src/api/shooting.ts",
+      "web/src/workspaceSnapshot.ts",
+      "tests/p3/test_du04.py",
+      "tests/p3/test_du05_recovery_mapping.py",
+      "tests/p3/test_du06.py",
+      "tests/p3/test_du06_media.py",
+      "web/e2e/du03.spec.ts",
+      "web/e2e/du04.spec.ts",
+      "web/e2e/du09.spec.ts"
+    ],
+    "workspace_planning_and_du07_preview_coexist": true
+  },
+  "main": "9ec9e06550a63e1cf5b7ad19084db2c75706b890",
+  "candidate": "8e1c05981bd0bfa2fd01ea84c05d1ef503db0a0d",
+  "branch": "review/phase3-du07-pr26-20261217",
+  "status_before_commit": "untracked only own evidence dir; product/formal tests unchanged",
+  "verdict": "PASS fixed PR #26 integration engineering scope; no findings; remote CI IN_PROGRESS not signed",
+  "findings": [],
+  "openapi": {
+    "main_paths": 31,
+    "fixed_paths": 33,
+    "added": [
+      "/api/projects/{project_id}/normalization-authorizations",
+      "/api/projects/{project_id}/normalization-scope-previews"
+    ],
+    "generated_ts_exact": true,
+    "generated_ts_sha256": "5b71da43890202df38f30f4ac94d17cafd971d867c57d05dbab5e91d5460f99b"
+  },
+  "ffmpeg": {
+    "archive": "C:\\Users\\lpp\\AppData\\Local\\Temp\\opencode\\ffmpeg-btbn-9.1-pinned\\ffmpeg-n9.1-53-gc00b149001-linux64-gpl-9.1.tar.xz",
+    "archive_sha256": "940f44aa4b756eabbb9c0787b835dfb038ce8241d84d8f411495d9bda5a2fa23",
+    "archive_bytes": 64495816,
+    "workflow_sha_matches": true,
+    "probe_8_0_1": {
+      "custom": 96256,
+      "native": 96256,
+      "last_side_data": null
+    },
+    "probe_9_1": {
+      "custom": 96000,
+      "native": 96000,
+      "first_skip": 1024,
+      "last_discard": 256,
+      "initial_padding": 1024
+    }
+  },
+  "tests": {
+    "windows_13": {
+      "attrs": {
+        "name": "pytest",
+        "errors": "0",
+        "failures": "0",
+        "skipped": "0",
+        "tests": "13",
+        "time": "22.102",
+        "timestamp": "2026-12-17T09:31:57.529961+08:00",
+        "hostname": "RedmiBook14pro2026"
+      },
+      "cases": 13,
+      "passed": 13,
+      "failed": [],
+      "skipped": [],
+      "time": "22.102"
+    },
+    "r030_strict_5": {
+      "attrs": {
+        "name": "pytest",
+        "errors": "0",
+        "failures": "0",
+        "skipped": "0",
+        "tests": "5",
+        "time": "21.729",
+        "timestamp": "2026-12-17T09:32:33.189548+08:00",
+        "hostname": "RedmiBook14pro2026"
+      },
+      "cases": 5,
+      "passed": 5,
+      "failed": [],
+      "skipped": [],
+      "time": "21.729"
+    },
+    "r031_22": {
+      "attrs": {
+        "name": "pytest",
+        "errors": "0",
+        "failures": "0",
+        "skipped": "0",
+        "tests": "22",
+        "time": "97.491",
+        "timestamp": "2026-12-17T09:32:55.646924+08:00",
+        "hostname": "RedmiBook14pro2026"
+      },
+      "cases": 22,
+      "passed": 22,
+      "failed": [],
+      "skipped": [],
+      "time": "97.491"
+    },
+    "linux_targeted": {
+      "attrs": {
+        "name": "pytest",
+        "errors": "0",
+        "failures": "0",
+        "skipped": "2",
+        "tests": "14",
+        "time": "10.014",
+        "timestamp": "2026-12-17T09:35:07.987908+08:00",
+        "hostname": "RedmiBook14pro2026"
+      },
+      "cases": 14,
+      "passed": 12,
+      "failed": [],
+      "skipped": [
+        [
+          "tests.p3.test_du07_dsp_review_fixes",
+          "test_r002_real_source_commit_fence_blocks_last_syscall_window[replace]",
+          "NTFS mandatory sharing fence; POSIX requires external source-writer coordination"
+        ],
+        [
+          "tests.p3.test_du07_dsp_review_fixes",
+          "test_r002_real_source_commit_fence_blocks_last_syscall_window[inplace]",
+          "NTFS mandatory sharing fence; POSIX requires external source-writer coordination"
+        ]
+      ],
+      "time": "10.014"
+    },
+    "developer_linux_root": {
+      "cases": 652,
+      "passed": 620,
+      "skipped": 32
+    },
+    "developer_first_red": {
+      "failures": "12",
+      "errors": "1"
+    },
+    "developer_green": {
+      "passed": 192,
+      "skipped": 2
+    },
+    "web_targeted": {
+      "files": 5,
+      "tests": 40,
+      "typecheck": true
+    },
+    "openapi_paths": 33
+  },
+  "scope_signed": "fixed PR #26 integration/AAC/CI engineering (product 1c0df21, evidence 156374e); not HC07/listening/real provider/server/remote CI/full phase3",
+  "runtime_files": 260,
+  "runtime_bytes": 59426963,
+  "own_links": [
+    "report.md"
+  ],
+  "tracked_changes": []
+}

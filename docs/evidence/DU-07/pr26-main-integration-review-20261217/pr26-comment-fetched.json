@@ -1,0 +1,7 @@
+{
+  "html_url": "https://github.com/Lihaoyang-Young/AIclip/pull/26#issuecomment-7790203017",
+  "id": 7790203017,
+  "user": "yi-1127",
+  "created_at": "2026-12-17T00:15:33Z",
+  "body": "麻烦在 HC-07 人工验收前先处理以下两项，方便我们按最新版本验收。\n\n1. 当前 `8e1c059` 与 `main` 存在合并冲突，唯一一项检查已跳过。请同步最新主分支、解决冲突，并在 #26 上重新跑完整 CI。\n2. 基于本分支的 #27 在 [Linux CI](https://github.com/Lihaoyang-Young/AIclip/actions/runs/49847713637/job/153598144759) 中有 48 项失败、84 项错误，其中 129 项集中在 DU-07 测试文件。日志多次出现 `aac_sample_count_mismatch`。请在 DU-07 分支单独复测音频归一化和 DSP 相关用例，排查 AAC 样本数差异。如果能复现，请修复并回归。如果未复现，请附上运行环境和测试结果，方便继续在 #27 排查。\n\n处理后请在这里回复最新提交号和 CI 链接，我们再接着做 HC-07 验收。谢谢！"
+}

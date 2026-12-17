@@ -1,0 +1,60 @@
+PR #26 main integration / Linux AAC CI independent review commands — Windows+WSL 2026-12-17
+Fixed product/tests: 1c0df21c80b3df4b16f8e601366e3b6bd4ca32df
+Fixed evidence HEAD: 156374ef7ab95d4563199faa8e98234d10b1fa54
+Original candidate: 8e1c05981bd0bfa2fd01ea84c05d1ef503db0a0d
+Main: 9ec9e06550a63e1cf5b7ad19084db2c75706b890
+Merge: eb645059cfbdd1dfd621b17cecbfaa08c6027273
+Reviewer worktree: C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-du07-pr26-review-20261217
+Branch: review/phase3-du07-pr26-20261217 (new from 156374e)
+PY: C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-phase3-du05\.venv\Scripts\python.exe
+E: docs/evidence/DU-07/pr26-main-integration-review-20261217
+R: runtime/pr26-review-20261217
+
+1. Precheck/create:
+git show-ref --verify branch -> invalid; Test-Path path -> False; git worktree add -b review/phase3-du07-pr26-20261217 <path> 156374ef...
+git rev-list --parents -n1 eb64505 -> eb64505 8e1c059 9ec9e06; merge-base --is-ancestor main/candidate -> 0/0.
+Read AGENTS/PR26 summary/commands/comment-audit/review/human, raw main-merge-conflicts/windows-targeted/aac-probe+/repro+/linux-first/green/root/skips, aac_tail_probe.py, actual diffs 8e1c059..eb64505, 9ec9e06..eb64505, eb64505..1c0df21, 1c0df21..156374e.
+
+2. PR comment actually read via gh API:
+gh api repos/Lihaoyang-Young/AIclip/issues/comments/7790203017 -> public comment body saved sanitized to E/pr26-comment-fetched.json (html_url #issuecomment-7790203017, user yi-1127, time 2026-12-17T00:15:33Z).
+gh pr view 26 --repo Lihaoyang-Young/AIclip --json ... > E/remote-pr26-status.json -> OPEN head156374e, tests IN_PROGRESS, CodeRabbit SKIPPED.
+
+3. Merge/binding checks:
+git diff --name-only 1c0df21 156374e -- core server tests web contracts .github -> empty (only docs status/evidence/tasks).
+git hash-object DSP across 8e1c059/eb64505/1c0df21/156374e -> both identical 67ba720c... / 5717745c...
+git diff -U0 eb64505 1c0df21 -- tests/p3 | search removed exact sample/priming/discard lines -> none.
+git diff 9ec9e06 eb64505 -- main-only DU09/DU04-06 files -> empty; WorkspacePage:486 contains planning text + DU07 rendered preview condition; no conflict markers.
+OpenAPI path sets: main31, merge/fixed33, missing_main=[], added two normalization routes.
+Copied fixed Developer tree web/node_modules locally (lock-consistent, no install).
+(cwd web) npx openapi-typescript ../contracts/openapi.json -o ../runtime/pr26-review-20261217/generated-check.ts -> compare bytes to web/src/api/generated.ts -> file_equal True normalized_equal True SHA 5b71da43890202df38f30f4ac94d17cafd971d867c57d05dbab5e91d5460f99b.
+(cwd web) npm run typecheck -> pass; targeted npx vitest run WorkspacePage(.du05/.review).test.tsx PlanningPanel.test.tsx TimelinePreview.test.tsx -> 5 files/40 tests passed 7.31s.
+
+4. Windows 13 targeted nodes (same as Developer raw/windows-targeted-01):
+PY -m pytest -q DU02 route + DU04 running-export gate + test_du07_dsp_review_fixes R001 second/first/perm[lock/readonly]/R002 fence[replace/inplace]/interprocess + test_du07_dsp_r2_fixes R004 aliases[plain/extended/hardlink]/workdir_alias --basetemp=R/windows-13 --junitxml=E/windows-13.xml
+-> E/windows-13.log/XML: 13 passed in 22.10s.
+
+5. R030/R031:
+PY -m pytest -q tests/p3/test_du07_r030_review_fixes.py ... -> 5 passed 21.73s (E/r030-strict-01.log/xml)
+PY -m pytest -q tests/p3/test_du07_r031.py ... -> 22 passed 97.49s (E/r031-22-01.log/xml)
+PY scripts/export_openapi.py --check -> CHECK OK paths=33 (E/openapi-check-01.log)
+PY scripts/check_phase3.py -> 54 history/62 mappings/14DU/1096 links passed (E/docs-check-01.log)
+PY yaml.safe_load(.github/workflows/tests.yml) -> workflow_yaml_ok.
+
+6. Pinned FFmpeg verification:
+Local archive C:\Users\lpp\AppData\Local\Temp\opencode\ffmpeg-btbn-9.1-pinned\ffmpeg-n9.1-53-gc00b149001-linux64-gpl-9.1.tar.xz bytes=64,495,816 SHA256=940f44aa4b756eabbb9c0787b835dfb038ce8241d84d8f411495d9bda5a2fa23 matches workflow URL basename+SHA.
+WSL /home/lpp/ffmpeg-btbn-9.1-pinned/bin/ffmpeg -version -> n9.1-53-gc00b149001-20261216.
+
+7. Independent WSL AAC probes (new dirs, no Developer clone writes):
+Created E/run_aac_probes.sh; first attempt PATH setup fail -> E/aac-probe-8.0.1-r2-path-setup-fail.log preserved; second WSL /usr/bin/python3 missing fastapi -> E/aac-probe-8.0.1-r2-venv-fail.log preserved; empty /home/lpp/pr26-review-aac-801 dir from failed pre-import mkdir left; switched to read-only Developer venv Python with PYTHONDONTWRITEBYTECODE=1 and new output dirs ...-801-02/...-91-02.
+wsl bash E/run_aac_probes.sh:
+- Ubuntu FFmpeg 8.0.1-3ubuntu2 (rootfs + LD_LIBRARY_PATH) Python3.14.4: E/aac-probe-8.0.1-r2-final.log/json -> custom/native decoded 96256 samples, 95 packets, initial_padding0, duration_ts96000, first -1024/dur1024/skip1024, last pts95232/dur768 no discard side data.
+- Pinned FFmpeg n9.1-53-gc00b149001 Python3.14.4: E/aac-probe-9.1-r2-final.log/json -> custom/native decoded 96000, 95 packets, initial_padding1024, duration_ts96000, first -1024/dur1024/skip1024, last pts95232 (custom dur768/native dur1024), skip0/discard_padding256.
+Matches Developer raw evidence.
+
+8. Independent Linux targeted (new native clone from git archive 1c0df21 core/server/tests/scripts/contracts/pytest.ini at /home/lpp/pr26-review-linux-01; Developer clone untouched):
+Created/test E/run_linux_targeted.sh; uses read-only Developer venv Python3.14.4 with PYTHONDONTWRITEBYTECODE=1, fixed pinned FFmpeg9.1 PATH, basetemp /home/lpp/pr26-review-linux-target-01, junit to E/linux-target-01.xml.
+-> E/linux-target-01.log/xml: 12 passed, 2 skipped in 10.01s; 2 skips exactly R002 fence [replace]/[inplace] message "NTFS mandatory sharing fence; POSIX requires external source-writer coordination"; real POSIX nonempty-dir/parent-chmod/SIGKILL//proc/symlink+dotdot tests passed.
+Parsed Developer E raw/linux-root-1c0df21.xml/linux-root-skips.json: 652 cases, 0 failed/error, 32 skipped matching JSON skip set; DU07 only the 2 fence skips; Developer first-red 12 failed+1 error/180 passed, green 192 passed+2 skipped cross-checked.
+
+9. Final remote status query: gh pr view 26 ... > E/remote-pr26-status-final.json -> OPEN head156374e, tests IN_PROGRESS (run/job 49950953652/153962463058), CodeRabbit SKIPPED. Not signed as remote pass.
+Audit script E/audit_review.py -> E/audit-review.json + media-manifest.json; commit only E on own branch. NOT RUN: Linux full620, DSP245, web124 full, all E2E, remote Actions result, HC07/listening/server/real provider/phase3.
