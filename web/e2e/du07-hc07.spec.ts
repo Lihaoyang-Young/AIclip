@@ -88,7 +88,9 @@ function assertExactAacPackets(path: string): Record<string, unknown> {
 
 async function expectConsentUsable(page: Page, dialog: Locator, screenshot: string): Promise<void> {
   await expect(dialog).toBeVisible();
-  await dialog.evaluate((element) => element.scrollIntoView({ block: "start" }));
+  // Measure the product's own post-scope reveal; the test must not scroll on
+  // the user's behalf before checking the dialog bounds.
+  await expect(dialog.getByRole("button", { name: /确认/ })).toBeEnabled();
   await expect(dialog).toHaveCSS("color", "rgb(30, 41, 59)");
   const box = await dialog.boundingBox();
   const viewport = page.viewportSize()!;

@@ -23,10 +23,11 @@ export function NormalizationConsent({ projectId, timeline, purpose, disabled, o
   const root = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    // A retry can open below the current scroll position in the preview/timeline.
-    // Reveal the same single-purpose dialog without changing its authorization state.
+    // A retry can open below the current scroll position, and asynchronous scope
+    // details can expand the dialog after its initially small mount layout.
+    // Reveal the same single-purpose dialog without changing authorization state.
     root.current?.scrollIntoView?.({ block: "nearest" });
-  }, []);
+  }, [scope]);
 
   async function refresh(allow: boolean) {
     const id = ++sequence.current;
