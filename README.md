@@ -1,19 +1,12 @@
 # AIclip · 新手视频创作工作台
 
-第三阶段使用 **React + TypeScript + FastAPI + SQLite**。DU-01～03已通过各自人类关卡；DU-04候选`0fd0bae`已由PR #23的yi-1127补验通过HC-04（旧延期记录作为历史保留）。最新队列状态：**HC-05 Draft24、HC-06 Draft25依赖式已发布，但仍未通过**；DU-05/06的独立报告与修复证据保留，正式Qwen/HC未签。DU-09/10仍由其他组员负责，本开发线不触碰。
+第三阶段使用 **React + TypeScript + FastAPI + SQLite**。DU-01～06及DU-09均已有明确人类通过回执；PR #22～25已合并。当前PR #26承接固定DU07候选`8e1c059`：DSP、R030音频衔接及R031避让/归一化均分别通过独立Reviewer，**HC07仍未通过**。本分支正在接入main `9ec9e06`，整合结果须经重新回归与远端CI，不能沿用旧基线结论代签。
 
-当前本地分支为DU07 R031实现候选（基线R030修复`4683d90`/产品`efe004b`，R031 D1/补充、实现及本地实测证据见[docs/evidence/DU-07/r031-20261216](docs/evidence/DU-07/r031-20261216/implementation/summary.md)；API版本字符串仍`3.0.0-du06`，Registry为`du07.1`）。R030切片已由独立Reviewer R2通过（固定`efe004b`/证据`2103d56`，仅R030切片）；**R031、AT031、完整DU07及HC-07仍待独立Reviewer/人类验收，不自签**。R031新增music-only自动避让`ducking@1`、完整最终混音后的已审DSP响度归一化（线性默认/动态单次授权）、不可变AAC copy与最终容器严格样本/包/PCM复核、受保护覆盖范围确认与单次授权/发布fence，以及统一canonical旧快照hash兼容；未新增DDL/关系表/第二Timeline。真实Qwen/ASR/听感/服务器/POSIX/UNC/2h未验，这不是发布或第三阶段完成。
+DU07实现music-only自动避让`ducking@1`、完整最终混音后的已审DSP响度归一化（线性默认/动态单次授权）、不可变AAC copy与最终容器严格样本/包/PCM复核、受保护覆盖范围确认与单次授权/发布fence，以及统一canonical旧快照hash兼容；未新增DDL/关系表/第二Timeline。证据见[R030修复](docs/evidence/DU-07/r030-review-fixes-20261216/summary.md)及[R031实现](docs/evidence/DU-07/r031-20261216/implementation/summary.md)。真实Qwen/ASR（除HC05明确范围）、真实听感、服务器/POSIX/UNC/2h及HC07仍未完成，这不是发布或第三阶段完成。
 
-2026-12-16接管恢复在独立`feat/phase3-du06-recovery-20261216`本地分支进行，
-原DU06合并现场只读快照后未写入。当前R031授权上限随保护全集为48属性×1000=48000
-（DU06历史为41×1000=41000，DU05历史为8×1000=8000），exact scope与单次消费不变；
-该上限只是capacity上界，全局`audio_master_policy`冲突只占1条grant。
-工作区单事务补回Registry与独立preview集合。**DU05-R2-F01历史投影候选4180285
-已整合，仍待独立R2，不能签High关闭；Windows长路径修复仍未完整整合，
-默认短路径回归不证明已修。**
-恢复清单、失败与后续集成边界见[恢复证据](docs/evidence/DU-06/recovery-20261216/plan.md)。
+当前R031授权上限随保护全集为48属性×1000=48000（DU06历史为41×1000=41000，DU05历史为8×1000=8000），exact scope与单次消费不变；该上限只是capacity上界，全局`audio_master_policy`冲突只占1条grant。工作区单事务保留Registry与独立preview集合。旧恢复清单、失败与集成边界见[恢复证据](docs/evidence/DU-06/recovery-20261216/plan.md)，其中状态描述按历史时点理解。
 
-DU-04在DU-03真实上传、持久Job/Worker和发布保护上新增：版本化多轨Timeline、旧EditPlan一次转换、稳定Clip/source hash、裁切/移动/排序/删除/替换、字幕与原声/音乐编辑、原片/代理即时预览、expected_revision CAS与整批幂等写入，以及从冻结IR执行的真实FFmpeg导出。删除保留黑色/静音空隙，排序只紧密重排联动组；正式成片经FFprobe和完整解码。[独立R2](docs/evidence/DU-04/flash-experiment/review-r2.md)对产品候选ad24d2f技术通过；人类HC-04尚未执行，不能把AI通过当作DU完成。
+DU-04在DU-03真实上传、持久Job/Worker和发布保护上新增：版本化多轨Timeline、旧EditPlan一次转换、稳定Clip/source hash、裁切/移动/排序/删除/替换、字幕与原声/音乐编辑、原片/代理即时预览、expected_revision CAS与整批幂等写入，以及从冻结IR执行的真实FFmpeg导出。删除保留黑色/静音空隙，排序只紧密重排联动组；正式成片经FFprobe和完整解码。[独立R2](docs/evidence/DU-04/flash-experiment/review-r2.md)保留原候选技术结论；最新[HC-04通过回执](https://github.com/Lihaoyang-Young/AIclip/pull/23#issuecomment-7760571543)对应后续审核机集成版，不要求重做已通过体验，保留非阻断建议。
 
 DU-05在DU-04基础上收敛GUI与Agent写路径：`POST /api/projects/{id}/commands`统一接受手动/undo/redo与同一命令Schema；`POST /api/projects/{id}/agent-tasks`把模型规划放到持久`agent_edit` Job（模型HTTP调用不在SQLite写事务内），先做幂等重放再按请求`expected_revision`做项目revision CAS，一次任务整批候选执行后单次CAS提交，成功批次在undo栈只占一步；`GET /api/projects/{id}/timeline/history`返回持久undo/redo栈与事务轨迹；手动编辑按实际改变字段自动写入`protected_properties`（普通Clip不重复保护派生时长；循环音乐独立输出时长`duration_us`任何改变均保护，与源区间同改/同批也不遗漏），Agent修改受保护属性时在单事务复核lease/取消位/active Timeline revision后原子进入`waiting_approval`并给出逐字段旧/新值与摘要（dry-run后Timeline已变则直接`cancelled/proposal_stale`且清空结果），`POST /api/projects/{id}/authorizations`绑定owner、项目、Timeline revision、对象、属性、旧/新摘要、候选指纹与Job后在同一事务创建并消费授权、整批提交，逐字段grants上限为`MAX_CLIPS×受保护属性全集=8000`（不扩大为任意授权、不削减Agent 50命令上限；超限Schema拒绝）；`GET /api/projects/{id}/authorizations`提供消费/失效审计。`GET /api/projects/{id}/workspace`在单个SQLite显式读事务快照中组装项目/Timeline/Job/Asset/Artifact/规划数据；前端对终态Agent结果revision与Timeline不一致的响应拒绝应用并立即有界重同步。旧字幕恢复是系统基线事务，写入`recovery`历史收据并rebase保留的undo/redo快照，使无关手动/Agent撤销重做保留已恢复字幕且导出不再409。AI栏显示项目、真实阶段、Timeline revision、选中片段/轨道/播放位置芯片（选中对象/轨道/播放位置可移除，移除后不进入后续请求与Provider提示），Agent运行期间不冻结手动编辑，迟到或陈旧任务返回409冲突而不覆盖。完整范围见[产品需求](docs/PRD.md)，实际进度见[路线图](docs/ROADMAP.md)，契约见[架构](docs/ARCHITECTURE.md)与[R1修复契约增量](docs/evidence/DU-05/review-fixes/contract-delta.md)，文档来源与归档边界见[文档索引](docs/README.md)，第二阶段原文保存在[历史快照](history/phase2/README.md)。
 
@@ -88,11 +81,11 @@ DU06无付费调用手动体验（Worker必须运行）：
 
 DU07 R031最小体验（Worker必须运行；仅本地处理，不调用付费Provider）：
 
-1. 上传含对白的原声视频与配乐WAV/MP3，在“智能剪辑”加入视频与音乐轨；选中音乐Clip，勾选“自动避让开关”，可调整阈值/比率/起音/释放/最大衰减后“保存自动避让”；该效果仅影响音乐，基于处理后原声能量/间隙，不做语义识别，纯静音/无原声不降低音乐。
+1. 上传含对白的原声视频与配乐WAV/MP3，在“智能剪辑”加入视频与音乐轨；选中音乐Clip，勾选“自动避让开关”，可调整阈值/比率/起音/释放/最大衰减后“保存自动避让”。该效果仅影响音乐，基于处理后原声能量/间隙，不做语义识别，纯静音/无原声不降低音乐。
 2. 工具栏“响度归一化开关”开启完整最终混音归一化（作用于混音后、AAC封装前；默认仅线性安全增益）；时间轴/预览明确显示“渲染预览”，低清预览与成片共用配置与算法。
-3. 点击“渲染低清预览”或“导出当前 Timeline”时，若归一化会覆盖受保护音频片段或需要动态限幅，会先显示“归一化单次许可范围”对话框：核对受保护Clip/属性、范围摘要、当前revision及动态风险（最高约30dB衰减、非无损，本地无付费调用），用户明确确认后才创建仅当前purpose/revision/candidate单次授权；旧revision/已消费/错误purpose拒绝。
-4. 线性不足不会偷偷动态；Job明确失败并提示`normalization_dynamic_authorization_required`，需重新在对话框勾选“允许本次动态限幅”后生成新授权；失败/取消/未达/资源不足不替换旧成功成片或当前revision历史。
-5. 成功归一化直接复用已测DSP AAC（`-c:a copy`）并严格校验最终容器精确样本/包/priming/discard/解码PCM hash；下载旧Artifact仍保留。手动关闭ducking保留效果记录与保护；Agent改ducking/等效音量/淡变/受保护原声侧链或全片归一化需逐字段或单条`audio_master_policy`授权。
+3. 点击“渲染低清预览”或“导出当前 Timeline”时，若归一化会覆盖受保护音频片段或需要动态限幅，会先显示“归一化单次许可范围”对话框；preview/export分别按当前purpose/revision/candidate单次授权。
+4. 线性不足不会偷偷动态；失败/取消/未达/资源不足不替换旧成功成片或当前revision历史。
+5. 成功归一化复用已测DSP AAC并严格校验最终容器精确样本/包/priming/discard/解码PCM hash；旧Artifact仍保留。
 
 旧DU-03项目会一次转换为Timeline。若原来请求字幕但旧计划未保存字幕，页面显示“待恢复”；确认开剪后，持久Worker先通过已配置ASR恢复字幕并保存新版本，再导出。读取项目不会调用Provider；恢复期间的手改不会被迟到结果覆盖。恢复作为系统基线事务写入`recovery`历史收据并rebase保留的手动/Agent历史快照：恢复后撤销/重做无关编辑仍保留字幕且不回到待恢复状态、不重复调用ASR；旧成功成片保持不变。未配置ASR时保留明确警告与上次成片，可继续手动编辑字幕。迁移前建议按部署文档备份SQLite与媒体。
 
@@ -150,10 +143,20 @@ $env:AICLIP_SECURE_COOKIES = '0'
 
 FastAPI 会为非 API 的 React 路径返回入口。登录并创建项目后，可直接刷新 `/projects/<项目ID>/workspace/editing`，不会空白或隐式选择其他项目。
 
-正式公网部署、DU-04 HC与DU-05 R-05/HC-05仍未完成；独立技术Review与本地 Provider 的 FFmpeg/loopback 证据只作工程证据。本 DU 不作为生产发布完成证明。DU-03历史真实模型证据保持原提交来源；DU-04/05本地回归不发起真实付费Qwen/ASR调用，自动分析、ASR与Agent使用隔离本地Provider验证真实HTTP/任务/失败/调用计数，不冒充正式真实模型验收，正式Qwen验收仍待授权Provider环境。AT-004～006 的真实资源 API、运行任务删除、分析缓存、真实模型调用计数与 S1/S2 已完成技术补验，HC-03 已通过；审核机重建样例的字节差异和新版媒体未完整解码等限制保留在[人类验收记录](docs/evidence/DU-03/ddb0034/human.md)。详见[验收契约](docs/ACCEPTANCE.md)和[RTM](docs/RTM.md)。
+正式公网部署与DU-05当前整合候选的R-05/HC-05仍未完成；独立技术Review与本地 Provider 的 FFmpeg/loopback 证据只作工程证据。本 DU 不作为生产发布完成证明。DU-03历史真实模型证据保持原提交来源；DU-04/05本地回归不发起真实付费Qwen/ASR调用，自动分析、ASR与Agent使用隔离本地Provider验证真实HTTP/任务/失败/调用计数，不冒充正式真实模型验收，正式Qwen验收仍待授权Provider环境。AT-004～006 的真实资源 API、运行任务删除、分析缓存、真实模型调用计数与 S1/S2 已完成技术补验，HC-03 已通过；审核机重建样例的字节差异和新版媒体未完整解码等限制保留在[人类验收记录](docs/evidence/DU-03/ddb0034/human.md)。详见[验收契约](docs/ACCEPTANCE.md)和[RTM](docs/RTM.md)。
 
 ## 开发治理
 
-按[路线图](docs/ROADMAP.md)的声明前置推进。自2026-12-15起DU-04与DU-09并行；2026-12-16用户明确HC-04延期、允许本开发线在隔离分支提前开发DU-05，不把HC-04记为通过。DU-09仍由其他组员负责；独立Reviewer、各自Human Checkpoint、真实运行与累计回归不省略，DU-11仍须等待两线汇流。DU-01～03已通过人类验收，AT-004～006真实子项已在DU-03补验。此次例外不自动授权后续DU跳关或合并/发布。
+按[路线图](docs/ROADMAP.md)的声明前置推进。历史上DU-04与DU-09并行、DU-05～08有无人值守隔离开发例外；最新HC-04/09已通过，DU-05/06仍待整合复核与正式模型/人审，不因例外自动通过。独立Reviewer、各自Human Checkpoint、真实运行与累计回归不省略，DU-11仍须等待两线汇流。此次本地整合不授权远端推送、合并或发布。
+
+DU-09 已通过[人工复验](https://github.com/Lihaoyang-Young/AIclip/pull/22#issuecomment-7758487055)。详见[正式验证](docs/evidence/DU-09/formal-verified-20261215/summary.md)。依赖安装与前端构建完成后，从“创意项目”进入“拍摄规划”，可生成/编辑脚本、分镜、拍摄清单和进度；也可直接进入素材阶段。
+
+配置密钥时将 `.env.example` 复制为被 Git 忽略的 `.env`，只在私有文件中填写配置。使用本地HTTP时保留既有 `AICLIP_SECURE_COOKIES=0` 与工作区内 `AICLIP_DATA_DIR` 设置，并显式加载配置启动：
+
+```powershell
+.\.venv\Scripts\python.exe -m uvicorn server.app:app --env-file .env --host 127.0.0.1 --port 8000
+```
+
+真实规划 API 验证脚本：`python scripts/du09_real_acceptance.py --env-file .env --output outputs/du09-real`。该脚本不使用替身；失败会保留原计划并给出阻塞结果，不能以此跳过真实浏览器和 HC-09。
 
 第二阶段计划基线为 `7bdbd350568eac7f90bbe74253e5bc8818bc9aea`，本地注释 Tag 为 `phase2-final-20261208`。恢复代码时使用隔离检出，不覆盖当前工作；Tag 不等于数据库或媒体备份。

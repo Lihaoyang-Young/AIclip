@@ -74,6 +74,18 @@ CreationPlan复用当前叙事节点结构，扩充shot_id→asset/interval的�
 
 2026-12-15起DU-09与DU-04并行：ShootingPlan使用自身version作为规划命令的expected_revision，在规划域提供同一写入口、独立候选快照、短数据库事务CAS、原子提交、属性保护和审计，不依赖尚未落地的Timeline IR或DU-05 undo/redo。规划revision与Timeline revision不得混用；后续统一命令服务通过明确适配收敛写路径，并回归R037，不能把规划保存退回last-write-wins。
 
+### DU09 已实现规划边界（2026-12-15）
+
+实现位置：`server/shooting_models.py`、`server/shooting.py` 和 `web/src/components/PlanningPanel.tsx`。`GET /api/projects/{id}/plans` 返回当前 ShootingPlan、其独立版本、进度与提示；`POST /api/projects/{id}/plan-commands` 仅接受 generate/edit/regenerate/protect。会话、归属和CSRF复用现有边界，命令体上限128KiB。
+
+不新增数据库迁移：使用既有 project_documents 存放 shooting_plan 快照、shooting_command 审计和 shooting_request_* 模型幂等预占。快照/审计/项目引用在同一 BEGIN IMMEDIATE 事务保存。模型调用在事务外运行，提交前重验当前规划 version、归属与项目状态；陈旧候选409，不发布。重复在途请求被持久预占拒绝；中断请求保留记录，不自动重放付费调用。
+
+脚本有稳定ID和shot_ids；分镜有叙事用途、动作/对白、景别/机位/运镜、必拍及状态；清单有稳定ID、shot_id、文字/备注和完成状态。引用必须存在，每镜须有脚本和清单。手工字段自动保护，AI局部命令仅能写明确选中对象的可写属性，不能修改ID、引用、进度或保护元数据。进度由手工分镜/清单动作联动，矛盾批次整体拒绝。
+
+规划版本独立于 project_revision。规划保存只更新 shooting_plan_ref，保留现有 CreationPlan、粗剪与成片状态；没有规划不阻断素材工作流。跨阶段未提交草稿存在当前浏览器 sessionStorage，409/失败保留；载入最新计划不自动覆盖草稿。分析缓存的 jsonschema 校验移到实际使用处导入，原校验规则保持。
+
+实际通过范围和阻塞见 [DU09证据](evidence/DU-09/local-20261215/summary.md)，此实现说明不代表正式验收通过。DU05/DU10未来适配仍须重跑其范围内回归。
+
 ## C-04 Timeline IR v1
 
 Project → Timeline → Track → Clip → Effect/Transition → Keyframe。Asset为独立媒体资源。每个对象有稳定ID。Timeline含schema_version、revision、timebase、fps(有理数)、canvas(width/height)、audio_sample_rate、tracks、transitions、duration、metadata。

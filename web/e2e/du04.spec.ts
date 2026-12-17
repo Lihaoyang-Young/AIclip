@@ -210,7 +210,10 @@ test("Chromium edits each Timeline operation with immediate preview and real FFm
 
   await page.getByRole("button", { name: /原声 A1 edit-red\.mp4 0\.000秒/ }).click();
   await page.getByLabel("音量（0–4）").fill("0.25");
+  const beforeVolume = (await workspace(page)).timeline.revision;
   await page.getByRole("button", { name: "保存声音" }).click();
+  await expect(page.locator(".timeline-toolbar")).toContainText(`Timeline revision ${beforeVolume + 1} ·`);
+  expect((await workspace(page)).timeline.revision).toBe(beforeVolume + 1);
   await exportAndDecode(page, "07-original-volume", testInfo, outputDir);
 
   await page.getByRole("button", { name: /视频 V1 edit-red\.mp4 2\.000秒/ }).click();

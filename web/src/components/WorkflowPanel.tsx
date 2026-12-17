@@ -176,7 +176,7 @@ export function WorkflowPanel({ workspace, stage, disabled, onProjectChange, onR
       {error && <div className="workflow-error" role="alert"><AlertCircle size={17} /><span>{error}</span></div>}
 
       {stage === "assets" && (
-        <form className="assessment-form" onSubmit={(event) => { event.preventDefault(); void createAssessment(); }}>
+        <form className="assessment-form" data-disabled-reason={JSON.stringify({ parent: disabled, busy, videos: workspace.assets.filter((asset) => asset.media_type === 'video').length, goalLength: goal.trim().length })} onSubmit={(event) => { event.preventDefault(); void createAssessment(); }}>
           <div className="workflow-section-heading"><div><Sparkles size={17} /><h2>素材评估</h2></div><span>{workspace.assets.length} 个真实素材</span></div>
           <label htmlFor="workflow-goal">剪辑目标</label>
           <textarea id="workflow-goal" rows={3} value={goal} maxLength={2000} disabled={controlsDisabled} onChange={(event) => { setGoal(event.target.value); setDirty(true); }} placeholder="例如：38秒交代场地、比赛过程和最终结果" />

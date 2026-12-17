@@ -1,0 +1,599 @@
+0 verbose cli C:\Program Files\nodejs\node.exe C:\Program Files\nodejs\node_modules\npm\bin\npm-cli.js
+1 info using npm@11.19.0
+2 info using node@v24.21.0
+3 silly config load:file:C:\Program Files\nodejs\node_modules\npm\npmrc
+4 silly config load:file:D:\AIclip\du09\web\.npmrc
+5 silly config load:file:C:\Users\xuyin\.npmrc
+6 silly config load:file:C:\Users\xuyin\AppData\Roaming\npm\etc\npmrc
+7 verbose title npm ci
+8 verbose argv "ci" "--ignore-scripts" "--cache" "D:\\AIclip\\.wp02-tools\\du09-validation-npm-cache" "--fetch-retries" "0" "--fetch-timeout" "10000" "--no-audit" "--no-fund"
+9 verbose logfile logs-max:10 dir:D:\AIclip\.wp02-tools\du09-validation-npm-cache\_logs\2026-12-15T12_59_29_450Z-
+10 verbose logfile D:\AIclip\.wp02-tools\du09-validation-npm-cache\_logs\2026-12-15T12_59_29_450Z-debug-0.log
+11 silly logfile done cleaning log files
+12 http fetch GET https://registry.npmjs.org/npm attempt 1 failed with EACCES
+13 silly packumentCache heap:4496293888 maxSize:1124073472 maxEntrySize:562036736
+14 silly packumentCache heap:4496293888 maxSize:1124073472 maxEntrySize:562036736
+15 silly idealTree buildDeps
+16 silly reify moves {}
+17 http cache yargs-parser@https://registry.npmjs.org/yargs-parser/-/yargs-parser-21.1.1.tgz 0ms (cache hit)
+18 http cache xml-name-validator@https://registry.npmjs.org/xml-name-validator/-/xml-name-validator-5.0.0.tgz 0ms (cache hit)
+19 http cache xmlchars@https://registry.npmjs.org/xmlchars/-/xmlchars-2.2.0.tgz 0ms (cache hit)
+20 http cache yaml-ast-parser@https://registry.npmjs.org/yaml-ast-parser/-/yaml-ast-parser-0.0.43.tgz 0ms (cache hit)
+21 http cache whatwg-url@https://registry.npmjs.org/whatwg-url/-/whatwg-url-17.3.1.tgz 0ms (cache hit)
+22 http cache whatwg-mimetype@https://registry.npmjs.org/whatwg-mimetype/-/whatwg-mimetype-5.0.0.tgz 0ms (cache hit)
+23 http cache w3c-xmlserializer@https://registry.npmjs.org/w3c-xmlserializer/-/w3c-xmlserializer-6.0.0.tgz 0ms (cache hit)
+24 http cache why-is-node-running@https://registry.npmjs.org/why-is-node-running/-/why-is-node-running-3.2.1.tgz 0ms (cache hit)
+25 http cache webidl-conversions@https://registry.npmjs.org/webidl-conversions/-/webidl-conversions-8.0.1.tgz 0ms (cache hit)
+26 http cache vitest@https://registry.npmjs.org/vitest/-/vitest-5.1.2.tgz 0ms (cache hit)
+27 http cache uri-js-replace@https://registry.npmjs.org/uri-js-replace/-/uri-js-replace-1.0.3.tgz 0ms (cache hit)
+28 http cache vite@https://registry.npmjs.org/vite/-/vite-8.4.2.tgz 0ms (cache hit)
+29 http cache undici@https://registry.npmjs.org/undici/-/undici-8.14.1.tgz 0ms (cache hit)
+30 http cache undici-types@https://registry.npmjs.org/undici-types/-/undici-types-8.9.0.tgz 0ms (cache hit)
+31 http cache typescript@https://registry.npmjs.org/typescript/-/typescript-5.9.3.tgz 0ms (cache hit)
+32 http cache tr46@https://registry.npmjs.org/tr46/-/tr46-7.0.0.tgz 0ms (cache hit)
+33 http cache tough-cookie@https://registry.npmjs.org/tough-cookie/-/tough-cookie-6.1.0.tgz 0ms (cache hit)
+34 http cache tinyglobby@https://registry.npmjs.org/tinyglobby/-/tinyglobby-0.2.17.tgz 0ms (cache hit)
+35 http cache tldts@https://registry.npmjs.org/tldts/-/tldts-7.6.7.tgz 0ms (cache hit)
+36 http cache type-fest@https://registry.npmjs.org/type-fest/-/type-fest-4.41.0.tgz 0ms (cache hit)
+37 http cache tldts-core@https://registry.npmjs.org/tldts-core/-/tldts-core-7.6.7.tgz 0ms (cache hit)
+38 http cache tinyexec@https://registry.npmjs.org/tinyexec/-/tinyexec-1.5.1.tgz 0ms (cache hit)
+39 http cache tinybench@https://registry.npmjs.org/tinybench/-/tinybench-6.2.5.tgz 0ms (cache hit)
+40 http cache supports-color@https://registry.npmjs.org/supports-color/-/supports-color-10.2.2.tgz 0ms (cache hit)
+41 http cache std-env@https://registry.npmjs.org/std-env/-/std-env-4.3.0.tgz 0ms (cache hit)
+42 http cache strip-indent@https://registry.npmjs.org/strip-indent/-/strip-indent-3.0.0.tgz 0ms (cache hit)
+43 http cache source-map-js@https://registry.npmjs.org/source-map-js/-/source-map-js-1.3.0.tgz 0ms (cache hit)
+44 http cache scheduler@https://registry.npmjs.org/scheduler/-/scheduler-0.28.0.tgz 0ms (cache hit)
+45 http cache saxes@https://registry.npmjs.org/saxes/-/saxes-6.0.0.tgz 0ms (cache hit)
+46 http cache redent@https://registry.npmjs.org/redent/-/redent-3.0.0.tgz 0ms (cache hit)
+47 http cache rolldown@https://registry.npmjs.org/rolldown/-/rolldown-1.4.0.tgz 0ms (cache hit)
+48 http cache set-cookie-parser@https://registry.npmjs.org/set-cookie-parser/-/set-cookie-parser-2.7.3.tgz 0ms (cache hit)
+49 http cache react-router-dom@https://registry.npmjs.org/react-router-dom/-/react-router-dom-7.18.7.tgz 0ms (cache hit)
+50 http cache require-from-string@https://registry.npmjs.org/require-from-string/-/require-from-string-2.0.2.tgz 0ms (cache hit)
+51 http cache react-router@https://registry.npmjs.org/react-router/-/react-router-7.18.7.tgz 0ms (cache hit)
+52 http cache react-dom@https://registry.npmjs.org/react-dom/-/react-dom-19.3.1.tgz 0ms (cache hit)
+53 http cache react-is@https://registry.npmjs.org/react-is/-/react-is-17.0.2.tgz 0ms (cache hit)
+54 http cache postcss@https://registry.npmjs.org/postcss/-/postcss-8.5.34.tgz 0ms (cache hit)
+55 http cache punycode@https://registry.npmjs.org/punycode/-/punycode-2.3.1.tgz 0ms (cache hit)
+56 http cache pluralize@https://registry.npmjs.org/pluralize/-/pluralize-8.0.0.tgz 0ms (cache hit)
+57 http cache pretty-format@https://registry.npmjs.org/pretty-format/-/pretty-format-27.5.1.tgz 0ms (cache hit)
+58 http cache playwright@https://registry.npmjs.org/playwright/-/playwright-1.66.0.tgz 0ms (cache hit)
+59 http cache react@https://registry.npmjs.org/react/-/react-19.3.1.tgz 0ms (cache hit)
+60 http cache playwright-core@https://registry.npmjs.org/playwright-core/-/playwright-core-1.66.0.tgz 0ms (cache hit)
+61 http cache picomatch@https://registry.npmjs.org/picomatch/-/picomatch-4.0.7.tgz 0ms (cache hit)
+62 http cache picocolors@https://registry.npmjs.org/picocolors/-/picocolors-1.1.1.tgz 0ms (cache hit)
+63 http cache parse5@https://registry.npmjs.org/parse5/-/parse5-8.1.1.tgz 1ms (cache hit)
+64 http cache parse5-parser-stream@https://registry.npmjs.org/parse5-parser-stream/-/parse5-parser-stream-8.1.1.tgz 0ms (cache hit)
+65 http cache parse-json@https://registry.npmjs.org/parse-json/-/parse-json-8.3.0.tgz 0ms (cache hit)
+66 http cache openapi-typescript@https://registry.npmjs.org/openapi-typescript/-/openapi-typescript-7.13.0.tgz 0ms (cache hit)
+67 http cache obug@https://registry.npmjs.org/obug/-/obug-3.0.0.tgz 0ms (cache hit)
+68 http cache napi-windows-process-start-time@https://registry.npmjs.org/napi-windows-process-start-time/-/napi-windows-process-start-time-0.1.0.tgz 0ms (cache hit)
+69 http cache nanoid@https://registry.npmjs.org/nanoid/-/nanoid-3.3.20.tgz 0ms (cache hit)
+70 http cache ms@https://registry.npmjs.org/ms/-/ms-2.1.3.tgz 0ms (cache hit)
+71 http cache minimatch@https://registry.npmjs.org/minimatch/-/minimatch-5.1.9.tgz 0ms (cache hit)
+72 http cache magic-string@https://registry.npmjs.org/magic-string/-/magic-string-1.4.5.tgz 0ms (cache hit)
+73 http cache lucide-react@https://registry.npmjs.org/lucide-react/-/lucide-react-1.90.0.tgz 0ms (cache hit)
+74 http cache min-indent@https://registry.npmjs.org/min-indent/-/min-indent-1.0.1.tgz 0ms (cache hit)
+75 http cache lz-string@https://registry.npmjs.org/lz-string/-/lz-string-1.5.0.tgz 0ms (cache hit)
+76 http cache lru-cache@https://registry.npmjs.org/lru-cache/-/lru-cache-11.6.0.tgz 0ms (cache hit)
+77 http cache lightningcss-win32-x64-msvc@https://registry.npmjs.org/lightningcss-win32-x64-msvc/-/lightningcss-win32-x64-msvc-1.33.0.tgz 0ms (cache hit)
+78 http cache lightningcss@https://registry.npmjs.org/lightningcss/-/lightningcss-1.33.0.tgz 0ms (cache hit)
+79 http cache json-schema-traverse@https://registry.npmjs.org/json-schema-traverse/-/json-schema-traverse-1.0.0.tgz 0ms (cache hit)
+80 http cache js-yaml@https://registry.npmjs.org/js-yaml/-/js-yaml-4.3.3.tgz 0ms (cache hit)
+81 http cache jsdom@https://registry.npmjs.org/jsdom/-/jsdom-31.2.0.tgz 0ms (cache hit)
+82 http cache js-tokens@https://registry.npmjs.org/js-tokens/-/js-tokens-4.0.0.tgz 0ms (cache hit)
+83 http cache js-levenshtein@https://registry.npmjs.org/js-levenshtein/-/js-levenshtein-1.1.6.tgz 0ms (cache hit)
+84 http cache is-potential-custom-element-name@https://registry.npmjs.org/is-potential-custom-element-name/-/is-potential-custom-element-name-1.0.1.tgz 0ms (cache hit)
+85 http cache is-decimal@https://registry.npmjs.org/is-decimal/-/is-decimal-2.0.1.tgz 0ms (cache hit)
+86 http cache is-alphabetical@https://registry.npmjs.org/is-alphabetical/-/is-alphabetical-2.0.1.tgz 0ms (cache hit)
+87 http cache is-alphanumerical@https://registry.npmjs.org/is-alphanumerical/-/is-alphanumerical-2.0.1.tgz 0ms (cache hit)
+88 http cache indent-string@https://registry.npmjs.org/indent-string/-/indent-string-4.0.0.tgz 0ms (cache hit)
+89 http cache https-proxy-agent@https://registry.npmjs.org/https-proxy-agent/-/https-proxy-agent-7.0.6.tgz 0ms (cache hit)
+90 http cache html-encoding-sniffer@https://registry.npmjs.org/html-encoding-sniffer/-/html-encoding-sniffer-7.0.0.tgz 0ms (cache hit)
+91 http cache fdir@https://registry.npmjs.org/fdir/-/fdir-6.5.0.tgz 0ms (cache hit)
+92 http cache fast-deep-equal@https://registry.npmjs.org/fast-deep-equal/-/fast-deep-equal-3.1.3.tgz 0ms (cache hit)
+93 http cache index-to-position@https://registry.npmjs.org/index-to-position/-/index-to-position-1.2.0.tgz 0ms (cache hit)
+94 http cache estree-walker@https://registry.npmjs.org/estree-walker/-/estree-walker-3.0.3.tgz 0ms (cache hit)
+95 http cache expect-type@https://registry.npmjs.org/expect-type/-/expect-type-1.4.0.tgz 0ms (cache hit)
+96 http cache es-module-lexer@https://registry.npmjs.org/es-module-lexer/-/es-module-lexer-2.3.2.tgz 0ms (cache hit)
+97 http cache entities@https://registry.npmjs.org/entities/-/entities-9.0.0.tgz 0ms (cache hit)
+98 http cache detect-libc@https://registry.npmjs.org/detect-libc/-/detect-libc-2.1.2.tgz 0ms (cache hit)
+99 http cache dom-accessibility-api@https://registry.npmjs.org/dom-accessibility-api/-/dom-accessibility-api-0.5.16.tgz 0ms (cache hit)
+100 http cache dequal@https://registry.npmjs.org/dequal/-/dequal-2.0.3.tgz 0ms (cache hit)
+101 http cache debug@https://registry.npmjs.org/debug/-/debug-4.4.3.tgz 0ms (cache hit)
+102 http cache data-urls@https://registry.npmjs.org/data-urls/-/data-urls-8.0.0.tgz 0ms (cache hit)
+103 http cache decimal.js@https://registry.npmjs.org/decimal.js/-/decimal.js-10.6.0.tgz 0ms (cache hit)
+104 http cache csstype@https://registry.npmjs.org/csstype/-/csstype-3.2.4.tgz 0ms (cache hit)
+105 http cache css.escape@https://registry.npmjs.org/css.escape/-/css.escape-1.5.1.tgz 0ms (cache hit)
+106 http cache cookie@https://registry.npmjs.org/cookie/-/cookie-1.1.1.tgz 0ms (cache hit)
+107 http cache change-case@https://registry.npmjs.org/change-case/-/change-case-5.4.4.tgz 0ms (cache hit)
+108 http cache colorette@https://registry.npmjs.org/colorette/-/colorette-1.4.0.tgz 0ms (cache hit)
+109 http cache chai@https://registry.npmjs.org/chai/-/chai-6.3.0.tgz 0ms (cache hit)
+110 http cache bcp-47-match@https://registry.npmjs.org/bcp-47-match/-/bcp-47-match-3.0.0.tgz 0ms (cache hit)
+111 http cache balanced-match@https://registry.npmjs.org/balanced-match/-/balanced-match-1.0.2.tgz 0ms (cache hit)
+112 http cache brace-expansion@https://registry.npmjs.org/brace-expansion/-/brace-expansion-2.1.8.tgz 0ms (cache hit)
+113 http cache aria-query@https://registry.npmjs.org/aria-query/-/aria-query-5.3.0.tgz 0ms (cache hit)
+114 http cache bcp-47@https://registry.npmjs.org/bcp-47/-/bcp-47-3.0.1.tgz 0ms (cache hit)
+115 http cache assertion-error@https://registry.npmjs.org/assertion-error/-/assertion-error-2.0.1.tgz 0ms (cache hit)
+116 http cache @vitest/spy@https://registry.npmjs.org/@vitest/spy/-/spy-5.1.2.tgz 0ms (cache hit)
+117 http cache ansi-styles@https://registry.npmjs.org/ansi-styles/-/ansi-styles-5.2.0.tgz 0ms (cache hit)
+118 http cache argparse@https://registry.npmjs.org/argparse/-/argparse-2.0.1.tgz 0ms (cache hit)
+119 http cache agent-base@https://registry.npmjs.org/agent-base/-/agent-base-7.1.4.tgz 0ms (cache hit)
+120 http cache ansi-colors@https://registry.npmjs.org/ansi-colors/-/ansi-colors-4.1.3.tgz 0ms (cache hit)
+121 http cache ansi-regex@https://registry.npmjs.org/ansi-regex/-/ansi-regex-5.0.1.tgz 0ms (cache hit)
+122 http cache @vitest/mocker@https://registry.npmjs.org/@vitest/mocker/-/mocker-5.1.2.tgz 0ms (cache hit)
+123 http cache @vitejs/plugin-react@https://registry.npmjs.org/@vitejs/plugin-react/-/plugin-react-6.3.1.tgz 0ms (cache hit)
+124 http cache @types/react-dom@https://registry.npmjs.org/@types/react-dom/-/react-dom-19.3.0.tgz 0ms (cache hit)
+125 http cache @types/node@https://registry.npmjs.org/@types/node/-/node-26.6.12.tgz 0ms (cache hit)
+126 http cache @types/react@https://registry.npmjs.org/@types/react/-/react-19.3.3.tgz 0ms (cache hit)
+127 http cache @types/estree@https://registry.npmjs.org/@types/estree/-/estree-1.0.11.tgz 0ms (cache hit)
+128 http cache @types/deep-eql@https://registry.npmjs.org/@types/deep-eql/-/deep-eql-4.0.2.tgz 0ms (cache hit)
+129 http cache @types/chai@https://registry.npmjs.org/@types/chai/-/chai-5.2.3.tgz 0ms (cache hit)
+130 http cache @testing-library/user-event@https://registry.npmjs.org/@testing-library/user-event/-/user-event-14.6.15.tgz 0ms (cache hit)
+131 http cache @types/aria-query@https://registry.npmjs.org/@types/aria-query/-/aria-query-5.0.4.tgz 0ms (cache hit)
+132 http cache @testing-library/react@https://registry.npmjs.org/@testing-library/react/-/react-16.3.3.tgz 0ms (cache hit)
+133 http cache @rolldown/pluginutils@https://registry.npmjs.org/@rolldown/pluginutils/-/pluginutils-1.1.2.tgz 0ms (cache hit)
+134 http cache @testing-library/dom@https://registry.npmjs.org/@testing-library/dom/-/dom-10.4.2.tgz 0ms (cache hit)
+135 http cache @rolldown/binding-win32-x64-msvc@https://registry.npmjs.org/@rolldown/binding-win32-x64-msvc/-/binding-win32-x64-msvc-1.4.0.tgz 0ms (cache hit)
+136 http cache @redocly/openapi-core@https://registry.npmjs.org/@redocly/openapi-core/-/openapi-core-1.34.25.tgz 0ms (cache hit)
+137 http cache @redocly/config@https://registry.npmjs.org/@redocly/config/-/config-0.22.0.tgz 0ms (cache hit)
+138 http cache @playwright/test@https://registry.npmjs.org/@playwright/test/-/test-1.66.0.tgz 0ms (cache hit)
+139 http cache @redocly/ajv@https://registry.npmjs.org/@redocly/ajv/-/ajv-8.11.2.tgz 0ms (cache hit)
+140 http cache @testing-library/jest-dom@https://registry.npmjs.org/@testing-library/jest-dom/-/jest-dom-8.0.0.tgz 0ms (cache hit)
+141 http cache @oxc-project/types@https://registry.npmjs.org/@oxc-project/types/-/types-0.161.0.tgz 0ms (cache hit)
+142 http cache @jridgewell/sourcemap-codec@https://registry.npmjs.org/@jridgewell/sourcemap-codec/-/sourcemap-codec-1.6.0.tgz 0ms (cache hit)
+143 http cache @jridgewell/trace-mapping@https://registry.npmjs.org/@jridgewell/trace-mapping/-/trace-mapping-0.3.31.tgz 0ms (cache hit)
+144 http cache @jridgewell/resolve-uri@https://registry.npmjs.org/@jridgewell/resolve-uri/-/resolve-uri-3.1.3.tgz 0ms (cache hit)
+145 http cache @exodus/bytes@https://registry.npmjs.org/@exodus/bytes/-/bytes-1.16.0.tgz 0ms (cache hit)
+146 http cache @adobe/css-tools@https://registry.npmjs.org/@adobe/css-tools/-/css-tools-4.5.0.tgz 0ms (cache hit)
+147 http cache @babel/code-frame@https://registry.npmjs.org/@babel/code-frame/-/code-frame-7.29.17.tgz 0ms (cache hit)
+148 http cache @babel/helper-validator-identifier@https://registry.npmjs.org/@babel/helper-validator-identifier/-/helper-validator-identifier-7.29.17.tgz 0ms (cache hit)
+149 http cache @babel/runtime@https://registry.npmjs.org/@babel/runtime/-/runtime-7.29.17.tgz 0ms (cache hit)
+150 silly tarball no local data for yargs-parser@https://registry.npmjs.org/yargs-parser/-/yargs-parser-21.1.1.tgz. Extracting by manifest.
+151 silly tarball no local data for xml-name-validator@https://registry.npmjs.org/xml-name-validator/-/xml-name-validator-5.0.0.tgz. Extracting by manifest.
+152 silly tarball no local data for xmlchars@https://registry.npmjs.org/xmlchars/-/xmlchars-2.2.0.tgz. Extracting by manifest.
+153 http cache dom-accessibility-api@https://registry.npmjs.org/dom-accessibility-api/-/dom-accessibility-api-0.6.3.tgz 0ms (cache hit)
+154 silly tarball no local data for yaml-ast-parser@https://registry.npmjs.org/yaml-ast-parser/-/yaml-ast-parser-0.0.43.tgz. Extracting by manifest.
+155 silly tarball no local data for whatwg-mimetype@https://registry.npmjs.org/whatwg-mimetype/-/whatwg-mimetype-5.0.0.tgz. Extracting by manifest.
+156 silly tarball no local data for whatwg-url@https://registry.npmjs.org/whatwg-url/-/whatwg-url-17.3.1.tgz. Extracting by manifest.
+157 silly tarball no local data for w3c-xmlserializer@https://registry.npmjs.org/w3c-xmlserializer/-/w3c-xmlserializer-6.0.0.tgz. Extracting by manifest.
+158 silly tarball no local data for why-is-node-running@https://registry.npmjs.org/why-is-node-running/-/why-is-node-running-3.2.1.tgz. Extracting by manifest.
+159 silly tarball no local data for webidl-conversions@https://registry.npmjs.org/webidl-conversions/-/webidl-conversions-8.0.1.tgz. Extracting by manifest.
+160 silly tarball no local data for vitest@https://registry.npmjs.org/vitest/-/vitest-5.1.2.tgz. Extracting by manifest.
+161 silly tarball no local data for uri-js-replace@https://registry.npmjs.org/uri-js-replace/-/uri-js-replace-1.0.3.tgz. Extracting by manifest.
+162 silly tarball no local data for vite@https://registry.npmjs.org/vite/-/vite-8.4.2.tgz. Extracting by manifest.
+163 silly tarball no local data for undici@https://registry.npmjs.org/undici/-/undici-8.14.1.tgz. Extracting by manifest.
+164 silly tarball no local data for undici-types@https://registry.npmjs.org/undici-types/-/undici-types-8.9.0.tgz. Extracting by manifest.
+165 silly tarball no local data for typescript@https://registry.npmjs.org/typescript/-/typescript-5.9.3.tgz. Extracting by manifest.
+166 silly tarball no local data for tr46@https://registry.npmjs.org/tr46/-/tr46-7.0.0.tgz. Extracting by manifest.
+167 silly tarball no local data for tough-cookie@https://registry.npmjs.org/tough-cookie/-/tough-cookie-6.1.0.tgz. Extracting by manifest.
+168 silly tarball no local data for tinyglobby@https://registry.npmjs.org/tinyglobby/-/tinyglobby-0.2.17.tgz. Extracting by manifest.
+169 silly tarball no local data for tldts@https://registry.npmjs.org/tldts/-/tldts-7.6.7.tgz. Extracting by manifest.
+170 silly tarball no local data for type-fest@https://registry.npmjs.org/type-fest/-/type-fest-4.41.0.tgz. Extracting by manifest.
+171 silly tarball no local data for tldts-core@https://registry.npmjs.org/tldts-core/-/tldts-core-7.6.7.tgz. Extracting by manifest.
+172 silly tarball no local data for tinyexec@https://registry.npmjs.org/tinyexec/-/tinyexec-1.5.1.tgz. Extracting by manifest.
+173 silly tarball no local data for tinybench@https://registry.npmjs.org/tinybench/-/tinybench-6.2.5.tgz. Extracting by manifest.
+174 silly tarball no local data for supports-color@https://registry.npmjs.org/supports-color/-/supports-color-10.2.2.tgz. Extracting by manifest.
+175 silly tarball no local data for std-env@https://registry.npmjs.org/std-env/-/std-env-4.3.0.tgz. Extracting by manifest.
+176 silly tarball no local data for strip-indent@https://registry.npmjs.org/strip-indent/-/strip-indent-3.0.0.tgz. Extracting by manifest.
+177 silly tarball no local data for source-map-js@https://registry.npmjs.org/source-map-js/-/source-map-js-1.3.0.tgz. Extracting by manifest.
+178 silly tarball no local data for scheduler@https://registry.npmjs.org/scheduler/-/scheduler-0.28.0.tgz. Extracting by manifest.
+179 silly tarball no local data for saxes@https://registry.npmjs.org/saxes/-/saxes-6.0.0.tgz. Extracting by manifest.
+180 silly tarball no local data for redent@https://registry.npmjs.org/redent/-/redent-3.0.0.tgz. Extracting by manifest.
+181 silly tarball no local data for rolldown@https://registry.npmjs.org/rolldown/-/rolldown-1.4.0.tgz. Extracting by manifest.
+182 silly tarball no local data for set-cookie-parser@https://registry.npmjs.org/set-cookie-parser/-/set-cookie-parser-2.7.3.tgz. Extracting by manifest.
+183 silly tarball no local data for react-router-dom@https://registry.npmjs.org/react-router-dom/-/react-router-dom-7.18.7.tgz. Extracting by manifest.
+184 silly tarball no local data for require-from-string@https://registry.npmjs.org/require-from-string/-/require-from-string-2.0.2.tgz. Extracting by manifest.
+185 silly tarball no local data for react-router@https://registry.npmjs.org/react-router/-/react-router-7.18.7.tgz. Extracting by manifest.
+186 silly tarball no local data for react-dom@https://registry.npmjs.org/react-dom/-/react-dom-19.3.1.tgz. Extracting by manifest.
+187 silly tarball no local data for react-is@https://registry.npmjs.org/react-is/-/react-is-17.0.2.tgz. Extracting by manifest.
+188 silly tarball no local data for postcss@https://registry.npmjs.org/postcss/-/postcss-8.5.34.tgz. Extracting by manifest.
+189 silly tarball no local data for punycode@https://registry.npmjs.org/punycode/-/punycode-2.3.1.tgz. Extracting by manifest.
+190 silly tarball no local data for pluralize@https://registry.npmjs.org/pluralize/-/pluralize-8.0.0.tgz. Extracting by manifest.
+191 silly tarball no local data for pretty-format@https://registry.npmjs.org/pretty-format/-/pretty-format-27.5.1.tgz. Extracting by manifest.
+192 silly tarball no local data for playwright@https://registry.npmjs.org/playwright/-/playwright-1.66.0.tgz. Extracting by manifest.
+193 silly tarball no local data for react@https://registry.npmjs.org/react/-/react-19.3.1.tgz. Extracting by manifest.
+194 silly tarball no local data for playwright-core@https://registry.npmjs.org/playwright-core/-/playwright-core-1.66.0.tgz. Extracting by manifest.
+195 silly tarball no local data for picomatch@https://registry.npmjs.org/picomatch/-/picomatch-4.0.7.tgz. Extracting by manifest.
+196 silly tarball no local data for picocolors@https://registry.npmjs.org/picocolors/-/picocolors-1.1.1.tgz. Extracting by manifest.
+197 silly tarball no local data for parse5@https://registry.npmjs.org/parse5/-/parse5-8.1.1.tgz. Extracting by manifest.
+198 silly tarball no local data for parse5-parser-stream@https://registry.npmjs.org/parse5-parser-stream/-/parse5-parser-stream-8.1.1.tgz. Extracting by manifest.
+199 silly tarball no local data for parse-json@https://registry.npmjs.org/parse-json/-/parse-json-8.3.0.tgz. Extracting by manifest.
+200 silly tarball no local data for openapi-typescript@https://registry.npmjs.org/openapi-typescript/-/openapi-typescript-7.13.0.tgz. Extracting by manifest.
+201 silly tarball no local data for obug@https://registry.npmjs.org/obug/-/obug-3.0.0.tgz. Extracting by manifest.
+202 silly tarball no local data for napi-windows-process-start-time@https://registry.npmjs.org/napi-windows-process-start-time/-/napi-windows-process-start-time-0.1.0.tgz. Extracting by manifest.
+203 silly tarball no local data for nanoid@https://registry.npmjs.org/nanoid/-/nanoid-3.3.20.tgz. Extracting by manifest.
+204 silly tarball no local data for ms@https://registry.npmjs.org/ms/-/ms-2.1.3.tgz. Extracting by manifest.
+205 silly tarball no local data for minimatch@https://registry.npmjs.org/minimatch/-/minimatch-5.1.9.tgz. Extracting by manifest.
+206 silly tarball no local data for magic-string@https://registry.npmjs.org/magic-string/-/magic-string-1.4.5.tgz. Extracting by manifest.
+207 silly tarball no local data for lucide-react@https://registry.npmjs.org/lucide-react/-/lucide-react-1.90.0.tgz. Extracting by manifest.
+208 silly tarball no local data for min-indent@https://registry.npmjs.org/min-indent/-/min-indent-1.0.1.tgz. Extracting by manifest.
+209 silly tarball no local data for lz-string@https://registry.npmjs.org/lz-string/-/lz-string-1.5.0.tgz. Extracting by manifest.
+210 silly tarball no local data for lru-cache@https://registry.npmjs.org/lru-cache/-/lru-cache-11.6.0.tgz. Extracting by manifest.
+211 silly tarball no local data for lightningcss-win32-x64-msvc@https://registry.npmjs.org/lightningcss-win32-x64-msvc/-/lightningcss-win32-x64-msvc-1.33.0.tgz. Extracting by manifest.
+212 silly tarball no local data for lightningcss@https://registry.npmjs.org/lightningcss/-/lightningcss-1.33.0.tgz. Extracting by manifest.
+213 silly tarball no local data for json-schema-traverse@https://registry.npmjs.org/json-schema-traverse/-/json-schema-traverse-1.0.0.tgz. Extracting by manifest.
+214 silly tarball no local data for js-yaml@https://registry.npmjs.org/js-yaml/-/js-yaml-4.3.3.tgz. Extracting by manifest.
+215 silly tarball no local data for jsdom@https://registry.npmjs.org/jsdom/-/jsdom-31.2.0.tgz. Extracting by manifest.
+216 silly tarball no local data for js-tokens@https://registry.npmjs.org/js-tokens/-/js-tokens-4.0.0.tgz. Extracting by manifest.
+217 silly tarball no local data for js-levenshtein@https://registry.npmjs.org/js-levenshtein/-/js-levenshtein-1.1.6.tgz. Extracting by manifest.
+218 silly tarball no local data for is-potential-custom-element-name@https://registry.npmjs.org/is-potential-custom-element-name/-/is-potential-custom-element-name-1.0.1.tgz. Extracting by manifest.
+219 silly tarball no local data for is-decimal@https://registry.npmjs.org/is-decimal/-/is-decimal-2.0.1.tgz. Extracting by manifest.
+220 silly tarball no local data for is-alphabetical@https://registry.npmjs.org/is-alphabetical/-/is-alphabetical-2.0.1.tgz. Extracting by manifest.
+221 silly tarball no local data for is-alphanumerical@https://registry.npmjs.org/is-alphanumerical/-/is-alphanumerical-2.0.1.tgz. Extracting by manifest.
+222 silly tarball no local data for indent-string@https://registry.npmjs.org/indent-string/-/indent-string-4.0.0.tgz. Extracting by manifest.
+223 silly tarball no local data for https-proxy-agent@https://registry.npmjs.org/https-proxy-agent/-/https-proxy-agent-7.0.6.tgz. Extracting by manifest.
+224 silly tarball no local data for html-encoding-sniffer@https://registry.npmjs.org/html-encoding-sniffer/-/html-encoding-sniffer-7.0.0.tgz. Extracting by manifest.
+225 silly tarball no local data for fdir@https://registry.npmjs.org/fdir/-/fdir-6.5.0.tgz. Extracting by manifest.
+226 silly tarball no local data for fast-deep-equal@https://registry.npmjs.org/fast-deep-equal/-/fast-deep-equal-3.1.3.tgz. Extracting by manifest.
+227 silly tarball no local data for index-to-position@https://registry.npmjs.org/index-to-position/-/index-to-position-1.2.0.tgz. Extracting by manifest.
+228 silly tarball no local data for estree-walker@https://registry.npmjs.org/estree-walker/-/estree-walker-3.0.3.tgz. Extracting by manifest.
+229 silly tarball no local data for expect-type@https://registry.npmjs.org/expect-type/-/expect-type-1.4.0.tgz. Extracting by manifest.
+230 silly tarball no local data for es-module-lexer@https://registry.npmjs.org/es-module-lexer/-/es-module-lexer-2.3.2.tgz. Extracting by manifest.
+231 silly tarball no local data for entities@https://registry.npmjs.org/entities/-/entities-9.0.0.tgz. Extracting by manifest.
+232 silly tarball no local data for detect-libc@https://registry.npmjs.org/detect-libc/-/detect-libc-2.1.2.tgz. Extracting by manifest.
+233 silly tarball no local data for dom-accessibility-api@https://registry.npmjs.org/dom-accessibility-api/-/dom-accessibility-api-0.5.16.tgz. Extracting by manifest.
+234 silly tarball no local data for dequal@https://registry.npmjs.org/dequal/-/dequal-2.0.3.tgz. Extracting by manifest.
+235 silly tarball no local data for debug@https://registry.npmjs.org/debug/-/debug-4.4.3.tgz. Extracting by manifest.
+236 silly tarball no local data for data-urls@https://registry.npmjs.org/data-urls/-/data-urls-8.0.0.tgz. Extracting by manifest.
+237 silly tarball no local data for decimal.js@https://registry.npmjs.org/decimal.js/-/decimal.js-10.6.0.tgz. Extracting by manifest.
+238 silly tarball no local data for csstype@https://registry.npmjs.org/csstype/-/csstype-3.2.4.tgz. Extracting by manifest.
+239 silly tarball no local data for css.escape@https://registry.npmjs.org/css.escape/-/css.escape-1.5.1.tgz. Extracting by manifest.
+240 silly tarball no local data for cookie@https://registry.npmjs.org/cookie/-/cookie-1.1.1.tgz. Extracting by manifest.
+241 silly tarball no local data for change-case@https://registry.npmjs.org/change-case/-/change-case-5.4.4.tgz. Extracting by manifest.
+242 silly tarball no local data for colorette@https://registry.npmjs.org/colorette/-/colorette-1.4.0.tgz. Extracting by manifest.
+243 silly tarball no local data for chai@https://registry.npmjs.org/chai/-/chai-6.3.0.tgz. Extracting by manifest.
+244 silly tarball no local data for bcp-47-match@https://registry.npmjs.org/bcp-47-match/-/bcp-47-match-3.0.0.tgz. Extracting by manifest.
+245 silly tarball no local data for balanced-match@https://registry.npmjs.org/balanced-match/-/balanced-match-1.0.2.tgz. Extracting by manifest.
+246 silly tarball no local data for brace-expansion@https://registry.npmjs.org/brace-expansion/-/brace-expansion-2.1.8.tgz. Extracting by manifest.
+247 silly tarball no local data for aria-query@https://registry.npmjs.org/aria-query/-/aria-query-5.3.0.tgz. Extracting by manifest.
+248 silly tarball no local data for bcp-47@https://registry.npmjs.org/bcp-47/-/bcp-47-3.0.1.tgz. Extracting by manifest.
+249 silly tarball no local data for assertion-error@https://registry.npmjs.org/assertion-error/-/assertion-error-2.0.1.tgz. Extracting by manifest.
+250 silly tarball no local data for @vitest/spy@https://registry.npmjs.org/@vitest/spy/-/spy-5.1.2.tgz. Extracting by manifest.
+251 silly tarball no local data for ansi-styles@https://registry.npmjs.org/ansi-styles/-/ansi-styles-5.2.0.tgz. Extracting by manifest.
+252 silly tarball no local data for argparse@https://registry.npmjs.org/argparse/-/argparse-2.0.1.tgz. Extracting by manifest.
+253 silly tarball no local data for agent-base@https://registry.npmjs.org/agent-base/-/agent-base-7.1.4.tgz. Extracting by manifest.
+254 silly tarball no local data for ansi-colors@https://registry.npmjs.org/ansi-colors/-/ansi-colors-4.1.3.tgz. Extracting by manifest.
+255 silly tarball no local data for ansi-regex@https://registry.npmjs.org/ansi-regex/-/ansi-regex-5.0.1.tgz. Extracting by manifest.
+256 silly tarball no local data for @vitest/mocker@https://registry.npmjs.org/@vitest/mocker/-/mocker-5.1.2.tgz. Extracting by manifest.
+257 silly tarball no local data for @vitejs/plugin-react@https://registry.npmjs.org/@vitejs/plugin-react/-/plugin-react-6.3.1.tgz. Extracting by manifest.
+258 silly tarball no local data for @types/react-dom@https://registry.npmjs.org/@types/react-dom/-/react-dom-19.3.0.tgz. Extracting by manifest.
+259 silly tarball no local data for @types/node@https://registry.npmjs.org/@types/node/-/node-26.6.12.tgz. Extracting by manifest.
+260 silly tarball no local data for @types/react@https://registry.npmjs.org/@types/react/-/react-19.3.3.tgz. Extracting by manifest.
+261 silly tarball no local data for @types/estree@https://registry.npmjs.org/@types/estree/-/estree-1.0.11.tgz. Extracting by manifest.
+262 silly tarball no local data for @types/deep-eql@https://registry.npmjs.org/@types/deep-eql/-/deep-eql-4.0.2.tgz. Extracting by manifest.
+263 silly tarball no local data for @types/chai@https://registry.npmjs.org/@types/chai/-/chai-5.2.3.tgz. Extracting by manifest.
+264 silly tarball no local data for @testing-library/user-event@https://registry.npmjs.org/@testing-library/user-event/-/user-event-14.6.15.tgz. Extracting by manifest.
+265 silly tarball no local data for @types/aria-query@https://registry.npmjs.org/@types/aria-query/-/aria-query-5.0.4.tgz. Extracting by manifest.
+266 silly tarball no local data for @testing-library/react@https://registry.npmjs.org/@testing-library/react/-/react-16.3.3.tgz. Extracting by manifest.
+267 silly tarball no local data for @rolldown/pluginutils@https://registry.npmjs.org/@rolldown/pluginutils/-/pluginutils-1.1.2.tgz. Extracting by manifest.
+268 silly tarball no local data for @testing-library/dom@https://registry.npmjs.org/@testing-library/dom/-/dom-10.4.2.tgz. Extracting by manifest.
+269 silly tarball no local data for @rolldown/binding-win32-x64-msvc@https://registry.npmjs.org/@rolldown/binding-win32-x64-msvc/-/binding-win32-x64-msvc-1.4.0.tgz. Extracting by manifest.
+270 silly tarball no local data for @redocly/openapi-core@https://registry.npmjs.org/@redocly/openapi-core/-/openapi-core-1.34.25.tgz. Extracting by manifest.
+271 silly tarball no local data for @redocly/config@https://registry.npmjs.org/@redocly/config/-/config-0.22.0.tgz. Extracting by manifest.
+272 silly tarball no local data for @playwright/test@https://registry.npmjs.org/@playwright/test/-/test-1.66.0.tgz. Extracting by manifest.
+273 silly tarball no local data for @redocly/ajv@https://registry.npmjs.org/@redocly/ajv/-/ajv-8.11.2.tgz. Extracting by manifest.
+274 silly tarball no local data for @testing-library/jest-dom@https://registry.npmjs.org/@testing-library/jest-dom/-/jest-dom-8.0.0.tgz. Extracting by manifest.
+275 silly tarball no local data for @oxc-project/types@https://registry.npmjs.org/@oxc-project/types/-/types-0.161.0.tgz. Extracting by manifest.
+276 silly tarball no local data for @jridgewell/sourcemap-codec@https://registry.npmjs.org/@jridgewell/sourcemap-codec/-/sourcemap-codec-1.6.0.tgz. Extracting by manifest.
+277 silly tarball no local data for @jridgewell/trace-mapping@https://registry.npmjs.org/@jridgewell/trace-mapping/-/trace-mapping-0.3.31.tgz. Extracting by manifest.
+278 silly tarball no local data for @jridgewell/resolve-uri@https://registry.npmjs.org/@jridgewell/resolve-uri/-/resolve-uri-3.1.3.tgz. Extracting by manifest.
+279 silly tarball no local data for @exodus/bytes@https://registry.npmjs.org/@exodus/bytes/-/bytes-1.16.0.tgz. Extracting by manifest.
+280 silly tarball no local data for @adobe/css-tools@https://registry.npmjs.org/@adobe/css-tools/-/css-tools-4.5.0.tgz. Extracting by manifest.
+281 silly tarball no local data for @babel/code-frame@https://registry.npmjs.org/@babel/code-frame/-/code-frame-7.29.17.tgz. Extracting by manifest.
+282 silly tarball no local data for @babel/helper-validator-identifier@https://registry.npmjs.org/@babel/helper-validator-identifier/-/helper-validator-identifier-7.29.17.tgz. Extracting by manifest.
+283 silly tarball no local data for @babel/runtime@https://registry.npmjs.org/@babel/runtime/-/runtime-7.29.17.tgz. Extracting by manifest.
+284 silly tarball no local data for dom-accessibility-api@https://registry.npmjs.org/dom-accessibility-api/-/dom-accessibility-api-0.6.3.tgz. Extracting by manifest.
+285 http fetch GET https://registry.npmjs.org/yargs-parser/-/yargs-parser-21.1.1.tgz attempt 1 failed with EACCES
+286 http fetch GET https://registry.npmjs.org/xml-name-validator/-/xml-name-validator-5.0.0.tgz attempt 1 failed with EACCES
+287 http fetch GET https://registry.npmjs.org/xmlchars/-/xmlchars-2.2.0.tgz attempt 1 failed with EACCES
+288 http fetch GET https://registry.npmjs.org/yaml-ast-parser/-/yaml-ast-parser-0.0.43.tgz attempt 1 failed with EACCES
+289 http fetch GET https://registry.npmjs.org/whatwg-mimetype/-/whatwg-mimetype-5.0.0.tgz attempt 1 failed with EACCES
+290 http fetch GET https://registry.npmjs.org/whatwg-url/-/whatwg-url-17.3.1.tgz attempt 1 failed with EACCES
+291 http fetch GET https://registry.npmjs.org/w3c-xmlserializer/-/w3c-xmlserializer-6.0.0.tgz attempt 1 failed with EACCES
+292 http fetch GET https://registry.npmjs.org/why-is-node-running/-/why-is-node-running-3.2.1.tgz attempt 1 failed with EACCES
+293 http fetch GET https://registry.npmjs.org/webidl-conversions/-/webidl-conversions-8.0.1.tgz attempt 1 failed with EACCES
+294 http fetch GET https://registry.npmjs.org/vitest/-/vitest-5.1.2.tgz attempt 1 failed with EACCES
+295 http fetch GET https://registry.npmjs.org/uri-js-replace/-/uri-js-replace-1.0.3.tgz attempt 1 failed with EACCES
+296 http fetch GET https://registry.npmjs.org/vite/-/vite-8.4.2.tgz attempt 1 failed with EACCES
+297 http fetch GET https://registry.npmjs.org/undici/-/undici-8.14.1.tgz attempt 1 failed with EACCES
+298 http fetch GET https://registry.npmjs.org/undici-types/-/undici-types-8.9.0.tgz attempt 1 failed with EACCES
+299 http fetch GET https://registry.npmjs.org/typescript/-/typescript-5.9.3.tgz attempt 1 failed with EACCES
+300 http fetch GET https://registry.npmjs.org/tr46/-/tr46-7.0.0.tgz attempt 1 failed with EACCES
+301 http fetch GET https://registry.npmjs.org/tough-cookie/-/tough-cookie-6.1.0.tgz attempt 1 failed with EACCES
+302 http fetch GET https://registry.npmjs.org/tinyglobby/-/tinyglobby-0.2.17.tgz attempt 1 failed with EACCES
+303 http fetch GET https://registry.npmjs.org/tldts/-/tldts-7.6.7.tgz attempt 1 failed with EACCES
+304 http fetch GET https://registry.npmjs.org/type-fest/-/type-fest-4.41.0.tgz attempt 1 failed with EACCES
+305 http fetch GET https://registry.npmjs.org/tldts-core/-/tldts-core-7.6.7.tgz attempt 1 failed with EACCES
+306 http fetch GET https://registry.npmjs.org/tinyexec/-/tinyexec-1.5.1.tgz attempt 1 failed with EACCES
+307 http fetch GET https://registry.npmjs.org/tinybench/-/tinybench-6.2.5.tgz attempt 1 failed with EACCES
+308 http fetch GET https://registry.npmjs.org/supports-color/-/supports-color-10.2.2.tgz attempt 1 failed with EACCES
+309 http fetch GET https://registry.npmjs.org/std-env/-/std-env-4.3.0.tgz attempt 1 failed with EACCES
+310 http fetch GET https://registry.npmjs.org/strip-indent/-/strip-indent-3.0.0.tgz attempt 1 failed with EACCES
+311 http fetch GET https://registry.npmjs.org/source-map-js/-/source-map-js-1.3.0.tgz attempt 1 failed with EACCES
+312 http fetch GET https://registry.npmjs.org/scheduler/-/scheduler-0.28.0.tgz attempt 1 failed with EACCES
+313 http fetch GET https://registry.npmjs.org/saxes/-/saxes-6.0.0.tgz attempt 1 failed with EACCES
+314 http fetch GET https://registry.npmjs.org/redent/-/redent-3.0.0.tgz attempt 1 failed with EACCES
+315 http fetch GET https://registry.npmjs.org/rolldown/-/rolldown-1.4.0.tgz attempt 1 failed with EACCES
+316 http fetch GET https://registry.npmjs.org/set-cookie-parser/-/set-cookie-parser-2.7.3.tgz attempt 1 failed with EACCES
+317 http fetch GET https://registry.npmjs.org/react-router-dom/-/react-router-dom-7.18.7.tgz attempt 1 failed with EACCES
+318 http fetch GET https://registry.npmjs.org/require-from-string/-/require-from-string-2.0.2.tgz attempt 1 failed with EACCES
+319 http fetch GET https://registry.npmjs.org/react-router/-/react-router-7.18.7.tgz attempt 1 failed with EACCES
+320 http fetch GET https://registry.npmjs.org/react-dom/-/react-dom-19.3.1.tgz attempt 1 failed with EACCES
+321 http fetch GET https://registry.npmjs.org/react-is/-/react-is-17.0.2.tgz attempt 1 failed with EACCES
+322 http fetch GET https://registry.npmjs.org/postcss/-/postcss-8.5.34.tgz attempt 1 failed with EACCES
+323 http fetch GET https://registry.npmjs.org/punycode/-/punycode-2.3.1.tgz attempt 1 failed with EACCES
+324 http fetch GET https://registry.npmjs.org/pluralize/-/pluralize-8.0.0.tgz attempt 1 failed with EACCES
+325 http fetch GET https://registry.npmjs.org/pretty-format/-/pretty-format-27.5.1.tgz attempt 1 failed with EACCES
+326 http fetch GET https://registry.npmjs.org/playwright/-/playwright-1.66.0.tgz attempt 1 failed with EACCES
+327 http fetch GET https://registry.npmjs.org/react/-/react-19.3.1.tgz attempt 1 failed with EACCES
+328 http fetch GET https://registry.npmjs.org/playwright-core/-/playwright-core-1.66.0.tgz attempt 1 failed with EACCES
+329 http fetch GET https://registry.npmjs.org/picomatch/-/picomatch-4.0.7.tgz attempt 1 failed with EACCES
+330 http fetch GET https://registry.npmjs.org/picocolors/-/picocolors-1.1.1.tgz attempt 1 failed with EACCES
+331 http fetch GET https://registry.npmjs.org/parse5/-/parse5-8.1.1.tgz attempt 1 failed with EACCES
+332 http fetch GET https://registry.npmjs.org/parse5-parser-stream/-/parse5-parser-stream-8.1.1.tgz attempt 1 failed with EACCES
+333 http fetch GET https://registry.npmjs.org/parse-json/-/parse-json-8.3.0.tgz attempt 1 failed with EACCES
+334 http fetch GET https://registry.npmjs.org/openapi-typescript/-/openapi-typescript-7.13.0.tgz attempt 1 failed with EACCES
+335 http fetch GET https://registry.npmjs.org/obug/-/obug-3.0.0.tgz attempt 1 failed with EACCES
+336 http fetch GET https://registry.npmjs.org/napi-windows-process-start-time/-/napi-windows-process-start-time-0.1.0.tgz attempt 1 failed with EACCES
+337 verbose reify failed optional dependency D:\AIclip\du09\web\node_modules\napi-windows-process-start-time
+338 silly reify mark deleted [
+338 silly reify   'D:\\AIclip\\du09\\web\\node_modules\\napi-windows-process-start-time'
+338 silly reify ]
+339 http fetch GET https://registry.npmjs.org/nanoid/-/nanoid-3.3.20.tgz attempt 1 failed with EACCES
+340 http fetch GET https://registry.npmjs.org/ms/-/ms-2.1.3.tgz attempt 1 failed with EACCES
+341 http fetch GET https://registry.npmjs.org/minimatch/-/minimatch-5.1.9.tgz attempt 1 failed with EACCES
+342 http fetch GET https://registry.npmjs.org/magic-string/-/magic-string-1.4.5.tgz attempt 1 failed with EACCES
+343 http fetch GET https://registry.npmjs.org/lucide-react/-/lucide-react-1.90.0.tgz attempt 1 failed with EACCES
+344 http fetch GET https://registry.npmjs.org/min-indent/-/min-indent-1.0.1.tgz attempt 1 failed with EACCES
+345 http fetch GET https://registry.npmjs.org/lz-string/-/lz-string-1.5.0.tgz attempt 1 failed with EACCES
+346 http fetch GET https://registry.npmjs.org/lru-cache/-/lru-cache-11.6.0.tgz attempt 1 failed with EACCES
+347 http fetch GET https://registry.npmjs.org/lightningcss-win32-x64-msvc/-/lightningcss-win32-x64-msvc-1.33.0.tgz attempt 1 failed with EACCES
+348 verbose reify failed optional dependency D:\AIclip\du09\web\node_modules\lightningcss-win32-x64-msvc
+349 silly reify mark deleted [ 'D:\\AIclip\\du09\\web\\node_modules\\lightningcss-win32-x64-msvc' ]
+350 http fetch GET https://registry.npmjs.org/lightningcss/-/lightningcss-1.33.0.tgz attempt 1 failed with EACCES
+351 http fetch GET https://registry.npmjs.org/json-schema-traverse/-/json-schema-traverse-1.0.0.tgz attempt 1 failed with EACCES
+352 http fetch GET https://registry.npmjs.org/js-yaml/-/js-yaml-4.3.3.tgz attempt 1 failed with EACCES
+353 http fetch GET https://registry.npmjs.org/jsdom/-/jsdom-31.2.0.tgz attempt 1 failed with EACCES
+354 http fetch GET https://registry.npmjs.org/js-tokens/-/js-tokens-4.0.0.tgz attempt 1 failed with EACCES
+355 http fetch GET https://registry.npmjs.org/js-levenshtein/-/js-levenshtein-1.1.6.tgz attempt 1 failed with EACCES
+356 http fetch GET https://registry.npmjs.org/is-potential-custom-element-name/-/is-potential-custom-element-name-1.0.1.tgz attempt 1 failed with EACCES
+357 http fetch GET https://registry.npmjs.org/is-decimal/-/is-decimal-2.0.1.tgz attempt 1 failed with EACCES
+358 http fetch GET https://registry.npmjs.org/is-alphabetical/-/is-alphabetical-2.0.1.tgz attempt 1 failed with EACCES
+359 http fetch GET https://registry.npmjs.org/is-alphanumerical/-/is-alphanumerical-2.0.1.tgz attempt 1 failed with EACCES
+360 http fetch GET https://registry.npmjs.org/indent-string/-/indent-string-4.0.0.tgz attempt 1 failed with EACCES
+361 http fetch GET https://registry.npmjs.org/https-proxy-agent/-/https-proxy-agent-7.0.6.tgz attempt 1 failed with EACCES
+362 http fetch GET https://registry.npmjs.org/html-encoding-sniffer/-/html-encoding-sniffer-7.0.0.tgz attempt 1 failed with EACCES
+363 http fetch GET https://registry.npmjs.org/fdir/-/fdir-6.5.0.tgz attempt 1 failed with EACCES
+364 http fetch GET https://registry.npmjs.org/fast-deep-equal/-/fast-deep-equal-3.1.3.tgz attempt 1 failed with EACCES
+365 http fetch GET https://registry.npmjs.org/index-to-position/-/index-to-position-1.2.0.tgz attempt 1 failed with EACCES
+366 http fetch GET https://registry.npmjs.org/estree-walker/-/estree-walker-3.0.3.tgz attempt 1 failed with EACCES
+367 http fetch GET https://registry.npmjs.org/expect-type/-/expect-type-1.4.0.tgz attempt 1 failed with EACCES
+368 http fetch GET https://registry.npmjs.org/es-module-lexer/-/es-module-lexer-2.3.2.tgz attempt 1 failed with EACCES
+369 http fetch GET https://registry.npmjs.org/entities/-/entities-9.0.0.tgz attempt 1 failed with EACCES
+370 http fetch GET https://registry.npmjs.org/detect-libc/-/detect-libc-2.1.2.tgz attempt 1 failed with EACCES
+371 http fetch GET https://registry.npmjs.org/dom-accessibility-api/-/dom-accessibility-api-0.5.16.tgz attempt 1 failed with EACCES
+372 http fetch GET https://registry.npmjs.org/dequal/-/dequal-2.0.3.tgz attempt 1 failed with EACCES
+373 http fetch GET https://registry.npmjs.org/debug/-/debug-4.4.3.tgz attempt 1 failed with EACCES
+374 http fetch GET https://registry.npmjs.org/data-urls/-/data-urls-8.0.0.tgz attempt 1 failed with EACCES
+375 http fetch GET https://registry.npmjs.org/decimal.js/-/decimal.js-10.6.0.tgz attempt 1 failed with EACCES
+376 http fetch GET https://registry.npmjs.org/csstype/-/csstype-3.2.4.tgz attempt 1 failed with EACCES
+377 http fetch GET https://registry.npmjs.org/css.escape/-/css.escape-1.5.1.tgz attempt 1 failed with EACCES
+378 http fetch GET https://registry.npmjs.org/cookie/-/cookie-1.1.1.tgz attempt 1 failed with EACCES
+379 http fetch GET https://registry.npmjs.org/change-case/-/change-case-5.4.4.tgz attempt 1 failed with EACCES
+380 http fetch GET https://registry.npmjs.org/colorette/-/colorette-1.4.0.tgz attempt 1 failed with EACCES
+381 http fetch GET https://registry.npmjs.org/chai/-/chai-6.3.0.tgz attempt 1 failed with EACCES
+382 http fetch GET https://registry.npmjs.org/bcp-47-match/-/bcp-47-match-3.0.0.tgz attempt 1 failed with EACCES
+383 http fetch GET https://registry.npmjs.org/balanced-match/-/balanced-match-1.0.2.tgz attempt 1 failed with EACCES
+384 http fetch GET https://registry.npmjs.org/brace-expansion/-/brace-expansion-2.1.8.tgz attempt 1 failed with EACCES
+385 http fetch GET https://registry.npmjs.org/aria-query/-/aria-query-5.3.0.tgz attempt 1 failed with EACCES
+386 http fetch GET https://registry.npmjs.org/bcp-47/-/bcp-47-3.0.1.tgz attempt 1 failed with EACCES
+387 http fetch GET https://registry.npmjs.org/assertion-error/-/assertion-error-2.0.1.tgz attempt 1 failed with EACCES
+388 http fetch GET https://registry.npmjs.org/@vitest/spy/-/spy-5.1.2.tgz attempt 1 failed with EACCES
+389 http fetch GET https://registry.npmjs.org/ansi-styles/-/ansi-styles-5.2.0.tgz attempt 1 failed with EACCES
+390 http fetch GET https://registry.npmjs.org/argparse/-/argparse-2.0.1.tgz attempt 1 failed with EACCES
+391 http fetch GET https://registry.npmjs.org/agent-base/-/agent-base-7.1.4.tgz attempt 1 failed with EACCES
+392 http fetch GET https://registry.npmjs.org/ansi-colors/-/ansi-colors-4.1.3.tgz attempt 1 failed with EACCES
+393 http fetch GET https://registry.npmjs.org/ansi-regex/-/ansi-regex-5.0.1.tgz attempt 1 failed with EACCES
+394 http fetch GET https://registry.npmjs.org/@vitest/mocker/-/mocker-5.1.2.tgz attempt 1 failed with EACCES
+395 http fetch GET https://registry.npmjs.org/@vitejs/plugin-react/-/plugin-react-6.3.1.tgz attempt 1 failed with EACCES
+396 http fetch GET https://registry.npmjs.org/@types/react-dom/-/react-dom-19.3.0.tgz attempt 1 failed with EACCES
+397 http fetch GET https://registry.npmjs.org/@types/node/-/node-26.6.12.tgz attempt 1 failed with EACCES
+398 http fetch GET https://registry.npmjs.org/@types/react/-/react-19.3.3.tgz attempt 1 failed with EACCES
+399 http fetch GET https://registry.npmjs.org/@types/estree/-/estree-1.0.11.tgz attempt 1 failed with EACCES
+400 http fetch GET https://registry.npmjs.org/@types/deep-eql/-/deep-eql-4.0.2.tgz attempt 1 failed with EACCES
+401 http fetch GET https://registry.npmjs.org/@types/chai/-/chai-5.2.3.tgz attempt 1 failed with EACCES
+402 http fetch GET https://registry.npmjs.org/@testing-library/user-event/-/user-event-14.6.15.tgz attempt 1 failed with EACCES
+403 http fetch GET https://registry.npmjs.org/@types/aria-query/-/aria-query-5.0.4.tgz attempt 1 failed with EACCES
+404 http fetch GET https://registry.npmjs.org/@testing-library/react/-/react-16.3.3.tgz attempt 1 failed with EACCES
+405 http fetch GET https://registry.npmjs.org/@rolldown/pluginutils/-/pluginutils-1.1.2.tgz attempt 1 failed with EACCES
+406 http fetch GET https://registry.npmjs.org/@testing-library/dom/-/dom-10.4.2.tgz attempt 1 failed with EACCES
+407 http fetch GET https://registry.npmjs.org/@rolldown/binding-win32-x64-msvc/-/binding-win32-x64-msvc-1.4.0.tgz attempt 1 failed with EACCES
+408 verbose reify failed optional dependency D:\AIclip\du09\web\node_modules\@rolldown\binding-win32-x64-msvc
+409 silly reify mark deleted [
+409 silly reify   'D:\\AIclip\\du09\\web\\node_modules\\@rolldown\\binding-win32-x64-msvc'
+409 silly reify ]
+410 http fetch GET https://registry.npmjs.org/@redocly/openapi-core/-/openapi-core-1.34.25.tgz attempt 1 failed with EACCES
+411 http fetch GET https://registry.npmjs.org/@redocly/config/-/config-0.22.0.tgz attempt 1 failed with EACCES
+412 http fetch GET https://registry.npmjs.org/@playwright/test/-/test-1.66.0.tgz attempt 1 failed with EACCES
+413 http fetch GET https://registry.npmjs.org/@redocly/ajv/-/ajv-8.11.2.tgz attempt 1 failed with EACCES
+414 http fetch GET https://registry.npmjs.org/@testing-library/jest-dom/-/jest-dom-8.0.0.tgz attempt 1 failed with EACCES
+415 http fetch GET https://registry.npmjs.org/@oxc-project/types/-/types-0.161.0.tgz attempt 1 failed with EACCES
+416 http fetch GET https://registry.npmjs.org/@jridgewell/sourcemap-codec/-/sourcemap-codec-1.6.0.tgz attempt 1 failed with EACCES
+417 http fetch GET https://registry.npmjs.org/@jridgewell/trace-mapping/-/trace-mapping-0.3.31.tgz attempt 1 failed with EACCES
+418 http fetch GET https://registry.npmjs.org/@jridgewell/resolve-uri/-/resolve-uri-3.1.3.tgz attempt 1 failed with EACCES
+419 http fetch GET https://registry.npmjs.org/@exodus/bytes/-/bytes-1.16.0.tgz attempt 1 failed with EACCES
+420 http fetch GET https://registry.npmjs.org/@adobe/css-tools/-/css-tools-4.5.0.tgz attempt 1 failed with EACCES
+421 http fetch GET https://registry.npmjs.org/@babel/code-frame/-/code-frame-7.29.17.tgz attempt 1 failed with EACCES
+422 http fetch GET https://registry.npmjs.org/@babel/helper-validator-identifier/-/helper-validator-identifier-7.29.17.tgz attempt 1 failed with EACCES
+423 http fetch GET https://registry.npmjs.org/@babel/runtime/-/runtime-7.29.17.tgz attempt 1 failed with EACCES
+424 http fetch GET https://registry.npmjs.org/dom-accessibility-api/-/dom-accessibility-api-0.6.3.tgz attempt 1 failed with EACCES
+425 verbose type system
+426 verbose stack FetchError: request to https://registry.npmjs.org/yargs-parser/-/yargs-parser-21.1.1.tgz failed, reason: connect EACCES 127.0.0.1:15732
+426 verbose stack     at ClientRequest.<anonymous> (C:\Program Files\nodejs\node_modules\npm\node_modules\minipass-fetch\lib\index.js:130:14)
+426 verbose stack     at ClientRequest.emit (node:events:514:28)
+426 verbose stack     at emitErrorEvent (node:_http_client:114:11)
+426 verbose stack     at _destroy (node:_http_client:1167:9)
+426 verbose stack     at onSocketNT (node:_http_client:1188:5)
+426 verbose stack     at process.processTicksAndRejections (node:internal/process/task_queues:91:21)
+427 error code EACCES
+428 error syscall connect
+429 error errno EACCES
+430 error FetchError: request to https://registry.npmjs.org/yargs-parser/-/yargs-parser-21.1.1.tgz failed, reason: connect EACCES 127.0.0.1:15732
+430 error     at ClientRequest.<anonymous> (C:\Program Files\nodejs\node_modules\npm\node_modules\minipass-fetch\lib\index.js:130:14)
+430 error     at ClientRequest.emit (node:events:514:28)
+430 error     at emitErrorEvent (node:_http_client:114:11)
+430 error     at _destroy (node:_http_client:1167:9)
+430 error     at onSocketNT (node:_http_client:1188:5)
+430 error     at process.processTicksAndRejections (node:internal/process/task_queues:91:21) {
+430 error   code: 'EACCES',
+430 error   errno: 'EACCES',
+430 error   syscall: 'connect',
+430 error   address: '127.0.0.1',
+430 error   port: 15732,
+430 error   type: 'system'
+430 error }
+431 error
+431 error The operation was rejected by your operating system.
+431 error It's possible that the file was already in use (by a text editor or antivirus), or that you lack permissions to access it.
+431 error
+431 error If you believe this might be a permissions issue, please double-check the permissions of the file and its containing directories, or try running the command again as root/Administrator.
+432 silly unfinished npm timer reify 1797339570480
+433 silly unfinished npm timer reify:unpack 1797339570505
+434 silly unfinished npm timer reifyNode:node_modules/yargs-parser 1797339570505
+435 silly unfinished npm timer reifyNode:node_modules/yaml-ast-parser 1797339570505
+436 silly unfinished npm timer reifyNode:node_modules/xmlchars 1797339570505
+437 silly unfinished npm timer reifyNode:node_modules/xml-name-validator 1797339570505
+438 silly unfinished npm timer reifyNode:node_modules/why-is-node-running 1797339570505
+439 silly unfinished npm timer reifyNode:node_modules/whatwg-url 1797339570505
+440 silly unfinished npm timer reifyNode:node_modules/whatwg-mimetype 1797339570505
+441 silly unfinished npm timer reifyNode:node_modules/webidl-conversions 1797339570505
+442 silly unfinished npm timer reifyNode:node_modules/w3c-xmlserializer 1797339570505
+443 silly unfinished npm timer reifyNode:node_modules/vitest 1797339570505
+444 silly unfinished npm timer reifyNode:node_modules/vite 1797339570505
+445 silly unfinished npm timer reifyNode:node_modules/uri-js-replace 1797339570505
+446 silly unfinished npm timer reifyNode:node_modules/undici-types 1797339570505
+447 silly unfinished npm timer reifyNode:node_modules/undici 1797339570505
+448 silly unfinished npm timer reifyNode:node_modules/typescript 1797339570505
+449 silly unfinished npm timer reifyNode:node_modules/type-fest 1797339570505
+450 silly unfinished npm timer reifyNode:node_modules/tr46 1797339570505
+451 silly unfinished npm timer reifyNode:node_modules/tough-cookie 1797339570505
+452 silly unfinished npm timer reifyNode:node_modules/tldts-core 1797339570505
+453 silly unfinished npm timer reifyNode:node_modules/tldts 1797339570505
+454 silly unfinished npm timer reifyNode:node_modules/tinyglobby 1797339570505
+455 silly unfinished npm timer reifyNode:node_modules/tinyexec 1797339570505
+456 silly unfinished npm timer reifyNode:node_modules/tinybench 1797339570505
+457 silly unfinished npm timer reifyNode:node_modules/supports-color 1797339570505
+458 silly unfinished npm timer reifyNode:node_modules/strip-indent 1797339570505
+459 silly unfinished npm timer reifyNode:node_modules/std-env 1797339570505
+460 silly unfinished npm timer reifyNode:node_modules/source-map-js 1797339570505
+461 silly unfinished npm timer reifyNode:node_modules/set-cookie-parser 1797339570505
+462 silly unfinished npm timer reifyNode:node_modules/scheduler 1797339570505
+463 silly unfinished npm timer reifyNode:node_modules/saxes 1797339570505
+464 silly unfinished npm timer reifyNode:node_modules/rolldown 1797339570505
+465 silly unfinished npm timer reifyNode:node_modules/require-from-string 1797339570505
+466 silly unfinished npm timer reifyNode:node_modules/redent 1797339570505
+467 silly unfinished npm timer reifyNode:node_modules/react-router-dom 1797339570505
+468 silly unfinished npm timer reifyNode:node_modules/react-router 1797339570505
+469 silly unfinished npm timer reifyNode:node_modules/react-is 1797339570505
+470 silly unfinished npm timer reifyNode:node_modules/react-dom 1797339570505
+471 silly unfinished npm timer reifyNode:node_modules/react 1797339570505
+472 silly unfinished npm timer reifyNode:node_modules/punycode 1797339570505
+473 silly unfinished npm timer reifyNode:node_modules/pretty-format 1797339570505
+474 silly unfinished npm timer reifyNode:node_modules/postcss 1797339570505
+475 silly unfinished npm timer reifyNode:node_modules/pluralize 1797339570505
+476 silly unfinished npm timer reifyNode:node_modules/playwright-core 1797339570505
+477 silly unfinished npm timer reifyNode:node_modules/playwright 1797339570505
+478 silly unfinished npm timer reifyNode:node_modules/picomatch 1797339570505
+479 silly unfinished npm timer reifyNode:node_modules/picocolors 1797339570505
+480 silly unfinished npm timer reifyNode:node_modules/parse5-parser-stream 1797339570505
+481 silly unfinished npm timer reifyNode:node_modules/parse5 1797339570505
+482 silly unfinished npm timer reifyNode:node_modules/parse-json 1797339570505
+483 silly unfinished npm timer reifyNode:node_modules/openapi-typescript 1797339570505
+484 silly unfinished npm timer reifyNode:node_modules/obug 1797339570505
+485 silly unfinished npm timer reifyNode:node_modules/nanoid 1797339570505
+486 silly unfinished npm timer reifyNode:node_modules/ms 1797339570505
+487 silly unfinished npm timer reifyNode:node_modules/minimatch 1797339570505
+488 silly unfinished npm timer reifyNode:node_modules/min-indent 1797339570505
+489 silly unfinished npm timer reifyNode:node_modules/magic-string 1797339570505
+490 silly unfinished npm timer reifyNode:node_modules/lz-string 1797339570505
+491 silly unfinished npm timer reifyNode:node_modules/lucide-react 1797339570505
+492 silly unfinished npm timer reifyNode:node_modules/lru-cache 1797339570505
+493 silly unfinished npm timer reifyNode:node_modules/lightningcss 1797339570505
+494 silly unfinished npm timer reifyNode:node_modules/json-schema-traverse 1797339570505
+495 silly unfinished npm timer reifyNode:node_modules/jsdom 1797339570505
+496 silly unfinished npm timer reifyNode:node_modules/js-yaml 1797339570505
+497 silly unfinished npm timer reifyNode:node_modules/js-tokens 1797339570505
+498 silly unfinished npm timer reifyNode:node_modules/js-levenshtein 1797339570505
+499 silly unfinished npm timer reifyNode:node_modules/is-potential-custom-element-name 1797339570505
+500 silly unfinished npm timer reifyNode:node_modules/is-decimal 1797339570505
+501 silly unfinished npm timer reifyNode:node_modules/is-alphanumerical 1797339570505
+502 silly unfinished npm timer reifyNode:node_modules/is-alphabetical 1797339570505
+503 silly unfinished npm timer reifyNode:node_modules/index-to-position 1797339570505
+504 silly unfinished npm timer reifyNode:node_modules/indent-string 1797339570505
+505 silly unfinished npm timer reifyNode:node_modules/https-proxy-agent 1797339570505
+506 silly unfinished npm timer reifyNode:node_modules/html-encoding-sniffer 1797339570505
+507 silly unfinished npm timer reifyNode:node_modules/fdir 1797339570505
+508 silly unfinished npm timer reifyNode:node_modules/fast-deep-equal 1797339570505
+509 silly unfinished npm timer reifyNode:node_modules/expect-type 1797339570505
+510 silly unfinished npm timer reifyNode:node_modules/estree-walker 1797339570505
+511 silly unfinished npm timer reifyNode:node_modules/es-module-lexer 1797339570505
+512 silly unfinished npm timer reifyNode:node_modules/entities 1797339570505
+513 silly unfinished npm timer reifyNode:node_modules/dom-accessibility-api 1797339570505
+514 silly unfinished npm timer reifyNode:node_modules/detect-libc 1797339570505
+515 silly unfinished npm timer reifyNode:node_modules/dequal 1797339570505
+516 silly unfinished npm timer reifyNode:node_modules/decimal.js 1797339570506
+517 silly unfinished npm timer reifyNode:node_modules/debug 1797339570506
+518 silly unfinished npm timer reifyNode:node_modules/data-urls 1797339570506
+519 silly unfinished npm timer reifyNode:node_modules/csstype 1797339570506
+520 silly unfinished npm timer reifyNode:node_modules/css.escape 1797339570506
+521 silly unfinished npm timer reifyNode:node_modules/cookie 1797339570506
+522 silly unfinished npm timer reifyNode:node_modules/colorette 1797339570506
+523 silly unfinished npm timer reifyNode:node_modules/change-case 1797339570506
+524 silly unfinished npm timer reifyNode:node_modules/chai 1797339570506
+525 silly unfinished npm timer reifyNode:node_modules/brace-expansion 1797339570506
+526 silly unfinished npm timer reifyNode:node_modules/bcp-47-match 1797339570506
+527 silly unfinished npm timer reifyNode:node_modules/bcp-47 1797339570506
+528 silly unfinished npm timer reifyNode:node_modules/balanced-match 1797339570506
+529 silly unfinished npm timer reifyNode:node_modules/assertion-error 1797339570506
+530 silly unfinished npm timer reifyNode:node_modules/aria-query 1797339570506
+531 silly unfinished npm timer reifyNode:node_modules/argparse 1797339570506
+532 silly unfinished npm timer reifyNode:node_modules/ansi-styles 1797339570506
+533 silly unfinished npm timer reifyNode:node_modules/ansi-regex 1797339570506
+534 silly unfinished npm timer reifyNode:node_modules/ansi-colors 1797339570506
+535 silly unfinished npm timer reifyNode:node_modules/agent-base 1797339570506
+536 silly unfinished npm timer reifyNode:node_modules/@vitest/spy 1797339570506
+537 silly unfinished npm timer reifyNode:node_modules/@vitest/mocker 1797339570506
+538 silly unfinished npm timer reifyNode:node_modules/@vitejs/plugin-react 1797339570506
+539 silly unfinished npm timer reifyNode:node_modules/@types/react-dom 1797339570506
+540 silly unfinished npm timer reifyNode:node_modules/@types/react 1797339570506
+541 silly unfinished npm timer reifyNode:node_modules/@types/node 1797339570506
+542 silly unfinished npm timer reifyNode:node_modules/@types/estree 1797339570506
+543 silly unfinished npm timer reifyNode:node_modules/@types/deep-eql 1797339570506
+544 silly unfinished npm timer reifyNode:node_modules/@types/chai 1797339570506
+545 silly unfinished npm timer reifyNode:node_modules/@types/aria-query 1797339570506
+546 silly unfinished npm timer reifyNode:node_modules/@testing-library/user-event 1797339570506
+547 silly unfinished npm timer reifyNode:node_modules/@testing-library/react 1797339570506
+548 silly unfinished npm timer reifyNode:node_modules/@testing-library/jest-dom 1797339570506
+549 silly unfinished npm timer reifyNode:node_modules/@testing-library/jest-dom/node_modules/dom-accessibility-api 1797339570506
+550 silly unfinished npm timer reifyNode:node_modules/@testing-library/dom 1797339570506
+551 silly unfinished npm timer reifyNode:node_modules/@rolldown/pluginutils 1797339570506
+552 silly unfinished npm timer reifyNode:node_modules/@redocly/openapi-core 1797339570506
+553 silly unfinished npm timer reifyNode:node_modules/@redocly/config 1797339570506
+554 silly unfinished npm timer reifyNode:node_modules/@redocly/ajv 1797339570506
+555 silly unfinished npm timer reifyNode:node_modules/@playwright/test 1797339570506
+556 silly unfinished npm timer reifyNode:node_modules/@oxc-project/types 1797339570506
+557 silly unfinished npm timer reifyNode:node_modules/@jridgewell/trace-mapping 1797339570506
+558 silly unfinished npm timer reifyNode:node_modules/@jridgewell/sourcemap-codec 1797339570506
+559 silly unfinished npm timer reifyNode:node_modules/@jridgewell/resolve-uri 1797339570506
+560 silly unfinished npm timer reifyNode:node_modules/@exodus/bytes 1797339570506
+561 silly unfinished npm timer reifyNode:node_modules/@babel/runtime 1797339570506
+562 silly unfinished npm timer reifyNode:node_modules/@babel/helper-validator-identifier 1797339570506
+563 silly unfinished npm timer reifyNode:node_modules/@babel/code-frame 1797339570506
+564 silly unfinished npm timer reifyNode:node_modules/@adobe/css-tools 1797339570506
+565 verbose cwd D:\AIclip\du09\web
+566 verbose os Windows_NT 10.0.26300
+567 verbose node v24.21.0
+568 verbose npm  v11.19.0
+569 verbose exit 1
+570 verbose code 1
+571 error A complete log of this run can be found in: D:\AIclip\.wp02-tools\du09-validation-npm-cache\_logs\2026-12-15T12_59_29_450Z-debug-0.log

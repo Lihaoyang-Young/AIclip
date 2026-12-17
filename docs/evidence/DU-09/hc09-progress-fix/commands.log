@@ -1,0 +1,6 @@
+Baseline: 6560e435302186485f69dd5095a36ae738588564
+1. Run new PlanningPanel.test.tsx against baseline PlanningPanel.tsx, restore fixed bytes in finally: 6 failed / 5 passed (original output retained).
+2. npm.cmd --prefix web run check: 43 passed, TypeScript and production build passed.
+3. Independent reviewer: npm run check 43 passed; backend critical subset 4 passed; 1029 action sequences validated against real backend apply/schema.
+4. npm.cmd --prefix web run test:e2e -- du09.spec.ts: local Chromium executable missing; not a passed run.
+5. New backend multi-checklist regression and full E2E must pass on fixed remote CI.

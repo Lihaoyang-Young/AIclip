@@ -400,6 +400,40 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/projects/{project_id}/plans": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Api Shooting Plan */
+        get: operations["api_shooting_plan_api_projects__project_id__plans_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/projects/{project_id}/plan-commands": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Api Shooting Command */
+        post: operations["api_shooting_command_api_projects__project_id__plan_commands_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/projects/{project_id}/assessment-jobs": {
         parameters: {
             query?: never;
@@ -892,6 +926,25 @@ export interface components {
              * @default 720
              */
             height: number;
+        };
+        /** ChecklistItem */
+        ChecklistItem: {
+            /** Id */
+            id: string;
+            /** Shot Id */
+            shot_id: string;
+            /** Text */
+            text: string;
+            /**
+             * Notes
+             * @default
+             */
+            notes: string;
+            /**
+             * Completed
+             * @default false
+             */
+            completed: boolean;
         };
         /** ConflictResponse */
         ConflictResponse: {
@@ -1445,6 +1498,58 @@ export interface components {
             /** Warnings */
             warnings?: string[];
         };
+        /** PlanCommand */
+        PlanCommand: {
+            /**
+             * Action
+             * @enum {string}
+             */
+            action: "generate" | "edit" | "regenerate" | "protect";
+            /** Expected Revision */
+            expected_revision: number;
+            /** Idempotency Key */
+            idempotency_key: string;
+            /**
+             * Goal
+             * @default
+             */
+            goal: string;
+            /**
+             * Clarification
+             * @default
+             */
+            clarification: string;
+            /**
+             * Instruction
+             * @default
+             */
+            instruction: string;
+            /** Targets */
+            targets?: components["schemas"]["Target"][];
+            /** Patches */
+            patches?: components["schemas"]["PlanPatch"][];
+            /** Protected Fields */
+            protected_fields?: string[];
+            /**
+             * Protect
+             * @default true
+             */
+            protect: boolean;
+        };
+        /** PlanPatch */
+        PlanPatch: {
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "plan" | "script" | "shot" | "checklist";
+            /** Id */
+            id: string;
+            /** Changes */
+            changes: {
+                [key: string]: unknown;
+            };
+        };
         /** PlanRefResponse */
         PlanRefResponse: {
             /** Kind */
@@ -1453,6 +1558,56 @@ export interface components {
             revision: number;
             /** Hash */
             hash: string;
+        };
+        /** PlanningCommandResponse */
+        PlanningCommandResponse: {
+            plan: components["schemas"]["ShootingPlan"] | null;
+            /** Current Revision */
+            current_revision: number;
+            /** Progress */
+            progress: {
+                [key: string]: number;
+            };
+            /** Questions */
+            questions: string[];
+            /** Warnings */
+            warnings: string[];
+            /**
+             * Replayed
+             * @default false
+             */
+            replayed: boolean;
+        };
+        /** PlanningConflictResponse */
+        PlanningConflictResponse: {
+            /** Code */
+            code: string;
+            /** Message */
+            message: string;
+            /** Retryable */
+            retryable: boolean;
+            /** Trace Id */
+            trace_id: string;
+            /** Details */
+            details?: {
+                [key: string]: unknown;
+            } | null;
+            /** Current Revision */
+            current_revision?: number | null;
+        };
+        /** PlanningResponse */
+        PlanningResponse: {
+            plan: components["schemas"]["ShootingPlan"] | null;
+            /** Current Revision */
+            current_revision: number;
+            /** Progress */
+            progress: {
+                [key: string]: number;
+            };
+            /** Questions */
+            questions: string[];
+            /** Warnings */
+            warnings: string[];
         };
         /** ProjectCreateRequest */
         ProjectCreateRequest: {
@@ -1629,6 +1784,15 @@ export interface components {
              */
             link_mode: "linked" | "current";
         };
+        /** ScriptBlock */
+        ScriptBlock: {
+            /** Id */
+            id: string;
+            /** Text */
+            text: string;
+            /** Shot Ids */
+            shot_ids: string[];
+        };
         /** SetAudioCommand */
         SetAudioCommand: {
             /**
@@ -1713,6 +1877,62 @@ export interface components {
              */
             ripple_mode: "linked" | "all_downstream";
         };
+        /** ShootingPlan */
+        ShootingPlan: {
+            /**
+             * Schema Version
+             * @default 1
+             * @constant
+             */
+            schema_version: 1;
+            /** Version */
+            version: number;
+            /** Goal */
+            goal: string;
+            /** Narrative */
+            narrative: string;
+            /** Script */
+            script: components["schemas"]["ScriptBlock"][];
+            /** Storyboard Shots */
+            storyboard_shots: components["schemas"]["Shot"][];
+            /** Checklist */
+            checklist: components["schemas"]["ChecklistItem"][];
+            /** Protected Properties */
+            protected_properties?: {
+                [key: string]: string[];
+            };
+        };
+        /** Shot */
+        Shot: {
+            /** Id */
+            id: string;
+            /** Purpose */
+            purpose: string;
+            /** Action */
+            action: string;
+            /**
+             * Dialogue
+             * @default
+             */
+            dialogue: string;
+            /** Framing */
+            framing: string;
+            /** Camera Position */
+            camera_position: string;
+            /** Movement */
+            movement: string;
+            /**
+             * Required
+             * @default true
+             */
+            required: boolean;
+            /**
+             * Status
+             * @default planned
+             * @enum {string}
+             */
+            status: "planned" | "filmed" | "skipped";
+        };
         /** SourceRangeResponse */
         SourceRangeResponse: {
             /** Start Us */
@@ -1765,6 +1985,16 @@ export interface components {
             timeline_start?: number | null;
             /** Timeline End */
             timeline_end?: number | null;
+        };
+        /** Target */
+        Target: {
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "plan" | "script" | "shot" | "checklist";
+            /** Id */
+            id: string;
         };
         /** TimeRange */
         TimeRange: {
@@ -4330,6 +4560,162 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unprocessable Content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Too Many Requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    api_shooting_plan_api_projects__project_id__plans_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                project_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PlanningResponse"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unprocessable Content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Too Many Requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    api_shooting_command_api_projects__project_id__plan_commands_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                project_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PlanCommand"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PlanningCommandResponse"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PlanningConflictResponse"];
                 };
             };
             /** @description Unprocessable Content */
