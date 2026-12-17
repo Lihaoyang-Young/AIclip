@@ -1,0 +1,29 @@
+[aist#0:0/pcm_f32le @ 000002acf6c39780] Guessed Channel Layout: stereo
+Input #0, wav, from 'C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-phase3-du05\runtime\du07-preflight\native-03\norm-input.wav':
+  Metadata:
+    encoder         : Lavf63.11.101
+  Duration: 00:00:20.00, bitrate: 3072 kb/s
+  Stream #0:0: Audio: pcm_f32le ([3][0][0][0] / 0x0003), 48000 Hz, stereo, flt, 3072 kb/s
+Stream mapping:
+  Stream #0:0 -> #0:0 (pcm_f32le (native) -> pcm_s16le (native))
+Output #0, null, to 'pipe:':
+  Metadata:
+    encoder         : Lavf63.11.101
+  Stream #0:0: Audio: pcm_s16le, 192000 Hz, stereo, s16, 6144 kb/s
+    Metadata:
+      encoder         : Lavc63.2.100 pcm_s16le
+size=N/A time=00:00:09.70 bitrate=N/A speed=19.1x elapsed=0:00:00.50    [Parsed_loudnorm_0 @ 000002acf71b2ec0] 
+{
+	"input_i" : "-31.25",
+	"input_tp" : "-27.99",
+	"input_lra" : "0.00",
+	"input_thresh" : "-41.25",
+	"output_i" : "-15.95",
+	"output_tp" : "-12.74",
+	"output_lra" : "0.00",
+	"output_thresh" : "-25.95",
+	"normalization_type" : "dynamic",
+	"target_offset" : "-0.05"
+}
+[out#0/null @ 000002acf5155540] video:0KiB audio:15000KiB subtitle:0KiB other streams:0KiB global headers:0KiB muxing overhead: unknown
+size=N/A time=00:00:20.00 bitrate=N/A speed=21.5x elapsed=0:00:00.93    

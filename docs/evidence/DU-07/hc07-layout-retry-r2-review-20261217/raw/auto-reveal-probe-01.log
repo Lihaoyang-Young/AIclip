@@ -1,0 +1,26 @@
+
+> aiclip-web@3.0.0-du06 test:e2e
+> playwright test --config ../docs/evidence/DU-07/hc07-layout-retry-r2-review-20261217/probe/playwright.config.ts
+
+(node:37780) Warning: Failed to load the ES module: C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-du07-hc07-r2review-20261217\docs\evidence\DU-07\hc07-layout-retry-r2-review-20261217\probe\playwright.config.ts. Make sure to set "type": "module" in the nearest package.json file or use the .mjs extension.
+(Use `node --trace-warnings ...` to show where the warning was created)
+C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-du07-hc07-r2review-20261217\docs\evidence\DU-07\hc07-layout-retry-r2-review-20261217\probe\playwright.config.ts:10
+const repository = (0, _nodeUrl.fileURLToPath)(new URL("../../../../../", import.meta.url));
+                                                                                 ^^^^
+
+SyntaxError: Cannot use 'import.meta' outside a module
+    at wrapSafe (node:internal/modules/cjs/loader:1861:18)
+    at Module._compile (node:internal/modules/cjs/loader:1903:20)
+    at Object.<anonymous> (node:internal/modules/cjs/loader:2060:10)
+    at Module.load (node:internal/modules/cjs/loader:1651:32)
+    at Module._load (node:internal/modules/cjs/loader:1443:12)
+    at wrapModuleLoad (node:internal/modules/cjs/loader:261:19)
+    at Module.require (node:internal/modules/cjs/loader:1674:12)
+    at require (node:internal/modules/helpers:157:16)
+    at requireOrImport (C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-du07-hc07-r2review-20261217\web\node_modules\playwright\lib\common\index.js:1194:18)
+    at loadUserConfig (C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-du07-hc07-r2review-20261217\web\node_modules\playwright\lib\common\index.js:1398:52)
+    at loadConfig (C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-du07-hc07-r2review-20261217\web\node_modules\playwright\lib\common\index.js:1405:28)
+    at processTicksAndRejections (node:internal/process/task_queues:104:5)
+    at Object.loadConfigFromFile (C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-du07-hc07-r2review-20261217\web\node_modules\playwright\lib\common\index.js:1634:10)
+    at runTests (C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-du07-hc07-r2review-20261217\web\node_modules\playwright\lib\cli\testActions.js:44:18)
+    at _Command.<anonymous> (C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-du07-hc07-r2review-20261217\web\node_modules\playwright\lib\program.js:55:7)

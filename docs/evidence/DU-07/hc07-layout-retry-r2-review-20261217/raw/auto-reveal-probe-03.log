@@ -1,0 +1,15 @@
+
+> aiclip-web@3.0.0-du06 test:e2e
+> playwright test --config ../docs/evidence/DU-07/hc07-layout-retry-r2-review-20261217/probe/playwright-v2.config.ts
+
+[WebServer] INFO:     Started server process [35444]
+[WebServer] INFO:     Waiting for application startup.
+[WebServer] INFO:     Application startup complete.
+[WebServer] INFO:     Uvicorn running on http://127.0.0.1:18219 (Press CTRL+C to quit)
+
+Running 1 test using 1 worker
+
+HC07_REVIEW_AUTO_REVEAL [{"purpose":"鏈浣庢竻棰勮鐨勫搷搴﹀綊涓€鍖栬鍙寖鍥?,"viewport":{"width":1440,"height":700},"rect":{"x":255,"y":153,"width":876,"height":206.5625,"bottom":359.5625,"right":1131},"scrollY":0},{"purpose":"鏈浣庢竻棰勮鐨勫搷搴﹀綊涓€鍖栬鍙寖鍥?,"viewport":{"width":1440,"height":700},"rect":{"x":255,"y":153,"width":876,"height":206.5625,"bottom":359.5625,"right":1131},"scrollY":0},{"purpose":"鏈浣庢竻棰勮鐨勫搷搴﹀綊涓€鍖栬鍙寖鍥?,"viewport":{"width":360,"height":640},"rect":{"x":21,"y":257,"width":318,"height":375.6875,"bottom":632.6875,"right":339},"scrollY":0},{"purpose":"鏈浣庢竻棰勮鐨勫搷搴﹀綊涓€鍖栬鍙寖鍥?,"viewport":{"width":360,"height":640},"rect":{"x":21,"y":257,"width":318,"height":375.6875,"bottom":632.6875,"right":339},"scrollY":0},{"purpose":"鏈瀵煎嚭鐨勫搷搴﹀綊涓€鍖栬鍙寖鍥?,"viewport":{"width":1440,"height":700},"rect":{"x":0,"y":444,"width":1440,"height":185.375,"bottom":629.375,"right":1440},"scrollY":0},{"purpose":"鏈瀵煎嚭鐨勫搷搴﹀綊涓€鍖栬鍙寖鍥?,"viewport":{"width":1440,"height":700},"rect":{"x":0,"y":444,"width":1440,"height":185.375,"bottom":629.375,"right":1440},"scrollY":0},{"purpose":"鏈瀵煎嚭鐨勫搷搴﹀綊涓€鍖栬鍙寖鍥?,"viewport":{"width":360,"height":640},"rect":{"x":0,"y":324.28125,"width":360,"height":315.5,"bottom":639.78125,"right":360},"scrollY":1935},{"purpose":"鏈瀵煎嚭鐨勫搷搴﹀綊涓€鍖栬鍙寖鍥?,"viewport":{"width":360,"height":640},"rect":{"x":0,"y":324.28125,"width":360,"height":315.5,"bottom":639.78125,"right":360},"scrollY":1935}]
+  ok 1 e2e\du07-hc07.spec.ts:153:1 鈥?DU07 HC07 failure retry + wide/narrow consent + dynamic 12s media + old artifact safety (52.4s)
+
+  1 passed (1.2m)

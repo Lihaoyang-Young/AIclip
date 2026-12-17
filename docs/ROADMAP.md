@@ -1,10 +1,12 @@
 # 第三阶段路线图
 
-## 2026-12-16 审核机接续状态（优先于下方旧恢复补充）
+## 2026-12-17 PR #26 main整合状态（优先于下方旧恢复补充）
 
-HC04、HC09已由人类明确通过并分别合并PR #23/#22；回执见[HC04](https://github.com/Lihaoyang-Young/AIclip/pull/23#issuecomment-7760571543)、[HC09](https://github.com/Lihaoyang-Young/AIclip/pull/22#issuecomment-7758487055)。本地正在整合DU05 `4cde044` 与main `2d94641`，不是远端已合入或新候选已通过。旧恢复补充、R1/R2退修与延期陈述均指对应历史时点，不覆盖本段人审事实。DU05/DU06的正式模型和HC仍未通过；无人值守例外只放行隔离工程工作，不代签人审。
+HC04、HC05、HC06及HC09均有明确人类通过回执，PR #22～25已合并；回执分别见[HC04](https://github.com/Lihaoyang-Young/AIclip/pull/23#issuecomment-7760571543)、[HC05](https://github.com/Lihaoyang-Young/AIclip/pull/24#issuecomment-7772207224)、[HC06](https://github.com/Lihaoyang-Young/AIclip/pull/25#issuecomment-7773407972)及[HC09](https://github.com/Lihaoyang-Young/AIclip/pull/22#issuecomment-7758487055)。下方延期、Draft及待整合状态均为历史，不覆盖这些事实。
 
-本机累计回归：后端375项及9子测试、前端103项、Chromium26项通过，3项平台/权限skip；OpenAPI28路径及历史/文档检查通过。独立静态复核未发现新增整合阻断，固定提交关键路径独立复测待补，见[本轮证据](evidence/DU-05/main-integration-20261216/summary.md)。这不是远端CI、正式模型或HC05通过。
+PR #26原固定候选及main整合已通过独立Review与完整远端CI run `49954539767`。误合并`2494445`后，组员已用`ecdddc8`从main回退；HC07首次人审不通过，阻断为Windows9.0.2动态归一化AAC末包校验及窄窗口授权UI。新分支以`3aec742`完整恢复PR26 `586cb04`文件树，修复`8fa1453`本地Windows9.0.2受影响后端42、Web124、既有DU07 E2E2及新增动态窄窗口E2E1通过；独立Review、新PR完整CI及HC07复验另行登记，**当前HC07仍未通过，禁止提前合并**。见[修复证据](evidence/DU-07/hc07-aac-consent-20261217/summary.md)。DU08在独立PR #27，不包含于本PR，不进入DU10或自动合并部署。
+
+PR29对`0d6dfab`的HC07复验仍未通过：既有AAC/听感路径获组员正向反馈，但失败区布局、失败后直接重试及宽屏导出许可三项退回DU07。第二轮Developer已保留首红并修复，Windows9.0.2综合/累计DU07 E2E3、Web125、后端定向2通过；1440×700/1100×700正文和按钮、无需刷新重试及后续失败时旧成片字节一致下载均有实测。独立R2/R3均PASS，Low F01已在R3独立关闭，无新阻断；修复后完整CI与同一HC07复验待完成，仍禁止合并。见[第二轮证据](evidence/DU-07/hc07-layout-retry-20261217/summary.md)及[独立审查索引](evidence/DU-07/hc07-layout-retry-20261217/review.md)。
 
 **F02最新恢复补充：**新独立R2对`4180285`明确不通过（F02 High、长根L01未关闭）。
 本轮[Developer修复与累计实值](evidence/DU-05/review-f02-fixes-20261216/summary.md)，
@@ -41,9 +43,9 @@ web91/check、官方E2E21，见[恢复汇总](evidence/DU-06/recovery-20261216/s
 | [DU-03](../tasks/DU-03.md) 新前端真实粗剪与持久任务 | 新React入口上传MP4→素材评估→确认→真实粗剪→预览下载；重试不丢旧成片。 | DU-02 | 9 | P2完整行为迁移、重任务恢复与发布保护 | 通过（HC-03与远端CI；PR #20已合并至main@269241e） |
 | [DU-04](../tasks/DU-04.md) 多轨Timeline与基础手动编辑 | 在多轨时间轴裁切、移动、替换、删片、改字幕和音乐，再导出实际变化。 | DU-03 | 9 | 时间坐标、音画联动、源引用与前端预览 | HC-04通过；PR #23已合并，保留已记录的Low及两项非阻断体验建议 |
 | [DU-05](../tasks/DU-05.md) 人机编辑事务与保护 | GUI手改后让AI只改选中片段，观察保护、冲突，并一次撤销AI整批编辑。 | DU-04 | 9 | 事务回滚、撤销与陈旧Agent覆盖 | [HC-05 人工体验通过](https://github.com/Lihaoyang-Young/AIclip/pull/24#issuecomment-7772207224)，验收版本 0cf8541 |
-| [DU-06](../tasks/DU-06.md) 基础画面效果、关键帧与混合预览 | 用GUI或AI给两镜头加交叉溶解、推近和透明度变化，预览后导出相同效果。 | DU-05技术依赖；无人值守HC延期例外 | 9 | 重叠时长、关键帧解释与两端一致性 | #25 候选 4222cb6 在审核机与 0cf8541 试整合，HC-06 待验 |
-| [DU-07](../tasks/DU-07.md) 音频衔接、避让与归一化 | 把对白提前到下个画面，音乐在对白时降低，输出音量自然连贯的成片。 | DU-06技术依赖；无人值守HC延期例外 | 8 | 音画独立时间、混音边界与响度 | DSP独立模块和接入冒烟有报告，完整产品未接入，无HC07交付；本分支不含DSP |
-| [DU-08](../tasks/DU-08.md) 扩展画面效果与多层合成 | 用画中画、变速与滤镜完成短片，真实预览并导出。 | DU-07技术依赖；无人值守HC延期例外 | 9 | 变速映射、图层顺序与效果组合 | [原生FFmpeg前期可行性](evidence/DU-08/preflight/summary.md)非产品验收；产品未实现；HC-08延期未通过 |
+| [DU-06](../tasks/DU-06.md) 基础画面效果、关键帧与混合预览 | 用GUI或AI给两镜头加交叉溶解、推近和透明度变化，预览后导出相同效果。 | DU-05 | 9 | 重叠时长、关键帧解释与两端一致性 | [HC-06人工体验通过](https://github.com/Lihaoyang-Young/AIclip/pull/25#issuecomment-7773407972)，最终`6ac0a6c`，PR #25已合并 |
+| [DU-07](../tasks/DU-07.md) 音频衔接、避让与归一化 | 把对白提前到下个画面，音乐在对白时降低，输出音量自然连贯的成片。 | DU-06 | 8 | 音画独立时间、混音边界与响度 | PR26工程/CI原已通过但误合并后由main `ecdddc8`回退；HC07首次不通过。`3aec742`完整恢复＋`8fa1453`修复AAC末包/窄窗口，本地42后端、124Web、3条DU07 E2E通过；独立Review `78d0454`无阻断通过；PR29 CI `50053531444`通过但HC07第二次仍不通过，第二轮退修Developer及独立R2/R3均通过、Low关闭，新CI/HC07复验待完成，不合并 |
+| [DU-08](../tasks/DU-08.md) 扩展画面效果与多层合成 | 用画中画、变速与滤镜完成短片，真实预览并导出。 | DU-07技术依赖；无人值守HC延期例外 | 9 | 变速映射、图层顺序与效果组合 | 独立PR #27，固定工程另有独立通过结论但不属于本PR；HC08未通过，不在此签收 |
 | [DU-09](../tasks/DU-09.md) 可编辑拍摄规划工作区 | 输入创意得到脚本分镜和清单，手工修改一镜并记录拍摄完成状态。 | DU-03；与DU-04并行 | 8 | 多个规划产物的一致性、局部再生成 | HC-09通过；PR #22已合并，原进度联动阻断已复验关闭 |
 | [DU-10](../tasks/DU-10.md) 素材匹配与三场景Skill验证 | 把实拍素材匹配到分镜，补缺口后导出；同一工具验证校园、口播、篮球。 | DU-09 | 8 | 语义/动作边界和历史降级修复 | 未开始 |
 | [DU-11](../tasks/DU-11.md) 受控辅助生成闭环 | AI提出补充素材建议，经逐次批准生成并预览，用户采用后插入原时间轴导出。 | DU-08 + DU-10 | 9 | 逐次费用授权、异步状态、外部Provider能力 | 未开始 |

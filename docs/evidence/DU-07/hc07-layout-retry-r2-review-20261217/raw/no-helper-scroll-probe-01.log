@@ -1,0 +1,48 @@
+
+> aiclip-web@3.0.0-du06 test:e2e
+> playwright test --config ../docs/evidence/DU-07/hc07-layout-retry-r2-review-20261217/probe/playwright-no-helper.config.ts
+
+[WebServer] INFO:     Started server process [25804]
+[WebServer] INFO:     Waiting for application startup.
+[WebServer] INFO:     Application startup complete.
+[WebServer] INFO:     Uvicorn running on http://127.0.0.1:18220 (Press CTRL+C to quit)
+
+Running 1 test using 1 worker
+
+HC07_REVIEW_SUPPRESSED_HELPER [{"purpose":"鏈浣庢竻棰勮鐨勫搷搴﹀綊涓€鍖栬鍙寖鍥?,"hasScopeDigest":true,"viewport":{"width":360,"height":640},"rect":{"x":21,"y":257,"width":318,"height":384,"bottom":641,"right":339},"scrollY":0},{"purpose":"鏈瀵煎嚭鐨勫搷搴﹀綊涓€鍖栬鍙寖鍥?,"hasScopeDigest":true,"viewport":{"width":1440,"height":700},"rect":{"x":0,"y":444,"width":1440,"height":315,"bottom":759,"right":1440},"scrollY":0}]
+  x  1 e2e\du07-hc07.spec.ts:153:1 鈥?DU07 HC07 failure retry + wide/narrow consent + dynamic 12s media + old artifact safety (19.1s)
+
+
+  1) e2e\du07-hc07.spec.ts:153:1 鈥?DU07 HC07 failure retry + wide/narrow consent + dynamic 12s media + old artifact safety 
+
+    Error: expect(received).toBeLessThanOrEqual(expected)
+
+    Expected: <= 701
+    Received:    759
+
+       97 |   expect(box!.x + box!.width).toBeLessThanOrEqual(viewport.width + 1);
+       98 |   expect(box!.y).toBeGreaterThanOrEqual(0);
+    >  99 |   expect(box!.y + box!.height).toBeLessThanOrEqual(viewport.height + 1);
+          |                                ^
+      100 |   const horizontal = await dialog.evaluate((element) => ({
+      101 |     clientWidth: element.clientWidth, scrollWidth: element.scrollWidth,
+      102 |   }));
+        at expectConsentUsable (C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-du07-hc07-r2review-20261217\web\e2e\du07-hc07.spec.ts:99:32)
+        at C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-du07-hc07-r2review-20261217\web\e2e\du07-hc07.spec.ts:244:3
+
+    attachment #1: screenshot (image/png) 鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€
+    ..\docs\evidence\DU-07\hc07-layout-retry-r2-review-20261217\probe\test-results\no-helper-scroll-DU07-HC07-af97f-s-media-old-artifact-safety\test-failed-1.png
+    鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€
+
+    Error Context: ..\docs\evidence\DU-07\hc07-layout-retry-r2-review-20261217\probe\test-results\no-helper-scroll-DU07-HC07-af97f-s-media-old-artifact-safety\error-context.md
+
+    attachment #4: trace (application/zip) 鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€
+    ..\docs\evidence\DU-07\hc07-layout-retry-r2-review-20261217\probe\test-results\no-helper-scroll-DU07-HC07-af97f-s-media-old-artifact-safety\trace.zip
+    Usage:
+
+        npx playwright show-trace ..\docs\evidence\DU-07\hc07-layout-retry-r2-review-20261217\probe\test-results\no-helper-scroll-DU07-HC07-af97f-s-media-old-artifact-safety\trace.zip
+
+    鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€
+
+  1 failed
+    e2e\du07-hc07.spec.ts:153:1 鈥?DU07 HC07 failure retry + wide/narrow consent + dynamic 12s media + old artifact safety 

@@ -1,0 +1,56 @@
+F                                                                        [100%]
+================================== FAILURES ===================================
+______ test_review_normalization_resource_limit_rejects_before_mix_write ______
+
+tmp_path = WindowsPath('C:/Users/lpp/AppData/Local/Temp/opencode/AIclip-du07-r031-20261216/runtime/r031-20261216/r2-first-red/test_review_normalization_reso0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x00000137117FA3F0>
+
+    def test_review_normalization_resource_limit_rejects_before_mix_write(tmp_path, monkeypatch):
+        from server.audio_dsp import MAX_QUOTA_BYTES
+        with AgentProvider() as provider:
+            app, client, worker, pid, _assets, current = _prepare_stack(
+                tmp_path, monkeypatch, provider, name="ReviewR031Resource", videos=0)
+            with client:
+                video = _upload(client, pid, _video_only(tmp_path / "video2.mp4", seconds=2.0),
+                                _project_get(client, pid)["project_revision"], key="upload-video")
+                audio = _upload(client, pid, _linear_mix_wav(tmp_path / "linear2.wav", seconds=2.0),
+                                _project_get(client, pid)["project_revision"], media_type="audio", key="upload-audio")
+                current = _add(client, pid, current, video, key="add-video")
+                current = _add(client, pid, current, audio, track="audio-music", key="add-audio")
+                current = _command(client, pid, current, [{"type": "set_audio_master", "normalization": "normalize"}],
+                                   key="normalize-on")
+                stages, mixes = [], []
+                original_run = timeline_render._run
+    
+                def record(program, stage, args, *, cwd=None, cancel_event=None):
+                    stages.append(stage)
+                    if stage == "娣峰悎Timeline闊抽":
+                        mix_arg = Path(args[-1])
+                        mixes.append(dict(path=mix_arg.name, exists_before=(mix_arg.exists())))
+                    return original_run(program, stage, args, cwd=cwd, cancel_event=cancel_event)
+    
+                monkeypatch.setattr(timeline_render, "_run", record)
+                monkeypatch.setattr(timeline_render, "estimate_work_bytes", lambda *a, **k: MAX_QUOTA_BYTES + 1)
+                exported = _export(client, pid, current, key="oversized-normalize")
+                assert worker.run_once()
+                state = _workspace(client, pid)
+                job = _job_by_id(state, exported["job"]["job_id"])
+                facts = dict(job_status=job["status"], error_code=job.get("error_code"), stages=stages,
+                             mix_stages=mixes, artifacts=len(state["artifacts"]))
+                emit("resource-precheck-stage-order", **facts)
+                assert job["status"] == "failed" and job.get("error_code") == "normalization_resource_limit"
+                assert len(state["artifacts"]) == 0
+>               assert "娣峰悎Timeline闊抽" not in stages, facts
+E               AssertionError: {'job_status': 'failed', 'error_code': 'normalization_resource_limit', 'stages': ['娓叉煋Timeline鐗囨 clip-1d3f6234f5844699b...lip-3ff8169fd9444113bf0be8b4', '娣峰悎Timeline闊抽'], 'mix_stages': [{'path': 'audio-mix.wav', 'exists_before': False}], ...}
+E               assert '娣峰悎Timeline闊抽' not in ['娓叉煋Timeline鐗囨 clip-1d3f6234f5844699b9d1d281', '鍚堟垚Timeline鐢婚潰', '娓叉煋闊抽鐗囨 clip-3ff8169fd9444113bf0be8b4', '娣峰悎Timeline闊抽']
+
+..\AIclip-du07-r031-review-20261216\docs\evidence\DU-07\review-r031-20261216\test_review_r031_extra.py:61: AssertionError
+============================== warnings summary ===============================
+..\AIclip-phase3-du05\.venv\Lib\site-packages\fastapi\testclient.py:1
+  C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-phase3-du05\.venv\Lib\site-packages\fastapi\testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.
+    from starlette.testclient import TestClient as TestClient  # noqa
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ===========================
+FAILED ..\AIclip-du07-r031-review-20261216\docs\evidence\DU-07\review-r031-20261216\test_review_r031_extra.py::test_review_normalization_resource_limit_rejects_before_mix_write
+1 failed, 1 warning in 5.40s

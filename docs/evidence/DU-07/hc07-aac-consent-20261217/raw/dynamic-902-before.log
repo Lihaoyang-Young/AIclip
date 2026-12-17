@@ -1,0 +1,129 @@
+F                                                                        [100%]
+================================== FAILURES ===================================
+_ test_r031_dynamic_denied_then_single_use_scope_consent_dynamic_and_no_replay _
+
+tmp_path = WindowsPath('C:/Users/lpp/AppData/Local/Temp/pytest-of-lpp/pytest-427/test_r031_dynamic_denied_then_0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x00000211467263F0>
+
+    def test_r031_dynamic_denied_then_single_use_scope_consent_dynamic_and_no_replay(tmp_path, monkeypatch):
+        with AgentProvider() as provider:
+            app, client, worker, pid, _assets, current = _prepare_stack(
+                tmp_path, monkeypatch, provider, name="R031Dynamic", videos=0,
+            )
+            with client:
+                video = _upload(
+                    client, pid, _video_only(tmp_path / "video4.mp4", seconds=4.0),
+                    _project_get(client, pid)["project_revision"], key="upload-video",
+                )
+                audio = _upload(
+                    client, pid, _high_crest_wav(tmp_path / "crest.wav", seconds=4.0),
+                    _project_get(client, pid)["project_revision"], media_type="audio", key="upload-crest",
+                )
+                current = _add(client, pid, current, video, key="add-video")
+                current = _add(client, pid, current, audio, track="audio-music", key="add-audio")
+                # Old successful off artifact must survive later normalized failures.
+                old_export = _export(client, pid, current, key="old-off-export")
+                assert worker.run_once()
+                old_state = _workspace(client, pid)
+                old_job = _job_by_id(old_state, old_export["job"]["job_id"])
+                assert old_job["status"] == "succeeded"
+                old_artifact = next(a for a in old_state["artifacts"] if a["job_id"] == old_job["job_id"])
+                old_bytes = client.get(old_artifact["download_url"]).content
+                current = _command(client, pid, current, [
+                    {"type": "set_audio_master", "normalization": "normalize"},
+                ], key="normalize-on")
+                # Missing dynamic authorization: linear infeasible, worker fails, no new artifact.
+                denied = _export(client, pid, current, key="denied")
+                assert worker.run_once()
+                denied_job = _job_by_id(_workspace(client, pid), denied["job"]["job_id"])
+                assert denied_job["status"] == "failed", denied_job
+                assert denied_job["error_code"] == "normalization_dynamic_authorization_required"
+                after_denied = _workspace(client, pid)
+                assert len(after_denied["artifacts"]) == 1
+                assert client.get(old_artifact["download_url"]).content == old_bytes
+                assert after_denied["last_success_artifact_id"] == old_artifact["artifact_id"]
+                assert _doc_payloads(app, pid, "normalization_render_receipt") == []
+                # Scope preview must show exact current scope; ack digest required.
+                scope_resp = client.post(
+                    f"/api/projects/{pid}/normalization-scope-previews",
+                    json={"timeline_id": current["timeline"]["id"],
+                          "expected_revision": current["timeline"]["revision"],
+                          "purpose": "export", "allow_dynamic": True},
+                    headers=_csrf(client),
+                )
+                assert scope_resp.status_code == 200, scope_resp.text
+                scope = scope_resp.json()
+                assert scope["authorization_required"] is True
+                assert scope["allow_dynamic"] is True and scope["overrides_protected_audio"] is False
+                bad_ack = client.post(
+                    f"/api/projects/{pid}/normalization-authorizations",
+                    json={"timeline_id": current["timeline"]["id"],
+                          "expected_revision": current["timeline"]["revision"],
+                          "purpose": "export", "allow_dynamic": True,
+                          "ack_scope_digest": "0" * 64, "idempotency_key": "bad-ack"},
+                    headers=_csrf(client),
+                )
+                assert bad_ack.status_code == 409 and bad_ack.json()["code"] == "normalization_scope_mismatch"
+                auth_resp = client.post(
+                    f"/api/projects/{pid}/normalization-authorizations",
+                    json={"timeline_id": current["timeline"]["id"],
+                          "expected_revision": current["timeline"]["revision"],
+                          "purpose": "export", "allow_dynamic": True,
+                          "ack_scope_digest": scope["scope_digest"],
+                          "idempotency_key": "dyn-auth-1"},
+                    headers=_csrf(client),
+                )
+                assert auth_resp.status_code == 201, auth_resp.text
+                auth = auth_resp.json()
+                assert auth["authorization_id"].startswith("norm-auth-")
+                assert auth["candidate_fingerprint"] == scope["candidate_fingerprint"]
+                replay_auth = client.post(
+                    f"/api/projects/{pid}/normalization-authorizations",
+                    json={"timeline_id": current["timeline"]["id"],
+                          "expected_revision": current["timeline"]["revision"],
+                          "purpose": "export", "allow_dynamic": True,
+                          "ack_scope_digest": scope["scope_digest"],
+                          "idempotency_key": "dyn-auth-1"},
+                    headers=_csrf(client),
+                )
+                assert replay_auth.status_code == 200 and replay_auth.json()["created"] is False
+                # Wrong purpose cannot consume export token.
+                preview_wrong = client.post(
+                    f"/api/projects/{pid}/preview-jobs",
+                    json={"timeline_id": current["timeline"]["id"],
+                          "expected_revision": current["timeline"]["revision"],
+                          "idempotency_key": "wrong-purpose-preview",
+                          "normalization_authorization_id": auth["authorization_id"]},
+                    headers=_csrf(client),
+                )
+                assert preview_wrong.status_code == 409
+                assert preview_wrong.json()["code"] == "normalization_authorization_scope_mismatch"
+                export_resp = client.post(
+                    f"/api/projects/{pid}/export-jobs",
+                    json={"timeline_id": current["timeline"]["id"],
+                          "expected_revision": current["timeline"]["revision"],
+                          "idempotency_key": "dynamic-export-1",
+                          "normalization_authorization_id": auth["authorization_id"]},
+                    headers=_csrf(client),
+                )
+                assert export_resp.status_code == 202, export_resp.text
+                assert worker.run_once()
+                state = _workspace(client, pid)
+                job = _job_by_id(state, export_resp.json()["job"]["job_id"])
+>               assert job["status"] == "succeeded", job
+E               AssertionError: {'job_id': '83392fe5e11f40f596de01a6f7cea699', 'project_id': 'a10a8d3d-e91b-407d-b648-692217d1081b', 'type': 'timeline_export', 'status': 'failed', ...}
+E               assert 'failed' == 'succeeded'
+E                 
+E                 - succeeded
+E                 + failed
+
+tests\p3\test_du07_r031.py:513: AssertionError
+============================== warnings summary ===============================
+..\AIclip-phase3-du05\.venv\Lib\site-packages\fastapi\testclient.py:1
+  C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-phase3-du05\.venv\Lib\site-packages\fastapi\testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.
+    from starlette.testclient import TestClient as TestClient  # noqa
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ===========================
+FAILED tests/p3/test_du07_r031.py::test_r031_dynamic_denied_then_single_use_scope_consent_dynamic_and_no_replay
+1 failed, 1 warning in 17.66s

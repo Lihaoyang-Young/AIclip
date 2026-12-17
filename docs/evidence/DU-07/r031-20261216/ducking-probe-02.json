@@ -1,0 +1,197 @@
+{
+  "probe": "r031-ducking-ffmpeg-v1",
+  "script_sha256": "252cea3d95e1f11d50677b2bb8bd94e1d32c9c8ff0cb582897b59ec5a313e2e9",
+  "ffmpeg_version": "ffmpeg version 2026-10-22-git-bf0e831606-full_build-www.gyan.dev Copyright (c) 2000-2026 the FFmpeg developers",
+  "parameters": {
+    "sample_rate": 48000,
+    "channels": 2,
+    "seconds": 5.0,
+    "expected_samples": 240000,
+    "threshold_db": -45.0,
+    "ratio": 8.0,
+    "attack_ms": 20.0,
+    "release_ms": 250.0,
+    "amount_db": 12.0,
+    "mix_formula_value": 0.748811356849042,
+    "fixed": {
+      "makeup": 1,
+      "knee": 1,
+      "link": "maximum",
+      "detection": "rms",
+      "level_sc": 1
+    }
+  },
+  "window_gains_db_with_dialogue": {
+    "initial_silence_0.05_0.40": 0.0,
+    "dialogue_1_0.80_1.40": -11.641403851820872,
+    "gap_1.80_2.35": -1.9853915729450904,
+    "dialogue_2_2.80_3.40": -11.641403851820872,
+    "tail_3.90_4.90": -0.5356737728235252
+  },
+  "window_gains_db_with_pure_silent_original": {
+    "initial_silence_0.05_0.40": 0.0,
+    "dialogue_1_0.80_1.40": 0.0,
+    "gap_1.80_2.35": 0.0,
+    "dialogue_2_2.80_3.40": 0.0,
+    "tail_3.90_4.90": 0.0
+  },
+  "tail_mse_with_dialogue": 0.0006350600275996302,
+  "best_lag_samples_and_mse": {
+    "lag": 436,
+    "mse": 0.0005566466648886474
+  },
+  "pure_silent_original_tail_max_abs_diff": 0.0,
+  "checks": {
+    "decoded_dry_exact_240000": true,
+    "decoded_ducked_exact_240000": true,
+    "decoded_silent_original_exact_240000": true,
+    "dialogue1_attenuated_ge_6db": true,
+    "dialogue2_attenuated_ge_6db": true,
+    "amount_cap_not_exceeded": true,
+    "gap_recovers_within_1db": false,
+    "initial_silence_no_duck_within_0.05db": true,
+    "tail_no_duck_within_0.05db": false,
+    "pure_silent_original_no_duck_all_windows": true,
+    "pure_silent_original_tail_exact_1e-6": true,
+    "lag_zero_within_-60db_mse": false
+  },
+  "passed": false,
+  "media": [
+    {
+      "name": "dialogue.wav",
+      "bytes": 960044,
+      "sha256": "ec50583197d288963764c63e6847aec130f373319ef557b0cfd1f2f0b7a65592"
+    },
+    {
+      "name": "ducked-with-dialogue.wav",
+      "bytes": 1920092,
+      "sha256": "7912fecd303a67815a991c9e0e349f291d5bf445fbaee92d58a7aa3ec94a978b"
+    },
+    {
+      "name": "ducked-with-silent-original.wav",
+      "bytes": 1920092,
+      "sha256": "a430a09d593986136d4ced530c438552ee164fc52ca933865adaa1a96efabb3f"
+    },
+    {
+      "name": "music.wav",
+      "bytes": 960044,
+      "sha256": "4c0b7e399b0ba58a454fccefe1d1b57dec7e66eb68b218dd3c747ec367649bf4"
+    },
+    {
+      "name": "silent-original.wav",
+      "bytes": 960044,
+      "sha256": "c5f5b94f6900524f13910b578b94b488e506b21cfc58b718fc648d468ac1e51a"
+    }
+  ],
+  "commands": [
+    {
+      "generated": "C:\\Users\\lpp\\AppData\\Local\\Temp\\opencode\\AIclip-du07-r031-20261216\\runtime\\r031-20261216\\ducking-probe-02\\music.wav",
+      "kind": "music",
+      "samples": 240000
+    },
+    {
+      "generated": "C:\\Users\\lpp\\AppData\\Local\\Temp\\opencode\\AIclip-du07-r031-20261216\\runtime\\r031-20261216\\ducking-probe-02\\dialogue.wav",
+      "kind": "dialogue",
+      "samples": 240000
+    },
+    {
+      "generated": "C:\\Users\\lpp\\AppData\\Local\\Temp\\opencode\\AIclip-du07-r031-20261216\\runtime\\r031-20261216\\ducking-probe-02\\silent-original.wav",
+      "kind": "silence",
+      "samples": 240000
+    },
+    {
+      "argv": [
+        "ffmpeg",
+        "-nostdin",
+        "-v",
+        "error",
+        "-xerror",
+        "-y",
+        "-i",
+        "C:\\Users\\lpp\\AppData\\Local\\Temp\\opencode\\AIclip-du07-r031-20261216\\runtime\\r031-20261216\\ducking-probe-02\\music.wav",
+        "-i",
+        "C:\\Users\\lpp\\AppData\\Local\\Temp\\opencode\\AIclip-du07-r031-20261216\\runtime\\r031-20261216\\ducking-probe-02\\dialogue.wav",
+        "-filter_complex",
+        "[0:a]aformat=sample_fmts=fltp:channel_layouts=stereo,asetpts=PTS-STARTPTS[main];[1:a]aformat=sample_fmts=fltp:channel_layouts=stereo,asetpts=PTS-STARTPTS[sc];[main][sc]sidechaincompress=threshold=0.0056234132519:ratio=8.0:attack=20.0:release=250.0:makeup=1:knee=1:link=maximum:detection=rms:level_sc=1:mix=0.748811356849[duck];[duck]apad=whole_len=240000,atrim=end_sample=240000,asetpts=PTS-STARTPTS[out]",
+        "-map",
+        "[out]",
+        "-c:a",
+        "pcm_f32le",
+        "-ar",
+        "48000",
+        "-ac",
+        "2",
+        "C:\\Users\\lpp\\AppData\\Local\\Temp\\opencode\\AIclip-du07-r031-20261216\\runtime\\r031-20261216\\ducking-probe-02\\ducked-with-dialogue.wav"
+      ],
+      "cwd": "C:\\Users\\lpp\\AppData\\Local\\Temp\\opencode\\AIclip-du07-r031-20261216\\runtime\\r031-20261216\\ducking-probe-02",
+      "returncode": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "ffmpeg",
+        "-nostdin",
+        "-v",
+        "error",
+        "-xerror",
+        "-y",
+        "-i",
+        "C:\\Users\\lpp\\AppData\\Local\\Temp\\opencode\\AIclip-du07-r031-20261216\\runtime\\r031-20261216\\ducking-probe-02\\music.wav",
+        "-i",
+        "C:\\Users\\lpp\\AppData\\Local\\Temp\\opencode\\AIclip-du07-r031-20261216\\runtime\\r031-20261216\\ducking-probe-02\\silent-original.wav",
+        "-filter_complex",
+        "[0:a]aformat=sample_fmts=fltp:channel_layouts=stereo,asetpts=PTS-STARTPTS[main];[1:a]aformat=sample_fmts=fltp:channel_layouts=stereo,asetpts=PTS-STARTPTS[sc];[main][sc]sidechaincompress=threshold=0.0056234132519:ratio=8.0:attack=20.0:release=250.0:makeup=1:knee=1:link=maximum:detection=rms:level_sc=1:mix=0.748811356849[duck];[duck]apad=whole_len=240000,atrim=end_sample=240000,asetpts=PTS-STARTPTS[out]",
+        "-map",
+        "[out]",
+        "-c:a",
+        "pcm_f32le",
+        "-ar",
+        "48000",
+        "-ac",
+        "2",
+        "C:\\Users\\lpp\\AppData\\Local\\Temp\\opencode\\AIclip-du07-r031-20261216\\runtime\\r031-20261216\\ducking-probe-02\\ducked-with-silent-original.wav"
+      ],
+      "cwd": "C:\\Users\\lpp\\AppData\\Local\\Temp\\opencode\\AIclip-du07-r031-20261216\\runtime\\r031-20261216\\ducking-probe-02",
+      "returncode": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "ffmpeg",
+        "-i",
+        "C:\\Users\\lpp\\AppData\\Local\\Temp\\opencode\\AIclip-du07-r031-20261216\\runtime\\r031-20261216\\ducking-probe-02\\music.wav",
+        "-f",
+        "f32le",
+        "pipe:1"
+      ],
+      "returncode": 0,
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "ffmpeg",
+        "-i",
+        "C:\\Users\\lpp\\AppData\\Local\\Temp\\opencode\\AIclip-du07-r031-20261216\\runtime\\r031-20261216\\ducking-probe-02\\ducked-with-dialogue.wav",
+        "-f",
+        "f32le",
+        "pipe:1"
+      ],
+      "returncode": 0,
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "ffmpeg",
+        "-i",
+        "C:\\Users\\lpp\\AppData\\Local\\Temp\\opencode\\AIclip-du07-r031-20261216\\runtime\\r031-20261216\\ducking-probe-02\\ducked-with-silent-original.wav",
+        "-f",
+        "f32le",
+        "pipe:1"
+      ],
+      "returncode": 0,
+      "stderr": ""
+    }
+  ]
+}

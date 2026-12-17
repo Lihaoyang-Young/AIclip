@@ -1,0 +1,42 @@
+Input #0, mov,mp4,m4a,3gp,3g2,mj2, from 'docs\evidence\DU-07\hc07-layout-retry-r3-review-20261217\media\du07-hc07-dynamic-final.mp4':
+  Metadata:
+    major_brand     : isom
+    minor_version   : 512
+    compatible_brands: isomiso2avc1mp41
+    encoder         : Lavf63.1.102
+  Duration: 00:00:12.00, start: 0.000000, bitrate: 210 kb/s
+  Stream #0:0[0x1](und): Video: h264 (High) (avc1 / 0x31637661), yuv420p(progressive), 1280x720 [SAR 1:1 DAR 16:9], 10 kb/s, 30 fps, 30 tbr, 30k tbn (default)
+    Metadata:
+      handler_name    : VideoHandler
+      encoder         : Lavc63.1.102 libx264
+  Stream #0:1[0x2](und): Audio: aac (LC) (mp4a / 0x6134706D), 48000 Hz, stereo, fltp, 192 kb/s (default)
+    Metadata:
+      handler_name    : Audio
+Stream mapping:
+  Stream #0:1 -> #0:0 (aac (native) -> pcm_s16le (native))
+Press [q] to stop, [?] for help
+Output #0, null, to 'NUL':
+  Metadata:
+    major_brand     : isom
+    minor_version   : 512
+    compatible_brands: isomiso2avc1mp41
+    encoder         : Lavf63.1.102
+  Stream #0:0(und): Audio: pcm_s16le, 192000 Hz, stereo, s16, 6144 kb/s (default)
+    Metadata:
+      encoder         : Lavc63.1.102 pcm_s16le
+      handler_name    : Audio
+[Parsed_loudnorm_0 @ 00000235c0dbb6c0] 
+{
+	"input_i" : "-16.03",
+	"input_tp" : "-1.12",
+	"input_lra" : "0.10",
+	"input_thresh" : "-26.03",
+	"output_i" : "-23.98",
+	"output_tp" : "-9.10",
+	"output_lra" : "0.10",
+	"output_thresh" : "-33.98",
+	"normalization_type" : "dynamic",
+	"target_offset" : "-0.02"
+}
+[out#0/null @ 00000235bedf10c0] video:0KiB audio:9000KiB subtitle:0KiB other streams:0KiB global headers:0KiB muxing overhead: unknown
+size=N/A time=00:00:12.00 bitrate=N/A speed=32.2x elapsed=0:00:00.37    

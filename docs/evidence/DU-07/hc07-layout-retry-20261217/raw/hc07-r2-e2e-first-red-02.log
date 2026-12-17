@@ -1,0 +1,88 @@
+
+> aiclip-web@3.0.0-du06 test:e2e
+> playwright test --grep failure retry --trace retain-on-failure
+
+[WebServer] INFO:     Started server process [15108]
+[WebServer] INFO:     Waiting for application startup.
+[WebServer] INFO:     Application startup complete.
+[WebServer] INFO:     Uvicorn running on http://127.0.0.1:18113 (Press CTRL+C to quit)
+
+Running 1 test using 1 worker
+
+  x  1 e2e\du07-hc07.spec.ts:147:1 鈥?DU07 HC07 failure retry + wide/narrow consent + dynamic 12s media + old artifact safety (10.9s)
+
+
+  1) e2e\du07-hc07.spec.ts:147:1 鈥?DU07 HC07 failure retry + wide/narrow consent + dynamic 12s media + old artifact safety 
+
+    Error: expect(received).toBeLessThanOrEqual(expected)
+
+    Expected: <= 80
+    Received:    108
+
+      135 |   expect.soft(boxes.status!.width, "failed status must not collapse to a vertical strip").toBeGreaterThanOrEqual(200);
+      136 |   expect.soft(boxes.configure!.width, "reconfiguration action must not collapse to a vertical strip").toBeGreaterThanOrEqual(200);
+    > 137 |   expect.soft(boxes.configure!.height).toBeLessThanOrEqual(80);
+          |                                        ^
+      138 |   expect.soft(boxes.message!.width, "failure details must retain usable width").toBeGreaterThanOrEqual(200);
+      139 |   const overlaps = (left: { y: number; height: number }, right: { y: number; height: number }) =>
+      140 |     left.y < right.y + right.height && right.y < left.y + left.height;
+        at expectFailureLayoutUsable (C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-du07-hc07-fix-20261217\web\e2e\du07-hc07.spec.ts:137:40)
+        at C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-du07-hc07-fix-20261217\web\e2e\du07-hc07.spec.ts:194:5
+
+    Error: failure details must not overlap reconfiguration
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: false
+    Received: true
+
+      139 |   const overlaps = (left: { y: number; height: number }, right: { y: number; height: number }) =>
+      140 |     left.y < right.y + right.height && right.y < left.y + left.height;
+    > 141 |   expect.soft(overlaps(boxes.message!, boxes.configure!), "failure details must not overlap reconfiguration").toBe(false);
+          |                                                                                                               ^
+      142 |   expect.soft(overlaps(boxes.status!, boxes.configure!), "failed status must not overlap reconfiguration").toBe(false);
+      143 |   await expect(configure).toBeInViewport();
+      144 |   await expect(configure).toHaveCSS("writing-mode", "horizontal-tb");
+        at expectFailureLayoutUsable (C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-du07-hc07-fix-20261217\web\e2e\du07-hc07.spec.ts:141:111)
+        at C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-du07-hc07-fix-20261217\web\e2e\du07-hc07.spec.ts:194:5
+
+    Error: expect(locator).toBeVisible() failed
+
+    Locator:  locator('.rendered-preview').locator(':scope > p').last()
+    Expected: visible
+    Received: hidden
+    Timeout:  5000ms
+
+    Call log:
+      - Expect "toBeVisible" locator('.rendered-preview').locator(':scope > p').last() with timeout 5000ms
+      - waiting for locator('.rendered-preview').locator(':scope > p').last()
+        14 脳 locator resolved to <p>绾挎€у鐩婁笉瓒充互杈惧埌鐧昏鍝嶅害/宄板€肩洰鏍囷紝鏈紑鍚姩鎬侀檺骞咃紱璇锋樉寮忔煡鐪嬮闄╁苟鍗曟鎺堟潈鍚庨噸璇?/p>
+           - unexpected value "hidden"
+
+
+      125 |   const message = rendered.locator(":scope > p").last();
+      126 |   await expect(configure).toBeVisible();
+    > 127 |   await expect(message).toBeVisible();
+          |                         ^
+      128 |   await configure.scrollIntoViewIfNeeded();
+      129 |   const boxes = {
+      130 |     status: await status.boundingBox(),
+        at expectFailureLayoutUsable (C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-du07-hc07-fix-20261217\web\e2e\du07-hc07.spec.ts:127:25)
+        at C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-du07-hc07-fix-20261217\web\e2e\du07-hc07.spec.ts:194:5
+
+    attachment #1: screenshot (image/png) 鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€
+    test-results\du07-hc07-DU07-HC07-failur-d0e53-s-media-old-artifact-safety\test-failed-1.png
+    鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€
+
+    Error Context: test-results\du07-hc07-DU07-HC07-failur-d0e53-s-media-old-artifact-safety\error-context.md
+
+    attachment #3: trace (application/zip) 鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€
+    test-results\du07-hc07-DU07-HC07-failur-d0e53-s-media-old-artifact-safety\trace.zip
+    Usage:
+
+        npx playwright show-trace test-results\du07-hc07-DU07-HC07-failur-d0e53-s-media-old-artifact-safety\trace.zip
+
+    鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€
+
+  1 failed
+    e2e\du07-hc07.spec.ts:147:1 鈥?DU07 HC07 failure retry + wide/narrow consent + dynamic 12s media + old artifact safety 

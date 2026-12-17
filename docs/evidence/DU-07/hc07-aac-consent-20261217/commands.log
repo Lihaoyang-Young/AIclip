@@ -1,0 +1,41 @@
+# Commands and chronological outcomes (2026-12-17, Windows PowerShell)
+
+All repository commands used worktree C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-du07-hc07-fix-20261217 unless noted. PYTHONPATH was the current worktree. Python was AIclip-phase3-du05/.venv/Scripts/python.exe. No paid Provider, .env, old key or private media was used.
+
+## Restore
+
+- Fetch origin/main and verify ecdddc86408fbdbdbff81e2fa3ce07ce601b63be: PASS.
+- git worktree add -b fix/phase3-du07-hc07-aac-consent-20261217 <new-path> origin/main: PASS.
+- git revert --no-edit ecdddc8: created 3aec742.
+- git diff --exit-code 586cb04e9371f3bb5e21986bfd82e4608b0d645b 3aec742: PASS (empty, complete PR26 tree restored).
+
+## Exact Windows toolchain
+
+- curl.exe -fL ... ffmpeg-9.0.2-full_build.zip: FIRST FAILED, schannel CRYPT_E_NO_REVOCATION_CHECK.
+- curl.exe -fL --ssl-no-revoke --retry 2 -C - ...: downloaded 257736868 bytes; SHA256 verified exactly 759d0a9831c436a0eb331ad36f236c06cb04aaa0005da46571f0e9d3d9206f6b against the official GyanD release API.
+- ffmpeg/ffprobe -version from extracted bin: 9.0.2-full_build-www.gyan.dev.
+
+## Before fix (PATH prefixed with exact 9.0.2 bin)
+
+- python docs/evidence/DU-07/pr26-main-integration-20261217/aac_tail_probe.py <repo> <new-output>: custom/native M4A both 96000 decoded samples, last duration 768 + discard 256.
+- python -m pytest tests/p3/test_du07_r031.py::test_r031_dynamic_denied_then_single_use_scope_consent_dynamic_and_no_replay -q: FIRST PRODUCT RED, 1 failed in 17.66s; dynamic job invalid_artifact at AAC packet duration/start PTS validation; old artifact assertions before failure passed.
+
+## After fix
+
+- python -m pytest tests/p3/test_du07_r031.py -k 'aac_tail_duration or dynamic_12s or dynamic_denied_then' -q: 10 passed, 21 deselected, 52.53s.
+- npm run typecheck --prefix web: FIRST ENVIRONMENT RED because new isolated tree had no tsc/node_modules.
+- npm ci --prefix web: 134 packages, lock preserved, 0 vulnerabilities.
+- npm run typecheck --prefix web: PASS.
+- npm run test --prefix web -- src/components/NormalizationConsent.test.tsx src/components/RenderedPreview.test.tsx src/components/TimelinePreview.test.tsx: 3 files / 21 tests passed.
+- npm --prefix web run test:e2e -- du07-hc07.spec.ts --trace retain-on-failure (ports16107/18107/19107): 1 passed; initial scenario lacked long protected list.
+- Same spec with volume2+ducking (ports16108/18108/19108): UI RED, dialog bottom950.96875>641; fixed viewport-bounded body/actions.
+- Same (ports16109/18109/19109): dynamic target unmet limiter_ceiling_floor_reached; did not relax target. Halved source amplitude so UI volume2 matches the known effective dynamic vector.
+- Same (ports16110/18110/19110): TEST SELECTOR RED, accidentally selected denied old job; excluded denied job id.
+- Same final (ports16111/18111/19111): 1 passed,52.4s; real preview/export AAC/PCM and narrow UI all passed; ports clear after run.
+- python -m pytest tests/p3/test_du07.py tests/p3/test_du07_r030_review_fixes.py tests/p3/test_du07_r031.py -q: 42 passed,0 skipped,313.71s.
+- npm run check --prefix web: typecheck,21 files/124 tests and build passed.
+- npm --prefix web run test:e2e -- du07.spec.ts du07-r031.spec.ts --trace retain-on-failure (ports16112/18112/19112): 2 passed,47.1s.
+- git diff --check: PASS.
+- git commit fixed product: 8fa14533a84b219955e177c0389a3825df870d4b.
+
+Independent Reviewer, remote full CI and HC07 human recheck are separate and are not marked passed here.

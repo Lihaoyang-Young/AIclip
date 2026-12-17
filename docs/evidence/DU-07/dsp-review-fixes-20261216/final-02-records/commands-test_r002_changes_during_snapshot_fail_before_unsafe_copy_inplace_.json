@@ -1,0 +1,66 @@
+{
+  "children": [
+    {
+      "argv": [
+        "ffmpeg",
+        "-nostdin",
+        "-hide_banner",
+        "-v",
+        "error",
+        "-y",
+        "-f",
+        "lavfi",
+        "-i",
+        "aevalsrc=0.1*sin(2*PI*440*t):s=48000:d=1",
+        "-ac",
+        "2",
+        "-c:a",
+        "pcm_f32le",
+        "-f",
+        "wav",
+        "C:\\Users\\lpp\\AppData\\Local\\Temp\\opencode\\AIclip-recovery-du07-fixes-20261216\\runtime\\dsp-review-fixes-20261216\\final-02\\test_r002_changes_during_snaps0\\input.wav"
+      ],
+      "pid": 34240,
+      "rc": 0
+    },
+    {
+      "argv": [
+        "ffmpeg",
+        "-nostdin",
+        "-hide_banner",
+        "-v",
+        "error",
+        "-y",
+        "-f",
+        "lavfi",
+        "-i",
+        "aevalsrc=0.1*sin(2*PI*440*t):s=48000:d=4",
+        "-ac",
+        "2",
+        "-c:a",
+        "pcm_f32le",
+        "-f",
+        "wav",
+        "C:\\Users\\lpp\\AppData\\Local\\Temp\\opencode\\AIclip-recovery-du07-fixes-20261216\\runtime\\dsp-review-fixes-20261216\\final-02\\test_r002_changes_during_snaps0\\input.wav"
+      ],
+      "pid": 34324,
+      "rc": 0
+    },
+    {
+      "argv": [
+        "ffmpeg",
+        "-version"
+      ],
+      "pid": 35380,
+      "rc": 0
+    },
+    {
+      "argv": [
+        "ffprobe",
+        "-version"
+      ],
+      "pid": 24216,
+      "rc": 0
+    }
+  ]
+}

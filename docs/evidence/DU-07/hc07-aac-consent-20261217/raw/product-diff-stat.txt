@@ -1,0 +1,9 @@
+ server/timeline_render.py                   |  24 ++-
+ tests/p3/test_du07_r030_review_fixes.py     |  11 +-
+ tests/p3/test_du07_r031.py                  | 166 +++++++++++++++++++
+ web/e2e/du07-hc07.spec.ts                   | 243 ++++++++++++++++++++++++++++
+ web/e2e/du07-r031.spec.ts                   |   8 +-
+ web/e2e/du07.spec.ts                        |   9 +-
+ web/src/components/NormalizationConsent.tsx |  40 ++---
+ web/src/styles.css                          |  23 ++-
+ 8 files changed, 494 insertions(+), 30 deletions(-)

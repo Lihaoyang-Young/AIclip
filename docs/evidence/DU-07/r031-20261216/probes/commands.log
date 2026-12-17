@@ -1,0 +1,38 @@
+# R031 D1 synthetic probe commands (Windows, cwd = isolated worktree)
+# PY = C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-phase3-du05\.venv\Scripts\python.exe
+# E  = docs/evidence/DU-07/r031-20261216
+# All media/workdirs kept in ignored runtime/r031-20261216/ ; never overwritten.
+# Probe 1 (FFmpeg sidechaincompress feasibility; no production import):
+$env:PYTHONUTF8='1'
+PY $E/probes/probe_ducking.py --run-dir runtime/r031-20261216/ducking-probe-01 > $E/ducking-probe-01.log 2>&1
+# exit 1: first-red script bug (lavfi expression parsing); no results.json. Log preserved.
+PY $E/probes/probe_ducking.py --run-dir runtime/r031-20261216/ducking-probe-02 > $E/ducking-probe-02.log 2>&1
+# exit 1: first-red vector/window issue (5s, 240000 samples; release=250ms not settled in gap/tail);
+#   results.json copied to $E/ducking-probe-02.json. Log/JSON preserved; no threshold weakened.
+PY $E/probes/probe_ducking.py --run-dir runtime/r031-20261216/ducking-probe-03 > $E/ducking-probe-03.log 2>&1
+# exit 1: first-red EOF guard issue (6s, 288000 samples; sidechaincompress+apad gave zero-padded 5.5-5.9s tail;
+#   tail window -0.49796dB); results.json copied to $E/ducking-probe-03.json. Log/JSON preserved.
+PY $E/probes/probe_ducking.py --run-dir runtime/r031-20261216/ducking-probe-04 > $E/ducking-probe-04.log 2>&1
+# exit 0: passed=true; 6s/288000 samples exact; dialogue -11.6414dB; settled gap/tail 0.0dB;
+#   pure-silent original 0.0dB all windows/tail max abs diff 0.0; lag=0 MSE=0; both inputs padded 48000 guard then trimmed.
+#   results.json copied to $E/ducking-probe-04.json.
+#
+# Probe 2 (read-only import of audited server.audio_dsp; no production edits):
+$env:PYTHONPATH=(Get-Location).Path
+PY $E/probes/probe_normalization_mux.py --run-dir runtime/r031-20261216/normalization-probe-01 > $E/normalization-probe-01.log 2>&1
+# exit 0: passed=true on first run.
+#   case A 5s linear: target_met/linear_gain/1 attempt, 240000 samples, AAC I=-15.95/TP=-12.62,
+#     M4A vs MP4 (-c:a copy) decoded PCM SHA bit-identical, 236 packets, first -1024, last 239616, discard640.
+#   case B 4s high-crest allow_dynamic=false: authorization_required/dynamic_processing_not_authorized,
+#     0 attempts, outputs_published=false, no workdir files.
+#   case C 20s high-crest allow_dynamic=true: target_met/bounded_dynamic_crest/5 attempts, 960000 samples,
+#     PCM I=-16.06/TP=-1.65, AAC I=-16.06/TP=-1.72, max_sample_reduction_db=30.569242,
+#     M4A vs MP4 copy decoded PCM bit-identical, 939 packets, first -1024, last 959488, discard512.
+#   results.json copied to $E/normalization-probe-01.json.
+#
+# Final committed script hashes:
+#   probe_ducking.py e6c874f23d44a6d8f8153ade3fcc89b7d5d70d632a023b8a3d05d4f0f41c69e7
+#   probe_normalization_mux.py 0a22f4c61d60040582711e9d4359454a37bc75ea7bd419e4c2ab144168d32b11
+# Probe 02/03 JSON script_sha256 values correspond to prior script revisions (window/guard fixes);
+# their raw logs/JSON are retained as first-red evidence and are not overwritten or relabelled.
+# No DSP formal module/test was run or modified; no full repo/DSP245/E2E matrix was run in D1.

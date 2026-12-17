@@ -1,0 +1,39 @@
+# 命令索引
+
+以下均为实际执行；完整控制台与XML见raw。环境准备脚本和私有临时媒体不进入分享证据，无Key、`.env`或私有视频读取。
+
+```text
+git merge --no-commit --no-ff origin/main
+# 原8e1c059 + main9ec9e06；6冲突，保留普通merge双亲。
+
+python scripts/export_openapi.py
+npm ci --prefix web
+npm run generate:api --prefix web
+python scripts/export_openapi.py --check
+python scripts/check_phase3.py
+npm run check --prefix web
+# 33 paths；21 files/124 tests；typecheck/build；1094链接。
+
+# Windows：13项，见raw/windows-targeted-01.log/xml。
+python -m pytest -q <DU02 route + DU04 running gate + 修改的DSP NTFS/权限/别名测试>
+
+# Linux原始AAC对照：8e1c059、Ubuntu FFmpeg8.0.1-3ubuntu2。
+python aac_tail_probe.py
+# custom/native 96256 != 96000，末包无discard。
+
+# Linux固定FFmpeg9.1对照，同原mux：
+python aac_tail_probe.py
+# custom/native 96000，首skip1024/末discard256。
+
+# 便携修复前Linux DSP首红：
+python -m pytest -q tests/p3/test_du07_dsp_helpers.py tests/p3/test_du07_dsp_normalize.py tests/p3/test_du07_dsp_review_fixes.py tests/p3/test_du07_dsp_r2_fixes.py
+# 180 passed,12 failed,1 error。
+
+# 修复后Linux定向（另含DU02 route和DU04 gate）：
+python -m pytest -q <上述四项DSP文件 + 两项根因测试>
+# 192 passed,2 skipped,175.81s。
+
+# 固定1c0df21 Linux全仓：
+python -m pytest --junitxml=linux-root-1c0df21.xml
+# 620 passed,32 skipped,755.33s。
+```
