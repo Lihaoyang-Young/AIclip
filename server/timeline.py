@@ -36,6 +36,7 @@ from server.timeline_models import (
     ReorderClipCommand,
     ReplaceClipCommand,
     SetAudioCommand,
+    SetAudioMasterCommand,
     SetEffectCommand, RemoveEffectCommand, SetKeyframesCommand, SetTransitionCommand,
     Transition, TimelineCommandPreview,
     SourceReference,
@@ -55,17 +56,43 @@ from server.timeline_models import (
     frame_time_bounds,
     legacy_frame_boundaries,
     quantized_clip_frames,
+    quantized_duration_us,
     source_duration_to_timeline_us,
 )
-from server.effects import Effect, Keyframe, DEFAULTS, defaults, remap_effects
+from server.effects import (
+    Effect, Keyframe, DEFAULTS, DUCKING_FIELDS, defaults, normalization_policy, remap_effects,
+)
 
 _REMOVED_VALUE: dict[str, bool] = {"removed": True}
 _HISTORY_LIMIT = 100
 _EXPORT_KINDS = {"manual", "agent", "undo", "redo", "recovery"}
 
 
+# These newly added Timeline fields have safe pre-R031 defaults.  They are
+# omitted from canonical JSON while at their defaults, so an unchanged old
+# payload keeps its exact historical hash and frozen job reference.  New
+# non-default values are serialized and hashed by the same boundary.
+_LEGACY_DEFAULT_AUDIO_MASTER = {"normalization": "off"}
+
+_AUDIO_GAIN_STATIC = {"volume", "muted"}
+_AUDIO_GAIN_POLICY_FIELDS = {
+    "volume", "muted", "effects.volume.gain", "keyframes.volume.gain",
+    "audio_gain_policy",
+    *(f"effects.{name}.{field}" for name in ("fade_in", "fade_out")
+      for field in ("start_us", "duration_us")),
+    *(f"effects.ducking.{prop}" for prop in DUCKING_FIELDS),
+}
+_GLOBAL_AUDIO_MASTER_POLICY = "audio_master_policy"
+
+
 def _value_digest(value: Any) -> str:
     return hashlib.sha256(_json_dumps({"value": value}).encode("utf-8")).hexdigest()
+
+
+def _is_audio_clip(clip: TimelineClip, timeline: Timeline | None) -> bool:
+    if timeline is not None:
+        return any(track.id == clip.track_id and track.kind == "audio" for track in timeline.tracks)
+    return clip.track_id in {"audio-original", "audio-music"}
 
 
 def _clip_field(clip: TimelineClip, name: str, timeline: Timeline | None = None) -> Any:
@@ -74,16 +101,45 @@ def _clip_field(clip: TimelineClip, name: str, timeline: Timeline | None = None)
         return {"value": _clip_field(clip, f"effects.transform.{prop}", timeline),
                 "keyframes": _clip_field(clip, f"keyframes.transform.{prop}", timeline)}
     if name == "audio_gain_policy":
-        return {"volume": clip.volume, "muted": clip.muted,
-                "effects": [e.model_dump(mode="json") for e in clip.effects if e.registry_id == "volume"],
-                "linked_transitions": [
-                    transition.model_dump(mode="json") for transition in (timeline.transitions if timeline else [])
-                    if clip.linked_group_id and any(
-                        video.id in {transition.from_clip_id, transition.to_clip_id}
-                        and video.linked_group_id == clip.linked_group_id
-                        for track in timeline.tracks if track.kind == "video" for video in track.clips
-                    )
-                ]}
+        policy = {"volume": clip.volume, "muted": clip.muted,
+                  "effects": [e.model_dump(mode="json") for e in clip.effects if e.registry_id == "volume"],
+                  "linked_transitions": [
+                      transition.model_dump(mode="json") for transition in (timeline.transitions if timeline else [])
+                      if clip.linked_group_id and any(
+                          video.id in {transition.from_clip_id, transition.to_clip_id}
+                          and video.linked_group_id == clip.linked_group_id
+                          for track in timeline.tracks if track.kind == "video" for video in track.clips
+                      )
+                  ]}
+        if _is_audio_clip(clip, timeline):
+            policy["audio_fades"] = [e.model_dump(mode="json") for e in clip.effects
+                                     if e.registry_id in {"fade_in", "fade_out"}]
+            ducking = next((e for e in clip.effects if e.registry_id == "ducking"), None)
+            policy["ducking"] = (
+                {"version": ducking.version, "params": defaults(ducking)} if ducking else None
+            )
+            if ducking and bool(defaults(ducking)["enabled"]) and timeline is not None:
+                # Bounded dependency projection: processed original stems are the
+                # only control source.  This is not a general dependency graph.
+                control = []
+                for track in timeline.tracks:
+                    if track.role != "original":
+                        continue
+                    for source in sorted(track.clips, key=lambda item: (item.timeline_start, item.id)):
+                        control.append({
+                            "clip_id": source.id,
+                            "timeline_start": source.timeline_start,
+                            "duration_us": source.duration_us,
+                            "source_in": source.source_in,
+                            "source_out": source.source_out,
+                            "playback_rate": source.playback_rate.model_dump(mode="json"),
+                            "volume": source.volume,
+                            "muted": source.muted,
+                            "loop": source.loop,
+                            "effects": [e.model_dump(mode="json") for e in source.effects],
+                        })
+                policy["ducking_control"] = control
+        return policy
     if name == "visual_opacity_policy":
         return {"opacity": _clip_field(clip, "effects.transform.opacity", timeline),
                 "keyframes": _clip_field(clip, "keyframes.transform.opacity", timeline),
@@ -101,6 +157,9 @@ def _clip_field(clip: TimelineClip, name: str, timeline: Timeline | None = None)
             return [p.model_dump(mode="json") for p in effect.keyframes if p.property == prop] if effect else []
         if effect:
             return defaults(effect)[prop]
+        if registry_id == "ducking":
+            # Missing ducking means off, not the enabled default of a present effect.
+            return None
         return DEFAULTS.get(registry_id, {}).get(prop)
     return getattr(clip, name)
 
@@ -318,11 +377,46 @@ class TimelineService:
         self.jobs = jobs
 
     @staticmethod
+    def _timeline_payload(timeline: Timeline) -> dict[str, Any]:
+        """Single canonical payload boundary shared by storage, refs and jobs."""
+        payload = timeline.model_dump(mode="json")
+        if payload.get("audio_master") == _LEGACY_DEFAULT_AUDIO_MASTER:
+            payload.pop("audio_master", None)
+        if payload.get("protected_properties") == []:
+            payload.pop("protected_properties", None)
+        return payload
+
+    @staticmethod
+    def _timeline_serialized(timeline: Timeline) -> str:
+        return _json_dumps(TimelineService._timeline_payload(timeline))
+
+    @staticmethod
     def _ref(revision: int, timeline: Timeline) -> dict[str, Any]:
-        payload = _json_dumps(timeline.model_dump(mode="json"))
+        serialized = TimelineService._timeline_serialized(timeline)
         return {
             "kind": "timeline", "revision": revision,
-            "hash": hashlib.sha256(payload.encode("utf-8")).hexdigest(),
+            "hash": hashlib.sha256(serialized.encode("utf-8")).hexdigest(),
+        }
+
+    @staticmethod
+    def _audio_master_scope(timeline: Timeline) -> dict[str, Any]:
+        """Canonical global normalization policy scope for conflict/auth binding."""
+        affected = []
+        for track in timeline.tracks:
+            if track.kind != "audio":
+                continue
+            for clip in sorted(track.clips, key=lambda item: item.id):
+                protected = sorted(set(clip.protected_properties) & _AUDIO_GAIN_POLICY_FIELDS)
+                if not protected:
+                    continue
+                affected.append({
+                    "clip_id": clip.id,
+                    "protected_properties": protected,
+                    "values": {prop: _clip_field(clip, prop, timeline) for prop in protected},
+                })
+        return {
+            "audio_master": timeline.audio_master.model_dump(mode="json"),
+            "affected_protected_clips": affected,
         }
 
     @staticmethod
@@ -366,15 +460,33 @@ class TimelineService:
         kind = ref.get("kind", "timeline")
         if kind not in {"timeline", "timeline_history"}:
             raise ServiceError(500, "timeline_invalid", "Timeline引用类型无效")
+        revision = ref.get("revision")
+        expected_hash = ref.get("hash")
+        if (
+            type(revision) is not int or revision < 1
+            or not isinstance(expected_hash, str) or len(expected_hash) != 64
+            or any(ch not in "0123456789abcdef" for ch in expected_hash)
+        ):
+            raise ServiceError(500, "timeline_invalid", "Timeline引用无效")
         row = connection.execute(
             "SELECT * FROM project_documents WHERE project_id = ? AND kind = ? AND revision = ?",
-            (project_id, kind, ref["revision"]),
+            (project_id, kind, revision),
         ).fetchone()
-        if row is None or row["payload_hash"] != ref["hash"]:
+        if row is None or row["payload_hash"] != expected_hash:
             raise ServiceError(500, "timeline_invalid", "Timeline快照缺失或校验失败")
+        raw = row["payload_json"]
+        if not isinstance(raw, str) or hashlib.sha256(raw.encode("utf-8")).hexdigest() != expected_hash:
+            raise ServiceError(500, "timeline_invalid", "Timeline快照哈希校验失败")
         try:
-            return Timeline.model_validate(_json_loads(row["payload_json"]))
-        except ValueError as exc:
+            payload = _json_loads(raw)
+            if not isinstance(payload, dict):
+                raise ValueError("timeline payload must be an object")
+            timeline = Timeline.model_validate(payload)
+            canonical = TimelineService._timeline_serialized(timeline)
+            if hashlib.sha256(canonical.encode("utf-8")).hexdigest() != expected_hash:
+                raise ValueError("timeline payload is not canonical")
+            return timeline
+        except (ValueError, TypeError, RecursionError) as exc:
             raise ServiceError(500, "timeline_invalid", "Timeline快照损坏") from exc
 
     def _store_history_snapshot(
@@ -383,11 +495,11 @@ class TimelineService:
     ) -> dict[str, Any]:
         """Store an immutable rebased snapshot for undo/redo refs (not a Timeline revision)."""
         revision = self._next_kind_revision(connection, project_id, "timeline_history")
-        payload = timeline.model_dump(mode="json")
+        payload = self._timeline_payload(timeline)
         self._insert_document(
             connection, owner_id, project_id, "timeline_history", revision, payload, now,
         )
-        digest = hashlib.sha256(_json_dumps(payload).encode("utf-8")).hexdigest()
+        digest = hashlib.sha256(self._timeline_serialized(timeline).encode("utf-8")).hexdigest()
         return {"kind": "timeline_history", "revision": revision, "hash": digest}
 
     def rebase_history_for_recovery(
@@ -437,7 +549,7 @@ class TimelineService:
         self, connection: sqlite3.Connection, owner_id: str, timeline: Timeline,
     ) -> dict[str, Any]:
         self.validate(timeline, self._assets(connection, owner_id, timeline.project_id))
-        payload = _json_dumps(timeline.model_dump(mode="json"))
+        payload = self._timeline_serialized(timeline)
         ref = self._ref(timeline.revision, timeline)
         now = _now_text()
         connection.execute(
@@ -822,6 +934,13 @@ class TimelineService:
     def _apply(self, timeline: Timeline, command: Any, assets: dict[str, sqlite3.Row]) -> TimelineChange:
         if isinstance(command, AddClipCommand):
             return self._add(timeline, command, assets)
+        if isinstance(command, SetAudioMasterCommand):
+            timeline.audio_master.normalization = command.normalization
+            return TimelineChange(
+                command=command.type, clip_ids=[],
+                summary="已更新完整混音响度归一化设置" if command.normalization == "normalize"
+                else "已关闭响度归一化",
+            )
         track, clip = self._find_clip(timeline, command.clip_id) if command.clip_id else (None, None)
         if isinstance(command, SubtitleCommand):
             return self._subtitle(timeline, command)
@@ -1231,16 +1350,25 @@ class TimelineService:
             raise ServiceError(422, "invalid_timeline", "Clip ID必须全局唯一")
         for track, clip in clips:
             for effect in clip.effects:
-                if (effect.registry_id == "volume" and track.kind != "audio") or (
-                    effect.registry_id != "volume" and track.kind != "video"
-                ):
+                allowed = (
+                    (effect.registry_id == "volume" and track.kind == "audio")
+                    or (effect.registry_id == "transform" and track.kind == "video")
+                    or (effect.registry_id in {"fade_in", "fade_out"} and track.kind in {"audio", "video"})
+                    or (effect.registry_id == "ducking" and track.role == "music")
+                )
+                if not allowed:
                     raise ServiceError(422, "effect_track_mismatch", "效果与轨道类型不匹配")
+                if effect.registry_id == "ducking" and effect.keyframes:
+                    raise ServiceError(422, "unsupported_dynamic_property", "自动避让不支持关键帧")
                 if effect.registry_id.startswith("fade_"):
                     params = defaults(effect)
-                    if params["start_us"] + params["duration_us"] > clip.duration_us or (
-                        frame_index(int(params["duration_us"]), timeline.fps) < 1
-                    ):
-                        raise ServiceError(422, "invalid_fade", "渐变须至少一帧且位于片段内部")
+                    duration = int(params["duration_us"])
+                    if params["start_us"] + duration > clip.duration_us:
+                        raise ServiceError(422, "invalid_fade", "渐变需位于片段内部")
+                    if track.kind == "video" and frame_index(duration, timeline.fps) < 1:
+                        raise ServiceError(422, "invalid_fade", "视频渐变须至少一帧")
+                    if track.kind == "audio" and duration * timeline.audio_sample_rate < 1_000_000:
+                        raise ServiceError(422, "invalid_fade", "音频渐变须至少覆盖一个采样间隔")
             if clip.track_id != track.id:
                 raise ServiceError(422, "invalid_timeline", "Clip track_id与所属轨道不一致")
             if clip.loop and track.role != "music":
@@ -1305,6 +1433,8 @@ class TimelineService:
                 consumed[item.id] = consumed.get(item.id, 0) + duration
                 if duration and consumed[item.id] >= item.duration_us:
                     raise ServiceError(422, "transition_too_long", "相邻转场总长必须短于片段")
+        if timeline.audio_master.normalization == "normalize" and timeline.audio_sample_rate != 48_000:
+            raise ServiceError(422, "normalization_requires_48k", "响度归一化仅支持48kHz Timeline")
         for track in timeline.tracks:
             if track.kind != "video":
                 continue
@@ -1550,8 +1680,8 @@ class TimelineService:
                         protected = list(clip.protected_properties)
                         added: list[str] = []
                         for prop in PROTECTED_PROPERTIES:
-                            if prop in {"audio_gain_policy", "visual_opacity_policy"} or prop.startswith("effective."):
-                                continue  # policies are derived, not blanket manual field locks
+                            if prop in {"audio_gain_policy", "visual_opacity_policy", "audio_master_policy"} or prop.startswith("effective."):
+                                continue  # policies are derived/global, not blanket manual field locks
                             if new_clip and not prop.startswith(("effects.", "keyframes.")) and prop != "transition":
                                 continue
                             if _clip_field(before, prop, timeline) == _clip_field(clip, prop, candidate):
@@ -1572,6 +1702,11 @@ class TimelineService:
                                 added.append(prop)
                         if added:
                             clip.protected_properties = sorted(set(protected).union(added))
+                if timeline.audio_master != candidate.audio_master:
+                    if "audio_master_policy" not in candidate.protected_properties:
+                        candidate.protected_properties = [
+                            *candidate.protected_properties, "audio_master_policy",
+                        ]
                 candidate = Timeline.model_validate(candidate.model_dump(mode="json"))
             else:
                 for before in before_by_id.values():
@@ -1599,6 +1734,37 @@ class TimelineService:
                             _clip_field(before, "effects.volume.gain", timeline) != _clip_field(after, "effects.volume.gain", candidate)
                         ):
                             protected.add("audio_gain_policy")
+                        audio_fade_fields = {f"effects.{name}.{field}" for name in ("fade_in", "fade_out")
+                                             for field in ("start_us", "duration_us")}
+                        ducking_fields = {f"effects.ducking.{prop}" for prop in DUCKING_FIELDS}
+                        audio_static_gain = {"volume", "muted"} | gain_fields
+                        if protected & (audio_static_gain | audio_fade_fields | ducking_fields) and (
+                            _is_audio_clip(before, timeline) or _is_audio_clip(after, candidate)
+                        ):
+                            changed_fade_field = {field for field in audio_fade_fields
+                                                  if _clip_field(before, field, timeline) != _clip_field(after, field, candidate)}
+                            changed_ducking_field = {field for field in ducking_fields
+                                                     if _clip_field(before, field, timeline) != _clip_field(after, field, candidate)}
+                            changed_audio_fade = bool(changed_fade_field)
+                            changed_static_gain = changed_static or changed_gain
+                            old_audio_policy = _clip_field(before, "audio_gain_policy", timeline)
+                            new_audio_policy = _clip_field(after, "audio_gain_policy", candidate)
+                            control_changed = (
+                                old_audio_policy.get("ducking") != new_audio_policy.get("ducking")
+                                or old_audio_policy.get("ducking_control") != new_audio_policy.get("ducking_control")
+                            )
+                            cross_gain_fade = (
+                                (changed_audio_fade and bool(protected & (audio_static_gain | ducking_fields)))
+                                or (changed_static_gain and bool(protected & (audio_fade_fields | ducking_fields)))
+                                or (bool(changed_ducking_field) and bool(protected & (audio_static_gain | audio_fade_fields)))
+                                or (control_changed and not changed_ducking_field and bool(protected & ducking_fields))
+                            )
+                            unprotected_fade_change = bool(changed_fade_field - protected) and bool(protected & audio_fade_fields)
+                            unprotected_ducking_change = bool(changed_ducking_field - protected) and bool(protected & ducking_fields)
+                            if (cross_gain_fade or unprotected_fade_change or unprotected_ducking_change
+                                or (control_changed and not changed_ducking_field
+                                    and bool(protected & {"audio_gain_policy"}))):
+                                protected.add("audio_gain_policy")
                         for field in DEFAULTS["transform"]:
                             static, animated = f"effects.transform.{field}", f"keyframes.transform.{field}"
                             if (static in protected and _clip_field(before, animated, timeline) != _clip_field(after, animated, candidate)) or (
@@ -1637,6 +1803,22 @@ class TimelineService:
                             "old_digest": _value_digest(old_value),
                             "new_digest": _value_digest(new_value),
                         })
+                if timeline.audio_master != candidate.audio_master:
+                    protected_master = "audio_master_policy" in timeline.protected_properties
+                    protected_audio_exists = any(
+                        bool(set(clip.protected_properties) & _AUDIO_GAIN_POLICY_FIELDS)
+                        for track in timeline.tracks if track.kind == "audio"
+                        for clip in track.clips
+                    )
+                    if protected_master or protected_audio_exists:
+                        old_scope = self._audio_master_scope(timeline)
+                        new_scope = self._audio_master_scope(candidate)
+                        conflicts.append({
+                            "clip_id": timeline.id, "property": "audio_master_policy",
+                            "old_value": old_scope, "new_value": new_scope,
+                            "old_digest": _value_digest(old_scope),
+                            "new_digest": _value_digest(new_scope),
+                        })
             self.validate(candidate, assets)
         except ServiceError:
             raise
@@ -1656,8 +1838,9 @@ class TimelineService:
             "WHERE project_id = ? AND kind = ?", (project_id, kind),
         ).fetchone()[0])
 
+    @staticmethod
     def _insert_document(
-        self, connection: sqlite3.Connection, owner_id: str, project_id: str,
+        connection: sqlite3.Connection, owner_id: str, project_id: str,
         kind: str, revision: int, payload: dict[str, Any], now: str,
     ) -> str:
         serialized = _json_dumps(payload)
@@ -1669,6 +1852,379 @@ class TimelineService:
             (project_id, owner_id, kind, revision, serialized, payload_hash, now, now),
         )
         return payload_hash
+
+    # ------------------------------------------------------------------
+    # Rendering-time normalization scope, consent and single-use grants
+    # ------------------------------------------------------------------
+
+    @staticmethod
+    def _normalization_expected_samples(timeline: Timeline) -> int:
+        return max(1, (quantized_duration_us(timeline) * 48_000 + 500_000) // 1_000_000)
+
+    def build_normalization_scope(
+        self, project_id: str, timeline: Timeline, ref: dict[str, Any],
+        *, purpose: str, allow_dynamic: bool,
+    ) -> dict[str, Any]:
+        if purpose not in {"preview", "export"}:
+            raise ServiceError(422, "invalid_normalization_purpose", "归一化授权用途只能是preview或export")
+        if type(allow_dynamic) is not bool:
+            raise ServiceError(422, "invalid_normalization_config", "allow_dynamic必须由服务端严格布尔确认")
+        if timeline.audio_master.normalization != "normalize":
+            raise ServiceError(422, "normalization_not_enabled", "当前Timeline尚未开启响度归一化")
+        if timeline.audio_sample_rate != 48_000:
+            raise ServiceError(422, "normalization_requires_48k", "响度归一化仅支持48kHz Timeline")
+        master_scope = self._audio_master_scope(timeline)
+        affected = master_scope["affected_protected_clips"]
+        scope = {
+            "project_id": project_id,
+            "timeline_id": timeline.id,
+            "base_revision": timeline.revision,
+            "timeline_ref": {"kind": ref.get("kind", "timeline"), "revision": ref["revision"], "hash": ref["hash"]},
+            "purpose": purpose,
+            "allow_dynamic": allow_dynamic,
+            "audio_master": timeline.audio_master.model_dump(mode="json"),
+            "normalization": normalization_policy(),
+            "expected_samples": self._normalization_expected_samples(timeline),
+            "overrides_protected_audio": bool(affected),
+            "affected_protected_clips": affected,
+        }
+        return scope
+
+    @staticmethod
+    def normalization_scope_digest(scope: dict[str, Any]) -> str:
+        return hashlib.sha256(_json_dumps(scope).encode("utf-8")).hexdigest()
+
+    @staticmethod
+    def normalization_candidate_fingerprint(owner_id: str, project_id: str, scope_digest: str) -> str:
+        return hashlib.sha256(_json_dumps({
+            "owner_id": owner_id, "project_id": project_id, "scope_digest": scope_digest,
+        }).encode("utf-8")).hexdigest()
+
+    def normalization_scope_preview(
+        self, owner_id: str, project_id: str, payload: Any,
+    ) -> dict[str, Any]:
+        with self.database.read() as connection:
+            project = self._project(connection, owner_id, project_id)
+            state = self._state(project)
+            ref = state.get("active_timeline_ref")
+            if not ref:
+                raise ServiceError(409, "timeline_not_initialized", "请先打开Timeline")
+            timeline = self._load_ref(connection, project_id, ref)
+        if timeline.id != payload.timeline_id or timeline.revision != payload.expected_revision:
+            raise ServiceError(
+                409, "revision_conflict", "Timeline已变化，请基于当前revision预览归一化许可范围",
+                current_revision=timeline.revision,
+            )
+        scope = self.build_normalization_scope(
+            project_id, timeline, ref, purpose=payload.purpose, allow_dynamic=payload.allow_dynamic,
+        )
+        scope_digest = self.normalization_scope_digest(scope)
+        return {
+            "timeline_id": timeline.id,
+            "base_revision": timeline.revision,
+            "timeline_ref": scope["timeline_ref"],
+            "purpose": payload.purpose,
+            "allow_dynamic": payload.allow_dynamic,
+            "audio_master": scope["audio_master"],
+            "expected_samples": scope["expected_samples"],
+            "overrides_protected_audio": scope["overrides_protected_audio"],
+            "affected_protected_clips": scope["affected_protected_clips"],
+            "preset_id": scope["normalization"]["preset_id"],
+            "algorithm_version": scope["normalization"]["algorithm_version"],
+            "authorization_required": bool(scope["overrides_protected_audio"] or payload.allow_dynamic),
+            "scope_digest": scope_digest,
+            "candidate_fingerprint": self.normalization_candidate_fingerprint(owner_id, project_id, scope_digest),
+            "warnings": (
+                ["忽略此授权不会开启动态处理。"]
+                + (["本次归一化会改变受保护音频片段的有效输出；请确认逐项范围。"]
+                   if scope["overrides_protected_audio"] else [])
+                + (["允许动态限幅可能显著压缩动态/瞬时衰减（本机实测可超过30dB），非无损；仅对当前授权范围单次生效，费用/技术许可分开。"]
+                   if payload.allow_dynamic else [])
+            ),
+        }
+
+    @staticmethod
+    def _normalization_authorization_response(record: dict[str, Any], *, created: bool) -> dict[str, Any]:
+        return {
+            "authorization_id": record["authorization_id"],
+            "status": "active",
+            "timeline_id": record["timeline_id"],
+            "base_revision": record["base_revision"],
+            "timeline_ref": record["timeline_ref"],
+            "purpose": record["purpose"],
+            "expected_samples": record["expected_samples"],
+            "allow_dynamic": record["allow_dynamic"],
+            "overrides_protected_audio": record["overrides_protected_audio"],
+            "affected_protected_clips": record["affected_protected_clips"],
+            "audio_master": record["audio_master"],
+            "preset_id": record["preset_id"],
+            "algorithm_version": record["algorithm_version"],
+            "scope_digest": record["scope_digest"],
+            "candidate_fingerprint": record["candidate_fingerprint"],
+            "created_at": record["created_at"],
+            "created": created,
+        }
+
+    def create_normalization_authorization(
+        self, owner_id: str, project_id: str, payload: Any,
+    ) -> tuple[dict[str, Any], bool]:
+        key = _idempotency_key(payload.idempotency_key)
+        assert key is not None
+        request_hash = hashlib.sha256(_json_dumps({
+            "owner_id": owner_id, "project_id": project_id,
+            "request": payload.model_dump(mode="json"),
+        }).encode("utf-8")).hexdigest()
+        with self.database.write(immediate=True) as connection:
+            project = self._project(connection, owner_id, project_id)
+            existing = connection.execute(
+                "SELECT * FROM project_documents WHERE project_id = ? AND owner_id = ? "
+                "AND kind = 'normalization_authorization' "
+                "AND json_extract(payload_json, '$.idempotency_key') = ? "
+                "ORDER BY revision DESC LIMIT 1",
+                (project_id, owner_id, key),
+            ).fetchone()
+            if existing is not None:
+                record = _json_loads(existing["payload_json"])
+                if not isinstance(record, dict) or record.get("request_hash") != request_hash:
+                    raise ServiceError(409, "idempotency_conflict", "同一幂等键不能用于不同归一化授权请求")
+                return self._normalization_authorization_response(record, created=False), False
+            state = self._state(project)
+            ref = state.get("active_timeline_ref")
+            if not ref:
+                raise ServiceError(409, "timeline_not_initialized", "请先打开Timeline")
+            timeline = self._load_ref(connection, project_id, ref)
+            if timeline.id != payload.timeline_id or timeline.revision != payload.expected_revision:
+                raise ServiceError(
+                    409, "revision_conflict", "Timeline已变化，请重新预览并确认归一化许可范围",
+                    current_revision=timeline.revision,
+                )
+            scope = self.build_normalization_scope(
+                project_id, timeline, ref, purpose=payload.purpose, allow_dynamic=payload.allow_dynamic,
+            )
+            scope_digest = self.normalization_scope_digest(scope)
+            if not (scope["overrides_protected_audio"] or payload.allow_dynamic):
+                raise ServiceError(
+                    422, "normalization_authorization_unnecessary",
+                    "当前没有需要单次授权的动态处理或受保护音频覆盖",
+                )
+            if payload.ack_scope_digest != scope_digest:
+                raise ServiceError(
+                    409, "normalization_scope_mismatch",
+                    "确认的归一化范围摘要与当前Timeline不一致，请重新预览后再确认",
+                    details={"expected_scope_digest": scope_digest},
+                )
+            now = _now_text()
+            authorization_id = f"norm-auth-{uuid.uuid4().hex[:24]}"
+            record = {
+                "schema_version": 1,
+                "authorization_id": authorization_id,
+                "owner_id": owner_id,
+                "project_id": project_id,
+                "timeline_id": timeline.id,
+                "base_revision": timeline.revision,
+                "timeline_ref": scope["timeline_ref"],
+                "purpose": payload.purpose,
+                "allow_dynamic": payload.allow_dynamic,
+                "overrides_protected_audio": scope["overrides_protected_audio"],
+                "affected_protected_clips": scope["affected_protected_clips"],
+                "audio_master": scope["audio_master"],
+                "preset_id": scope["normalization"]["preset_id"],
+                "algorithm_version": scope["normalization"]["algorithm_version"],
+                "normalization": scope["normalization"],
+                "expected_samples": scope["expected_samples"],
+                "scope_digest": scope_digest,
+                "candidate_fingerprint": self.normalization_candidate_fingerprint(
+                    owner_id, project_id, scope_digest,
+                ),
+                "ack_scope_digest": payload.ack_scope_digest,
+                "status": "active",
+                "idempotency_key": key,
+                "request_hash": request_hash,
+                "created_at": now,
+            }
+            revision = self._next_kind_revision(connection, project_id, "normalization_authorization")
+            self._insert_document(
+                connection, owner_id, project_id, "normalization_authorization",
+                revision, record, now,
+            )
+        return self._normalization_authorization_response(record, created=True), True
+
+    @staticmethod
+    def _normalization_authorization_row(
+        connection: sqlite3.Connection, owner_id: str, project_id: str, authorization_id: str,
+    ) -> dict[str, Any]:
+        row = connection.execute(
+            "SELECT * FROM project_documents WHERE project_id = ? AND owner_id = ? "
+            "AND kind = 'normalization_authorization' "
+            "AND json_extract(payload_json, '$.authorization_id') = ? "
+            "ORDER BY revision DESC LIMIT 1",
+            (project_id, owner_id, authorization_id),
+        ).fetchone()
+        if row is None:
+            raise ServiceError(409, "normalization_authorization_invalid", "归一化单次授权不存在或不属于当前项目")
+        try:
+            record = _json_loads(row["payload_json"])
+        except (ValueError, TypeError) as exc:
+            raise ServiceError(409, "normalization_authorization_invalid", "归一化单次授权记录损坏") from exc
+        if not isinstance(record, dict) or record.get("owner_id") != owner_id or record.get("project_id") != project_id:
+            raise ServiceError(409, "normalization_authorization_invalid", "归一化单次授权记录绑定不一致")
+        return record
+
+    @staticmethod
+    def _normalization_consumption_exists(
+        connection: sqlite3.Connection, owner_id: str, project_id: str, authorization_id: str,
+    ) -> bool:
+        return connection.execute(
+            "SELECT 1 FROM project_documents WHERE project_id = ? AND owner_id = ? "
+            "AND kind = 'normalization_authorization_consumption' "
+            "AND json_extract(payload_json, '$.authorization_id') = ? LIMIT 1",
+            (project_id, owner_id, authorization_id),
+        ).fetchone() is not None
+
+    def validate_normalization_authorization_read(
+        self, owner_id: str, project_id: str, *, authorization_id: str,
+        purpose: str, timeline: Timeline, ref: dict[str, Any],
+    ) -> dict[str, Any]:
+        """Validate an unconsumed grant against current timeline without consuming it."""
+        with self.database.read() as connection:
+            record = self._normalization_authorization_row(connection, owner_id, project_id, authorization_id)
+            consumed = self._normalization_consumption_exists(connection, owner_id, project_id, authorization_id)
+        if consumed:
+            raise ServiceError(409, "normalization_authorization_consumed", "归一化单次授权已被消费")
+        if record.get("status") != "active":
+            raise ServiceError(409, "normalization_authorization_invalid", "归一化单次授权已失效")
+        if record.get("purpose") != purpose:
+            raise ServiceError(
+                409, "normalization_authorization_scope_mismatch",
+                "归一化单次授权用途与当前任务不一致；预览与导出需各自授权",
+            )
+        scope = self.build_normalization_scope(
+            project_id, timeline, ref, purpose=purpose,
+            allow_dynamic=bool(record.get("allow_dynamic")),
+        )
+        scope_digest = self.normalization_scope_digest(scope)
+        fingerprint = self.normalization_candidate_fingerprint(owner_id, project_id, scope_digest)
+        if (
+            record.get("timeline_id") != timeline.id
+            or record.get("timeline_ref") != scope["timeline_ref"]
+            or record.get("base_revision") != timeline.revision
+            or record.get("scope_digest") != scope_digest
+            or record.get("candidate_fingerprint") != fingerprint
+            or record.get("expected_samples") != scope["expected_samples"]
+            or record.get("overrides_protected_audio") != scope["overrides_protected_audio"]
+            or record.get("audio_master") != scope["audio_master"]
+            or record.get("preset_id") != scope["normalization"]["preset_id"]
+            or record.get("algorithm_version") != scope["normalization"]["algorithm_version"]
+        ):
+            raise ServiceError(
+                409, "normalization_authorization_scope_mismatch",
+                "归一化单次授权范围与当前revision/candidate不一致，请重新确认许可范围",
+            )
+        return record
+
+    @staticmethod
+    def consume_normalization_authorization_tx(
+        connection: sqlite3.Connection, owner_id: str, project_id: str, *,
+        authorization_id: str, purpose: str, job_id: str,
+        timeline: Timeline, ref: dict[str, Any],
+    ) -> dict[str, Any]:
+        """Consume one exact grant in the same BEGIN IMMEDIATE as job insert."""
+        record = TimelineService._normalization_authorization_row(
+            connection, owner_id, project_id, authorization_id,
+        )
+        if TimelineService._normalization_consumption_exists(
+            connection, owner_id, project_id, authorization_id,
+        ):
+            raise ServiceError(409, "normalization_authorization_consumed", "归一化单次授权已被消费")
+        if record.get("status") != "active":
+            raise ServiceError(409, "normalization_authorization_invalid", "归一化单次授权已失效")
+        if record.get("purpose") != purpose:
+            raise ServiceError(409, "normalization_authorization_scope_mismatch", "归一化单次授权用途不匹配")
+        # Recompute the canonical scope and verify the exact candidate digest.
+        service = TimelineService.__new__(TimelineService)
+        scope = service.build_normalization_scope(
+            project_id, timeline, ref, purpose=purpose,
+            allow_dynamic=bool(record.get("allow_dynamic")),
+        )
+        scope_digest = service.normalization_scope_digest(scope)
+        fingerprint = service.normalization_candidate_fingerprint(owner_id, project_id, scope_digest)
+        if (
+            record.get("timeline_id") != timeline.id
+            or record.get("timeline_ref") != scope["timeline_ref"]
+            or record.get("base_revision") != timeline.revision
+            or record.get("scope_digest") != scope_digest
+            or record.get("candidate_fingerprint") != fingerprint
+            or record.get("expected_samples") != scope["expected_samples"]
+            or record.get("overrides_protected_audio") != scope["overrides_protected_audio"]
+            or record.get("audio_master") != scope["audio_master"]
+            or record.get("preset_id") != scope["normalization"]["preset_id"]
+            or record.get("algorithm_version") != scope["normalization"]["algorithm_version"]
+        ):
+            raise ServiceError(
+                409, "normalization_authorization_scope_mismatch",
+                "归一化单次授权范围与当前revision/candidate不一致",
+            )
+        now = _now_text()
+        consumption = {
+            "schema_version": 1,
+            "authorization_id": authorization_id,
+            "owner_id": owner_id,
+            "project_id": project_id,
+            "timeline_id": timeline.id,
+            "timeline_ref": scope["timeline_ref"],
+            "base_revision": timeline.revision,
+            "job_id": job_id,
+            "purpose": purpose,
+            "allow_dynamic": record["allow_dynamic"],
+            "overrides_protected_audio": record["overrides_protected_audio"],
+            "impacted_scope_digest": scope_digest,
+            "candidate_fingerprint": fingerprint,
+            "consumed_at": now,
+        }
+        revision = int(connection.execute(
+            "SELECT COALESCE(MAX(revision), 0) + 1 FROM project_documents "
+            "WHERE project_id = ? AND kind = 'normalization_authorization_consumption'",
+            (project_id,),
+        ).fetchone()[0])
+        TimelineService._insert_document(
+            connection, owner_id, project_id, "normalization_authorization_consumption",
+            revision, consumption, now,
+        )
+        return record
+
+    @staticmethod
+    def normalization_consumption_for_job(
+        connection: sqlite3.Connection, owner_id: str, project_id: str, job_id: str,
+    ) -> dict[str, Any] | None:
+        row = connection.execute(
+            "SELECT payload_json FROM project_documents WHERE project_id = ? AND owner_id = ? "
+            "AND kind = 'normalization_authorization_consumption' "
+            "AND json_extract(payload_json, '$.job_id') = ? ORDER BY revision DESC LIMIT 1",
+            (project_id, owner_id, job_id),
+        ).fetchone()
+        if row is None:
+            return None
+        try:
+            data = _json_loads(row["payload_json"])
+        except (ValueError, TypeError):
+            return None
+        return data if isinstance(data, dict) else None
+
+    @staticmethod
+    def record_normalization_receipt(
+        connection: sqlite3.Connection, owner_id: str, project_id: str,
+        payload: dict[str, Any], now: str | None = None,
+    ) -> None:
+        now = now or _now_text()
+        revision = int(connection.execute(
+            "SELECT COALESCE(MAX(revision), 0) + 1 FROM project_documents "
+            "WHERE project_id = ? AND kind = 'normalization_render_receipt'",
+            (project_id,),
+        ).fetchone()[0])
+        TimelineService._insert_document(
+            connection, owner_id, project_id, "normalization_render_receipt",
+            revision, payload, now,
+        )
 
     def _verify_and_consume_authorizations(
         self, connection: sqlite3.Connection, owner_id: str, project_id: str,
@@ -1696,6 +2252,14 @@ class TimelineService:
         expected_by_key = {
             (conflict["clip_id"], conflict["property"]): conflict for conflict in conflicts
         }
+        clip_ids = {clip.id for track in timeline.tracks for clip in track.clips}
+        for conflict in conflicts:
+            key = (conflict.get("clip_id"), conflict.get("property"))
+            if key[1] == "audio_master_policy":
+                if key[0] != timeline.id:
+                    raise ServiceError(409, "authorization_scope_mismatch", "全局音频策略冲突目标必须为当前Timeline")
+            elif key[0] not in clip_ids:
+                raise ServiceError(409, "authorization_scope_mismatch", "Clip授权目标不存在")
         matched: set[tuple[str, str]] = set()
         consumption_revision = self._next_kind_revision(connection, project_id, "authorization_consumption")
         for authorization_id in authorization_refs:
@@ -2084,9 +2648,50 @@ class TimelineService:
             )
             return result.response
 
+    def normalization_permission_for_request(
+        self, owner_id: str, project_id: str, timeline: Timeline, ref: dict[str, Any],
+        *, purpose: str, authorization_id: str | None,
+    ) -> tuple[dict[str, Any] | None, dict[str, Any] | None]:
+        """Build server-owned permission payload for a new render job.
+
+        Returns (permission, authorization_record).  Missing override authorization
+        is left to the caller so preview cache hits can reuse an already authorized
+        artifact without consuming or minting a token.
+        """
+        if timeline.audio_master.normalization != "normalize":
+            if authorization_id is not None:
+                raise ServiceError(422, "normalization_not_enabled", "当前Timeline未开启响度归一化，不接受归一化授权")
+            return None, None
+        record = None
+        if authorization_id is not None:
+            record = self.validate_normalization_authorization_read(
+                owner_id, project_id, authorization_id=authorization_id,
+                purpose=purpose, timeline=timeline, ref=ref,
+            )
+        allow_dynamic = bool(record["allow_dynamic"]) if record is not None else False
+        scope = self.build_normalization_scope(
+            project_id, timeline, ref, purpose=purpose, allow_dynamic=allow_dynamic,
+        )
+        scope_digest = self.normalization_scope_digest(scope)
+        fingerprint = self.normalization_candidate_fingerprint(owner_id, project_id, scope_digest)
+        if record is not None and record.get("candidate_fingerprint") != fingerprint:
+            raise ServiceError(
+                409, "normalization_authorization_scope_mismatch",
+                "归一化单次授权范围与当前revision/candidate不一致",
+            )
+        permission = {
+            "allow_dynamic": allow_dynamic,
+            "overrides_protected_audio": bool(scope["overrides_protected_audio"]),
+            "scope_digest": scope_digest,
+            "candidate_fingerprint": fingerprint,
+            "authorization_required": bool(scope["overrides_protected_audio"] or allow_dynamic),
+        }
+        return permission, record
+
     def create_export(
         self, owner_id: str, project_id: str, *, timeline_id: str,
         expected_revision: int, idempotency_key: str,
+        normalization_authorization_id: str | None = None,
     ) -> tuple[Any, Any, bool]:
         key = _idempotency_key(idempotency_key)
         assert key is not None
@@ -2106,6 +2711,25 @@ class TimelineService:
                 or frozen_ref.get("revision") != expected_revision
             ):
                 raise ServiceError(409, "idempotency_conflict", "同一幂等键不能用于不同Timeline导出")
+            permission = frozen.get("normalization_permission") if isinstance(frozen, dict) else None
+            if isinstance(permission, dict):
+                if permission.get("authorization_required"):
+                    if normalization_authorization_id is None:
+                        raise ServiceError(409, "idempotency_conflict", "同一幂等键不能省略原有归一化授权")
+                    with self.database.read() as connection:
+                        consumed = connection.execute(
+                            "SELECT 1 FROM project_documents WHERE project_id = ? AND owner_id = ? "
+                            "AND kind = 'normalization_authorization_consumption' "
+                            "AND json_extract(payload_json, '$.job_id') = ? "
+                            "AND json_extract(payload_json, '$.authorization_id') = ? LIMIT 1",
+                            (project_id, owner_id, existing["job_id"], normalization_authorization_id),
+                        ).fetchone()
+                    if consumed is None:
+                        raise ServiceError(409, "idempotency_conflict", "同一幂等键的归一化授权不一致")
+                elif normalization_authorization_id is not None:
+                    raise ServiceError(409, "idempotency_conflict", "同一幂等键不能附加未使用的归一化授权")
+            elif normalization_authorization_id is not None:
+                raise ServiceError(409, "idempotency_conflict", "同一幂等键不能附加归一化授权")
             return self.jobs._response(existing), self.projects.get(owner_id, project_id), False
         current = self.current(owner_id, project_id)
         if current is None:
@@ -2126,18 +2750,57 @@ class TimelineService:
         if not any(track.kind == "video" and track.clips for track in timeline.tracks):
             raise ServiceError(422, "empty_timeline", "请先加入至少一个视频片段")
         job_id = uuid.uuid4().hex
+        permission, authorization = self.normalization_permission_for_request(
+            owner_id, project_id, timeline, ref, purpose="export",
+            authorization_id=normalization_authorization_id,
+        )
+        if (
+            permission is not None and permission["overrides_protected_audio"]
+            and authorization is None
+        ):
+            raise ServiceError(
+                409, "normalization_override_authorization_required",
+                "本次归一化会改变受保护音频片段；请先查看并确认当前revision的归一化授权范围",
+                details={"affected_protected_clips": self._audio_master_scope(timeline)["affected_protected_clips"]},
+            )
+        if permission is not None and permission["authorization_required"] and authorization is None:
+            # allow_dynamic is false here; protected override was already rejected above.
+            pass
         input_data = {
             "timeline_ref": ref,
-            "timeline": timeline.model_dump(mode="json"),
+            "timeline": self._timeline_payload(timeline),
             "export_kind": "manual",
         }
+        if permission is not None:
+            input_data["normalization_permission"] = permission
+            from server.timeline_render import normalization_job_quota_bytes
+            input_data["normalization_quota_bytes"] = normalization_job_quota_bytes()
         digest = self.jobs.input_digest("timeline_export", input_data)
+        before_create = None
+        if authorization is not None:
+            auth_id = authorization["authorization_id"]
+
+            def before_create(connection: sqlite3.Connection, current_row: sqlite3.Row) -> int:
+                state = self._state(current_row)
+                if state.get("active_timeline_ref") != ref:
+                    raise ServiceError(
+                        409, "revision_conflict", "Timeline已变化，旧归一化导出授权不能用于新状态",
+                        current_revision=(state.get("active_timeline_ref") or {}).get("revision"),
+                    )
+                self.consume_normalization_authorization_tx(
+                    connection, owner_id, project_id,
+                    authorization_id=auth_id, purpose="export", job_id=job_id,
+                    timeline=timeline, ref=ref,
+                )
+                return int(current_row["project_revision"])
+
         job, created = self.jobs.create(
             owner_id=owner_id, project_id=project_id, job_type="timeline_export",
             input_data=input_data, expected_revision=project_revision,
             idempotency_key=idempotency_key,
             state_changes={"render_job_id": job_id, "render_input_hash": digest},
             job_id=job_id,
+            before_create=before_create,
         )
         return job, self.projects.get(owner_id, project_id), created
 

@@ -1,0 +1,165 @@
+{
+  "count": 32,
+  "skips": [
+    {
+      "classname": "tests.p3.test_du05_recovery_long_paths",
+      "name": "test_deep_root_restores_linked_captions_and_preserves_old_audio[move]",
+      "message": "Windows long-path regression"
+    },
+    {
+      "classname": "tests.p3.test_du05_recovery_long_paths",
+      "name": "test_deep_root_restores_linked_captions_and_preserves_old_audio[delete]",
+      "message": "Windows long-path regression"
+    },
+    {
+      "classname": "tests.p3.test_du06_long_paths",
+      "name": "test_deep_transform_command_files_decode_without_long_process_cwd",
+      "message": "Windows long-path regression"
+    },
+    {
+      "classname": "tests.p3.test_du06_preview_long_paths",
+      "name": "test_deep_preview_api_preserves_formal_output_and_reuses_cache",
+      "message": "Windows long-path regression"
+    },
+    {
+      "classname": "tests.p3.test_du07_dsp_review_fixes",
+      "name": "test_r002_real_source_commit_fence_blocks_last_syscall_window[replace]",
+      "message": "NTFS mandatory sharing fence; POSIX requires external source-writer coordination"
+    },
+    {
+      "classname": "tests.p3.test_du07_dsp_review_fixes",
+      "name": "test_r002_real_source_commit_fence_blocks_last_syscall_window[inplace]",
+      "message": "NTFS mandatory sharing fence; POSIX requires external source-writer coordination"
+    },
+    {
+      "classname": "tests.p3.test_storage_long_paths",
+      "name": "test_already_extended_root",
+      "message": "Windows extended filesystem syntax"
+    },
+    {
+      "classname": "tests.p3.test_storage_long_paths",
+      "name": "test_windows_io_path_vectors[value0-expected0]",
+      "message": "Windows path syntax vectors"
+    },
+    {
+      "classname": "tests.p3.test_storage_long_paths",
+      "name": "test_windows_io_path_vectors[value1-expected1]",
+      "message": "Windows path syntax vectors"
+    },
+    {
+      "classname": "tests.p3.test_storage_long_paths",
+      "name": "test_windows_io_path_vectors[\\\\\\\\?\\\\C:\\\\already\\\\file-\\\\\\\\?\\\\C:\\\\already\\\\file]",
+      "message": "Windows path syntax vectors"
+    },
+    {
+      "classname": "tests.p3.test_storage_long_paths",
+      "name": "test_windows_io_path_vectors[\\\\\\\\?\\\\UNC\\\\server\\\\share\\\\file-\\\\\\\\?\\\\UNC\\\\server\\\\share\\\\file]",
+      "message": "Windows path syntax vectors"
+    },
+    {
+      "classname": "tests.p3.test_storage_long_paths",
+      "name": "test_windows_io_path_vectors[C:\\\\short\\\\file-C:\\\\short\\\\file]",
+      "message": "Windows path syntax vectors"
+    },
+    {
+      "classname": "tests.p3.test_storage_long_paths",
+      "name": "test_windows_io_path_vectors[relative\\\\file-relative\\\\file]",
+      "message": "Windows path syntax vectors"
+    },
+    {
+      "classname": "tests.p3.test_storage_long_paths",
+      "name": "test_windows_junction_container_boundary[True]",
+      "message": "Windows junction boundary"
+    },
+    {
+      "classname": "tests.p3.test_storage_long_paths",
+      "name": "test_windows_junction_container_boundary[False]",
+      "message": "Windows junction boundary"
+    },
+    {
+      "classname": "tests.p3.test_storage_unicode_paths",
+      "name": "test_real_astral_metadata_preserves_old_and_cleans",
+      "message": "real Windows filesystem paths"
+    },
+    {
+      "classname": "tests.p3.test_storage_unicode_paths",
+      "name": "test_real_astral_immutable_preserves_old_and_cleans",
+      "message": "real Windows filesystem paths"
+    },
+    {
+      "classname": "tests.p3.test_storage_unicode_paths",
+      "name": "test_windows_utf16_exact_boundary[drive-247]",
+      "message": "real Windows filesystem paths"
+    },
+    {
+      "classname": "tests.p3.test_storage_unicode_paths",
+      "name": "test_windows_utf16_exact_boundary[drive-248]",
+      "message": "real Windows filesystem paths"
+    },
+    {
+      "classname": "tests.p3.test_storage_unicode_paths",
+      "name": "test_windows_utf16_exact_boundary[drive-249]",
+      "message": "real Windows filesystem paths"
+    },
+    {
+      "classname": "tests.p3.test_storage_unicode_paths",
+      "name": "test_windows_utf16_exact_boundary[drive-259]",
+      "message": "real Windows filesystem paths"
+    },
+    {
+      "classname": "tests.p3.test_storage_unicode_paths",
+      "name": "test_windows_utf16_exact_boundary[drive-260]",
+      "message": "real Windows filesystem paths"
+    },
+    {
+      "classname": "tests.p3.test_storage_unicode_paths",
+      "name": "test_windows_utf16_exact_boundary[drive-301]",
+      "message": "real Windows filesystem paths"
+    },
+    {
+      "classname": "tests.p3.test_storage_unicode_paths",
+      "name": "test_windows_utf16_exact_boundary[unc-247]",
+      "message": "real Windows filesystem paths"
+    },
+    {
+      "classname": "tests.p3.test_storage_unicode_paths",
+      "name": "test_windows_utf16_exact_boundary[unc-248]",
+      "message": "real Windows filesystem paths"
+    },
+    {
+      "classname": "tests.p3.test_storage_unicode_paths",
+      "name": "test_windows_utf16_exact_boundary[unc-249]",
+      "message": "real Windows filesystem paths"
+    },
+    {
+      "classname": "tests.p3.test_storage_unicode_paths",
+      "name": "test_windows_utf16_exact_boundary[unc-259]",
+      "message": "real Windows filesystem paths"
+    },
+    {
+      "classname": "tests.p3.test_storage_unicode_paths",
+      "name": "test_windows_utf16_exact_boundary[unc-260]",
+      "message": "real Windows filesystem paths"
+    },
+    {
+      "classname": "tests.p3.test_storage_unicode_paths",
+      "name": "test_windows_utf16_exact_boundary[unc-301]",
+      "message": "real Windows filesystem paths"
+    },
+    {
+      "classname": "tests.p3.test_storage_unicode_paths",
+      "name": "test_real_long_relative_io_and_logical_returns[metadata]",
+      "message": "real Windows filesystem paths"
+    },
+    {
+      "classname": "tests.p3.test_storage_unicode_paths",
+      "name": "test_real_long_relative_io_and_logical_returns[immutable]",
+      "message": "real Windows filesystem paths"
+    },
+    {
+      "classname": "tests.p3.test_storage_unicode_paths",
+      "name": "test_real_short_relative_unchanged",
+      "message": "real Windows filesystem paths"
+    }
+  ]
+}

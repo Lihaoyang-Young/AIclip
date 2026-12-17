@@ -1,0 +1,34 @@
+# DU07 normalization-review 审查入口命令日志（摘要；逐条原始 argv/退出码/耗时见各 run 的 commands.log/jsonl 与 audit-commands.log/jsonl）
+
+工作区: C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-phase3-du05
+HEAD: aebc2a645b04e2a34e435774d9598d2111a1c953
+环境: Python 3.13.14 (.venv\Scripts\python.exe); FFmpeg/FFprobe 2026-10-22-git-bf0e831606-full_build-www.gyan.dev; Windows-11-10.0.26300-SP0
+
+## 只读基线/哈希核对
+- git rev-parse HEAD; git status --short --branch; git log -5 --oneline (开始时仅为 docs/evidence/DU-07/normalization-probe/ 未跟踪；运行前其他会话已将其提交为 aebc2a6)
+- SHA-256 核对：normalization_probe.py 与 probe-02/script-snapshot.py 均为 8660e26caea545e35ded8231169b288f7eb7c7c336e9d756701baf556fe4be7b；measurement-plan.md 690987e38815b67d9492c05dfe6b0a963339e2ab42659a9a229bc85b70e51fdd；addendum-01 e695b5fd5d30dff9956314dcf71cbfffabac410ae1fdcb026211a462ef484fac；probe-02/results.json fe8585c98bb7048c98abc3a05754bf10947cac934759cada57545e78b72c3a17；media-manifest.json b6189a36a71bba16cc604ad7b60d611e09552aa10d6314074dad757dde6bd3ca；commands.jsonl 566d3cdee100852ffd50a4303954e3f78a3f43a473e9d6e7b34b428ce7c30279
+- ffmpeg -hide_banner -h filter=alimiter（只读确认 asc 默认 false、level 默认 true、latency 默认 false、attack/release 范围）
+- ffmpeg -hide_banner -version | select first 3; .venv\Scripts\python.exe --version
+
+## 预登记
+- 首次运行前写入 docs/evidence/DU-07/normalization-review/measurement-plan.md（SHA-256 0a6d80a1f1396feba1963cd48a0c3e4586d08c1222f122dd899b2c87cbd3dfce；运行前仅修正 R07 一处公式笔误）
+- run-01 后、run-02 前写入 measurement-plan-addendum-01.md（SHA-256 6f155d8dcdbfd2a53806f6886ae3ca1566ccffa84cac12b7dcb82b065fbd8050）
+
+## run-01（保留为首轮脚本/设计失败）
+- .venv\Scripts\python.exe docs/evidence/DU-07/normalization-review/review_probe.py --run-id run-01
+  exit=1；R03_gain_upper_fail 触发 FFmpeg 自动格式探测异常（046-ffmpeg exit 3753488571）；audit_probe02 因审查脚本 expected_samples=None TypeError 失败；原始日志 run-01-wrapper.log、run-01/commands.log、run-01/audit-commands.log、run-01/046-ffmpeg.stderr.log、run-01/results.json、run-01/review-results.json 全部保留。
+- 独立复测 R03 原向量失败文件（read-only）：
+  ffprobe -v error -f wav -show_entries format=duration,size -of default=nw=1 runtime/du07-normalization-review/run-01/sandbox-root/runtime/du07-normalization-probe/run-01/R03_gain_upper_fail-attempt01.wav
+  -> duration=4.000000 size=1536092 exit=0 (sha256 0a6353fef54cdf69bc58be4ef3e1171c4ef8c46843b7aaf3abc2fa330102eea0)
+  ffprobe -v debug 同文件 -> wav probe score:99 但 mpegts probe score=100 -> format mpegts -> End of file
+
+## run-02（补丁后完整一轮；无 execution_errors）
+- .venv\Scripts\python.exe docs/evidence/DU-07/normalization-review/review_probe.py --run-id run-02
+  exit=0；review_script_wall_seconds=85.808；audit_commands=150；media 73 files / 178,756,950 B（最大 7,680,092 B）；输出 run-02-wrapper.log。
+  原始命令：run-02/commands.log/jsonl（被审 native 函数 264 条 ffmpeg/ffprobe）+ run-02/audit-commands.log/jsonl（独立审计 150 条，日志 run-02/audit-logs/）。
+- 独立复测 run-02 未达标最后一/关键尝试（对 R01b 3/6、R02b 1/2/3、R07 6 轮 PCM 调 loudnorm；6 条命令日志在 run-02/recheck/audit-commands.log/jsonl）：
+  .venv\Scripts\python.exe -c "<导入 review_probe.AuditTools，对上述 PCM 独立 loudnorm 并写 run-02/unmet-vectors-independent-recheck.json>"
+  -> R01b_attempt03/06: input_i=-18.05 input_tp=-1.60；R02b_attempt01/02/03: I=-15.97/-16.05/-15.95 TP=-0.14/-0.17/-0.12；R07_attempt06: I=-16.58 TP=-1.65。
+
+## 收尾清理
+- 移除审查自身临时调试副本 runtime/du07-normalization-review/run-01/debug-r03*.wav 与导入生成的 __pycache__（未修改 normalization-probe 既有跟踪文件；git status 仅 ?? docs/evidence/DU-07/normalization-review/）。

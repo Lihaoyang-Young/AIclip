@@ -1749,6 +1749,242 @@
         }
       }
     },
+    "/api/projects/{project_id}/normalization-scope-previews": {
+      "post": {
+        "tags": [
+          "timeline",
+          "audio"
+        ],
+        "summary": "Api Normalization Scope Preview",
+        "operationId": "api_normalization_scope_preview_api_projects__project_id__normalization_scope_previews_post",
+        "parameters": [
+          {
+            "name": "project_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Project Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/NormalizationScopePreviewRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NormalizationScopePreviewResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TimelineErrorResponse"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "422": {
+            "description": "Unprocessable Content",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Too Many Requests"
+          },
+          "413": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Content Too Large"
+          }
+        }
+      }
+    },
+    "/api/projects/{project_id}/normalization-authorizations": {
+      "post": {
+        "tags": [
+          "timeline",
+          "audio"
+        ],
+        "summary": "Api Create Normalization Authorization",
+        "operationId": "api_create_normalization_authorization_api_projects__project_id__normalization_authorizations_post",
+        "parameters": [
+          {
+            "name": "project_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Project Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/NormalizationAuthorizationCreateRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NormalizationAuthorizationResponse"
+                }
+              }
+            }
+          },
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NormalizationAuthorizationResponse"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TimelineErrorResponse"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "422": {
+            "description": "Unprocessable Content",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Too Many Requests"
+          },
+          "413": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Content Too Large"
+          }
+        }
+      }
+    },
     "/api/projects/{project_id}/preview-jobs": {
       "post": {
         "tags": [
@@ -4164,6 +4400,22 @@
         ],
         "title": "AssetResponse"
       },
+      "AudioMaster": {
+        "properties": {
+          "normalization": {
+            "type": "string",
+            "enum": [
+              "off",
+              "normalize"
+            ],
+            "title": "Normalization",
+            "default": "off"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "title": "AudioMaster"
+      },
       "AuthResponse": {
         "properties": {
           "user": {
@@ -4206,10 +4458,10 @@
               "$ref": "#/components/schemas/AuthorizationGrantRequest"
             },
             "type": "array",
-            "maxItems": 41000,
+            "maxItems": 48000,
             "minItems": 1,
             "title": "Grants",
-            "description": "逐字段精确授权；上限为 MAX_CLIPS × 受保护属性全集（41000），覆盖受支持Agent提案可能产生的全部冲突。"
+            "description": "逐字段精确授权；上限为 MAX_CLIPS × 受保护属性全集（48000），覆盖受支持Agent提案可能产生的全部冲突。"
           },
           "idempotency_key": {
             "type": "string",
@@ -4269,9 +4521,16 @@
               "effects.fade_in.duration_us",
               "effects.fade_out.start_us",
               "effects.fade_out.duration_us",
+              "effects.ducking.enabled",
+              "effects.ducking.threshold_db",
+              "effects.ducking.ratio",
+              "effects.ducking.attack_ms",
+              "effects.ducking.release_ms",
+              "effects.ducking.amount_db",
               "transition",
               "audio_gain_policy",
               "visual_opacity_policy",
+              "audio_master_policy",
               "effective.transform.scale",
               "effective.transform.position_x",
               "effective.transform.position_y",
@@ -4373,9 +4632,16 @@
               "effects.fade_in.duration_us",
               "effects.fade_out.start_us",
               "effects.fade_out.duration_us",
+              "effects.ducking.enabled",
+              "effects.ducking.threshold_db",
+              "effects.ducking.ratio",
+              "effects.ducking.attack_ms",
+              "effects.ducking.release_ms",
+              "effects.ducking.amount_db",
               "transition",
               "audio_gain_policy",
               "visual_opacity_policy",
+              "audio_master_policy",
               "effective.transform.scale",
               "effective.transform.position_x",
               "effective.transform.position_y",
@@ -4920,7 +5186,8 @@
               "transform",
               "volume",
               "fade_in",
-              "fade_out"
+              "fade_out",
+              "ducking"
             ],
             "title": "Registry Id"
           },
@@ -5050,6 +5317,54 @@
                 "additionalProperties": false,
                 "type": "object",
                 "title": "FadeParams"
+              },
+              {
+                "properties": {
+                  "enabled": {
+                    "type": "boolean",
+                    "title": "Enabled",
+                    "default": true
+                  },
+                  "threshold_db": {
+                    "type": "number",
+                    "maximum": -6.0,
+                    "minimum": -60.0,
+                    "title": "Threshold Db",
+                    "default": -30.0
+                  },
+                  "ratio": {
+                    "type": "number",
+                    "maximum": 20.0,
+                    "exclusiveMinimum": 1.0,
+                    "title": "Ratio",
+                    "default": 4.0
+                  },
+                  "attack_ms": {
+                    "type": "number",
+                    "maximum": 500.0,
+                    "minimum": 1.0,
+                    "title": "Attack Ms",
+                    "default": 20.0
+                  },
+                  "release_ms": {
+                    "type": "number",
+                    "maximum": 2000.0,
+                    "minimum": 20.0,
+                    "title": "Release Ms",
+                    "default": 250.0
+                  },
+                  "amount_db": {
+                    "type": "number",
+                    "maximum": 24.0,
+                    "minimum": 1.0,
+                    "title": "Amount Db",
+                    "default": 12.0
+                  }
+                },
+                "additionalProperties": false,
+                "type": "object",
+                "title": "DuckingParams",
+                "description": "Music-only automatic ducking against the processed original track."
               }
             ],
             "additionalProperties": true,
@@ -5488,6 +5803,298 @@
           "timeline_start"
         ],
         "title": "MoveClipCommand"
+      },
+      "NormalizationAuthorizationCreateRequest": {
+        "properties": {
+          "timeline_id": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]{0,127}$",
+            "title": "Timeline Id"
+          },
+          "expected_revision": {
+            "type": "integer",
+            "minimum": 1.0,
+            "title": "Expected Revision"
+          },
+          "purpose": {
+            "type": "string",
+            "enum": [
+              "preview",
+              "export"
+            ],
+            "title": "Purpose"
+          },
+          "allow_dynamic": {
+            "type": "boolean",
+            "title": "Allow Dynamic",
+            "default": false
+          },
+          "ack_scope_digest": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$",
+            "title": "Ack Scope Digest"
+          },
+          "idempotency_key": {
+            "type": "string",
+            "maxLength": 128,
+            "minLength": 1,
+            "title": "Idempotency Key"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "timeline_id",
+          "expected_revision",
+          "purpose",
+          "ack_scope_digest",
+          "idempotency_key"
+        ],
+        "title": "NormalizationAuthorizationCreateRequest"
+      },
+      "NormalizationAuthorizationResponse": {
+        "properties": {
+          "authorization_id": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]{0,127}$",
+            "title": "Authorization Id"
+          },
+          "status": {
+            "type": "string",
+            "const": "active",
+            "title": "Status"
+          },
+          "timeline_id": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]{0,127}$",
+            "title": "Timeline Id"
+          },
+          "base_revision": {
+            "type": "integer",
+            "minimum": 1.0,
+            "title": "Base Revision"
+          },
+          "timeline_ref": {
+            "$ref": "#/components/schemas/PlanRefResponse"
+          },
+          "purpose": {
+            "type": "string",
+            "enum": [
+              "preview",
+              "export"
+            ],
+            "title": "Purpose"
+          },
+          "expected_samples": {
+            "type": "integer",
+            "minimum": 1.0,
+            "title": "Expected Samples"
+          },
+          "allow_dynamic": {
+            "type": "boolean",
+            "title": "Allow Dynamic"
+          },
+          "overrides_protected_audio": {
+            "type": "boolean",
+            "title": "Overrides Protected Audio"
+          },
+          "affected_protected_clips": {
+            "items": {
+              "additionalProperties": true,
+              "type": "object"
+            },
+            "type": "array",
+            "title": "Affected Protected Clips"
+          },
+          "audio_master": {
+            "additionalProperties": true,
+            "type": "object",
+            "title": "Audio Master"
+          },
+          "preset_id": {
+            "type": "string",
+            "title": "Preset Id"
+          },
+          "algorithm_version": {
+            "type": "string",
+            "title": "Algorithm Version"
+          },
+          "scope_digest": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$",
+            "title": "Scope Digest"
+          },
+          "candidate_fingerprint": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$",
+            "title": "Candidate Fingerprint"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At"
+          },
+          "created": {
+            "type": "boolean",
+            "title": "Created"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "authorization_id",
+          "status",
+          "timeline_id",
+          "base_revision",
+          "timeline_ref",
+          "purpose",
+          "expected_samples",
+          "allow_dynamic",
+          "overrides_protected_audio",
+          "affected_protected_clips",
+          "audio_master",
+          "preset_id",
+          "algorithm_version",
+          "scope_digest",
+          "candidate_fingerprint",
+          "created_at",
+          "created"
+        ],
+        "title": "NormalizationAuthorizationResponse"
+      },
+      "NormalizationScopePreviewRequest": {
+        "properties": {
+          "timeline_id": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]{0,127}$",
+            "title": "Timeline Id"
+          },
+          "expected_revision": {
+            "type": "integer",
+            "minimum": 1.0,
+            "title": "Expected Revision"
+          },
+          "purpose": {
+            "type": "string",
+            "enum": [
+              "preview",
+              "export"
+            ],
+            "title": "Purpose"
+          },
+          "allow_dynamic": {
+            "type": "boolean",
+            "title": "Allow Dynamic",
+            "default": false
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "timeline_id",
+          "expected_revision",
+          "purpose"
+        ],
+        "title": "NormalizationScopePreviewRequest"
+      },
+      "NormalizationScopePreviewResponse": {
+        "properties": {
+          "timeline_id": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]{0,127}$",
+            "title": "Timeline Id"
+          },
+          "base_revision": {
+            "type": "integer",
+            "minimum": 1.0,
+            "title": "Base Revision"
+          },
+          "timeline_ref": {
+            "$ref": "#/components/schemas/PlanRefResponse"
+          },
+          "purpose": {
+            "type": "string",
+            "enum": [
+              "preview",
+              "export"
+            ],
+            "title": "Purpose"
+          },
+          "allow_dynamic": {
+            "type": "boolean",
+            "title": "Allow Dynamic"
+          },
+          "audio_master": {
+            "additionalProperties": true,
+            "type": "object",
+            "title": "Audio Master"
+          },
+          "expected_samples": {
+            "type": "integer",
+            "minimum": 1.0,
+            "title": "Expected Samples"
+          },
+          "overrides_protected_audio": {
+            "type": "boolean",
+            "title": "Overrides Protected Audio"
+          },
+          "affected_protected_clips": {
+            "items": {
+              "additionalProperties": true,
+              "type": "object"
+            },
+            "type": "array",
+            "title": "Affected Protected Clips"
+          },
+          "preset_id": {
+            "type": "string",
+            "title": "Preset Id"
+          },
+          "algorithm_version": {
+            "type": "string",
+            "title": "Algorithm Version"
+          },
+          "authorization_required": {
+            "type": "boolean",
+            "title": "Authorization Required"
+          },
+          "scope_digest": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$",
+            "title": "Scope Digest"
+          },
+          "candidate_fingerprint": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$",
+            "title": "Candidate Fingerprint"
+          },
+          "warnings": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Warnings"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "timeline_id",
+          "base_revision",
+          "timeline_ref",
+          "purpose",
+          "allow_dynamic",
+          "audio_master",
+          "expected_samples",
+          "overrides_protected_audio",
+          "affected_protected_clips",
+          "preset_id",
+          "algorithm_version",
+          "authorization_required",
+          "scope_digest",
+          "candidate_fingerprint"
+        ],
+        "title": "NormalizationScopePreviewResponse"
       },
       "PlanCommand": {
         "properties": {
@@ -6044,6 +6651,11 @@
             },
             "type": "array",
             "title": "Interpolations"
+          },
+          "normalization": {
+            "additionalProperties": true,
+            "type": "object",
+            "title": "Normalization"
           }
         },
         "additionalProperties": false,
@@ -6075,7 +6687,8 @@
               "transform",
               "volume",
               "fade_in",
-              "fade_out"
+              "fade_out",
+              "ducking"
             ],
             "title": "Registry Id"
           }
@@ -6289,6 +6902,30 @@
           "clip_id"
         ],
         "title": "SetAudioCommand"
+      },
+      "SetAudioMasterCommand": {
+        "properties": {
+          "type": {
+            "type": "string",
+            "const": "set_audio_master",
+            "title": "Type"
+          },
+          "normalization": {
+            "type": "string",
+            "enum": [
+              "off",
+              "normalize"
+            ],
+            "title": "Normalization"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "type",
+          "normalization"
+        ],
+        "title": "SetAudioMasterCommand"
       },
       "SetEffectCommand": {
         "properties": {
@@ -6844,6 +7481,18 @@
             "additionalProperties": true,
             "type": "object",
             "title": "Metadata"
+          },
+          "audio_master": {
+            "$ref": "#/components/schemas/AudioMaster"
+          },
+          "protected_properties": {
+            "items": {
+              "type": "string",
+              "const": "audio_master_policy"
+            },
+            "type": "array",
+            "maxItems": 1,
+            "title": "Protected Properties"
           }
         },
         "additionalProperties": false,
@@ -7136,6 +7785,9 @@
                   "$ref": "#/components/schemas/SetTransitionCommand"
                 },
                 {
+                  "$ref": "#/components/schemas/SetAudioMasterCommand"
+                },
+                {
                   "$ref": "#/components/schemas/UndoCommand"
                 },
                 {
@@ -7153,6 +7805,7 @@
                   "reorder_clip": "#/components/schemas/ReorderClipCommand",
                   "replace_clip": "#/components/schemas/ReplaceClipCommand",
                   "set_audio": "#/components/schemas/SetAudioCommand",
+                  "set_audio_master": "#/components/schemas/SetAudioMasterCommand",
                   "set_effect": "#/components/schemas/SetEffectCommand",
                   "set_keyframes": "#/components/schemas/SetKeyframesCommand",
                   "set_transition": "#/components/schemas/SetTransitionCommand",
@@ -7365,6 +8018,18 @@
             "maxLength": 128,
             "minLength": 1,
             "title": "Idempotency Key"
+          },
+          "normalization_authorization_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]{0,127}$"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Normalization Authorization Id"
           }
         },
         "additionalProperties": false,

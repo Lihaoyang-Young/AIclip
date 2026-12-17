@@ -29,6 +29,10 @@ import type {
   TimelineExportRequest,
   TimelineHistoryResponse,
   CommandPreview,
+  NormalizationAuthorizationCreateRequest,
+  NormalizationAuthorizationResponse,
+  NormalizationScopePreviewRequest,
+  NormalizationScopePreviewResponse,
 } from "./contracts";
 
 export type {
@@ -53,6 +57,10 @@ export type {
   TimelineCommandResponse,
   TimelineExportRequest,
   TimelineHistoryResponse,
+  NormalizationAuthorizationCreateRequest,
+  NormalizationAuthorizationResponse,
+  NormalizationScopePreviewRequest,
+  NormalizationScopePreviewResponse,
 } from "./contracts";
 export type AppMeta = paths["/api/meta"]["get"]["responses"][200]["content"]["application/json"];
 export type Health = paths["/api/health"]["get"]["responses"][200]["content"]["application/json"];
@@ -731,15 +739,54 @@ export async function getJob(projectId: string, jobId: string): Promise<Job> {
 export type EffectRegistry = {
   version: string;
   effects: { id: string; version: number; parameters: { properties: Record<string, {
-    default: number; minimum?: number; maximum?: number;
+    default: number | boolean; minimum?: number; maximum?: number;
   }> }; dynamic_properties: string[]; units: Record<string, string>; preview: string; renderer: string }[];
+  normalization?: Record<string, unknown>;
 };
 function isEffectRegistry(value: unknown): value is EffectRegistry {
   return (
     isRecord(value) && typeof value.version === "string" && Array.isArray(value.effects)
     && value.effects.every((e) => isRecord(e) && typeof e.id === "string" && isRecord(e.parameters)
       && isRecord(e.parameters.properties) && Array.isArray(e.dynamic_properties))
+    && (value.normalization === undefined || isRecord(value.normalization))
   );
+}
+
+function isNormalizationScopePreviewResponse(value: unknown): value is NormalizationScopePreviewResponse {
+  return isRecord(value) && typeof value.timeline_id === "string"
+    && typeof value.base_revision === "number" && Number.isInteger(value.base_revision)
+    && isPlanRef(value.timeline_ref) && (value.purpose === "preview" || value.purpose === "export")
+    && typeof value.allow_dynamic === "boolean" && typeof value.overrides_protected_audio === "boolean"
+    && Array.isArray(value.affected_protected_clips) && typeof value.scope_digest === "string"
+    && typeof value.candidate_fingerprint === "string" && Array.isArray(value.warnings);
+}
+
+function isNormalizationAuthorizationResponse(value: unknown): value is NormalizationAuthorizationResponse {
+  return isRecord(value) && typeof value.authorization_id === "string" && value.status === "active"
+    && typeof value.timeline_id === "string" && typeof value.base_revision === "number"
+    && isPlanRef(value.timeline_ref) && (value.purpose === "preview" || value.purpose === "export")
+    && typeof value.allow_dynamic === "boolean" && typeof value.overrides_protected_audio === "boolean"
+    && Array.isArray(value.affected_protected_clips) && typeof value.scope_digest === "string"
+    && typeof value.candidate_fingerprint === "string" && typeof value.created_at === "string"
+    && typeof value.created === "boolean";
+}
+
+export async function previewNormalizationScope(
+  projectId: string, input: NormalizationScopePreviewRequest,
+): Promise<NormalizationScopePreviewResponse> {
+  return await request(
+    `/api/projects/${encodeURIComponent(projectId)}/normalization-scope-previews`,
+    { method: "POST", body: input }, isNormalizationScopePreviewResponse,
+  ) as NormalizationScopePreviewResponse;
+}
+
+export async function createNormalizationAuthorization(
+  projectId: string, input: NormalizationAuthorizationCreateRequest,
+): Promise<NormalizationAuthorizationResponse> {
+  return await request(
+    `/api/projects/${encodeURIComponent(projectId)}/normalization-authorizations`,
+    { method: "POST", body: input, expectedStatuses: [200, 201] }, isNormalizationAuthorizationResponse,
+  ) as NormalizationAuthorizationResponse;
 }
 export function workspaceEffectRegistry(workspace: Workspace): EffectRegistry | null {
   return isEffectRegistry(workspace.effect_registry) ? workspace.effect_registry : null;

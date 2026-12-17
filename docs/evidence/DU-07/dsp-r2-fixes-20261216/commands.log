@@ -1,0 +1,65 @@
+# DU07 DSP R2 repair commands — Windows 2026-12-16
+# cwd: C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-recovery-du07-r2fix-20261216
+# PY = C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-phase3-du05\.venv\Scripts\python.exe
+# E = docs/evidence/DU-07/dsp-r2-fixes-20261216
+# PYTHONUTF8=1; PYTHONPATH=<repair worktree>. All tests serial, no install/push.
+
+# Resume confirmation
+git status --short; git rev-parse HEAD; git branch --show-current
+# HEAD d5cec27c1665fed445568cea017f9746da56e214, clean; read PAUSED.md/contract-r2.md.
+# Previous session retained:
+# - baseline original test_extra.py copy loaded actual repair module: 8 failed / 14 passed, 35.76s.
+# - canonical attachments: 7 Git blobs at source 257421d mapped by a5bdf918 verified;
+#   docs-only commit 0f9d0e7. Original links failure and fixed local checker preserved.
+
+# First resumed strict run on WIP; no evidence output env
+PY -m pytest -q tests/p3/test_du07_dsp_r2_fixes.py --basetemp=runtime/dsp-r2-fixes-20261216/strict-01 --junitxml=E/strict-01.xml
+# 68 passed, 97.70s.
+$env:AICLIP_DSP_R2_EXTRA_RECORDS='fixed-extra-02-records'
+PY -m pytest -q E/test_extra.py --basetemp=runtime/dsp-r2-fixes-20261216/fixed-extra-02 --junitxml=E/fixed-extra-02.xml
+# 22 passed, 35.43s. Earlier fixed-extra-01 was intermediate WIP only.
+
+# Resolver path polish: abspath relative refs, workdir error typed; added relative test.
+# First two focused tests fail on fixture path lacking '..', retained:
+PY -m pytest -q tests/p3/test_du07_dsp_r2_fixes.py -k 'relative_reference or r005_reader_ or r005_mid_hash' --basetemp=runtime/dsp-r2-fixes-20261216/focused-01 --junitxml=E/focused-01.xml
+# 6 passed, 1 failed (assert '..' in relative).
+PY -m pytest -q tests/p3/test_du07_dsp_r2_fixes.py -k 'relative_reference' --basetemp=runtime/dsp-r2-fixes-20261216/focused-02 --junitxml=E/focused-02.xml
+# 1 failed (fixture still sibling-from-parent path).
+PY -m pytest -q tests/p3/test_du07_dsp_r2_fixes.py -k 'relative_reference' --basetemp=runtime/dsp-r2-fixes-20261216/focused-03 --junitxml=E/focused-03.xml
+# 1 passed, 3.30s.
+
+git diff --check
+git add server/audio_dsp.py tests/p3/test_du07_dsp_r2_fixes.py E/contract-r2.md
+git commit -m "fix: harden DU07 DSP path ownership and pair reference reads"
+# product implementation 1f679cd1d8d1f6366cfbb9eadec70f39d595995f (not final: test teardown fix next).
+
+# FIRST FULL CUMULATIVE at 1f679cd; records env set:
+# AICLIP_DSP_FIX_EVIDENCE=E/final-01-records; AICLIP_DSP_R2_EXTRA_RECORDS='final-01-r2-records'
+PY -m pytest -q tests/p3/test_du07_dsp_helpers.py tests/p3/test_du07_dsp_normalize.py tests/p3/test_du07_dsp_review_fixes.py docs/evidence/DU-07/dsp-review-fixes-20261216/test_reviewer_v2.py E/test_extra.py tests/p3/test_du07_dsp_r2_fixes.py --basetemp=runtime/dsp-r2-fixes-20261216/final-01 --junitxml=E/final-01.xml
+# 245 passed, 2 skipped, 1 teardown ERROR, 714.15s.
+# All tests assertions passed; relative test monkeypatch.chdir left cwd sibling,
+# then capture_commands teardown could not write relative E/final-01-records.
+# Retained; not counted final green.
+
+# Test-only fix: restore cwd in try/finally, no assertion change.
+# AICLIP_DSP_FIX_EVIDENCE=E/focused-04-records
+PY -m pytest -q tests/p3/test_du07_dsp_r2_fixes.py -k 'relative_reference' --basetemp=runtime/dsp-r2-fixes-20261216/focused-04 --junitxml=E/focused-04.xml
+# 1 passed, 3.35s.
+git add tests/p3/test_du07_dsp_r2_fixes.py
+git commit -m "test: restore cwd before evidence teardown in R2 reader test"
+# FINAL fixed product/tests SHA 163a5031da54806b245a981f00817168b1c24e8c;
+# server/audio_dsp.py identical to 1f679cd.
+
+# FINAL FIXED-SHA FULL CUMULATIVE:
+# AICLIP_DSP_FIX_EVIDENCE=E/final-02-records
+# AICLIP_DSP_R2_EXTRA_RECORDS='final-02-r2-records'
+PY -m pytest -q tests/p3/test_du07_dsp_helpers.py tests/p3/test_du07_dsp_normalize.py tests/p3/test_du07_dsp_review_fixes.py docs/evidence/DU-07/dsp-review-fixes-20261216/test_reviewer_v2.py docs/evidence/DU-07/dsp-r2-fixes-20261216/test_extra.py tests/p3/test_du07_dsp_r2_fixes.py --basetemp=runtime/dsp-r2-fixes-20261216/final-02 --junitxml=E/final-02.xml
+# 245 passed, 2 skipped, 677.74s, exit 0.
+
+PY scripts/check_phase3.py
+# exit 0; output E/docs-check-final-01.log. Local Git link/tag/blob/requirements check passed.
+PY E/audit_r2_fixes.py
+# final-audit.json/log: 6+36+81+31+22+69 passed, 2 original symlink skips;
+# 328 strict JSON records; 3435 reaped child-command records (not all unique processes);
+# original R2 files/script exact; 7 canonical blobs exact; fixed product/tests unchanged.
+# 843 synthetic media / 630911567 B only in gitignored final-02 basetemp.

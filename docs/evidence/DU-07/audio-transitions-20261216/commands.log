@@ -1,0 +1,76 @@
+# DU-07 R030 product slice commands — Windows 2026-12-16
+# cwd: C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-du07-product-20261216
+# PY = C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-phase3-du05\.venv\Scripts\python.exe
+# E = docs/evidence/DU-07/audio-transitions-20261216
+# PYTHONUTF8=1; PYTHONPATH=<product worktree>. No new install/push/merge/Provider.
+
+# Entry verification: clean feat/phase3-du07-product-20261216 @ 5f581589...
+git status --short; git rev-parse HEAD; git branch --show-current
+
+# D1 frozen before implementation
+git add $E/contract.md
+git commit -m "docs: freeze DU07 R030 audio transitions D1 contract"   # 7b5d931...
+New-Item -ItemType Directory -Force runtime/du07-product-20261216
+PY -m pytest -q tests/p3/test_du07.py --basetemp=runtime/du07-product-20261216/red-01
+# red-01.log: setup errors 6 because basetemp parent absent (not feature red).
+PY -m pytest -q tests/p3/test_du07.py --basetemp=runtime/du07-product-20261216/red-02 --junitxml=$E/red-02.xml
+# red-02.log: 5 failed, 1 passed, 18.84s. Red = audio fade rejected 422 effect_track_mismatch;
+# J/L current move/trim already worked and serves regression.
+PY -m pytest -q tests/p3/test_du07.py --basetemp=runtime/du07-product-20261216/green-01 --junitxml=$E/green-01.xml
+# green-01.log: 3 failed, 3 passed, 29.27s. Found real audio track tail truncated to 3.5s vs
+# timeline 4s; fixed _mux apad to full timeline; also two test expectation fixes later.
+PY -m pytest -q tests/p3/test_du07.py --basetemp=runtime/du07-product-20261216/green-02 --junitxml=$E/green-02.xml
+# green-02.log: 1 failed, 5 passed, 30.42s (test schema expectation wrong; fixed test).
+PY -m pytest -q tests/p3/test_du07.py --basetemp=runtime/du07-product-20261216/green-03 --junitxml=$E/green-03.xml
+# green-03.log: 6 passed, 29.86s.
+
+# Reuse matching existing local node_modules (package.json/package-lock byte-identical
+# to AIclip-recovery-du06-integrated-20261216/web); junction only, no install.
+cmd /c mklink /J "web\node_modules" "...\AIclip-recovery-du06-integrated-20261216\web\node_modules"
+# cwd web:
+npm run typecheck > $E/typecheck-01.log                 # passed
+npx vitest run src/effects.test.ts src/components/TimelineEditor.du07.test.tsx src/components/TimelinePreview.test.tsx src/components/RenderedPreview.test.tsx
+# web-targeted-01.log: 2 failed, 21 passed (duplicate render in test); cleanup added.
+# web-targeted-02.log: 4 files / 23 tests passed, 4.95s.
+npm run check > $E/web-check-01.log
+# web-check-01.log: 1 failed new effects unit expectation (volume keyframe overrides static param);
+# test corrected to existing DU06 semantics (Clip.volume handles static); no product change.
+npm run check > $E/web-check-02.log
+# web-check-02.log: 17 test files / 95 tests passed, typecheck/build passed.
+
+# Pre-freeze impacted backend
+PY -m pytest -q tests/p3/test_du07.py tests/p3/test_du06_media.py tests/p3/test_du06_contract.py tests/p3/test_du06_boundaries.py --basetemp=runtime/du07-product-20261216/impacted-01 --junitxml=$E/impacted-01.xml
+# impacted-01.log: 34 passed, 99.24s.
+
+# First E2E: preferred free ports checked first (18004 occupied by unrelated PID 32452,
+# untouched). PATH prepended with DU05 venv Scripts so worker uses existing Python.
+$env:AICLIP_E2E_WEB_PORT=15673; $env:AICLIP_E2E_API_PORT=18602; $env:AICLIP_E2E_PROVIDER_PORT=19691
+$env:AICLIP_DU07_E2E_MEDIA_DIR=<root>\runtime\du07-product-20261216\e2e-media-01
+npx playwright test e2e/du07.spec.ts --reporter=list
+# e2e-01.log: GUI/flow/preview/export passed until test metric counted PCM sample length diff
+# as amplitude max diff; actual common PCM amplitude diff verified 0.0. Fixed metric only.
+# e2e-02: media dir root/runtime/.../e2e-media-02 -> 1 passed, 31.6s.
+# Added metrics JSON/screenshot writes for durable evidence (test only).
+
+# Freeze product/tests SHA
+git diff --check
+git add server/agent.py server/timeline.py server/timeline_render.py web/src/... tests/p3/test_du07.py web/e2e/du07.spec.ts $E/contract.md $E/*.log/... (unique red/green/web/e2e logs)
+git commit -m "feat(du07): execute R030 audio fades crossfades and J-L cuts"
+# FINAL PRODUCT/TEST SHA b795f981b4bfaabf66132a4c2a4c0d72882c16c1
+
+# FINAL fixed-SHA cumulative backend (unique basetemp/evidence names)
+PY -m pytest -q tests/p3/test_du07.py tests/p3/test_du06.py tests/p3/test_du06_media.py tests/p3/test_du06_contract.py tests/p3/test_du06_boundaries.py tests/p3/test_du06_recovery.py tests/p3/test_du04_contract_fixes.py tests/p3/test_du05_contract.py tests/p3/test_du05_boundaries.py tests/p3/test_du05.py --basetemp=runtime/du07-product-20261216/final-backend-01 --junitxml=$E/final-backend-01.xml
+# final-backend-01.log: 66 passed, 156.14s (1 deprecation warning).
+
+# FINAL fixed-SHA E2E (root runtime media dir e2e-media-03; ports verified free)
+$env:AICLIP_DU07_E2E_MEDIA_DIR=<root>\runtime\du07-product-20261216\e2e-media-03
+npx playwright test e2e/du07.spec.ts --reporter=list
+# e2e-03.log: 1 passed, 31.8s (test 11.3s), 640x360 150f 5.000s preview and
+# 1280x720 150f 5.000s final; common decoded PCM max abs diff 0.0; start/mid/end RMS;
+# undo restores positions/fade_in and preserves old artifact.
+
+PY scripts/export_openapi.py --check > $E/openapi-check-01.log   # CHECK OK paths=29
+PY scripts/check_phase3.py > $E/docs-check-01.log               # passed
+# Evidence copies/hashes in media-manifest.json + backend-runtime-media-hashes.json;
+# all generated media remains gitignored runtime, not committed.
+# Independent Reviewer not run; human listening/HC not run; R031 not enabled.

@@ -1,0 +1,205 @@
+{
+  "fixed_product_tests_sha": "d7b6123b649088c85ee61be553bb4396b7ce45b4",
+  "audit_head": "d7b6123b649088c85ee61be553bb4396b7ce45b4",
+  "tests": {
+    "test_du07_dsp_helpers:passed": 6,
+    "test_du07_dsp_normalize:passed": 36,
+    "test_du07_dsp_review_fixes:passed": 81,
+    "test_reviewer_v2:passed": 31,
+    "test_reviewer_v2:skipped": 2
+  },
+  "failures": [],
+  "skips": [
+    {
+      "case": {
+        "classname": "docs.evidence.DU-07.dsp-review-fixes-20261216.test_reviewer_v2",
+        "name": "test_initial_output_symlink_is_rejected",
+        "time": "0.103"
+      },
+      "reason": {
+        "type": "pytest.skip",
+        "message": "OS does not permit symlink creation in this environment"
+      }
+    },
+    {
+      "case": {
+        "classname": "docs.evidence.DU-07.dsp-review-fixes-20261216.test_reviewer_v2",
+        "name": "test_parent_retarget_before_publication_cannot_write_outside_workdir",
+        "time": "0.096"
+      },
+      "reason": {
+        "type": "pytest.skip",
+        "message": "OS does not permit symlink creation in this environment"
+      }
+    }
+  ],
+  "strictly_parsed_json_count": 177,
+  "command_records_children": 1694,
+  "original_scripts": [
+    {
+      "name": "test_independent.py",
+      "sha256": "bd02ce498c283ec9fe94ba08d8fdefd999432abd135a442e911a74761908ad6a",
+      "unchanged_original_bytes": true
+    },
+    {
+      "name": "test_followup.py",
+      "sha256": "906c124db987dc5060c7998d7ee09580bd3e49f280fd00d7c7c57c490369d13c",
+      "unchanged_original_bytes": true
+    }
+  ],
+  "media_count": 452,
+  "synthetic_media_total_bytes": 571605992,
+  "resource_runs": [
+    {
+      "seconds": 1,
+      "wall_seconds": 1.5147640999930445,
+      "sample_count": 39,
+      "parent_rss_peak": 95719424,
+      "children_rss_peak": 48013312,
+      "combined_rss_peak": 143679488,
+      "workdir_bytes_peak": 784886,
+      "independent": {
+        "wav": {
+          "input_i": "-15.95",
+          "input_tp": "-15.26",
+          "input_lra": "0.00",
+          "input_thresh": "-25.95",
+          "output_i": "-16.05",
+          "output_tp": "-15.31",
+          "output_lra": "0.00",
+          "output_thresh": "-26.05",
+          "normalization_type": "linear",
+          "target_offset": "0.05"
+        },
+        "mov": {
+          "input_i": "-15.95",
+          "input_tp": "-15.18",
+          "input_lra": "0.00",
+          "input_thresh": "-25.95",
+          "output_i": "-16.05",
+          "output_tp": "-15.23",
+          "output_lra": "0.00",
+          "output_thresh": "-26.05",
+          "normalization_type": "linear",
+          "target_offset": "0.05"
+        }
+      },
+      "actual_2h_test": false,
+      "resource": {
+        "estimated_peak_bytes": 886140,
+        "quota_bytes": 8589934592,
+        "workdir_existing_bytes_before": 0,
+        "disk_free_bytes_checked": 118260133888,
+        "disk_reserve_bytes": 33554432,
+        "observed_staging_bytes_peak": 784886,
+        "observed_staging_files_peak": 3,
+        "snapshot_bytes": 384092,
+        "max_input_bytes": 8589934592,
+        "max_manifest_bytes": 16384,
+        "hard_write_policy": "checked_before_each_write"
+      }
+    },
+    {
+      "seconds": 180,
+      "wall_seconds": 82.69241769998916,
+      "sample_count": 2007,
+      "parent_rss_peak": 97603584,
+      "children_rss_peak": 64970752,
+      "combined_rss_peak": 159903744,
+      "workdir_bytes_peak": 142586029,
+      "independent": {
+        "wav": {
+          "input_i": "-15.95",
+          "input_tp": "-15.26",
+          "input_lra": "0.00",
+          "input_thresh": "-25.95",
+          "output_i": "-16.05",
+          "output_tp": "-15.28",
+          "output_lra": "0.00",
+          "output_thresh": "-26.05",
+          "normalization_type": "dynamic",
+          "target_offset": "0.05"
+        },
+        "mov": {
+          "input_i": "-15.95",
+          "input_tp": "-15.18",
+          "input_lra": "0.00",
+          "input_thresh": "-25.95",
+          "output_i": "-16.05",
+          "output_tp": "-15.20",
+          "output_lra": "0.00",
+          "output_thresh": "-26.05",
+          "normalization_type": "dynamic",
+          "target_offset": "0.05"
+        }
+      },
+      "actual_2h_test": false,
+      "resource": {
+        "estimated_peak_bytes": 144802140,
+        "quota_bytes": 8589934592,
+        "workdir_existing_bytes_before": 0,
+        "disk_free_bytes_checked": 118083465216,
+        "disk_reserve_bytes": 33554432,
+        "observed_staging_bytes_peak": 142585652,
+        "observed_staging_files_peak": 3,
+        "snapshot_bytes": 69120092,
+        "max_input_bytes": 8589934592,
+        "max_manifest_bytes": 16384,
+        "hard_write_policy": "checked_before_each_write"
+      }
+    },
+    {
+      "seconds": 30,
+      "wall_seconds": 16.135511600004975,
+      "sample_count": 394,
+      "parent_rss_peak": 95641600,
+      "children_rss_peak": 67301376,
+      "combined_rss_peak": 162750464,
+      "workdir_bytes_peak": 23758074,
+      "independent": {
+        "wav": {
+          "input_i": "-15.95",
+          "input_tp": "-15.26",
+          "input_lra": "0.00",
+          "input_thresh": "-25.95",
+          "output_i": "-16.05",
+          "output_tp": "-15.28",
+          "output_lra": "0.00",
+          "output_thresh": "-26.05",
+          "normalization_type": "dynamic",
+          "target_offset": "0.05"
+        },
+        "mov": {
+          "input_i": "-15.95",
+          "input_tp": "-15.18",
+          "input_lra": "0.00",
+          "input_thresh": "-25.95",
+          "output_i": "-16.05",
+          "output_tp": "-15.20",
+          "output_lra": "0.00",
+          "output_thresh": "-26.05",
+          "normalization_type": "dynamic",
+          "target_offset": "0.05"
+        }
+      },
+      "actual_2h_test": false,
+      "resource": {
+        "estimated_peak_bytes": 24202140,
+        "quota_bytes": 8589934592,
+        "workdir_existing_bytes_before": 0,
+        "disk_free_bytes_checked": 118235713536,
+        "disk_reserve_bytes": 33554432,
+        "observed_staging_bytes_peak": 23757698,
+        "observed_staging_files_peak": 3,
+        "snapshot_bytes": 11520092,
+        "max_input_bytes": 8589934592,
+        "max_manifest_bytes": 16384,
+        "hard_write_policy": "checked_before_each_write"
+      }
+    }
+  ],
+  "independent_R2": "not_run",
+  "human_HC": "deferred_not_passed",
+  "two_hour_run": "not_run",
+  "product_AT": "not_run"
+}

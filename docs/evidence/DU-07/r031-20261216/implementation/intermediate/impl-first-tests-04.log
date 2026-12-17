@@ -1,0 +1,59 @@
+F                                                                        [100%]
+================================== FAILURES ===================================
+_ test_r031_normalization_linear_final_export_preview_aac_copy_and_dsp_audit __
+
+tmp_path = WindowsPath('C:/Users/lpp/AppData/Local/Temp/opencode/AIclip-du07-r031-20261216/runtime/r031-20261216/impl-first-tests-04/test_r031_normalization_linear0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x00000256C23AA3F0>
+
+    def test_r031_normalization_linear_final_export_preview_aac_copy_and_dsp_audit(tmp_path, monkeypatch):
+        with AgentProvider() as provider:
+            app, client, worker, pid, _assets, current = _prepare_stack(
+                tmp_path, monkeypatch, provider, name="R031Linear", videos=0,
+            )
+            with client:
+                video = _upload(
+                    client, pid, _video_only(tmp_path / "video.mp4", seconds=5.0),
+                    _project_get(client, pid)["project_revision"], key="upload-video",
+                )
+                audio = _upload(
+                    client, pid, _linear_mix_wav(tmp_path / "linear.wav", seconds=5.0),
+                    _project_get(client, pid)["project_revision"], media_type="audio", key="upload-audio",
+                )
+                current = _add(client, pid, current, video, key="add-video")
+                current = _add(client, pid, current, audio, track="audio-music", key="add-audio")
+                current = _command(client, pid, current, [
+                    {"type": "set_audio_master", "normalization": "normalize"},
+                ], key="normalize-on")
+                assert current["timeline"]["audio_master"] == {"normalization": "normalize"}
+                assert "audio_master_policy" in current["timeline"]["protected_properties"]
+                preview_resp = client.post(
+                    f"/api/projects/{pid}/preview-jobs",
+                    json={"timeline_id": current["timeline"]["id"],
+                          "expected_revision": current["timeline"]["revision"],
+                          "idempotency_key": "preview-linear"},
+                    headers=_csrf(client),
+                )
+                assert preview_resp.status_code == 202, preview_resp.text
+                export = _export(client, pid, current, key="export-linear")
+                # Worker renders queued jobs in creation order.
+                assert worker.run_once() and worker.run_once()
+                state = _workspace(client, pid)
+                preview_job = _job_by_id(state, preview_resp.json()["job"]["job_id"])
+                export_job = _job_by_id(state, export["job"]["job_id"])
+>               assert preview_job["status"] == "succeeded", preview_job
+E               AssertionError: {'job_id': 'f0a57dadc6a04cc4b24333f76e921990', 'project_id': 'f1d586f5-7503-4e07-b9de-70bb11305f70', 'type': 'timeline_preview', 'status': 'failed', ...}
+E               assert 'failed' == 'succeeded'
+E                 
+E                 - succeeded
+E                 + failed
+
+tests\p3\test_du07_r031.py:352: AssertionError
+============================== warnings summary ===============================
+..\AIclip-phase3-du05\.venv\Lib\site-packages\fastapi\testclient.py:1
+  C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-phase3-du05\.venv\Lib\site-packages\fastapi\testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.
+    from starlette.testclient import TestClient as TestClient  # noqa
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ===========================
+FAILED tests/p3/test_du07_r031.py::test_r031_normalization_linear_final_export_preview_aac_copy_and_dsp_audit
+1 failed, 1 warning in 8.08s

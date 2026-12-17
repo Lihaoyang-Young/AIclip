@@ -1132,6 +1132,8 @@ def test_openapi_exposes_du06_routes_and_unknown_api_error_shape(app: Any) -> No
         "/api/effects",
         "/api/projects/{project_id}/agent-tasks",
         "/api/projects/{project_id}/authorizations",
+        "/api/projects/{project_id}/normalization-authorizations",
+        "/api/projects/{project_id}/normalization-scope-previews",
         "/api/projects/{project_id}/export-jobs",
         "/api/projects/{project_id}/subtitle-recovery-jobs",
         # DU-09 extends the cumulative contract. Keep this a closed route set

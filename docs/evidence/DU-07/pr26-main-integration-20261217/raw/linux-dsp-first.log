@@ -1,0 +1,460 @@
+..............................................FFFF...................... [ 37%]
+..FF..........................................FE.FFF.........F.F........ [ 74%]
+.................................................                        [100%]
+==================================== ERRORS ====================================
+_ ERROR at teardown of test_interprocess_guard_rejects_writers_and_recovers_after_process_death _
+
+request = <SubRequest 'capture_commands' for <Function test_interprocess_guard_rejects_writers_and_recovers_after_process_death>>
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x731f0f9fcd70>
+
+    @pytest.fixture(autouse=True)
+    def capture_commands(request, monkeypatch):
+        popen = subprocess.Popen
+        children = []
+    
+        def track(*args, **kwargs):
+            child = popen(*args, **kwargs)
+            children.append((args[0] if args else kwargs["args"], child))
+            return child
+    
+        monkeypatch.setattr(subprocess, "Popen", track)
+        yield
+        emit("commands-" + request.node.name,
+             children=[dict(argv=[str(t) for t in argv], pid=child.pid, rc=child.poll())
+                       for argv, child in children])
+>       assert all(child.poll() is not None for _, child in children)
+E       assert False
+E        +  where False = all(<generator object capture_commands.<locals>.<genexpr> at 0x731f0f892ea0>)
+
+tests/p3/test_du07_dsp_review_fixes.py:56: AssertionError
+=================================== FAILURES ===================================
+___________ test_r001_real_second_new_destination_sharing_violation ____________
+
+published = (PosixPath('/home/lpp/pr26-linux-dsp-first-tmp/test_r001_real_second_new_dest0/input.wav'), PosixPath('/home/lpp/pr26-...63c13b5aa387f31e67f3b0a5f50d458cd6bfb2bc037ca296', 'bbd1159a5c6c138279fd284863cfd48b37496bb5cb6fc57e737cd2f6326c44b5'))
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x731f104e1450>
+
+    def test_r001_real_second_new_destination_sharing_violation(published, monkeypatch):
+        source, work, old, _, _ = published
+        original = os.replace
+        handles, faults = [], []
+    
+        def replace(src, dst):
+            destination = Path(dst)
+            if destination.name == "pcm.wav":
+                original(src, dst)
+                second = destination.with_name("aac.m4a")
+                second.write_bytes(b"locked-unpublished-destination")
+                handles.append(second.open("rb"))  # Actual Windows deny-delete handle.
+                return
+            try:
+                return original(src, dst)
+            except OSError as exc:
+                faults.append(dict(winerror=getattr(exc, "winerror", None), errno=exc.errno))
+                raise
+    
+        monkeypatch.setattr(dsp.os, "replace", replace)
+        try:
+>           with pytest.raises(dsp.AudioDspError) as raised:
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           Failed: DID NOT RAISE AudioDspError
+
+tests/p3/test_du07_dsp_review_fixes.py:146: Failed
+____________ test_r001_real_first_new_destination_sharing_violation ____________
+
+published = (PosixPath('/home/lpp/pr26-linux-dsp-first-tmp/test_r001_real_first_new_desti0/input.wav'), PosixPath('/home/lpp/pr26-...63c13b5aa387f31e67f3b0a5f50d458cd6bfb2bc037ca296', 'bbd1159a5c6c138279fd284863cfd48b37496bb5cb6fc57e737cd2f6326c44b5'))
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x731f106be6c0>
+
+    def test_r001_real_first_new_destination_sharing_violation(published, monkeypatch):
+        source, work, old, _, _ = published
+        original = os.replace
+        handles, faults = [], []
+    
+        def replace(src, dst):
+            destination = Path(dst)
+            if destination.name == "pcm.wav":
+                destination.write_bytes(b"locked-unpublished-first-destination")
+                handles.append(destination.open("rb"))
+            try:
+                return original(src, dst)
+            except OSError as exc:
+                faults.append(exc.winerror)
+                raise
+    
+        monkeypatch.setattr(dsp.os, "replace", replace)
+        try:
+>           with pytest.raises(dsp.AudioDspError) as raised:
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           Failed: DID NOT RAISE AudioDspError
+
+tests/p3/test_du07_dsp_review_fixes.py:178: Failed
+_ test_r001_actual_reference_permission_failure_preserves_consumable_pair[lock] _
+
+published = (PosixPath('/home/lpp/pr26-linux-dsp-first-tmp/test_r001_actual_reference_per0/input.wav'), PosixPath('/home/lpp/pr26-...63c13b5aa387f31e67f3b0a5f50d458cd6bfb2bc037ca296', 'bbd1159a5c6c138279fd284863cfd48b37496bb5cb6fc57e737cd2f6326c44b5'))
+fault = 'lock'
+
+    @pytest.mark.parametrize("fault", ["lock", "readonly"])
+    def test_r001_actual_reference_permission_failure_preserves_consumable_pair(published, fault):
+        source, work, old, _, _ = published
+        handle = None
+        try:
+            if fault == "lock":
+                handle = old.pair_manifest.open("rb")
+            else:
+                old.pair_manifest.chmod(stat.S_IREAD)
+>           with pytest.raises(dsp.AudioDspError) as raised:
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           Failed: DID NOT RAISE AudioDspError
+
+tests/p3/test_du07_dsp_review_fixes.py:198: Failed
+_ test_r001_actual_reference_permission_failure_preserves_consumable_pair[readonly] _
+
+published = (PosixPath('/home/lpp/pr26-linux-dsp-first-tmp/test_r001_actual_reference_per1/input.wav'), PosixPath('/home/lpp/pr26-...63c13b5aa387f31e67f3b0a5f50d458cd6bfb2bc037ca296', 'bbd1159a5c6c138279fd284863cfd48b37496bb5cb6fc57e737cd2f6326c44b5'))
+fault = 'readonly'
+
+    @pytest.mark.parametrize("fault", ["lock", "readonly"])
+    def test_r001_actual_reference_permission_failure_preserves_consumable_pair(published, fault):
+        source, work, old, _, _ = published
+        handle = None
+        try:
+            if fault == "lock":
+                handle = old.pair_manifest.open("rb")
+            else:
+                old.pair_manifest.chmod(stat.S_IREAD)
+>           with pytest.raises(dsp.AudioDspError) as raised:
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           Failed: DID NOT RAISE AudioDspError
+
+tests/p3/test_du07_dsp_review_fixes.py:198: Failed
+____ test_r002_real_source_commit_fence_blocks_last_syscall_window[replace] ____
+
+published = (PosixPath('/home/lpp/pr26-linux-dsp-first-tmp/test_r002_real_source_commit_f0/input.wav'), PosixPath('/home/lpp/pr26-...63c13b5aa387f31e67f3b0a5f50d458cd6bfb2bc037ca296', 'bbd1159a5c6c138279fd284863cfd48b37496bb5cb6fc57e737cd2f6326c44b5'))
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x731f0f660750>
+mutation = 'replace'
+
+    @pytest.mark.parametrize("mutation", ["replace", "inplace"])
+    def test_r002_real_source_commit_fence_blocks_last_syscall_window(published, monkeypatch, mutation):
+        source, work, old, _, _ = published
+        replacement = make(source.with_name("racing-source.wav"), expr="0.1*sin(2*PI*1000*t)")
+        previous = sha(source)
+        replace = os.replace
+        faults = []
+    
+        def race(src, dst):
+            if Path(dst) == old.pair_manifest:
+                try:
+                    if mutation == "replace":
+                        replace(replacement, source)
+                    else:
+                        with source.open("r+b") as handle:
+                            handle.seek(4096)
+                            handle.write(b"\0" * 4096)
+                except OSError as exc:
+                    faults.append(dict(winerror=exc.winerror, errno=exc.errno, type=type(exc).__name__))
+                    raise
+                pytest.fail("source write must be fenced until the atomic reference switch")
+            return replace(src, dst)
+    
+        monkeypatch.setattr(dsp.os, "replace", race)
+        with pytest.raises(dsp.AudioDspError) as raised:
+>           dsp.normalize_audio(source, work, CONFIG)
+
+tests/p3/test_du07_dsp_review_fixes.py:448: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+server/audio_dsp.py:3032: in normalize_audio
+    return _publish_pair(ctx, last_slot_pcm, last_slot_aac, output_pcm, output_aac)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+server/audio_dsp.py:2344: in _publish_pair
+    os.replace(temporary_reference, reference)  # THE linearization point.
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+src = PosixPath('/home/lpp/pr26-linux-dsp-first-tmp/test_r002_real_source_commit_f0/work/.audio-ref-b8964dcb0c7543478fabcc24676d6730')
+dst = PosixPath('/home/lpp/pr26-linux-dsp-first-tmp/test_r002_real_source_commit_f0/work/normalized.wav.pair.json')
+
+    def race(src, dst):
+        if Path(dst) == old.pair_manifest:
+            try:
+                if mutation == "replace":
+                    replace(replacement, source)
+                else:
+                    with source.open("r+b") as handle:
+                        handle.seek(4096)
+                        handle.write(b"\0" * 4096)
+            except OSError as exc:
+                faults.append(dict(winerror=exc.winerror, errno=exc.errno, type=type(exc).__name__))
+                raise
+>           pytest.fail("source write must be fenced until the atomic reference switch")
+E           Failed: source write must be fenced until the atomic reference switch
+
+tests/p3/test_du07_dsp_review_fixes.py:443: Failed
+____ test_r002_real_source_commit_fence_blocks_last_syscall_window[inplace] ____
+
+published = (PosixPath('/home/lpp/pr26-linux-dsp-first-tmp/test_r002_real_source_commit_f1/input.wav'), PosixPath('/home/lpp/pr26-...63c13b5aa387f31e67f3b0a5f50d458cd6bfb2bc037ca296', 'bbd1159a5c6c138279fd284863cfd48b37496bb5cb6fc57e737cd2f6326c44b5'))
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x731f0f9196a0>
+mutation = 'inplace'
+
+    @pytest.mark.parametrize("mutation", ["replace", "inplace"])
+    def test_r002_real_source_commit_fence_blocks_last_syscall_window(published, monkeypatch, mutation):
+        source, work, old, _, _ = published
+        replacement = make(source.with_name("racing-source.wav"), expr="0.1*sin(2*PI*1000*t)")
+        previous = sha(source)
+        replace = os.replace
+        faults = []
+    
+        def race(src, dst):
+            if Path(dst) == old.pair_manifest:
+                try:
+                    if mutation == "replace":
+                        replace(replacement, source)
+                    else:
+                        with source.open("r+b") as handle:
+                            handle.seek(4096)
+                            handle.write(b"\0" * 4096)
+                except OSError as exc:
+                    faults.append(dict(winerror=exc.winerror, errno=exc.errno, type=type(exc).__name__))
+                    raise
+                pytest.fail("source write must be fenced until the atomic reference switch")
+            return replace(src, dst)
+    
+        monkeypatch.setattr(dsp.os, "replace", race)
+        with pytest.raises(dsp.AudioDspError) as raised:
+>           dsp.normalize_audio(source, work, CONFIG)
+
+tests/p3/test_du07_dsp_review_fixes.py:448: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+server/audio_dsp.py:3032: in normalize_audio
+    return _publish_pair(ctx, last_slot_pcm, last_slot_aac, output_pcm, output_aac)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+server/audio_dsp.py:2344: in _publish_pair
+    os.replace(temporary_reference, reference)  # THE linearization point.
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+src = PosixPath('/home/lpp/pr26-linux-dsp-first-tmp/test_r002_real_source_commit_f1/work/.audio-ref-4f0dd8b77c8b4727bd0b65c54a59b4f7')
+dst = PosixPath('/home/lpp/pr26-linux-dsp-first-tmp/test_r002_real_source_commit_f1/work/normalized.wav.pair.json')
+
+    def race(src, dst):
+        if Path(dst) == old.pair_manifest:
+            try:
+                if mutation == "replace":
+                    replace(replacement, source)
+                else:
+                    with source.open("r+b") as handle:
+                        handle.seek(4096)
+                        handle.write(b"\0" * 4096)
+            except OSError as exc:
+                faults.append(dict(winerror=exc.winerror, errno=exc.errno, type=type(exc).__name__))
+                raise
+>           pytest.fail("source write must be fenced until the atomic reference switch")
+E           Failed: source write must be fenced until the atomic reference switch
+
+tests/p3/test_du07_dsp_review_fixes.py:443: Failed
+___ test_interprocess_guard_rejects_writers_and_recovers_after_process_death ___
+
+case = (PosixPath('/home/lpp/pr26-linux-dsp-first-tmp/test_interprocess_guard_reject0/input.wav'), PosixPath('/home/lpp/pr26-linux-dsp-first-tmp/test_interprocess_guard_reject0/work'))
+
+    def test_interprocess_guard_rejects_writers_and_recovers_after_process_death(case):
+        source, work = case
+        script = (
+            "import os,sys,time;from pathlib import Path;from server.audio_dsp import _workdir_guard;"
+            "g=_workdir_guard(Path(sys.argv[1]).resolve());g.__enter__();"
+            "print('LOCKED',os.getpid(),flush=True);time.sleep(60)"
+        )
+        child = subprocess.Popen([sys.executable, "-c", script, str(work)], cwd=ROOT,
+                                 stdout=subprocess.PIPE, stderr=subprocess.PIPE)
+        payload_pid = None
+        try:
+            handshake = child.stdout.readline().split()
+            assert len(handshake) == 2 and handshake[0] == b"LOCKED"
+            payload_pid = int(handshake[1])
+            with pytest.raises(dsp.AudioDspResourceError) as raised:
+                dsp.normalize_audio(source, work, CONFIG)
+            assert raised.value.code == "workdir_busy"
+        finally:
+            # Windows venv python.exe may be a launcher. Terminating only Popen.pid
+            # is NOT a worker crash and can leave its live interpreter holding lock.
+            # Kill ONLY the worker PID received from this exact child's handshake.
+            if payload_pid is not None:
+>               kernel = ctypes.WinDLL("kernel32", use_last_error=True)
+                         ^^^^^^^^^^^^^
+E               AttributeError: module 'ctypes' has no attribute 'WinDLL'
+
+tests/p3/test_du07_dsp_review_fixes.py:606: AttributeError
+_____ test_real_synthetic_resource_and_independent_pcm_aac_measurement[1] ______
+
+tmp_path = PosixPath('/home/lpp/pr26-linux-dsp-first-tmp/test_real_synthetic_resource_a0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x731f0f9fd630>
+seconds = 1
+
+    @pytest.mark.parametrize("seconds", [1, 30, 180])
+    def test_real_synthetic_resource_and_independent_pcm_aac_measurement(tmp_path, monkeypatch, seconds):
+        source = make(tmp_path / "source.wav", seconds=seconds)
+        work = tmp_path / "work"
+        work.mkdir()
+        active, samples = [], []
+        original = subprocess.Popen
+        stop = threading.Event()
+    
+        class Counters(ctypes.Structure):
+            _fields_ = [("cb", ctypes.c_ulong), ("PageFaultCount", ctypes.c_ulong),
+                        ("PeakWorkingSetSize", ctypes.c_size_t), ("WorkingSetSize", ctypes.c_size_t),
+                        ("QuotaPeakPagedPoolUsage", ctypes.c_size_t), ("QuotaPagedPoolUsage", ctypes.c_size_t),
+                        ("QuotaPeakNonPagedPoolUsage", ctypes.c_size_t), ("QuotaNonPagedPoolUsage", ctypes.c_size_t),
+                        ("PagefileUsage", ctypes.c_size_t), ("PeakPagefileUsage", ctypes.c_size_t)]
+    
+>       kernel = ctypes.WinDLL("kernel32", use_last_error=True)
+                 ^^^^^^^^^^^^^
+E       AttributeError: module 'ctypes' has no attribute 'WinDLL'
+
+tests/p3/test_du07_dsp_review_fixes.py:666: AttributeError
+_____ test_real_synthetic_resource_and_independent_pcm_aac_measurement[30] _____
+
+tmp_path = PosixPath('/home/lpp/pr26-linux-dsp-first-tmp/test_real_synthetic_resource_a1')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x731f0f9ff700>
+seconds = 30
+
+    @pytest.mark.parametrize("seconds", [1, 30, 180])
+    def test_real_synthetic_resource_and_independent_pcm_aac_measurement(tmp_path, monkeypatch, seconds):
+        source = make(tmp_path / "source.wav", seconds=seconds)
+        work = tmp_path / "work"
+        work.mkdir()
+        active, samples = [], []
+        original = subprocess.Popen
+        stop = threading.Event()
+    
+        class Counters(ctypes.Structure):
+            _fields_ = [("cb", ctypes.c_ulong), ("PageFaultCount", ctypes.c_ulong),
+                        ("PeakWorkingSetSize", ctypes.c_size_t), ("WorkingSetSize", ctypes.c_size_t),
+                        ("QuotaPeakPagedPoolUsage", ctypes.c_size_t), ("QuotaPagedPoolUsage", ctypes.c_size_t),
+                        ("QuotaPeakNonPagedPoolUsage", ctypes.c_size_t), ("QuotaNonPagedPoolUsage", ctypes.c_size_t),
+                        ("PagefileUsage", ctypes.c_size_t), ("PeakPagefileUsage", ctypes.c_size_t)]
+    
+>       kernel = ctypes.WinDLL("kernel32", use_last_error=True)
+                 ^^^^^^^^^^^^^
+E       AttributeError: module 'ctypes' has no attribute 'WinDLL'
+
+tests/p3/test_du07_dsp_review_fixes.py:666: AttributeError
+____ test_real_synthetic_resource_and_independent_pcm_aac_measurement[180] _____
+
+tmp_path = PosixPath('/home/lpp/pr26-linux-dsp-first-tmp/test_real_synthetic_resource_a2')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x731f0f746f90>
+seconds = 180
+
+    @pytest.mark.parametrize("seconds", [1, 30, 180])
+    def test_real_synthetic_resource_and_independent_pcm_aac_measurement(tmp_path, monkeypatch, seconds):
+        source = make(tmp_path / "source.wav", seconds=seconds)
+        work = tmp_path / "work"
+        work.mkdir()
+        active, samples = [], []
+        original = subprocess.Popen
+        stop = threading.Event()
+    
+        class Counters(ctypes.Structure):
+            _fields_ = [("cb", ctypes.c_ulong), ("PageFaultCount", ctypes.c_ulong),
+                        ("PeakWorkingSetSize", ctypes.c_size_t), ("WorkingSetSize", ctypes.c_size_t),
+                        ("QuotaPeakPagedPoolUsage", ctypes.c_size_t), ("QuotaPagedPoolUsage", ctypes.c_size_t),
+                        ("QuotaPeakNonPagedPoolUsage", ctypes.c_size_t), ("QuotaNonPagedPoolUsage", ctypes.c_size_t),
+                        ("PagefileUsage", ctypes.c_size_t), ("PeakPagefileUsage", ctypes.c_size_t)]
+    
+>       kernel = ctypes.WinDLL("kernel32", use_last_error=True)
+                 ^^^^^^^^^^^^^
+E       AttributeError: module 'ctypes' has no attribute 'WinDLL'
+
+tests/p3/test_du07_dsp_review_fixes.py:666: AttributeError
+_____ test_r004_lock_named_source_and_real_aliases_are_read_only[extended] _____
+
+case = (PosixPath('/home/lpp/pr26-linux-dsp-first-tmp/test_r004_lock_named_source_an1/input.wav'), PosixPath('/home/lpp/pr26-linux-dsp-first-tmp/test_r004_lock_named_source_an1/work'))
+alias = 'extended'
+
+    @pytest.mark.parametrize("alias", ["plain", "extended", "hardlink"])
+    def test_r004_lock_named_source_and_real_aliases_are_read_only(case, alias):
+        original, work = case
+        source = work / ".audio.lock"
+        shutil.copyfile(original, source)
+        before = sha(source)
+        if alias == "extended":
+            source_arg = "\\\\?\\" + str(source)
+        elif alias == "hardlink":
+            source_arg = work / "source-hardlink.wav"
+            os.link(source, source_arg)  # Actual NTFS hardlink, no privilege bypass.
+            assert os.path.samefile(source, source_arg)
+        else:
+            source_arg = source
+>       result = dsp.normalize_audio(source_arg, work, CONFIG)
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/p3/test_du07_dsp_r2_fixes.py:97: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+server/audio_dsp.py:2389: in normalize_audio
+    input_p = _validate_input_path(input_path)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+raw = '\\\\?\\/home/lpp/pr26-linux-dsp-first-tmp/test_r004_lock_named_source_an1/work/.audio.lock'
+
+    def _validate_input_path(raw: Any) -> Path:
+        if isinstance(raw, bool) or not isinstance(raw, (str, os.PathLike)):
+            raise AudioDspValidationError("invalid_argument", "杈撳叆闊抽璺緞鏃犳晥")
+        try:
+            path = _ordinary_path(raw)
+        except (TypeError, ValueError) as exc:
+            raise AudioDspValidationError("invalid_argument", "杈撳叆闊抽璺緞鏃犳晥") from exc
+        if not path.exists() or not path.is_file():
+>           raise AudioDspValidationError("input_not_found", "杈撳叆闊抽涓嶅瓨鍦ㄦ垨涓嶆槸鏂囦欢")
+E           server.audio_dsp.AudioDspValidationError: 杈撳叆闊抽涓嶅瓨鍦ㄦ垨涓嶆槸鏂囦欢
+
+server/audio_dsp.py:995: AudioDspValidationError
+___ test_r004_workdir_alias_uses_same_kernel_guard_and_unknown_files_survive ___
+
+case = (PosixPath('/home/lpp/pr26-linux-dsp-first-tmp/test_r004_workdir_alias_uses_s0/input.wav'), PosixPath('/home/lpp/pr26-linux-dsp-first-tmp/test_r004_workdir_alias_uses_s0/work'))
+
+    def test_r004_workdir_alias_uses_same_kernel_guard_and_unknown_files_survive(case):
+        _, work = case
+        unknown = work / ".audio.lock"
+        unknown.write_bytes(b"unknown")
+        before = tree(work)
+        aliases = (work, Path(str(work).upper()), Path("\\\\?\\" + str(work)))
+        with dsp._workdir_guard(work):
+            for alias in aliases:
+                with pytest.raises(dsp.AudioDspResourceError) as exc:
+>                   with dsp._workdir_guard(alias):
+                         ^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/p3/test_du07_dsp_r2_fixes.py:112: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/usr/lib/python3.14/contextlib.py:141: in __enter__
+    return next(self.gen)
+           ^^^^^^^^^^^^^^
+server/audio_dsp.py:1536: in _workdir_guard
+    info = workdir.stat()
+           ^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = PosixPath('/HOME/LPP/PR26-LINUX-DSP-FIRST-TMP/TEST_R004_WORKDIR_ALIAS_USES_S0/WORK')
+follow_symlinks = True
+
+    def stat(self, *, follow_symlinks=True):
+        """
+        Return the result of the stat() system call on this path, like
+        os.stat() does.
+        """
+>       return os.stat(self, follow_symlinks=follow_symlinks)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       FileNotFoundError: [Errno 2] No such file or directory: '/HOME/LPP/PR26-LINUX-DSP-FIRST-TMP/TEST_R004_WORKDIR_ALIAS_USES_S0/WORK'
+
+/usr/lib/python3.14/pathlib/__init__.py:655: FileNotFoundError
+=========================== short test summary info ============================
+FAILED tests/p3/test_du07_dsp_review_fixes.py::test_r001_real_second_new_destination_sharing_violation
+FAILED tests/p3/test_du07_dsp_review_fixes.py::test_r001_real_first_new_destination_sharing_violation
+FAILED tests/p3/test_du07_dsp_review_fixes.py::test_r001_actual_reference_permission_failure_preserves_consumable_pair[lock]
+FAILED tests/p3/test_du07_dsp_review_fixes.py::test_r001_actual_reference_permission_failure_preserves_consumable_pair[readonly]
+FAILED tests/p3/test_du07_dsp_review_fixes.py::test_r002_real_source_commit_fence_blocks_last_syscall_window[replace]
+FAILED tests/p3/test_du07_dsp_review_fixes.py::test_r002_real_source_commit_fence_blocks_last_syscall_window[inplace]
+FAILED tests/p3/test_du07_dsp_review_fixes.py::test_interprocess_guard_rejects_writers_and_recovers_after_process_death
+FAILED tests/p3/test_du07_dsp_review_fixes.py::test_real_synthetic_resource_and_independent_pcm_aac_measurement[1]
+FAILED tests/p3/test_du07_dsp_review_fixes.py::test_real_synthetic_resource_and_independent_pcm_aac_measurement[30]
+FAILED tests/p3/test_du07_dsp_review_fixes.py::test_real_synthetic_resource_and_independent_pcm_aac_measurement[180]
+FAILED tests/p3/test_du07_dsp_r2_fixes.py::test_r004_lock_named_source_and_real_aliases_are_read_only[extended]
+FAILED tests/p3/test_du07_dsp_r2_fixes.py::test_r004_workdir_alias_uses_same_kernel_guard_and_unknown_files_survive
+ERROR tests/p3/test_du07_dsp_review_fixes.py::test_interprocess_guard_rejects_writers_and_recovers_after_process_death
+12 failed, 180 passed, 1 error in 132.05s (0:02:12)

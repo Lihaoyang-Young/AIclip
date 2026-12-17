@@ -1,20 +1,10 @@
 # AIclip · 新手视频创作工作台
 
-第三阶段使用 **React + TypeScript + FastAPI + SQLite**。DU-01～04及DU-09已通过各自人类关卡，PR #23/#22已合并。此目录是审核机本地DU-05整合候选：PR #24 `4cde044`与main `2d94641`，不是远端已合入。DU-05历史独立R1退修及后续修复证据均保留；当前整合候选的累计回归和独立复核另行记录，**正式模型与HC-05未通过、DU-05未完成**。不自动推送、合并、发布或调用付费模型。
+第三阶段使用 **React + TypeScript + FastAPI + SQLite**。DU-01～06及DU-09均已有明确人类通过回执；PR #22～25已合并。当前PR #26承接固定DU07候选`8e1c059`：DSP、R030音频衔接及R031避让/归一化均分别通过独立Reviewer，**HC07仍未通过**。本分支正在接入main `9ec9e06`，整合结果须经重新回归与远端CI，不能沿用旧基线结论代签。
 
-当前本地分支为DU06工程候选（`3.0.0-du06`）；最新[无人值守授权](docs/evidence/UNATTENDED_DU05_DU08_20261216.md)允许DU05～08按依赖推进，
-HC04～08延期不算通过。DU06实现Registry、逐字段受保护的画面/音量关键帧、
-五种基础衔接、提交前时间变化预检和真正640×360持久FFmpeg预览；
-正式导出仍720p。实测、失败、限制见[DU06工程证据](docs/evidence/DU-06/implementation/summary.md)。
-R06待独立Reviewer、HC06延期未通过，正式Qwen验收缺授权；这不是发布或第三阶段完成。
+DU07实现music-only自动避让`ducking@1`、完整最终混音后的已审DSP响度归一化（线性默认/动态单次授权）、不可变AAC copy与最终容器严格样本/包/PCM复核、受保护覆盖范围确认与单次授权/发布fence，以及统一canonical旧快照hash兼容；未新增DDL/关系表/第二Timeline。证据见[R030修复](docs/evidence/DU-07/r030-review-fixes-20261216/summary.md)及[R031实现](docs/evidence/DU-07/r031-20261216/implementation/summary.md)。真实Qwen/ASR（除HC05明确范围）、真实听感、服务器/POSIX/UNC/2h及HC07仍未完成，这不是发布或第三阶段完成。
 
-2026-12-16接管恢复在独立`feat/phase3-du06-recovery-20261216`本地分支进行，
-原DU06合并现场只读快照后未写入。当前授权上限随DU06全集重算为41属性×1000=41000，
-exact scope与单次消费不变；下文DU05的8000是其八属性历史基线。
-工作区单事务补回Registry与独立preview集合。**DU05-R2-F01历史投影候选4180285
-已整合，仍待独立R2，不能签High关闭；Windows长路径修复仍未完整整合，
-默认短路径回归不证明已修。**
-恢复清单、失败与后续集成边界见[恢复证据](docs/evidence/DU-06/recovery-20261216/plan.md)。
+当前R031授权上限随保护全集为48属性×1000=48000（DU06历史为41×1000=41000，DU05历史为8×1000=8000），exact scope与单次消费不变；该上限只是capacity上界，全局`audio_master_policy`冲突只占1条grant。工作区单事务保留Registry与独立preview集合。旧恢复清单、失败与集成边界见[恢复证据](docs/evidence/DU-06/recovery-20261216/plan.md)，其中状态描述按历史时点理解。
 
 DU-04在DU-03真实上传、持久Job/Worker和发布保护上新增：版本化多轨Timeline、旧EditPlan一次转换、稳定Clip/source hash、裁切/移动/排序/删除/替换、字幕与原声/音乐编辑、原片/代理即时预览、expected_revision CAS与整批幂等写入，以及从冻结IR执行的真实FFmpeg导出。删除保留黑色/静音空隙，排序只紧密重排联动组；正式成片经FFprobe和完整解码。[独立R2](docs/evidence/DU-04/flash-experiment/review-r2.md)保留原候选技术结论；最新[HC-04通过回执](https://github.com/Lihaoyang-Young/AIclip/pull/23#issuecomment-7760571543)对应后续审核机集成版，不要求重做已通过体验，保留非阻断建议。
 
@@ -24,7 +14,7 @@ DU-05在DU-04基础上收敛GUI与Agent写路径：`POST /api/projects/{id}/comm
 
 - Python 3.13
 - Node.js 24 与 npm
-- DU-03 媒体上传、分析与导出需要 FFmpeg/FFprobe；DU-02 的账号和项目路径本身不发起媒体处理
+- DU-03 媒体上传、分析与导出需要 FFmpeg/FFprobe；DU-02 的账号和项目路径本身不发起媒体处理。DU07精确AAC样本/priming/discard验收需要经实测支持尾部裁剪的FFmpeg：CI固定`n9.1-53-gc00b149001`并校验归档SHA256；Ubuntu 8.0.1/8.1探针不满足，不能靠跳过测试替代
 
 在仓库根目录创建隔离环境并安装锁定依赖：
 
@@ -88,6 +78,14 @@ DU06无付费调用手动体验（Worker必须运行）：
 4. 复杂转场点击“渲染低清预览（640×360）”，观察真实Job/取消/失败/缓存状态；低清不替换正式成片。修改revision后旧预览不再显示。
 5. “导出当前 Timeline”得到真实720p FFmpeg成片；失败保留上次成功下载，撤销/重做生成新revision。
 6. 有授权Provider或隔离测试Provider时，AI栏可“附加下一镜上下文”并核对/移除两镜芯片，让AI整批应用同一效果命令；一次撤销整批，受保护的效果/音量及跨表示覆盖仍须逐字段一次批准。
+
+DU07 R031最小体验（Worker必须运行；仅本地处理，不调用付费Provider）：
+
+1. 上传含对白的原声视频与配乐WAV/MP3，在“智能剪辑”加入视频与音乐轨；选中音乐Clip，勾选“自动避让开关”，可调整阈值/比率/起音/释放/最大衰减后“保存自动避让”。该效果仅影响音乐，基于处理后原声能量/间隙，不做语义识别，纯静音/无原声不降低音乐。
+2. 工具栏“响度归一化开关”开启完整最终混音归一化（作用于混音后、AAC封装前；默认仅线性安全增益）；时间轴/预览明确显示“渲染预览”，低清预览与成片共用配置与算法。
+3. 点击“渲染低清预览”或“导出当前 Timeline”时，若归一化会覆盖受保护音频片段或需要动态限幅，会先显示“归一化单次许可范围”对话框；preview/export分别按当前purpose/revision/candidate单次授权。
+4. 线性不足不会偷偷动态；失败/取消/未达/资源不足不替换旧成功成片或当前revision历史。
+5. 成功归一化复用已测DSP AAC并严格校验最终容器精确样本/包/priming/discard/解码PCM hash；旧Artifact仍保留。
 
 旧DU-03项目会一次转换为Timeline。若原来请求字幕但旧计划未保存字幕，页面显示“待恢复”；确认开剪后，持久Worker先通过已配置ASR恢复字幕并保存新版本，再导出。读取项目不会调用Provider；恢复期间的手改不会被迟到结果覆盖。恢复作为系统基线事务写入`recovery`历史收据并rebase保留的手动/Agent历史快照：恢复后撤销/重做无关编辑仍保留字幕且不回到待恢复状态、不重复调用ASR；旧成功成片保持不变。未配置ASR时保留明确警告与上次成片，可继续手动编辑字幕。迁移前建议按部署文档备份SQLite与媒体。
 

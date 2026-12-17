@@ -1,0 +1,80 @@
+DU07 DSP R2 independent commands, 2026-12-16 / Windows.
+Fixed HEAD 65f0d13964da3d8d6f7d8a6daac2ebfff400705b.
+Product/tests d7b6123b649088c85ee61be553bb4396b7ce45b4.
+CWD for runs: C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-recovery-du07-r2review-20261216
+PY: C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-phase3-du05\.venv\Scripts\python.exe
+E: docs/evidence/DU-07/dsp-review-r2-20261216
+R: runtime/dsp-review-r2-20261216
+Environment: PYTHONUTF8=1, PYTHONDONTWRITEBYTECODE=1. No dependency installs.
+
+1. Read-only R1 directory inventory (no restoration of a fork, no writes):
+git status --short
+git rev-parse HEAD
+git worktree list
+git show-ref --verify refs/heads/review/phase3-du07-dsp-r2-20261216
+Test-Path C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-recovery-du07-r2review-20261216
+Observed original R1 at f3492b6 with its own untracked evidence; new ref absent, new path false.
+
+2. Explicit requested fresh worktree:
+git worktree add -b review/phase3-du07-dsp-r2-20261216 C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-recovery-du07-r2review-20261216 65f0d13964da3d8d6f7d8a6daac2ebfff400705b
+Result success. No existing worktree overwritten.
+
+3. Read AGENTS/PROJECT_PLAN/ROADMAP/taskDU07/formal requirements/acceptance/architecture/old D1.
+Read summary/contract-v2/commands/target/original-review-copy-audit, complete red/final XML/logs,
+final-audit JSON/log/media-manifest/archive-note/git-blob-hashes and complete product diff.
+Read production new code, mux, 726-line strict tests, 10-line formal migration and reviewer adapter.
+git diff --stat f3492b6 65f0d13
+git diff d7b6123 65f0d13 -- server tests contracts web
+Result last diff empty. No drift in fixed product/tests.
+
+4. SINGLE foreground sequential full test group:
+AICLIP_DSP_FIX_EVIDENCE=<absolute E>/suite-01-records
+PY -m pytest tests/p3/test_du07_dsp_helpers.py tests/p3/test_du07_dsp_normalize.py tests/p3/test_du07_dsp_review_fixes.py docs/evidence/DU-07/dsp-review-fixes-20261216/test_reviewer_v2.py -vv --tb=short -p no:cacheprovider --basetemp=R/suite-01 --junitxml=E/suite-01.xml
+stdout/stderr -> E/suite-01.log
+exit 0, 154 passed / 2 skipped in 567.04s.
+Breakdown 42 formal, 81 strict, 31 original Reviewer migrated passes, 2 original symlink privilege skips.
+All records redirected into E/suite-01-records. No old evidence written.
+
+5. New independent cases, not Developer adapter:
+PY -m pytest E/test_extra.py -vv --tb=short -p no:cacheprovider --basetemp=R/extra-01 --junitxml=E/extra-01.xml
+stdout/stderr -> E/extra-01.log
+exit 1, 7 failed / 14 passed in 35.97s. Facts E/extra-01-records.
+No successful DSP result mocked. New lock-source deletion is a normal API call.
+Mux comparison uses real FFmpeg native ADTS and native ipod plus independent box parsing.
+
+6. Reviewer-only enhancement: output-record environment parameter and one additional valid-old-AAC
+alias case. No original failed assertion removed/changed. Keep all first logs/facts untouched.
+AICLIP_DSP_R2_EXTRA_RECORDS=extra-02-records
+PY -m pytest E/test_extra.py -vv --tb=short -p no:cacheprovider --basetemp=R/extra-02 --junitxml=E/extra-02.xml
+stdout/stderr -> E/extra-02.log
+exit 1, 8 failed / 14 passed in 35.75s. Facts E/extra-02-records.
+Eight failed assertions map to three new findings, not eight separate vulnerabilities.
+
+7. Fixed-target documentation check (read only, no bundle repair):
+PY scripts/check_phase3.py
+stdout/stderr -> E/docs-check-fixed-01.log
+exit 1: 54 history blobs, 62 requirements, 14 DUs, 7 missing relative links.
+Parent archive's supplied first-red log and attachment mapping were READ ONLY;
+no copied attachment or old Markdown altered in this worktree.
+Main archive 7 attachment bytes independently compared to fixed source Git blobs.
+
+8. Evidence audit and source-callsite inventory:
+PY E/audit_r2.py
+stdout/stderr -> E/audit-r2.log, output E/audit-r2.json / E/media-manifest.json
+exit 0. 564 archived hashes match, 520 old JSONs strictly parsed, original reviewer scripts exact.
+Own runtime 698 files / 591828530 B, all synthetic/controlled faults, no old runtime read.
+2256 child records are NOT unique process count: followup raw records duplicate fixture instrumentation.
+No recorded live child remains. Four intentional process-crash staging orphan directories retained.
+git diff --full-index f3492b6 d7b6123 -- server/audio_dsp.py server/audio_dsp_mux.py tests/p3/test_du07_dsp_normalize.py tests/p3/test_du07_dsp_review_fixes.py > E/product-and-tests.diff
+git grep -n -E "audio_dsp|normalize_audio|resolve_audio_pair" -- server web contracts > E/production-callers.log
+No production service/Renderer caller found outside DSP modules.
+
+9. Final report/summary written only in E. Audit clarification version:
+AICLIP_DSP_R2_AUDIT_SUFFIX=-02
+PY E/audit_r2.py
+stdout/stderr -> E/audit-r2-02.log, fresh E/audit-r2-02.json / E/media-manifest-02.json
+Use in-memory compile(), not py_compile: no product bytecode emitted.
+Final fixed SHA/status/diff checks and evidence inventory in final-scope.log / evidence-manifest.json.
+
+No subagents, no simultaneous heavy test groups, no paid calls/.env/keys/private media,
+no root/E2E/ports, no DU09/10 changes, no push/commit/PR/merge/deployment.
