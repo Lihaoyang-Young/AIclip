@@ -1,0 +1,118 @@
+docs/evidence/DU-07/hc07-layout-retry-r2-review-20261217/probe/test-results/no-helper-scroll-DU07-HC07-af97f-s-media-old-artifact-safety/error-context.md:300: trailing whitespace.
++  7   | 
+docs/evidence/DU-07/hc07-layout-retry-r2-review-20261217/probe/test-results/no-helper-scroll-DU07-HC07-af97f-s-media-old-artifact-safety/error-context.md:304: trailing whitespace.
++  11  | 
+docs/evidence/DU-07/hc07-layout-retry-r2-review-20261217/probe/test-results/no-helper-scroll-DU07-HC07-af97f-s-media-old-artifact-safety/error-context.md:314: trailing whitespace.
++  21  | 
+docs/evidence/DU-07/hc07-layout-retry-r2-review-20261217/probe/test-results/no-helper-scroll-DU07-HC07-af97f-s-media-old-artifact-safety/error-context.md:340: trailing whitespace.
++  47  | 
+docs/evidence/DU-07/hc07-layout-retry-r2-review-20261217/probe/test-results/no-helper-scroll-DU07-HC07-af97f-s-media-old-artifact-safety/error-context.md:346: trailing whitespace.
++  53  | 
+docs/evidence/DU-07/hc07-layout-retry-r2-review-20261217/probe/test-results/no-helper-scroll-DU07-HC07-af97f-s-media-old-artifact-safety/error-context.md:353: trailing whitespace.
++  60  | 
+docs/evidence/DU-07/hc07-layout-retry-r2-review-20261217/probe/test-results/no-helper-scroll-DU07-HC07-af97f-s-media-old-artifact-safety/error-context.md:381: trailing whitespace.
++  88  | 
+docs/evidence/DU-07/hc07-layout-retry-r2-review-20261217/probe/test-results/no-helper-scroll-DU07-HC07-af97f-s-media-old-artifact-safety/error-context.md:419: trailing whitespace.
++  125 | 
+docs/evidence/DU-07/hc07-layout-retry-r2-review-20261217/probe/test-results/no-helper-scroll-DU07-HC07-af97f-s-media-old-artifact-safety/error-context.md:446: trailing whitespace.
++  152 | 
+docs/evidence/DU-07/hc07-layout-retry-r2-review-20261217/probe/test-results/no-helper-scroll-DU07-HC07-af97f-s-media-old-artifact-safety/error-context.md:478: trailing whitespace.
++  184 | 
+docs/evidence/DU-09/hc09-progress-fix/hc09-progress-review-multi.log:17: trailing whitespace.
++    
+docs/evidence/DU-09/hc09-progress-fix/hc09-progress-review-multi.log:27: trailing whitespace.
++    
+docs/evidence/DU-09/hc09-progress-fix/hc09-progress-review-multi.log:32: trailing whitespace.
++tests\p3\test_du09.py:139: 
+docs/evidence/DU-09/hc09-progress-fix/hc09-progress-review-multi.log:47: trailing whitespace.
++E         
+docs/evidence/DU-09/hc09-progress-fix/hc09-progress-review-multi.xml:1: trailing whitespace.
++<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="1" skipped="0" tests="1" time="2.372" timestamp="2026-12-15T22:35:44.095284+08:00" hostname="Young_Lee"><testcase classname="tests.p3.test_du09" name="test_multi_checklist_partial_undo_and_skip_contract" time="1.069"><failure message="AssertionError: assert PlanningRespo...鐩存帴浣跨敤宸叉湁绱犳潗寮€鍓€?]) == PlanningComma...eplayed=False)&#10;  &#10;  Use -v to get more diff">context = (&lt;fastapi.applications.FastAPI object at 0x0000027DEE41D6A0&gt;, &lt;starlette.testclient.TestClient object at 0x0000027DEE41F260&gt;, {'X-CSRF-Token': '2Z6WZbyEbgPEq8xt1SbZpcN-q4jCpLEh-df4mq46mN4'}, '29e51c29-e1f4-40e2-bb60-4731e7eab55b', [])
+docs/evidence/DU-09/hc09-progress-fix/hc09-progress-review-multi.xml:2: trailing whitespace.
++monkeypatch = &lt;_pytest.monkeypatch.MonkeyPatch object at 0x0000027DEE4498B0&gt;
+docs/evidence/DU-09/hc09-progress-fix/hc09-progress-review-multi.xml:3: trailing whitespace.
++
+docs/evidence/DU-09/hc09-progress-fix/hc09-progress-review-multi.xml:4: trailing whitespace.
++    def test_multi_checklist_partial_undo_and_skip_contract(context, monkeypatch):
+docs/evidence/DU-09/hc09-progress-fix/hc09-progress-review-multi.xml:5: trailing whitespace.
++        service = context[0].state.shooting_service
+docs/evidence/DU-09/hc09-progress-fix/hc09-progress-review-multi.xml:6: trailing whitespace.
++        multi = sample()
+docs/evidence/DU-09/hc09-progress-fix/hc09-progress-review-multi.xml:7: trailing whitespace.
++        multi['checklist'].append({'id': 'c1_extra', 'shot_id': 's1', 'text': '琛ユ媿鐗瑰啓', 'notes': '', 'completed': False})
+docs/evidence/DU-09/hc09-progress-fix/hc09-progress-review-multi.xml:8: trailing whitespace.
++        monkeypatch.setattr(service, '_model', lambda task: (multi, {'model': 'fixture-only'}))
+docs/evidence/DU-09/hc09-progress-fix/hc09-progress-review-multi.xml:9: trailing whitespace.
++        service, owner, pid, plan = seed(context)
+docs/evidence/DU-09/hc09-progress-fix/hc09-progress-review-multi.xml:10: trailing whitespace.
++        shot_id = plan['storyboard_shots'][0]['id']
+docs/evidence/DU-09/hc09-progress-fix/hc09-progress-review-multi.xml:11: trailing whitespace.
++        checks = [item['id'] for item in plan['checklist'] if item['shot_id'] == shot_id]
+docs/evidence/DU-09/hc09-progress-fix/hc09-progress-review-multi.xml:12: trailing whitespace.
++        assert len(checks) == 2
+docs/evidence/DU-09/hc09-progress-fix/hc09-progress-review-multi.xml:13: trailing whitespace.
++    
+docs/evidence/DU-09/hc09-progress-fix/hc09-progress-review-multi.xml:14: trailing whitespace.
++        def save(patches, status, completed):
+docs/evidence/DU-09/hc09-progress-fix/hc09-progress-review-multi.xml:15: trailing whitespace.
++            revision = service.get(owner, pid).current_revision
+docs/evidence/DU-09/hc09-progress-fix/hc09-progress-review-multi.xml:16: trailing whitespace.
++            result = service.execute(owner, pid, command('edit', revision, patches=patches))
+docs/evidence/DU-09/hc09-progress-fix/hc09-progress-review-multi.xml:17: trailing whitespace.
++            assert result.plan.storyboard_shots[0].status == status
+docs/evidence/DU-09/hc09-progress-fix/hc09-progress-review-multi.xml:18: trailing whitespace.
++            assert [item.completed for item in result.plan.checklist if item.shot_id == shot_id] == completed
+docs/evidence/DU-09/hc09-progress-fix/hc09-progress-review-multi.xml:19: trailing whitespace.
++            assert result.progress['filmed'] == (1 if status == 'filmed' else 0)
+docs/evidence/DU-09/hc09-progress-fix/hc09-progress-review-multi.xml:20: trailing whitespace.
++            reopened = ShootingService(Database(service.settings), ProjectService(service.database), service.settings)
+docs/evidence/DU-09/hc09-progress-fix/hc09-progress-review-multi.xml:21: trailing whitespace.
++            assert reopened.get(owner, pid) == result
+docs/evidence/DU-09/hc09-progress-fix/hc09-progress-review-multi.xml:22: trailing whitespace.
++            return result
+docs/evidence/DU-09/hc09-progress-fix/hc09-progress-review-multi.xml:23: trailing whitespace.
++    
+docs/evidence/DU-09/hc09-progress-fix/hc09-progress-review-multi.xml:24: trailing whitespace.
++        shot = lambda status: {'kind': 'shot', 'id': shot_id, 'changes': {'status': status}}
+docs/evidence/DU-09/hc09-progress-fix/hc09-progress-review-multi.xml:25: trailing whitespace.
++        check = lambda i, done: {'kind': 'checklist', 'id': checks[i], 'changes': {'completed': done}}
+docs/evidence/DU-09/hc09-progress-fix/hc09-progress-review-multi.xml:26: trailing whitespace.
++&gt;       save([check(0, True)], 'planned', [True, False])
+docs/evidence/DU-09/hc09-progress-fix/hc09-progress-review-multi.xml:27: trailing whitespace.
++
+docs/evidence/DU-09/hc09-progress-fix/hc09-progress-review-multi.xml:28: trailing whitespace.
++tests\p3\test_du09.py:139: 
+docs/evidence/DU-09/hc09-progress-fix/hc09-progress-review-multi.xml:29: trailing whitespace.
++_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+docs/evidence/DU-09/hc09-progress-fix/hc09-progress-review-multi.xml:30: trailing whitespace.
++
+docs/evidence/DU-09/hc09-progress-fix/hc09-progress-review-multi.xml:31: trailing whitespace.
++patches = [{'kind': 'checklist', 'id': 'check_e23946ac12f24f3384ecc3c74d933cb5', 'changes': {'completed': True}}]
+docs/evidence/DU-09/hc09-progress-fix/hc09-progress-review-multi.xml:32: trailing whitespace.
++status = 'planned', completed = [True, False]
+docs/evidence/DU-09/hc09-progress-fix/hc09-progress-review-multi.xml:33: trailing whitespace.
++
+docs/evidence/DU-09/hc09-progress-fix/hc09-progress-review-multi.xml:34: trailing whitespace.
++    def save(patches, status, completed):
+docs/evidence/DU-09/hc09-progress-fix/hc09-progress-review-multi.xml:35: trailing whitespace.
++        revision = service.get(owner, pid).current_revision
+docs/evidence/DU-09/hc09-progress-fix/hc09-progress-review-multi.xml:36: trailing whitespace.
++        result = service.execute(owner, pid, command('edit', revision, patches=patches))
+docs/evidence/DU-09/hc09-progress-fix/hc09-progress-review-multi.xml:37: trailing whitespace.
++        assert result.plan.storyboard_shots[0].status == status
+docs/evidence/DU-09/hc09-progress-fix/hc09-progress-review-multi.xml:38: trailing whitespace.
++        assert [item.completed for item in result.plan.checklist if item.shot_id == shot_id] == completed
+docs/evidence/DU-09/hc09-progress-fix/hc09-progress-review-multi.xml:39: trailing whitespace.
++        assert result.progress['filmed'] == (1 if status == 'filmed' else 0)
+docs/evidence/DU-09/hc09-progress-fix/hc09-progress-review-multi.xml:40: trailing whitespace.
++        reopened = ShootingService(Database(service.settings), ProjectService(service.database), service.settings)
+docs/evidence/DU-09/hc09-progress-fix/hc09-progress-review-multi.xml:41: trailing whitespace.
++&gt;       assert reopened.get(owner, pid) == result
+docs/evidence/DU-09/hc09-progress-fix/hc09-progress-review-multi.xml:42: trailing whitespace.
++E       AssertionError: assert PlanningRespo...鐩存帴浣跨敤宸叉湁绱犳潗寮€鍓€?]) == PlanningComma...eplayed=False)
+docs/evidence/DU-09/hc09-progress-fix/hc09-progress-review-multi.xml:43: trailing whitespace.
++E         
+docs/evidence/DU-09/hc09-progress-fix/hc09-progress-review-multi.xml:44: trailing whitespace.
++E         Use -v to get more diff
+docs/evidence/DU-09/hc09-progress-fix/hc09-progress-review-multi.xml:45: trailing whitespace.
++

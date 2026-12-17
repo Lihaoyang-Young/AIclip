@@ -2,7 +2,7 @@
 
 **当前交付：**DU-01～07及DU-09均已有明确人类通过回执；PR #22～25及#29已合并。PR #29验收版本`b9a3361`的HC-07和完整远端CI均已通过，合并提交为`f0ca94b`。
 
-DU08固定产品/正式测试`12f8ddd`及证据`a047fbd`已由原独立Reviewer R2 `8e930cd`通过，SPEED01/AGENT01/BOUND01均关闭。当前PR #27正在整合最新main `f0ca94b`；整合回归、独立增量复核和完整远端CI必须重新执行，**HC08仍未通过，不合并或部署**。
+DU08固定产品/正式测试`12f8ddd`及证据`a047fbd`已由原独立Reviewer R2 `8e930cd`通过，SPEED01/AGENT01/BOUND01均关闭。当前PR #27正在整合最新main `f0ca94b`；[本地冲突、契约与累计回归](docs/evidence/DU-08/main-integration-20261217/summary.md)已完成，独立增量复核和完整远端CI仍待执行，**HC08仍未通过，不合并或部署**。
 
 第三阶段使用 **React + TypeScript + FastAPI + SQLite**。既有实现含五转场、0.5x/2x、动态效果、4层透明PIP/原声选择/层序；真实Qwen/ASR、服务器/POSIX/UNC/2h及第三阶段整体验收不在本次通过范围。
 
