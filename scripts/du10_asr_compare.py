@@ -4,7 +4,8 @@ import difflib
 import json
 from pathlib import Path
 import re
-import subprocess
+import sys
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 
 def normalize(text):
@@ -40,29 +41,9 @@ def split_windows(windows, pauses, limit_us):
 
 
 def decode(path, model, windows):
-    import numpy as np
-    import sherpa_onnx
-    recognizer = sherpa_onnx.OfflineRecognizer.from_paraformer(
-        paraformer=str(model/'model.int8.onnx'), tokens=str(model/'tokens.txt'),
-        num_threads=2, provider='cpu')
-    data = subprocess.run(['ffmpeg','-nostdin','-v','error','-i',str(path),'-map','0:a:0',
-                           '-t','600','-ar','16000','-ac','1','-f','f32le','-'],
-                          capture_output=True, check=True, timeout=120).stdout
-    samples = np.frombuffer(data, dtype='<f4')
-    if abs(len(samples) - round(windows[-1][1]*.016)) > 8000:
-        raise ValueError('Audio length differs from the observation timeline')
-    texts = []
-    time_counts = []
-    lengths = []
-    for start,end in windows:
-        stream = recognizer.create_stream()
-        stream.accept_waveform(16000, samples[round(start*.016):round(end*.016)])
-        recognizer.decode_stream(stream)
-        result = stream.result
-        texts.append(result.text)
-        lengths.append(len(normalize(result.text)))
-        time_counts.append(len(getattr(result, 'timestamps', None) or []))
-    return ''.join(texts), time_counts, lengths
+    from server.speech_chunks import decode_chunks
+    texts, counts = decode_chunks(path, model, windows)
+    return ''.join(texts), counts, [len(normalize(text)) for text in texts]
 
 
 def read(path):

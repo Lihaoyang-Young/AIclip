@@ -1,6 +1,8 @@
 """Observe each source without a target, then align immutable complete events."""
 import json
 import math
+import os
+from pathlib import Path
 import re
 import uuid
 from dataclasses import asdict
@@ -17,7 +19,10 @@ from server.services import ServiceError, _json_dumps, _json_loads, _now_text
 
 from server.speech_timing import aligned_range, model_path, recognize
 
-PIPELINE = 'complete-events-v18.3-' + digest(model_path())[:12]
+from server.speech_chunks import pause_chunks, supported_span
+
+PARAFORMER = os.getenv('DU10_PARAFORMER_MODEL', '').strip()
+PIPELINE = 'complete-events-v19.1-' + digest([model_path(), PARAFORMER])[:12]
 
 
 class ActionPhase(StrictModel):
@@ -517,6 +522,13 @@ class EventMatching:
             except Exception as exc:
                 # Native recognizer failures must never masquerade as aligned speech.
                 value['trace']['asr_error'] = type(exc).__name__
+            if PARAFORMER and windows and value.get('speech_words'):
+                try:
+                    stream = original_source.audio_stream_index
+                    value['pause_chunks'] = pause_chunks(original_source.path, Path(PARAFORMER),
+                        pauses, bounds['end_us'], '0:a:0' if stream is None else f'0:{stream}')
+                except Exception as exc:
+                    value['trace']['paraformer_error'] = type(exc).__name__
         # Cache validated facts immediately, even if a later text alignment fails.
         with self.database.write() as c:
             if not c.execute('SELECT 1 FROM project_documents WHERE project_id=? AND owner_id=? AND kind=?',(pid,owner,key)).fetchone():
@@ -581,6 +593,9 @@ class EventMatching:
                     interval = aligned_range(events, keys, observed['speech_words'],
                                              _json_loads(asset['source_range_json']),
                                              trace.get('quiet_intervals_us') or (), audit)
+                    if interval is None and observed.get('pause_chunks'):
+                        interval = supported_span(events, keys, observed['pause_chunks'],
+                                                  observed['speech_words'], audit)
                 if interval and interval[0] < events[keys[0]]['end_us'] and interval[1] > events[keys[-1]]['start_us']:
                     events = dict(events)
                     events[keys[0]] = events[keys[0]] | dict(start_us=interval[0])

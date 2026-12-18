@@ -608,3 +608,15 @@ def test_homophone_hint_cannot_promote_unsupported_timing(monkeypatch):
     audit = {}
     assert aligned_range(events, ["a"], words, dict(start_us=0, end_us=2000000), audit=audit) is None
     assert audit["phonetic_status"] == "unavailable"
+
+
+def test_pause_alignment_requires_matching_edges_and_word_gaps():
+    from server.speech_chunks import supported_span
+    events = {'a': dict(start_us=100000, end_us=1900000, description='abcdefghijk')}
+    chunks = [dict(start_us=0, end_us=2000000, text='abcdefghijk')]
+    words = [dict(start=.2, end=1.8, conf=.9)]
+    assert supported_span(events, ['a'], chunks, words, {}) == (0, 2000000)
+    assert supported_span(events, ['a'], chunks, words + [dict(start=1.9, end=2.1, conf=.9)], {}) is None
+    assert supported_span(events, ['a'], chunks, [words[0] | dict(conf=.3)], {}) is None
+    assert supported_span(events, ['a'], [chunks[0] | dict(text='xyabcdefghijk')], words, {}) is None
+    assert supported_span(events, ['a'], chunks, [], {}) is None
