@@ -1,0 +1,113 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="3" skipped="0" tests="3" time="6.351" timestamp="2026-12-16T23:37:38.790623+08:00" hostname="RedmiBook14pro2026"><testcase classname="docs.evidence.DU-08.review-20261216.test_review_du08_speed" name="test_review_du08_speed_current_then_linked_keeps_audio_own_old_rate_retime" time="1.545"><failure message="AssertionError: {'first_current': {'video_rate': {'num': 2, 'den': 1}, 'video_duration': 2000000, 'audio_rate': {'num': 1, 'den': 1}, ...': 1, 'den': 1}, 'audio_duration': 4000000, ...}, 'expected_audio_fade': {'start_us': 1000000, 'duration_us': 1000000}}&#10;assert {'start_us': ..._us': 2000000} == {'start_us': ..._us': 1000000}&#10;  &#10;  Differing items:&#10;  {'duration_us': 2000000} != {'duration_us': 1000000}&#10;  {'start_us': 2000000} != {'start_us': 1000000}&#10;  Use -v to get more diff">tmp_path = WindowsPath('C:/Users/lpp/AppData/Local/Temp/opencode/AIclip-du08-local-20261216/runtime/du08-r2-first-red-01/test_review_du08_speed_current0')
+monkeypatch = &lt;_pytest.monkeypatch.MonkeyPatch object at 0x0000023EBEF4E3F0&gt;
+
+    def test_review_du08_speed_current_then_linked_keeps_audio_own_old_rate_retime(tmp_path, monkeypatch):
+        with AgentProvider() as provider:
+            app, client, _worker, pid, _assets, current = _prepare_stack(
+                tmp_path, monkeypatch, provider, name="ReviewDU08SpeedDiverged", videos=0)
+            with client:
+                asset = _upload(
+                    client, pid,
+                    make_solid_video(tmp_path / "red4.mp4", color="red", seconds=4.0, frequency=440),
+                    _project_get(client, pid)["project_revision"], key="red4")
+                current = _add(client, pid, current, asset, key="add-red4")
+                video = _clips(current["timeline"], "video")[0]
+                audio = _clips(current["timeline"], "original")[0]
+                current = _command(client, pid, current, [{
+                    "type": "set_effect", "clip_id": audio["id"], "effect": {
+                        "registry_id": "fade_in", "version": 1,
+                        "params": {"start_us": 1_000_000, "duration_us": 1_000_000}, "keyframes": []},
+                }], key="audio-fade")
+                current = _command(client, pid, current, [{
+                    "type": "set_playback_rate", "clip_id": video["id"],
+                    "playback_rate": {"num": 2, "den": 1}, "link_mode": "current",
+                }], key="video-2x-current")
+                div_v = _clips(current["timeline"], "video")[0]
+                div_a = _clips(current["timeline"], "original")[0]
+                div_fade = next(e for e in div_a["effects"] if e["registry_id"] == "fade_in")
+                assert div_v["playback_rate"] == {"num": 2, "den": 1} and div_v["duration_us"] == 2_000_000
+                assert div_a["playback_rate"] == {"num": 1, "den": 1} and div_a["duration_us"] == 4_000_000
+                assert div_fade["params"] == {"start_us": 1_000_000, "duration_us": 1_000_000}
+                linked = _command(client, pid, current, [{
+                    "type": "set_playback_rate", "clip_id": video["id"],
+                    "playback_rate": {"num": 1, "den": 1}, "link_mode": "linked",
+                }], key="video-1x-linked")
+                lv = _clips(linked["timeline"], "video")[0]
+                la = _clips(linked["timeline"], "original")[0]
+                lf = next(e for e in la["effects"] if e["registry_id"] == "fade_in")
+                facts = {
+                    "first_current": {"video_rate": div_v["playback_rate"], "video_duration": div_v["duration_us"],
+                                      "audio_rate": div_a["playback_rate"], "audio_duration": div_a["duration_us"],
+                                      "audio_fade": div_fade["params"]},
+                    "second_linked": {"video_rate": lv["playback_rate"], "video_duration": lv["duration_us"],
+                                      "audio_rate": la["playback_rate"], "audio_duration": la["duration_us"],
+                                      "audio_fade": lf["params"]},
+                    "expected_audio_fade": {"start_us": 1_000_000, "duration_us": 1_000_000},
+                }
+                emit("speed-diverged-current-then-linked", **facts)
+                # Audio was 1x before and after, so its own source-anchored fade must remain 1s, not become 2s.
+                assert lv["duration_us"] == 4_000_000 and la["duration_us"] == 4_000_000
+                assert la["playback_rate"] == {"num": 1, "den": 1}
+&gt;               assert lf["params"] == facts["expected_audio_fade"], facts
+E               AssertionError: {'first_current': {'video_rate': {'num': 2, 'den': 1}, 'video_duration': 2000000, 'audio_rate': {'num': 1, 'den': 1}, ...': 1, 'den': 1}, 'audio_duration': 4000000, ...}, 'expected_audio_fade': {'start_us': 1000000, 'duration_us': 1000000}}
+E               assert {'start_us': ..._us': 2000000} == {'start_us': ..._us': 1000000}
+E                 
+E                 Differing items:
+E                 {'duration_us': 2000000} != {'duration_us': 1000000}
+E                 {'start_us': 2000000} != {'start_us': 1000000}
+E                 Use -v to get more diff
+
+..\AIclip-du08-review-20261216\docs\evidence\DU-08\review-20261216\test_review_du08_speed.py:277: AssertionError</failure></testcase><testcase classname="docs.evidence.DU-08.review-20261216.test_review_du08_speed" name="test_review_du08_rate_boundary_uses_exact_rational_not_float" time="0.003"><failure message="AssertionError: {'above_4': {'accepted': True, 'rate': {'num': 400000000000000000001, 'den': 100000000000000000000}, 'float_value': 4....ow_025': {'accepted': True, 'rate': {'num': 100000000000000000000, 'den': 400000000000000000001}, 'float_value': 0.25}}&#10;assert True is False">def test_review_du08_rate_boundary_uses_exact_rational_not_float():
+        just_above = {"num": 4 * 10**20 + 1, "den": 10**20}
+        just_below = {"num": 10**20, "den": 4 * 10**20 + 1}
+        results = {}
+        for label, rate in (("above_4", just_above), ("below_025", just_below)):
+            try:
+                cmd = SetPlaybackRateCommand(type="set_playback_rate", clip_id="c", playback_rate=rate)
+                results[label] = {"accepted": True, "rate": cmd.playback_rate.model_dump(),
+                                  "float_value": rate["num"] / rate["den"]}
+            except ValidationError:
+                results[label] = {"accepted": False}
+        emit("speed-rational-boundary", results=results)
+&gt;       assert results["above_4"]["accepted"] is False, results
+E       AssertionError: {'above_4': {'accepted': True, 'rate': {'num': 400000000000000000001, 'den': 100000000000000000000}, 'float_value': 4....ow_025': {'accepted': True, 'rate': {'num': 100000000000000000000, 'den': 400000000000000000001}, 'float_value': 0.25}}
+E       assert True is False
+
+..\AIclip-du08-review-20261216\docs\evidence\DU-08\review-20261216\test_review_du08_speed.py:377: AssertionError</failure></testcase><testcase classname="docs.evidence.DU-08.review-20261216.test_review_du08_protection" name="test_review_du08_agent_protected_playback_rate_returns_exact_conflict_not_internal_error" time="1.792"><failure message="AssertionError: {'job_status': 'failed', 'error_code': 'internal_error', 'error_message': '任务执行失败，可安全重试', 'result': None, ...}&#10;assert 'failed' == 'waiting_approval'&#10;  &#10;  - waiting_approval&#10;  + failed">tmp_path = WindowsPath('C:/Users/lpp/AppData/Local/Temp/opencode/AIclip-du08-local-20261216/runtime/du08-r2-first-red-01/test_review_du08_agent_protect0')
+monkeypatch = &lt;_pytest.monkeypatch.MonkeyPatch object at 0x0000023ED87BE3F0&gt;
+
+    def test_review_du08_agent_protected_playback_rate_returns_exact_conflict_not_internal_error(tmp_path, monkeypatch):
+        with AgentProvider() as provider:
+            app, client, worker, pid, _assets, current = _prepare_stack(
+                tmp_path, monkeypatch, provider, name="ReviewDU08AgentRate", videos=0)
+            with client:
+                red = _upload(client, pid, make_solid_video(tmp_path / "red2.mp4", color="red", seconds=2.0, frequency=440),
+                              _project_get(client, pid)["project_revision"], key="red")
+                current = _add(client, pid, current, red, key="add-red")
+                video = _clips(current["timeline"], "video")[0]
+                current = _command(client, pid, current, [{
+                    "type": "set_playback_rate", "clip_id": video["id"],
+                    "playback_rate": {"num": 2, "den": 1}, "link_mode": "linked",
+                }], key="manual-protect-rate")
+                assert "playback_rate" in _clips(current["timeline"], "video")[0]["protected_properties"]
+                job = _task(client, worker, pid, provider, current, [{
+                    "type": "set_playback_rate", "clip_id": video["id"],
+                    "playback_rate": {"num": 1, "den": 1}, "link_mode": "current",
+                }], "agent-rate-protected", selected=[video["id"]])
+                facts = {
+                    "job_status": job["status"], "error_code": job.get("error_code"),
+                    "error_message": job.get("error_message"),
+                    "result": job.get("result"),
+                    "video_protected": _clips(current["timeline"], "video")[0]["protected_properties"],
+                    "expected_status": "waiting_approval",
+                    "expected_conflicts": [(video["id"], "duration_us"), (video["id"], "playback_rate")],
+                }
+                emit("agent-protected-playback-rate-conflict", **facts)
+&gt;               assert job["status"] == "waiting_approval", facts
+E               AssertionError: {'job_status': 'failed', 'error_code': 'internal_error', 'error_message': '任务执行失败，可安全重试', 'result': None, ...}
+E               assert 'failed' == 'waiting_approval'
+E                 
+E                 - waiting_approval
+E                 + failed
+
+..\AIclip-du08-review-20261216\docs\evidence\DU-08\review-20261216\test_review_du08_protection.py:192: AssertionError</failure></testcase></testsuite></testsuites>

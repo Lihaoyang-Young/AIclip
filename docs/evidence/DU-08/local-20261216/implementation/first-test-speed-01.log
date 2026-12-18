@@ -1,0 +1,78 @@
+F                                                                        [100%]
+================================== FAILURES ===================================
+_____ test_du08_playback_rate_retimes_linked_media_effects_and_subtitles ______
+
+tmp_path = WindowsPath('C:/Users/lpp/AppData/Local/Temp/pytest-of-lpp/pytest-408/test_du08_playback_rate_retime0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x000001C872AE63F0>
+
+    def test_du08_playback_rate_retimes_linked_media_effects_and_subtitles(tmp_path, monkeypatch):
+        with AgentProvider() as provider:
+            app, client, _worker, pid, _assets, current = _prepare_stack(
+                tmp_path, monkeypatch, provider, name="DU08Speed", videos=0,
+            )
+            with client:
+                asset = _upload(client, pid, _video(tmp_path / "four.mp4", duration=4),
+                                _project_get(client, pid)["project_revision"], key="four")
+                current = _add(client, pid, current, asset, key="add-four")
+                video = _clips(current["timeline"], "video")[0]
+                current = _command(client, pid, current, [
+                    {"type": "set_keyframes", "clip_id": video["id"], "registry_id": "rotate",
+                     "property": "angle_deg", "keyframes": [
+                         {"time_us": 0, "value": 0}, {"time_us": 2_000_000, "value": 90},
+                         {"time_us": 4_000_000, "value": 180},
+                     ]},
+                    {"type": "subtitle", "text": "independent", "timeline_start": 1_000_000,
+                     "timeline_end": 2_000_000},
+                ], key="speed-setup")
+                fast = _command(client, pid, current, [{
+                    "type": "set_playback_rate", "clip_id": video["id"],
+                    "playback_rate": {"num": 2, "den": 1}, "link_mode": "linked",
+                }], key="speed-2x")
+                fast_video = _clips(fast["timeline"], "video")[0]
+                fast_audio = _clips(fast["timeline"], "original")[0]
+                assert fast_video["duration_us"] == fast_audio["duration_us"] == 2_000_000
+                rotate = next(effect for effect in fast_video["effects"] if effect["registry_id"] == "rotate")
+                assert [point["time_us"] for point in rotate["keyframes"]] == [0, 1_000_000, 2_000_000]
+                independent = next(clip for clip in _clips(fast["timeline"], "subtitle") if clip["text"] == "independent")
+                assert (independent["timeline_start"], independent["duration_us"]) == (1_000_000, 1_000_000)
+                result, output = _render(app, fast, tmp_path / "fast")
+                assert int(next(s for s in _probe(output)["streams"] if s["codec_type"] == "video")["nb_read_frames"]) == 60
+                assert _pcm_samples(output) == 96_000
+                assert "00:00:01.000 --> 00:00:02.000" in result["subtitles_vtt"]
+    
+                # Source-linked ASR cue mapping is exercised through the same command
+                # engine with a bound source/hash, including 0.5x in the other direction.
+                typed = Timeline.model_validate(fast["timeline"])
+                cue = TimelineClip(
+                    id="source-cue", track_id="subtitle-s1", asset_id=asset["asset_id"],
+                    source=fast_video["source"], source_in=500_000, source_out=1_500_000,
+                    timeline_start=250_000, duration_us=500_000,
+                    playback_rate=fast_video["playback_rate"], linked_group_id=fast_video["linked_group_id"],
+                    text="source cue",
+                )
+                next(track for track in typed.tracks if track.id == "subtitle-s1").clips.append(cue)
+                service = app.state.timeline_service
+                # Use the real owner/asset lookup rather than constructing a substitute Asset.
+                with service.database.read() as connection:
+                    project = connection.execute("SELECT owner_id FROM projects WHERE project_id=?", (pid,)).fetchone()
+                    assets = service._assets(connection, project["owner_id"], pid)
+                candidate, _changes, _conflicts = service._prepare_candidate(
+>                   typed, [SetPlaybackRateCommand(clip_id=fast_video["id"], playback_rate={"num": 1, "den": 2})],
+                            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+                    assets, origin="manual", actor_id="test",
+                )
+E               pydantic_core._pydantic_core.ValidationError: 1 validation error for SetPlaybackRateCommand
+E               type
+E                 Field required [type=missing, input_value={'clip_id': 'clip-902bf23...': {'num': 1, 'den': 2}}, input_type=dict]
+E                   For further information visit https://errors.pydantic.dev/2.14/v/missing
+
+tests\p3\test_du08.py:202: ValidationError
+============================== warnings summary ===============================
+..\AIclip-phase3-du05\.venv\Lib\site-packages\fastapi\testclient.py:1
+  C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-phase3-du05\.venv\Lib\site-packages\fastapi\testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.
+    from starlette.testclient import TestClient as TestClient  # noqa
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ===========================
+FAILED tests/p3/test_du08.py::test_du08_playback_rate_retimes_linked_media_effects_and_subtitles
+1 failed, 1 warning in 6.21s

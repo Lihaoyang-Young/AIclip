@@ -596,6 +596,24 @@ export interface components {
              * @default false
              */
             loop: boolean;
+            /**
+             * Audio Mode
+             * @default linked
+             * @enum {string}
+             */
+            audio_mode: "linked" | "muted" | "none";
+        };
+        /** AddVideoTrackCommand */
+        AddVideoTrackCommand: {
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            type: "add_video_track";
+            /** Name */
+            name?: string | null;
+            /** Z Order */
+            z_order?: number | null;
         };
         /**
          * AgentContext
@@ -832,7 +850,7 @@ export interface components {
             job_id: string;
             /**
              * Grants
-             * @description 逐字段精确授权；上限为 MAX_CLIPS × 受保护属性全集（48000），覆盖受支持Agent提案可能产生的全部冲突。
+             * @description 逐字段精确授权；上限为 MAX_CLIPS × 受保护属性全集（60000），覆盖受支持Agent提案可能产生的全部冲突。
              */
             grants: components["schemas"]["AuthorizationGrantRequest"][];
             /** Idempotency Key */
@@ -846,7 +864,7 @@ export interface components {
              * Property
              * @enum {string}
              */
-            property: "asset_id" | "source_in" | "source_out" | "timeline_start" | "duration_us" | "volume" | "muted" | "text" | "effects.transform.scale" | "keyframes.transform.scale" | "effects.transform.position_x" | "keyframes.transform.position_x" | "effects.transform.position_y" | "keyframes.transform.position_y" | "effects.transform.opacity" | "keyframes.transform.opacity" | "effects.transform.crop_left" | "keyframes.transform.crop_left" | "effects.transform.crop_right" | "keyframes.transform.crop_right" | "effects.transform.crop_top" | "keyframes.transform.crop_top" | "effects.transform.crop_bottom" | "keyframes.transform.crop_bottom" | "effects.volume.gain" | "keyframes.volume.gain" | "effects.fade_in.start_us" | "effects.fade_in.duration_us" | "effects.fade_out.start_us" | "effects.fade_out.duration_us" | "effects.ducking.enabled" | "effects.ducking.threshold_db" | "effects.ducking.ratio" | "effects.ducking.attack_ms" | "effects.ducking.release_ms" | "effects.ducking.amount_db" | "transition" | "audio_gain_policy" | "visual_opacity_policy" | "audio_master_policy" | "effective.transform.scale" | "effective.transform.position_x" | "effective.transform.position_y" | "effective.transform.opacity" | "effective.transform.crop_left" | "effective.transform.crop_right" | "effective.transform.crop_top" | "effective.transform.crop_bottom";
+            property: "asset_id" | "source_in" | "source_out" | "timeline_start" | "duration_us" | "volume" | "muted" | "text" | "playback_rate" | "z_order" | "effects.transform.scale" | "keyframes.transform.scale" | "effects.transform.position_x" | "keyframes.transform.position_x" | "effects.transform.position_y" | "keyframes.transform.position_y" | "effects.transform.opacity" | "keyframes.transform.opacity" | "effects.transform.crop_left" | "keyframes.transform.crop_left" | "effects.transform.crop_right" | "keyframes.transform.crop_right" | "effects.transform.crop_top" | "keyframes.transform.crop_top" | "effects.transform.crop_bottom" | "keyframes.transform.crop_bottom" | "effects.volume.gain" | "keyframes.volume.gain" | "effects.fade_in.start_us" | "effects.fade_in.duration_us" | "effects.fade_out.start_us" | "effects.fade_out.duration_us" | "effects.ducking.enabled" | "effects.ducking.threshold_db" | "effects.ducking.ratio" | "effects.ducking.attack_ms" | "effects.ducking.release_ms" | "effects.ducking.amount_db" | "effects.rotate.angle_deg" | "keyframes.rotate.angle_deg" | "effects.color.brightness" | "effects.color.contrast" | "effects.color.saturation" | "effects.color.preset" | "keyframes.color.brightness" | "effects.blur.sigma" | "transition" | "audio_gain_policy" | "visual_opacity_policy" | "audio_master_policy" | "effective.rotate.angle_deg" | "effective.color.brightness" | "effective.transform.scale" | "effective.transform.position_x" | "effective.transform.position_y" | "effective.transform.opacity" | "effective.transform.crop_left" | "effective.transform.crop_right" | "effective.transform.crop_top" | "effective.transform.crop_bottom";
         };
         /** AuthorizationListResponse */
         AuthorizationListResponse: {
@@ -871,7 +889,7 @@ export interface components {
              * Property
              * @enum {string}
              */
-            property: "asset_id" | "source_in" | "source_out" | "timeline_start" | "duration_us" | "volume" | "muted" | "text" | "effects.transform.scale" | "keyframes.transform.scale" | "effects.transform.position_x" | "keyframes.transform.position_x" | "effects.transform.position_y" | "keyframes.transform.position_y" | "effects.transform.opacity" | "keyframes.transform.opacity" | "effects.transform.crop_left" | "keyframes.transform.crop_left" | "effects.transform.crop_right" | "keyframes.transform.crop_right" | "effects.transform.crop_top" | "keyframes.transform.crop_top" | "effects.transform.crop_bottom" | "keyframes.transform.crop_bottom" | "effects.volume.gain" | "keyframes.volume.gain" | "effects.fade_in.start_us" | "effects.fade_in.duration_us" | "effects.fade_out.start_us" | "effects.fade_out.duration_us" | "effects.ducking.enabled" | "effects.ducking.threshold_db" | "effects.ducking.ratio" | "effects.ducking.attack_ms" | "effects.ducking.release_ms" | "effects.ducking.amount_db" | "transition" | "audio_gain_policy" | "visual_opacity_policy" | "audio_master_policy" | "effective.transform.scale" | "effective.transform.position_x" | "effective.transform.position_y" | "effective.transform.opacity" | "effective.transform.crop_left" | "effective.transform.crop_right" | "effective.transform.crop_top" | "effective.transform.crop_bottom";
+            property: "asset_id" | "source_in" | "source_out" | "timeline_start" | "duration_us" | "volume" | "muted" | "text" | "playback_rate" | "z_order" | "effects.transform.scale" | "keyframes.transform.scale" | "effects.transform.position_x" | "keyframes.transform.position_x" | "effects.transform.position_y" | "keyframes.transform.position_y" | "effects.transform.opacity" | "keyframes.transform.opacity" | "effects.transform.crop_left" | "keyframes.transform.crop_left" | "effects.transform.crop_right" | "keyframes.transform.crop_right" | "effects.transform.crop_top" | "keyframes.transform.crop_top" | "effects.transform.crop_bottom" | "keyframes.transform.crop_bottom" | "effects.volume.gain" | "keyframes.volume.gain" | "effects.fade_in.start_us" | "effects.fade_in.duration_us" | "effects.fade_out.start_us" | "effects.fade_out.duration_us" | "effects.ducking.enabled" | "effects.ducking.threshold_db" | "effects.ducking.ratio" | "effects.ducking.attack_ms" | "effects.ducking.release_ms" | "effects.ducking.amount_db" | "effects.rotate.angle_deg" | "keyframes.rotate.angle_deg" | "effects.color.brightness" | "effects.color.contrast" | "effects.color.saturation" | "effects.color.preset" | "keyframes.color.brightness" | "effects.blur.sigma" | "transition" | "audio_gain_policy" | "visual_opacity_policy" | "audio_master_policy" | "effective.rotate.angle_deg" | "effective.color.brightness" | "effective.transform.scale" | "effective.transform.position_x" | "effective.transform.position_y" | "effective.transform.opacity" | "effective.transform.crop_left" | "effective.transform.crop_right" | "effective.transform.crop_top" | "effective.transform.crop_bottom";
             /** Old Value */
             old_value: unknown;
             /** New Value */
@@ -1079,7 +1097,7 @@ export interface components {
              * Registry Id
              * @enum {string}
              */
-            registry_id: "transform" | "volume" | "fade_in" | "fade_out" | "ducking";
+            registry_id: "transform" | "volume" | "fade_in" | "fade_out" | "ducking" | "rotate" | "color" | "blur";
             /**
              * Version
              * @default 1
@@ -1192,6 +1210,40 @@ export interface components {
                  * @default 12
                  */
                 amount_db: number;
+            } | {
+                /**
+                 * Angle Deg
+                 * @default 0
+                 */
+                angle_deg: number;
+            } | {
+                /**
+                 * Brightness
+                 * @default 0
+                 */
+                brightness: number;
+                /**
+                 * Contrast
+                 * @default 1
+                 */
+                contrast: number;
+                /**
+                 * Saturation
+                 * @default 1
+                 */
+                saturation: number;
+                /**
+                 * Preset
+                 * @default custom
+                 * @enum {string}
+                 */
+                preset: "custom" | "vivid" | "mono" | "soft";
+            } | {
+                /**
+                 * Sigma
+                 * @default 0
+                 */
+                sigma: number;
             };
             /** Keyframes */
             keyframes?: components["schemas"]["Keyframe"][];
@@ -1710,6 +1762,14 @@ export interface components {
             }[];
             /** Interpolations */
             interpolations: ("linear" | "hold" | "smoothstep")[];
+            /** Playback Rate */
+            playback_rate?: {
+                [key: string]: unknown;
+            };
+            /** Layers */
+            layers?: {
+                [key: string]: unknown;
+            };
             /** Normalization */
             normalization?: {
                 [key: string]: unknown;
@@ -1728,7 +1788,7 @@ export interface components {
              * Registry Id
              * @enum {string}
              */
-            registry_id: "transform" | "volume" | "fade_in" | "fade_out" | "ducking";
+            registry_id: "transform" | "volume" | "fade_in" | "fade_out" | "ducking" | "rotate" | "color" | "blur";
         };
         /** RenderOptionsRequest */
         RenderOptionsRequest: {
@@ -1844,11 +1904,40 @@ export interface components {
              * Registry Id
              * @enum {string}
              */
-            registry_id: "transform" | "volume";
+            registry_id: "transform" | "volume" | "rotate" | "color";
             /** Property */
             property: string;
             /** Keyframes */
             keyframes: components["schemas"]["CurvePoint"][];
+        };
+        /** SetPlaybackRateCommand */
+        SetPlaybackRateCommand: {
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            type: "set_playback_rate";
+            /** Clip Id */
+            clip_id: string;
+            playback_rate: components["schemas"]["Rational"];
+            /**
+             * Link Mode
+             * @default linked
+             * @enum {string}
+             */
+            link_mode: "linked" | "current";
+        };
+        /** SetTrackLayerCommand */
+        SetTrackLayerCommand: {
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            type: "set_track_layer";
+            /** Clip Id */
+            clip_id: string;
+            /** Z Order */
+            z_order: number;
         };
         /** SetTransitionCommand */
         SetTransitionCommand: {
@@ -1865,7 +1954,7 @@ export interface components {
              * Transition Type
              * @enum {string}
              */
-            transition_type: "hard_cut" | "fade_in" | "fade_out" | "fade_black" | "cross_dissolve";
+            transition_type: "hard_cut" | "fade_in" | "fade_out" | "fade_black" | "cross_dissolve" | "fade_white" | "slide_left" | "wipe_left" | "zoom_in" | "blur";
             /** Duration Us */
             duration_us: number;
             /** Start Us */
@@ -2139,7 +2228,7 @@ export interface components {
             /** Idempotency Key */
             idempotency_key: string;
             /** Commands */
-            commands: (components["schemas"]["TrimClipCommand"] | components["schemas"]["MoveClipCommand"] | components["schemas"]["ReorderClipCommand"] | components["schemas"]["DeleteClipCommand"] | components["schemas"]["ReplaceClipCommand"] | components["schemas"]["AddClipCommand"] | components["schemas"]["SubtitleCommand"] | components["schemas"]["SetAudioCommand"] | components["schemas"]["SetEffectCommand"] | components["schemas"]["RemoveEffectCommand"] | components["schemas"]["SetKeyframesCommand"] | components["schemas"]["SetTransitionCommand"] | components["schemas"]["SetAudioMasterCommand"] | components["schemas"]["UndoCommand"] | components["schemas"]["RedoCommand"])[];
+            commands: (components["schemas"]["TrimClipCommand"] | components["schemas"]["MoveClipCommand"] | components["schemas"]["ReorderClipCommand"] | components["schemas"]["DeleteClipCommand"] | components["schemas"]["ReplaceClipCommand"] | components["schemas"]["AddClipCommand"] | components["schemas"]["SubtitleCommand"] | components["schemas"]["SetAudioCommand"] | components["schemas"]["SetEffectCommand"] | components["schemas"]["RemoveEffectCommand"] | components["schemas"]["SetKeyframesCommand"] | components["schemas"]["SetTransitionCommand"] | components["schemas"]["SetAudioMasterCommand"] | components["schemas"]["SetPlaybackRateCommand"] | components["schemas"]["SetTrackLayerCommand"] | components["schemas"]["AddVideoTrackCommand"] | components["schemas"]["UndoCommand"] | components["schemas"]["RedoCommand"])[];
             context?: components["schemas"]["AgentContext"] | null;
             /** Authorization Refs */
             authorization_refs?: string[];
@@ -2285,7 +2374,7 @@ export interface components {
              * Type
              * @enum {string}
              */
-            type: "hard_cut" | "fade_black" | "cross_dissolve";
+            type: "hard_cut" | "fade_black" | "cross_dissolve" | "fade_white" | "slide_left" | "wipe_left" | "zoom_in" | "blur";
             /** Duration Us */
             duration_us: number;
             /** Parameters */

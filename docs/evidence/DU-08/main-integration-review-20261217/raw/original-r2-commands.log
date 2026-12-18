@@ -1,0 +1,67 @@
+DU08 R2 independent re-review commands — Windows 2026-12-16
+Fixed product/formal tests: 12f8dddc0dd4ec5a90b9524035762518ee0f7561
+Fixed evidence HEAD: a047fbd0818cd525036271c9cc0486cef5c65605
+Original rejection product/evidence: 46646c2693a81f345d33cdf1ba24fea9b6e17c61 / 31dbaa4bb8ba45cfeb87d7b48e19f9710de75a67
+Original independent review commit: c322bfbba7ee512c8fcb730b84aeca463578a261 (read-only)
+Baseline DSP: 4683d900238948679f4f389b66836c7c470535bf
+Reviewer worktree: C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-du08-r2review-20261216
+Branch: review/phase3-du08-r2-20261216 (new from a047fbd)
+PY: C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-phase3-du05\.venv\Scripts\python.exe
+E: docs/evidence/DU-08/review-r2-20261216
+R: runtime/review-r2-20261216
+Python env: PYTHONUTF8=1, PYTHONDONTWRITEBYTECODE=1, PYTHONPATH=<review tree>
+
+1. Precheck/create:
+git worktree list | Select-String r2review -> no DU08 r2review; git show-ref --verify branch -> invalid; Test-Path path -> False.
+git worktree add -b review/phase3-du08-r2-20261216 <path> a047fbd0818cd525036271c9cc0486cef5c65605
+git diff --name-only 12f8ddd a047fbd -- core server tests web contracts -> empty
+git diff --stat 46646c2 a047fbd -- core server tests web contracts docs/ARCHITECTURE.md -> docs/ARCHITECTURE.md, server/timeline.py, server/timeline_models.py, tests/p3/test_du08.py only
+git diff --name-only 4683d90 HEAD -- server/audio_dsp.py server/audio_dsp_mux.py 4 formal DSP tests -> empty
+git diff --full-index 46646c2 a047fbd -- product/tests/contracts/ARCH > E/full-fix.diff
+
+2. Read original R1 report/3 original counterexamples/records + Developer r2-fixes summary/review/first-red-reviewer-01/reviewer-green-02/formal-new-01/cumulative-final-107/e2e/metrics/manifest and full diff + current code.
+Copied R1 review_du08_helpers.py/test_review_du08_speed.py/test_review_du08_protection.py unchanged into E; SHA recorded original-r1-snapshot.json and matched old commit files (original worktree HEAD c322...).
+
+3. Original 3 counterexamples exact:
+$env:AICLIP_DU08_REVIEW_RECORDS=<E>/original-records
+PY -m pytest E/test_review_du08_speed.py::test_review_du08_speed_current_then_linked_keeps_audio_own_old_rate_retime E/test_review_du08_speed.py::test_review_du08_rate_boundary_uses_exact_rational_not_float E/test_review_du08_protection.py::test_review_du08_agent_protected_playback_rate_returns_exact_conflict_not_internal_error -vv --basetemp=R/original-01 --junitxml=E/original-01.xml
+-> E/original-01.log: 3 passed, 1 warning in 6.86s.
+Records: speed second audio_fade start1s/dur1s expected; agent job waiting_approval conflicts duration/playback; rational above4/below0.25 accepted=false.
+
+4. New formal 2:
+PY -m pytest tests/p3/test_du08.py::test_du08_rate_rational_boundaries_use_exact_integer_comparison tests/p3/test_du08.py::test_du08_diverged_linked_speed_and_protected_rate_agent_exact_approval -vv --basetemp=R/new-formal-01 --junitxml=E/new-formal-01.xml
+-> E/new-formal-01.log: 2 passed in 4.42s.
+
+5. DU08 formal 8:
+PY -m pytest -q tests/p3/test_du08.py --basetemp=R/du08-r2-01 --junitxml=E/du08-r2-01.xml
+-> E/du08-r2-01.log: 8 passed in 44.01s.
+
+6. Regression R030 full5 + R031 selected5 (baseline old raw, registry ducking schema, override scope single-use, linear AAC copy/DSP, old raw frozen tamper):
+PY -m pytest -q tests/p3/test_du07_r030_review_fixes.py + 5 R031 nodes --basetemp=R/regression-01 --junitxml=E/regression-01.xml
+-> 10 passed in 58.26s.
+PY scripts/export_openapi.py --check -> CHECK OK paths=31.
+PY scripts/check_phase3.py -> 54/62/14DU/1039 links passed.
+
+7. Viewer-created extra probes E/test_review_r2_extra_du08.py:
+First run preserved: extra-01.log/xml -> 2 passed 1 failed; failure only reviewer audit loop treating global audio_master_policy as clip field (AttributeError). Fixed own probe to use _audio_master_scope for global policy; rerun:
+$env:AICLIP_DU08_REVIEW_RECORDS=<E>/r2-extra-records-02
+PY -m pytest E/test_review_r2_extra_du08.py -vv --basetemp=R/extra-02 --junitxml=E/extra-02.xml
+-> 3 passed in 7.22s.
+Records:
+- r2-speed-per-item-own-clock.json: video old2->new0.5 x4 fade2s rotate times0/4/8 values0/90/180 smoothstep; audio old1->new0.5 x2 fade start2/dur2 volume times0/4/8 values1/.5/1 interp preserved; source cue rate1/2 start1s dur2s source.5-1.5; independent subtitle unchanged.
+- r2-agent-exact-conflicts-grants-json-safe.json: waiting_approval; conflicts duration_us old2m/new4m digests match sha256(_json_dumps({"value":...})); playback_rate old{num2,den1}/new{num1,den1} dicts digests match b3e503.../4858f9...; wrong missing-duration/missing-rate/extra-grant/wrong-clip all409 authorization_scope_mismatch counts0; correct201 job succeeded timeline4->5 project7->8 auth2 cons2 properties duration_us/playback_rate; replay200 created=false no extra consumption; audio effects unchanged true; 119 JSON-safe fields checked.
+- r2-rate-exact-integer-bounds.json: model accepts exact4,1/4,scale1e20 exact and inner-1; rejects >4/<1/4/5/0.2; API4x duration500000,1/4 duration8000000; 4 invalid API422 revision4 unchanged; registry min/max0.25/4.
+Original R1 protection/effective/z_order regression:
+PY -m pytest E/test_review_du08_protection.py::test_review_du08_protection60_manual_playback_z_order_effective_agent_approval ... -> 1 passed in13.40s (extra-protect-01).
+
+8. Official DU08 E2E:
+robocopy fixed Developer/other local node_modules -> review/web/node_modules (lock-consistent, no install).
+ports15909/18909/19909 pre listeners0; env AICLIP_E2E_WEB_PORT=15909, API=18909, PROVIDER=19909, reuse=false config, AICLIP_DU08_E2E_MEDIA_DIR=<root>/R/e2e-du08-r2-01
+(cwd web) npx playwright test e2e/du08.spec.ts --reporter=list > E/e2e-du08-r2-01.log
+-> 1 passed (38.9s), test15.0s; post listeners0/0/0.
+Reviewer opened/read own screenshot runtime/review-r2-20261216/e2e-du08-r2-01/du08-editor.png: V1/V2 adjacent visible, V2 height>=50, topbar 渲染预览.
+Independent audit E/audit_du08_media_r2.py > E/du08-media-audit-r2.log + du08-media-audit-r2.json:
+preview/final105frames/3.5s,640x360/1280x720 h264 yuv420p,168000 samples,166 packets,first-1024/last167936/skip1024/discard960/contiguous/midzero,full PCM diff0.0; pixels t0.5 outer/near red[252,0,0], PIP center blue[0,0,254], t1.0 old PIP red, t2.0 green[0,126,0]; preview hash eb0fdd4c..., final38129ca6..., screenshot fd05300e... bytes100674 1280x800.
+
+9. web/contracts unchanged 46646c2..HEAD -> did NOT rerun Web 107. NOT RUN DSP245/formal DSP tests/full repo/other E2E/real listening/HC08/real provider/server/POSIX/UNC/2h disk full.
+No product/formal tests/old evidence edited; no push/PR/merge. Final audit script writes audit-review.json/media-manifest.json; explicit evidence commit on own branch.

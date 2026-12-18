@@ -1,0 +1,23 @@
+Traceback (most recent call last):
+  File "C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-du08-main-review-20261217\docs\evidence\DU-08\main-integration-review-20261217\audit_du08_media.py", line 173, in <module>
+    main()
+    ~~~~^^
+  File "C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-du08-main-review-20261217\docs\evidence\DU-08\main-integration-review-20261217\audit_du08_media.py", line 126, in main
+    preview, preview_pcm = audit_file("du08-preview.mp4", 640, 360, 2)
+                           ~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-du08-main-review-20261217\docs\evidence\DU-08\main-integration-review-20261217\audit_du08_media.py", line 84, in audit_file
+    facts = probe(path)
+  File "C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-du08-main-review-20261217\docs\evidence\DU-08\main-integration-review-20261217\audit_du08_media.py", line 24, in probe
+    return json.loads(run([
+                      ~~~^^
+        FFPROBE, "-v", "error", "-count_frames", "-show_streams", "-show_format", "-of", "json", str(path),
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    ]))
+    ^^
+  File "C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-du08-main-review-20261217\docs\evidence\DU-08\main-integration-review-20261217\audit_du08_media.py", line 20, in run
+    return subprocess.run(args, check=True, capture_output=True, timeout=120).stdout
+           ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Program Files\WindowsApps\PythonSoftwareFoundation.Python.3.13_3.13.3824.0_x64__qbz5n2kfra8p0\Lib\subprocess.py", line 577, in run
+    raise CalledProcessError(retcode, process.args,
+                             output=stdout, stderr=stderr)
+subprocess.CalledProcessError: Command '['C:\\Users\\lpp\\AppData\\Local\\Temp\\opencode\\ffmpeg-gyan-9.0.2\\ffmpeg-9.0.2-full_build\\bin\\ffprobe.exe', '-v', 'error', '-count_frames', '-show_streams', '-show_format', '-of', 'json', 'C:\\Users\\lpp\\AppData\\Local\\Temp\\opencode\\AIclip-du08-main-review-20261217\\docs\\evidence\\DU-08\\media\\du08-preview.mp4']' returned non-zero exit status 1.

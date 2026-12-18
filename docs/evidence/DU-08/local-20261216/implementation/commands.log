@@ -1,0 +1,35 @@
+DU08 fixed product/tests: 46646c2693a81f345d33cdf1ba24fea9b6e17c61
+Environment: existing DU05 .venv absolute Python, PYTHONPATH=<DU08 worktree>, existing FFmpeg/FFprobe, web/node_modules local lock-consistent junction; no installs/Provider secrets.
+
+# Feasibility (first red retained)
+python docs/evidence/DU-08/local-20261216/probes/probe_overlay_alpha.py --output runtime/du08-alpha-probe-01
+python docs/evidence/DU-08/local-20261216/probes/probe_overlay_alpha.py --output runtime/du08-alpha-probe-02
+
+# Focused development tests (see unique logs for first failures and reruns)
+python -m pytest tests/p3/test_du08.py -q
+python -m pytest tests/p3/test_du08.py::test_du08_playback_rate_retimes_linked_media_effects_and_subtitles -q
+python -m pytest tests/p3/test_du08.py::test_du08_dynamic_color_rotate_blur_combination_real_frames -q
+python -m pytest tests/p3/test_du08.py::test_du08_multilayer_pip_audio_choice_and_z_order_real_render -q
+
+# OpenAPI/TS
+python scripts/export_openapi.py
+npm --prefix web run generate:api
+python scripts/export_openapi.py --check
+
+# Final backend cumulative (one serial process)
+python -m pytest tests/p3/test_du08.py tests/p3/test_du07_r031.py tests/p3/test_du07_r030_review_fixes.py tests/p3/test_du07.py tests/p3/test_du06.py tests/p3/test_du06_media.py tests/p3/test_du06_contract.py tests/p3/test_du06_boundaries.py tests/p3/test_du06_recovery.py tests/p3/test_du06_preview_long_paths.py tests/p3/test_du04_contract_fixes.py tests/p3/test_du05_contract.py tests/p3/test_du05_boundaries.py tests/p3/test_du05_review_contract.py tests/p3/test_du05.py -q
+# Actual final result: 105 passed, 1 warning in 378.78s.
+
+# Frontend
+npm --prefix web run check
+# Actual final result: typecheck + 18 files/107 tests + build passed.
+
+# Real Chromium/Worker/FFmpeg (ports checked free; reuseExistingServer=false)
+$env:AICLIP_E2E_WEB_PORT=15808
+$env:AICLIP_E2E_API_PORT=18808
+$env:AICLIP_E2E_PROVIDER_PORT=19808
+npm --prefix web run test:e2e -- du08.spec.ts du07-r031.spec.ts du07.spec.ts du06.spec.ts
+# Actual final result: 5 passed (1.4m); no server reuse.
+
+# Docs
+python scripts/check_phase3.py

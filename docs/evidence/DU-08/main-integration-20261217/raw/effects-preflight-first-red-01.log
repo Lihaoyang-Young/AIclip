@@ -1,0 +1,349 @@
+
+> aiclip-web@3.0.0-du06 test
+> vitest run EffectsInspector.test.tsx
+
+
+ RUN  v5.1.2 C:/Users/lpp/AppData/Local/Temp/opencode/AIclip-du08-main-integration-20261217/web
+
+ 鉂?src/components/EffectsInspector.test.tsx (4 tests | 2 failed) 1285ms
+   脳 DU06 reads actual Registry and requires visible preflight before applying transition 1173ms
+   脳 DU08 keeps transition preflight failure beside its button and reveals it 37ms
+
+鈳幆鈳幆鈳幆鈳?Failed Tests 2 鈳幆鈳幆鈳幆鈳?
+ FAIL  src/components/EffectsInspector.test.tsx > DU06 reads actual Registry and requires visible preflight before applying transition
+AssertionError: expected "vi.fn()" to be called with arguments: [ { block: 'nearest' } ]
+
+Number of calls: 0
+
+
+Ignored nodes: comments, script, style
+<html>
+  <head />
+  <body>
+    <div>
+      <details
+        class="effects-inspector"
+        open=""
+      >
+        <summary>
+          鐢婚潰鏁堟灉涓庡叧閿抚
+        </summary>
+        <p>
+          Registry 
+          du06.1
+           路 鍏抽敭甯т负鐗囨灞€閮ㄥ井绉掞紱棰勮杩戜技锛孎Fmpeg 涓哄噯銆?[0m
+        </p>
+        <div
+          class="inspector-grid"
+        >
+          <label>
+            缂╂斁
+            <input
+              aria-label="鏁堟灉缂╂斁"
+              max="4"
+              min="0.1"
+              step="0.05"
+              type="number"
+              value="1"
+            />
+          </label>
+          <button
+            type="button"
+          >
+            棰勬闈欐€佹晥鏋?[0m
+          </button>
+          <button
+            type="button"
+          >
+            绉婚櫎鏁堟灉
+          </button>
+          <label>
+            鍔ㄦ€佸睘鎬?[0m
+            <select
+              aria-label="鍔ㄦ€佸睘鎬?
+            >
+              <option
+                value="scale"
+              >
+                缂╂斁
+              </option>
+            </select>
+          </label>
+          <label>
+            鍏抽敭甯?JSON
+            <textarea
+              aria-label="鍏抽敭甯?JSON"
+              placeholder="[{\"time_us\":0,\"value\":1,\"interpolation\":\"linear\"}]"
+              rows="4"
+            />
+          </label>
+          <button
+            type="button"
+          >
+            棰勬鍏抽敭甯?[0m
+          </button>
+          <button
+            type="button"
+          >
+            涓夌偣缂撴參鎺ㄨ繎
+          </button>
+          <button
+            type="button"
+          >
+            閫忔槑搴︽贰鍏ラ璁?[0m
+          </button>
+        </div>
+        <div
+          class="inspector-grid"
+        >
+          <label>
+            杞満
+            <select
+              aria-label="杞満"
+            >
+              <option
+                value="hard_cut"
+              >
+                纭垏
+              </option>
+              <option
+                value="fade_in"
+              >
+                娓愭槑
+              </option>
+              <option
+                value="fade_out"
+              >
+                娓愭殫
+              </option>
+              <option
+                value="fade_black"
+              >
+                娣￠粦
+              </option>
+              <option
+                value="cross_dissolve"
+              >
+                浜ゅ弶婧惰В
+              </option>
+              <option
+                value="fade_white"
+              >
+                娣＄櫧
+              </option>
+              <option
+                value="slide_left"
+              >
+                鍚戝乏婊戝姩
+              </option>
+              <option
+                value="wipe_left"
+              >
+                鍚戝乏鎿﹂櫎
+              </option>
+              <option
+                value="zoom_in"
+              >
+                缂╂斁杞満
+              </option>
+              <option
+                value="blur"
+              >
+                妯＄硦杞満
+              </option>
+            </select>
+          </label>
+          <label>
+            杞満鏃堕暱绉?[0m
+            <input
+              aria-label="杞満鏃堕暱绉?
+              min="0"
+              step="0.1"
+              type="number"
+              value="1"
+            />
+          </label>
+          <label>
+            杞満灞€閮ㄤ綅缃锛堢┖涓烘帴缂濓級
+            <input
+              aria-label="杞満灞€閮ㄤ綅缃"
+              min="0"
+              step="0.1"
+              type="number"
+              value=""
+            />
+          </label>
+          <label>
+            涓嬫父绉诲姩瑙勫垯
+            <select
+              aria-label="涓嬫父绉诲姩瑙勫垯"
+            >
+              <option
+                value="linked"
+              >
+                瑙嗛鍙婅仈鍔ㄥ師澹?婧愬瓧骞曪紱鐙珛杞ㄤ笉鍔?[0m
+              </option>
+              <option
+                value="all_downstream"
+              >
+                鍖呮嫭涓嬫父鐙珛闊抽/瀛楀箷
+              </option>
+            </select>
+          </label>
+          <button
+            type="button"
+          >
+            棰勬杞満涓庢椂闂村彉鍖?[0m
+          </button>
+          <button
+            type="button"
+          >
+            绉婚櫎
+            娓愭槑
+          </button>
+          <button
+            type="button"
+          >
+            绉婚櫎
+            娓愭殫
+          </button>
+        </div>
+        <div
+          aria-label="鎵╁睍鐢婚潰棰勮"
+          class="inspector-grid du08-effects"
+        >
+          <strong>
+            鎵╁睍鐢婚潰棰勮 路 Registry 
+            du06.1
+          </strong>
+          <label>
+            鏃嬭浆瑙掑害
+            <input
+              aria-label="鏃嬭浆瑙掑害"
+              max="180"
+              min="-180"
+              step="5"
+              type="number"
+              value="45"
+            />
+          </label>
+          <label>
+            璋冭壊棰勮
+            <select
+              aria-label="璋冭壊棰勮"
+            >
+              <option
+                value="custom"
+              >
+                鍘熻壊
+              </option>
+              <option
+                value="vivid"
+              >
+                椴滄槑
+              </option>
+              <option
+                value="mono"
+              >
+                榛戠櫧
+              </option>
+              <option
+                value="soft"
+              >
+                鏌斿拰
+              </option>
+            </select>
+          </label>
+          <label>
+            妯＄硦寮哄害
+            <input
+              aria-label="妯＄硦寮哄害"
+              max="40"
+              min="0"
+              step="1"
+              type="number"
+              value="4"
+            />
+          </label>
+          <button
+            type="button"
+          >
+            棰勬鏃嬭浆锛嬭皟鑹诧紜妯＄硦缁勫悎
+          </button>
+          <button
+            type="button"
+          >
+            棰勬鍙充笅鐢讳腑鐢婚璁?[0m
+          </button>
+          <p>
+            鎵╁睍鏁堟灉鍜屽灞傜敾闈互浣庢竻FFmpeg娓叉煋棰勮涓哄噯锛涙瘡鐗囨鏈€澶?绉嶆晥鏋溿€?[0m
+          </p>
+        </div>
+        <div
+          aria-label="鎻愪氦鍓嶆晥鏋滃彉鍖?
+          role="region"
+        >
+          <strong>
+            鎻愪氦鍓嶇‘璁わ細
+            11.000
+            s 鈫?
+            10.000
+            s
+          </strong>
+          <div>
+            <p>
+              涓嬫父浣嶇Щ -1s
+            </p>
+            <pre>
+              {
+  "time_changes": [
+    {
+      "clip_id": "c2",
+      "before_us": 5000000,
+      "after_us": 4000000
+    }
+  ],
+  "property_changes": []
+}
+            </pre>
+          </div>
+          <button
+            type="button"
+          >
+            搴旂敤宸查妫€鏁堟灉
+          </button>
+        </div>
+      </details>
+    </div>
+  </body>
+</html>
+ 鉂?src/components/EffectsInspector.test.tsx:34:75
+     32|   fireEvent.click(screen.getByRole("button", { name: "棰勬杞満涓庢椂闂村彉鍖? }));
+     33|   await waitFor(() => expect(screen.getByRole("region", { name: "鎻愪氦鍓嶆晥鏋溾€?     34|   await waitFor(() => expect(window.HTMLElement.prototype.scrollIntoVi鈥?       |                                                                           ^
+     35|   expect(run).not.toHaveBeenCalled();
+     36|   expect(previewTimelineCommands).toHaveBeenCalledWith("p1", expect.ob鈥? 鉂?runWithExpensiveErrorDiagnosticsDisabled node_modules/@testing-library/dom/dist/config.js:47:12
+ 鉂?checkCallback node_modules/@testing-library/dom/dist/wait-for.js:124:77
+ 鉂?Timeout.checkRealTimersCallback node_modules/@testing-library/dom/dist/wait-for.js:118:16
+
+鈳幆鈳幆鈳幆鈳幆鈳幆鈳幆鈳幆鈳幆鈳幆鈳幆鈳幆鈳幆[1/2]鈳?
+ FAIL  src/components/EffectsInspector.test.tsx > DU08 keeps transition preflight failure beside its button and reveals it
+Error: expect(element).toHaveClass("effects-preflight-error")
+
+Expected the element to have class:
+  effects-preflight-error
+Received:
+
+ 鉂?src/components/EffectsInspector.test.tsx:55:17
+     53|   const alert = await screen.findByRole("alert");
+     54|   expect(alert).toHaveTextContent("杞満涓庣幇鏈夐噸鍙犲啿绐?);
+     55|   expect(alert).toHaveClass("effects-preflight-error");
+       |                 ^
+     56|   expect(button.parentElement).toContainElement(alert);
+     57|   await waitFor(() => expect(window.HTMLElement.prototype.scrollIntoVi鈥?
+鈳幆鈳幆鈳幆鈳幆鈳幆鈳幆鈳幆鈳幆鈳幆鈳幆鈳幆鈳幆[2/2]鈳?
+
+ Test Files  1 failed (1)
+      Tests  2 failed | 2 passed (4)
+   Start at  01:53:42
+   Duration  4.49s (environment 53%, tests 31%, setup 13%, transform 2%)
+

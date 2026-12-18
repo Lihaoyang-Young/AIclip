@@ -1,0 +1,38 @@
+{
+  "first_current": {
+    "video_rate": {
+      "num": 2,
+      "den": 1
+    },
+    "video_duration": 2000000,
+    "audio_rate": {
+      "num": 1,
+      "den": 1
+    },
+    "audio_duration": 4000000,
+    "audio_fade": {
+      "start_us": 1000000,
+      "duration_us": 1000000
+    }
+  },
+  "second_linked": {
+    "video_rate": {
+      "num": 1,
+      "den": 1
+    },
+    "video_duration": 4000000,
+    "audio_rate": {
+      "num": 1,
+      "den": 1
+    },
+    "audio_duration": 4000000,
+    "audio_fade": {
+      "start_us": 1000000,
+      "duration_us": 1000000
+    }
+  },
+  "expected_audio_fade": {
+    "start_us": 1000000,
+    "duration_us": 1000000
+  }
+}

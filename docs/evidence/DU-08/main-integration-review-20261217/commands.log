@@ -1,0 +1,104 @@
+# DU08 main integration independent review commands
+
+Fixed review target: 2af8a0a63c6e355aaaac59ffdb9442ab40ff432c
+Original DU08 evidence: a047fbd0818cd525036271c9cc0486cef5c65605
+Original DU08 product/tests: 12f8dddc0dd4ec5a90b9524035762518ee0f7561
+Original independent R2: 8e930cd7411fe5d15af6a2c1308b2832831b0304
+HC07-approved main: f0ca94b0d69ba76356710c8bd029d3c9282843d6
+Merge: e79bf132d695146a00457de4305c36d76d3a05f9
+Preflight product/tests: 45cce6d352009b351e967f7a47757da40ba14b2f
+Review branch: review/phase3-du08-main-integration-20261217
+Review worktree: C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-du08-main-review-20261217
+
+# Isolation (path and branch verified absent before creation)
+git worktree add -b review/phase3-du08-main-integration-20261217 <review-path> 2af8a0a63c6e355aaaac59ffdb9442ab40ff432c
+# Result: independent worktree at fixed target; main, original DU08/R2 and integration worktrees not modified.
+
+# Source review
+# Read AGENTS.md, docs/PROJECT_PLAN.md, docs/ROADMAP.md, tasks/DU-08.md, PRD/ACCEPTANCE R032-R034 and G-01-G-08, ARCHITECTURE/RTM/DECISIONS integration records.
+# Read original R2 from 8e930cd and both parent-to-target diffs; full generated diff snapshots archived under raw/.
+# Read all main-integration Developer logs, metrics, screenshot/media manifests; independent results below are not inherited claims.
+
+# Dependency installation and environment
+npm ci --prefix web
+# Result: 134 packages added, 0 vulnerabilities. Python 3.13.14, FastAPI 0.167.0, Pydantic 2.14.4, pytest 9.2.0; Node v24.22.1, npm 11.19.1; Windows FFmpeg/ffprobe 9.0.2 full build.
+
+# Complete Web check on fixed target content
+npm run check --prefix web
+# Result: typecheck passed; 21 files / 131 tests passed, 0 failed/skipped; production build passed. raw/web-check-01.log.
+
+# DU08 formal backend, first reviewer invocation (invalid basetemp parent)
+<py> -m pytest tests/p3/test_du08.py -q --basetemp=runtime/main-integration-review/du08-01 --junitxml=<raw/du08-01.xml>
+# Result: 2 passed / 6 setup errors. pytest could not create the leaf because runtime/main-integration-review did not yet exist. No product assertion ran for those six. raw/du08-01.log retained.
+New-Item -ItemType Directory -Force runtime/main-integration-review
+<py> -m pytest tests/p3/test_du08.py -q --basetemp=runtime/main-integration-review/du08-02 --junitxml=<raw/du08-02.xml>
+# Result: 8 passed / 0 failed / 0 skipped, 1 dependency deprecation warning, 44.09s. raw/du08-02.log/xml.
+
+# DU07 + full R030 + full R031, first reviewer invocation (same invalid parent)
+<py> -m pytest tests/p3/test_du07.py tests/p3/test_du07_r030_review_fixes.py tests/p3/test_du07_r031.py -q --basetemp=runtime/main-integration-review/du07-01 --junitxml=<raw/du07-r030-r031-01.xml>
+# Result: 4 passed / 38 setup errors for missing basetemp parent; raw/du07-r030-r031-01.log retained.
+<py> -m pytest tests/p3/test_du07.py tests/p3/test_du07_r030_review_fixes.py tests/p3/test_du07_r031.py -q --basetemp=runtime/main-integration-review/du07-02 --junitxml=<raw/du07-r030-r031-02.xml>
+# Result: 42 passed / 0 failed / 0 skipped, 1 dependency deprecation warning, 246.40s. raw/du07-r030-r031-02.log/xml.
+
+# Additional affected contracts and DU09 backend
+<py> -m pytest tests/p3/test_du05_contract.py tests/p3/test_du05_review_contract.py tests/p3/test_du06_contract.py tests/p3/test_du09.py -q --basetemp=runtime/main-integration-review/contracts-du09-01 --junitxml=<raw/contracts-du09-01.xml>
+# Result: 56 passed / 0 failed / 0 skipped, 49.96s. raw/contracts-du09-01.log/xml.
+
+# OpenAPI / generated TypeScript from the real merged application
+<py> scripts/export_openapi.py --check
+# Result: CHECK OK, paths=33. raw/openapi-check-01.log.
+<py> scripts/export_openapi.py
+npm run generate:api --prefix web
+git diff --exit-code -- contracts/openapi.json web/src/api/generated.ts
+# Result: openapi-typescript 7.13.0; OpenAPI SHA256 D11134719CDED7DFE193F20851A74C90C67F7CEAF1964D0FC58896AC2A284882 before=after; generated TS SHA256 C55FCEDFD899714062D94A6A64746F50A96F2ADF216F8873E3AFB8F7A5E08D05 before=after; scoped git diff empty. raw/openapi-generate-01.log, ts-generate-01.log, generated-idempotence-01.json.
+<py> docs/evidence/DU-08/main-integration-review-20261217/audit_openapi_merge.py
+# Result: PASS. All 33 route definitions and security schemes identical to f0ca94b; all original 31 route definitions retained, only DU09 plans/plan-commands added; exactly 14 expected DU08 component schema changes; normalization purpose/token, retry, export and response schemas unchanged. raw/openapi-parent-audit-01.json/log.
+
+# Real Chromium / Worker / FFmpeg E2E isolation
+# PATH prefixed with the fixed venv Scripts and FFmpeg 9.0.2 bin; PYTHONPATH=<review tree>; no .env or old key read.
+AICLIP_E2E_WEB_PORT=16418; AICLIP_E2E_API_PORT=18418; AICLIP_E2E_PROVIDER_PORT=19418
+AICLIP_DU08_E2E_MEDIA_DIR=<review evidence>/media
+# playwright.config.ts inspected: reuseExistingServer=false for API, Web and Provider. Pre-run listener_count=0 in raw/e2e-ports-before-01.json.
+npm --prefix web run test:e2e -- du08.spec.ts du07.spec.ts du07-r031.spec.ts du07-hc07.spec.ts du06.spec.ts du09.spec.ts --trace retain-on-failure
+# Result: 12 passed / 0 failed / 0 skipped in 2.5m: DU06 2, DU07-HC07 1, DU07-R031 1, DU07 1, DU08 1, DU09 6. Post listener_count=0. raw/e2e-affected-01.log and e2e-ports-after-01.json.
+# Official du08.spec.ts inspected: confirmation toBeInViewport; no scrollIntoView/scrollTo/test-assisted scroll. Only additions from a047fbd are confirmation locator, viewport assertion and screenshot.
+
+# Reviewer-generated DU08 media inspection and independent audit
+ffmpeg -i <preview/final> -vf <selected frames + tile> <contact sheets>
+# Reviewer actually opened preflight/editor screenshots and preview/final/effects/transition contact sheets. PIP rotation changes shape through start/middle/end; fade-white intermediate frame is visible; late green frames contain no frozen PIP.
+<py> docs/evidence/DU-08/main-integration-review-20261217/audit_du08_media.py
+# First invocation raw/media-audit-01.log: reviewer script ROOT used parents[1], looked in docs/evidence/DU-08/media; ffprobe failed before audit. Fixed only the reviewer script to Path(__file__).parent.
+# Second invocation raw/media-audit-02.log/json: PASS. Preview/final 105 frames, 3.5s, 30fps, H264/yuv420p; 640x360 and 1280x720; each 168000 decoded 48k stereo sample frames; 166 AAC packets; first pts=-1024/skip=1024; last pts=167936, duration=64, discard=960, presented_end=168000; full decode; preview/final PCM max abs diff 0.0.
+# Pixels both: t0.5 base [253,0,0], PIP [0,0,255]; t1.0 former PIP [253,0,0]; t2/t3 former PIP [0,127,0]. Timeline V1/V2 z=[0,1], V2 transform/rotate/color/blur, vivid, sigma4, rotate 0/45/0 at 0/500000/1000000us, rate2x/duration1s, blue original muted.
+# Reviewer media byte-identical to fixed Developer media: preview fe5565dfc6800bbfbd6ae67358538b2d2b375389153c2fa0a6b0ca22975e503a; final 519ead2802c96be555b9a50e9552c58a098f563d42fd9f601829f3cad3d6362a.
+
+# Original R2 counterexamples and independent extensions, materialized read-only from 8e930cd into ignored runtime
+# First invocation raw/r2-recheck-01.log: collection error because reviewer-only helper expected tests/p3 on sys.path; no tests ran. Fixed only PYTHONPATH to include <review>/tests/p3 and probe directory.
+<py> -m pytest <original 3 R1 counterexamples> <original R2 test_review_r2_extra_du08.py> -q --basetemp=runtime/main-integration-review/r2-recheck-02 --junitxml=<raw/r2-recheck-02.xml>
+# Result: 6 passed / 0 failed / 0 skipped, 10.93s. raw/r2-recheck-02.log/xml and r2-recheck-records/*.json.
+<py> -m pytest <original R2 protection60 playback/z_order/effective Agent approval> -q --basetemp=runtime/main-integration-review/r2-protect-01 --junitxml=<raw/r2-protect-01.xml>
+# Result: 1 passed / 0 failed / 0 skipped, 5.53s. raw/r2-protect-01.log/xml.
+# Exact values rechecked: per-item old-rate clocks preserved; JSON-safe playback_rate conflicts/digests and wrong-scope 409/no-write; exact grant 201 and single consumption/replay200; 119 fields JSON-safe; rational >4/<0.25 rejected with revision unchanged.
+
+# Source/history preservation checks
+# server/effects.py, server/timeline.py, server/timeline_models.py and tests/p3/test_du08.py blobs are identical to original product 12f8ddd; old DU08 evidence diff a047fbd..target empty. raw/r2-source-preservation-01.json.
+# DSP modules/formal DSP tests and PR29 NormalizationConsent/RenderedPreview/HC07 E2E blobs identical to f0ca94b. raw/main-preservation-blobs-01.json.
+# Product/scoped diff --check passed. Full parent-to-target and focused product diffs archived without binary/base64 payloads.
+
+# Documentation check
+<py> scripts/check_phase3.py
+# First invocation raw/docs-check-01.log: source checks and 1182 links reached; one error caused only by this Reviewer's copied original-r2-summary.md linking report.md after it had been renamed original-r2-report.md. Corrected that copied evidence link; no product or historical source changed.
+# Final UTF-8 byte-captured run: PASS, 54 baseline Tag blobs, 62 requirement mappings, 14 DUs, 1219 links; raw/docs-check-final.log.
+# An additional final-log first failure is retained as raw/docs-check-final-first.log: report linked the final log before that file existed. Preserved the failure, then reran with all link targets present; no source/history change.
+
+# Evidence manifests and local-only commit
+<py> docs/evidence/DU-08/main-integration-review-20261217/make_manifest.py
+# Writes media-manifest.json and manifest.sha256 from actual review files; no binary/Base64 embedded in diff snapshots.
+git add docs/evidence/DU-08/main-integration-review-20261217
+git diff --cached --stat
+# First staged diff --check retained in raw/staged-diff-check-first.log: only manifest.sha256 CRLF was reported as trailing whitespace on every line. Reviewer manifest writer changed to explicit LF; no raw/history log rewritten.
+<py> docs/evidence/DU-08/main-integration-review-20261217/make_manifest.py
+git add docs/evidence/DU-08/main-integration-review-20261217
+git diff --cached --check
+git commit -m "review(du08): independently verify main integration"
+# Commit SHA and clean-tree verification are returned with the final conclusion. No push/merge/remote operation.

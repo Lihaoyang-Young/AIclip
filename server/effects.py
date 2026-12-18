@@ -39,28 +39,44 @@ from server.audio_dsp import (
     TARGET_TP_DBTP,
 )
 
-REGISTRY_VERSION = "du07.1"
+REGISTRY_VERSION = "du08.1"
 TRANSFORM_DEFAULTS = {
     "scale": 1.0, "position_x": 0.0, "position_y": 0.0, "opacity": 1.0,
     "crop_left": 0.0, "crop_right": 0.0, "crop_top": 0.0, "crop_bottom": 0.0,
 }
-DEFAULTS = {"transform": TRANSFORM_DEFAULTS, "volume": {"gain": 1.0}}
+# DEFAULTS contains numeric properties eligible for shared scalar curves. Static
+# Registry fields are listed separately so non-animatable values never acquire a
+# keyframe protection path or silently become dynamic.
+DEFAULTS = {
+    "transform": TRANSFORM_DEFAULTS, "volume": {"gain": 1.0},
+    "rotate": {"angle_deg": 0.0}, "color": {"brightness": 0.0},
+}
+STATIC_EFFECT_FIELDS = {
+    "transform": tuple(TRANSFORM_DEFAULTS), "volume": ("gain",),
+    "rotate": ("angle_deg",),
+    "color": ("brightness", "contrast", "saturation", "preset"),
+    "blur": ("sigma",),
+}
+DYNAMIC_PROPERTIES = {name: tuple(values) for name, values in DEFAULTS.items()}
 RANGES = {
     "scale": (0.1, 4.0), "position_x": (-1.0, 1.0), "position_y": (-1.0, 1.0),
     "opacity": (0.0, 1.0), "crop_left": (0.0, 0.9), "crop_right": (0.0, 0.9),
     "crop_top": (0.0, 0.9), "crop_bottom": (0.0, 0.9), "gain": (0.0, 4.0),
+    "angle_deg": (-180.0, 180.0), "brightness": (-1.0, 1.0),
 }
 DUCKING_FIELDS = ("enabled", "threshold_db", "ratio", "attack_ms", "release_ms", "amount_db")
 EFFECT_PROPERTIES = tuple(
-    f"{prefix}.{registry}.{prop}"
-    for registry, defaults in DEFAULTS.items() for prop in defaults
-    for prefix in ("effects", "keyframes")
+    f"effects.{registry}.{prop}"
+    for registry, fields in STATIC_EFFECT_FIELDS.items() for prop in fields
+) + tuple(
+    f"keyframes.{registry}.{prop}"
+    for registry, fields in DYNAMIC_PROPERTIES.items() for prop in fields
 ) + ("effects.fade_in.start_us", "effects.fade_in.duration_us",
      "effects.fade_out.start_us", "effects.fade_out.duration_us",
      *tuple(f"effects.ducking.{prop}" for prop in DUCKING_FIELDS), "transition")
 POLICY_PROPERTIES = ("audio_gain_policy", "visual_opacity_policy") + tuple(
     f"effective.transform.{p}" for p in TRANSFORM_DEFAULTS
-)
+) + ("effective.rotate.angle_deg", "effective.color.brightness")
 GLOBAL_POLICY_PROPERTIES = ("audio_master_policy",)
 
 
@@ -105,8 +121,26 @@ class DuckingParams(StrictModel):
     amount_db: float = Field(default=12.0, strict=True, ge=1.0, le=24.0, allow_inf_nan=False)
 
 
-PARAM_MODELS = {"transform": TransformParams, "volume": VolumeParams,
-                "fade_in": FadeParams, "fade_out": FadeParams, "ducking": DuckingParams}
+class RotateParams(StrictModel):
+    angle_deg: float = Field(default=0.0, strict=True, ge=-180.0, le=180.0, allow_inf_nan=False)
+
+
+class ColorParams(StrictModel):
+    brightness: float = Field(default=0.0, strict=True, ge=-1.0, le=1.0, allow_inf_nan=False)
+    contrast: float = Field(default=1.0, strict=True, ge=0.0, le=2.0, allow_inf_nan=False)
+    saturation: float = Field(default=1.0, strict=True, ge=0.0, le=2.0, allow_inf_nan=False)
+    preset: Literal["custom", "vivid", "mono", "soft"] = "custom"
+
+
+class BlurParams(StrictModel):
+    sigma: float = Field(default=0.0, strict=True, ge=0.0, le=40.0, allow_inf_nan=False)
+
+
+PARAM_MODELS = {
+    "transform": TransformParams, "volume": VolumeParams,
+    "fade_in": FadeParams, "fade_out": FadeParams, "ducking": DuckingParams,
+    "rotate": RotateParams, "color": ColorParams, "blur": BlurParams,
+}
 
 
 class CurvePoint(StrictModel):
@@ -129,7 +163,10 @@ class Keyframe(CurvePoint):
 
 
 class Effect(StrictModel):
-    registry_id: Literal["transform", "volume", "fade_in", "fade_out", "ducking"]
+    registry_id: Literal[
+        "transform", "volume", "fade_in", "fade_out", "ducking",
+        "rotate", "color", "blur",
+    ]
     version: Literal[1] = 1
     params: dict[str, Any] = Field(default_factory=dict, json_schema_extra={
         "description": "Validated against the Registry schema selected by registry_id; unknown keys forbidden.",
@@ -152,7 +189,7 @@ class Effect(StrictModel):
         self.params = parsed.model_dump(include=set(self.params))
         groups: dict[str, list[Keyframe]] = {}
         for point in self.keyframes:
-            if point.property not in DEFAULTS.get(self.registry_id, {}):
+            if point.property not in DYNAMIC_PROPERTIES.get(self.registry_id, {}):
                 raise ValueError("unsupported dynamic property")
             low, high = RANGES[point.property]
             if not low <= point.value <= high:
@@ -175,7 +212,7 @@ class Effect(StrictModel):
         return self
 
 
-def defaults(effect: Effect) -> dict[str, float | int]:
+def defaults(effect: Effect) -> dict[str, Any]:
     return {**PARAM_MODELS[effect.registry_id]().model_dump(), **effect.params}
 
 
@@ -243,6 +280,38 @@ def remap_effects(effects: list[Effect], offset_us: int, duration_us: int) -> li
     return result
 
 
+def retime_effects(effects: list[Effect], old_rate: Any, new_rate: Any) -> list[Effect]:
+    """Preserve source-anchored curve events after a playback-rate change.
+
+    Times live on the output-local clock.  A source event at old local time t
+    moves to t*old_rate/new_rate.  Integer rounding happens once per timestamp;
+    collapsing two knots is rejected rather than silently deleting user work.
+    """
+    numerator = old_rate.num * new_rate.den
+    denominator = old_rate.den * new_rate.num
+
+    def retime(value: int) -> int:
+        return (value * numerator + denominator // 2) // denominator
+
+    result: list[Effect] = []
+    for original in effects:
+        effect = original.model_copy(deep=True)
+        if effect.registry_id in {"fade_in", "fade_out"}:
+            params = defaults(effect)
+            effect.params = {
+                "start_us": retime(int(params["start_us"])),
+                "duration_us": max(1, retime(int(params["duration_us"]))),
+            }
+        frames: list[Keyframe] = []
+        for point in effect.keyframes:
+            moved = point.model_copy(deep=True)
+            moved.time_us = retime(point.time_us)
+            frames.append(moved)
+        effect.keyframes = frames
+        result.append(Effect.model_validate(effect.model_dump()))
+    return result
+
+
 def expression(effect: Effect, prop: str, variable: str = "T") -> str:
     """Scalar FFmpeg expression; variable is local seconds, never user input."""
     points = [p for p in effect.keyframes if p.property == prop]
@@ -274,8 +343,14 @@ def _unit(name: str, field: str) -> str:
         return "microseconds"
     if field.startswith(("position", "crop")):
         return "canvas_fraction"
-    if field == "gain":
-        return "ratio"
+    if field == "angle_deg":
+        return "degrees"
+    if field == "sigma":
+        return "pixels"
+    if field == "preset":
+        return "enum"
+    if field == "brightness":
+        return "normalized_offset"
     return "ratio"
 
 
@@ -311,31 +386,60 @@ def normalization_policy() -> dict[str, Any]:
 
 
 def registry() -> dict[str, Any]:
+    extended = {"rotate", "color", "blur"}
+    transitions = {
+        "hard_cut": (None, "internal"), "fade_in": (None, "internal"),
+        "fade_out": (None, "internal"), "fade_black": (None, "internal"),
+        "cross_dissolve": ("fade", "overlap"),
+        "fade_white": ("fadewhite", "overlap"), "slide_left": ("slideleft", "overlap"),
+        "wipe_left": ("wipeleft", "overlap"), "zoom_in": ("zoomin", "overlap"),
+        "blur": ("hblur", "overlap"),
+    }
     return {
         "version": REGISTRY_VERSION,
         "effects": [{
             "id": name, "version": 1, "parameters": model.model_json_schema(),
-            "dynamic_properties": list(DEFAULTS.get(name, {})),
+            "dynamic_properties": list(DYNAMIC_PROPERTIES.get(name, ())),
             "units": {key: _unit(name, key) for key in model.model_fields},
-            "preview": "rendered" if name == "ducking" else "approximate",
+            "preview": "rendered" if name == "ducking" or name in extended else "approximate",
             "renderer": (
-                "ffmpeg-du07" if name == "ducking"
+                "ffmpeg-du08" if name in extended
+                else "ffmpeg-du07" if name == "ducking"
                 else "ffmpeg-du06-du07" if name in {"fade_in", "fade_out"} else "ffmpeg-du06"
             ),
             "tests": (
-                ["tests/p3/test_du07.py", "tests/p3/test_du07_r031.py"] if name == "ducking"
+                ["tests/p3/test_du08.py"] if name in extended
+                else ["tests/p3/test_du07.py", "tests/p3/test_du07_r031.py"] if name == "ducking"
                 else ["tests/p3/test_du06.py"] + (
                     ["tests/p3/test_du07.py"] if name in {"fade_in", "fade_out"} else []
                 )
             ),
         } for name, model in PARAM_MODELS.items()],
         "transitions": [
-            {"id": name, "preview": "rendered" if name in {"cross_dissolve", "fade_black"} else "immediate",
-             "timing": "overlap" if name == "cross_dissolve" else "internal",
-             "renderer": "ffmpeg-du06"}
-            for name in ("hard_cut", "fade_in", "fade_out", "fade_black", "cross_dissolve")
+            {"id": name, "preview": "rendered" if native or name == "fade_black" else "immediate",
+             "timing": timing, "renderer": "ffmpeg-du08" if name in {
+                 "fade_white", "slide_left", "wipe_left", "zoom_in", "blur",
+             } else "ffmpeg-du06", **({"xfade": native} if native else {}),
+             "tests": ["tests/p3/test_du08.py"] if name in {
+                 "fade_white", "slide_left", "wipe_left", "zoom_in", "blur",
+             } else ["tests/p3/test_du06.py"]}
+            for name, (native, timing) in transitions.items()
         ],
         "interpolations": ["linear", "hold", "smoothstep"],
+        "playback_rate": {
+            "minimum": 0.25, "maximum": 4.0, "gui_presets": [0.5, 1.0, 2.0],
+            "clock": "clip_local_output", "source_mapping": "source_in+local*rate",
+            "linked_roles": ["video", "original", "source_subtitle"],
+            "tests": ["tests/p3/test_du08.py"],
+        },
+        "layers": {
+            "max_video_tracks": 4, "z_order_unique": True,
+            "overlay_effects": ["transform", "rotate", "color", "blur"],
+            "overlay_transform_properties": ["scale", "position_x", "position_y", "opacity"],
+            "unsupported_overlay_features": ["transition", "crop", "fade_in", "fade_out"],
+            "audio_modes": ["linked", "muted", "none"], "preview": "rendered",
+            "tests": ["tests/p3/test_du08.py"],
+        },
         "normalization": {
             **normalization_policy(),
             "allow_dynamic_is_internal_capability_only": True,
@@ -353,4 +457,6 @@ class RegistryResponse(StrictModel):
     effects: list[dict[str, Any]]
     transitions: list[dict[str, Any]]
     interpolations: list[Literal["linear", "hold", "smoothstep"]]
+    playback_rate: dict[str, Any] = Field(default_factory=dict)
+    layers: dict[str, Any] = Field(default_factory=dict)
     normalization: dict[str, Any] = Field(default_factory=dict)

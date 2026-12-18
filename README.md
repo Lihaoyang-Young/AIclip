@@ -1,8 +1,12 @@
 # AIclip · 新手视频创作工作台
 
-第三阶段使用 **React + TypeScript + FastAPI + SQLite**。DU-01～06及DU-09均已有明确人类通过回执；PR #22～25已合并。当前PR #26承接固定DU07候选`8e1c059`：DSP、R030音频衔接及R031避让/归一化均分别通过独立Reviewer，**HC07仍未通过**。本分支正在接入main `9ec9e06`，整合结果须经重新回归与远端CI，不能沿用旧基线结论代签。
+**当前交付：**DU-01～07及DU-09均已有明确人类通过回执；PR #22～25及#29已合并。PR #29验收版本`b9a3361`的HC-07和完整远端CI均已通过，合并提交为`f0ca94b`。
 
-DU07实现music-only自动避让`ducking@1`、完整最终混音后的已审DSP响度归一化（线性默认/动态单次授权）、不可变AAC copy与最终容器严格样本/包/PCM复核、受保护覆盖范围确认与单次授权/发布fence，以及统一canonical旧快照hash兼容；未新增DDL/关系表/第二Timeline。证据见[R030修复](docs/evidence/DU-07/r030-review-fixes-20261216/summary.md)及[R031实现](docs/evidence/DU-07/r031-20261216/implementation/summary.md)。真实Qwen/ASR（除HC05明确范围）、真实听感、服务器/POSIX/UNC/2h及HC07仍未完成，这不是发布或第三阶段完成。
+DU08固定产品/正式测试`12f8ddd`及证据`a047fbd`已由原独立Reviewer R2 `8e930cd`通过，SPEED01/AGENT01/BOUND01均关闭。当前PR #27正在整合最新main `f0ca94b`；[本地冲突、契约与累计回归](docs/evidence/DU-08/main-integration-20261217/summary.md)已完成，独立增量复核已PASS且无阻断，完整远端CI仍待执行，**HC08仍未通过，不合并或部署**。
+
+第三阶段使用 **React + TypeScript + FastAPI + SQLite**。既有实现含五转场、0.5x/2x、动态效果、4层透明PIP/原声选择/层序；真实Qwen/ASR、服务器/POSIX/UNC/2h及第三阶段整体验收不在本次通过范围。
+
+DU07实现music-only自动避让`ducking@1`、完整最终混音后的已审DSP响度归一化（线性默认/动态单次授权）、不可变AAC copy与最终容器严格样本/包/PCM复核、受保护覆盖范围确认与单次授权/发布fence，以及统一canonical旧快照hash兼容；未新增DDL/关系表/第二Timeline。证据见[R030修复](docs/evidence/DU-07/r030-review-fixes-20261216/summary.md)、[R031实现](docs/evidence/DU-07/r031-20261216/implementation/summary.md)及[HC07最终退修](docs/evidence/DU-07/hc07-layout-retry-20261217/summary.md)。HC07真实听感与失败保旧已由组员验收；真实Qwen/ASR（除HC05明确范围）、服务器/POSIX/UNC/2h及HC08仍未完成，这不是发布或第三阶段完成。
 
 当前R031授权上限随保护全集为48属性×1000=48000（DU06历史为41×1000=41000，DU05历史为8×1000=8000），exact scope与单次消费不变；该上限只是capacity上界，全局`audio_master_policy`冲突只占1条grant。工作区单事务保留Registry与独立preview集合。旧恢复清单、失败与集成边界见[恢复证据](docs/evidence/DU-06/recovery-20261216/plan.md)，其中状态描述按历史时点理解。
 

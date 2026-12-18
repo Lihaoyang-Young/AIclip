@@ -225,7 +225,7 @@ def _duck_effect(**overrides) -> dict:
 
 def test_r031_registry_ducking_schema_normalization_metadata_and_protected_upper_bound():
     actual = registry()
-    assert actual["version"] == REGISTRY_VERSION == "du07.1"
+    assert actual["version"] == REGISTRY_VERSION == "du08.1"
     definitions = {e["id"]: e for e in actual["effects"]}
     duck = definitions["ducking"]
     assert duck["preview"] == "rendered" and duck["renderer"] == "ffmpeg-du07"
@@ -246,8 +246,8 @@ def test_r031_registry_ducking_schema_normalization_metadata_and_protected_upper
     assert norm["max_attempts"] == 6
     assert norm["allow_dynamic_is_internal_capability_only"] is True
     assert norm["allow_dynamic_requires_single_use_authorization"] is True
-    assert len(PROTECTED_PROPERTIES) == 48 and len(set(PROTECTED_PROPERTIES)) == 48
-    assert MAX_AUTHORIZATION_GRANTS == 48_000
+    assert len(PROTECTED_PROPERTIES) == 60 and len(set(PROTECTED_PROPERTIES)) == 60
+    assert MAX_AUTHORIZATION_GRANTS == 60_000
     from typing import get_args
     assert set(get_args(__import__("server.timeline_models", fromlist=["ProtectedProperty"]).ProtectedProperty)) == set(PROTECTED_PROPERTIES)
     assert set(EFFECT_PROPERTIES) | set(POLICY_PROPERTIES) | set(GLOBAL_POLICY_PROPERTIES) <= set(PROTECTED_PROPERTIES)

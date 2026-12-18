@@ -1,0 +1,64 @@
+# DU08 main integration commands and actual results
+
+Fixed original: a047fbd0818cd525036271c9cc0486cef5c65605
+Fixed main: f0ca94b0d69ba76356710c8bd029d3c9282843d6
+Merge: e79bf132d695146a00457de4305c36d76d3a05f9
+Preflight product/tests: 45cce6d352009b351e967f7a47757da40ba14b2f
+
+# Isolation and first conflict reproduction
+git worktree add -b fix/phase3-du08-main-integration-20261217 <isolated-path> a047fbd0818cd525036271c9cc0486cef5c65605
+git merge --no-commit --no-ff origin/main
+# Actual: 7 content conflicts; see raw/merge-first.log. Original a047fbd worktree untouched.
+
+# Dependencies and generated contracts
+npm ci --prefix web
+# Actual: 134 packages added, 0 vulnerabilities.
+<project-python> scripts/export_openapi.py
+npm run generate:api --prefix web
+<project-python> scripts/export_openapi.py --check
+# Actual: OpenAPI paths=33, generated TS synchronized.
+
+# First checks on merge content
+npm run check --prefix web
+# Actual: 21 files / 130 tests, typecheck/build passed.
+<project-python> scripts/check_phase3.py
+# Actual first run: 54 baseline Tag blobs, 62 requirement mappings, 14 DUs, 1156 links passed.
+# Final after archiving this evidence: 1181 links passed; raw/docs-check-final.log.
+git diff --cached --check
+# Actual: inherited trailing whitespace in historical DU07/DU09 raw evidence; raw/diff-check-inherited-first.log retained, evidence not rewritten.
+git diff --cached --check -- <actual edited files>
+# Actual: passed.
+git commit -m "merge: integrate DU08 with HC07-approved main"
+# Actual: e79bf132d695146a00457de4305c36d76d3a05f9 with parents a047fbd and f0ca94b.
+
+# Backend cumulative on fixed merge e79bf13
+<project-python> -m pytest tests/p3/test_du08.py tests/p3/test_du07_r031.py tests/p3/test_du07_r030_review_fixes.py tests/p3/test_du07.py tests/p3/test_du06.py tests/p3/test_du06_media.py tests/p3/test_du06_contract.py tests/p3/test_du06_boundaries.py tests/p3/test_du06_recovery.py tests/p3/test_du06_preview_long_paths.py tests/p3/test_du04_contract_fixes.py tests/p3/test_du05_contract.py tests/p3/test_du05_boundaries.py tests/p3/test_du05_review_contract.py tests/p3/test_du05.py -q --junitxml=<raw/backend-cumulative-01.xml>
+# Actual: 117 passed, 1 warning in 447.13s.
+
+# Real E2E before the preflight UX increment
+PATH=<project-venv-scripts>;<Windows-FFmpeg-9.0.2-bin>;<existing-PATH>
+PYTHONPATH=<integration-worktree>
+AICLIP_E2E_WEB_PORT=16318
+AICLIP_E2E_API_PORT=18318
+AICLIP_E2E_PROVIDER_PORT=19318
+AICLIP_DU08_E2E_MEDIA_DIR=<evidence/media>
+npm --prefix web run test:e2e -- du08.spec.ts du07.spec.ts du07-r031.spec.ts du07-hc07.spec.ts du06.spec.ts du09.spec.ts --trace retain-on-failure
+# Actual: 12 passed (2.7m), dedicated ports, no server reuse.
+
+# Preflight UX formal first red before product change
+npm --prefix web run test -- EffectsInspector.test.tsx
+# Actual: 2 failed / 2 passed; no success reveal, failure not local/revealed. raw/effects-preflight-first-red-01.log.
+
+# After 45cce6d content
+npm --prefix web run test -- EffectsInspector.test.tsx
+# Actual: 4 passed.
+npm run check --prefix web
+# Actual: 21 files / 131 tests, typecheck/build passed.
+npm --prefix web run test:e2e -- du08.spec.ts du07.spec.ts du07-r031.spec.ts du07-hc07.spec.ts du06.spec.ts du09.spec.ts --trace retain-on-failure
+# Actual: 12 passed (2.6m), including DU08 confirmation toBeInViewport with no helper scroll.
+
+git commit -m "fix(du08): reveal preflight confirmation and local errors"
+# Actual: 45cce6d352009b351e967f7a47757da40ba14b2f.
+
+# Not yet executed at this evidence checkpoint
+# Independent integration review, full remote CI, HC08: pending; no merge/deploy/main operation authorized by these checks.

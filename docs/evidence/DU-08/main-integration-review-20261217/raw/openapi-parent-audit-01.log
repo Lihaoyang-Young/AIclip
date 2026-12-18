@@ -1,0 +1,44 @@
+{
+  "result": "PASS",
+  "original_paths": 31,
+  "main_paths": 33,
+  "target_paths": 33,
+  "added_vs_original_du08": [
+    "/api/projects/{project_id}/plan-commands",
+    "/api/projects/{project_id}/plans"
+  ],
+  "removed_vs_original_du08": [],
+  "changed_original_route_definitions": [],
+  "main_target_route_definitions_identical": true,
+  "security_schemes_identical_to_main": true,
+  "changed_component_schemas_vs_main": [
+    "AddClipCommand",
+    "AddVideoTrackCommand",
+    "AuthorizationCreateRequest",
+    "AuthorizationGrantRequest",
+    "AuthorizationRecord",
+    "Effect",
+    "RegistryResponse",
+    "RemoveEffectCommand",
+    "SetKeyframesCommand",
+    "SetPlaybackRateCommand",
+    "SetTrackLayerCommand",
+    "SetTransitionCommand",
+    "TimelineCommandRequest",
+    "Transition"
+  ],
+  "critical_authorization_purpose_retry_revision_schemas_unchanged": [
+    "AuthorizationResponse",
+    "AuthorizationListResponse",
+    "NormalizationAuthorizationCreateRequest",
+    "NormalizationAuthorizationResponse",
+    "NormalizationScopePreviewRequest",
+    "NormalizationScopePreviewResponse",
+    "TimelineExportRequest",
+    "JobRetryRequest",
+    "ProjectResponse",
+    "TimelineEnvelope",
+    "TimelineCommandResponse"
+  ],
+  "target_matches_fixed_committed_contract": true
+}

@@ -1,0 +1,47 @@
+
+> aiclip-web@3.0.0-du06 test:e2e
+> playwright test du08.spec.ts
+
+[WebServer] INFO:     Started server process [34396]
+[WebServer] INFO:     Waiting for application startup.
+[WebServer] INFO:     Application startup complete.
+[WebServer] INFO:     Uvicorn running on http://127.0.0.1:18808 (Press CTRL+C to quit)
+
+Running 1 test using 1 worker
+
+
+  x  1 e2e\du08.spec.ts:39:1 鈥?DU08 GUI extended transition + PIP + speed + combined effects + real preview/export (16.2s)
+
+
+  1) e2e\du08.spec.ts:39:1 鈥?DU08 GUI extended transition + PIP + speed + combined effects + real preview/export 
+
+    Error: expect(received).toBeGreaterThanOrEqual(expected)
+
+    Expected: >= 50
+    Received:    16
+
+      145 |   await expect(page.getByRole("button", { name: /瑙嗛 V2 blue-2s\.mp4 0\.000绉? })).toBeVisible();
+      146 |   const overlayTrackBox = await page.locator('[data-track-id="video-v2"]').boundingBox();
+    > 147 |   expect(overlayTrackBox?.height).toBeGreaterThanOrEqual(50);
+          |                                   ^
+      148 |   await page.screenshot({ path: join(mediaDirectory, "du08-editor.png"), fullPage: true });
+      149 |   expect((await page.request.get(artifact.download_url)).status()).toBe(200);
+      150 | });
+        at C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-du08-local-20261216\web\e2e\du08.spec.ts:147:35
+
+    attachment #2: screenshot (image/png) 鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€
+    test-results\du08-DU08-GUI-extended-tra-665af-effects-real-preview-export\test-failed-1.png
+    鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€
+
+    Error Context: test-results\du08-DU08-GUI-extended-tra-665af-effects-real-preview-export\error-context.md
+
+    attachment #4: trace (application/zip) 鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€
+    test-results\du08-DU08-GUI-extended-tra-665af-effects-real-preview-export\trace.zip
+    Usage:
+
+        npx playwright show-trace test-results\du08-DU08-GUI-extended-tra-665af-effects-real-preview-export\trace.zip
+
+    鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€
+
+  1 failed
+    e2e\du08.spec.ts:39:1 鈥?DU08 GUI extended transition + PIP + speed + combined effects + real preview/export 

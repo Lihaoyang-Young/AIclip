@@ -149,7 +149,7 @@ def test_du05_openapi_exposes_versioned_contract_and_no_client_actor(tmp_path: P
     grants_property = models["AuthorizationGrantRequest"]["properties"]["property"]
     assert set(grants_property["enum"]) == {
         "asset_id", "source_in", "source_out", "timeline_start",
-        "duration_us", "volume", "muted", "text",
+        "duration_us", "volume", "muted", "text", "playback_rate", "z_order",
         "effects.transform.scale", "keyframes.transform.scale",
         "effects.transform.position_x", "keyframes.transform.position_x",
         "effects.transform.position_y", "keyframes.transform.position_y",
@@ -163,8 +163,12 @@ def test_du05_openapi_exposes_versioned_contract_and_no_client_actor(tmp_path: P
         "effects.fade_out.start_us", "effects.fade_out.duration_us",
         "effects.ducking.enabled", "effects.ducking.threshold_db", "effects.ducking.ratio",
         "effects.ducking.attack_ms", "effects.ducking.release_ms", "effects.ducking.amount_db",
+        "effects.rotate.angle_deg", "keyframes.rotate.angle_deg",
+        "effects.color.brightness", "effects.color.contrast", "effects.color.saturation", "effects.color.preset",
+        "keyframes.color.brightness", "effects.blur.sigma",
         "transition",
         "audio_gain_policy", "visual_opacity_policy", "audio_master_policy",
+        "effective.rotate.angle_deg", "effective.color.brightness",
         "effective.transform.scale", "effective.transform.position_x", "effective.transform.position_y",
         "effective.transform.opacity", "effective.transform.crop_left", "effective.transform.crop_right",
         "effective.transform.crop_top", "effective.transform.crop_bottom",

@@ -3765,6 +3765,16 @@
             "type": "boolean",
             "title": "Loop",
             "default": false
+          },
+          "audio_mode": {
+            "type": "string",
+            "enum": [
+              "linked",
+              "muted",
+              "none"
+            ],
+            "title": "Audio Mode",
+            "default": "linked"
           }
         },
         "additionalProperties": false,
@@ -3775,6 +3785,47 @@
           "asset_id"
         ],
         "title": "AddClipCommand"
+      },
+      "AddVideoTrackCommand": {
+        "properties": {
+          "type": {
+            "type": "string",
+            "const": "add_video_track",
+            "title": "Type"
+          },
+          "name": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 80,
+                "minLength": 1
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Name"
+          },
+          "z_order": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "maximum": 100.0,
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Z Order"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "type"
+        ],
+        "title": "AddVideoTrackCommand"
       },
       "AgentContext": {
         "properties": {
@@ -4458,10 +4509,10 @@
               "$ref": "#/components/schemas/AuthorizationGrantRequest"
             },
             "type": "array",
-            "maxItems": 48000,
+            "maxItems": 60000,
             "minItems": 1,
             "title": "Grants",
-            "description": "逐字段精确授权；上限为 MAX_CLIPS × 受保护属性全集（48000），覆盖受支持Agent提案可能产生的全部冲突。"
+            "description": "逐字段精确授权；上限为 MAX_CLIPS × 受保护属性全集（60000），覆盖受支持Agent提案可能产生的全部冲突。"
           },
           "idempotency_key": {
             "type": "string",
@@ -4499,6 +4550,8 @@
               "volume",
               "muted",
               "text",
+              "playback_rate",
+              "z_order",
               "effects.transform.scale",
               "keyframes.transform.scale",
               "effects.transform.position_x",
@@ -4527,10 +4580,20 @@
               "effects.ducking.attack_ms",
               "effects.ducking.release_ms",
               "effects.ducking.amount_db",
+              "effects.rotate.angle_deg",
+              "keyframes.rotate.angle_deg",
+              "effects.color.brightness",
+              "effects.color.contrast",
+              "effects.color.saturation",
+              "effects.color.preset",
+              "keyframes.color.brightness",
+              "effects.blur.sigma",
               "transition",
               "audio_gain_policy",
               "visual_opacity_policy",
               "audio_master_policy",
+              "effective.rotate.angle_deg",
+              "effective.color.brightness",
               "effective.transform.scale",
               "effective.transform.position_x",
               "effective.transform.position_y",
@@ -4610,6 +4673,8 @@
               "volume",
               "muted",
               "text",
+              "playback_rate",
+              "z_order",
               "effects.transform.scale",
               "keyframes.transform.scale",
               "effects.transform.position_x",
@@ -4638,10 +4703,20 @@
               "effects.ducking.attack_ms",
               "effects.ducking.release_ms",
               "effects.ducking.amount_db",
+              "effects.rotate.angle_deg",
+              "keyframes.rotate.angle_deg",
+              "effects.color.brightness",
+              "effects.color.contrast",
+              "effects.color.saturation",
+              "effects.color.preset",
+              "keyframes.color.brightness",
+              "effects.blur.sigma",
               "transition",
               "audio_gain_policy",
               "visual_opacity_policy",
               "audio_master_policy",
+              "effective.rotate.angle_deg",
+              "effective.color.brightness",
               "effective.transform.scale",
               "effective.transform.position_x",
               "effective.transform.position_y",
@@ -5187,7 +5262,10 @@
               "volume",
               "fade_in",
               "fade_out",
-              "ducking"
+              "ducking",
+              "rotate",
+              "color",
+              "blur"
             ],
             "title": "Registry Id"
           },
@@ -5365,6 +5443,73 @@
                 "type": "object",
                 "title": "DuckingParams",
                 "description": "Music-only automatic ducking against the processed original track."
+              },
+              {
+                "properties": {
+                  "angle_deg": {
+                    "type": "number",
+                    "maximum": 180.0,
+                    "minimum": -180.0,
+                    "title": "Angle Deg",
+                    "default": 0.0
+                  }
+                },
+                "additionalProperties": false,
+                "type": "object",
+                "title": "RotateParams"
+              },
+              {
+                "properties": {
+                  "brightness": {
+                    "type": "number",
+                    "maximum": 1.0,
+                    "minimum": -1.0,
+                    "title": "Brightness",
+                    "default": 0.0
+                  },
+                  "contrast": {
+                    "type": "number",
+                    "maximum": 2.0,
+                    "minimum": 0.0,
+                    "title": "Contrast",
+                    "default": 1.0
+                  },
+                  "saturation": {
+                    "type": "number",
+                    "maximum": 2.0,
+                    "minimum": 0.0,
+                    "title": "Saturation",
+                    "default": 1.0
+                  },
+                  "preset": {
+                    "type": "string",
+                    "enum": [
+                      "custom",
+                      "vivid",
+                      "mono",
+                      "soft"
+                    ],
+                    "title": "Preset",
+                    "default": "custom"
+                  }
+                },
+                "additionalProperties": false,
+                "type": "object",
+                "title": "ColorParams"
+              },
+              {
+                "properties": {
+                  "sigma": {
+                    "type": "number",
+                    "maximum": 40.0,
+                    "minimum": 0.0,
+                    "title": "Sigma",
+                    "default": 0.0
+                  }
+                },
+                "additionalProperties": false,
+                "type": "object",
+                "title": "BlurParams"
               }
             ],
             "additionalProperties": true,
@@ -6652,6 +6797,16 @@
             "type": "array",
             "title": "Interpolations"
           },
+          "playback_rate": {
+            "additionalProperties": true,
+            "type": "object",
+            "title": "Playback Rate"
+          },
+          "layers": {
+            "additionalProperties": true,
+            "type": "object",
+            "title": "Layers"
+          },
           "normalization": {
             "additionalProperties": true,
             "type": "object",
@@ -6688,7 +6843,10 @@
               "volume",
               "fade_in",
               "fade_out",
-              "ducking"
+              "ducking",
+              "rotate",
+              "color",
+              "blur"
             ],
             "title": "Registry Id"
           }
@@ -6968,7 +7126,9 @@
             "type": "string",
             "enum": [
               "transform",
-              "volume"
+              "volume",
+              "rotate",
+              "color"
             ],
             "title": "Registry Id"
           },
@@ -6997,6 +7157,68 @@
           "keyframes"
         ],
         "title": "SetKeyframesCommand"
+      },
+      "SetPlaybackRateCommand": {
+        "properties": {
+          "type": {
+            "type": "string",
+            "const": "set_playback_rate",
+            "title": "Type"
+          },
+          "clip_id": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]{0,127}$",
+            "title": "Clip Id"
+          },
+          "playback_rate": {
+            "$ref": "#/components/schemas/Rational"
+          },
+          "link_mode": {
+            "type": "string",
+            "enum": [
+              "linked",
+              "current"
+            ],
+            "title": "Link Mode",
+            "default": "linked"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "type",
+          "clip_id",
+          "playback_rate"
+        ],
+        "title": "SetPlaybackRateCommand"
+      },
+      "SetTrackLayerCommand": {
+        "properties": {
+          "type": {
+            "type": "string",
+            "const": "set_track_layer",
+            "title": "Type"
+          },
+          "clip_id": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]{0,127}$",
+            "title": "Clip Id"
+          },
+          "z_order": {
+            "type": "integer",
+            "maximum": 100.0,
+            "minimum": 0.0,
+            "title": "Z Order"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "type",
+          "clip_id",
+          "z_order"
+        ],
+        "title": "SetTrackLayerCommand"
       },
       "SetTransitionCommand": {
         "properties": {
@@ -7029,7 +7251,12 @@
               "fade_in",
               "fade_out",
               "fade_black",
-              "cross_dissolve"
+              "cross_dissolve",
+              "fade_white",
+              "slide_left",
+              "wipe_left",
+              "zoom_in",
+              "blur"
             ],
             "title": "Transition Type"
           },
@@ -7788,6 +8015,15 @@
                   "$ref": "#/components/schemas/SetAudioMasterCommand"
                 },
                 {
+                  "$ref": "#/components/schemas/SetPlaybackRateCommand"
+                },
+                {
+                  "$ref": "#/components/schemas/SetTrackLayerCommand"
+                },
+                {
+                  "$ref": "#/components/schemas/AddVideoTrackCommand"
+                },
+                {
                   "$ref": "#/components/schemas/UndoCommand"
                 },
                 {
@@ -7798,6 +8034,7 @@
                 "propertyName": "type",
                 "mapping": {
                   "add_clip": "#/components/schemas/AddClipCommand",
+                  "add_video_track": "#/components/schemas/AddVideoTrackCommand",
                   "delete_clip": "#/components/schemas/DeleteClipCommand",
                   "move_clip": "#/components/schemas/MoveClipCommand",
                   "redo": "#/components/schemas/RedoCommand",
@@ -7808,6 +8045,8 @@
                   "set_audio_master": "#/components/schemas/SetAudioMasterCommand",
                   "set_effect": "#/components/schemas/SetEffectCommand",
                   "set_keyframes": "#/components/schemas/SetKeyframesCommand",
+                  "set_playback_rate": "#/components/schemas/SetPlaybackRateCommand",
+                  "set_track_layer": "#/components/schemas/SetTrackLayerCommand",
                   "set_transition": "#/components/schemas/SetTransitionCommand",
                   "subtitle": "#/components/schemas/SubtitleCommand",
                   "trim_clip": "#/components/schemas/TrimClipCommand",
@@ -8234,7 +8473,12 @@
             "enum": [
               "hard_cut",
               "fade_black",
-              "cross_dissolve"
+              "cross_dissolve",
+              "fade_white",
+              "slide_left",
+              "wipe_left",
+              "zoom_in",
+              "blur"
             ],
             "title": "Type"
           },

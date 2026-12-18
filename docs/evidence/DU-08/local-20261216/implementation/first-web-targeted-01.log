@@ -1,0 +1,48 @@
+
+> aiclip-web@3.0.0-du06 test
+> vitest run src/components/EffectsInspector.test.tsx src/components/TimelineEditor.test.tsx src/components/TimelinePreview.test.tsx
+
+
+ RUN  v5.1.2 C:/Users/lpp/AppData/Local/Temp/opencode/AIclip-du08-local-20261216/web
+
+ 鉂?src/components/TimelineEditor.test.tsx (18 tests | 1 failed) 4858ms
+   鉂?DU-04 TimelineEditor real command contracts (18)
+     脳 adds the same Asset again without an export or reusing Clip IDs 351ms
+
+鈳幆鈳幆鈳幆鈳?Failed Tests 1 鈳幆鈳幆鈳幆鈳?
+ FAIL  src/components/TimelineEditor.test.tsx > DU-04 TimelineEditor real command contracts > adds the same Asset again without an export or reusing Clip IDs
+AssertionError: expected "vi.fn()" to be called with arguments: [ 'p1', ObjectContaining{鈥 ]
+
+Received:
+
+  1st vi.fn() call:
+
+@@ -2,10 +2,11 @@
+    "p1",
+    {
+      "commands": [
+        {
+          "asset_id": "a1",
++         "audio_mode": "linked",
+          "loop": false,
+          "track_id": "video-v1",
+          "type": "add_clip",
+        },
+      ],
+
+
+Number of calls: 1
+
+ 鉂?src/components/TimelineEditor.test.tsx:155:26
+    153|     await user.selectOptions(screen.getByLabelText("閫夋嫨绱犳潗"), "a1");
+    154|     await user.click(screen.getByRole("button", { name: "鍔犲叆鏃堕棿杞? }));
+    155|     expect(editTimeline).toHaveBeenCalledWith("p1", expect.objectConta鈥?       |                          ^
+    156|       expected_revision: 1,
+    157|       commands: [{ type: "add_clip", track_id: "video-v1", asset_id: "鈥?
+鈳幆鈳幆鈳幆鈳幆鈳幆鈳幆鈳幆鈳幆鈳幆鈳幆鈳幆鈳幆[1/1]鈳?
+
+ Test Files  1 failed | 2 passed (3)
+      Tests  1 failed | 32 passed (33)
+   Start at  22:15:21
+   Duration  9.19s (environment 48%, tests 33%, setup 10%, transform 4%, import 4%)
+
