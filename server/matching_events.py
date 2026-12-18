@@ -22,7 +22,7 @@ from server.speech_timing import aligned_range, model_path, recognize
 from server.speech_chunks import pause_chunks, supported_span
 
 PARAFORMER = os.getenv('DU10_PARAFORMER_MODEL', '').strip()
-PIPELINE = 'complete-events-v19.1-' + digest([model_path(), PARAFORMER])[:12]
+PIPELINE = 'complete-events-v19.2-' + digest([model_path(), PARAFORMER])[:12]
 
 
 class ActionPhase(StrictModel):
@@ -595,7 +595,7 @@ class EventMatching:
                                              trace.get('quiet_intervals_us') or (), audit)
                     if interval is None and observed.get('pause_chunks'):
                         interval = supported_span(events, keys, observed['pause_chunks'],
-                                                  observed['speech_words'], audit)
+                                                  observed['speech_words'], audit, trace.get('quiet_intervals_us') or ())
                 if interval and interval[0] < events[keys[0]]['end_us'] and interval[1] > events[keys[-1]]['start_us']:
                     events = dict(events)
                     events[keys[0]] = events[keys[0]] | dict(start_us=interval[0])

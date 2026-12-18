@@ -620,3 +620,21 @@ def test_pause_alignment_requires_matching_edges_and_word_gaps():
     assert supported_span(events, ['a'], chunks, [words[0] | dict(conf=.3)], {}) is None
     assert supported_span(events, ['a'], [chunks[0] | dict(text='xyabcdefghijk')], words, {}) is None
     assert supported_span(events, ['a'], chunks, [], {}) is None
+
+
+def test_pause_alignment_preserves_short_tail_only_when_verified():
+    from server.speech_chunks import supported_span
+    events = {'a': dict(start_us=300000, end_us=3300000, description='abcdefghijk')}
+    chunks = [dict(start_us=0, end_us=3000000, text='abcdefghijk'),
+              dict(start_us=3000000, end_us=4500000, text='x')]
+    words = [dict(start=1.1, end=2.8, conf=.9), dict(start=3.2, end=3.4, conf=.9)]
+    pauses = [(0, 1000000), (3450000, 4000000)]
+    audit = {}
+    assert supported_span(events, ['a'], chunks, words, audit, pauses) == (300000, 3550000)
+    assert audit['tail_word_preserved']
+    for missing in (pauses[:1], pauses[1:]):
+        assert supported_span(events, ['a'], chunks, words, {}, missing) is None
+    extra = dict(start=3.45, end=3.6, conf=.95)
+    assert supported_span(events, ['a'], chunks, words + [extra], {}, pauses) is None
+    chunks[1]['text'] = 'extra words'
+    assert supported_span(events, ['a'], chunks, words, {}, pauses) is None
