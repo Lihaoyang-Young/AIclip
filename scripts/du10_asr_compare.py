@@ -24,6 +24,21 @@ def coverage(lines, decoded, indices):
                 missing_end=hi-1-hits[-1] if hits else hi-lo)
 
 
+def split_windows(windows, pauses, limit_us):
+    if limit_us <= 0:
+        raise ValueError("Invalid ASR window limit")
+    result = []
+    for start, end in windows:
+        while end-start > limit_us:
+            options = [(b-a, (a+b)//2) for a,b in pauses
+                       if start+limit_us//2 < (a+b)//2 <= start+limit_us and b>a]
+            cut = max(options, default=(0, start+limit_us))[1]
+            result.append((start, cut))
+            start = cut
+        result.append((start, end))
+    return result
+
+
 def decode(path, model, windows):
     import numpy as np
     import sherpa_onnx
@@ -38,21 +53,23 @@ def decode(path, model, windows):
         raise ValueError('Audio length differs from the observation timeline')
     texts = []
     time_counts = []
+    lengths = []
     for start,end in windows:
         stream = recognizer.create_stream()
         stream.accept_waveform(16000, samples[round(start*.016):round(end*.016)])
         recognizer.decode_stream(stream)
         result = stream.result
         texts.append(result.text)
+        lengths.append(len(normalize(result.text)))
         time_counts.append(len(getattr(result, 'timestamps', None) or []))
-    return ''.join(texts), time_counts
+    return ''.join(texts), time_counts, lengths
 
 
 def read(path):
     return json.loads(path.read_bytes())
 
 
-def report(run, baseline, audio=None, model=None):
+def report(run, baseline, audio=None, model=None, window_seconds=15):
     traces = read(run/'matches.json')['analysis_traces']
     work = run/'private-data/work'
     windows = traces[0]['speech_windows_us']
@@ -63,7 +80,9 @@ def report(run, baseline, audio=None, model=None):
     texts = {'vosk': ''.join(w['word'] for w in read(baseline))}
     result = {'mode':'offline_text_only', 'shots':[]}
     if model:
-        texts['paraformer'], result['timestamp_counts'] = decode(audio, model, windows)
+        chunks = split_windows(windows, traces[0].get('quiet_intervals_us', []), window_seconds*1000000)
+        result['windows_us'] = chunks
+        texts['paraformer'], result['timestamp_counts'], result['text_lengths'] = decode(audio, model, chunks)
     for t in traces:
         choice, = read(work/t['alignment_work_directory']/t['alignment_response'])['candidates']
         ids = choice['preceding_ids'] + [choice['event_id']]
@@ -79,6 +98,7 @@ if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('run', type=Path)
     parser.add_argument('baseline', type=Path)
+    parser.add_argument('--window-seconds', type=int, default=15)
     parser.add_argument('--audio', type=Path)
     parser.add_argument('--model', type=Path)
     args = parser.parse_args()

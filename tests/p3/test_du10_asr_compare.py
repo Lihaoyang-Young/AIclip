@@ -16,3 +16,15 @@ class SpeechComparisonTests(unittest.TestCase):
 
     def test_full_span(self):
         self.assertEqual(coverage(["ab","cd","ef"], "abcdef", [1,2])["matched"], 4)
+
+
+class WindowTests(unittest.TestCase):
+    def test_choose_long_pause_and_keep_full_timeline(self):
+        from scripts.du10_asr_compare import split_windows
+        self.assertEqual(split_windows([(0, 24), (24, 29)], [(6, 8), (7, 11)], 10),
+                         [(0, 9), (9, 19), (19, 24), (24, 29)])
+
+    def test_invalid_window(self):
+        from scripts.du10_asr_compare import split_windows
+        with self.assertRaises(ValueError):
+            split_windows([(0, 24)], [], 0)
