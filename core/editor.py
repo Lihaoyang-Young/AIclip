@@ -245,8 +245,11 @@ def _mux(
     manifest: Path, pending: Path, music: Path | None, vtt: Path | None, duration: float,
     *, cancel_event: threading.Event | None = None,
 ) -> None:
+    # A hash in the directory is parsed as a URL fragment by concat.
+    relative = "#" in _ffmpeg_path(manifest)
     args = [
-        "-hide_banner", "-loglevel", "error", "-xerror", "-f", "concat", "-i", _ffmpeg_path(manifest),
+        "-hide_banner", "-loglevel", "error", "-xerror", "-f", "concat", "-i",
+        manifest.name if relative else _ffmpeg_path(manifest),
     ]
     audio = ["-map", "0:a:0"]
     video = ["-c:v", "copy"]
@@ -263,8 +266,8 @@ def _mux(
         video = ["-vf", _subtitles_filter(vtt), "-c:v", "libx264", "-preset", "veryfast", "-crf", "20"]
     _run("ffmpeg", "拼接成片", [
         *args, "-map", "0:v:0", *audio, *video,
-        "-c:a", "aac", "-b:a", "192k", "-movflags", "+faststart", str(pending),
-    ], cancel_event=cancel_event)
+        "-c:a", "aac", "-b:a", "192k", "-movflags", "+faststart", str(pending.absolute()),
+    ], cwd=manifest.parent if relative else None, cancel_event=cancel_event)
 
 
 def _check_output(

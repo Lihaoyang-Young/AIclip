@@ -1,0 +1,209 @@
+
+> aiclip-web@3.0.0-du03 check
+> npm run typecheck && npm run test && npm run build
+
+
+> aiclip-web@3.0.0-du03 typecheck
+> tsc --noEmit
+
+
+> aiclip-web@3.0.0-du03 test
+> vitest run
+
+
+ RUN  v5.1.2 D:/AIclip/du09/web
+
+ 鉂?src/App.test.tsx (14 tests | 1 failed) 4443ms
+   鉂?DU-01 workspace regressions in a DU-02 project context (7)
+     脳 shows real meta failure and retries without losing the project workspace 1122ms
+
+鈳幆鈳幆鈳幆鈳?Failed Tests 1 鈳幆鈳幆鈳幆鈳?
+ FAIL  src/App.test.tsx > DU-01 workspace regressions in a DU-02 project context > shows real meta failure and retries without losing the project workspace
+Error: expect(element).not.toBeInTheDocument()
+
+expected document not to contain element, found <p
+  role="alert"
+>
+  鏈疄鐜扮殑娴嬭瘯璺緞锛欸ET /api/projects/p1/shot-matches
+</p> instead
+
+Ignored nodes: comments, script, style
+<html>
+  <head />
+  <body>
+    <div>
+      <div
+        class="workspace-page"
+      >
+        <a
+          class="skip-link"
+          href="#workspace-main"
+        >
+          璺冲埌宸ヤ綔鍖?[0m
+        </a>
+        <header
+          class="workspace-topbar"
+        >
+          <div
+            class="workspace-identity"
+          >
+            <a
+              aria-label="杩斿洖 AIclip 椤圭洰棣栭〉"
+              class="brand brand-compact"
+              data-discover="true"
+              href="/"
+            >
+              <span
+                class="brand-mark"
+              >
+                <svg
+                  aria-hidden="true"
+                  class="lucide lucide-clapperboard"
+                  fill="none"
+                  height="20"
+                  stroke="currentColor"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  stroke-width="2"
+                  viewBox="0 0 24 24"
+                  width="20"
+                  xmlns="http://www.w3.org/2000/svg"
+                >
+                  <path
+                    d="m12.296 3.464 3.02 3.956"
+                  />
+                  <path
+                    d="M20.2 6 3 11l-.9-2.4c-.3-1.1.3-2.2 1.3-2.5l13.5-4c1.1-.3 2.2.3 2.5 1.3z"
+                  />
+                  <path
+                    d="M3 11h18v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"
+                  />
+                  <path
+                    d="m6.18 5.276 3.1 3.899"
+                  />
+                </svg>
+              </span>
+              <span>
+                AIclip
+              </span>
+            </a>
+            <span
+              class="header-divider"
+            />
+            <a
+              aria-label="杩斿洖椤圭洰棣栭〉"
+              class="back-home"
+              data-discover="true"
+              href="/"
+            >
+              <svg
+                aria-hidden="true"
+                class="lucide lucide-chevron-left"
+                fill="none"
+                height="16"
+                stroke="currentColor"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="2"
+                viewBox="0 0 24 24"
+                width="16"
+                xmlns="http://www.w3.org/2000/svg"
+              >
+                <path
+                  d="m15 18-6-6 6-6"
+                />
+              </svg>
+            </a>
+            <div
+              class="project-name"
+            >
+              <strong
+                title="鏂繛椤圭洰"
+              >
+                鏂繛椤圭洰
+              </strong>
+              <span
+                aria-live="polite"
+                class="save-state is-saved"
+                role="status"
+              >
+                宸蹭繚瀛?路 revision 1
+              </span>
+            </div>
+          </div>
+          <div
+            class="workspace-actions"
+          >
+            <span
+              class="service-badge is-ready"
+            >
+              <svg
+                aria-hidden="true"
+                class="lucide lucide-check"
+                fill="none"
+                height="14"
+                stroke="currentColor"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="2"
+                viewBox="0 0 24 24"
+                width="14"
+                xmlns="http://www.w3.org/2000/svg"
+              >
+                <path
+                  d="M20 6 9 17l-5-5"
+                />
+              </svg>
+              3.0.0-du03
+            </span>
+            <div
+              class="user-menu is-compact"
+            >
+              <button
+                aria-label="閫€鍑虹櫥褰?
+                class="button button-quiet"
+                type="button"
+              >
+                <svg
+                  aria-hidden="true"
+                  class="lucide lucide-log-out"
+                  fill="none"
+                  height="16"
+                  stroke="currentColor"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  stroke-width="2"
+                  viewBox="0 0 24 24"
+                  width="16"
+                  xmlns="http://www.w3.org/2000/svg"
+                >
+                  <path
+                    d="m16 17 5-5-5-5"
+                  />
+                  <path
+                    d="M21 12H9"
+                  />
+                  <path
+                    d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"
+                  />
+                </svg>
+                閫€鍑?[0m
+              </button>
+            </div>
+            <button
+              a...
+ 鉂?src/App.test.tsx:383:65
+    381|     expect(screen.getByRole("heading", { level: 1, name: "绱犳潗鍑嗗" })).to鈥?    382|     await user.click(screen.getByRole("button", { name: "閲嶆柊杩炴帴" }));
+    383|     await waitFor(() => expect(screen.queryByRole("alert")).not.toBeIn鈥?       |                                                                 ^
+    384|     expect((await screen.findAllByText(APP_META.version)).length).toBe鈥?    385|   });
+ 鉂?runWithExpensiveErrorDiagnosticsDisabled node_modules/@testing-library/dom/dist/config.js:47:12
+ 鉂?checkCallback node_modules/@testing-library/dom/dist/wait-for.js:124:77
+ 鉂?Timeout.checkRealTimersCallback node_modules/@testing-library/dom/dist/wait-for.js:118:16
+
+鈳幆鈳幆鈳幆鈳幆鈳幆鈳幆鈳幆鈳幆鈳幆鈳幆鈳幆鈳幆[1/1]鈳?
+
+ Test Files  1 failed | 5 passed (6)
+      Tests  1 failed | 49 passed (50)
+   Start at  13:29:18
+   Duration  7.13s (environment 48%, tests 33%, setup 13%, import 4%, transform 2%)
+

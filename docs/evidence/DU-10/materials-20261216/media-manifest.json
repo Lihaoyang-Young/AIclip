@@ -1,0 +1,241 @@
+{
+  "base_commit": "c3551d6176f7ffb650727ac59db13c73c8974fdd",
+  "working_tree_delta": true,
+  "zip_sha256": "1b01a78185c35d62d2f217f382d9470e05fc73c3a64a3475e0291e8711a5627b",
+  "video_count": 10,
+  "files": [
+    {
+      "path": "视频素材/basketball/basketball_01_one_on_one_jumper.mp4",
+      "size_bytes": 2750521,
+      "sha256": "b7a8998a515b7bb3d0ff85610c9dfc0f903031fb11038d3c7bbe4f816601e932"
+    },
+    {
+      "path": "视频素材/basketball/basketball_02_drive_layup.mp4",
+      "size_bytes": 1927503,
+      "sha256": "3c3560ee413cebdaa123914bcf6c6849772ea0892a3df709ecf3c316131922f4"
+    },
+    {
+      "path": "视频素材/basketball/basketball_03_cut_layup.mp4",
+      "size_bytes": 1073509,
+      "sha256": "dea3e30ebaad801b06aa242da017e4018f9ff34204c921840b7abd9441f46979"
+    },
+    {
+      "path": "视频素材/campus-s1/s1_01_leave_building.mp4",
+      "size_bytes": 4446085,
+      "sha256": "b12c44e449318bf9d69d3156fc787b10c4c66462ae7485a30ae7e24d1fbc22c1"
+    },
+    {
+      "path": "视频素材/campus-s1/s1_02_walk_on_campus.mp4",
+      "size_bytes": 6089282,
+      "sha256": "c242ea439bad72789b87929c627e1ab64a67a9c211bdb82decd79dbd037b3ce0"
+    },
+    {
+      "path": "视频素材/campus-s1/s1_03_rest_on_lawn.mp4",
+      "size_bytes": 4617871,
+      "sha256": "36836a099c932c86609dd569607d75cd9037d872b5283fe8b96fbb1998595605"
+    },
+    {
+      "path": "视频素材/campus-s2/pickup/s2_pickup_pick_book.mp4",
+      "size_bytes": 3454652,
+      "sha256": "4fc0da278c9eee3d0a9091c9e359f04e3fe5fa39b389af4f4170e3f4a68c8b15"
+    },
+    {
+      "path": "视频素材/campus-s2/s2_01_library_corridor.mp4",
+      "size_bytes": 5080591,
+      "sha256": "b3a7b41bc1acae43e61de47491f2445a225782af3dcd3ce48067c9fd3b5746c2"
+    },
+    {
+      "path": "视频素材/campus-s2/s2_02_study_in_library.mp4",
+      "size_bytes": 7427756,
+      "sha256": "0106458edf9f1afc189e0225b5c48232524228ba0b7f626fb9061ac31d3e821b"
+    },
+    {
+      "path": "视频素材/talk/talk_01_stack_permutation.mp4",
+      "size_bytes": 133426737,
+      "sha256": "9aeeffb667b6b889948c65d2d72a85e24c96a7924ffe57ced467ebeea78894ae"
+    }
+  ],
+  "frozen_manifests": {
+    "campus-s1": {
+      "path": "outputs/du10-inputs/user-package-20261216/campus-s1.json",
+      "sha256": "77be3f66a999cedc780e267420b0beefa75de01c9716935dc37833befef19d21",
+      "skill_id": "campus",
+      "asset_count": 3,
+      "unit_count": 4,
+      "duration_range_us": [
+        15000000,
+        25000000
+      ],
+      "pickup_asset_ids": []
+    },
+    "campus-s2": {
+      "path": "outputs/du10-inputs/user-package-20261216/campus-s2.json",
+      "sha256": "015ee6105845f5e9c08a9cb40e9e5825013e978ac1f868acbb309a05d1176565",
+      "skill_id": "campus",
+      "asset_count": 3,
+      "unit_count": 3,
+      "duration_range_us": [
+        20000000,
+        30000000
+      ],
+      "pickup_asset_ids": [
+        "pickup"
+      ]
+    },
+    "talk": {
+      "path": "outputs/du10-inputs/user-package-20261216/talk.json",
+      "sha256": "75c014331d0b5c6a5cb6cc948a38e3277002f912715d894a9071a0055479a227",
+      "skill_id": "talk",
+      "asset_count": 1,
+      "unit_count": 32,
+      "duration_range_us": [
+        50000000,
+        60000000
+      ],
+      "pickup_asset_ids": []
+    },
+    "basketball": {
+      "path": "outputs/du10-inputs/user-package-20261216/basketball.json",
+      "sha256": "dfbe4f0d86aa1e47bbe17d3ba616ed405346bd5890411cb778d86a13ca81dd8b",
+      "skill_id": "basketball",
+      "asset_count": 3,
+      "unit_count": 9,
+      "duration_range_us": [
+        12000000,
+        18000000
+      ],
+      "pickup_asset_ids": []
+    }
+  },
+  "references": [
+    {
+      "scene": "campus-s1",
+      "kind": "human_annotation_reference_not_model_output",
+      "provider_calls": 0,
+      "path": "outputs\\du10-reference-standard-20261216\\campus-s1\\output.mp4",
+      "sha256": "5d38166fff95a98dd16e7f056076cac00b9cf463eeffc16e08ced36e0afadcb5",
+      "duration_s": 23.2,
+      "quantized_duration_s": 23.2,
+      "decode": "passed",
+      "streams": [
+        {
+          "codec_type": "video",
+          "codec_name": "h264",
+          "width": 1280,
+          "height": 720,
+          "pix_fmt": "yuv420p",
+          "sample_rate": null,
+          "channels": null
+        },
+        {
+          "codec_type": "audio",
+          "codec_name": "aac",
+          "width": null,
+          "height": null,
+          "pix_fmt": null,
+          "sample_rate": "48000",
+          "channels": 2
+        }
+      ]
+    },
+    {
+      "scene": "campus-s2",
+      "kind": "human_annotation_reference_not_model_output",
+      "provider_calls": 0,
+      "path": "outputs\\du10-reference-standard-20261216\\campus-s2\\output.mp4",
+      "sha256": "41d3c48234a1834975bf65021b449422ae759a8c690587d35565a19556097d63",
+      "duration_s": 23.5,
+      "quantized_duration_s": 23.5,
+      "decode": "passed",
+      "streams": [
+        {
+          "codec_type": "video",
+          "codec_name": "h264",
+          "width": 1280,
+          "height": 720,
+          "pix_fmt": "yuv420p",
+          "sample_rate": null,
+          "channels": null
+        },
+        {
+          "codec_type": "audio",
+          "codec_name": "aac",
+          "width": null,
+          "height": null,
+          "pix_fmt": null,
+          "sample_rate": "48000",
+          "channels": 2
+        }
+      ]
+    },
+    {
+      "scene": "talk",
+      "kind": "human_annotation_reference_not_model_output",
+      "provider_calls": 0,
+      "path": "outputs\\du10-reference-standard-20261216\\talk\\output.mp4",
+      "sha256": "d504eaa43b45d49d9173b48ca2c3a833db8325c7ba59914ecc52686292bad59a",
+      "duration_s": 56.5,
+      "quantized_duration_s": 56.5,
+      "decode": "passed",
+      "streams": [
+        {
+          "codec_type": "video",
+          "codec_name": "h264",
+          "width": 1280,
+          "height": 720,
+          "pix_fmt": "yuv420p",
+          "sample_rate": null,
+          "channels": null
+        },
+        {
+          "codec_type": "audio",
+          "codec_name": "aac",
+          "width": null,
+          "height": null,
+          "pix_fmt": null,
+          "sample_rate": "48000",
+          "channels": 2
+        }
+      ]
+    },
+    {
+      "scene": "basketball",
+      "kind": "human_annotation_reference_not_model_output",
+      "provider_calls": 0,
+      "path": "outputs\\du10-reference-standard-20261216\\basketball\\output.mp4",
+      "sha256": "6aac673244ee85ffb4b621895e5ddd9ac2f0c92684fd486849675a0bf207594e",
+      "duration_s": 12.866667,
+      "quantized_duration_s": 12.866666666666667,
+      "decode": "passed",
+      "streams": [
+        {
+          "codec_type": "video",
+          "codec_name": "h264",
+          "width": 1280,
+          "height": 720,
+          "pix_fmt": "yuv420p",
+          "sample_rate": null,
+          "channels": null
+        },
+        {
+          "codec_type": "audio",
+          "codec_name": "aac",
+          "width": null,
+          "height": null,
+          "pix_fmt": null,
+          "sample_rate": "48000",
+          "channels": 2
+        }
+      ]
+    }
+  ],
+  "real_model": {
+    "provider": "real",
+    "status": "failed",
+    "human_content_review": "pending",
+    "project_id": "780d7a88-0aa0-43ec-9e48-b0141fc29347",
+    "error_type": "HTTPStatusError",
+    "stage": "planning",
+    "http_status": 502
+  }
+}

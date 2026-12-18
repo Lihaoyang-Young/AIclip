@@ -173,6 +173,14 @@ class ArtifactService:
                     bool(job["cancel_requested"]) or project is None
                     or project["status"] != "active"
                 )
+                if not cancelled and 'shot_matches' in claimed.input:
+                    from server.matching import MatchingService
+                    snapshot = claimed.input['shot_matches']
+                    *_, fingerprint = MatchingService.inputs(connection, claimed.owner_id,
+                        claimed.project_id, snapshot['skill_id'], self.settings)
+                    latest = connection.execute("SELECT revision FROM project_documents WHERE project_id=? AND kind='shot_matches' ORDER BY revision DESC LIMIT 1", (claimed.project_id,)).fetchone()
+                    if fingerprint != snapshot['input_hash'] or not latest or latest[0] != snapshot['version']:
+                        raise ServiceError(409, 'matching_stale', '匹配输入已更新，旧成片不发布')
                 now = _now_text()
                 fenced = bool(publish_fence and publish_fence.get("required"))
                 consumption = None

@@ -1,0 +1,17 @@
+Workdir: D:/AIclip/du09; baseline c3551d6176f7ffb650727ac59db13c73c8974fdd + working tree.
+Input ZIP: 视频素材 (2).zip; safe extract with traversal checks/cp437->gb18030 decoding; original preserved.
+Video Tool metadata for all 10 MP4s; sparse original frames and dense basketball result windows; audio tool explicitly unavailable to current model. Independent review lists its own windows.
+PATH: D:/AIclip/.wp02-tools/ffmpeg-8.1.2-essentials_build/bin and .venv/Scripts.
+TEMP/TMP: outputs/du10-temp; PLAYWRIGHT_BROWSERS_PATH=C:/Users/xuyin/AppData/Local/ms-playwright.
+python -m pytest tests/p3/test_du10_acceptance_tools.py -q -> initial 3 passed.
+python scripts/du10_real_acceptance.py --manifest outputs/du10-inputs/user-package-20261216/basketball.json --env-file .env --output outputs/du10-real-basketball-20261216 -> exit1, planning HTTP502; no video match/output.
+Nonbilling GET https://dashscope.aliyuncs.com/compatible-mode/v1/models with configured key/current proxy -> TimeoutError; no key/body printed, no proxy bypass.
+npm --prefix web run typecheck -> exit0.
+npm --prefix web run test:e2e -- du10.spec.ts -> e2e-lifecycle.log, 1 passed, natural exit0.
+npm --prefix web run test:e2e -> e2e-cumulative.log, 19 passed, natural exit0.
+python scripts/du10_reference_preview.py --manifest outputs/du10-inputs/user-package-20261216/{scene}.json --output outputs/du10-reference-standard-20261216/{scene} -> reference-{scene}.log; scene=basketball,talk,campus-s1,campus-s2; each exit0, full FFmpeg decode, formal default tracks.
+python -m pytest tests/p3/test_du10.py tests/p3/test_du10_acceptance_tools.py -q -> backend-final.log, 12 passed, exit0.
+python scripts/du10_reference_preview.py --help; python scripts/du10_real_acceptance.py --help -> exit0.
+PowerShell Parser.ParseFile scripts/du10_run_materials.ps1 -> no errors. Real four-scene launcher NOT run due current Provider connectivity failure.
+No push/PR/merge; no raw footage/private response/key in public evidence. Reviewer commands/results separately recorded in review.md.
+Final integrity: all 17 extracted original files match extraction SHA256; report/HANDOFF local links pass; git diff --check exit0 (CRLF normalization warnings only); scripts/export_openapi.py --check exit0, 24paths; private ZIP/manifest/media ignored; working-tree-code-hashes.json fixes current delta.

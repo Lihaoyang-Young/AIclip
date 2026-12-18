@@ -30,6 +30,7 @@ import {
 import { AgentAssistant } from "../components/AgentAssistant";
 import { AssetPanel } from "../components/AssetPanel";
 import { WorkflowPanel } from "../components/WorkflowPanel";
+import { MatchingPanel } from "../components/MatchingPanel";
 import { PlanningPanel } from "../components/PlanningPanel";
 import { commitWorkspaceSnapshot } from '../workspaceSnapshot';
 import { ConnectionError, ServiceBadge } from "../components/ServiceStatus";
@@ -546,6 +547,7 @@ export function WorkspacePage({ meta }: Props) {
             <StageIcon size={19} />
             <div><strong>{stage.title}</strong><p>{stage.description}</p></div>
           </div>}
+          {workflow && requestedStage === 'assets' && <MatchingPanel key={projectId} projectId={projectId} assets={workflow.assets} onRefresh={refreshWorkflow} onBusyChange={setWorkflowBusy} />}
           {workflow && requestedStage !== 'planning' && (
             <WorkflowPanel
               workspace={workflow}

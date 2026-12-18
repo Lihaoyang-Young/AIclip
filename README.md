@@ -164,3 +164,9 @@ DU-09 已通过[人工复验](https://github.com/Lihaoyang-Young/AIclip/pull/22#
 真实规划 API 验证脚本：`python scripts/du09_real_acceptance.py --env-file .env --output outputs/du09-real`。该脚本不使用替身；失败会保留原计划并给出阻塞结果，不能以此跳过真实浏览器和 HC-09。
 
 第二阶段计划基线为 `7bdbd350568eac7f90bbe74253e5bc8818bc9aea`，本地注释 Tag 为 `phase2-final-20261208`。恢复代码时使用隔离检出，不覆盖当前工作；Tag 不等于数据库或媒体备份。
+
+### DU10分镜素材匹配
+
+素材准备阶段新增候选/区间/依据、手工修正、缺口和补拍更新，并可确认匹配后经Worker真实导出。当前为本地开发，三场景实片验收等待原片与人工标注，尚未开放HC-10。输入格式、恢复方式与真实复测命令见[DU10交接](docs/DU10_HANDOFF.md)。
+
+DU10当前匹配已升级为独立原片观察、完整事件文字配对及统一分配。旧匹配将标过期；保留人工选择和缺口。当前离线及浏览器回归通过，新管线真实验收仍待Provider可连接环境，命令及限制见[交接](docs/DU10_HANDOFF.md)。

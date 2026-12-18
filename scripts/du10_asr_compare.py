@@ -1,0 +1,88 @@
+"""Local ASR benchmark against cached provider transcripts, never an export gate."""
+import argparse
+import difflib
+import json
+from pathlib import Path
+import re
+import sys
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+
+
+def normalize(text):
+    return re.sub(r"[^a-z0-9\u4e00-\u9fff]", "", text.lower())
+
+
+def coverage(lines, decoded, indices):
+    parts = [normalize(line) for line in lines]
+    source = "".join(parts)
+    lo = sum(map(len, parts[:indices[0]]))
+    hi = sum(map(len, parts[:indices[-1]+1]))
+    matcher = difflib.SequenceMatcher(None, source, normalize(decoded), autojunk=False)
+    hits = [i for a, _, size in matcher.get_matching_blocks() if size >= 2
+            for i in range(a, a+size) if lo <= i < hi]
+    return dict(matched=len(hits), total=hi-lo,
+                missing_start=hits[0]-lo if hits else hi-lo,
+                missing_end=hi-1-hits[-1] if hits else hi-lo)
+
+
+def split_windows(windows, pauses, limit_us):
+    if limit_us <= 0:
+        raise ValueError("Invalid ASR window limit")
+    result = []
+    for start, end in windows:
+        while end-start > limit_us:
+            options = [(b-a, (a+b)//2) for a,b in pauses
+                       if start+limit_us//2 < (a+b)//2 <= start+limit_us and b>a]
+            cut = max(options, default=(0, start+limit_us))[1]
+            result.append((start, cut))
+            start = cut
+        result.append((start, end))
+    return result
+
+
+def decode(path, model, windows):
+    from server.speech_chunks import decode_chunks
+    texts, counts = decode_chunks(path, model, windows)
+    return ''.join(texts), counts, [len(normalize(text)) for text in texts]
+
+
+def read(path):
+    return json.loads(path.read_bytes())
+
+
+def report(run, baseline, audio=None, model=None, window_seconds=15):
+    traces = read(run/'matches.json')['analysis_traces']
+    work = run/'private-data/work'
+    windows = traces[0]['speech_windows_us']
+    if not windows or any(t['speech_windows_us'] != windows for t in traces):
+        raise ValueError('Expected one segmented speech source')
+    parts = read(next(work.rglob('analysis_response.txt')))['parts']
+    lines = [item['text'] for part in parts for item in part]
+    texts = {'vosk': ''.join(w['word'] for w in read(baseline))}
+    result = {'mode':'offline_text_only', 'shots':[]}
+    if model:
+        chunks = split_windows(windows, traces[0].get('quiet_intervals_us', []), window_seconds*1000000)
+        result['windows_us'] = chunks
+        texts['paraformer'], result['timestamp_counts'], result['text_lengths'] = decode(audio, model, chunks)
+    for t in traces:
+        choice, = read(work/t['alignment_work_directory']/t['alignment_response'])['candidates']
+        ids = choice['preceding_ids'] + [choice['event_id']]
+        indices = [int(key[1:])-1 for key in ids]
+        if not 0 <= indices[0] <= indices[-1] < len(lines) or indices != list(range(indices[0],indices[-1]+1)):
+            raise ValueError('Invalid event span')
+        result['shots'].append(dict(events=ids, **{
+            name: coverage(lines, text, indices) for name,text in texts.items()}))
+    return result
+
+
+if __name__ == '__main__':
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('run', type=Path)
+    parser.add_argument('baseline', type=Path)
+    parser.add_argument('--window-seconds', type=int, default=15)
+    parser.add_argument('--audio', type=Path)
+    parser.add_argument('--model', type=Path)
+    args = parser.parse_args()
+    if bool(args.audio) != bool(args.model):
+        parser.error('Supply both --audio and --model for comparison')
+    print(json.dumps(report(**vars(args)), indent=2))

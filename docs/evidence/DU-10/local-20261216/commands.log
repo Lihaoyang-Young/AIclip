@@ -1,0 +1,10 @@
+工作目录 D:/AIclip/du09；Python .venv/Scripts/python.exe；Node/npm现有锁依赖。
+Git: status/log/worktree核对；git switch -c feat/phase3-du10；git fetch origin失败(127.0.0.1代理不可连)。
+PATH前置 D:/AIclip/.wp02-tools/ffmpeg-8.1.2-essentials_build/bin，Python与E2E TEMP/TMP指向outputs/du10-temp。
+后端：python -m pytest -q --tb=short -> cumulative-final.log
+增量：python -m pytest tests/p3/test_du10.py tests/p3/test_du10_acceptance_tools.py -q --tb=short -> final-delta-fixed.log
+前端：npm --prefix web run check -> frontend-latest.log
+契约：python scripts/export_openapi.py；npm --prefix web run generate:api；python scripts/export_openapi.py --check
+浏览器：PLAYWRIGHT_BROWSERS_PATH=C:/Users/xuyin/AppData/Local/ms-playwright；npm --prefix web run test:e2e -> e2e-cumulative-fixed.log，19断言通过但清理挂起，自有session已停止，不能记完整成功退出。
+文档/历史：python scripts/check_phase3.py -> docs-check.log，缺历史Tag阻塞。
+真实脚本：python scripts/du10_real_acceptance.py --help 通过；真实模型未执行，等待素材/人工标注。

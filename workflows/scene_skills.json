@@ -1,32 +1,47 @@
 {
   "campus": {
     "name": "校园 Vlog",
-    "version": "1.0",
+    "version": "1.1",
     "knowledge": "从同一校园事件的镜头中组织起因、经过和结果，保留关键动作及现场声。",
-    "nodes": ["开场交代", "活动经过", "结果或收尾"],
+    "nodes": [
+      "开场交代",
+      "活动经过",
+      "结果或收尾"
+    ],
     "strategy": "优先保留能交代地点的开场和完整活动片段，每个叙事节点应有可见依据。",
     "target_s": 30,
     "pace": "natural",
-    "subtitles": false
+    "subtitles": false,
+    "quality_guidance": "检查地点交代、事件发展与收尾是否连贯，避免把不同事件拼成因果"
   },
   "talk": {
     "name": "口播",
-    "version": "1.0",
+    "version": "1.1",
     "knowledge": "用已有对白组织内容。先交代主题，再给解释或论据，最后保留结论。",
-    "nodes": ["主题", "解释或论据", "结论"],
+    "nodes": [
+      "主题",
+      "解释或论据",
+      "结论"
+    ],
     "strategy": "优先按语义依赖排序，保留完整语句和必要上下文，不在句中切断。",
     "target_s": 45,
     "pace": "natural",
-    "subtitles": true
+    "subtitles": true,
+    "quality_guidance": "听完句尾并核对指代与论据依赖，转场避开说话中间，建议保留原声"
   },
   "basketball": {
     "name": "篮球集锦",
-    "version": "1.0",
+    "version": "1.1",
     "knowledge": "从画面识别持球、出手、接球等动作。动作前因和结果能帮助观众理解。",
-    "nodes": ["局面交代", "关键动作", "动作结果"],
+    "nodes": [
+      "局面交代",
+      "关键动作",
+      "动作结果"
+    ],
     "strategy": "先用最短画面交代局面，尽量完整保留动作起止，删除重复运球和等待。",
     "target_s": 20,
     "pace": "fast",
-    "subtitles": false
+    "subtitles": false,
+    "quality_guidance": "核对动作准备到结果的完整性，减少重复等待，保留球路与现场声，不推断胜负"
   }
 }

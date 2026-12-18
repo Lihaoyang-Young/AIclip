@@ -1,0 +1,35 @@
+
+> aiclip-web@3.0.0-du03 check
+> npm run typecheck && npm run test && npm run build
+
+
+> aiclip-web@3.0.0-du03 typecheck
+> tsc --noEmit
+
+
+> aiclip-web@3.0.0-du03 test
+> vitest run
+
+
+ RUN  v5.1.2 D:/AIclip/du09/web
+
+
+ Test Files  6 passed (6)
+      Tests  50 passed (50)
+   Start at  13:31:55
+   Duration  5.82s (environment 49%, tests 31%, setup 13%, import 4%, transform 2%)
+
+
+> aiclip-web@3.0.0-du03 build
+> tsc --noEmit && vite build
+
+vite v8.4.2 building client environment for production...
+transforming...
+鉁?2234 modules transformed.
+rendering chunks...
+computing gzip size...
+dist/index.html                   0.54 kB 鈹?gzip:   0.37 kB
+dist/assets/index-DazM-Uka.css   34.25 kB 鈹?gzip:   7.90 kB
+dist/assets/index-Dr_MNz50.js   355.02 kB 鈹?gzip: 109.92 kB
+
+鉁?built in 712ms

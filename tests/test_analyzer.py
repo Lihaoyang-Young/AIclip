@@ -31,6 +31,23 @@ def make_source(directory: Path, source_id: str, duration: float) -> Source:
     return Source(source_id, path, duration)
 
 
+def test_payload_keeps_microsecond_source_bounds(tmp_path):
+    from core.schemas import Workflow
+    source = Source('fractional', tmp_path/'source.mp4', 5.046708, video_start_s=0.000292)
+    proxy = tmp_path/'proxy.mp4'
+    proxy.write_bytes(b'fixture')
+    payload = analyzer.build_payload([source], Workflow('test', 'test'), [proxy],
+        model='fixture', target_total_s=5, prompt='test')
+    texts = [x['text'] for x in payload['messages'][1]['content'] if x['type']=='text']
+    # Both the per-video description and the final source listing must be exact.
+    assert sum('0.000292–5.046708' in text for text in texts) == 2
+    assert all('5.047' not in text for text in texts)
+    observed = analyzer.build_payload([source], Workflow('observe','observe'), [proxy],
+        model='fixture',target_total_s=30,prompt='facts only',observation_only=True)
+    assert '成片目标总时长约' not in json.dumps(observed,ensure_ascii=False)
+    assert '原片观察员' in str(observed['messages'][0])
+
+
 def mock_ffmpeg(monkeypatch, proxy_size: int = 16):
     """替身 FFmpeg：把输出路径写成小文件，并记录全部命令。"""
     calls: list[list[str]] = []
@@ -163,8 +180,8 @@ def test_analyze_offline_round_trip_records_evidence(ready_env, monkeypatch):
     assert base64.b64decode(videos[0]["video_url"]["url"].split(",", 1)[1]) == b"x" * 16
     task = payload["messages"][1]["content"][-1]["text"]
     assert f"workflow_id 固定为 {PRESET_ID}" in task
-    assert "video_01，可剪视频区间 0.000–11.090 秒" in task
-    assert "video_02，可剪视频区间 0.000–5.600 秒" in task
+    assert "video_01，可剪视频区间 0.000000–11.090000 秒" in task
+    assert "video_02，可剪视频区间 0.000000–5.600000 秒" in task
     assert "目标总时长" in task
     assert "只返回一个 JSON 对象" in task
 
@@ -410,3 +427,95 @@ def test_real_proxy_keeps_duration_and_caps_size(tmp_path, size):
     assert int(video["width"]) <= 480 and int(video["height"]) <= 480
     # 不裁切、不变速：代理与原片时长一致。
     assert float(result["format"]["duration"]) == pytest.approx(duration, abs=0.2)
+
+def test_short_sports_sampling_is_explicit_and_opt_in(tmp_path):
+    from core.schemas import Workflow
+    source = make_source(tmp_path, 'shot', 4.0)
+    for fps in (None, 10):
+        payload = analyzer.build_payload([source], Workflow('observe','observe'), [source.path],
+            model='test', target_total_s=15, prompt='observe', observation_only=True, video_fps=fps)
+        video = next(v for v in payload['messages'][1]['content'] if v['type']=='video_url')
+        assert video.get('fps') == fps
+        assert ('fps' in video) == (fps is not None)
+
+
+def test_stream_stops_at_done_before_broken_trailer(monkeypatch):
+    from http.client import IncompleteRead
+
+    class BrokenTrailer(io.BytesIO):
+        def readline(self):
+            line = super().readline()
+            if not line:
+                raise IncompleteRead(b"")
+            return line
+
+    monkeypatch.setattr(_FakeOpener, 'open', lambda *a, **kw: BrokenTrailer(SSE_BODY.encode()))
+    mock_http(monkeypatch)
+    text, _ = analyzer.call_model({'stream': True}, 'key', url='https://example.org', timeout_s=1)
+    assert text == EXPECTED_TEXT
+
+
+@pytest.mark.parametrize('body', [SSE_BODY.split('data: [DONE]')[0], 'data: {broken\n\ndata: [DONE]\n'])
+def test_reject_truncated_stream(monkeypatch, body):
+    mock_http(monkeypatch, body=body)
+    with pytest.raises(analyzer.ProviderStreamError):
+        analyzer.call_model({'stream': True}, 'key', url='https://example.org', timeout_s=1)
+
+
+def test_stream_interruption_never_retries(monkeypatch):
+    from http.client import IncompleteRead
+    calls = []
+
+    class BrokenBody(io.BytesIO):
+        def readline(self):
+            raise IncompleteRead(b"private partial")
+
+    def opened(*args, **kwargs):
+        calls.append(1)
+        return BrokenBody()
+
+    monkeypatch.setattr(_FakeOpener, 'open', opened)
+    mock_http(monkeypatch)
+    with pytest.raises(analyzer.ProviderStreamError) as exc:
+        analyzer.call_model({'stream': True}, 'key', url='https://example.org', timeout_s=1)
+    assert calls == [1] and 'private partial' not in str(exc.value)
+
+
+def test_sports_proxy_detail_and_size_fallback(ready_env, monkeypatch):
+    sources, job_dir = ready_env
+    calls = mock_ffmpeg(monkeypatch)
+    sizes = iter([analyzer.MAX_ENCODED_BYTES + 1, 100])
+    monkeypatch.setattr(analyzer, '_encoded_size', lambda _: next(sizes))
+    build_proxy(sources[0], job_dir, detail=True)
+    assert '-fps_mode' in calls[-2] and '-r' not in calls[-2]
+    assert '1280:1280' in calls[-2][calls[-2].index('-vf')+1]
+    assert '480:480' in calls[-1][calls[-1].index('-vf')+1]
+
+
+@pytest.mark.skipif(not shutil.which('ffmpeg'), reason='requires FFmpeg')
+def test_sports_tail_samples_are_extra_evidence_only(tmp_path, monkeypatch):
+    original = tmp_path / 'game.mp4'
+    _media('ffmpeg','-f','lavfi','-i','testsrc2=s=640x360:r=24:d=2','-c:v','libx264',str(original))
+    source = Source('game', original, 2.0)
+    seen = mock_http(monkeypatch)
+    folder = tmp_path / 'observed'
+    analyze([source],load_workflow(PRESET_ID),folder,api_key='fixture',allow_dotenv=False,
+            observation_only=True,video_fps=10,prompt_override='observe')
+    content = seen['payload']['messages'][1]['content']
+    assert sum(x['type']=='video_url' for x in content)==1
+    images = [x['image_url']['url'] for x in content if x['type']=='image_url']
+    assert len(images)==4 and all(x.startswith('data:image/jpeg;base64,') for x in images)
+    meta = json.loads((folder/'analysis_meta.json').read_text(encoding='utf8'))
+    assert [f['seek_s'] for f in meta['tail_stills']] == pytest.approx([1,1.45,1.72,1.91])
+    assert content[-1]['type']=='text'
+
+
+def test_clock_only_on_requested_proxy(ready_env, monkeypatch):
+    sources, job_dir = ready_env
+    calls = mock_ffmpeg(monkeypatch)
+    build_proxy(sources[0], job_dir)
+    build_proxy(sources[0], job_dir, source_clock=True)
+    assert 'drawtext' not in calls[0][calls[0].index('-vf')+1]
+    vf = calls[1][calls[1].index('-vf')+1]
+    assert 'pad=iw:ih+36:0:36' in vf and 'drawtext=text=%{pts}' in vf
+    assert all(x not in calls[1] for x in ('-ss','-t','-to'))

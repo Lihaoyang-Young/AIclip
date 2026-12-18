@@ -434,6 +434,57 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/projects/{project_id}/shot-matches": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Api Matches */
+        get: operations["api_matches_api_projects__project_id__shot_matches_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/projects/{project_id}/match-commands": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Api Match Command */
+        post: operations["api_match_command_api_projects__project_id__match_commands_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/projects/{project_id}/match-render": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Api Match Render */
+        post: operations["api_match_render_api_projects__project_id__match_render_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/projects/{project_id}/assessment-jobs": {
         parameters: {
             query?: never;
@@ -1374,6 +1425,162 @@ export interface components {
             username: string;
             /** Password */
             password: string;
+        };
+        /** MatchCandidate */
+        MatchCandidate: {
+            /** Asset Id */
+            asset_id: string;
+            /** Start Us */
+            start_us: number;
+            /** End Us */
+            end_us: number;
+            /** Evidence */
+            evidence: string;
+            /**
+             * Confidence
+             * @default uncertain
+             * @enum {string}
+             */
+            confidence: "supported" | "uncertain";
+            /** Dependencies */
+            dependencies?: components["schemas"]["MatchDependency"][];
+        };
+        /** MatchCommand */
+        MatchCommand: {
+            /**
+             * Action
+             * @enum {string}
+             */
+            action: "refresh" | "manual";
+            /** Expected Revision */
+            expected_revision: number;
+            /** Expected Plan Version */
+            expected_plan_version: number;
+            /** Idempotency Key */
+            idempotency_key: string;
+            /**
+             * Skill Id
+             * @default campus
+             * @enum {string}
+             */
+            skill_id: "campus" | "talk" | "basketball";
+            /**
+             * Shot Id
+             * @default
+             */
+            shot_id: string;
+            selection?: components["schemas"]["MatchCandidate"] | null;
+        };
+        /** MatchDependency */
+        MatchDependency: {
+            /** Asset Id */
+            asset_id: string;
+            /** Start Us */
+            start_us: number;
+            /** End Us */
+            end_us: number;
+        };
+        /** MatchRenderCommand */
+        MatchRenderCommand: {
+            /** Expected Revision */
+            expected_revision: number;
+            /** Expected Project Revision */
+            expected_project_revision: number;
+            /** Idempotency Key */
+            idempotency_key: string;
+        };
+        /** MatchResponse */
+        MatchResponse: {
+            /** Version */
+            version: number;
+            /** Plan Version */
+            plan_version: number;
+            /** Input Hash */
+            input_hash: string;
+            /** Stale */
+            stale: boolean;
+            /** Skill Id */
+            skill_id: string;
+            /** Skill Version */
+            skill_version: string;
+            /** Skill Snapshot */
+            skill_snapshot?: {
+                [key: string]: unknown;
+            };
+            /** Model Snapshot */
+            model_snapshot?: {
+                [key: string]: unknown;
+            };
+            /** Rows */
+            rows: components["schemas"]["MatchRow"][];
+            /** Analysis Traces */
+            analysis_traces?: {
+                [key: string]: unknown;
+            }[];
+            /**
+             * Provider Calls
+             * @default 0
+             */
+            provider_calls: number;
+            /**
+             * Cache Hits
+             * @default 0
+             */
+            cache_hits: number;
+            /**
+             * Video Provider Calls
+             * @default 0
+             */
+            video_provider_calls: number;
+            /**
+             * Video Cache Hits
+             * @default 0
+             */
+            video_cache_hits: number;
+            /**
+             * Pair Provider Calls
+             * @default 0
+             */
+            pair_provider_calls: number;
+            /**
+             * Pair Cache Hits
+             * @default 0
+             */
+            pair_cache_hits: number;
+            /** Advice */
+            advice?: string[];
+        };
+        /** MatchRow */
+        MatchRow: {
+            /** Shot Id */
+            shot_id: string;
+            /** Purpose */
+            purpose: string;
+            /** Required */
+            required: boolean;
+            /** Candidates */
+            candidates: components["schemas"]["MatchCandidate"][];
+            selected?: components["schemas"]["MatchCandidate"] | null;
+            /**
+             * Manual
+             * @default false
+             */
+            manual: boolean;
+            /**
+             * Needs Review
+             * @default false
+             */
+            needs_review: boolean;
+            /**
+             * Semantic Hash
+             * @default
+             */
+            semantic_hash: string;
+            /**
+             * Gap
+             * @default
+             */
+            gap: string;
         };
         /**
          * MetaResponse
@@ -4805,6 +5012,242 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["PlanningConflictResponse"];
+                };
+            };
+            /** @description Unprocessable Content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Too Many Requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    api_matches_api_projects__project_id__shot_matches_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                project_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MatchResponse"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unprocessable Content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Too Many Requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    api_match_command_api_projects__project_id__match_commands_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                project_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["MatchCommand"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MatchResponse"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unprocessable Content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Too Many Requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    api_match_render_api_projects__project_id__match_render_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                project_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["MatchRenderCommand"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["JobCreateResponse"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
                 };
             };
             /** @description Unprocessable Content */

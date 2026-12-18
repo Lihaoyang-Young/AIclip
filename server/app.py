@@ -33,6 +33,9 @@ from server.config import Settings
 from server.database import Database
 from server.jobs import JobService
 from server.plans import PlanService
+from server.matching import MatchingService
+from server.matching_models import MatchCommand, MatchResponse, MatchRenderCommand
+
 from server.timeline import TimelineService
 from server.effects import RegistryResponse
 from server.workspace import WorkspaceReader
@@ -111,7 +114,8 @@ _ERROR_RESPONSES = {
 _TIMELINE_ERROR_RESPONSES = {
     **_ERROR_RESPONSES,
     409: {"model": TimelineErrorResponse},
-    413: {"model": ErrorResponse},
+    # Pin the 413 phrase across Python 3.12 and 3.13.
+    413: {"model": ErrorResponse, "description": "Content Too Large"},
 }
 
 
@@ -249,6 +253,7 @@ def create_app(
     assets = AssetService(database, settings, projects)
     jobs = JobService(database, projects)
     shooting = ShootingService(database, projects, settings)
+    matching = MatchingService(database, projects, assets, shooting, settings)
     artifacts = ArtifactService(database, settings, projects, jobs)
     timelines = TimelineService(database, projects, assets, jobs)
     plans = PlanService(database, projects, jobs, timelines)
@@ -288,6 +293,7 @@ def create_app(
     app.state.job_service = jobs
     app.state.plan_service = plans
     app.state.shooting_service = shooting
+    app.state.matching_service = matching
     app.state.artifact_service = artifacts
     app.state.analysis_service = analysis
     app.state.timeline_service = timelines
@@ -848,6 +854,18 @@ def create_app(
     def api_shooting_command(project_id: str, payload: PlanCommand,
                              principal: SessionPrincipal = Depends(require_csrf)):
         return shooting.execute(principal.user_id, project_id, payload)
+
+    @app.get('/api/projects/{project_id}/shot-matches', response_model=MatchResponse, responses=_ERROR_RESPONSES, tags=['matching'])
+    def api_matches(project_id: str, principal: SessionPrincipal = Depends(require_session)):
+        return matching.get(principal.user_id, project_id)
+
+    @app.post('/api/projects/{project_id}/match-commands', response_model=MatchResponse, responses=_ERROR_RESPONSES, tags=['matching'])
+    def api_match_command(project_id: str, payload: MatchCommand, principal: SessionPrincipal = Depends(require_csrf)):
+        return matching.execute(principal.user_id, project_id, payload)
+
+    @app.post('/api/projects/{project_id}/match-render', response_model=JobCreateResponse, responses=_ERROR_RESPONSES, tags=['matching'])
+    def api_match_render(project_id: str, payload: MatchRenderCommand, principal: SessionPrincipal = Depends(require_csrf)):
+        return matching.queue_render(principal.user_id, project_id, payload, jobs)
 
     @app.post(
         "/api/projects/{project_id}/assessment-jobs",

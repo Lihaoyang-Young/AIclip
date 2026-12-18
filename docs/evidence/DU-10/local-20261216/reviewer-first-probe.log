@@ -1,0 +1,28 @@
+provider calls: 1 unique shots: 1 outcomes: ['ServiceError', 'ServiceError']
+Fpublish stale job status: failed
+F
+================================== FAILURES ===================================
+________________________ test_different_keys_pay_twice ________________________
+outputs\du10-review-temp\test_review.py:26: in test_different_keys_pay_twice
+    assert len(n)>len(set(n))
+E   AssertionError: assert 1 > 1
+E    +  where 1 = len(['shot_4cf046aacbb5414baa034d00632ca225'])
+E    +  and   1 = len({'shot_4cf046aacbb5414baa034d00632ca225'})
+E    +    where {'shot_4cf046aacbb5414baa034d00632ca225'} = set(['shot_4cf046aacbb5414baa034d00632ca225'])
+______________________________ test_publish_race ______________________________
+outputs\du10-review-temp\test_review.py:45: in test_publish_race
+    assert job.status=='succeeded'
+E   AssertionError: assert 'failed' == 'succeeded'
+E     
+E     - succeeded
+E     + failed
+============================== warnings summary ===============================
+.venv\Lib\site-packages\fastapi\testclient.py:1
+  D:\AIclip\du09\.venv\Lib\site-packages\fastapi\testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.
+    from starlette.testclient import TestClient as TestClient  # noqa
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ===========================
+FAILED outputs/du10-review-temp/test_review.py::test_different_keys_pay_twice
+FAILED outputs/du10-review-temp/test_review.py::test_publish_race - Assertion...
+2 failed, 1 warning in 13.15s
