@@ -89,6 +89,17 @@ class Worker:
         recovered["orphan_files_removed"] = self.artifacts.reconcile_files()
         return recovered
 
+    def _recover_generation_cancel(self, claimed: ClaimedJob) -> None:
+        handler = self.handlers.get(claimed.type)
+        service = getattr(handler, "__self__", None)
+        recover = getattr(service, "recover_cancelled", None)
+        if callable(recover):
+            try:
+                recover(claimed)
+            except ServiceError:
+                # Deletion may already have fenced/removed the owned documents.
+                pass
+
     def _heartbeat_loop(self, context: JobContext, stop: threading.Event) -> None:
         while not stop.wait(self.settings.job_heartbeat_seconds):
             try:
@@ -138,8 +149,11 @@ class Worker:
                     claimed, outcome.result, progress=outcome.progress,
                 )
             else:
-                self.jobs.complete(claimed, outcome.result)
+                completed = self.jobs.complete(claimed, outcome.result)
+                if completed.status == "cancelled":
+                    self._recover_generation_cancel(claimed)
         except JobCancelled:
+            self._recover_generation_cancel(claimed)
             try:
                 self.jobs.fail(
                     claimed, code="cancelled", message="任务已取消", progress=0,
@@ -151,17 +165,21 @@ class Worker:
             pass
         except ServiceError as exc:
             try:
-                self.jobs.fail(claimed, code=exc.code, message=exc.message)
+                failed = self.jobs.fail(claimed, code=exc.code, message=exc.message)
+                if failed.status == "cancelled":
+                    self._recover_generation_cancel(claimed)
             except LeaseLost:
                 pass
         except Exception:
             # Do not expose raw provider/FFmpeg exceptions or filesystem paths.
             try:
-                self.jobs.fail(
+                failed = self.jobs.fail(
                     claimed,
                     code="internal_error",
                     message="任务执行失败，可安全重试",
                 )
+                if failed.status == "cancelled":
+                    self._recover_generation_cancel(claimed)
             except LeaseLost:
                 pass
         finally:

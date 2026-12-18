@@ -481,6 +481,7 @@ export function WorkspacePage({ meta }: Props) {
         {assetsOpen && (
           <AssetPanel
             project={project}
+            workspaceAssets={workflow?.assets}
             selected={selectedAsset}
             disabled={saving}
             onSelect={setSelectedAsset}

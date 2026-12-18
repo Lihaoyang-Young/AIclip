@@ -421,8 +421,9 @@ class GenerationService:
             )
             generation = self._response(row)
             project = self._project(connection, claimed.owner_id, claimed.project_id)
-            self._require_policy(self.timelines._state(project), generation.purpose)
             if claimed.type == _GENERATION_JOB:
+                # Only a new paid submit is gated by the current switch/purpose.
+                self._require_policy(self.timelines._state(project), generation.purpose)
                 if generation.job_id != claimed.job_id:
                     raise ServiceError(409, "generation_job_stale", "生成任务不是当前授权任务")
                 auth = connection.execute(
@@ -476,7 +477,13 @@ class GenerationService:
             )
             current = self._response(row)
             if current.candidate_asset_id:
-                return current
+                if current.status in {"adopted", "discarded"}:
+                    return current
+                return self._update_request(
+                    connection, row, status="ready_for_review", usage=result.usage,
+                    cost_status="reported" if result.usage else "unknown",
+                    error_code=None, error_message=None,
+                )
             self._update_request(
                 connection, row, usage=result.usage,
                 cost_status="reported" if result.usage else "unknown",
@@ -602,6 +609,9 @@ class GenerationService:
         response: GenerationActionResponse,
     ) -> None:
         payload = GenerationService._payload(row)
+        # sqlite.Row still contains the pre-update payload. The response carries
+        # the just-persisted request; never write the stale request back.
+        payload["request"] = response.request.model_dump(mode="json")
         receipts = dict(payload.get("action_receipts", {}))
         receipts[key] = {"action": action, "response": response.model_dump(mode="json")}
         payload["action_receipts"] = receipts
@@ -754,6 +764,7 @@ class GenerationService:
             )
             response = GenerationAdoptResponse(request=adopted, timeline=timeline_response)
             payload = self._payload(row)
+            payload["request"] = adopted.model_dump(mode="json")
             payload["adopt_response"] = response.model_dump(mode="json")
             self._save_payload(connection, row, payload)
         return response
@@ -901,6 +912,37 @@ class GenerationService:
                     generated_assets=generated_assets, adopted_generated_clips=adopted_clips,
                 ),
             )
+
+    def recover_cancelled(self, claimed: ClaimedJob) -> None:
+        """Compensate every Worker cancellation exit, including after handler return."""
+        if claimed.type not in {_GENERATION_JOB, _RECONCILE_JOB}:
+            return
+        with self.database.write(immediate=True) as connection:
+            row = self._request_row(
+                connection, claimed.owner_id, claimed.project_id, claimed.input["request_id"],
+            )
+            generation = self._response(row)
+            if generation.status in {"adopted", "discarded"}:
+                return
+            job = connection.execute(
+                "SELECT provider_job_id FROM jobs WHERE job_id = ? AND project_id = ? AND owner_id = ?",
+                (claimed.job_id, claimed.project_id, claimed.owner_id),
+            ).fetchone()
+            provider_task_id = generation.provider_task_id or (job["provider_job_id"] if job else None)
+            if provider_task_id or generation.candidate_asset_id or generation.status in {
+                "submitted", "cancelling", "ready_for_review", "reconcile_required",
+            }:
+                self._update_request(
+                    connection, row, status="reconcile_required",
+                    provider_task_id=provider_task_id,
+                    error_code="generation_cancel_reconcile_required",
+                    error_message="本地任务已取消；候选/远端费用仍需用原任务对账，未重新生成",
+                )
+            else:
+                self._update_request(
+                    connection, row, status="cancelled", error_code="cancelled",
+                    error_message="已在确认Provider提交前取消",
+                )
 
     def recover_interrupted(self) -> dict[str, int]:
         """Mark interrupted generation for reconciliation without any Provider call."""

@@ -42,12 +42,19 @@ test("DU11 suggestion, one-shot consent, candidate review, adoption and export w
   const media = await page.request.get(candidateSource!);
   expect(media.status()).toBe(200);
   expect((await media.body()).length).toBeGreaterThan(1000);
+  const assetPanel = page.locator("#asset-panel");
+  await expect(assetPanel.locator(".count-badge")).toHaveText("1");
+  await expect(assetPanel.getByText("AI生成 · 非实拍 · 待评估", { exact: true })).toBeVisible();
   const adoptButton = panel.getByRole("button", { name: "采用并插入当前Timeline" });
   await expect(adoptButton).toBeInViewport();
   await page.screenshot({ path: testInfo.outputPath("du11-candidate.png"), fullPage: true });
 
   await adoptButton.click();
   await expect(panel.getByText(/候选已采用并插入当前Timeline/)).toBeVisible();
+  await expect(panel.getByText("已采用", { exact: true }).first()).toBeVisible();
+  await expect(assetPanel.locator(".count-badge")).toHaveText("1");
+  await expect(assetPanel.getByText("AI生成 · 非实拍 · 已采用", { exact: true })).toBeVisible();
+  await expect(panel.getByRole("button", { name: "重试采用（不会重复插入）" })).toHaveCount(0);
   await page.getByRole("button", { name: /03.*智能剪辑/ }).click();
   const exportButton = page.getByRole("button", { name: "导出当前 Timeline" });
   await expect(exportButton).toBeEnabled();

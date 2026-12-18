@@ -147,7 +147,9 @@ class AssetService:
         if size > self.settings.max_upload_bytes:
             raise ServiceError(413, "generation_media_too_large", "生成结果超过大小限制")
         content_hash = hash_file(source)
-        asset_id = uuid.uuid4().hex
+        asset_id = hashlib.sha256(
+            f"generated:{project_id}:{request['request_id']}".encode("utf-8")
+        ).hexdigest()[:32]
         probe, source_range = self._probe(source, asset_id)
         width, height = (int(value) for value in request["size"].split("*", 1))
         if probe.get("width") != width or probe.get("height") != height:
@@ -167,14 +169,15 @@ class AssetService:
             raise ServiceError(422, "invalid_media", "生成结果无法完整解码")
         storage_key = f"{project_id}/{asset_id}.mp4"
         published = None
+        created = False
         keep_published = False
         try:
             with source.open("rb") as stream:
                 published, created = self.store.publish(
                     storage_key, stream, expected_sha256=content_hash, expected_size=size,
                 )
-            if not created:
-                raise ServiceError(409, "generated_asset_conflict", "生成素材存储冲突，请对账后重试")
+            # An existing verified file can be a crash recovery point. The DB
+            # transaction below proves request/task identity before reusing it.
             now = _now_text()
             provenance = {
                 "source": "ai_generated", "review_status": "candidate",
@@ -194,6 +197,24 @@ class AssetService:
                 ).fetchone()
                 if current is None:
                     raise ResourceNotFound("project")
+                existing = connection.execute(
+                    "SELECT * FROM assets WHERE asset_id = ? AND project_id = ? AND owner_id = ?",
+                    (asset_id, project_id, owner_id),
+                ).fetchone()
+                if existing is not None:
+                    existing_provenance = _json_loads(existing["provenance_json"])
+                    if (
+                        existing["origin"] != "generated"
+                        or existing["content_hash"] != content_hash
+                        or not isinstance(existing_provenance, dict)
+                        or existing_provenance.get("request_id") != request["request_id"]
+                        or existing_provenance.get("provider_task_id") != request.get("provider_task_id")
+                    ):
+                        raise ServiceError(
+                            409, "generated_asset_conflict", "生成素材恢复身份不一致，请人工核对",
+                        )
+                    keep_published = True
+                    return self._response(existing)
                 state = _json_loads(current["state_json"])
                 refs = state.get("asset_refs", []) if isinstance(state, dict) else None
                 if not isinstance(refs, list):
@@ -220,7 +241,7 @@ class AssetService:
             keep_published = True
             return response
         finally:
-            if published is not None and not keep_published:
+            if published is not None and created and not keep_published:
                 io_path(published).unlink(missing_ok=True)
 
     def set_generated_review_status(

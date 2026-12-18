@@ -22,6 +22,7 @@ type UploadItem = {
 
 type Props = {
   project: Project;
+  workspaceAssets?: Asset[];
   selected: Asset | null;
   disabled?: boolean;
   onSelect: (asset: Asset) => void;
@@ -48,6 +49,7 @@ function sourceLabel(asset: Asset): string {
 
 export function AssetPanel({
   project,
+  workspaceAssets,
   selected,
   disabled = false,
   onSelect,
@@ -64,11 +66,13 @@ export function AssetPanel({
   const active = useRef(new Set<string>());
   const mounted = useRef(true);
   const localChanges = useRef(0);
+  const workspaceChanges = useRef(0);
 
   useEffect(() => {
     mounted.current = true;
     const controller = new AbortController();
     const changeAtLoad = localChanges.current;
+    const workspaceAtLoad = workspaceChanges.current;
     setAssets([]);
     setItems([]);
     setLoadState("loading");
@@ -76,6 +80,7 @@ export function AssetPanel({
     void listAssets(project.project_id, controller.signal).then((rows) => {
       if (controller.signal.aborted) return;
       setAssets((current) => {
+        if (workspaceChanges.current !== workspaceAtLoad) return current;
         if (localChanges.current === changeAtLoad) return rows;
         // The list request may have completed on the server before an upload
         // committed. Keep later local Asset additions instead of erasing them.
@@ -97,6 +102,20 @@ export function AssetPanel({
       onUploadingChange(false);
     };
   }, [project.project_id, attempt, onUploadingChange]);
+
+  useEffect(() => {
+    if (workspaceAssets === undefined) return;
+    workspaceChanges.current += 1;
+    setAssets((current) => {
+      const listed = new Set(workspaceAssets.map((asset) => asset.asset_id));
+      // Assets are append-only in the current product. Do not let an older or
+      // initially empty Workspace snapshot erase a concurrent list/upload;
+      // same-id Workspace values still win for provenance/review updates.
+      const notYetListed = current.filter((asset) => !listed.has(asset.asset_id));
+      return [...workspaceAssets, ...notYetListed];
+    });
+    setLoadState("ready");
+  }, [workspaceAssets]);
 
   function updateItem(id: string, changes: Partial<UploadItem>) {
     if (mounted.current) {

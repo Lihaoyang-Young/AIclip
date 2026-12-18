@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import json
 import subprocess
+import threading
 import uuid
 from pathlib import Path
 from typing import Any
@@ -199,6 +200,8 @@ def test_controlled_generate_preview_adopt_and_real_export(env) -> None:
         },
     )
     assert adopted.status_code == 200, adopted.text
+    persisted = _get_request(client, project_id, request["request_id"])
+    assert persisted["status"] == "adopted" and persisted["adopted_clip_ids"]
     timeline = adopted.json()["timeline"]["timeline"]
     generated_clips = [clip for track in timeline["tracks"] for clip in track["clips"]
                        if clip.get("asset_id") == ready["candidate_asset_id"]]
@@ -291,6 +294,16 @@ def test_purpose_permission_and_regenerate_require_new_authorization(env) -> Non
     assert replay.status_code == 200 and replay.json()["request"]["status"] == "discarded"
     candidate_id = request["candidate_asset_id"]
     current = client.get(f"/api/projects/{project_id}/timeline").json()["timeline"]
+    assert _get_request(client, project_id, request["request_id"])["status"] == "discarded"
+    late_adopt = client.post(
+        f"/api/projects/{project_id}/generation/requests/{request['request_id']}/adopt",
+        headers=headers, json={
+            "timeline_id": current["id"], "expected_revision": current["revision"],
+            "expected_project_revision": _project(client, project_id)["project_revision"],
+            "idempotency_key": uuid.uuid4().hex,
+        },
+    )
+    assert late_adopt.status_code == 409
     direct_add = client.post(f"/api/projects/{project_id}/commands", headers=headers, json={
         "timeline_id": current["id"], "expected_revision": current["revision"],
         "idempotency_key": uuid.uuid4().hex,
@@ -433,6 +446,12 @@ def test_query_unknown_uses_reconcile_without_resubmit(env) -> None:
     uncertain = _get_request(client, project_id, request["request_id"])
     assert uncertain["status"] == "reconcile_required" and uncertain["provider_task_id"] == "fake-task-1"
     assert provider.submit_calls == 1
+    disabled = client.post(f"/api/projects/{project_id}/generation/policy", headers=headers, json={
+        "enabled": False, "allowed_purposes": [],
+        "expected_revision": _project(client, project_id)["project_revision"],
+        "idempotency_key": uuid.uuid4().hex,
+    })
+    assert disabled.status_code == 200
     provider.query_error = None
     reconciled = client.post(
         f"/api/projects/{project_id}/generation/requests/{request['request_id']}/reconcile",
@@ -506,6 +525,83 @@ def test_generic_cancel_cannot_desynchronize_generation_request(env) -> None:
         headers=headers, json={"idempotency_key": key},
     )
     assert replay.status_code == 200
+    assert _get_request(client, project_id, request["request_id"])["status"] == "cancelled"
     assert client.get(f"/api/projects/{project_id}/jobs/{job_id}").json()["status"] == "cancelled"
     _run_jobs(app)
     assert provider.submit_calls == 0
+
+
+class BlockingProvider(FakeProvider):
+    def __init__(self, media: Path) -> None:
+        super().__init__(media)
+        self.query_entered = threading.Event()
+        self.release_query = threading.Event()
+
+    def query(self, task_id: str) -> ProviderResult:
+        self.query_calls += 1
+        self.query_entered.set()
+        assert self.release_query.wait(10), "test did not release query"
+        return ProviderResult(
+            task_id=task_id, status="SUCCEEDED", video_url=f"fixture://{task_id}",
+            request_id="fake-request", usage={"duration": 2, "video_count": 1},
+        )
+
+
+def test_inflight_cancel_compensates_worker_and_request_consistently(env) -> None:
+    app, client, headers, project_id, provider = env
+    blocking = BlockingProvider(provider.media)
+    app.state.generation_service.provider = blocking
+    _enable(client, project_id, headers)
+    request = _new_request(client, project_id, headers)
+    authorized = _authorize(client, project_id, headers, request)
+    worker = Worker(app.state.settings, app.state.database, app.state.project_service,
+                    app.state.generation_service.handlers())
+    thread = threading.Thread(target=worker.run_once)
+    thread.start()
+    assert blocking.query_entered.wait(10)
+    cancelled = client.post(
+        f"/api/projects/{project_id}/generation/requests/{request['request_id']}/cancel",
+        headers=headers, json={"idempotency_key": uuid.uuid4().hex},
+    )
+    assert cancelled.status_code == 200 and cancelled.json()["request"]["status"] == "cancelling"
+    blocking.release_query.set()
+    thread.join(timeout=20)
+    assert not thread.is_alive()
+    current = _get_request(client, project_id, request["request_id"])
+    job = client.get(f"/api/projects/{project_id}/jobs/{authorized['job']['job_id']}").json()
+    assert job["status"] == "cancelled"
+    assert current["status"] == "reconcile_required" and current["provider_task_id"]
+    assert blocking.submit_calls == 1
+
+
+def test_crash_after_asset_commit_reuses_candidate_on_reconcile(env, monkeypatch) -> None:
+    app, client, headers, project_id, provider = env
+    _enable(client, project_id, headers)
+    request = _new_request(client, project_id, headers)
+    _authorize(client, project_id, headers, request)
+    original = app.state.asset_service.register_generated
+
+    def crash_after_commit(*args, **kwargs):
+        original(*args, **kwargs)
+        raise RuntimeError("crash after Asset commit before request candidate pointer")
+
+    monkeypatch.setattr(app.state.asset_service, "register_generated", crash_after_commit)
+    _run_jobs(app)
+    monkeypatch.setattr(app.state.asset_service, "register_generated", original)
+    worker = Worker(app.state.settings, app.state.database, app.state.project_service,
+                    app.state.generation_service.handlers())
+    worker.recover()
+    before = client.get(f"/api/projects/{project_id}/assets").json()["assets"]
+    assert len(before) == 1
+    reconciled = client.post(
+        f"/api/projects/{project_id}/generation/requests/{request['request_id']}/reconcile",
+        headers=headers, json={"idempotency_key": uuid.uuid4().hex},
+    )
+    assert reconciled.status_code == 202, reconciled.text
+    _run_jobs(app)
+    after = client.get(f"/api/projects/{project_id}/assets").json()["assets"]
+    current = _get_request(client, project_id, request["request_id"])
+    assert len(after) == 1 and after[0]["asset_id"] == before[0]["asset_id"]
+    assert current["status"] == "ready_for_review"
+    assert current["candidate_asset_id"] == before[0]["asset_id"]
+    assert provider.submit_calls == 1
