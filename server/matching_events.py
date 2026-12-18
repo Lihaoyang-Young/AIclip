@@ -15,7 +15,9 @@ from server.shooting import digest
 from server.shooting_models import StrictModel
 from server.services import ServiceError, _json_dumps, _json_loads, _now_text
 
-PIPELINE = 'complete-events-v17'
+from server.speech_timing import aligned_range, model_path, recognize
+
+PIPELINE = 'complete-events-v18-' + digest(model_path())[:12]
 
 
 class ActionPhase(StrictModel):
@@ -336,7 +338,7 @@ def speech_windows(pauses, duration):
     return list(zip(edges,edges[1:]+[duration]))
 
 
-def speech_observations(raw, windows):
+def speech_observations(raw, windows, rounding_log=None):
     parts = SpeechParts.model_validate(raw).parts
     if len(parts) != len(windows):
         raise ValueError('口播响应与分段数不一致')
@@ -345,6 +347,15 @@ def speech_observations(raw, windows):
         previous = lo
         for line in lines:
             start, end = lo+line.start_ms*1000, lo+line.end_ms*1000
+            # A final whole-second transcript timestamp may round past the
+            # media edge. Keep the evidence for review, never auto-select it.
+            if (line is lines[-1] and start < hi < end and end-hi <= 500_000
+                    and line.end_ms % 1000 == 0):
+                if rounding_log is not None:
+                    rounding_log.append(dict(event_id=f'u{len(events)+1}',reported_us=end,
+                                             source_limit_us=hi))
+                line = line.model_copy(update=dict(complete=False, confidence='uncertain'))
+                end = hi
             if not previous <= start < end <= hi or not line.text.strip():
                 raise ValueError('口播分段时间越界、重叠或缺少原话')
             index = len(events)+1
@@ -477,8 +488,9 @@ class EventMatching:
             timeout_s=settings.analysis_timeout_s,allow_dotenv=False,observation_only=True,video_fps=fps,
             detailed_video=skill.skill_id=='campus',source_clock=skill.skill_id=='talk')
         context = {}
+        rounding_log = []
         if windows:
-            observed = speech_observations(parse_json(raw),windows)
+            observed = speech_observations(parse_json(raw),windows,rounding_log)
         elif skill.skill_id == 'campus':
             observed, context = campus_observations(parse_json(raw))
         else:
@@ -494,9 +506,16 @@ class EventMatching:
         value = {'events':observed.model_dump()['events'], 'trace':{'work_directory':folder.name,
             'quiet_intervals_us':pauses if windows else [],
             'simultaneous_context':context, 'speech_windows_us':windows,
+            'speech_rounding_review':rounding_log,
             'silent_source':sources[0].has_audio is False,
             'metadata':'analysis_meta.json','response':'analysis_response.txt',
             'provider':'real' if endpoint.scheme=='https' else 'loopback-fixture'}}
+        if windows and model_path():
+            try:
+                value['speech_words'] = recognize(sources[0])
+            except Exception as exc:
+                # Native recognizer failures must never masquerade as aligned speech.
+                value['trace']['asr_error'] = type(exc).__name__
         # Cache validated facts immediately, even if a later text alignment fails.
         with self.database.write() as c:
             if not c.execute('SELECT 1 FROM project_documents WHERE project_id=? AND owner_id=? AND kind=?',(pid,owner,key)).fetchone():
@@ -552,7 +571,24 @@ class EventMatching:
             if choice.event_id not in events:
                 raise ValueError('配对引用不存在的观察事件')
             if isinstance(choice, SpeechAlignment):
-                events, choice = refine_speech(events, choice, trace.get('quiet_intervals_us'), shot, trace)
+                keys = choice.preceding_ids + [choice.event_id]
+                speech_prefix(events, choice)
+                interval = None
+                if (observed.get('speech_words') and choice.confidence == 'supported'
+                        and all(events[k]['complete'] and events[k]['confidence'] == 'supported' for k in keys)):
+                    interval = aligned_range(events, keys, observed['speech_words'],
+                                             _json_loads(asset['source_range_json']))
+                if interval and interval[0] < events[keys[0]]['end_us'] and interval[1] > events[keys[-1]]['start_us']:
+                    events = dict(events)
+                    events[keys[0]] = events[keys[0]] | dict(start_us=interval[0])
+                    events[keys[-1]] = events[keys[-1]] | dict(end_us=interval[1])
+                    trace.setdefault('word_aligned_us', {})[keys[-1]] = list(interval)
+                else:
+                    events, choice = refine_speech(events, choice, trace.get('quiet_intervals_us'), shot, trace)
+                    if model_path():
+                        trace.setdefault('speech_review_required', []).append(keys)
+                        choice = choice.model_copy(update=dict(confidence='uncertain',
+                            evidence=('人工复核：语音对齐证据不足。' + choice.evidence)[:4000]))
             event = events[choice.event_id]
             # Include earlier dependencies as one contiguous source interval;
             # never fabricate timing or trim a complete sentence/action.

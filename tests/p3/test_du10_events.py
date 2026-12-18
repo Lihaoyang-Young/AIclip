@@ -501,3 +501,52 @@ def test_speech_does_not_trim_negation_before_discourse_marker():
     choice = SpeechAlignment(event_id='a',confidence='supported',evidence='原话')
     adjusted, result = refine_speech(events,choice,[[3000000,3500000]],{'purpose':'判断依据'}, {})
     assert adjusted == events and result == choice
+
+
+def test_whole_second_terminal_rounding_is_never_automatic():
+    from server.matching_events import speech_observations
+    line = dict(start_ms=1000,end_ms=2000,text='原话',complete=True,
+                requires=[],confidence='supported')
+    audit = []
+    result = speech_observations({'parts':[[line],[line]]},[(0,1890000),(1890000,3890000)],audit)
+    first, second = result.events
+    assert first.end_us == 1890000 and not first.complete and first.confidence == 'uncertain'
+    assert second.complete and second.confidence == 'supported'
+    assert audit == [dict(event_id='u1',reported_us=2000000,source_limit_us=1890000)]
+    for end in (1499000,999999):
+        with pytest.raises(ValueError):
+            speech_observations({'parts':[[line]]},[(0,end)])
+    with pytest.raises(ValueError):
+        speech_observations({'parts':[[line | dict(end_ms=1891)]]},[(0,1890000)])
+
+
+def test_word_alignment_respects_bounds_and_rejects_weak_evidence():
+    from server.speech_timing import aligned_range
+    text = "\u4eca\u5929\u5929\u6c14\u771f\u597d"
+    events = {"u1": dict(description=text, start_us=0, end_us=2000000)}
+    words = [dict(word=text, start=.05, end=1.95, conf=.94)]
+    bounds = dict(start_us=0, end_us=2000000)
+    assert aligned_range(events, ["u1"], words, bounds) == (0, 2000000)
+    assert aligned_range(events, ["u1"], [words[0] | dict(conf=.2)], bounds) is None
+    assert aligned_range(events, ["u1"], [], bounds) is None
+    assert aligned_range(events, ["u1"], [words[0] | dict(start=8, end=9)], bounds) is None
+
+
+@pytest.mark.parametrize("confidence", [.2, .95])
+def test_matching_uses_word_times_or_flags_review(engine, monkeypatch, confidence):
+    from core.scene import load_skills
+    service, owner, pid, plan, asset, _, module = engine
+    text = "\u4eca\u5929\u5929\u6c14\u771f\u597d"
+    observation = dict(events=[event(kind="speech", description=text)], trace={},
+                       speech_words=[dict(word=text, start=.25, end=1.15, conf=confidence)])
+    monkeypatch.setattr(service.events, "observe", lambda *a: (observation, "fixture", True))
+    monkeypatch.setattr(module, "model_path", lambda: "fixture")
+    choice = dict(event_id="e1", preceding_ids=[], confidence="supported", evidence="fixture")
+    monkeypatch.setattr(module, "call_model", lambda *a, **kw: (json.dumps(dict(candidates=[choice])), .1))
+    result = service._analyze_pair(owner, pid, plan["storyboard_shots"][0], asset, load_skills()["talk"])
+    clip, = result["candidates"]
+    if confidence < .65:
+        assert clip["confidence"] == "uncertain"
+        assert result["trace"]["speech_review_required"] == [["e1"]]
+    else:
+        assert (clip["start_us"], clip["end_us"], clip["confidence"]) == (100000, 1300000, "supported")

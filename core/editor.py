@@ -229,7 +229,7 @@ def _mux(
     *, cancel_event: threading.Event | None = None,
 ) -> None:
     args = [
-        "-hide_banner", "-loglevel", "error", "-xerror", "-f", "concat", "-i", str(manifest),
+        "-hide_banner", "-loglevel", "error", "-xerror", "-f", "concat", "-i", manifest.name,
     ]
     audio = ["-map", "0:a:0"]
     video = ["-c:v", "copy"]

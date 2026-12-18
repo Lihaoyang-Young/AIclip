@@ -61,7 +61,7 @@ class EditorTest(unittest.TestCase):
         self.job_root = Path(temporary.name)
 
     def test_tc_05a_renders_in_plan_order_with_continuous_audio(self) -> None:
-        job_dir = self.job_root / "成片"
+        job_dir = self.job_root / "# 成片"
         output = render(self.plan, self.sources, job_dir)
         self.assertEqual(list(job_dir.iterdir()), [output])
         result = _probe(output)
