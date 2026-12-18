@@ -17,7 +17,7 @@ from server.services import ServiceError, _json_dumps, _json_loads, _now_text
 
 from server.speech_timing import aligned_range, model_path, recognize
 
-PIPELINE = 'complete-events-v18.2-' + digest(model_path())[:12]
+PIPELINE = 'complete-events-v18.3-' + digest(model_path())[:12]
 
 
 class ActionPhase(StrictModel):

@@ -591,3 +591,20 @@ def test_word_timing_recovers_soft_onset_without_crossing_prior_word():
     assert aligned_range(events, ["a"], words, bounds, [(500000,900000)])[0] == 2050000
     assert aligned_range(events, ["a"], words[:1], bounds, audit=audit) is None
     assert "coverage" in audit["review_reasons"]
+
+
+def test_homophone_hint_cannot_promote_unsupported_timing(monkeypatch):
+    import sys
+    from types import SimpleNamespace
+    from server.speech_timing import aligned_range
+    monkeypatch.setitem(sys.modules, "pypinyin", SimpleNamespace(lazy_pinyin=lambda s: ["yi"] * len(s)))
+    events = {"a": dict(start_us=0, end_us=2000000, description="\u4e00" * 4)}
+    words = [dict(start=.25, end=1.75, word="\u8863" * 4, conf=.99)]
+    audit = {}
+    assert aligned_range(events, ["a"], words, dict(start_us=0, end_us=2000000), audit=audit) is None
+    assert audit["unmatched_start"] == 4
+    assert audit["phonetic_review"]["manual_range_us"] == [100000, 1900000]
+    monkeypatch.setitem(sys.modules, "pypinyin", None)
+    audit = {}
+    assert aligned_range(events, ["a"], words, dict(start_us=0, end_us=2000000), audit=audit) is None
+    assert audit["phonetic_status"] == "unavailable"

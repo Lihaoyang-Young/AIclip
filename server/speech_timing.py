@@ -28,10 +28,33 @@ def recognize(source):
 
 def aligned_range(events, keys, words, bounds, pauses=(), audit=None):
     """Map a supported consecutive passage to surrounding pauses in source time."""
+    exact = _align(events, keys, words, bounds, pauses, audit, False)
+    if exact is not None or audit is None or not words:
+        return exact
+    # Homophones can suggest a boundary but never establish semantic support.
+    hint = {}
+    try:
+        proposed = _align(events, keys, words, bounds, pauses, hint, True)
+    except ImportError:
+        audit["phonetic_status"] = "unavailable"
+        return None
+    if proposed:
+        hint["manual_range_us"] = list(proposed)
+    audit["phonetic_review"] = hint
+    return None
+
+
+def _align(events, keys, words, bounds, pauses, audit, phonetic):
+    if phonetic:
+        from pypinyin import lazy_pinyin
+        digits = str.maketrans("0123456789", "零一二三四五六七八九")
+
     def clean(s):
+        if phonetic:
+            return lazy_pinyin(re.sub(r"[^\u4e00-\u9fff]", "", s.translate(digits)))
         return re.sub(r"[^\u4e00-\u9fff]", "", s)
     offsets = {}
-    transcript = ""
+    transcript = []
     for key, event in sorted(events.items(), key=lambda item: item[1]["start_us"]):
         offsets[key] = len(transcript)
         transcript += clean(event["description"])
@@ -39,7 +62,7 @@ def aligned_range(events, keys, words, bounds, pauses=(), audit=None):
     end = offsets[keys[-1]] + len(clean(events[keys[-1]]["description"]))
     tokens = [clean(w["word"]) for w in words]
     index = [i for i, token in enumerate(tokens) for _ in token]
-    matcher = difflib.SequenceMatcher(None, transcript, "".join(tokens), autojunk=False)
+    matcher = difflib.SequenceMatcher(None, transcript, [unit for token in tokens for unit in token], autojunk=False)
     pairs = [(a+k, index[b+k]) for a,b,n in matcher.get_matching_blocks() if n >= 2
              for k in range(n) if start <= a+k < end]
     count = len(pairs)
@@ -52,7 +75,9 @@ def aligned_range(events, keys, words, bounds, pauses=(), audit=None):
     if confidence < .65:
         reasons.append("confidence")
     if audit is not None:
-        audit.update(matched=count, total=end-start, mean_confidence=round(confidence, 3),
+        audit.update(unmatched_start=pairs[0][0]-start if pairs else end-start,
+                     unmatched_end=end-1-pairs[-1][0] if pairs else end-start,
+                     matched=count, total=end-start, mean_confidence=round(confidence, 3),
                      review_reasons=reasons)
     if reasons:
         return None
