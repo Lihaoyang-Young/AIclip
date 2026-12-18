@@ -576,3 +576,18 @@ def test_asr_keeps_full_source_when_provider_receives_windows(engine, monkeypatc
     observed, _, _ = service.events.observe(owner, pid, asset, load_skills()['talk'])
     assert len(seen) == 1 and seen[0] is original
     assert observed['events'][-1]['start_us'] == 80100000
+
+
+def test_word_timing_recovers_soft_onset_without_crossing_prior_word():
+    from server.speech_timing import aligned_range
+    text = "\u6625\u590f\u79cb\u51ac"
+    events = {"a": dict(start_us=2000000, end_us=4000000, description=text)}
+    bounds = dict(start_us=0, end_us=5000000)
+    words = [dict(start=1.0, end=1.62, word="x", conf=.9),
+             dict(start=2.2, end=3.8, word=text, conf=.9)]
+    audit = {}
+    assert aligned_range(events, ["a"], words, bounds, [(1300000,1700000)], audit)[0] == 1620000
+    assert audit["review_reasons"] == []
+    assert aligned_range(events, ["a"], words, bounds, [(500000,900000)])[0] == 2050000
+    assert aligned_range(events, ["a"], words[:1], bounds, audit=audit) is None
+    assert "coverage" in audit["review_reasons"]

@@ -17,7 +17,7 @@ from server.services import ServiceError, _json_dumps, _json_loads, _now_text
 
 from server.speech_timing import aligned_range, model_path, recognize
 
-PIPELINE = 'complete-events-v18.1-' + digest(model_path())[:12]
+PIPELINE = 'complete-events-v18.2-' + digest(model_path())[:12]
 
 
 class ActionPhase(StrictModel):
@@ -577,8 +577,10 @@ class EventMatching:
                 interval = None
                 if (observed.get('speech_words') and choice.confidence == 'supported'
                         and all(events[k]['complete'] and events[k]['confidence'] == 'supported' for k in keys)):
+                    audit = trace.setdefault('speech_alignment_metrics', {}).setdefault(keys[-1], {})
                     interval = aligned_range(events, keys, observed['speech_words'],
-                                             _json_loads(asset['source_range_json']))
+                                             _json_loads(asset['source_range_json']),
+                                             trace.get('quiet_intervals_us') or (), audit)
                 if interval and interval[0] < events[keys[0]]['end_us'] and interval[1] > events[keys[-1]]['start_us']:
                     events = dict(events)
                     events[keys[0]] = events[keys[0]] | dict(start_us=interval[0])

@@ -26,7 +26,7 @@ def recognize(source):
     return words + json.loads(recognizer.FinalResult()).get("result", [])
 
 
-def aligned_range(events, keys, words, bounds):
+def aligned_range(events, keys, words, bounds, pauses=(), audit=None):
     """Map a supported consecutive passage to surrounding pauses in source time."""
     def clean(s):
         return re.sub(r"[^\u4e00-\u9fff]", "", s)
@@ -42,9 +42,19 @@ def aligned_range(events, keys, words, bounds):
     matcher = difflib.SequenceMatcher(None, transcript, "".join(tokens), autojunk=False)
     pairs = [(a+k, index[b+k]) for a,b,n in matcher.get_matching_blocks() if n >= 2
              for k in range(n) if start <= a+k < end]
-    if (len(pairs) < max(4, .55*(end-start)) or pairs[0][0]-start > 1
-            or end-1-pairs[-1][0] > 1
-            or sum(words[i]["conf"] for _, i in pairs) < .65*len(pairs)):
+    count = len(pairs)
+    confidence = sum(words[i]["conf"] for _, i in pairs) / count if count else 0
+    reasons = []
+    if count < max(4, .55*(end-start)):
+        reasons.append("coverage")
+    if not pairs or pairs[0][0]-start > 1 or end-1-pairs[-1][0] > 1:
+        reasons.append("unmatched_edge")
+    if confidence < .65:
+        reasons.append("confidence")
+    if audit is not None:
+        audit.update(matched=count, total=end-start, mean_confidence=round(confidence, 3),
+                     review_reasons=reasons)
+    if reasons:
         return None
     i, j = pairs[0][1], pairs[-1][1]
     while i and words[i]["start"] - words[i-1]["end"] < .25:
@@ -52,7 +62,18 @@ def aligned_range(events, keys, words, bounds):
     while j+1 < len(words) and words[j+1]["start"] - words[j]["end"] < .25:
         j += 1
     lo = max(bounds["start_us"], round((words[i]["start"]-.15)*1e6))
+    # ASR can miss a soft first syllable after a pause. Extend only inside
+    # a verified gap and never across the previous recognized word.
+    onset = round(words[i]["start"]*1e6)
+    previous = round(words[i-1]["end"]*1e6) if i else bounds["start_us"]
+    gaps = [(a,b) for a,b in pauses if b-a >= 300000 and 0 < onset-b <= 600000]
+    if gaps:
+        a,b = max(gaps, key=lambda gap: gap[1])
+        proposed = max(bounds["start_us"], previous, a, b-150000)
+        if proposed < lo and proposed < b:
+            lo = proposed
     hi = min(bounds["end_us"], round((words[j]["end"]+.15)*1e6))
     if lo >= hi or lo >= events[keys[-1]]["end_us"] or hi <= events[keys[0]]["start_us"]:
+        reasons.append("outside_event")
         return None
     return lo, hi
