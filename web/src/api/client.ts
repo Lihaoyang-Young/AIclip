@@ -33,6 +33,19 @@ import type {
   NormalizationAuthorizationResponse,
   NormalizationScopePreviewRequest,
   NormalizationScopePreviewResponse,
+  GenerationProviderResponse,
+  GenerationSnapshot,
+  GenerationPolicyUpdate,
+  GenerationPolicyResponse,
+  GenerationSuggestionJobCreate,
+  GenerationRequestCreate,
+  GenerationRequestCreateResponse,
+  GenerationAuthorizeRequest,
+  GenerationAuthorizeResponse,
+  GenerationActionRequest,
+  GenerationActionResponse,
+  GenerationAdoptRequest,
+  GenerationAdoptResponse,
 } from "./contracts";
 
 export type {
@@ -61,6 +74,19 @@ export type {
   NormalizationAuthorizationResponse,
   NormalizationScopePreviewRequest,
   NormalizationScopePreviewResponse,
+  GenerationProviderResponse,
+  GenerationSnapshot,
+  GenerationPolicyUpdate,
+  GenerationPolicyResponse,
+  GenerationSuggestionJobCreate,
+  GenerationRequestCreate,
+  GenerationRequestCreateResponse,
+  GenerationAuthorizeRequest,
+  GenerationAuthorizeResponse,
+  GenerationActionRequest,
+  GenerationActionResponse,
+  GenerationAdoptRequest,
+  GenerationAdoptResponse,
 } from "./contracts";
 export type AppMeta = paths["/api/meta"]["get"]["responses"][200]["content"]["application/json"];
 export type Health = paths["/api/health"]["get"]["responses"][200]["content"]["application/json"];
@@ -859,4 +885,126 @@ export async function listAuthorizations(
   return await request(
     `/api/projects/${encodeURIComponent(projectId)}/authorizations`, { signal }, isAuthorizationListResponse,
   ) as AuthorizationListResponse;
+}
+
+function isGenerationRequest(value: unknown): value is GenerationSnapshot["requests"][number] {
+  if (!isRecord(value)) return false;
+  const strings = [
+    "request_id", "project_id", "status", "purpose", "mode", "prompt", "negative_prompt",
+    "size", "provider", "model", "request_fingerprint", "timeline_id", "target_track_id",
+    "created_at", "updated_at", "cost_status",
+  ];
+  return strings.every((key) => typeof value[key] === "string")
+    && typeof value.duration_us === "number" && Number.isInteger(value.duration_us)
+    && typeof value.timeline_revision === "number" && Number.isInteger(value.timeline_revision)
+    && Array.isArray(value.reference_asset_ids) && Array.isArray(value.reference_content_hashes)
+    && Array.isArray(value.adopted_clip_ids) && isRecord(value.usage);
+}
+
+function isGenerationSnapshot(value: unknown): value is GenerationSnapshot {
+  return isRecord(value) && isRecord(value.policy) && typeof value.policy.enabled === "boolean"
+    && Array.isArray(value.policy.allowed_purposes)
+    && Array.isArray(value.requests) && value.requests.every(isGenerationRequest)
+    && isRecord(value.usage);
+}
+
+function isGenerationPolicyResponse(value: unknown): value is GenerationPolicyResponse {
+  return isRecord(value) && isRecord(value.policy) && typeof value.policy.enabled === "boolean"
+    && Array.isArray(value.policy.allowed_purposes) && isProject(value.project)
+    && typeof value.created === "boolean";
+}
+
+function isGenerationAuthorizeResponse(value: unknown): value is GenerationAuthorizeResponse {
+  return isRecord(value) && isGenerationRequest(value.request) && isJob(value.job)
+    && isProject(value.project) && typeof value.created === "boolean";
+}
+
+function isGenerationActionResponse(value: unknown): value is GenerationActionResponse {
+  return isRecord(value) && isGenerationRequest(value.request);
+}
+
+export async function getGenerationProviders(): Promise<GenerationProviderResponse> {
+  return await request("/api/generation/providers", {}, (value): value is GenerationProviderResponse => (
+    isRecord(value) && Array.isArray(value.providers) && value.providers.every((provider) => (
+      isRecord(provider) && typeof provider.provider === "string" && typeof provider.model === "string"
+      && typeof provider.configured === "boolean" && Array.isArray(provider.modes)
+    ))
+  )) as GenerationProviderResponse;
+}
+
+export async function getGeneration(projectId: string, signal?: AbortSignal): Promise<GenerationSnapshot> {
+  return await request(`/api/projects/${encodeURIComponent(projectId)}/generation`, { signal }, isGenerationSnapshot) as GenerationSnapshot;
+}
+
+export async function updateGenerationPolicy(
+  projectId: string, input: GenerationPolicyUpdate,
+): Promise<GenerationPolicyResponse> {
+  return await request(`/api/projects/${encodeURIComponent(projectId)}/generation/policy`,
+    { method: "POST", body: input }, isGenerationPolicyResponse) as GenerationPolicyResponse;
+}
+
+export async function createGenerationSuggestions(
+  projectId: string, input: GenerationSuggestionJobCreate,
+): Promise<JobCreateResponse> {
+  return await request(`/api/projects/${encodeURIComponent(projectId)}/generation/suggestion-jobs`,
+    { method: "POST", body: input, expectedStatuses: [200, 202] }, isJobCreateResponse) as JobCreateResponse;
+}
+
+export async function createGenerationRequest(
+  projectId: string, input: GenerationRequestCreate,
+): Promise<GenerationRequestCreateResponse> {
+  return await request(`/api/projects/${encodeURIComponent(projectId)}/generation/requests`,
+    { method: "POST", body: input, expectedStatuses: [200, 201] }, (value): value is GenerationRequestCreateResponse => (
+      isRecord(value) && isGenerationRequest(value.request) && typeof value.created === "boolean"
+    )) as GenerationRequestCreateResponse;
+}
+
+export async function authorizeGeneration(
+  projectId: string, requestId: string, input: GenerationAuthorizeRequest,
+): Promise<GenerationAuthorizeResponse> {
+  return await request(
+    `/api/projects/${encodeURIComponent(projectId)}/generation/requests/${encodeURIComponent(requestId)}/authorize`,
+    { method: "POST", body: input, expectedStatuses: [200, 202] }, isGenerationAuthorizeResponse,
+  ) as GenerationAuthorizeResponse;
+}
+
+async function generationAction(
+  projectId: string, requestId: string, action: "cancel" | "discard", input: GenerationActionRequest,
+): Promise<GenerationActionResponse> {
+  return await request(
+    `/api/projects/${encodeURIComponent(projectId)}/generation/requests/${encodeURIComponent(requestId)}/${action}`,
+    { method: "POST", body: input }, isGenerationActionResponse,
+  ) as GenerationActionResponse;
+}
+
+export async function cancelGeneration(
+  projectId: string, requestId: string, input: GenerationActionRequest,
+): Promise<GenerationActionResponse> {
+  return generationAction(projectId, requestId, "cancel", input);
+}
+
+export async function discardGeneration(
+  projectId: string, requestId: string, input: GenerationActionRequest,
+): Promise<GenerationActionResponse> {
+  return generationAction(projectId, requestId, "discard", input);
+}
+
+export async function reconcileGeneration(
+  projectId: string, requestId: string, input: GenerationActionRequest,
+): Promise<JobCreateResponse> {
+  return await request(
+    `/api/projects/${encodeURIComponent(projectId)}/generation/requests/${encodeURIComponent(requestId)}/reconcile`,
+    { method: "POST", body: input, expectedStatuses: [200, 202] }, isJobCreateResponse,
+  ) as JobCreateResponse;
+}
+
+export async function adoptGeneration(
+  projectId: string, requestId: string, input: GenerationAdoptRequest,
+): Promise<GenerationAdoptResponse> {
+  return await request(
+    `/api/projects/${encodeURIComponent(projectId)}/generation/requests/${encodeURIComponent(requestId)}/adopt`,
+    { method: "POST", body: input }, (value): value is GenerationAdoptResponse => (
+      isRecord(value) && isGenerationRequest(value.request) && isTimelineCommandResponse(value.timeline)
+    ),
+  ) as GenerationAdoptResponse;
 }

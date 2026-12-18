@@ -1,0 +1,80 @@
+{
+  "schema_version": 1,
+  "private_media": false,
+  "real_provider": false,
+  "items": [
+    {
+      "path": "media/du11-candidate.png",
+      "sha256": "d6ccc6e6b01c18be2fb57693e7b92d4180049b23f3f26215097ed26427aaf3cb",
+      "size_bytes": 97672,
+      "probe": {
+        "programs": [],
+        "stream_groups": [],
+        "streams": [
+          {
+            "codec_name": "png",
+            "codec_type": "video",
+            "width": 1280,
+            "height": 800,
+            "pix_fmt": "rgb24"
+          }
+        ],
+        "format": {
+          "size": "97672"
+        }
+      },
+      "source": "non-private synthetic Playwright/FFmpeg output"
+    },
+    {
+      "path": "media/du11-export.mp4",
+      "sha256": "dc494fbe9bacc4afdb8cc26560e84106538df652f1160a951dd4bdc3ca8e59e6",
+      "size_bytes": 54928,
+      "probe": {
+        "programs": [],
+        "stream_groups": [],
+        "streams": [
+          {
+            "codec_name": "h264",
+            "codec_type": "video",
+            "width": 1280,
+            "height": 720,
+            "pix_fmt": "yuv420p"
+          },
+          {
+            "codec_name": "aac",
+            "codec_type": "audio",
+            "sample_rate": "48000",
+            "channels": 2
+          }
+        ],
+        "format": {
+          "duration": "2.000000",
+          "size": "54928"
+        }
+      },
+      "source": "non-private synthetic Playwright/FFmpeg output"
+    },
+    {
+      "path": "media/du11-generation-off.png",
+      "sha256": "b43a60e681d7ef60ab874decb4850255f46d6dc30ccbc40badae2ab5dd9763a6",
+      "size_bytes": 92880,
+      "probe": {
+        "programs": [],
+        "stream_groups": [],
+        "streams": [
+          {
+            "codec_name": "png",
+            "codec_type": "video",
+            "width": 1280,
+            "height": 800,
+            "pix_fmt": "rgb24"
+          }
+        ],
+        "format": {
+          "size": "92880"
+        }
+      },
+      "source": "non-private synthetic Playwright/FFmpeg output"
+    }
+  ]
+}

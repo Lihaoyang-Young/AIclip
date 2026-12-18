@@ -1,7 +1,21 @@
 // Explicit Playwright-only local provider; never used by the production app.
 import http from "node:http";
+import { execFileSync } from "node:child_process";
+import { mkdtempSync, readFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 
 const agentRequests = [];
+const generationSubmissions = [];
+const generationDirectory = mkdtempSync(join(tmpdir(), "aiclip-du11-provider-"));
+const generationMedia = join(generationDirectory, "generated.mp4");
+execFileSync("ffmpeg", [
+  "-nostdin", "-v", "error", "-xerror", "-y",
+  "-f", "lavfi", "-i", "color=c=navy:s=1280x720:r=30:d=2",
+  "-f", "lavfi", "-i", "sine=frequency=440:sample_rate=48000:duration=2",
+  "-map", "0:v:0", "-map", "1:a:0", "-c:v", "libx264", "-pix_fmt", "yuv420p",
+  "-c:a", "aac", generationMedia,
+], { stdio: "pipe", timeout: 60_000 });
 
 function sendJson(response, status, payload) {
   const body = JSON.stringify(payload);
@@ -21,6 +35,28 @@ const server = http.createServer((request, response) => {
     sendJson(response, 200, { count: agentRequests.length, requests: agentRequests });
     return;
   }
+  if (request.method === "GET" && request.url === "/generation-requests") {
+    sendJson(response, 200, { count: generationSubmissions.length, requests: generationSubmissions });
+    return;
+  }
+  if (request.method === "GET" && request.url?.startsWith("/tasks/")) {
+    const taskId = decodeURIComponent(request.url.slice("/tasks/".length));
+    sendJson(response, 200, {
+      output: {
+        task_id: taskId, task_status: "SUCCEEDED",
+        video_url: `http://127.0.0.1:${providerPort}/generated-media`,
+      },
+      request_id: "playwright-generation-query",
+      usage: { duration: 2, output_video_duration: 2, video_count: 1, SR: 720, size: "1280*720" },
+    });
+    return;
+  }
+  if (request.method === "GET" && request.url === "/generated-media") {
+    const body = readFileSync(generationMedia);
+    response.writeHead(200, { "Content-Type": "video/mp4", "Content-Length": body.length });
+    response.end(body);
+    return;
+  }
   const chunks = [];
   request.on("data", (chunk) => chunks.push(chunk));
   request.on("end", () => {
@@ -32,6 +68,26 @@ const server = http.createServer((request, response) => {
       payload = null;
     }
     const text = JSON.stringify(payload);
+    if (request.method === "POST" && request.url === "/generate-video") {
+      generationSubmissions.push(payload);
+      const taskId = `playwright-generation-${generationSubmissions.length}`;
+      sendJson(response, 200, {
+        output: { task_id: taskId, task_status: "PENDING" },
+        request_id: "playwright-generation-submit",
+      });
+      return;
+    }
+    if (typeof text === "string" && text.includes("GENERATION_SUGGESTION_V1")) {
+      sendJson(response, 200, {
+        id: "playwright-generation-suggestion",
+        choices: [{ message: { content: JSON.stringify({ suggestions: [{
+          purpose: "broll", prompt: "校园图书馆外的蓝色测试空镜",
+          rationale: "用明确标记的离线候选补充场景衔接", duration_us: 2000000, reference_asset_ids: [],
+        }] }) } }],
+        usage: { total_tokens: 18 },
+      });
+      return;
+    }
     if (typeof text === "string" && text.includes("AGENT_EDIT_V1")) {
       agentRequests.push(payload);
       const messages = Array.isArray(payload?.messages) ? payload.messages : [];

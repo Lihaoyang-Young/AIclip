@@ -59,7 +59,7 @@ def test_du06_public_registry_schema_units_authorization_and_generated_contract(
                         assert "minimum" in rule and "maximum" in rule
                     assert definition["units"][prop] in allowed_units
             schema = app.openapi()
-            assert schema["info"]["version"] == "3.0.0-du06"
+            assert schema["info"]["version"] == "3.0.0-du11"
             grants = schema["components"]["schemas"]["AuthorizationGrantRequest"]["properties"]["property"]["enum"]
             assert set(EFFECT_PROPERTIES + POLICY_PROPERTIES) <= set(grants)
             models = schema["components"]["schemas"]

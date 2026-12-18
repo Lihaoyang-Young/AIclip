@@ -67,7 +67,7 @@ class Worker:
         self.artifacts = ArtifactService(database, settings, projects, self.jobs)
         self.handlers = handlers or {}
         self.timelines = None
-        if "timeline_export" in self.handlers:
+        if {"timeline_export", "generation", "generation_reconcile"} & set(self.handlers):
             from server.timeline import TimelineService
             self.timelines = TimelineService(database, projects, self.assets, self.jobs)
         self.worker_id = f"worker-{threading.get_ident()}-{id(self):x}"
@@ -77,6 +77,13 @@ class Worker:
 
     def recover(self) -> dict[str, int]:
         recovered = self.jobs.recover()
+        seen: set[int] = set()
+        for handler in self.handlers.values():
+            service = getattr(handler, "__self__", None)
+            recover_generation = getattr(service, "recover_interrupted", None)
+            if callable(recover_generation) and id(service) not in seen:
+                seen.add(id(service))
+                recovered.update(recover_generation())
         recovered.update(self.assets.reconcile_files())
         recovered["deleting_finalized"] = self.projects.reconcile_deleting()
         recovered["orphan_files_removed"] = self.artifacts.reconcile_files()
@@ -112,7 +119,10 @@ class Worker:
                 )
             if claimed.type in {"render", "timeline_export", "timeline_preview"}:
                 semaphore = self._render_semaphore
-            elif claimed.type in {"assessment", "selection", "timeline_subtitles"}:
+            elif claimed.type in {
+                "assessment", "selection", "timeline_subtitles",
+                "generation", "generation_reconcile", "generation_suggestion",
+            }:
                 semaphore = self._analysis_semaphore
             else:
                 semaphore = nullcontext()
@@ -207,7 +217,10 @@ def main() -> None:
     from server.agent import AgentService
     from server.analysis import AnalysisService
     from server.assets import AssetService
+    from server.generation import GenerationService
+    from server.matching import MatchingService
     from server.plans import PlanService
+    from server.shooting import ShootingService
     from server.timeline import TimelineService
 
     assets = AssetService(database, settings, projects)
@@ -219,9 +232,17 @@ def main() -> None:
         settings, database, projects, assets, jobs, plans, artifacts, timelines,
     )
     agents = AgentService(settings, database, projects, assets, jobs, timelines)
+    shooting = ShootingService(database, projects, settings)
+    matching = MatchingService(database, projects, assets, shooting, settings)
+    generation = GenerationService(
+        settings, database, projects, assets, jobs, timelines, agents, matching,
+    )
     worker = Worker(
         settings, database, projects,
-        {**analysis.handlers(), **timelines.handlers(), **agents.handlers()},
+        {
+            **analysis.handlers(), **timelines.handlers(), **agents.handlers(),
+            **generation.handlers(),
+        },
     )
     print(
         f"AIclip worker ready: concurrency={settings.worker_concurrency}, "

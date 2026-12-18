@@ -29,6 +29,7 @@ import {
 } from "../api/client";
 import { AgentAssistant } from "../components/AgentAssistant";
 import { AssetPanel } from "../components/AssetPanel";
+import { GenerationPanel } from "../components/GenerationPanel";
 import { WorkflowPanel } from "../components/WorkflowPanel";
 import { MatchingPanel } from "../components/MatchingPanel";
 import { PlanningPanel } from "../components/PlanningPanel";
@@ -525,11 +526,11 @@ export function WorkspacePage({ meta }: Props) {
                     controls
                     preload="metadata"
                     src={`${selectedAsset.media_url}${proxyAssets.has(selectedAsset.asset_id) ? "?proxy=1" : ""}`}
-                    aria-label={`原片预览 ${selectedAsset.display_name}`}
+                    aria-label={`${selectedAsset.origin === "generated" ? "AI候选" : "原片"}预览 ${selectedAsset.display_name}`}
                     onError={() => setProxyAssets((current) => new Set(current).add(selectedAsset.asset_id))}
                   />
                 )}
-                <span className="canvas-time">{((selectedAsset.source_range.end_us - selectedAsset.source_range.start_us) / 1_000_000).toFixed(2)} 秒原片</span>
+                <span className="canvas-time">{((selectedAsset.source_range.end_us - selectedAsset.source_range.start_us) / 1_000_000).toFixed(2)} 秒{selectedAsset.origin === "generated" ? "AI候选 · 非实拍" : "原片"}</span>
               </>
             ) : (
               <>
@@ -556,6 +557,15 @@ export function WorkspacePage({ meta }: Props) {
               onProjectChange={setProject}
               onRefresh={refreshWorkflow}
               onBusyChange={setWorkflowBusy}
+            />
+          )}
+          {workflow && (requestedStage === "assets" || requestedStage === "editing") && (
+            <GenerationPanel
+              project={project}
+              timeline={workflow.timeline ?? null}
+              jobs={workflow.jobs}
+              disabled={controlsDisabled}
+              onRefresh={refreshWorkflow}
             />
           )}
         </section>

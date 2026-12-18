@@ -128,6 +128,18 @@ function installApi({ authenticated = true, initialProjects = [], onRequest }: {
     }
     if (url.pathname.endsWith("/shot-matches") && method === "GET") return jsonResponse({version:0,plan_version:0,input_hash:"",stale:true,skill_id:"campus",skill_version:"",skill_snapshot:{},model_snapshot:{},provider_calls:0,cache_hits:0,video_provider_calls:0,video_cache_hits:0,pair_provider_calls:0,pair_cache_hits:0,analysis_traces:[],rows:[],advice:[]});
     if (url.pathname === "/api/meta") return jsonResponse(APP_META);
+    if (url.pathname === "/api/generation/providers") return jsonResponse({ providers: [{
+      provider: "dashscope", model: "wan2.6-t2v", configured: false, modes: ["text_to_video"],
+      min_duration_us: 2_000_000, max_duration_us: 15_000_000, sizes: ["1280*720"],
+      async_submit: true, query: true, cancel: false, reference_transport: "not_required", notes: [],
+    }] });
+    const generationMatch = /^\/api\/projects\/([^/]+)\/generation$/.exec(url.pathname);
+    if (generationMatch && method === "GET") return jsonResponse({
+      policy: { enabled: false, allowed_purposes: [] }, requests: [],
+      usage: { uploaded_duration_us: 0, generated_duration_us: 0, adopted_generated_duration_us: 0,
+        timeline_duration_us: 0, generated_assets: 0, adopted_generated_clips: 0,
+        actual_cost: null, cost_status: "unknown" },
+    });
     if (url.pathname === "/api/auth/me") return hasSession ? jsonResponse(auth) : errorResponse(401, "unauthorized", "请先登录。");
     if (url.pathname === "/api/auth/login" && method === "POST") {
       hasSession = true;

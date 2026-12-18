@@ -133,7 +133,7 @@ def test_du05_agent_context_and_authorization_schema_samples() -> None:
 def test_du05_openapi_exposes_versioned_contract_and_no_client_actor(tmp_path: Path) -> None:
     app = create_app(web_dist=tmp_path / "no-dist", data_dir=tmp_path / "data", secure_cookies=False)
     schema = app.openapi()
-    assert schema["info"]["version"] == "3.0.0-du06"
+    assert schema["info"]["version"] == "3.0.0-du11"
     for path in (
         "/api/projects/{project_id}/timeline/history",
         "/api/projects/{project_id}/agent-tasks",

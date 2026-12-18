@@ -38,6 +38,14 @@ function formatDuration(asset: Asset): string {
   return `${((asset.source_range.end_us - asset.source_range.start_us) / 1_000_000).toFixed(2)} 秒`;
 }
 
+function sourceLabel(asset: Asset): string {
+  if (asset.origin === "generated") {
+    const review = asset.provenance?.review_status;
+    return `AI生成 · 非实拍 · ${review === "adopted" ? "已采用" : review === "discarded" ? "已舍弃" : "待评估"}`;
+  }
+  return asset.media_type === "audio" ? "本地配乐/音频" : asset.probe.has_audio ? "实拍/上传 · 含原声" : "实拍/上传 · 无音轨";
+}
+
 export function AssetPanel({
   project,
   selected,
@@ -239,7 +247,7 @@ export function AssetPanel({
         </div>
       )}
       {assets.length > 0 && (
-        <div className="asset-list" role="list" aria-label="已上传素材">
+        <div className="asset-list" role="list" aria-label="项目素材">
           {assets.map((asset) => (
             <div role="listitem" key={asset.asset_id}>
               <button
@@ -252,7 +260,7 @@ export function AssetPanel({
                 <span className="asset-card-copy">
                   <strong title={asset.display_name}>{asset.display_name}</strong>
                   <span>{formatDuration(asset)} · {formatBytes(asset.size_bytes)}</span>
-                  <span>{asset.media_type === "audio" ? "本地配乐/音频" : asset.probe.has_audio ? "含原声" : "无音轨，将使用合法静音"}</span>
+                  <span>{sourceLabel(asset)}</span>
                   <code title={asset.content_hash}>SHA-256 {asset.content_hash.slice(0, 12)}…</code>
                 </span>
               </button>

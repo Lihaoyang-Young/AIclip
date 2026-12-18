@@ -1,9 +1,9 @@
 {
   "openapi": "3.1.0",
   "info": {
-    "title": "AIclip Phase-3 API (DU-06 effects, keyframes and mixed preview)",
-    "description": "AIclip 第三阶段 DU-05 开发入口：GUI/Agent统一命令事务、undo/redo、属性保护与逐字段授权、可控Agent上下文、原片/代理预览与真实FFmpeg导出；保留DU-01至04累计能力。",
-    "version": "3.0.0-du06"
+    "title": "AIclip Phase-3 API (DU-11 controlled generation)",
+    "description": "AIclip 第三阶段 DU-11：受控辅助生成建议、逐次授权、持久任务、候选审核与统一Timeline导出；保留DU-01至10累计能力。",
+    "version": "3.0.0-du11"
   },
   "paths": {
     "/api/health": {
@@ -1300,6 +1300,1091 @@
         }
       }
     },
+    "/api/generation/providers": {
+      "get": {
+        "tags": [
+          "generation"
+        ],
+        "summary": "Api Generation Providers",
+        "operationId": "api_generation_providers_api_generation_providers_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProviderCapabilityResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Content",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too Many Requests",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/projects/{project_id}/generation": {
+      "get": {
+        "tags": [
+          "generation"
+        ],
+        "summary": "Api Generation List",
+        "operationId": "api_generation_list_api_projects__project_id__generation_get",
+        "parameters": [
+          {
+            "name": "project_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Project Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GenerationListResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "422": {
+            "description": "Unprocessable Content",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Too Many Requests"
+          }
+        }
+      }
+    },
+    "/api/projects/{project_id}/generation/policy": {
+      "post": {
+        "tags": [
+          "generation"
+        ],
+        "summary": "Api Generation Policy",
+        "operationId": "api_generation_policy_api_projects__project_id__generation_policy_post",
+        "parameters": [
+          {
+            "name": "project_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Project Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/GenerationPolicyUpdate"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GenerationPolicyResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "422": {
+            "description": "Unprocessable Content",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Too Many Requests"
+          }
+        }
+      }
+    },
+    "/api/projects/{project_id}/generation/suggestion-jobs": {
+      "post": {
+        "tags": [
+          "generation",
+          "jobs"
+        ],
+        "summary": "Api Generation Suggestions",
+        "operationId": "api_generation_suggestions_api_projects__project_id__generation_suggestion_jobs_post",
+        "parameters": [
+          {
+            "name": "project_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Project Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/GenerationSuggestionJobCreate"
+              }
+            }
+          }
+        },
+        "responses": {
+          "202": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/JobCreateResponse"
+                }
+              }
+            }
+          },
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/JobCreateResponse"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "422": {
+            "description": "Unprocessable Content",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Too Many Requests"
+          }
+        }
+      }
+    },
+    "/api/projects/{project_id}/generation/requests": {
+      "post": {
+        "tags": [
+          "generation"
+        ],
+        "summary": "Api Generation Request",
+        "operationId": "api_generation_request_api_projects__project_id__generation_requests_post",
+        "parameters": [
+          {
+            "name": "project_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Project Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/GenerationRequestCreate"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GenerationRequestCreateResponse"
+                }
+              }
+            }
+          },
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GenerationRequestCreateResponse"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "422": {
+            "description": "Unprocessable Content",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Too Many Requests"
+          }
+        }
+      }
+    },
+    "/api/projects/{project_id}/generation/requests/{request_id}/authorize": {
+      "post": {
+        "tags": [
+          "generation"
+        ],
+        "summary": "Api Generation Authorize",
+        "operationId": "api_generation_authorize_api_projects__project_id__generation_requests__request_id__authorize_post",
+        "parameters": [
+          {
+            "name": "project_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Project Id"
+            }
+          },
+          {
+            "name": "request_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Request Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/GenerationAuthorizeRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "202": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GenerationAuthorizeResponse"
+                }
+              }
+            }
+          },
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GenerationAuthorizeResponse"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "422": {
+            "description": "Unprocessable Content",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Too Many Requests"
+          }
+        }
+      }
+    },
+    "/api/projects/{project_id}/generation/requests/{request_id}/reconcile": {
+      "post": {
+        "tags": [
+          "generation"
+        ],
+        "summary": "Api Generation Reconcile",
+        "operationId": "api_generation_reconcile_api_projects__project_id__generation_requests__request_id__reconcile_post",
+        "parameters": [
+          {
+            "name": "project_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Project Id"
+            }
+          },
+          {
+            "name": "request_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Request Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/GenerationActionRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "202": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/JobCreateResponse"
+                }
+              }
+            }
+          },
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/JobCreateResponse"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "422": {
+            "description": "Unprocessable Content",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Too Many Requests"
+          }
+        }
+      }
+    },
+    "/api/projects/{project_id}/generation/requests/{request_id}/cancel": {
+      "post": {
+        "tags": [
+          "generation"
+        ],
+        "summary": "Api Generation Cancel",
+        "operationId": "api_generation_cancel_api_projects__project_id__generation_requests__request_id__cancel_post",
+        "parameters": [
+          {
+            "name": "project_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Project Id"
+            }
+          },
+          {
+            "name": "request_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Request Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/GenerationActionRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GenerationActionResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "422": {
+            "description": "Unprocessable Content",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Too Many Requests"
+          }
+        }
+      }
+    },
+    "/api/projects/{project_id}/generation/requests/{request_id}/discard": {
+      "post": {
+        "tags": [
+          "generation"
+        ],
+        "summary": "Api Generation Discard",
+        "operationId": "api_generation_discard_api_projects__project_id__generation_requests__request_id__discard_post",
+        "parameters": [
+          {
+            "name": "project_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Project Id"
+            }
+          },
+          {
+            "name": "request_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Request Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/GenerationActionRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GenerationActionResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "422": {
+            "description": "Unprocessable Content",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Too Many Requests"
+          }
+        }
+      }
+    },
+    "/api/projects/{project_id}/generation/requests/{request_id}/adopt": {
+      "post": {
+        "tags": [
+          "generation"
+        ],
+        "summary": "Api Generation Adopt",
+        "operationId": "api_generation_adopt_api_projects__project_id__generation_requests__request_id__adopt_post",
+        "parameters": [
+          {
+            "name": "project_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Project Id"
+            }
+          },
+          {
+            "name": "request_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Request Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/GenerationAdoptRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GenerationAdoptResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TimelineErrorResponse"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "422": {
+            "description": "Unprocessable Content",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Too Many Requests"
+          },
+          "413": {
+            "description": "Content Too Large",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/projects/{project_id}/timeline": {
       "get": {
         "tags": [
@@ -1850,14 +2935,14 @@
             "description": "Too Many Requests"
           },
           "413": {
+            "description": "Content Too Large",
             "content": {
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ErrorResponse"
                 }
               }
-            },
-            "description": "Content Too Large"
+            }
           }
         }
       }
@@ -1973,14 +3058,14 @@
             "description": "Too Many Requests"
           },
           "413": {
+            "description": "Content Too Large",
             "content": {
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ErrorResponse"
                 }
               }
-            },
-            "description": "Content Too Large"
+            }
           }
         }
       }
@@ -4723,6 +5808,18 @@
             "type": "string",
             "title": "Media Url"
           },
+          "provenance": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Provenance"
+          },
           "created_at": {
             "type": "string",
             "format": "date-time",
@@ -5869,6 +6966,737 @@
           "trace_id"
         ],
         "title": "ErrorResponse"
+      },
+      "GenerationActionRequest": {
+        "properties": {
+          "idempotency_key": {
+            "type": "string",
+            "maxLength": 128,
+            "minLength": 8,
+            "title": "Idempotency Key"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "idempotency_key"
+        ],
+        "title": "GenerationActionRequest"
+      },
+      "GenerationActionResponse": {
+        "properties": {
+          "request": {
+            "$ref": "#/components/schemas/GenerationRequestResponse"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "request"
+        ],
+        "title": "GenerationActionResponse"
+      },
+      "GenerationAdoptRequest": {
+        "properties": {
+          "idempotency_key": {
+            "type": "string",
+            "maxLength": 128,
+            "minLength": 8,
+            "title": "Idempotency Key"
+          },
+          "timeline_id": {
+            "type": "string",
+            "maxLength": 80,
+            "minLength": 1,
+            "title": "Timeline Id"
+          },
+          "expected_revision": {
+            "type": "integer",
+            "minimum": 1.0,
+            "title": "Expected Revision"
+          },
+          "expected_project_revision": {
+            "type": "integer",
+            "minimum": 1.0,
+            "title": "Expected Project Revision"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "idempotency_key",
+          "timeline_id",
+          "expected_revision",
+          "expected_project_revision"
+        ],
+        "title": "GenerationAdoptRequest"
+      },
+      "GenerationAdoptResponse": {
+        "properties": {
+          "request": {
+            "$ref": "#/components/schemas/GenerationRequestResponse"
+          },
+          "timeline": {
+            "$ref": "#/components/schemas/TimelineCommandResponse"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "request",
+          "timeline"
+        ],
+        "title": "GenerationAdoptResponse"
+      },
+      "GenerationAuthorizeRequest": {
+        "properties": {
+          "request_fingerprint": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$",
+            "title": "Request Fingerprint"
+          },
+          "expected_revision": {
+            "type": "integer",
+            "minimum": 1.0,
+            "title": "Expected Revision"
+          },
+          "expected_timeline_revision": {
+            "type": "integer",
+            "minimum": 1.0,
+            "title": "Expected Timeline Revision"
+          },
+          "idempotency_key": {
+            "type": "string",
+            "maxLength": 128,
+            "minLength": 8,
+            "title": "Idempotency Key"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "request_fingerprint",
+          "expected_revision",
+          "expected_timeline_revision",
+          "idempotency_key"
+        ],
+        "title": "GenerationAuthorizeRequest"
+      },
+      "GenerationAuthorizeResponse": {
+        "properties": {
+          "request": {
+            "$ref": "#/components/schemas/GenerationRequestResponse"
+          },
+          "job": {
+            "$ref": "#/components/schemas/JobResponse"
+          },
+          "project": {
+            "$ref": "#/components/schemas/ProjectResponse"
+          },
+          "created": {
+            "type": "boolean",
+            "title": "Created"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "request",
+          "job",
+          "project",
+          "created"
+        ],
+        "title": "GenerationAuthorizeResponse"
+      },
+      "GenerationListResponse": {
+        "properties": {
+          "policy": {
+            "$ref": "#/components/schemas/GenerationPolicy"
+          },
+          "requests": {
+            "items": {
+              "$ref": "#/components/schemas/GenerationRequestResponse"
+            },
+            "type": "array",
+            "title": "Requests"
+          },
+          "usage": {
+            "$ref": "#/components/schemas/GenerationUsage"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "policy",
+          "requests",
+          "usage"
+        ],
+        "title": "GenerationListResponse"
+      },
+      "GenerationPolicy": {
+        "properties": {
+          "enabled": {
+            "type": "boolean",
+            "title": "Enabled",
+            "default": false
+          },
+          "allowed_purposes": {
+            "items": {
+              "type": "string",
+              "enum": [
+                "broll",
+                "transition",
+                "intro_outro",
+                "explainer",
+                "image_to_video"
+              ]
+            },
+            "type": "array",
+            "maxItems": 5,
+            "title": "Allowed Purposes"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "title": "GenerationPolicy"
+      },
+      "GenerationPolicyResponse": {
+        "properties": {
+          "policy": {
+            "$ref": "#/components/schemas/GenerationPolicy"
+          },
+          "project": {
+            "$ref": "#/components/schemas/ProjectResponse"
+          },
+          "created": {
+            "type": "boolean",
+            "title": "Created"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "policy",
+          "project",
+          "created"
+        ],
+        "title": "GenerationPolicyResponse"
+      },
+      "GenerationPolicyUpdate": {
+        "properties": {
+          "enabled": {
+            "type": "boolean",
+            "title": "Enabled",
+            "default": false
+          },
+          "allowed_purposes": {
+            "items": {
+              "type": "string",
+              "enum": [
+                "broll",
+                "transition",
+                "intro_outro",
+                "explainer",
+                "image_to_video"
+              ]
+            },
+            "type": "array",
+            "maxItems": 5,
+            "title": "Allowed Purposes"
+          },
+          "expected_revision": {
+            "type": "integer",
+            "minimum": 1.0,
+            "title": "Expected Revision"
+          },
+          "idempotency_key": {
+            "type": "string",
+            "maxLength": 128,
+            "minLength": 8,
+            "title": "Idempotency Key"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "expected_revision",
+          "idempotency_key"
+        ],
+        "title": "GenerationPolicyUpdate"
+      },
+      "GenerationRequestCreate": {
+        "properties": {
+          "purpose": {
+            "type": "string",
+            "enum": [
+              "broll",
+              "transition",
+              "intro_outro",
+              "explainer",
+              "image_to_video"
+            ],
+            "title": "Purpose"
+          },
+          "mode": {
+            "type": "string",
+            "enum": [
+              "text_to_video",
+              "image_to_video",
+              "first_last_frame"
+            ],
+            "title": "Mode",
+            "default": "text_to_video"
+          },
+          "prompt": {
+            "type": "string",
+            "maxLength": 1500,
+            "minLength": 1,
+            "title": "Prompt"
+          },
+          "negative_prompt": {
+            "type": "string",
+            "maxLength": 500,
+            "title": "Negative Prompt",
+            "default": ""
+          },
+          "duration_us": {
+            "type": "integer",
+            "maximum": 15000000.0,
+            "minimum": 2000000.0,
+            "title": "Duration Us"
+          },
+          "size": {
+            "type": "string",
+            "enum": [
+              "1280*720",
+              "720*1280",
+              "960*960"
+            ],
+            "title": "Size",
+            "default": "1280*720"
+          },
+          "reference_asset_ids": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "maxItems": 2,
+            "title": "Reference Asset Ids"
+          },
+          "source_suggestion_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 100
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Source Suggestion Id"
+          },
+          "regeneration_of": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 80
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Regeneration Of"
+          },
+          "target_track_id": {
+            "type": "string",
+            "maxLength": 80,
+            "minLength": 1,
+            "title": "Target Track Id",
+            "default": "video-v1"
+          },
+          "target_timeline_start": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Target Timeline Start"
+          },
+          "expected_revision": {
+            "type": "integer",
+            "minimum": 1.0,
+            "title": "Expected Revision"
+          },
+          "expected_timeline_revision": {
+            "type": "integer",
+            "minimum": 1.0,
+            "title": "Expected Timeline Revision"
+          },
+          "idempotency_key": {
+            "type": "string",
+            "maxLength": 128,
+            "minLength": 8,
+            "title": "Idempotency Key"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "purpose",
+          "prompt",
+          "duration_us",
+          "expected_revision",
+          "expected_timeline_revision",
+          "idempotency_key"
+        ],
+        "title": "GenerationRequestCreate"
+      },
+      "GenerationRequestCreateResponse": {
+        "properties": {
+          "request": {
+            "$ref": "#/components/schemas/GenerationRequestResponse"
+          },
+          "created": {
+            "type": "boolean",
+            "title": "Created"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "request",
+          "created"
+        ],
+        "title": "GenerationRequestCreateResponse"
+      },
+      "GenerationRequestResponse": {
+        "properties": {
+          "request_id": {
+            "type": "string",
+            "title": "Request Id"
+          },
+          "project_id": {
+            "type": "string",
+            "title": "Project Id"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "awaiting_approval",
+              "queued",
+              "submitted",
+              "ready_for_review",
+              "adopting",
+              "adopted",
+              "discarded",
+              "failed",
+              "reconcile_required",
+              "cancelling",
+              "cancelled"
+            ],
+            "title": "Status"
+          },
+          "purpose": {
+            "type": "string",
+            "enum": [
+              "broll",
+              "transition",
+              "intro_outro",
+              "explainer",
+              "image_to_video"
+            ],
+            "title": "Purpose"
+          },
+          "mode": {
+            "type": "string",
+            "enum": [
+              "text_to_video",
+              "image_to_video",
+              "first_last_frame"
+            ],
+            "title": "Mode"
+          },
+          "prompt": {
+            "type": "string",
+            "title": "Prompt"
+          },
+          "negative_prompt": {
+            "type": "string",
+            "title": "Negative Prompt"
+          },
+          "duration_us": {
+            "type": "integer",
+            "title": "Duration Us"
+          },
+          "size": {
+            "type": "string",
+            "title": "Size"
+          },
+          "reference_asset_ids": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Reference Asset Ids"
+          },
+          "reference_content_hashes": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Reference Content Hashes"
+          },
+          "source_suggestion_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Source Suggestion Id"
+          },
+          "regeneration_of": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Regeneration Of"
+          },
+          "provider": {
+            "type": "string",
+            "title": "Provider"
+          },
+          "model": {
+            "type": "string",
+            "title": "Model"
+          },
+          "request_fingerprint": {
+            "type": "string",
+            "title": "Request Fingerprint"
+          },
+          "timeline_id": {
+            "type": "string",
+            "title": "Timeline Id"
+          },
+          "timeline_revision": {
+            "type": "integer",
+            "title": "Timeline Revision"
+          },
+          "target_track_id": {
+            "type": "string",
+            "title": "Target Track Id"
+          },
+          "target_timeline_start": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Target Timeline Start"
+          },
+          "job_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Job Id"
+          },
+          "provider_task_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Provider Task Id"
+          },
+          "candidate_asset_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Candidate Asset Id"
+          },
+          "adopted_clip_ids": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Adopted Clip Ids"
+          },
+          "usage": {
+            "additionalProperties": true,
+            "type": "object",
+            "title": "Usage"
+          },
+          "cost_status": {
+            "type": "string",
+            "enum": [
+              "unknown",
+              "reported"
+            ],
+            "title": "Cost Status",
+            "default": "unknown"
+          },
+          "error_code": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Error Code"
+          },
+          "error_message": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Error Message"
+          },
+          "created_at": {
+            "type": "string",
+            "title": "Created At"
+          },
+          "updated_at": {
+            "type": "string",
+            "title": "Updated At"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "request_id",
+          "project_id",
+          "status",
+          "purpose",
+          "mode",
+          "prompt",
+          "negative_prompt",
+          "duration_us",
+          "size",
+          "reference_asset_ids",
+          "reference_content_hashes",
+          "source_suggestion_id",
+          "regeneration_of",
+          "provider",
+          "model",
+          "request_fingerprint",
+          "timeline_id",
+          "timeline_revision",
+          "target_track_id",
+          "target_timeline_start",
+          "job_id",
+          "provider_task_id",
+          "candidate_asset_id",
+          "created_at",
+          "updated_at"
+        ],
+        "title": "GenerationRequestResponse"
+      },
+      "GenerationSuggestionJobCreate": {
+        "properties": {
+          "instruction": {
+            "type": "string",
+            "maxLength": 2000,
+            "title": "Instruction",
+            "default": ""
+          },
+          "expected_revision": {
+            "type": "integer",
+            "minimum": 1.0,
+            "title": "Expected Revision"
+          },
+          "idempotency_key": {
+            "type": "string",
+            "maxLength": 128,
+            "minLength": 8,
+            "title": "Idempotency Key"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "expected_revision",
+          "idempotency_key"
+        ],
+        "title": "GenerationSuggestionJobCreate"
+      },
+      "GenerationUsage": {
+        "properties": {
+          "uploaded_duration_us": {
+            "type": "integer",
+            "title": "Uploaded Duration Us",
+            "default": 0
+          },
+          "generated_duration_us": {
+            "type": "integer",
+            "title": "Generated Duration Us",
+            "default": 0
+          },
+          "adopted_generated_duration_us": {
+            "type": "integer",
+            "title": "Adopted Generated Duration Us",
+            "default": 0
+          },
+          "timeline_duration_us": {
+            "type": "integer",
+            "title": "Timeline Duration Us",
+            "default": 0
+          },
+          "generated_assets": {
+            "type": "integer",
+            "title": "Generated Assets",
+            "default": 0
+          },
+          "adopted_generated_clips": {
+            "type": "integer",
+            "title": "Adopted Generated Clips",
+            "default": 0
+          },
+          "actual_cost": {
+            "type": "null",
+            "title": "Actual Cost"
+          },
+          "cost_status": {
+            "type": "string",
+            "const": "unknown",
+            "title": "Cost Status",
+            "default": "unknown"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "title": "GenerationUsage"
       },
       "HealthResponse": {
         "properties": {
@@ -7339,6 +9167,110 @@
           "updated_at"
         ],
         "title": "ProjectResponse"
+      },
+      "ProviderCapability": {
+        "properties": {
+          "provider": {
+            "type": "string",
+            "title": "Provider"
+          },
+          "model": {
+            "type": "string",
+            "title": "Model"
+          },
+          "configured": {
+            "type": "boolean",
+            "title": "Configured"
+          },
+          "modes": {
+            "items": {
+              "type": "string",
+              "enum": [
+                "text_to_video",
+                "image_to_video",
+                "first_last_frame"
+              ]
+            },
+            "type": "array",
+            "title": "Modes"
+          },
+          "min_duration_us": {
+            "type": "integer",
+            "title": "Min Duration Us"
+          },
+          "max_duration_us": {
+            "type": "integer",
+            "title": "Max Duration Us"
+          },
+          "sizes": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Sizes"
+          },
+          "async_submit": {
+            "type": "boolean",
+            "title": "Async Submit"
+          },
+          "query": {
+            "type": "boolean",
+            "title": "Query"
+          },
+          "cancel": {
+            "type": "boolean",
+            "title": "Cancel"
+          },
+          "reference_transport": {
+            "type": "string",
+            "enum": [
+              "not_required",
+              "unavailable",
+              "signed_url"
+            ],
+            "title": "Reference Transport"
+          },
+          "notes": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Notes"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "provider",
+          "model",
+          "configured",
+          "modes",
+          "min_duration_us",
+          "max_duration_us",
+          "sizes",
+          "async_submit",
+          "query",
+          "cancel",
+          "reference_transport"
+        ],
+        "title": "ProviderCapability"
+      },
+      "ProviderCapabilityResponse": {
+        "properties": {
+          "providers": {
+            "items": {
+              "$ref": "#/components/schemas/ProviderCapability"
+            },
+            "type": "array",
+            "title": "Providers"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "providers"
+        ],
+        "title": "ProviderCapabilityResponse"
       },
       "Rational": {
         "properties": {

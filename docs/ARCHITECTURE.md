@@ -267,7 +267,7 @@ DSP两产品模块保持已审`163a503`字节；4份正式DSP tests只做跨平�
   媒体、真实FFmpeg/loudnorm/模块；真实Qwen/ASR/听感、2h全规模/真实盘满、POSIX/UNC/
   跨账号服务器和全播放器未验；独立R2证据091067a已签固定R031工程范围，PR #29最终`b9a3361`已通过HC-07并合并，保留环境边界不因此扩展。
 
-## DU-08 实际接入（原独立R2通过；main整合复核/HC-08待完成）
+## DU-08 实际接入（独立R2、main整合复核及HC-08均已通过）
 
 本地D1/实现证据见[DU08契约](evidence/DU-08/local-20261216/contract-d1.md)、[补充](evidence/DU-08/local-20261216/d1-addendum-01.md)与[实现汇总](evidence/DU-08/local-20261216/implementation/summary.md)。复用同一Timeline命令、CAS、授权、undo/redo、preview/export和冻结IR，无新增DDL/第二真源。
 
@@ -277,7 +277,7 @@ DSP两产品模块保持已审`163a503`字节；4份正式DSP tests只做跨平�
 - **有限多层**：手动`add_video_track`最多4条视频轨，插入现有视频轨后；Track z_order唯一0～100，`set_track_layer(clip_id,z_order)`只解释目标Clip所属视频轨。最低z populated轨为基础顺序层，其余用qtrle/RGBA透明中间文件按z叠加；叠加轨支持transform scale/position/opacity和rotate/color/blur，crop/fade/transition明确`unsupported_overlay_*`，不静默忽略。
 - **原声选择**：`add_clip.audio_mode=linked|muted|none`默认linked保持旧行为；muted创建但静音联动原声，none不创建，后续仍走同一`set_audio`和最终mix/ducking/normalization。浏览器多层/扩展效果标渲染预览，真实低清与正式输出共用renderer。
 - **保护/兼容**：DU08保护全集60、授权容量60000，新增playback_rate/z_order、6静态效果、2动态曲线和2等效策略；每条仍精确Clip/property/digest，非 blanket grant。静态rotate/color与曲线互改由effective策略拦截。未新增Timeline默认字段，旧raw/hash/canonical边界不变；旧二进制前向读新效果/命令不在回滚承诺。
-- **实测边界**：原候选独立Review发现current→linked分歧重定时、playback_rate冲突JSON序列化两Medium和精确有理数边界Low；R2按每个对象自身旧速率重定时、playback_rate字典冲突/精确授权、整数比较修复。原Reviewer `8e930cd`已对固定产品`12f8ddd`/证据`a047fbd`独立关闭三项并无新阻断；原3反例、新2项、DU08正式8项、R030/R031定向10项、独立扩展3项和DU08 E2E1通过，此前105后端、107web和E2E5为历史结果。当前main `f0ca94b`整合必须重新执行受影响与累计回归、独立增量复核和完整CI；未做真实2h/盘满/POSIX/UNC/服务器/全播放器、创作质量或HC08。
+- **实测边界**：原候选独立Review发现current→linked分歧重定时、playback_rate冲突JSON序列化两Medium和精确有理数边界Low；R2按每个对象自身旧速率重定时、playback_rate字典冲突/精确授权、整数比较修复。原Reviewer `8e930cd`已对固定产品`12f8ddd`/证据`a047fbd`独立关闭三项并无新阻断；main整合Reviewer `ef00153` PASS，最终`49b7a75`的完整CI `50129718074`及HC08均通过，PR27合并main `067ed58`后CI `50200711449`通过。未做真实2h/盘满/POSIX/UNC/服务器/全播放器的限制仍保留，不由HC08扩大。
 
 ### DU05-R2-F01：恢复历史字幕契约修正
 
@@ -416,3 +416,16 @@ GET /shot-matches、POST /match-commands、POST /match-render位于当前项目�
 缓存键包含分镜语义（排除拍摄勾选）、Asset hash与可剪区间、Skill完整Markdown快照、模型版本/endpoint及schema版本。缓存仅保存验证通过候选与原始响应/usage元数据引用。补拍不重跑未变pair。人工匹配保留；语义/Skill变化后needs_review阻止导出直至明确重新确认。
 
 match-render冻结匹配快照，经现有JobService创建render任务，Worker使用原Asset区间真实FFmpeg拼接。ArtifactService最终事务重新核对输入hash与匹配版本，避免渲染期间变动发布陈旧结果；上次成片不被失败覆盖。无数据库迁移，不更改DU04–08契约。
+
+## DU11受控辅助生成实际接入（开发中，未签HC11）
+
+实现位于`server/generation_models.py`、`generation_provider.py`、`generation.py`和`web/src/components/GenerationPanel.tsx`，以真实OpenAPI导出和生成TS为准。版本元信息更新为`3.0.0-du11`，不改变Timeline IR或SQLite表结构。
+
+- **Provider**：默认DashScope `wan2.6-t2v`声明文生视频、2～15整秒、受控尺寸、异步submit/query；生产Endpoint限HTTPS DashScope/业务空间域名，结果下载限阿里云HTTPS域名，只有显式测试配置允许loopback。submit超时、缺少task_id或查询未知均进入对账语义，绝不自动重试。cancel当前声明不支持/未验证，本地取消不冒充远端停止。图生/首尾帧保留严格mode和参考数量契约，但本地Asset的安全参考传输未配置时提交前拒绝；这不代表AT048已完成。
+- **策略与建议**：项目`generation_policy`沿用现有状态字段，默认关闭；保存采用项目CAS和幂等收据。AI建议为独立`generation_suggestion`持久Job，经既有Qwen兼容文本调用产生严格JSON建议，Worker执行时复核总开关/用途；该任务不会调用视频submit。auto/collaborative/fine均不形成视频生成授权。
+- **请求与单次授权**：先持久化`awaiting_approval`请求和完整指纹，再经`POST .../authorize`绑定owner/project、prompt/负向提示、用途/mode、时长/尺寸、参考Asset+hash、Timeline ID/revision、插入位置、Provider/model和regeneration_of。授权消费文档、请求状态和持久Job在同一事务创建；幂等重放返回原Job。通用Job retry对generation明确拒绝，重生成必须是新请求和新授权。
+- **候选与来源**：Worker在submit前重读策略和授权，持久化provider task id；成功URL只在服务端下载并限额，候选经hash、FFprobe、尺寸/时长匹配和FFmpeg完整解码后以`origin=generated`发布。Asset公开provenance包含Provider/model/request/task、prompt摘要、参考hash、用途、usage、许可未知和candidate/adopted/discarded状态。候选本身不进入Timeline。
+- **采用/舍弃**：舍弃只改变审核状态，不删除历史媒体或既有作品。只有provenance为adopted的生成Asset才能add/replace进Timeline。采用使用冻结的派生Timeline幂等键、Timeline CAS和项目CAS；HTTP重试复用原命令，避免丢失响应造成重复插入，之后可普通撤销、编辑和正式导出。用量按真实Asset和当前视频Clip时长计算，不设未表决的固定比例门槛。
+- **恢复/取消**：Worker中断或取消已提交请求只进入`reconcile_required`；显式reconcile只查询原provider_task_id，不重新submit，不消耗新视频授权。通用Job cancel对generation明确409并引导到请求级取消，避免Job与请求状态分叉。没有task id的提交未知状态要求先查Provider账单/控制台，界面不提供盲目重试。
+
+实际API为`GET /api/generation/providers`、项目级`GET /generation`、`POST /generation/policy`、`/generation/suggestion-jobs`、`/generation/requests`及请求级`authorize/reconcile/cancel/discard/adopt`，替代下方早期建议路径。当前证据只含离线/loopback编排、真实FFmpeg和浏览器路径；真实Provider、预算、实际账单、图生/首尾帧采用、独立Review与HC11仍未完成。

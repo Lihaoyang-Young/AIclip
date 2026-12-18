@@ -1,0 +1,511 @@
+"""DU11 controlled generation. Loopback/fake providers are not real acceptance."""
+from __future__ import annotations
+
+import json
+import subprocess
+import uuid
+from pathlib import Path
+from typing import Any
+
+import pytest
+from fastapi.testclient import TestClient
+
+from server.app import CSRF_COOKIE, create_app
+from server.generation_models import GenerationAdoptRequest
+from server.generation_provider import ProviderResult, ProviderSubmission
+from server.services import ServiceError
+from server.worker import Worker
+
+PASSWORD = "Correct-horse-12345"
+ORIGIN = "http://testserver"
+
+
+class FakeProvider:
+    def __init__(self, media: Path) -> None:
+        self.media = media
+        self.submit_calls = 0
+        self.query_calls = 0
+        self.cancel_calls = 0
+        self.empty = False
+        self.submit_error: ServiceError | None = None
+        self.query_error: ServiceError | None = None
+
+    def submit(self, request: dict[str, Any], references: list[str]) -> ProviderSubmission:
+        self.submit_calls += 1
+        assert not references
+        if self.submit_error:
+            raise self.submit_error
+        return ProviderSubmission(task_id=f"fake-task-{self.submit_calls}", request_id="fake-request")
+
+    def query(self, task_id: str) -> ProviderResult:
+        self.query_calls += 1
+        if self.query_error:
+            raise self.query_error
+        return ProviderResult(
+            task_id=task_id, status="SUCCEEDED", video_url=f"fixture://{task_id}",
+            request_id="fake-request", usage={"duration": 2, "video_count": 1},
+        )
+
+    def download(self, url: str, target: Path) -> None:
+        target.write_bytes(b"" if self.empty else self.media.read_bytes())
+
+    def cancel(self, task_id: str) -> None:
+        self.cancel_calls += 1
+        raise ServiceError(409, "provider_cancel_unsupported", "Provider不支持取消")
+
+
+def _video(path: Path) -> Path:
+    subprocess.run([
+        "ffmpeg", "-nostdin", "-v", "error", "-xerror", "-y",
+        "-f", "lavfi", "-i", "color=c=navy:s=1280x720:r=30:d=2",
+        "-f", "lavfi", "-i", "sine=frequency=440:sample_rate=48000:duration=2",
+        "-map", "0:v:0", "-map", "1:a:0", "-c:v", "libx264", "-pix_fmt", "yuv420p",
+        "-c:a", "aac", str(path),
+    ], check=True, capture_output=True, timeout=60)
+    return path
+
+
+@pytest.fixture
+def env(tmp_path: Path, monkeypatch: pytest.MonkeyPatch):
+    monkeypatch.delenv("DASHSCOPE_API_KEY", raising=False)
+    app = create_app(data_dir=tmp_path / "data", secure_cookies=False)
+    provider = FakeProvider(_video(tmp_path / "provider-result.mp4"))
+    with TestClient(app, base_url=ORIGIN, raise_server_exceptions=False) as client:
+        assert client.post("/api/auth/register", headers={"Origin": ORIGIN}, json={
+            "username": "du11-owner", "password": PASSWORD,
+        }).status_code == 201
+        headers = {"Origin": ORIGIN, "X-CSRF-Token": client.cookies[CSRF_COOKIE]}
+        project = client.post("/api/projects", headers=headers, json={
+            "name": "DU11", "start_mode": "assets", "idempotency_key": "du11-project",
+        }).json()
+        app.state.generation_service.provider = provider
+        yield app, client, headers, project["project_id"], provider
+
+
+def _project(client: TestClient, project_id: str) -> dict[str, Any]:
+    response = client.get(f"/api/projects/{project_id}")
+    assert response.status_code == 200, response.text
+    return response.json()
+
+
+def _enable(client: TestClient, project_id: str, headers: dict[str, str], purposes=None) -> dict[str, Any]:
+    response = client.post(f"/api/projects/{project_id}/generation/policy", headers=headers, json={
+        "enabled": True, "allowed_purposes": purposes or ["broll"],
+        "expected_revision": _project(client, project_id)["project_revision"],
+        "idempotency_key": uuid.uuid4().hex,
+    })
+    assert response.status_code == 200, response.text
+    return response.json()
+
+
+def _new_request(client: TestClient, project_id: str, headers: dict[str, str], **changes: Any) -> dict[str, Any]:
+    timeline_response = client.get(f"/api/projects/{project_id}/timeline")
+    assert timeline_response.status_code == 200, timeline_response.text
+    timeline = timeline_response.json()["timeline"]
+    payload = {
+        "purpose": "broll", "mode": "text_to_video", "prompt": "蓝色校园空镜，固定镜头",
+        "negative_prompt": "", "duration_us": 2_000_000, "size": "1280*720",
+        "reference_asset_ids": [], "target_track_id": "video-v1", "target_timeline_start": None,
+        "expected_revision": _project(client, project_id)["project_revision"],
+        "expected_timeline_revision": timeline["revision"], "idempotency_key": uuid.uuid4().hex,
+        **changes,
+    }
+    response = client.post(f"/api/projects/{project_id}/generation/requests", headers=headers, json=payload)
+    assert response.status_code == 201, response.text
+    return response.json()["request"]
+
+
+def _authorize(client: TestClient, project_id: str, headers: dict[str, str], request: dict[str, Any]):
+    response = client.post(
+        f"/api/projects/{project_id}/generation/requests/{request['request_id']}/authorize",
+        headers=headers, json={
+            "request_fingerprint": request["request_fingerprint"],
+            "expected_revision": _project(client, project_id)["project_revision"],
+            "expected_timeline_revision": request["timeline_revision"], "idempotency_key": uuid.uuid4().hex,
+        },
+    )
+    assert response.status_code == 202, response.text
+    return response.json()
+
+
+def _run_jobs(app: Any) -> None:
+    worker = Worker(app.state.settings, app.state.database, app.state.project_service, {
+        **app.state.generation_service.handlers(), **app.state.timeline_service.handlers(),
+    })
+    for _ in range(8):
+        if not worker.run_once():
+            return
+    raise AssertionError("job queue did not become idle")
+
+
+def _get_request(client: TestClient, project_id: str, request_id: str) -> dict[str, Any]:
+    response = client.get(f"/api/projects/{project_id}/generation")
+    assert response.status_code == 200, response.text
+    return next(item for item in response.json()["requests"] if item["request_id"] == request_id)
+
+
+def test_controlled_generate_preview_adopt_and_real_export(env) -> None:
+    app, client, headers, project_id, provider = env
+    create_payload = {
+        "purpose": "broll", "mode": "text_to_video", "prompt": "不应发送",
+        "duration_us": 2_000_000, "size": "1280*720", "reference_asset_ids": [],
+        "target_track_id": "video-v1", "target_timeline_start": None,
+        "expected_revision": 1, "expected_timeline_revision": 1, "idempotency_key": "blocked-generation",
+    }
+    blocked = client.post(f"/api/projects/{project_id}/generation/requests", headers=headers, json=create_payload)
+    assert blocked.status_code == 403 and blocked.json()["code"] == "generation_disabled"
+    assert provider.submit_calls == 0
+
+    _enable(client, project_id, headers)
+    request = _new_request(client, project_id, headers)
+    assert request["status"] == "awaiting_approval" and request["job_id"] is None
+    authorized = _authorize(client, project_id, headers, request)
+    job_id = authorized["job"]["job_id"]
+    assert authorized["created"] is True and authorized["job"]["status"] == "queued"
+    assert provider.submit_calls == 0
+
+    _run_jobs(app)
+    ready = _get_request(client, project_id, request["request_id"])
+    assert ready["status"] == "ready_for_review" and ready["candidate_asset_id"]
+    assert provider.submit_calls == 1 and provider.query_calls == 1
+    candidate = client.get(
+        f"/api/projects/{project_id}/assets/{ready['candidate_asset_id']}/media"
+    )
+    assert candidate.status_code == 200 and len(candidate.content) > 1000
+    snapshot = client.get(f"/api/projects/{project_id}/generation").json()
+    assert snapshot["usage"]["generated_duration_us"] == 2_000_000
+    assert snapshot["usage"]["adopted_generated_duration_us"] == 0
+    asset = next(a for a in client.get(f"/api/projects/{project_id}/assets").json()["assets"]
+                 if a["asset_id"] == ready["candidate_asset_id"])
+    assert asset["origin"] == "generated"
+    assert asset["provenance"]["review_status"] == "candidate"
+    assert asset["provenance"]["provider_task_id"] == "fake-task-1"
+    assert asset["provenance"]["license"] == "provider_terms_unverified"
+
+    current = client.get(f"/api/projects/{project_id}/timeline").json()
+    premature = client.post(f"/api/projects/{project_id}/commands", headers=headers, json={
+        "timeline_id": current["timeline"]["id"], "expected_revision": current["timeline"]["revision"],
+        "idempotency_key": uuid.uuid4().hex,
+        "commands": [{"type": "add_clip", "track_id": "video-v1", "asset_id": ready["candidate_asset_id"],
+                      "loop": False, "audio_mode": "linked"}],
+    })
+    assert premature.status_code == 422 and premature.json()["code"] == "generation_review_required"
+    adopted = client.post(
+        f"/api/projects/{project_id}/generation/requests/{request['request_id']}/adopt",
+        headers=headers, json={
+            "timeline_id": current["timeline"]["id"], "expected_revision": current["timeline"]["revision"],
+            "expected_project_revision": _project(client, project_id)["project_revision"],
+            "idempotency_key": uuid.uuid4().hex,
+        },
+    )
+    assert adopted.status_code == 200, adopted.text
+    timeline = adopted.json()["timeline"]["timeline"]
+    generated_clips = [clip for track in timeline["tracks"] for clip in track["clips"]
+                       if clip.get("asset_id") == ready["candidate_asset_id"]]
+    assert generated_clips
+    usage = client.get(f"/api/projects/{project_id}/generation").json()["usage"]
+    assert usage["adopted_generated_duration_us"] == 2_000_000
+    assert usage["timeline_duration_us"] == 2_000_000
+
+    exported = client.post(f"/api/projects/{project_id}/export-jobs", headers=headers, json={
+        "timeline_id": timeline["id"], "expected_revision": timeline["revision"],
+        "idempotency_key": uuid.uuid4().hex, "normalization_authorization_id": None,
+    })
+    assert exported.status_code == 202, exported.text
+    _run_jobs(app)
+    job = client.get(f"/api/projects/{project_id}/jobs/{exported.json()['job']['job_id']}").json()
+    assert job["status"] == "succeeded", job
+    artifacts = client.get(f"/api/projects/{project_id}/artifacts").json()["artifacts"]
+    assert len(artifacts) == 1
+    download = client.get(f"/api/projects/{project_id}/artifacts/{artifacts[0]['artifact_id']}/download")
+    assert download.status_code == 200 and len(download.content) > 1000
+
+
+def test_policy_race_blocks_queued_submit_and_generic_retry(env) -> None:
+    app, client, headers, project_id, provider = env
+    _enable(client, project_id, headers)
+    request = _new_request(client, project_id, headers)
+    authorized = _authorize(client, project_id, headers, request)
+    project = _project(client, project_id)
+    disabled = client.post(f"/api/projects/{project_id}/generation/policy", headers=headers, json={
+        "enabled": False, "allowed_purposes": ["broll"], "expected_revision": project["project_revision"],
+        "idempotency_key": uuid.uuid4().hex,
+    })
+    assert disabled.status_code == 200
+    _run_jobs(app)
+    job = authorized["job"]
+    failed = client.get(f"/api/projects/{project_id}/jobs/{job['job_id']}").json()
+    assert failed["status"] == "failed" and failed["error_code"] == "generation_disabled"
+    assert provider.submit_calls == 0
+    retry = client.post(f"/api/projects/{project_id}/jobs/{job['job_id']}/retry", headers=headers, json={
+        "expected_revision": _project(client, project_id)["project_revision"], "idempotency_key": uuid.uuid4().hex,
+    })
+    assert retry.status_code == 409 and retry.json()["code"] == "generation_new_authorization_required"
+
+
+def test_empty_candidate_and_unknown_submit_never_silently_retry(env) -> None:
+    app, client, headers, project_id, provider = env
+    provider.empty = True
+    _enable(client, project_id, headers)
+    request = _new_request(client, project_id, headers)
+    authorized = _authorize(client, project_id, headers, request)
+    _run_jobs(app)
+    failed = client.get(f"/api/projects/{project_id}/jobs/{authorized['job']['job_id']}").json()
+    assert failed["status"] == "failed" and failed["error_code"] == "invalid_media"
+    assert client.get(f"/api/projects/{project_id}/assets").json()["assets"] == []
+
+    provider.empty = False
+    provider.submit_error = ServiceError(504, "generation_submit_unknown", "提交结果未知", retryable=False)
+    second = _new_request(client, project_id, headers)
+    _authorize(client, project_id, headers, second)
+    _run_jobs(app)
+    assert provider.submit_calls == 2
+    assert _get_request(client, project_id, second["request_id"])["status"] == "reconcile_required"
+
+
+def test_purpose_permission_and_regenerate_require_new_authorization(env) -> None:
+    app, client, headers, project_id, provider = env
+    _enable(client, project_id, headers)
+    bad = client.post(f"/api/projects/{project_id}/generation/requests", headers=headers, json={
+        "purpose": "transition", "mode": "text_to_video", "prompt": "未授权用途",
+        "duration_us": 2_000_000, "size": "1280*720", "reference_asset_ids": [],
+        "target_track_id": "video-v1", "target_timeline_start": None,
+        "expected_revision": 2, "expected_timeline_revision": 1, "idempotency_key": uuid.uuid4().hex,
+    })
+    assert bad.status_code == 403 and bad.json()["code"] == "generation_purpose_disabled"
+    request = _new_request(client, project_id, headers)
+    _authorize(client, project_id, headers, request)
+    _run_jobs(app)
+    request = _get_request(client, project_id, request["request_id"])
+    discard_key = uuid.uuid4().hex
+    discarded = client.post(
+        f"/api/projects/{project_id}/generation/requests/{request['request_id']}/discard",
+        headers=headers, json={"idempotency_key": discard_key},
+    )
+    assert discarded.status_code == 200, discarded.text
+    assert discarded.json()["request"]["status"] == "discarded"
+    replay = client.post(
+        f"/api/projects/{project_id}/generation/requests/{request['request_id']}/discard",
+        headers=headers, json={"idempotency_key": discard_key},
+    )
+    assert replay.status_code == 200 and replay.json()["request"]["status"] == "discarded"
+    candidate_id = request["candidate_asset_id"]
+    current = client.get(f"/api/projects/{project_id}/timeline").json()["timeline"]
+    direct_add = client.post(f"/api/projects/{project_id}/commands", headers=headers, json={
+        "timeline_id": current["id"], "expected_revision": current["revision"],
+        "idempotency_key": uuid.uuid4().hex,
+        "commands": [{"type": "add_clip", "track_id": "video-v1", "asset_id": candidate_id,
+                      "loop": False, "audio_mode": "linked"}],
+    })
+    assert direct_add.status_code == 422 and direct_add.json()["code"] == "generation_review_required"
+    regenerated = _new_request(client, project_id, headers, regeneration_of=request["request_id"])
+    assert regenerated["status"] == "awaiting_approval"
+    assert provider.submit_calls == 1
+
+
+def test_other_user_cannot_read_or_authorize_generation(env) -> None:
+    app, client, headers, project_id, provider = env
+    _enable(client, project_id, headers)
+    request = _new_request(client, project_id, headers)
+    other = TestClient(app, base_url=ORIGIN, raise_server_exceptions=False)
+    assert other.post("/api/auth/register", headers={"Origin": ORIGIN}, json={
+        "username": "du11-other", "password": PASSWORD,
+    }).status_code == 201
+    other_headers = {"Origin": ORIGIN, "X-CSRF-Token": other.cookies[CSRF_COOKIE]}
+    assert other.get(f"/api/projects/{project_id}/generation").status_code == 404
+    denied = other.post(
+        f"/api/projects/{project_id}/generation/requests/{request['request_id']}/authorize",
+        headers=other_headers, json={
+            "request_fingerprint": request["request_fingerprint"], "expected_revision": 2,
+            "expected_timeline_revision": 1, "idempotency_key": uuid.uuid4().hex,
+        },
+    )
+    assert denied.status_code == 404
+    assert provider.submit_calls == 0
+
+
+def test_ai_suggestion_is_separate_from_paid_video_submission(env, monkeypatch) -> None:
+    app, client, headers, project_id, provider = env
+    _enable(client, project_id, headers)
+    monkeypatch.setattr(app.state.generation_service.agents, "_call_provider", lambda *args: json.dumps({
+        "suggestions": [{
+            "purpose": "broll", "prompt": "图书馆窗外校园空镜", "rationale": "补充场景转换",
+            "duration_us": 2_000_000, "reference_asset_ids": [],
+        }],
+    }))
+    created = client.post(f"/api/projects/{project_id}/generation/suggestion-jobs", headers=headers, json={
+        "instruction": "为当前项目建议一个补充空镜", "expected_revision": _project(client, project_id)["project_revision"],
+        "idempotency_key": uuid.uuid4().hex,
+    })
+    assert created.status_code == 202, created.text
+    _run_jobs(app)
+    job = client.get(f"/api/projects/{project_id}/jobs/{created.json()['job']['job_id']}").json()
+    assert job["status"] == "succeeded" and job["result"]["suggestions"][0]["purpose"] == "broll"
+    assert provider.submit_calls == 0
+
+
+def test_policy_and_authorization_replays_never_duplicate_submit_or_revision(env) -> None:
+    app, client, headers, project_id, provider = env
+    policy_key = uuid.uuid4().hex
+    policy_body = {
+        "enabled": True, "allowed_purposes": ["broll"], "expected_revision": 1,
+        "idempotency_key": policy_key,
+    }
+    first = client.post(f"/api/projects/{project_id}/generation/policy", headers=headers, json=policy_body)
+    replay = client.post(f"/api/projects/{project_id}/generation/policy", headers=headers, json=policy_body)
+    assert first.status_code == 200 and first.json()["created"] is True
+    assert replay.status_code == 200 and replay.json()["created"] is False
+    assert _project(client, project_id)["project_revision"] == 2
+
+    request = _new_request(client, project_id, headers)
+    authorize_key = uuid.uuid4().hex
+    authorize_body = {
+        "request_fingerprint": request["request_fingerprint"],
+        "expected_revision": _project(client, project_id)["project_revision"],
+        "expected_timeline_revision": request["timeline_revision"], "idempotency_key": authorize_key,
+    }
+    path = f"/api/projects/{project_id}/generation/requests/{request['request_id']}/authorize"
+    authorized = client.post(path, headers=headers, json=authorize_body)
+    assert authorized.status_code == 202
+    _run_jobs(app)
+    replayed = client.post(path, headers=headers, json=authorize_body)
+    assert replayed.status_code == 200 and replayed.json()["created"] is False
+    assert replayed.json()["job"]["job_id"] == authorized.json()["job"]["job_id"]
+    assert provider.submit_calls == 1
+
+
+def test_auto_mode_still_waits_for_explicit_authorization(env) -> None:
+    app, client, headers, project_id, provider = env
+    with app.state.database.write() as connection:
+        state = json.loads(connection.execute(
+            "SELECT state_json FROM projects WHERE project_id = ?", (project_id,),
+        ).fetchone()[0])
+        state["workflow_mode"] = "auto"
+        connection.execute(
+            "UPDATE projects SET state_json = ? WHERE project_id = ?",
+            (json.dumps(state), project_id),
+        )
+    _enable(client, project_id, headers)
+    request = _new_request(client, project_id, headers)
+    assert request["status"] == "awaiting_approval" and request["job_id"] is None
+    _run_jobs(app)
+    assert provider.submit_calls == 0
+    assert client.get(f"/api/projects/{project_id}/jobs").json()["jobs"] == []
+
+
+def test_worker_recovery_reconciles_original_task_without_new_submission(env) -> None:
+    app, client, headers, project_id, provider = env
+    _enable(client, project_id, headers)
+    request = _new_request(client, project_id, headers)
+    authorized = _authorize(client, project_id, headers, request)
+    claimed = app.state.job_service.claim(worker_id="worker-before-restart")
+    assert claimed and claimed.job_id == authorized["job"]["job_id"]
+    submission = provider.submit({}, [])
+    app.state.generation_service._mark_provider_task(claimed, submission.task_id)
+    with app.state.database.write() as connection:
+        connection.execute("UPDATE jobs SET lease_expires_at = 0 WHERE job_id = ?", (claimed.job_id,))
+    worker = Worker(app.state.settings, app.state.database, app.state.project_service,
+                    app.state.generation_service.handlers())
+    recovered = worker.recover()
+    assert recovered["interrupted"] == 1 and recovered["generation_reconcile_required"] == 1
+    uncertain = _get_request(client, project_id, request["request_id"])
+    assert uncertain["status"] == "reconcile_required" and uncertain["provider_task_id"] == submission.task_id
+    assert provider.submit_calls == 1
+
+    reconciled = client.post(
+        f"/api/projects/{project_id}/generation/requests/{request['request_id']}/reconcile",
+        headers=headers, json={"idempotency_key": uuid.uuid4().hex},
+    )
+    assert reconciled.status_code == 202, reconciled.text
+    _run_jobs(app)
+    ready = _get_request(client, project_id, request["request_id"])
+    assert ready["status"] == "ready_for_review" and ready["candidate_asset_id"]
+    assert provider.submit_calls == 1
+
+
+def test_query_unknown_uses_reconcile_without_resubmit(env) -> None:
+    app, client, headers, project_id, provider = env
+    provider.query_error = ServiceError(504, "generation_query_unknown", "结果未知", retryable=True)
+    _enable(client, project_id, headers)
+    request = _new_request(client, project_id, headers)
+    _authorize(client, project_id, headers, request)
+    _run_jobs(app)
+    uncertain = _get_request(client, project_id, request["request_id"])
+    assert uncertain["status"] == "reconcile_required" and uncertain["provider_task_id"] == "fake-task-1"
+    assert provider.submit_calls == 1
+    provider.query_error = None
+    reconciled = client.post(
+        f"/api/projects/{project_id}/generation/requests/{request['request_id']}/reconcile",
+        headers=headers, json={"idempotency_key": uuid.uuid4().hex},
+    )
+    assert reconciled.status_code == 202, reconciled.text
+    _run_jobs(app)
+    assert _get_request(client, project_id, request["request_id"])["status"] == "ready_for_review"
+    assert provider.submit_calls == 1
+
+
+def test_lost_adopt_response_can_retry_without_duplicate_clip(env, monkeypatch) -> None:
+    app, client, headers, project_id, provider = env
+    _enable(client, project_id, headers)
+    request = _new_request(client, project_id, headers)
+    _authorize(client, project_id, headers, request)
+    _run_jobs(app)
+    ready = _get_request(client, project_id, request["request_id"])
+    service = app.state.generation_service
+    owner = client.get("/api/auth/me").json()["user"]["user_id"]
+    current = client.get(f"/api/projects/{project_id}/timeline").json()["timeline"]
+    original = service.timelines.execute
+
+    def lose_response(*args, **kwargs):
+        original(*args, **kwargs)
+        raise RuntimeError("simulated response loss after committed Timeline")
+
+    monkeypatch.setattr(service.timelines, "execute", lose_response)
+    with pytest.raises(RuntimeError, match="simulated response loss"):
+        service.adopt(owner, project_id, request["request_id"], GenerationAdoptRequest(
+            timeline_id=current["id"], expected_revision=current["revision"],
+            expected_project_revision=_project(client, project_id)["project_revision"],
+            idempotency_key=uuid.uuid4().hex,
+        ))
+    monkeypatch.setattr(service.timelines, "execute", original)
+    assert _get_request(client, project_id, request["request_id"])["status"] == "adopting"
+    latest_timeline = client.get(f"/api/projects/{project_id}/timeline").json()["timeline"]
+    replay = client.post(
+        f"/api/projects/{project_id}/generation/requests/{request['request_id']}/adopt",
+        headers=headers, json={
+            "timeline_id": latest_timeline["id"], "expected_revision": latest_timeline["revision"],
+            "expected_project_revision": _project(client, project_id)["project_revision"],
+            "idempotency_key": uuid.uuid4().hex,
+        },
+    )
+    assert replay.status_code == 200, replay.text
+    assert replay.json()["request"]["status"] == "adopted"
+    final = client.get(f"/api/projects/{project_id}/timeline").json()["timeline"]
+    matches = [clip for track in final["tracks"] if track["kind"] == "video"
+               for clip in track["clips"] if clip.get("asset_id") == ready["candidate_asset_id"]]
+    assert len(matches) == 1
+    assert provider.submit_calls == 1
+
+
+def test_generic_cancel_cannot_desynchronize_generation_request(env) -> None:
+    app, client, headers, project_id, provider = env
+    _enable(client, project_id, headers)
+    request = _new_request(client, project_id, headers)
+    authorized = _authorize(client, project_id, headers, request)
+    job_id = authorized["job"]["job_id"]
+    generic = client.post(f"/api/projects/{project_id}/jobs/{job_id}/cancel", headers=headers)
+    assert generic.status_code == 409 and generic.json()["code"] == "generation_cancel_via_request"
+    key = uuid.uuid4().hex
+    cancelled = client.post(
+        f"/api/projects/{project_id}/generation/requests/{request['request_id']}/cancel",
+        headers=headers, json={"idempotency_key": key},
+    )
+    assert cancelled.status_code == 200 and cancelled.json()["request"]["status"] == "cancelled"
+    replay = client.post(
+        f"/api/projects/{project_id}/generation/requests/{request['request_id']}/cancel",
+        headers=headers, json={"idempotency_key": key},
+    )
+    assert replay.status_code == 200
+    assert client.get(f"/api/projects/{project_id}/jobs/{job_id}").json()["status"] == "cancelled"
+    _run_jobs(app)
+    assert provider.submit_calls == 0
