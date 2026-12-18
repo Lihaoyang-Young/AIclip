@@ -110,7 +110,8 @@ _ERROR_RESPONSES = {
 _TIMELINE_ERROR_RESPONSES = {
     **_ERROR_RESPONSES,
     409: {"model": TimelineErrorResponse},
-    413: {"model": ErrorResponse},
+    # Pin the 413 phrase across Python 3.12 and 3.13.
+    413: {"model": ErrorResponse, "description": "Content Too Large"},
 }
 
 
