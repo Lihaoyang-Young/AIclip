@@ -1,0 +1,8 @@
+Natural occurrence during review-http-e2e run 012110 (no injection):
+[FAIL] F4b Explicit retry creates attempt 2, calls provider once, and applies as revision 18 :: {"job": ["succeeded", 2], "revision": 17}
+
+Direct read-only SQLite verification of the same run data directory:
+project_id=c90d7e94-4c39-423c-b769-486b5b682cb6
+timeline_snapshot_revisions=[1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20]
+retry_job_id=dfb71fdf00b4408e9a64ea3b8c8c7f62 status=succeeded attempt=2 retry_of=9c04c298ed55402fa9536b161d18bdac result.new_revision=18
+Interpretation: the HTTP workspace response observed Job succeeded (new_revision=18) together with Timeline revision 17, while SQLite already had revision 18 and the succeeded job in one committed transaction.

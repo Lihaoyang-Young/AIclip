@@ -1,0 +1,41 @@
+
+> aiclip-web@3.0.0-du06 test:e2e
+> playwright test --output=../docs/evidence/DU-06/recovery-20261216/e2e-full-frozen
+
+[WebServer] INFO:     Started server process [35140]
+[WebServer] INFO:     Waiting for application startup.
+[WebServer] INFO:     Application startup complete.
+[WebServer] INFO:     Uvicorn running on http://127.0.0.1:18602 (Press CTRL+C to quit)
+
+Running 21 tests using 1 worker
+
+  ok  1 e2e\du01.spec.ts:5:1 › project home reads real API metadata and both entries create real projects (2.4s)
+  ok  2 e2e\du01.spec.ts:21:1 › four-stage navigation and project deep-link refresh stay usable (4.3s)
+  ok  3 e2e\du01.spec.ts:40:1 › a disconnected metadata request produces a visible error and retry recovers (2.6s)
+  ok  4 e2e\du01.spec.ts:53:1 › 1024px layout keeps project navigation and workspace controls in view (2.2s)
+  ok  5 e2e\du01.spec.ts:66:1 › FastAPI serves the built project SPA deep link without a blank refresh (2.0s)
+  ok  6 e2e\du01.spec.ts:78:1 › capture authenticated project home and workspace review screenshots (1.9s)
+  ok  7 e2e\du02.spec.ts:4:1 › register, logout/login, two-project lifecycle, refresh and second-user isolation (4.6s)
+  ok  8 e2e\du02.spec.ts:59:1 › small screens keep registration, logout and real project creation reachable (1.8s)
+  ok  9 e2e\du03.spec.ts:34:1 › upload a real MP4, preview it and recover the Asset after refresh (3.0s)
+  ok 10 e2e\du03.spec.ts:90:1 › local audio uploads, previews and reaches assessment only as selected music (4.2s)
+  ok 11 e2e\du03.spec.ts:110:1 › a lost successful upload response retries with the same key without duplication (2.2s)
+  ok 12 e2e\du03.spec.ts:169:1 › Chromium completes assessment, approvals, real Worker FFmpeg render and download (8.4s)
+[b2-playback] {"finalPlayhead":4500000,"sampleCount":162,"playingSamples":150,"redSamples":14,"gapSamples":34,"blueSamples":24,"tailSamples":45,"musicTimeMin":0.2,"musicTimeMax":0.759108,"wraps":8,"tailWraps":2}
+  ok 13 e2e\du04-playback.spec.ts:95:1 › real Chromium playback crosses trimmed clip, gap, next clip and looped selected-range tail without rewinding (8.9s)
+  ok 14 e2e\du04-playback.spec.ts:227:1 › real 409 conflict keeps the draft across reload and resubmits against the latest revision (4.9s)
+[b2-webaudio] {"lowRms":0.008852229972554538,"highRms":0.13269590185439417,"ratio":14.990110092689036,"lowState":{"taps":1,"gainValues":[0.10000000149011612],"contextStates":["running"],"resumes":0,"closes":0,"disconnects":0},"highState":{"taps":1,"gainValues":[1.5],"contextStates":["running"],"resumes":0,"closes":0,"disconnects":0},"lowAudio":{"count":1,"first":{"currentTime":1.958683,"paused":false,"readyState":4,"ended":false,"volume":1,"muted":false,"playbackRate":1,"src":"/api/projects/1ae3f41a-14ef-45e5-a1f5-52625455672f/assets/b3d2c33d7f9f4fa7b392d8710ea3cbcb/media","clipId":"clip-e127e30f47bb48c2bece1654"}},"highAudio":{"count":1,"first":{"currentTime":1.839959,"paused":false,"readyState":4,"ended":false,"volume":1,"muted":false,"playbackRate":1,"src":"/api/projects/1ae3f41a-14ef-45e5-a1f5-52625455672f/assets/b3d2c33d7f9f4fa7b392d8710ea3cbcb/media","clipId":"clip-e127e30f47bb48c2bece1654"}}}
+[b2-cleanup] {"taps":1,"gainValues":[1.5],"contextStates":["closed"],"closes":1,"disconnects":2}
+  ok 15 e2e\du04-playback.spec.ts:296:1 › real WebAudio gain produces proportionally louder PCM RMS above 1 and cleans up on navigation (7.5s)
+  ok 16 e2e\du04-playback.spec.ts:520:1 › real Chromium without AudioContext clearly marks >1 volume as approximate preview (3.1s)
+
+  ok 17 e2e\du04.spec.ts:142:1 › Chromium edits each Timeline operation with immediate preview and real FFmpeg export (1.2m)
+  ok 18 e2e\du04.spec.ts:262:1 › Timeline playback error switches to a real proxy without an export job (2.8s)
+
+  ok 19 e2e\du05.spec.ts:76:1 › Chromium DU-05 human-AI transaction, protected volume approval, undo/redo, chips, conflict and real export (16.3s)
+
+  ok 20 e2e\du06.spec.ts:35:1 › DU06 GUI transition preflight + loopback Agent curves + real low-res preview/export + one undo (19.5s)
+
+  ok 21 e2e\du06.spec.ts:163:1 › DU06 fixed browser/FFmpeg opacity vectors and Chinese subtitle timing (10.2s)
+
+  21 passed (3.6m)

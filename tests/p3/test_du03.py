@@ -14,6 +14,7 @@ import subprocess
 import time
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
+from core.filesystem import io_path
 from typing import Any
 
 import pytest
@@ -144,7 +145,7 @@ def test_v1_to_v2_preserves_related_data_backup_and_failed_upgrade_rolls_back(
         assets.list("u1", "p1")
     assert incomplete.value.status_code == 409
     assert incomplete.value.code == "asset_metadata_incomplete"
-    backups = list(settings.backups_dir.glob("pre-v2-*.sqlite3"))
+    backups = list(io_path(settings.backups_dir, force_extended=True).glob("pre-v2-*.sqlite3"))
     assert len(backups) == 1
     with sqlite3.connect(backups[0]) as backup:
         assert int(backup.execute("PRAGMA user_version").fetchone()[0]) == 1
@@ -441,7 +442,7 @@ def test_asset_upload_rejects_bad_input_and_rolls_back_orphan_file(
         # A changed immutable file must never be served as the original asset.
         with media_app.state.database.read() as connection:
             row = connection.execute("SELECT storage_key FROM assets").fetchone()
-        stored = media_app.state.asset_service.store.resolve(row["storage_key"])
+        stored = io_path(media_app.state.asset_service.store.resolve(row["storage_key"]))
         stored.write_bytes(b"corrupted")
         corrupt = client.get(recovered.json()["media_url"])
         assert corrupt.status_code == 410
@@ -656,12 +657,12 @@ def test_worker_recovers_stale_upload_and_media_orphans_with_live_grace(
             key = connection.execute(
                 "SELECT storage_key FROM assets WHERE asset_id = ?", (asset["asset_id"],),
             ).fetchone()[0]
-        committed = media_app.state.asset_service.store.resolve(key)
-        old_media = media_app.state.settings.media_root / project["project_id"] / "old-orphan.mp4"
-        recent_media = media_app.state.settings.media_root / project["project_id"] / "recent-orphan.mp4"
+        committed = io_path(media_app.state.asset_service.store.resolve(key))
+        old_media = io_path(media_app.state.settings.media_root / project["project_id"] / "old-orphan.mp4")
+        recent_media = io_path(media_app.state.settings.media_root / project["project_id"] / "recent-orphan.mp4")
         old_media.write_bytes(b"old orphan")
         recent_media.write_bytes(b"recent orphan")
-        uploads = media_app.state.settings.work_root / "uploads"
+        uploads = io_path(media_app.state.settings.work_root / "uploads", force_extended=True)
         uploads.mkdir(parents=True, exist_ok=True)
         old_staging = uploads / "old.upload"
         recent_staging = uploads / "recent.upload"

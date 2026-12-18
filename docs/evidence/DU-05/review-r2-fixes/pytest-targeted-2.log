@@ -1,0 +1,75 @@
+...........F..                                                           [100%]
+================================== FAILURES ===================================
+_ test_partial_history_recovery_keeps_explicit_cue_edits_and_their_undo[time] _
+
+tmp_path = WindowsPath('C:/Users/lpp/AppData/Local/Temp/opencode/AIclip-recovery-du05-20261216/runtime/r2-targeted-2/test_partial_history_recovery_1')
+provider_app = (<tests.p3.test_du03_workflow.Provider object at 0x000001BEBA1F1A90>, <fastapi.applications.FastAPI object at 0x000001BEBA0ADE50>)
+manual = 'time'
+
+    @pytest.mark.parametrize("manual", ["text", "time", "delete"])
+    def test_partial_history_recovery_keeps_explicit_cue_edits_and_their_undo(
+        tmp_path: Path, provider_app: Any, manual: str,
+    ) -> None:
+        provider, app = provider_app
+        with h._client(app) as c:
+            p = _legacy_project(app, c, tmp_path)
+            cur = h._timeline(c, p)
+            _approve(c, p, "cut")
+            video = h._clips(cur["timeline"], "video")[0]
+            cur = h._command(c, p, cur, [{
+                "type": "trim_clip", "clip_id": video["id"], "source_in": 500_000,
+            }], key="narrow-selection")
+            w = h._worker(app)
+            assert w.run_once()
+            restored = _recover(c, p, cur, w, "recover-narrow")
+            partial = h._command(c, p, restored, [{"type": "undo"}], key="undo-narrow")
+            assert partial["timeline"]["metadata"]["legacy_subtitles_pending"] is True
+            cue = h._clips(partial["timeline"], "subtitle")[0]
+            edit = {"type": "subtitle", "clip_id": cue["id"], **(
+                {"text": "HUMAN WORDS"} if manual == "text" else
+                {"timeline_start": 600_000, "timeline_end": 900_000}
+            )}
+            if manual == "delete":
+                edit = {"type": "delete_clip", "clip_id": cue["id"], "link_mode": "current"}
+>           modified = h._command(c, p, partial, [edit], key="explicit-cue-change")
+                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests\p3\test_du05_recovery_mapping.py:289: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+client = <starlette.testclient.TestClient object at 0x000001BEBA2A7350>
+project_id = '6a123c18-1232-4770-ad9b-9664060d289a'
+current = {'transaction_id': '9aea832263484c9bba0e848ccfb9e9da', 'timeline_id': 'timeline-0f42620a3c3849ae9899c552', 'new_revision': 4, 'project_revision': 13, ...}
+commands = [{'type': 'subtitle', 'clip_id': 'clip-888ae38c47519b3f0c8a66a8', 'timeline_start': 600000, 'timeline_end': 900000}]
+key = 'explicit-cue-change', expected_status = 200, extra = None
+
+    def _command(
+        client: TestClient, project_id: str, current: dict[str, Any], commands: list[dict[str, Any]],
+        *, key: str, expected_status: int = 200, extra: dict[str, Any] | None = None,
+    ) -> dict[str, Any]:
+        body: dict[str, Any] = {
+            "timeline_id": current["timeline"]["id"],
+            "expected_revision": current["timeline"]["revision"],
+            "idempotency_key": key,
+            "commands": commands,
+        }
+        if extra:
+            body.update(extra)
+        response = client.post(
+            f"/api/projects/{project_id}/commands", json=body, headers=_csrf(client),
+        )
+>       assert response.status_code == expected_status, response.text
+E       AssertionError: {"code":"validation_failed","message":"�����ʽ���ֶβ��Ϸ�","retryable":false,"trace_id":"a1ca66283d7f4e9ea552ac951bca9e21"}
+E       assert 422 == 200
+E        +  where 422 = <Response [422 Unprocessable Entity]>.status_code
+
+tests\p3\test_du05.py:294: AssertionError
+============================== warnings summary ===============================
+..\AIclip-phase3-du05\.venv\Lib\site-packages\fastapi\testclient.py:1
+  C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-phase3-du05\.venv\Lib\site-packages\fastapi\testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.
+    from starlette.testclient import TestClient as TestClient  # noqa
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ===========================
+FAILED tests/p3/test_du05_recovery_mapping.py::test_partial_history_recovery_keeps_explicit_cue_edits_and_their_undo[time]
+1 failed, 13 passed, 1 warning in 85.88s (0:01:25)

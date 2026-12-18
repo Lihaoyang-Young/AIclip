@@ -1,0 +1,652 @@
+..F..................FFF.........F.....FFF                               [100%]
+================================== FAILURES ===================================
+_ test_collaborative_real_api_local_provider_ffmpeg_cache_and_failure_recovery _
+
+tmp_path = WindowsPath('C:/Users/lpp/AppData/Local/Temp/pytest-of-lpp/pytest-246/test_collaborative_real_api_lo0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x00000254FFCA4EF0>
+
+    def test_collaborative_real_api_local_provider_ffmpeg_cache_and_failure_recovery(
+        tmp_path: Path, monkeypatch: pytest.MonkeyPatch,
+    ) -> None:
+        video = _make_video(tmp_path / "input.mp4")
+        with Provider() as provider:
+            app = _stack(tmp_path, monkeypatch, provider)
+            worker = _worker(app)
+            with _client(app) as client, _client(app) as other:
+                _register(client, "WorkflowOwner")
+                project = _create_project(client)
+                asset = _upload(client, project["project_id"], video)
+                first = _create_assessment(
+                    client,
+                    project["project_id"],
+                    asset["asset_id"],
+                    key="assessment-1",
+                    mode="collaborative",
+                    subtitles=True,
+                )
+                assert worker.run_once() is True
+                assert first["job"]["status"] == "queued"
+                workspace = _workspace(client, project["project_id"])
+                assessment = workspace["jobs"][0]
+                assert assessment["status"] == "waiting_approval"
+                assert assessment["result"]["provider_calls"] == 1
+                assert workspace["creation_plan"]["summary"]
+                _approve(client, project["project_id"], "creation")
+                assert worker.run_once() is True
+                workspace = _workspace(client, project["project_id"])
+                selection = next(job for job in workspace["jobs"] if job["type"] == "selection")
+                assert selection["status"] == "waiting_approval", (
+                    selection["error_code"], selection["error_message"],
+                )
+                selection_meta_path = next((tmp_path / "workflow-data" / "work").glob(
+                    f"{selection['job_id']}-1/selection/**/analysis_meta.json",
+                ))
+                selection_meta = json.loads(selection_meta_path.read_text(encoding="utf-8"))
+                assert selection_meta["prompt_source"] == "preset"
+                assert workspace["edit_plan"]["clips"][0]["reason"]
+                _approve(client, project["project_id"], "cut")
+                assert worker.run_once() is True
+                workspace = _workspace(client, project["project_id"])
+                artifact = workspace["artifacts"][0]
+                assert artifact["status"] == "ready" and artifact["current"] is True
+                assert workspace["last_success_artifact_id"] == artifact["artifact_id"]
+                assert provider.analysis_calls == 2 and provider.asr_calls == 1
+                _assert_valid_download(client, artifact)
+    
+                # Reopening identical analysis uses the persisted parsed plan, no HTTP call.
+                cached = _create_assessment(
+                    client,
+                    project["project_id"],
+                    asset["asset_id"],
+                    key="assessment-cached",
+                    mode="collaborative",
+                    subtitles=True,
+                )
+                assert worker.run_once() is True
+                assert cached["job"]["job_id"] != assessment["job_id"]
+                cached_job = next(
+                    job for job in _workspace(client, project["project_id"])["jobs"]
+                    if job["job_id"] == cached["job"]["job_id"]
+                )
+                assert cached_job["result"]["cached"] is True
+                assert cached_job["result"]["provider_calls"] == 0
+                assert provider.analysis_calls == 2
+    
+                # A new goal creates a new plan.  Inject a render failure and ensure the
+                # old ready Artifact remains the current downloadable success.
+                _create_assessment(
+                    client,
+                    project["project_id"],
+                    asset["asset_id"],
+                    key="assessment-new-goal",
+                    mode="collaborative",
+                    goal="新版本渲染失败时保留旧成片",
+                )
+                assert worker.run_once() is True
+                _approve(client, project["project_id"], "creation")
+                assert worker.run_once() is True
+                _approve(client, project["project_id"], "cut")
+                original_render = Workspace.render
+    
+                def fail_render(*_args: Any, **_kwargs: Any) -> Any:
+                    raise RuntimeError("injected render failure")
+    
+                monkeypatch.setattr(Workspace, "render", fail_render)
+                assert worker.run_once() is True
+                monkeypatch.setattr(Workspace, "render", original_render)
+                failed_workspace = _workspace(client, project["project_id"])
+>               failed = next(
+                    job for job in failed_workspace["jobs"]
+                    if job["type"] == "render" and job["status"] == "failed"
+                )
+E               StopIteration
+
+tests\p3\test_du03_workflow.py:581: StopIteration
+_ test_server_validator_exhaustion_preserves_previous_artifact_and_events[unknown-invalid_clip0-SOURCE_UNKNOWN] _
+
+tmp_path = WindowsPath('C:/Users/lpp/AppData/Local/Temp/pytest-of-lpp/pytest-246/test_server_validator_exhausti0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x00000254FFB6AF90>
+variant = 'unknown'
+invalid_clip = {'source_id': 'video_99', 'start': 0, 'end': 1, 'reason': '未知素材'}
+expected_issue = 'SOURCE_UNKNOWN'
+
+    @pytest.mark.parametrize(
+        ("variant", "invalid_clip", "expected_issue"),
+        [
+            ("unknown", {"source_id": "video_99", "start": 0, "end": 1, "reason": "未知素材"}, "SOURCE_UNKNOWN"),
+            ("nan", {"source_id": "video_01", "start": 0, "end": float("nan"), "reason": "非有限时间"}, "TIME_FINITE"),
+            ("range", {"source_id": "video_01", "start": 0, "end": 3, "reason": "越界"}, "TIME_RANGE"),
+        ],
+    )
+    def test_server_validator_exhaustion_preserves_previous_artifact_and_events(
+        tmp_path: Path, monkeypatch: pytest.MonkeyPatch,
+        variant: str, invalid_clip: dict[str, Any], expected_issue: str,
+    ) -> None:
+        video = _make_video(tmp_path / f"validator-{variant}.mp4", duration=2)
+        with Provider() as provider:
+            app = _stack(tmp_path, monkeypatch, provider)
+            worker = _worker(app)
+            with _client(app) as client:
+                _register(client, f"Validator-{variant}")
+                project = _create_project(client, f"Validator-{variant}")
+                asset = _upload(client, project["project_id"], video)
+                _create_assessment(
+                    client, project["project_id"], asset["asset_id"],
+                    key=f"validator-{variant}-initial", mode="collaborative",
+                )
+                initial = _finish_collaborative_render(client, worker, project["project_id"])
+                old_artifact = initial["artifacts"][0]
+    
+                _create_assessment(
+                    client, project["project_id"], asset["asset_id"],
+                    key=f"validator-{variant}-new", mode="collaborative",
+                    target_us=2_000_000, goal=f"{variant}触发有界校验重试",
+                )
+                assert worker.run_once() is True
+                _approve(client, project["project_id"], "creation")
+                invalid = {
+                    "tool": "assemble", "workflow_id": "campus_vlog_v1", "clips": [invalid_clip],
+                }
+                provider.selection_responses = [invalid, invalid]
+                before_calls = provider.analysis_calls
+                assert worker.run_once() is True
+                workspace = _workspace(client, project["project_id"])
+                failed = next(
+                    job for job in workspace["jobs"]
+                    if job["type"] == "selection" and job["status"] == "failed"
+                )
+                assert failed["error_code"] == "invalid_edit_plan"
+                assert provider.analysis_calls == before_calls + 2
+                assert expected_issue in json.dumps(provider.analysis_payloads[-1], ensure_ascii=False)
+                assert workspace["last_success_artifact_id"] == old_artifact["artifact_id"]
+>               assert workspace["artifacts"] == [old_artifact]
+E               AssertionError: assert [{'artifact_i...render', ...}] == [{'artifact_i...render', ...}]
+E                 
+E                 At index 0 diff: {'artifact_id': '130fbf84a42e450a873fc395f6ed996f', 'project_id': '6fe4c0c5-4e49-4e75-a1c0-5beab7d78702', 'job_id': '85fb91b9d7d54767921be7a53bae15f6', 'kind': 'render', 'revision': 1, 'content_hash': '4c3d78af92a881bdff97031768a49600fffa7d448883b44f28b05ccad8003cad', 'size_bytes': 23191, 'mime_type': 'video/mp4', 'status': 'ready', 'current': False, 'download_url': '/api/projects/6fe4c0c5-4e49-4e75-a1c0-5beab7d78702/artifacts/130fbf84a42e450a873fc395f6ed996f/download', 'created_at': '2026-12-15T12:07:06.020797Z'} != {'artifact_id': '130fbf84a42e450a873...
+E                 
+E                 ...Full output truncated, use '-vv' to show
+
+tests\p3\test_du03_workflow.py:1628: AssertionError
+_ test_server_validator_exhaustion_preserves_previous_artifact_and_events[nan-invalid_clip1-TIME_FINITE] _
+
+tmp_path = WindowsPath('C:/Users/lpp/AppData/Local/Temp/pytest-of-lpp/pytest-246/test_server_validator_exhausti1')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x0000025501307310>
+variant = 'nan'
+invalid_clip = {'source_id': 'video_01', 'start': 0, 'end': nan, 'reason': '非有限时间'}
+expected_issue = 'TIME_FINITE'
+
+    @pytest.mark.parametrize(
+        ("variant", "invalid_clip", "expected_issue"),
+        [
+            ("unknown", {"source_id": "video_99", "start": 0, "end": 1, "reason": "未知素材"}, "SOURCE_UNKNOWN"),
+            ("nan", {"source_id": "video_01", "start": 0, "end": float("nan"), "reason": "非有限时间"}, "TIME_FINITE"),
+            ("range", {"source_id": "video_01", "start": 0, "end": 3, "reason": "越界"}, "TIME_RANGE"),
+        ],
+    )
+    def test_server_validator_exhaustion_preserves_previous_artifact_and_events(
+        tmp_path: Path, monkeypatch: pytest.MonkeyPatch,
+        variant: str, invalid_clip: dict[str, Any], expected_issue: str,
+    ) -> None:
+        video = _make_video(tmp_path / f"validator-{variant}.mp4", duration=2)
+        with Provider() as provider:
+            app = _stack(tmp_path, monkeypatch, provider)
+            worker = _worker(app)
+            with _client(app) as client:
+                _register(client, f"Validator-{variant}")
+                project = _create_project(client, f"Validator-{variant}")
+                asset = _upload(client, project["project_id"], video)
+                _create_assessment(
+                    client, project["project_id"], asset["asset_id"],
+                    key=f"validator-{variant}-initial", mode="collaborative",
+                )
+                initial = _finish_collaborative_render(client, worker, project["project_id"])
+                old_artifact = initial["artifacts"][0]
+    
+                _create_assessment(
+                    client, project["project_id"], asset["asset_id"],
+                    key=f"validator-{variant}-new", mode="collaborative",
+                    target_us=2_000_000, goal=f"{variant}触发有界校验重试",
+                )
+                assert worker.run_once() is True
+                _approve(client, project["project_id"], "creation")
+                invalid = {
+                    "tool": "assemble", "workflow_id": "campus_vlog_v1", "clips": [invalid_clip],
+                }
+                provider.selection_responses = [invalid, invalid]
+                before_calls = provider.analysis_calls
+                assert worker.run_once() is True
+                workspace = _workspace(client, project["project_id"])
+                failed = next(
+                    job for job in workspace["jobs"]
+                    if job["type"] == "selection" and job["status"] == "failed"
+                )
+                assert failed["error_code"] == "invalid_edit_plan"
+                assert provider.analysis_calls == before_calls + 2
+                assert expected_issue in json.dumps(provider.analysis_payloads[-1], ensure_ascii=False)
+                assert workspace["last_success_artifact_id"] == old_artifact["artifact_id"]
+>               assert workspace["artifacts"] == [old_artifact]
+E               AssertionError: assert [{'artifact_i...render', ...}] == [{'artifact_i...render', ...}]
+E                 
+E                 At index 0 diff: {'artifact_id': '1120e2c551ea48d2b30e1a795cb29906', 'project_id': '14435bbb-a2b3-4f72-8430-d83ac1e991aa', 'job_id': 'ff8d7a4aec7c4ea1aa6f9b88a7add604', 'kind': 'render', 'revision': 1, 'content_hash': '4c3d78af92a881bdff97031768a49600fffa7d448883b44f28b05ccad8003cad', 'size_bytes': 23191, 'mime_type': 'video/mp4', 'status': 'ready', 'current': False, 'download_url': '/api/projects/14435bbb-a2b3-4f72-8430-d83ac1e991aa/artifacts/1120e2c551ea48d2b30e1a795cb29906/download', 'created_at': '2026-12-15T12:07:09.456577Z'} != {'artifact_id': '1120e2c551ea48d2b30...
+E                 
+E                 ...Full output truncated, use '-vv' to show
+
+tests\p3\test_du03_workflow.py:1628: AssertionError
+_ test_server_validator_exhaustion_preserves_previous_artifact_and_events[range-invalid_clip2-TIME_RANGE] _
+
+tmp_path = WindowsPath('C:/Users/lpp/AppData/Local/Temp/pytest-of-lpp/pytest-246/test_server_validator_exhausti2')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x000002550117C130>
+variant = 'range'
+invalid_clip = {'source_id': 'video_01', 'start': 0, 'end': 3, 'reason': '越界'}
+expected_issue = 'TIME_RANGE'
+
+    @pytest.mark.parametrize(
+        ("variant", "invalid_clip", "expected_issue"),
+        [
+            ("unknown", {"source_id": "video_99", "start": 0, "end": 1, "reason": "未知素材"}, "SOURCE_UNKNOWN"),
+            ("nan", {"source_id": "video_01", "start": 0, "end": float("nan"), "reason": "非有限时间"}, "TIME_FINITE"),
+            ("range", {"source_id": "video_01", "start": 0, "end": 3, "reason": "越界"}, "TIME_RANGE"),
+        ],
+    )
+    def test_server_validator_exhaustion_preserves_previous_artifact_and_events(
+        tmp_path: Path, monkeypatch: pytest.MonkeyPatch,
+        variant: str, invalid_clip: dict[str, Any], expected_issue: str,
+    ) -> None:
+        video = _make_video(tmp_path / f"validator-{variant}.mp4", duration=2)
+        with Provider() as provider:
+            app = _stack(tmp_path, monkeypatch, provider)
+            worker = _worker(app)
+            with _client(app) as client:
+                _register(client, f"Validator-{variant}")
+                project = _create_project(client, f"Validator-{variant}")
+                asset = _upload(client, project["project_id"], video)
+                _create_assessment(
+                    client, project["project_id"], asset["asset_id"],
+                    key=f"validator-{variant}-initial", mode="collaborative",
+                )
+                initial = _finish_collaborative_render(client, worker, project["project_id"])
+                old_artifact = initial["artifacts"][0]
+    
+                _create_assessment(
+                    client, project["project_id"], asset["asset_id"],
+                    key=f"validator-{variant}-new", mode="collaborative",
+                    target_us=2_000_000, goal=f"{variant}触发有界校验重试",
+                )
+                assert worker.run_once() is True
+                _approve(client, project["project_id"], "creation")
+                invalid = {
+                    "tool": "assemble", "workflow_id": "campus_vlog_v1", "clips": [invalid_clip],
+                }
+                provider.selection_responses = [invalid, invalid]
+                before_calls = provider.analysis_calls
+                assert worker.run_once() is True
+                workspace = _workspace(client, project["project_id"])
+                failed = next(
+                    job for job in workspace["jobs"]
+                    if job["type"] == "selection" and job["status"] == "failed"
+                )
+                assert failed["error_code"] == "invalid_edit_plan"
+                assert provider.analysis_calls == before_calls + 2
+                assert expected_issue in json.dumps(provider.analysis_payloads[-1], ensure_ascii=False)
+                assert workspace["last_success_artifact_id"] == old_artifact["artifact_id"]
+>               assert workspace["artifacts"] == [old_artifact]
+E               AssertionError: assert [{'artifact_i...render', ...}] == [{'artifact_i...render', ...}]
+E                 
+E                 At index 0 diff: {'artifact_id': 'b780bec2621a434d89c590b60e653dbb', 'project_id': '5e593348-0c13-4902-8549-bd77597f28b4', 'job_id': 'b69bb6ec9def401395cbaa4ea86b1857', 'kind': 'render', 'revision': 1, 'content_hash': '4c3d78af92a881bdff97031768a49600fffa7d448883b44f28b05ccad8003cad', 'size_bytes': 23191, 'mime_type': 'video/mp4', 'status': 'ready', 'current': False, 'download_url': '/api/projects/5e593348-0c13-4902-8549-bd77597f28b4/artifacts/b780bec2621a434d89c590b60e653dbb/download', 'created_at': '2026-12-15T12:07:15.339581Z'} != {'artifact_id': 'b780bec2621a434d89c...
+E                 
+E                 ...Full output truncated, use '-vv' to show
+
+tests\p3\test_du03_workflow.py:1628: AssertionError
+______ test_running_old_render_can_only_be_historical_after_goal_change _______
+
+tmp_path = WindowsPath('C:/Users/lpp/AppData/Local/Temp/pytest-of-lpp/pytest-246/test_running_old_render_can_on0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x00000254FFF51E10>
+
+    def test_running_old_render_can_only_be_historical_after_goal_change(
+        tmp_path: Path, monkeypatch: pytest.MonkeyPatch,
+    ) -> None:
+        video = _make_video(tmp_path / "running-stale.mp4")
+        with Provider() as provider:
+            app = _stack(tmp_path, monkeypatch, provider)
+            worker = _worker(app)
+            original_render = Workspace.render
+            rendered = threading.Event()
+            release_publish = threading.Event()
+    
+            def pause_before_publish(self: Workspace, *args: Any, **kwargs: Any) -> Any:
+                result = original_render(self, *args, **kwargs)
+                rendered.set()
+                if not release_publish.wait(timeout=10):
+                    raise RuntimeError("injected publication gate timeout")
+                return result
+    
+            monkeypatch.setattr(Workspace, "render", pause_before_publish)
+            with _client(app) as client:
+                _register(client, "RunningStale")
+                project = _create_project(client, "RunningStale")
+                asset = _upload(client, project["project_id"], video)
+                _create_assessment(
+                    client, project["project_id"], asset["asset_id"],
+                    key="running-stale-old", mode="collaborative", goal="旧目标",
+                )
+                assert worker.run_once() is True
+                _approve(client, project["project_id"], "creation")
+                assert worker.run_once() is True
+                _approve(client, project["project_id"], "cut")
+                old_render = next(
+                    job for job in _workspace(client, project["project_id"])["jobs"]
+                    if job["type"] == "render"
+                )
+                thread = threading.Thread(target=worker.run_once)
+                thread.start()
+                try:
+>                   assert rendered.wait(timeout=10)
+E                   assert False
+E                    +  where False = wait(timeout=10)
+E                    +    where wait = <threading.Event at 0x254ffb1ac90: unset>.wait
+
+tests\p3\test_du03_workflow.py:2054: AssertionError
+_ test_fade_single_or_too_short_clips_have_visible_safe_fallback[short-clips1-\u592a\u77ed] _
+
+tmp_path = WindowsPath('C:/Users/lpp/AppData/Local/Temp/pytest-of-lpp/pytest-246/test_fade_single_or_too_short_1')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x00000255018C3AF0>
+variant = 'short'
+clips = [{'source_id': 'video_01', 'start': 0, 'end': 0.04, 'reason': '短前段'}, {'source_id': 'video_01', 'start': 0.04, 'end': 0.08, 'reason': '短后段'}]
+expected_warning = '太短'
+
+    @pytest.mark.parametrize(
+        ("variant", "clips", "expected_warning"),
+        [
+            ("single", [{"source_id": "video_01", "start": 0, "end": 1, "reason": "单片段"}], "只有一个片段"),
+            ("short", [
+                {"source_id": "video_01", "start": 0, "end": 0.04, "reason": "短前段"},
+                {"source_id": "video_01", "start": 0.04, "end": 0.08, "reason": "短后段"},
+            ], "太短"),
+        ],
+    )
+    def test_fade_single_or_too_short_clips_have_visible_safe_fallback(
+        tmp_path: Path, monkeypatch: pytest.MonkeyPatch,
+        variant: str, clips: list[dict[str, Any]], expected_warning: str,
+    ) -> None:
+        video = _make_video(tmp_path / f"fade-{variant}.mp4")
+        with Provider() as provider:
+            provider.clips = clips
+            app = _stack(tmp_path, monkeypatch, provider)
+            worker = _worker(app)
+            with _client(app) as client:
+                _register(client, f"Fade-{variant}")
+                project = _create_project(client, f"Fade-{variant}")
+                asset = _upload(client, project["project_id"], video)
+                _create_assessment(
+                    client, project["project_id"], asset["asset_id"],
+                    key=f"fade-{variant}-assessment", mode="collaborative", fade=True,
+                )
+                workspace = _finish_collaborative_render(client, worker, project["project_id"])
+                render = workspace["jobs"][-1]
+>               assert any(expected_warning in warning for warning in render["result"]["warnings"])
+E               assert False
+E                +  where False = any(<generator object test_fade_single_or_too_short_clips_have_visible_safe_fallback.<locals>.<genexpr> at 0x0000025501B4B030>)
+
+tests\p3\test_du03_workflow.py:2281: AssertionError
+_____ test_music_mix_fade_and_missing_or_corrupt_music_fallback[missing] ______
+
+tmp_path = WindowsPath('C:/Users/lpp/AppData/Local/Temp/pytest-of-lpp/pytest-246/test_music_mix_fade_and_missin0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x0000025501B8C1A0>
+failure_mode = 'missing'
+
+    @pytest.mark.parametrize("failure_mode", ["missing", "corrupt"])
+    def test_music_mix_fade_and_missing_or_corrupt_music_fallback(
+        tmp_path: Path, monkeypatch: pytest.MonkeyPatch, failure_mode: str,
+    ) -> None:
+        video = _make_video(tmp_path / "music-input.mp4", duration=2)
+        music_path = tmp_path / "music.wav"
+        subprocess.run([
+            "ffmpeg", "-nostdin", "-v", "error", "-xerror", "-y",
+            "-f", "lavfi", "-i", "sine=frequency=330:sample_rate=48000:duration=2",
+            str(music_path),
+        ], check=True, capture_output=True, timeout=60)
+        with Provider() as provider:
+            provider.clips = [
+                {"source_id": "video_01", "start": 0, "end": 1, "reason": "前半段"},
+                {"source_id": "video_01", "start": 1, "end": 2, "reason": "后半段"},
+            ]
+            app = _stack(tmp_path, monkeypatch, provider)
+            worker = _worker(app)
+            with _client(app) as client:
+                _register(client, f"MusicOwner-{failure_mode}")
+                project = _create_project(client, f"Music-{failure_mode}")
+                asset = _upload(client, project["project_id"], video)
+                music = _upload(
+                    client,
+                    project["project_id"],
+                    music_path,
+                    expected_revision=2,
+                    media_type="audio",
+                    key="music-asset",
+                )
+                _create_assessment(
+                    client,
+                    project["project_id"],
+                    asset["asset_id"],
+                    key="music-assessment",
+                    mode="collaborative",
+                    target_us=2_000_000,
+                    music_asset_id=music["asset_id"],
+                    fade=True,
+                )
+                assert worker.run_once() is True
+                _approve(client, project["project_id"], "creation")
+                assert worker.run_once() is True
+                _approve(client, project["project_id"], "cut")
+                assert worker.run_once() is True
+                workspace = _workspace(client, project["project_id"])
+                artifact = workspace["artifacts"][0]
+                rendered = client.get(artifact["download_url"])
+                assert rendered.status_code == 200
+                rendered_path = tmp_path / f"valid-{failure_mode}.mp4"
+                rendered_path.write_bytes(rendered.content)
+                probe = json.loads(subprocess.run([
+                    "ffprobe", "-v", "error", "-show_entries", "format=duration",
+                    "-of", "json", str(rendered_path),
+                ], check=True, capture_output=True).stdout)
+                assert float(probe["format"]["duration"]) == pytest.approx(2, abs=2 / 30)
+    
+                pcm = subprocess.run([
+                    "ffmpeg", "-v", "error", "-i", str(rendered_path),
+                    "-ac", "1", "-ar", "48000", "-f", "s16le", "-",
+                ], check=True, capture_output=True, timeout=60).stdout
+                samples = np.frombuffer(pcm, dtype=np.int16).astype(np.float64)
+                frequencies = np.fft.rfftfreq(len(samples), 1 / 48_000)
+                spectrum = np.abs(np.fft.rfft(samples))
+                amp330 = spectrum[np.argmin(np.abs(frequencies - 330))]
+                amp1000 = spectrum[np.argmin(np.abs(frequencies - 1000))]
+                assert amp330 > amp1000 * 0.05
+    
+                # A real fade at the shared boundary, without changing total duration.
+                dark = subprocess.run([
+                    "ffmpeg", "-v", "error", "-ss", "1.0", "-i", str(rendered_path),
+                    "-frames:v", "1", "-vf", "crop=2:2:(iw-2)/2:(ih-2)/2",
+                    "-pix_fmt", "rgb24", "-f", "rawvideo", "-",
+                ], check=True, capture_output=True, timeout=60).stdout
+                bright = subprocess.run([
+                    "ffmpeg", "-v", "error", "-ss", "0.2", "-i", str(rendered_path),
+                    "-frames:v", "1", "-pix_fmt", "rgb24", "-f", "rawvideo", "-",
+                ], check=True, capture_output=True, timeout=60).stdout
+                assert max(dark) < 80 and max(bright) > 100
+    
+                with app.state.database.read() as connection:
+                    storage_key = connection.execute(
+                        "SELECT storage_key FROM assets WHERE asset_id = ?", (music["asset_id"],),
+                    ).fetchone()[0]
+                stored_music = app.state.asset_service.store.resolve(storage_key)
+                if failure_mode == "missing":
+                    stored_music.unlink()
+                else:
+                    stored_music.write_bytes(b"corrupt music")
+    
+                _create_assessment(
+                    client,
+                    project["project_id"],
+                    asset["asset_id"],
+                    key="music-fallback-assessment",
+                    mode="collaborative",
+                    target_us=2_000_000,
+                    goal=f"{failure_mode}配乐回退但保留成片",
+                    music_asset_id=music["asset_id"],
+                    fade=True,
+                )
+                assert worker.run_once() is True
+                _approve(client, project["project_id"], "creation")
+                assert worker.run_once() is True
+                _approve(client, project["project_id"], "cut")
+                assert worker.run_once() is True
+                fallback_workspace = _workspace(client, project["project_id"])
+                latest_job = fallback_workspace["jobs"][-1]
+>               assert latest_job["type"] == "render" and latest_job["status"] == "succeeded"
+E               AssertionError: assert ('render' == 'render'
+E                 
+E                   render and 'failed' == 'succeeded'
+E                 
+E                 - succeeded
+E                 + failed)
+
+tests\p3\test_du03_workflow.py:2394: AssertionError
+_____ test_music_mix_fade_and_missing_or_corrupt_music_fallback[corrupt] ______
+
+tmp_path = WindowsPath('C:/Users/lpp/AppData/Local/Temp/pytest-of-lpp/pytest-246/test_music_mix_fade_and_missin1')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x00000255016DD860>
+failure_mode = 'corrupt'
+
+    @pytest.mark.parametrize("failure_mode", ["missing", "corrupt"])
+    def test_music_mix_fade_and_missing_or_corrupt_music_fallback(
+        tmp_path: Path, monkeypatch: pytest.MonkeyPatch, failure_mode: str,
+    ) -> None:
+        video = _make_video(tmp_path / "music-input.mp4", duration=2)
+        music_path = tmp_path / "music.wav"
+        subprocess.run([
+            "ffmpeg", "-nostdin", "-v", "error", "-xerror", "-y",
+            "-f", "lavfi", "-i", "sine=frequency=330:sample_rate=48000:duration=2",
+            str(music_path),
+        ], check=True, capture_output=True, timeout=60)
+        with Provider() as provider:
+            provider.clips = [
+                {"source_id": "video_01", "start": 0, "end": 1, "reason": "前半段"},
+                {"source_id": "video_01", "start": 1, "end": 2, "reason": "后半段"},
+            ]
+            app = _stack(tmp_path, monkeypatch, provider)
+            worker = _worker(app)
+            with _client(app) as client:
+                _register(client, f"MusicOwner-{failure_mode}")
+                project = _create_project(client, f"Music-{failure_mode}")
+                asset = _upload(client, project["project_id"], video)
+                music = _upload(
+                    client,
+                    project["project_id"],
+                    music_path,
+                    expected_revision=2,
+                    media_type="audio",
+                    key="music-asset",
+                )
+                _create_assessment(
+                    client,
+                    project["project_id"],
+                    asset["asset_id"],
+                    key="music-assessment",
+                    mode="collaborative",
+                    target_us=2_000_000,
+                    music_asset_id=music["asset_id"],
+                    fade=True,
+                )
+                assert worker.run_once() is True
+                _approve(client, project["project_id"], "creation")
+                assert worker.run_once() is True
+                _approve(client, project["project_id"], "cut")
+                assert worker.run_once() is True
+                workspace = _workspace(client, project["project_id"])
+                artifact = workspace["artifacts"][0]
+                rendered = client.get(artifact["download_url"])
+                assert rendered.status_code == 200
+                rendered_path = tmp_path / f"valid-{failure_mode}.mp4"
+                rendered_path.write_bytes(rendered.content)
+                probe = json.loads(subprocess.run([
+                    "ffprobe", "-v", "error", "-show_entries", "format=duration",
+                    "-of", "json", str(rendered_path),
+                ], check=True, capture_output=True).stdout)
+                assert float(probe["format"]["duration"]) == pytest.approx(2, abs=2 / 30)
+    
+                pcm = subprocess.run([
+                    "ffmpeg", "-v", "error", "-i", str(rendered_path),
+                    "-ac", "1", "-ar", "48000", "-f", "s16le", "-",
+                ], check=True, capture_output=True, timeout=60).stdout
+                samples = np.frombuffer(pcm, dtype=np.int16).astype(np.float64)
+                frequencies = np.fft.rfftfreq(len(samples), 1 / 48_000)
+                spectrum = np.abs(np.fft.rfft(samples))
+                amp330 = spectrum[np.argmin(np.abs(frequencies - 330))]
+                amp1000 = spectrum[np.argmin(np.abs(frequencies - 1000))]
+                assert amp330 > amp1000 * 0.05
+    
+                # A real fade at the shared boundary, without changing total duration.
+                dark = subprocess.run([
+                    "ffmpeg", "-v", "error", "-ss", "1.0", "-i", str(rendered_path),
+                    "-frames:v", "1", "-vf", "crop=2:2:(iw-2)/2:(ih-2)/2",
+                    "-pix_fmt", "rgb24", "-f", "rawvideo", "-",
+                ], check=True, capture_output=True, timeout=60).stdout
+                bright = subprocess.run([
+                    "ffmpeg", "-v", "error", "-ss", "0.2", "-i", str(rendered_path),
+                    "-frames:v", "1", "-pix_fmt", "rgb24", "-f", "rawvideo", "-",
+                ], check=True, capture_output=True, timeout=60).stdout
+                assert max(dark) < 80 and max(bright) > 100
+    
+                with app.state.database.read() as connection:
+                    storage_key = connection.execute(
+                        "SELECT storage_key FROM assets WHERE asset_id = ?", (music["asset_id"],),
+                    ).fetchone()[0]
+                stored_music = app.state.asset_service.store.resolve(storage_key)
+                if failure_mode == "missing":
+                    stored_music.unlink()
+                else:
+                    stored_music.write_bytes(b"corrupt music")
+    
+                _create_assessment(
+                    client,
+                    project["project_id"],
+                    asset["asset_id"],
+                    key="music-fallback-assessment",
+                    mode="collaborative",
+                    target_us=2_000_000,
+                    goal=f"{failure_mode}配乐回退但保留成片",
+                    music_asset_id=music["asset_id"],
+                    fade=True,
+                )
+                assert worker.run_once() is True
+                _approve(client, project["project_id"], "creation")
+                assert worker.run_once() is True
+                _approve(client, project["project_id"], "cut")
+                assert worker.run_once() is True
+                fallback_workspace = _workspace(client, project["project_id"])
+                latest_job = fallback_workspace["jobs"][-1]
+>               assert latest_job["type"] == "render" and latest_job["status"] == "succeeded"
+E               AssertionError: assert ('render' == 'render'
+E                 
+E                   render and 'failed' == 'succeeded'
+E                 
+E                 - succeeded
+E                 + failed)
+
+tests\p3\test_du03_workflow.py:2394: AssertionError
+============================== warnings summary ===============================
+.venv\Lib\site-packages\fastapi\testclient.py:1
+  C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-phase3-du04\.venv\Lib\site-packages\fastapi\testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.
+    from starlette.testclient import TestClient as TestClient  # noqa
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ===========================
+FAILED tests/p3/test_du03_workflow.py::test_collaborative_real_api_local_provider_ffmpeg_cache_and_failure_recovery
+FAILED tests/p3/test_du03_workflow.py::test_server_validator_exhaustion_preserves_previous_artifact_and_events[unknown-invalid_clip0-SOURCE_UNKNOWN]
+FAILED tests/p3/test_du03_workflow.py::test_server_validator_exhaustion_preserves_previous_artifact_and_events[nan-invalid_clip1-TIME_FINITE]
+FAILED tests/p3/test_du03_workflow.py::test_server_validator_exhaustion_preserves_previous_artifact_and_events[range-invalid_clip2-TIME_RANGE]
+FAILED tests/p3/test_du03_workflow.py::test_running_old_render_can_only_be_historical_after_goal_change
+FAILED tests/p3/test_du03_workflow.py::test_fade_single_or_too_short_clips_have_visible_safe_fallback[short-clips1-\u592a\u77ed]
+FAILED tests/p3/test_du03_workflow.py::test_music_mix_fade_and_missing_or_corrupt_music_fallback[missing]
+FAILED tests/p3/test_du03_workflow.py::test_music_mix_fade_and_missing_or_corrupt_music_fallback[corrupt]
+8 failed, 34 passed, 1 warning in 145.65s (0:02:25)

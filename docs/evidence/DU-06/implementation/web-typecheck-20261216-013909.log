@@ -1,0 +1,15 @@
+
+> aiclip-web@3.0.0-du06 typecheck
+> tsc --noEmit
+
+src/components/EffectsInspector.tsx(47,97): error TS2322: Type '{ time_us: number; value: number; interpolation: "smoothstep"; }[]' is not assignable to type '{ time_us: number; value: number; interpolation: "linear" | "hold" | "smoothstep"; curve_start: number; curve_end: number; }[]'.
+  Type '{ time_us: number; value: number; interpolation: "smoothstep"; }' is missing the following properties from type '{ time_us: number; value: number; interpolation: "linear" | "hold" | "smoothstep"; curve_start: number; curve_end: number; }': curve_start, curve_end
+src/components/RenderedPreview.tsx(36,56): error TS2339: Property 'timeline_id' does not exist on type '{}'.
+src/components/RenderedPreview.tsx(37,16): error TS2339: Property 'timeline_revision' does not exist on type '{}'.
+src/components/RenderedPreview.tsx(37,74): error TS2339: Property 'artifact_id' does not exist on type '{}'.
+src/components/RenderedPreview.tsx(48,115): error TS2339: Property 'artifact_id' does not exist on type '{}'.
+src/effects.ts(29,7): error TS7053: Element implicitly has an 'any' type because expression of type 'string' can't be used to index type '{ gain: number; }'.
+  No index signature with a parameter of type 'string' was found on type '{ gain: number; }'.
+src/effects.ts(30,53): error TS7053: Element implicitly has an 'any' type because expression of type 'string' can't be used to index type '{ gain: number; }'.
+  No index signature with a parameter of type 'string' was found on type '{ gain: number; }'.
+src/effects.ts(36,14): error TS2339: Property 'opacity' does not exist on type '{ gain: number; }'.

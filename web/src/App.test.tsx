@@ -7,9 +7,9 @@ import type { AppMeta, Asset, Project, Workspace } from "./api/client";
 
 const APP_META: AppMeta = {
   app_name: "AIclip",
-  version: "3.0.0-du03",
+  version: "3.0.0-du05",
   phase: "phase3",
-  du: "DU-03",
+  du: "DU-05",
   release_stage: "skeleton",
   baseline_commit: "7bdbd350568eac7f90bbe74253e5bc8818bc9aea",
   build_commit: "test-build",

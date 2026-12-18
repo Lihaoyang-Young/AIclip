@@ -195,6 +195,177 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/projects/{project_id}/timeline": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Api Timeline */
+        get: operations["api_timeline_api_projects__project_id__timeline_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/projects/{project_id}/timeline/history": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Api Timeline History */
+        get: operations["api_timeline_history_api_projects__project_id__timeline_history_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/projects/{project_id}/commands": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Api Timeline Commands */
+        post: operations["api_timeline_commands_api_projects__project_id__commands_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/effects": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Api Effect Registry */
+        get: operations["api_effect_registry_api_effects_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/projects/{project_id}/command-previews": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Api Command Preview */
+        post: operations["api_command_preview_api_projects__project_id__command_previews_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/projects/{project_id}/preview-jobs": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Api Create Preview */
+        post: operations["api_create_preview_api_projects__project_id__preview_jobs_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/projects/{project_id}/agent-tasks": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Api Create Agent Task */
+        post: operations["api_create_agent_task_api_projects__project_id__agent_tasks_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/projects/{project_id}/authorizations": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Api List Authorizations */
+        get: operations["api_list_authorizations_api_projects__project_id__authorizations_get"];
+        put?: never;
+        /** Api Create Authorization */
+        post: operations["api_create_authorization_api_projects__project_id__authorizations_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/projects/{project_id}/export-jobs": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Api Create Export */
+        post: operations["api_create_export_api_projects__project_id__export_jobs_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/projects/{project_id}/subtitle-recovery-jobs": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Api Recover Subtitles */
+        post: operations["api_recover_subtitles_api_projects__project_id__subtitle_recovery_jobs_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/projects/{project_id}/plans": {
         parameters: {
             query?: never;
@@ -420,6 +591,69 @@ export interface paths {
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
+        /** AddClipCommand */
+        AddClipCommand: {
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            type: "add_clip";
+            /** Track Id */
+            track_id: string;
+            /** Asset Id */
+            asset_id: string;
+            /** Source In */
+            source_in?: number | null;
+            /** Source Out */
+            source_out?: number | null;
+            /** Timeline Start */
+            timeline_start?: number | null;
+            /**
+             * Loop
+             * @default false
+             */
+            loop: boolean;
+        };
+        /**
+         * AgentContext
+         * @description Visible, removable context chips frozen into an Agent task.
+         *
+         *     Server re-reads ownership/stage/revision/object existence and rejects a
+         *     stale or removed reference instead of guessing a replacement.
+         */
+        AgentContext: {
+            /** Project Id */
+            project_id: string;
+            /**
+             * Active Stage
+             * @enum {string}
+             */
+            active_stage: "planning" | "assets" | "editing" | "delivery";
+            /** Timeline Revision */
+            timeline_revision: number;
+            /**
+             * Playhead Us
+             * @default 0
+             */
+            playhead_us: number;
+            /** Selected Clip Ids */
+            selected_clip_ids?: string[];
+            /** Selected Track Id */
+            selected_track_id?: string | null;
+            selected_time_range?: components["schemas"]["TimeRange"] | null;
+            /** Explicit References */
+            explicit_references?: string[];
+        };
+        /** AgentTaskCreateRequest */
+        AgentTaskCreateRequest: {
+            /** Instruction */
+            instruction: string;
+            context: components["schemas"]["AgentContext"];
+            /** Expected Revision */
+            expected_revision: number;
+            /** Idempotency Key */
+            idempotency_key: string;
+        };
         /** ApprovalRequest */
         ApprovalRequest: {
             /**
@@ -596,6 +830,111 @@ export interface components {
              */
             expires_at: string;
         };
+        /** AuthorizationCreateRequest */
+        AuthorizationCreateRequest: {
+            /** Timeline Id */
+            timeline_id: string;
+            /** Expected Revision */
+            expected_revision: number;
+            /** Job Id */
+            job_id: string;
+            /**
+             * Grants
+             * @description 逐字段精确授权；上限为 MAX_CLIPS × 受保护属性全集（41000），覆盖受支持Agent提案可能产生的全部冲突。
+             */
+            grants: components["schemas"]["AuthorizationGrantRequest"][];
+            /** Idempotency Key */
+            idempotency_key: string;
+        };
+        /** AuthorizationGrantRequest */
+        AuthorizationGrantRequest: {
+            /** Clip Id */
+            clip_id: string;
+            /**
+             * Property
+             * @enum {string}
+             */
+            property: "asset_id" | "source_in" | "source_out" | "timeline_start" | "duration_us" | "volume" | "muted" | "text" | "effects.transform.scale" | "keyframes.transform.scale" | "effects.transform.position_x" | "keyframes.transform.position_x" | "effects.transform.position_y" | "keyframes.transform.position_y" | "effects.transform.opacity" | "keyframes.transform.opacity" | "effects.transform.crop_left" | "keyframes.transform.crop_left" | "effects.transform.crop_right" | "keyframes.transform.crop_right" | "effects.transform.crop_top" | "keyframes.transform.crop_top" | "effects.transform.crop_bottom" | "keyframes.transform.crop_bottom" | "effects.volume.gain" | "keyframes.volume.gain" | "effects.fade_in.start_us" | "effects.fade_in.duration_us" | "effects.fade_out.start_us" | "effects.fade_out.duration_us" | "transition" | "audio_gain_policy" | "visual_opacity_policy" | "effective.transform.scale" | "effective.transform.position_x" | "effective.transform.position_y" | "effective.transform.opacity" | "effective.transform.crop_left" | "effective.transform.crop_right" | "effective.transform.crop_top" | "effective.transform.crop_bottom";
+        };
+        /** AuthorizationListResponse */
+        AuthorizationListResponse: {
+            /** Authorizations */
+            authorizations: components["schemas"]["AuthorizationRecord"][];
+        };
+        /** AuthorizationRecord */
+        AuthorizationRecord: {
+            /** Authorization Id */
+            authorization_id: string;
+            /** Project Id */
+            project_id: string;
+            /** Timeline Id */
+            timeline_id: string;
+            /** Job Id */
+            job_id: string;
+            /** Base Revision */
+            base_revision: number;
+            /** Clip Id */
+            clip_id: string;
+            /**
+             * Property
+             * @enum {string}
+             */
+            property: "asset_id" | "source_in" | "source_out" | "timeline_start" | "duration_us" | "volume" | "muted" | "text" | "effects.transform.scale" | "keyframes.transform.scale" | "effects.transform.position_x" | "keyframes.transform.position_x" | "effects.transform.position_y" | "keyframes.transform.position_y" | "effects.transform.opacity" | "keyframes.transform.opacity" | "effects.transform.crop_left" | "keyframes.transform.crop_left" | "effects.transform.crop_right" | "keyframes.transform.crop_right" | "effects.transform.crop_top" | "keyframes.transform.crop_top" | "effects.transform.crop_bottom" | "keyframes.transform.crop_bottom" | "effects.volume.gain" | "keyframes.volume.gain" | "effects.fade_in.start_us" | "effects.fade_in.duration_us" | "effects.fade_out.start_us" | "effects.fade_out.duration_us" | "transition" | "audio_gain_policy" | "visual_opacity_policy" | "effective.transform.scale" | "effective.transform.position_x" | "effective.transform.position_y" | "effective.transform.opacity" | "effective.transform.crop_left" | "effective.transform.crop_right" | "effective.transform.crop_top" | "effective.transform.crop_bottom";
+            /** Old Value */
+            old_value: unknown;
+            /** New Value */
+            new_value: unknown;
+            /** Old Digest */
+            old_digest: string;
+            /** New Digest */
+            new_digest: string;
+            /** Candidate Fingerprint */
+            candidate_fingerprint: string;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "active" | "consumed" | "invalidated";
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /** Consumed At */
+            consumed_at?: string | null;
+            /** Consumed Revision */
+            consumed_revision?: number | null;
+            /** Transaction Id */
+            transaction_id?: string | null;
+        };
+        /** AuthorizationResponse */
+        AuthorizationResponse: {
+            project: components["schemas"]["ProjectResponse"];
+            timeline: components["schemas"]["Timeline"];
+            timeline_ref: components["schemas"]["PlanRefResponse"];
+            /** Transaction Id */
+            transaction_id: string;
+            /** New Revision */
+            new_revision: number;
+            /** Authorizations */
+            authorizations: components["schemas"]["AuthorizationRecord"][];
+            job: components["schemas"]["JobResponse"];
+            /** Created */
+            created: boolean;
+        };
+        /** Canvas */
+        Canvas: {
+            /**
+             * Width
+             * @default 1280
+             */
+            width: number;
+            /**
+             * Height
+             * @default 720
+             */
+            height: number;
+        };
         /** ChecklistItem */
         ChecklistItem: {
             /** Id */
@@ -625,6 +964,10 @@ export interface components {
             retryable: boolean;
             /** Trace Id */
             trace_id: string;
+            /** Details */
+            details?: {
+                [key: string]: unknown;
+            } | null;
             /** Current Revision */
             current_revision: number;
         };
@@ -671,6 +1014,45 @@ export interface components {
             /** Fallback */
             fallback: string;
         };
+        /** CurvePoint */
+        CurvePoint: {
+            /** Time Us */
+            time_us: number;
+            /** Value */
+            value: number;
+            /**
+             * Interpolation
+             * @default linear
+             * @enum {string}
+             */
+            interpolation: "linear" | "hold" | "smoothstep";
+            /**
+             * Curve Start
+             * @default 0
+             */
+            curve_start: number;
+            /**
+             * Curve End
+             * @default 1
+             */
+            curve_end: number;
+        };
+        /** DeleteClipCommand */
+        DeleteClipCommand: {
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            type: "delete_clip";
+            /** Clip Id */
+            clip_id: string;
+            /**
+             * Link Mode
+             * @default linked
+             * @enum {string}
+             */
+            link_mode: "linked" | "current";
+        };
         /** EditClipResponse */
         EditClipResponse: {
             /** Source Id */
@@ -699,6 +1081,98 @@ export interface components {
             /** Asset Bindings */
             asset_bindings: components["schemas"]["AssetBindingResponse"][];
         };
+        /** Effect */
+        Effect: {
+            /**
+             * Registry Id
+             * @enum {string}
+             */
+            registry_id: "transform" | "volume" | "fade_in" | "fade_out";
+            /**
+             * Version
+             * @default 1
+             * @constant
+             */
+            version: 1;
+            /**
+             * Params
+             * @description Validated against the Registry schema selected by registry_id; unknown keys forbidden.
+             */
+            params?: {
+                [key: string]: unknown;
+            } | {
+                /**
+                 * Scale
+                 * @default 1
+                 */
+                scale: number;
+                /**
+                 * Position X
+                 * @default 0
+                 */
+                position_x: number;
+                /**
+                 * Position Y
+                 * @default 0
+                 */
+                position_y: number;
+                /**
+                 * Opacity
+                 * @default 1
+                 */
+                opacity: number;
+                /**
+                 * Crop Left
+                 * @default 0
+                 */
+                crop_left: number;
+                /**
+                 * Crop Right
+                 * @default 0
+                 */
+                crop_right: number;
+                /**
+                 * Crop Top
+                 * @default 0
+                 */
+                crop_top: number;
+                /**
+                 * Crop Bottom
+                 * @default 0
+                 */
+                crop_bottom: number;
+            } | {
+                /**
+                 * Gain
+                 * @default 1
+                 */
+                gain: number;
+            } | {
+                /**
+                 * Start Us
+                 * @default 0
+                 */
+                start_us: number;
+                /**
+                 * Duration Us
+                 * @default 1000000
+                 */
+                duration_us: number;
+            } | {
+                /**
+                 * Start Us
+                 * @default 0
+                 */
+                start_us: number;
+                /**
+                 * Duration Us
+                 * @default 1000000
+                 */
+                duration_us: number;
+            };
+            /** Keyframes */
+            keyframes?: components["schemas"]["Keyframe"][];
+        };
         /** ErrorResponse */
         ErrorResponse: {
             /** Code */
@@ -709,6 +1183,10 @@ export interface components {
             retryable: boolean;
             /** Trace Id */
             trace_id: string;
+            /** Details */
+            details?: {
+                [key: string]: unknown;
+            } | null;
         };
         /**
          * HealthResponse
@@ -789,6 +1267,31 @@ export interface components {
             expected_revision: number;
             /** Idempotency Key */
             idempotency_key: string;
+        };
+        /** Keyframe */
+        Keyframe: {
+            /** Time Us */
+            time_us: number;
+            /** Value */
+            value: number;
+            /**
+             * Interpolation
+             * @default linear
+             * @enum {string}
+             */
+            interpolation: "linear" | "hold" | "smoothstep";
+            /**
+             * Curve Start
+             * @default 0
+             */
+            curve_start: number;
+            /**
+             * Curve End
+             * @default 1
+             */
+            curve_end: number;
+            /** Property */
+            property: string;
         };
         /** LoginRequest */
         LoginRequest: {
@@ -984,6 +1487,24 @@ export interface components {
             /** Stages */
             stages: components["schemas"]["StageInfo"][];
         };
+        /** MoveClipCommand */
+        MoveClipCommand: {
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            type: "move_clip";
+            /** Clip Id */
+            clip_id: string;
+            /** Timeline Start */
+            timeline_start: number;
+            /**
+             * Link Mode
+             * @default linked
+             * @enum {string}
+             */
+            link_mode: "linked" | "current";
+        };
         /** PlanCommand */
         PlanCommand: {
             /**
@@ -1074,6 +1595,10 @@ export interface components {
             retryable: boolean;
             /** Trace Id */
             trace_id: string;
+            /** Details */
+            details?: {
+                [key: string]: unknown;
+            } | null;
             /** Current Revision */
             current_revision?: number | null;
         };
@@ -1153,12 +1678,60 @@ export interface components {
              */
             updated_at: string;
         };
+        /** Rational */
+        Rational: {
+            /** Num */
+            num: number;
+            /** Den */
+            den: number;
+        };
+        /** RedoCommand */
+        RedoCommand: {
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            type: "redo";
+        };
         /** RegisterRequest */
         RegisterRequest: {
             /** Username */
             username: string;
             /** Password */
             password: string;
+        };
+        /**
+         * RegistryResponse
+         * @description Registry payload carries complete JSON Schemas, not a parallel UI list.
+         */
+        RegistryResponse: {
+            /** Version */
+            version: string;
+            /** Effects */
+            effects: {
+                [key: string]: unknown;
+            }[];
+            /** Transitions */
+            transitions: {
+                [key: string]: unknown;
+            }[];
+            /** Interpolations */
+            interpolations: ("linear" | "hold" | "smoothstep")[];
+        };
+        /** RemoveEffectCommand */
+        RemoveEffectCommand: {
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            type: "remove_effect";
+            /** Clip Id */
+            clip_id: string;
+            /**
+             * Registry Id
+             * @enum {string}
+             */
+            registry_id: "transform" | "volume" | "fade_in" | "fade_out";
         };
         /** RenderOptionsRequest */
         RenderOptionsRequest: {
@@ -1180,6 +1753,40 @@ export interface components {
             /** Music Asset Id */
             music_asset_id?: string | null;
         };
+        /** ReorderClipCommand */
+        ReorderClipCommand: {
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            type: "reorder_clip";
+            /** Clip Id */
+            clip_id: string;
+            /** Target Index */
+            target_index: number;
+        };
+        /** ReplaceClipCommand */
+        ReplaceClipCommand: {
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            type: "replace_clip";
+            /** Clip Id */
+            clip_id: string;
+            /** Asset Id */
+            asset_id: string;
+            /** Source In */
+            source_in?: number | null;
+            /** Source Out */
+            source_out?: number | null;
+            /**
+             * Link Mode
+             * @default linked
+             * @enum {string}
+             */
+            link_mode: "linked" | "current";
+        };
         /** ScriptBlock */
         ScriptBlock: {
             /** Id */
@@ -1188,6 +1795,77 @@ export interface components {
             text: string;
             /** Shot Ids */
             shot_ids: string[];
+        };
+        /** SetAudioCommand */
+        SetAudioCommand: {
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            type: "set_audio";
+            /** Clip Id */
+            clip_id: string;
+            /** Volume */
+            volume?: number | null;
+            /** Muted */
+            muted?: boolean | null;
+        };
+        /** SetEffectCommand */
+        SetEffectCommand: {
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            type: "set_effect";
+            /** Clip Id */
+            clip_id: string;
+            effect: components["schemas"]["Effect"];
+        };
+        /** SetKeyframesCommand */
+        SetKeyframesCommand: {
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            type: "set_keyframes";
+            /** Clip Id */
+            clip_id: string;
+            /**
+             * Registry Id
+             * @enum {string}
+             */
+            registry_id: "transform" | "volume";
+            /** Property */
+            property: string;
+            /** Keyframes */
+            keyframes: components["schemas"]["CurvePoint"][];
+        };
+        /** SetTransitionCommand */
+        SetTransitionCommand: {
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            type: "set_transition";
+            /** Clip Id */
+            clip_id: string;
+            /** To Clip Id */
+            to_clip_id?: string | null;
+            /**
+             * Transition Type
+             * @enum {string}
+             */
+            transition_type: "hard_cut" | "fade_in" | "fade_out" | "fade_black" | "cross_dissolve";
+            /** Duration Us */
+            duration_us: number;
+            /** Start Us */
+            start_us?: number | null;
+            /**
+             * Ripple Mode
+             * @default linked
+             * @enum {string}
+             */
+            ripple_mode: "linked" | "all_downstream";
         };
         /** ShootingPlan */
         ShootingPlan: {
@@ -1252,6 +1930,18 @@ export interface components {
             /** End Us */
             end_us: number;
         };
+        /** SourceReference */
+        SourceReference: {
+            /** Asset Id */
+            asset_id: string;
+            /** Content Hash */
+            content_hash: string;
+            /**
+             * Media Type
+             * @enum {string}
+             */
+            media_type: "video" | "audio";
+        };
         /**
          * StageInfo
          * @description 四阶段导航项。status="planned" 表示本 DU 仅提供导航契约。
@@ -1270,6 +1960,22 @@ export interface components {
              */
             status: "planned";
         };
+        /** SubtitleCommand */
+        SubtitleCommand: {
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            type: "subtitle";
+            /** Clip Id */
+            clip_id?: string | null;
+            /** Text */
+            text: string;
+            /** Timeline Start */
+            timeline_start?: number | null;
+            /** Timeline End */
+            timeline_end?: number | null;
+        };
         /** Target */
         Target: {
             /**
@@ -1279,6 +1985,328 @@ export interface components {
             kind: "plan" | "script" | "shot" | "checklist";
             /** Id */
             id: string;
+        };
+        /** TimeRange */
+        TimeRange: {
+            /** Start Us */
+            start_us: number;
+            /** End Us */
+            end_us: number;
+        };
+        /** Timeline */
+        Timeline: {
+            /**
+             * Schema Version
+             * @default 1
+             * @constant
+             */
+            schema_version: 1;
+            /** Id */
+            id: string;
+            /** Project Id */
+            project_id: string;
+            /** Revision */
+            revision: number;
+            /**
+             * Timebase
+             * @default 1000000
+             * @constant
+             */
+            timebase: 1000000;
+            fps?: components["schemas"]["Rational"];
+            canvas?: components["schemas"]["Canvas"];
+            /**
+             * Audio Sample Rate
+             * @default 48000
+             */
+            audio_sample_rate: number;
+            /** Tracks */
+            tracks: components["schemas"]["TimelineTrack"][];
+            /** Transitions */
+            transitions?: components["schemas"]["Transition"][];
+            /**
+             * Duration Us
+             * @default 0
+             */
+            duration_us: number;
+            /** Metadata */
+            metadata?: {
+                [key: string]: unknown;
+            };
+        };
+        /** TimelineChange */
+        TimelineChange: {
+            /** Command */
+            command: string;
+            /** Clip Ids */
+            clip_ids: string[];
+            /** Summary */
+            summary: string;
+            /** Time Changes */
+            time_changes?: {
+                [key: string]: unknown;
+            }[];
+            /** Property Changes */
+            property_changes?: {
+                [key: string]: unknown;
+            }[];
+        };
+        /** TimelineClip */
+        TimelineClip: {
+            /** Id */
+            id: string;
+            /** Asset Id */
+            asset_id?: string | null;
+            /** Track Id */
+            track_id: string;
+            /** Source In */
+            source_in: number;
+            /** Source Out */
+            source_out: number;
+            /** Timeline Start */
+            timeline_start: number;
+            /** Duration Us */
+            duration_us: number;
+            playback_rate?: components["schemas"]["Rational"];
+            /** Effects */
+            effects?: components["schemas"]["Effect"][];
+            /** Linked Group Id */
+            linked_group_id?: string | null;
+            /** Protected Properties */
+            protected_properties?: string[];
+            /**
+             * Locked
+             * @default false
+             */
+            locked: boolean;
+            /**
+             * Reason
+             * @default
+             */
+            reason: string;
+            source?: components["schemas"]["SourceReference"] | null;
+            /**
+             * Provenance
+             * @default user
+             * @enum {string}
+             */
+            provenance: "legacy_edit_plan" | "asr" | "user";
+            /** Text */
+            text?: string | null;
+            /**
+             * Volume
+             * @default 1
+             */
+            volume: number;
+            /**
+             * Muted
+             * @default false
+             */
+            muted: boolean;
+            /**
+             * Loop
+             * @default false
+             */
+            loop: boolean;
+        };
+        /** TimelineCommandPreview */
+        TimelineCommandPreview: {
+            /** Base Revision */
+            base_revision: number;
+            timeline: components["schemas"]["Timeline"];
+            /** Changes */
+            changes: components["schemas"]["TimelineChange"][];
+        };
+        /** TimelineCommandRequest */
+        TimelineCommandRequest: {
+            /** Timeline Id */
+            timeline_id: string;
+            /** Expected Revision */
+            expected_revision: number;
+            /** Idempotency Key */
+            idempotency_key: string;
+            /** Commands */
+            commands: (components["schemas"]["TrimClipCommand"] | components["schemas"]["MoveClipCommand"] | components["schemas"]["ReorderClipCommand"] | components["schemas"]["DeleteClipCommand"] | components["schemas"]["ReplaceClipCommand"] | components["schemas"]["AddClipCommand"] | components["schemas"]["SubtitleCommand"] | components["schemas"]["SetAudioCommand"] | components["schemas"]["SetEffectCommand"] | components["schemas"]["RemoveEffectCommand"] | components["schemas"]["SetKeyframesCommand"] | components["schemas"]["SetTransitionCommand"] | components["schemas"]["UndoCommand"] | components["schemas"]["RedoCommand"])[];
+            context?: components["schemas"]["AgentContext"] | null;
+            /** Authorization Refs */
+            authorization_refs?: string[];
+        };
+        /** TimelineCommandResponse */
+        TimelineCommandResponse: {
+            /** Transaction Id */
+            transaction_id: string;
+            /** Timeline Id */
+            timeline_id: string;
+            /** New Revision */
+            new_revision: number;
+            /** Project Revision */
+            project_revision: number;
+            /** Changes */
+            changes: components["schemas"]["TimelineChange"][];
+            /** Notices */
+            notices: string[];
+            timeline: components["schemas"]["Timeline"];
+            history?: components["schemas"]["TimelineHistoryResponse"] | null;
+        };
+        /** TimelineEnvelope */
+        TimelineEnvelope: {
+            timeline: components["schemas"]["Timeline"];
+            /** Project Revision */
+            project_revision: number;
+            /**
+             * Migrated
+             * @default false
+             */
+            migrated: boolean;
+            history?: components["schemas"]["TimelineHistoryResponse"] | null;
+        };
+        /**
+         * TimelineErrorResponse
+         * @description Some Timeline conflicts report a revision; locks/idempotency do not.
+         */
+        TimelineErrorResponse: {
+            /** Code */
+            code: string;
+            /** Message */
+            message: string;
+            /** Retryable */
+            retryable: boolean;
+            /** Trace Id */
+            trace_id: string;
+            /** Details */
+            details?: {
+                [key: string]: unknown;
+            } | null;
+            /** Current Revision */
+            current_revision?: number | null;
+        };
+        /** TimelineExportRequest */
+        TimelineExportRequest: {
+            /** Timeline Id */
+            timeline_id: string;
+            /** Expected Revision */
+            expected_revision: number;
+            /** Idempotency Key */
+            idempotency_key: string;
+        };
+        /** TimelineHistoryEntry */
+        TimelineHistoryEntry: {
+            /** Transaction Id */
+            transaction_id: string;
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "manual" | "agent" | "undo" | "redo" | "recovery";
+            /** Actor Id */
+            actor_id: string;
+            /**
+             * Summary
+             * @default
+             */
+            summary: string;
+            /** Commands */
+            commands?: string[];
+            /** Revision Before */
+            revision_before: number;
+            /** Revision After */
+            revision_after: number;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+        };
+        /** TimelineHistoryResponse */
+        TimelineHistoryResponse: {
+            /** Timeline Id */
+            timeline_id: string;
+            /** Revision */
+            revision: number;
+            /** Can Undo */
+            can_undo: boolean;
+            /** Can Redo */
+            can_redo: boolean;
+            /** Undo Stack */
+            undo_stack?: components["schemas"]["TimelineHistoryEntry"][];
+            /** Redo Stack */
+            redo_stack?: components["schemas"]["TimelineHistoryEntry"][];
+            /** Transactions */
+            transactions?: components["schemas"]["TimelineHistoryEntry"][];
+        };
+        /** TimelineTrack */
+        TimelineTrack: {
+            /** Id */
+            id: string;
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "video" | "audio" | "subtitle";
+            /**
+             * Role
+             * @enum {string}
+             */
+            role: "video" | "original" | "music" | "subtitle";
+            /** Name */
+            name: string;
+            /**
+             * Z Order
+             * @default 0
+             */
+            z_order: number;
+            /** Clips */
+            clips?: components["schemas"]["TimelineClip"][];
+        };
+        /** Transition */
+        Transition: {
+            /** Id */
+            id: string;
+            /** From Clip Id */
+            from_clip_id: string;
+            /** To Clip Id */
+            to_clip_id: string;
+            /**
+             * Type
+             * @enum {string}
+             */
+            type: "hard_cut" | "fade_black" | "cross_dissolve";
+            /** Duration Us */
+            duration_us: number;
+            /** Parameters */
+            parameters?: {
+                [key: string]: unknown;
+            };
+        };
+        /** TrimClipCommand */
+        TrimClipCommand: {
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            type: "trim_clip";
+            /** Clip Id */
+            clip_id: string;
+            /** Source In */
+            source_in?: number | null;
+            /** Source Out */
+            source_out?: number | null;
+            /** Timeline End Us */
+            timeline_end_us?: number | null;
+            /**
+             * Link Mode
+             * @default linked
+             * @enum {string}
+             */
+            link_mode: "linked" | "current";
+        };
+        /** UndoCommand */
+        UndoCommand: {
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            type: "undo";
         };
         /** UserResponse */
         UserResponse: {
@@ -1335,8 +2363,13 @@ export interface components {
             edit_plan?: components["schemas"]["EditPlanResponse"] | null;
             creation_plan_ref?: components["schemas"]["PlanRefResponse"] | null;
             edit_plan_ref?: components["schemas"]["PlanRefResponse"] | null;
+            timeline?: components["schemas"]["Timeline"] | null;
+            timeline_ref?: components["schemas"]["PlanRefResponse"] | null;
             /** Last Success Artifact Id */
             last_success_artifact_id?: string | null;
+            effect_registry?: components["schemas"]["RegistryResponse"];
+            /** Preview Artifacts */
+            preview_artifacts?: components["schemas"]["ArtifactResponse"][];
         };
     };
     responses: never;
@@ -2270,6 +3303,7 @@ export interface operations {
         parameters: {
             query?: {
                 download?: boolean;
+                proxy?: boolean;
             };
             header?: never;
             path: {
@@ -2394,6 +3428,931 @@ export interface operations {
             };
             /** @description Conflict */
             409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unprocessable Content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Too Many Requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    api_timeline_api_projects__project_id__timeline_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                project_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TimelineEnvelope"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TimelineErrorResponse"];
+                };
+            };
+            /** @description Request Entity Too Large */
+            413: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unprocessable Content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Too Many Requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    api_timeline_history_api_projects__project_id__timeline_history_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                project_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TimelineHistoryResponse"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TimelineErrorResponse"];
+                };
+            };
+            /** @description Request Entity Too Large */
+            413: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unprocessable Content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Too Many Requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    api_timeline_commands_api_projects__project_id__commands_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                project_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TimelineCommandRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TimelineCommandResponse"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TimelineErrorResponse"];
+                };
+            };
+            /** @description Request Entity Too Large */
+            413: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unprocessable Content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Too Many Requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    api_effect_registry_api_effects_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RegistryResponse"];
+                };
+            };
+        };
+    };
+    api_command_preview_api_projects__project_id__command_previews_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                project_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TimelineCommandRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TimelineCommandPreview"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TimelineErrorResponse"];
+                };
+            };
+            /** @description Request Entity Too Large */
+            413: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unprocessable Content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Too Many Requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    api_create_preview_api_projects__project_id__preview_jobs_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                project_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TimelineExportRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["JobCreateResponse"];
+                };
+            };
+            /** @description Successful Response */
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["JobCreateResponse"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TimelineErrorResponse"];
+                };
+            };
+            /** @description Request Entity Too Large */
+            413: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unprocessable Content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Too Many Requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    api_create_agent_task_api_projects__project_id__agent_tasks_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                project_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AgentTaskCreateRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["JobCreateResponse"];
+                };
+            };
+            /** @description Successful Response */
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["JobCreateResponse"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unprocessable Content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Too Many Requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    api_list_authorizations_api_projects__project_id__authorizations_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                project_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AuthorizationListResponse"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unprocessable Content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Too Many Requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    api_create_authorization_api_projects__project_id__authorizations_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                project_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AuthorizationCreateRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AuthorizationResponse"];
+                };
+            };
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AuthorizationResponse"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TimelineErrorResponse"];
+                };
+            };
+            /** @description Request Entity Too Large */
+            413: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unprocessable Content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Too Many Requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    api_create_export_api_projects__project_id__export_jobs_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                project_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TimelineExportRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["JobCreateResponse"];
+                };
+            };
+            /** @description Successful Response */
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["JobCreateResponse"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TimelineErrorResponse"];
+                };
+            };
+            /** @description Request Entity Too Large */
+            413: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unprocessable Content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Too Many Requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    api_recover_subtitles_api_projects__project_id__subtitle_recovery_jobs_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                project_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TimelineExportRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["JobCreateResponse"];
+                };
+            };
+            /** @description Successful Response */
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["JobCreateResponse"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TimelineErrorResponse"];
+                };
+            };
+            /** @description Request Entity Too Large */
+            413: {
                 headers: {
                     [name: string]: unknown;
                 };

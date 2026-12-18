@@ -1,0 +1,33 @@
+
+> aiclip-web@3.0.0-du06 test:e2e
+> playwright test du01.spec.ts --grep four-stage --repeat-each=20 --output=../docs/evidence/DU-06/recovery-20261216/e2e-navigation-twenty
+
+[WebServer] INFO:     Started server process [10836]
+[WebServer] INFO:     Waiting for application startup.
+[WebServer] INFO:     Application startup complete.
+[WebServer] INFO:     Uvicorn running on http://127.0.0.1:18602 (Press CTRL+C to quit)
+
+Running 20 tests using 1 worker
+
+  ok  1 e2e\du01.spec.ts:21:1 › four-stage navigation and project deep-link refresh stay usable (3.8s)
+  ok  2 e2e\du01.spec.ts:21:1 › four-stage navigation and project deep-link refresh stay usable (3.2s)
+  ok  3 e2e\du01.spec.ts:21:1 › four-stage navigation and project deep-link refresh stay usable (3.1s)
+  ok  4 e2e\du01.spec.ts:21:1 › four-stage navigation and project deep-link refresh stay usable (3.3s)
+  ok  5 e2e\du01.spec.ts:21:1 › four-stage navigation and project deep-link refresh stay usable (3.2s)
+  ok  6 e2e\du01.spec.ts:21:1 › four-stage navigation and project deep-link refresh stay usable (3.3s)
+  ok  7 e2e\du01.spec.ts:21:1 › four-stage navigation and project deep-link refresh stay usable (3.5s)
+  ok  8 e2e\du01.spec.ts:21:1 › four-stage navigation and project deep-link refresh stay usable (3.6s)
+  ok  9 e2e\du01.spec.ts:21:1 › four-stage navigation and project deep-link refresh stay usable (3.5s)
+  ok 10 e2e\du01.spec.ts:21:1 › four-stage navigation and project deep-link refresh stay usable (3.5s)
+  ok 11 e2e\du01.spec.ts:21:1 › four-stage navigation and project deep-link refresh stay usable (3.3s)
+  ok 12 e2e\du01.spec.ts:21:1 › four-stage navigation and project deep-link refresh stay usable (3.3s)
+  ok 13 e2e\du01.spec.ts:21:1 › four-stage navigation and project deep-link refresh stay usable (3.2s)
+  ok 14 e2e\du01.spec.ts:21:1 › four-stage navigation and project deep-link refresh stay usable (3.6s)
+  ok 15 e2e\du01.spec.ts:21:1 › four-stage navigation and project deep-link refresh stay usable (3.6s)
+  ok 16 e2e\du01.spec.ts:21:1 › four-stage navigation and project deep-link refresh stay usable (3.2s)
+  ok 17 e2e\du01.spec.ts:21:1 › four-stage navigation and project deep-link refresh stay usable (3.0s)
+  ok 18 e2e\du01.spec.ts:21:1 › four-stage navigation and project deep-link refresh stay usable (3.1s)
+  ok 19 e2e\du01.spec.ts:21:1 › four-stage navigation and project deep-link refresh stay usable (3.2s)
+  ok 20 e2e\du01.spec.ts:21:1 › four-stage navigation and project deep-link refresh stay usable (3.5s)
+
+  20 passed (1.9m)

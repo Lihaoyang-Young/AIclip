@@ -1,0 +1,568 @@
+{
+  "timeline": {
+    "schema_version": 1,
+    "id": "timeline-71844ef3e5144e399add2765",
+    "project_id": "ee6c14fe-f961-4f06-be67-11525088ab1f",
+    "revision": 4,
+    "timebase": 1000000,
+    "fps": {
+      "num": 30,
+      "den": 1
+    },
+    "canvas": {
+      "width": 1280,
+      "height": 720
+    },
+    "audio_sample_rate": 48000,
+    "tracks": [
+      {
+        "id": "video-v1",
+        "kind": "video",
+        "role": "video",
+        "name": "视频 V1",
+        "z_order": 0,
+        "clips": [
+          {
+            "id": "clip-686c0d03000a47f8a117caa7",
+            "asset_id": "b7d912e318b94453b0d414d3f57dbb51",
+            "track_id": "video-v1",
+            "source_in": 0,
+            "source_out": 5000000,
+            "timeline_start": 0,
+            "duration_us": 5000000,
+            "playback_rate": {
+              "num": 1,
+              "den": 1
+            },
+            "effects": [
+              {
+                "registry_id": "transform",
+                "version": 1,
+                "params": {
+                  "scale": 1.0,
+                  "opacity": 1.0
+                },
+                "keyframes": [
+                  {
+                    "time_us": 0,
+                    "value": 1.0,
+                    "interpolation": "linear",
+                    "curve_start": 0.0,
+                    "curve_end": 1.0,
+                    "property": "scale"
+                  },
+                  {
+                    "time_us": 2500000,
+                    "value": 1.1,
+                    "interpolation": "linear",
+                    "curve_start": 0.0,
+                    "curve_end": 1.0,
+                    "property": "scale"
+                  },
+                  {
+                    "time_us": 5000000,
+                    "value": 1.2,
+                    "interpolation": "linear",
+                    "curve_start": 0.0,
+                    "curve_end": 1.0,
+                    "property": "scale"
+                  }
+                ]
+              }
+            ],
+            "linked_group_id": "link-460bcc5c62144a0f973f7ca5",
+            "protected_properties": [],
+            "locked": false,
+            "reason": "",
+            "source": {
+              "asset_id": "b7d912e318b94453b0d414d3f57dbb51",
+              "content_hash": "19276e5d2c9489659f3148d3966fb3528d3521877c29e4d8bfc41f7372eede09",
+              "media_type": "video"
+            },
+            "provenance": "user",
+            "text": null,
+            "volume": 1.0,
+            "muted": false,
+            "loop": false
+          },
+          {
+            "id": "clip-3692390ac5414a9a8076f804",
+            "asset_id": "46d1546332384b9cbd1e0f5c8a45dea0",
+            "track_id": "video-v1",
+            "source_in": 0,
+            "source_out": 6000000,
+            "timeline_start": 4000000,
+            "duration_us": 6000000,
+            "playback_rate": {
+              "num": 1,
+              "den": 1
+            },
+            "effects": [
+              {
+                "registry_id": "transform",
+                "version": 1,
+                "params": {},
+                "keyframes": [
+                  {
+                    "time_us": 0,
+                    "value": 1.0,
+                    "interpolation": "linear",
+                    "curve_start": 0.0,
+                    "curve_end": 1.0,
+                    "property": "opacity"
+                  },
+                  {
+                    "time_us": 3000000,
+                    "value": 0.5,
+                    "interpolation": "linear",
+                    "curve_start": 0.0,
+                    "curve_end": 1.0,
+                    "property": "opacity"
+                  },
+                  {
+                    "time_us": 6000000,
+                    "value": 1.0,
+                    "interpolation": "linear",
+                    "curve_start": 0.0,
+                    "curve_end": 1.0,
+                    "property": "opacity"
+                  }
+                ]
+              }
+            ],
+            "linked_group_id": "link-6db6739ca5d0448c98512b51",
+            "protected_properties": [],
+            "locked": false,
+            "reason": "",
+            "source": {
+              "asset_id": "46d1546332384b9cbd1e0f5c8a45dea0",
+              "content_hash": "3a189b0c8d4a8a91e99b806c532eac033d84b42508c3dccba0aab1cc4394c230",
+              "media_type": "video"
+            },
+            "provenance": "user",
+            "text": null,
+            "volume": 1.0,
+            "muted": false,
+            "loop": false
+          }
+        ]
+      },
+      {
+        "id": "audio-original",
+        "kind": "audio",
+        "role": "original",
+        "name": "原声 A1",
+        "z_order": 0,
+        "clips": [
+          {
+            "id": "clip-1576dc1b52684c9281818d66",
+            "asset_id": "b7d912e318b94453b0d414d3f57dbb51",
+            "track_id": "audio-original",
+            "source_in": 0,
+            "source_out": 5000000,
+            "timeline_start": 0,
+            "duration_us": 5000000,
+            "playback_rate": {
+              "num": 1,
+              "den": 1
+            },
+            "effects": [],
+            "linked_group_id": "link-460bcc5c62144a0f973f7ca5",
+            "protected_properties": [],
+            "locked": false,
+            "reason": "",
+            "source": {
+              "asset_id": "b7d912e318b94453b0d414d3f57dbb51",
+              "content_hash": "19276e5d2c9489659f3148d3966fb3528d3521877c29e4d8bfc41f7372eede09",
+              "media_type": "video"
+            },
+            "provenance": "user",
+            "text": null,
+            "volume": 1.0,
+            "muted": false,
+            "loop": false
+          },
+          {
+            "id": "clip-ddec45ec3c474ccb91edfb70",
+            "asset_id": "46d1546332384b9cbd1e0f5c8a45dea0",
+            "track_id": "audio-original",
+            "source_in": 0,
+            "source_out": 6000000,
+            "timeline_start": 4000000,
+            "duration_us": 6000000,
+            "playback_rate": {
+              "num": 1,
+              "den": 1
+            },
+            "effects": [],
+            "linked_group_id": "link-6db6739ca5d0448c98512b51",
+            "protected_properties": [],
+            "locked": false,
+            "reason": "",
+            "source": {
+              "asset_id": "46d1546332384b9cbd1e0f5c8a45dea0",
+              "content_hash": "3a189b0c8d4a8a91e99b806c532eac033d84b42508c3dccba0aab1cc4394c230",
+              "media_type": "video"
+            },
+            "provenance": "user",
+            "text": null,
+            "volume": 1.0,
+            "muted": false,
+            "loop": false
+          }
+        ]
+      },
+      {
+        "id": "audio-music",
+        "kind": "audio",
+        "role": "music",
+        "name": "音乐 M1",
+        "z_order": 1,
+        "clips": []
+      },
+      {
+        "id": "subtitle-s1",
+        "kind": "subtitle",
+        "role": "subtitle",
+        "name": "字幕 S1",
+        "z_order": 0,
+        "clips": []
+      }
+    ],
+    "transitions": [
+      {
+        "id": "transition-92283ecb77498b48cdb2b45b",
+        "from_clip_id": "clip-686c0d03000a47f8a117caa7",
+        "to_clip_id": "clip-3692390ac5414a9a8076f804",
+        "type": "cross_dissolve",
+        "duration_us": 1000000,
+        "parameters": {}
+      }
+    ],
+    "duration_us": 10000000,
+    "metadata": {
+      "last_actor_id": "agent:job:520e21d50c7a4377953e04362ca67378",
+      "last_command_count": 4,
+      "origin": "user"
+    }
+  },
+  "ffprobe": {
+    "streams": [
+      {
+        "index": 0,
+        "codec_name": "aac",
+        "codec_long_name": "AAC (Advanced Audio Coding)",
+        "profile": "LC",
+        "codec_type": "audio",
+        "codec_tag_string": "mp4a",
+        "codec_tag": "0x6134706d",
+        "mime_codec_string": "mp4a.40.2",
+        "sample_fmt": "fltp",
+        "sample_rate": "48000",
+        "channels": 2,
+        "channel_layout": "stereo",
+        "bits_per_sample": 0,
+        "initial_padding": 1024,
+        "id": "0x1",
+        "r_frame_rate": "0/0",
+        "avg_frame_rate": "0/0",
+        "time_base": "1/48000",
+        "start_pts": 0,
+        "start_time": "0.000000",
+        "duration_ts": 480000,
+        "duration": "10.000000",
+        "bit_rate": "189265",
+        "nb_frames": "470",
+        "nb_read_frames": "469",
+        "extradata_size": 5,
+        "disposition": {
+          "default": 1,
+          "dub": 0,
+          "original": 0,
+          "comment": 0,
+          "lyrics": 0,
+          "karaoke": 0,
+          "forced": 0,
+          "hearing_impaired": 0,
+          "visual_impaired": 0,
+          "clean_effects": 0,
+          "attached_pic": 0,
+          "timed_thumbnails": 0,
+          "non_diegetic": 0,
+          "captions": 0,
+          "descriptions": 0,
+          "metadata": 0,
+          "dependent": 0,
+          "still_image": 0,
+          "multilayer": 0
+        },
+        "tags": {
+          "language": "und",
+          "handler_name": "SoundHandler"
+        }
+      },
+      {
+        "index": 1,
+        "codec_name": "h264",
+        "codec_long_name": "H.264 / AVC / MPEG-4 AVC / MPEG-4 part 10",
+        "profile": "High",
+        "level": 31,
+        "codec_type": "video",
+        "codec_tag_string": "avc1",
+        "codec_tag": "0x31637661",
+        "mime_codec_string": "avc1.64001f",
+        "width": 1280,
+        "height": 720,
+        "coded_width": 1280,
+        "coded_height": 720,
+        "has_b_frames": 0,
+        "sample_aspect_ratio": "1:1",
+        "display_aspect_ratio": "16:9",
+        "pix_fmt": "yuv420p",
+        "chroma_location": "left",
+        "field_order": "progressive",
+        "refs": 1,
+        "is_avc": "true",
+        "nal_length_size": "4",
+        "id": "0x2",
+        "r_frame_rate": "30/1",
+        "avg_frame_rate": "30/1",
+        "time_base": "1/30000",
+        "start_pts": 0,
+        "start_time": "0.000000",
+        "duration_ts": 300000,
+        "duration": "10.000000",
+        "bit_rate": "34140",
+        "bits_per_raw_sample": "8",
+        "nb_frames": "300",
+        "nb_read_frames": "300",
+        "extradata_size": 44,
+        "disposition": {
+          "default": 1,
+          "dub": 0,
+          "original": 0,
+          "comment": 0,
+          "lyrics": 0,
+          "karaoke": 0,
+          "forced": 0,
+          "hearing_impaired": 0,
+          "visual_impaired": 0,
+          "clean_effects": 0,
+          "attached_pic": 0,
+          "timed_thumbnails": 0,
+          "non_diegetic": 0,
+          "captions": 0,
+          "descriptions": 0,
+          "metadata": 0,
+          "dependent": 0,
+          "still_image": 0,
+          "multilayer": 0
+        },
+        "tags": {
+          "language": "und",
+          "handler_name": "VideoHandler",
+          "encoder": "Lavc63.2.100 libx264"
+        }
+      }
+    ],
+    "format": {
+      "filename": "C:\\Users\\lpp\\AppData\\Local\\Temp\\pytest-of-lpp\\pytest-350\\test_du06_vertical_cross_disso0\\final.mp4",
+      "nb_streams": 2,
+      "nb_programs": 0,
+      "nb_stream_groups": 0,
+      "format_name": "mov,mp4,m4a,3gp,3g2,mj2",
+      "format_long_name": "QuickTime / MOV",
+      "start_time": "0.000000",
+      "duration": "10.000000",
+      "size": "290139",
+      "bit_rate": "232111",
+      "probe_score": 100,
+      "tags": {
+        "major_brand": "isom",
+        "minor_version": "512",
+        "compatible_brands": "isomiso2avc1mp41",
+        "encoder": "Lavf63.11.101"
+      }
+    }
+  },
+  "lowres_ffprobe": {
+    "streams": [
+      {
+        "index": 0,
+        "codec_name": "aac",
+        "codec_long_name": "AAC (Advanced Audio Coding)",
+        "profile": "LC",
+        "codec_type": "audio",
+        "codec_tag_string": "mp4a",
+        "codec_tag": "0x6134706d",
+        "mime_codec_string": "mp4a.40.2",
+        "sample_fmt": "fltp",
+        "sample_rate": "48000",
+        "channels": 2,
+        "channel_layout": "stereo",
+        "bits_per_sample": 0,
+        "initial_padding": 1024,
+        "id": "0x1",
+        "r_frame_rate": "0/0",
+        "avg_frame_rate": "0/0",
+        "time_base": "1/48000",
+        "start_pts": 0,
+        "start_time": "0.000000",
+        "duration_ts": 480000,
+        "duration": "10.000000",
+        "bit_rate": "189265",
+        "nb_frames": "470",
+        "nb_read_frames": "469",
+        "extradata_size": 5,
+        "disposition": {
+          "default": 1,
+          "dub": 0,
+          "original": 0,
+          "comment": 0,
+          "lyrics": 0,
+          "karaoke": 0,
+          "forced": 0,
+          "hearing_impaired": 0,
+          "visual_impaired": 0,
+          "clean_effects": 0,
+          "attached_pic": 0,
+          "timed_thumbnails": 0,
+          "non_diegetic": 0,
+          "captions": 0,
+          "descriptions": 0,
+          "metadata": 0,
+          "dependent": 0,
+          "still_image": 0,
+          "multilayer": 0
+        },
+        "tags": {
+          "language": "und",
+          "handler_name": "SoundHandler"
+        }
+      },
+      {
+        "index": 1,
+        "codec_name": "h264",
+        "codec_long_name": "H.264 / AVC / MPEG-4 AVC / MPEG-4 part 10",
+        "profile": "High",
+        "level": 30,
+        "codec_type": "video",
+        "codec_tag_string": "avc1",
+        "codec_tag": "0x31637661",
+        "mime_codec_string": "avc1.64001e",
+        "width": 640,
+        "height": 360,
+        "coded_width": 640,
+        "coded_height": 368,
+        "has_b_frames": 0,
+        "sample_aspect_ratio": "1:1",
+        "display_aspect_ratio": "16:9",
+        "pix_fmt": "yuv420p",
+        "chroma_location": "left",
+        "field_order": "progressive",
+        "refs": 1,
+        "is_avc": "true",
+        "nal_length_size": "4",
+        "id": "0x2",
+        "r_frame_rate": "30/1",
+        "avg_frame_rate": "30/1",
+        "time_base": "1/30000",
+        "start_pts": 0,
+        "start_time": "0.000000",
+        "duration_ts": 300000,
+        "duration": "10.000000",
+        "bit_rate": "15788",
+        "bits_per_raw_sample": "8",
+        "nb_frames": "300",
+        "nb_read_frames": "300",
+        "extradata_size": 45,
+        "disposition": {
+          "default": 1,
+          "dub": 0,
+          "original": 0,
+          "comment": 0,
+          "lyrics": 0,
+          "karaoke": 0,
+          "forced": 0,
+          "hearing_impaired": 0,
+          "visual_impaired": 0,
+          "clean_effects": 0,
+          "attached_pic": 0,
+          "timed_thumbnails": 0,
+          "non_diegetic": 0,
+          "captions": 0,
+          "descriptions": 0,
+          "metadata": 0,
+          "dependent": 0,
+          "still_image": 0,
+          "multilayer": 0
+        },
+        "tags": {
+          "language": "und",
+          "handler_name": "VideoHandler",
+          "encoder": "Lavc63.2.100 libx264"
+        }
+      }
+    ],
+    "format": {
+      "filename": "C:\\Users\\lpp\\AppData\\Local\\Temp\\pytest-of-lpp\\pytest-350\\test_du06_vertical_cross_disso0\\preview.mp4",
+      "nb_streams": 2,
+      "nb_programs": 0,
+      "nb_stream_groups": 0,
+      "format_name": "mov,mp4,m4a,3gp,3g2,mj2",
+      "format_long_name": "QuickTime / MOV",
+      "start_time": "0.000000",
+      "duration": "10.000000",
+      "size": "267200",
+      "bit_rate": "213760",
+      "probe_score": 100,
+      "tags": {
+        "major_brand": "isom",
+        "minor_version": "512",
+        "compatible_brands": "isomiso2avc1mp41",
+        "encoder": "Lavf63.11.101"
+      }
+    }
+  },
+  "rgb": {
+    "start": [
+      253.0,
+      0.0,
+      0.0
+    ],
+    "middle": [
+      125.0,
+      0.0,
+      114.0
+    ],
+    "end": [
+      0.0,
+      0.0,
+      248.0
+    ]
+  },
+  "pcm": {
+    "red_amplitude": 4095.027315740253,
+    "blue_amplitude": 4094.298954774081,
+    "red_overlap_ratio": 0.5002082951020924,
+    "blue_overlap_ratio": 0.50008041834158
+  },
+  "media": [
+    {
+      "path": "outputs\\du06-evidence\\run-20261216-021250\\preview.mp4",
+      "sha256": "5cd0c3b0d07edb86a519aa8dcb67f59ad2c10342eb54feaea069ad01dab0112a",
+      "size_bytes": 267200
+    },
+    {
+      "path": "outputs\\du06-evidence\\run-20261216-021250\\final.mp4",
+      "sha256": "5514e68552a48ccae65b47eb28ea0b7a89870da1bd0597f4a05d973f1fd7a966",
+      "size_bytes": 290139
+    }
+  ],
+  "provider": {
+    "kind": "isolated_loopback",
+    "calls": 1,
+    "formal_qwen": "blocked_no_authorization",
+    "cost": "unknown"
+  }
+}

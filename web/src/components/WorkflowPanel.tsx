@@ -52,7 +52,9 @@ const JOB_LABELS: Record<Job["status"], string> = {
 const TYPE_LABELS: Record<string, string> = {
   assessment: "素材评估",
   selection: "选段方案",
-  render: "粗剪渲染",
+  render: "Timeline 粗剪渲染",
+  timeline_export: "Timeline 手动编辑导出",
+  timeline_subtitles: "恢复旧计划字幕",
 };
 
 function jobWarnings(job: Job): string[] {
@@ -214,7 +216,9 @@ export function WorkflowPanel({ workspace, stage, disabled, onProjectChange, onR
 
       {stage === "editing" && (
         <div className="plan-review">
-          {!workspace.creation_plan && <div className="workflow-empty"><Scissors size={20} /><p>先在素材准备阶段上传并评估素材，再回来确认计划。</p></div>}
+          {!workspace.creation_plan && <div className="workflow-empty"><Scissors size={20} /><p>{workspace.timeline?.tracks.some((track) => track.kind === "video" && track.clips.length > 0)
+            ? "已准备好手动剪辑。可在下方时间轴修改片段、字幕和配乐，完成后导出当前版本。"
+            : "可在下方时间轴加入素材开始手动剪辑，或到素材准备阶段评估素材并生成剪辑计划。"}</p></div>}
           {workspace.creation_plan && (
             <div className="creation-plan">
               <div className="workflow-section-heading"><div><CheckCircle2 size={17} /><h2>创作计划</h2></div><span>revision {workspace.creation_plan_ref?.revision}</span></div>

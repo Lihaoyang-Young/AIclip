@@ -1,0 +1,113 @@
+
+ RUN  v5.1.2 C:/Users/lpp/AppData/Local/Temp/opencode/AIclip-phase3-du04/web
+
+ 鉂?src/components/TimelinePreview.test.tsx (11 tests | 1 failed) 1375ms
+   鉂?DU-04 immediate Timeline preview (11)
+     脳 keeps the real WebAudio graph across StrictMode replay and cleans up on unmount 1093ms
+
+鈳幆鈳幆鈳幆鈳?Failed Tests 1 鈳幆鈳幆鈳幆鈳?
+ FAIL  src/components/TimelinePreview.test.tsx > DU-04 immediate Timeline preview > keeps the real WebAudio graph across StrictMode replay and cleans up on unmount
+AssertionError: expected 'gain-disconnect' to be 'gain-connect' // Object.is equality
+
+Ignored nodes: comments, script, style
+<html>
+  <head />
+  <body>
+    <div>
+      <div
+        aria-label="Timeline鍗虫椂棰勮鍖哄煙"
+        class="timeline-preview"
+      >
+        <video
+          aria-label="Timeline鍗虫椂棰勮"
+          class="asset-preview"
+          playsinline=""
+          preload="metadata"
+          src="/media/a1"
+        />
+        <div
+          aria-live="off"
+          class="subtitle-overlay"
+        >
+          <p>
+            Early
+          </p>
+        </div>
+        <audio
+          preload="auto"
+          src="/media/m1"
+        />
+        <div
+          class="preview-transport"
+        >
+          <button
+            aria-label="鎾斁鏃堕棿杞?
+            class="icon-button"
+            type="button"
+          >
+            <svg
+              aria-hidden="true"
+              class="lucide lucide-play"
+              fill="none"
+              height="18"
+              stroke="currentColor"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              stroke-width="2"
+              viewBox="0 0 24 24"
+              width="18"
+              xmlns="http://www.w3.org/2000/svg"
+            >
+              <path
+                d="M5 5a2 2 0 0 1 3.008-1.728l11.997 6.998a2 2 0 0 1 .003 3.458l-12 7A2 2 0 0 1 5 19z"
+              />
+            </svg>
+          </button>
+          <input
+            aria-label="鏃堕棿杞存挱鏀句綅缃?
+            max="2000000"
+            min="0"
+            step="1000"
+            type="range"
+            value="0"
+          />
+          <span>
+            00:00.000
+             / 
+            00:02.000
+          </span>
+        </div>
+        <span
+          class="preview-revision"
+        >
+          鍗虫椂棰勮
+           路 Timeline revision 
+          3
+           路 涓嶈Е鍙戝叏鐗囨覆鏌?[0m
+        </span>
+      </div>
+    </div>
+  </body>
+</html>
+
+Expected: "gain-connect"
+Received: "gain-disconnect"
+
+ 鉂?src/components/TimelinePreview.test.tsx:303:59
+    301|     expect(contexts[0].close).not.toHaveBeenCalled();
+    302|     fireEvent.change(slider, { target: { value: "0" } });
+    303|     await waitFor(() => expect(events[events.length - 1]).toBe("gain-c鈥?       |                                                           ^
+    304|     expect(contexts).toHaveLength(1);
+    305|     unmount();
+ 鉂?runWithExpensiveErrorDiagnosticsDisabled node_modules/@testing-library/dom/dist/config.js:47:12
+ 鉂?checkCallback node_modules/@testing-library/dom/dist/wait-for.js:124:77
+ 鉂?Timeout.checkRealTimersCallback node_modules/@testing-library/dom/dist/wait-for.js:118:16
+
+鈳幆鈳幆鈳幆鈳幆鈳幆鈳幆鈳幆鈳幆鈳幆鈳幆鈳幆鈳幆[1/1]鈳?
+
+ Test Files  1 failed | 1 passed (2)
+      Tests  1 failed | 19 passed (20)
+   Start at  21:12:52
+   Duration  6.45s (tests 44%, environment 39%, setup 10%, import 5%, transform 3%)
+
+exit=1

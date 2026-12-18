@@ -194,15 +194,15 @@ def test_health_returns_ok_json() -> None:
     assert resp.json == {"status": "ok", "app_name": "AIclip"}
 
 
-def test_meta_reports_app_name_and_current_du03_build() -> None:
+def test_meta_reports_app_name_and_current_du04_build() -> None:
     with _env_var(None):
         app = create_app(web_dist=Path(tempfile.gettempdir()) / "aclip-absent-dist")
     meta = asgi_request(app, "GET", "/api/meta").json
     assert meta["app_name"] == "AIclip"
     assert meta["phase"] == "phase3"
-    assert meta["du"] == "DU-03"
+    assert meta["du"] == "DU-06"
     assert meta["release_stage"] == "skeleton"
-    assert meta["version"] == "3.0.0-du03"
+    assert meta["version"] == "3.0.0-du06"
 
 
 def test_meta_lists_four_stages_with_chinese_labels() -> None:
@@ -282,7 +282,7 @@ def test_unknown_api_path_is_json_404_not_html() -> None:
             assert resp.json.get("error") == "api_not_found"
         # 未构建状态下同样必须 JSON，而不是页面回退负载
         absent = create_app(web_dist=Path(tmp) / "no-such-dist")
-        resp = asgi_request(absent, "GET", "/api/projects/1/timeline")
+        resp = asgi_request(absent, "GET", "/api/projects/1/not-a-real-api")
         assert resp.status == 404 and resp.is_json and not resp.is_html
 
 
@@ -319,7 +319,7 @@ def test_openapi_documents_real_contract() -> None:
         app = create_app(web_dist=Path(tempfile.gettempdir()) / "aclip-absent-dist")
     schema: dict[str, Any] = app.openapi()
     assert schema["info"]["title"], "OpenAPI title 不能为空"
-    assert schema["info"]["version"] == "3.0.0-du03"
+    assert schema["info"]["version"] == "3.0.0-du06"
     assert "/api/health" in schema["paths"] and "/api/meta" in schema["paths"]
     meta_schema = json.dumps(schema, ensure_ascii=False)
     for field_name in ("baseline_commit", "build_commit", "stages", "release_stage"):

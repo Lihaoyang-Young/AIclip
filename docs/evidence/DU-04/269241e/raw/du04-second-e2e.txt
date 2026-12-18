@@ -1,0 +1,98 @@
+
+> aiclip-web@3.0.0-du04 test:e2e
+> playwright test du04.spec.ts
+
+[WebServer] INFO:     Started server process [24452]
+[WebServer] INFO:     Waiting for application startup.
+[WebServer] INFO:     Application startup complete.
+[WebServer] INFO:     Uvicorn running on http://127.0.0.1:18002 (Press CTRL+C to quit)
+
+Running 2 tests using 1 worker
+
+  x  1 e2e\du04.spec.ts:75:1 鈥?Chromium edits each Timeline operation with immediate preview and real FFmpeg export (11.6s)
+  x  2 e2e\du04.spec.ts:180:1 鈥?Timeline playback error switches to a real proxy without an export job (3.1s)
+
+
+  1) e2e\du04.spec.ts:75:1 鈥?Chromium edits each Timeline operation with immediate preview and real FFmpeg export 
+
+    Error: locator.fill: Error: strict mode violation: getByLabel('鏂板瓧骞?) resolved to 3 elements:
+        1) <textarea rows="1" aria-label="鏂板瓧骞? placeholder="杈撳叆涓€鍙ヨ鏄剧ず鐨勬枃瀛?></textarea> aka getByRole('textbox', { name: '鏂板瓧骞? })
+        2) <input min="0" step="0.001" type="number" value="0.000" aria-label="鏂板瓧骞曞紑濮嬬"/> aka getByRole('spinbutton', { name: '鏂板瓧骞曞紑濮嬬' })
+        3) <input min="0" step="0.001" type="number" value="1.000" aria-label="鏂板瓧骞曠粨鏉熺"/> aka getByRole('spinbutton', { name: '鏂板瓧骞曠粨鏉熺' })
+
+    Call log:
+      - waiting for getByLabel('鏂板瓧骞?)
+
+
+      114 |   await exportAndDecode(page, "02-trim", testInfo, outputDir);
+      115 |
+    > 116 |   await page.getByLabel("鏂板瓧骞?).fill("瀛楀箷寰呬慨鏀?);
+          |                                ^
+      117 |   await page.getByLabel("鏂板瓧骞曞紑濮嬬").fill("0.1");
+      118 |   await page.getByLabel("鏂板瓧骞曠粨鏉熺").fill("0.4");
+      119 |   await page.getByRole("button", { name: "娣诲姞瀛楀箷" }).click();
+        at C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-phase3-du04\web\e2e\du04.spec.ts:116:32
+
+    attachment #1: du04-01-add (video/mp4) 鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€
+    test-results\du04-Chromium-edits-each-T-2a26f-view-and-real-FFmpeg-export\attachments\du04-01-add-7487b0cc8898b6530dd6a8dcb49c1eb22f448504.mp4
+    鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€
+
+    attachment #2: du04-02-trim (video/mp4) 鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€
+    test-results\du04-Chromium-edits-each-T-2a26f-view-and-real-FFmpeg-export\attachments\du04-02-trim-86b875abd73dc4ee34c2b7c23d094694e2064670.mp4
+    鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€
+
+    attachment #3: screenshot (image/png) 鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€
+    test-results\du04-Chromium-edits-each-T-2a26f-view-and-real-FFmpeg-export\test-failed-1.png
+    鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€
+
+    Error Context: test-results\du04-Chromium-edits-each-T-2a26f-view-and-real-FFmpeg-export\error-context.md
+
+    attachment #5: trace (application/zip) 鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€
+    test-results\du04-Chromium-edits-each-T-2a26f-view-and-real-FFmpeg-export\trace.zip
+    Usage:
+
+        npx playwright show-trace test-results\du04-Chromium-edits-each-T-2a26f-view-and-real-FFmpeg-export\trace.zip
+
+    鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€
+
+  2) e2e\du04.spec.ts:180:1 鈥?Timeline playback error switches to a real proxy without an export job 
+
+    Error: expect(locator).toHaveAttribute(expected) failed
+
+    Locator: getByLabel('Timeline鍗虫椂棰勮')
+    Expected pattern: /proxy=1/
+    Error: strict mode violation: getByLabel('Timeline鍗虫椂棰勮') resolved to 2 elements:
+        1) <div class="timeline-preview" aria-label="Timeline鍗虫椂棰勮鍖哄煙">鈥?/div> aka getByLabel('Timeline鍗虫椂棰勮鍖哄煙')
+        2) <video playsinline="" preload="metadata" class="asset-preview" aria-label="Timeline鍗虫椂棰勮" src="/api/projects/a1ba7442-b0da-4629-bcbc-d4ef32066ecc/assets/81171a9c21664bb88db4b0484084d476/media?proxy=1"></video> aka getByLabel('Timeline鍗虫椂棰勮', { exact: true })
+
+    Call log:
+      - Expect "toHaveAttribute" getByLabel('Timeline鍗虫椂棰勮') with timeout 30000ms
+      - waiting for getByLabel('Timeline鍗虫椂棰勮')
+
+
+      192 |   await page.route(/\/api\/projects\/[^/]+\/assets\/[^/]+\/media$/, (route) => route.abort("failed"));
+      193 |   await page.getByRole("button", { name: "鎾斁鏃堕棿杞? }).click();
+    > 194 |   await expect(page.getByLabel("Timeline鍗虫椂棰勮")).toHaveAttribute("src", /proxy=1/, { timeout: 30_000 });
+          |                                                 ^
+      195 |   await expect(page.getByText(/浠ｇ悊鍗虫椂棰勮/)).toBeVisible();
+      196 |   expect(exports).toBe(0);
+      197 | });
+        at C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-phase3-du04\web\e2e\du04.spec.ts:194:49
+
+    attachment #1: screenshot (image/png) 鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€
+    test-results\du04-Timeline-playback-err-679ac-proxy-without-an-export-job\test-failed-1.png
+    鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€
+
+    Error Context: test-results\du04-Timeline-playback-err-679ac-proxy-without-an-export-job\error-context.md
+
+    attachment #3: trace (application/zip) 鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€
+    test-results\du04-Timeline-playback-err-679ac-proxy-without-an-export-job\trace.zip
+    Usage:
+
+        npx playwright show-trace test-results\du04-Timeline-playback-err-679ac-proxy-without-an-export-job\trace.zip
+
+    鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€
+
+  2 failed
+    e2e\du04.spec.ts:75:1 鈥?Chromium edits each Timeline operation with immediate preview and real FFmpeg export 
+    e2e\du04.spec.ts:180:1 鈥?Timeline playback error switches to a real proxy without an export job 

@@ -1,0 +1,62 @@
+FFF.FFFF                                                                 [100%]
+================================== FAILURES ===================================
+___ test_review_e1_agent_task_project_expected_revision_cas_and_idempotency ___
+tests\p3\test_du05_review_findings.py:101: in test_review_e1_agent_task_project_expected_revision_cas_and_idempotency
+    assert stale.status_code == 409, stale.text
+E   AssertionError: {"job":{"job_id":"af311aa903c646c5827f2f914d02f174","project_id":"5bb5260f-bd50-44fa-adb9-a4fd0423b525","type":"agent_edit","status":"queued","input_revision":5,"input_hash":"65cae52b6c0720c37019d719bcc91015b6e06b10f9ec603ecb78753e6692d60c","attempt":1,"progress":0.0,"cancel_requested":false,"result":null,"error_code":null,"error_message":null,"retry_of_job_id":null,"created_at":"2026-12-15T17:32:18.419171Z","updated_at":"2026-12-15T17:32:18.419171Z","finished_at":null},"project":{"project_id":"5bb5260f-bd50-44fa-adb9-a4fd0423b525","name":"重命名后项目","start_mode":"assets","status":"active","active_stage":"editing","project_revision":5,"schema_version":1,"created_at":"2026-12-15T17:32:17.759189Z","updated_at":"2026-12-15T17:32:18.335922Z"},"created":true}
+E   assert 202 == 409
+E    +  where 202 = <Response [202 Accepted]>.status_code
+______ test_review_e2_loop_music_duration_protection_and_agent_approval _______
+tests\p3\test_du05_review_findings.py:159: in test_review_e2_loop_music_duration_protection_and_agent_approval
+    assert after_manual["protected_properties"] == ["duration_us", "source_in", "source_out"]
+E   AssertionError: assert ['source_in', 'source_out'] == ['duration_us... 'source_out']
+E     
+E     At index 0 diff: 'source_in' != 'duration_us'
+E     Right contains one more item: 'source_out'
+E     Use -v to get more diff
+___ test_review_e5_atomic_waiting_approval_rechecks_revision_after_dry_run ____
+tests\p3\test_du05_review_findings.py:271: in test_review_e5_atomic_waiting_approval_rechecks_revision_after_dry_run
+    assert job["status"] == "cancelled", job
+E   AssertionError: {'job_id': 'a1bb036289a4474aa0b69f7738b04ae9', 'project_id': '9e45a360-7936-4ebd-8ebe-6f98122c888d', 'type': 'agent_edit', 'status': 'waiting_approval', ...}
+E   assert 'waiting_approval' == 'cancelled'
+E     
+E     - cancelled
+E     + waiting_approval
+_ test_review_e6_legacy_subtitle_recovery_is_independent_undoable_transaction _
+tests\p3\test_du05_review_findings.py:441: in test_review_e6_legacy_subtitle_recovery_is_independent_undoable_transaction
+    assert [entry["kind"] for entry in history["undo_stack"]] == ["manual", "recovery"]
+E   AssertionError: assert ['manual'] == ['manual', 'recovery']
+E     
+E     Right contains one more item: 'recovery'
+E     Use -v to get more diff
+_ test_review_e7_workspace_snapshot_consistent_under_concurrent_agent_commit __
+tests\p3\test_du05_review_contract.py:128: in test_review_e7_workspace_snapshot_consistent_under_concurrent_agent_commit
+    assert job["status"] in {"queued", "running"}
+E   AssertionError: assert 'succeeded' in {'queued', 'running'}
+____ test_review_e8_twenty_one_conflicts_can_be_fully_approved_exact_scope ____
+tests\p3\test_du05_review_contract.py:216: in test_review_e8_twenty_one_conflicts_can_be_fully_approved_exact_scope
+    assert approved.status_code == 201, approved.text
+E   AssertionError: {"code":"validation_failed","message":"请求格式或字段不合法","retryable":false,"trace_id":"0c46c710713d4edf9fb59b2ac3762855"}
+E   assert 422 == 201
+E    +  where 422 = <Response [422 Unprocessable Entity]>.status_code
+_____ test_review_e8_authorization_grant_schema_bound_matches_ir_ceiling ______
+tests\p3\test_du05_review_contract.py:231: in test_review_e8_authorization_grant_schema_bound_matches_ir_ceiling
+    assert getattr(timeline_models, "MAX_AUTHORIZATION_GRANTS", None) == expected_bound
+E   AssertionError: assert None == 8000
+E    +  where None = getattr(timeline_models, 'MAX_AUTHORIZATION_GRANTS', None)
+============================== warnings summary ===============================
+..\AIclip-phase3-du05\.venv\Lib\site-packages\fastapi\testclient.py:1
+  C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-phase3-du05\.venv\Lib\site-packages\fastapi\testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.
+    from starlette.testclient import TestClient as TestClient  # noqa
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ===========================
+FAILED tests/p3/test_du05_review_findings.py::test_review_e1_agent_task_project_expected_revision_cas_and_idempotency
+FAILED tests/p3/test_du05_review_findings.py::test_review_e2_loop_music_duration_protection_and_agent_approval
+FAILED tests/p3/test_du05_review_findings.py::test_review_e5_atomic_waiting_approval_rechecks_revision_after_dry_run
+FAILED tests/p3/test_du05_review_findings.py::test_review_e6_legacy_subtitle_recovery_is_independent_undoable_transaction
+FAILED tests/p3/test_du05_review_contract.py::test_review_e7_workspace_snapshot_consistent_under_concurrent_agent_commit
+FAILED tests/p3/test_du05_review_contract.py::test_review_e8_twenty_one_conflicts_can_be_fully_approved_exact_scope
+FAILED tests/p3/test_du05_review_contract.py::test_review_e8_authorization_grant_schema_bound_matches_ir_ceiling
+7 failed, 1 passed, 1 warning in 19.29s
+EXIT=1

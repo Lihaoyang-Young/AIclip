@@ -1,0 +1,39 @@
+
+> aiclip-web@3.0.0-du05 test
+> vitest run src/components/AgentAssistant.review.test.tsx src/pages/WorkspacePage.review.test.tsx
+
+
+ RUN  v5.1.2 C:/Users/lpp/AppData/Local/Temp/opencode/AIclip-phase3-du05-fixes/web
+
+ ❯ src/pages/WorkspacePage.review.test.tsx (1 test | 1 failed) 383ms
+   ❯ DU-05 R1 review fix E7: terminal Agent result revision resync guard (1)
+     × rejects an inconsistent workspace snapshot and immediately resyncs instead of stopping on stale IR 382ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/pages/WorkspacePage.review.test.tsx > DU-05 R1 review fix E7: terminal Agent result revision resync guard > rejects an inconsistent workspace snapshot and immediately resyncs instead of stopping on stale IR
+AssertionError: expected 3 to be 2 // Object.is equality
+
+- Expected
++ Received
+
+- 2
++ 3
+
+ ❯ src/pages/WorkspacePage.review.test.tsx:212:19
+    210|     await waitFor(() => expect(screen.getByRole("button", { name: /视频 …
+    211|     expect(screen.queryByRole("alert")).not.toBeInTheDocument();
+    212|     expect(calls).toBe(2);
+       |                   ^
+    213|   });
+    214| });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed | 1 passed (2)
+      Tests  1 failed | 2 passed (3)
+   Start at  01:34:33
+   Duration  3.24s (environment 57%, tests 15%, setup 14%, import 10%, transform 3%)
+
+EXIT=1

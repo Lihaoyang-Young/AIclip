@@ -1,0 +1,37 @@
+# 说明：这是 Developer 控制台实际输出摘录（原始 raw/du05-full-backend-final.txt 随后被按基线等价根目录 `pytest -q` 的最终成功运行覆盖）。
+# 首失败事实原样保留于此，不把它改为通过，也不删除失败记录。时间：2026-12-16 00:43:16+08:00。
+
+[Console]::OutputEncoding = UTF-8
+.venv\Scripts\python.exe -m pytest tests/p3 -q --tb=short *> docs/evidence/DU-05/implementation/raw/du05-full-backend-final.txt
+... (dots 46%/93%/100%) ...
+
+=================================== FAILURES ===================================
+__ test_reorder_compacts_linked_groups_but_keeps_music_and_detached_subtitle __
+tests\p3\test_du04_boundaries.py:1201: in test_reorder_compacts_linked_groups_but_keeps_music_and_detached_subtitle
+    assert _cue(compacted, "Detached") == detached_snapshot
+E   AssertionError: assert {'id': 'clip-...e_in': 0, ...} == {'id': 'clip-...e_in': 0, ...}
+E     
+E     Omitting 18 identical items, use -vv to show
+E     Differing items:
+E     {'protected_properties': ['source_in', 'source_out', 'text', 'timeline_start']} != {'protected_properties': ['text', 'timeline_start', 'source_in', 'source_out']}
+E     Use -v to show
+E     Full diff: ... (omitted by console formatting) ...
+
+=============================== warnings summary ===============================
+tests/p3/test_du05_contract.py::test_du05_openapi_exposes_versioned_contract_and_no_client_actor
+  PytestUnhandledThreadExceptionWarning: Exception in thread Thread-2999 (_readerthread)
+  ...
+  UnicodeDecodeError: 'gbk' codec can't decode byte 0x8e in position 95: illegal multibyte sequence
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ============================
+FAILED tests/p3/test_du04_boundaries.py::test_reorder_compacts_linked_groups_but_keeps_music_and_detached_subtitle
+1 failed, 153 passed, 2 warnings in 408.48s (0:06:48)
+EXIT=1
+
+# 修复后（不改既有断言）：
+# - server/timeline.py 只在确有新增保护字段时更新 protected_properties，未变化Clip保留原列表顺序
+# - tests/p3/test_du05_contract.py subprocess text 读取显式 encoding="utf-8", errors="replace"
+# - 定向复测：该用例 + DU-05 14项 = 15 passed, 1 warning in 37.95s
+# - 最终正确根目录累计命令 `.venv\Scripts\python.exe -m pytest -q --tb=short`：
+#   228 passed, 1 warning, 9 subtests passed in 439.33s (0:07:19), EXIT=0 -> raw/du05-full-backend-final.txt

@@ -1,0 +1,37 @@
+
+> aiclip-web@3.0.0-du06 check
+> npm run typecheck && npm run test && npm run build
+
+
+> aiclip-web@3.0.0-du06 typecheck
+> tsc --noEmit
+
+
+> aiclip-web@3.0.0-du06 test
+> vitest run
+
+
+ RUN  v5.1.2 C:/Users/lpp/AppData/Local/Temp/opencode/AIclip-phase3-du06/web
+
+
+ Test Files  11 passed (11)
+      Tests  80 passed (80)
+   Start at  01:42:07
+   Duration  8.90s (environment 54%, tests 26%, setup 13%, import 4%, transform 3%)
+
+
+> aiclip-web@3.0.0-du06 build
+> tsc --noEmit && vite build
+
+[36mvite v8.4.2 [32mbuilding client environment for production...[36m[39m
+transforming...
+鉁?2235 modules transformed.
+rendering chunks...
+computing gzip size...
+dist/index.html                   0.54 kB 鈹?gzip:   0.37 kB
+dist/assets/index-BClNLkKt.css   40.98 kB 鈹?gzip:   9.22 kB
+dist/assets/index-BI9wR7gv.js   385.96 kB 鈹?gzip: 118.29 kB
+
+[32m鉁?built in 1.16s[39m
+
+Wall start=2026-12-16T01:41:56.2587390+08:00 end=2026-12-16T01:42:28.7736988+08:00 exit=0

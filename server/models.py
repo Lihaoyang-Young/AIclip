@@ -14,6 +14,17 @@ from typing import Any, Literal
 
 from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
 
+from server.effects import RegistryResponse, registry
+from server.timeline_models import (
+    MAX_AUTHORIZATION_GRANTS,
+    AgentContext,
+    IRModel,
+    ObjectId,
+    ProtectedProperty,
+    Timeline,
+    TimelineHistoryResponse,
+)
+
 # ---------------------------------------------------------------------------
 # 固定常量（DU-01 契约，修改必须同步 tests/p3/test_du01.py 与证据）
 # ---------------------------------------------------------------------------
@@ -24,14 +35,14 @@ APP_NAME: str = "AIclip"
 PHASE: str = "phase3"
 """当前开发阶段：第三阶段。"""
 
-CURRENT_DU: str = "DU-03"
-"""当前交付单元：真实粗剪、持久任务与媒体。"""
+CURRENT_DU: str = "DU-06"
+"""当前交付单元：人机编辑事务与保护。"""
 
 RELEASE_STAGE: Literal["skeleton"] = "skeleton"
 """发布形态：真实但最小的应用骨架（非完整业务、非 Mock 产品）。"""
 
-API_VERSION: str = "3.0.0-du03"
-"""第三阶段 DU-03 版本标识。"""
+API_VERSION: str = "3.0.0-du06"
+"""第三阶段 DU-05 版本标识。"""
 
 BASELINE_COMMIT: str = "7bdbd350568eac7f90bbe74253e5bc8818bc9aea"
 """AGENTS.md 与 tasks/DU-01.md 固定的计划基线 SHA，不随当前 HEAD 变化。"""
@@ -241,10 +252,17 @@ class ErrorResponse(BaseModel):
     message: str
     retryable: bool
     trace_id: str
+    details: dict[str, Any] | None = None
 
 
 class ConflictResponse(ErrorResponse):
     current_revision: int = Field(ge=1)
+
+
+class TimelineErrorResponse(ErrorResponse):
+    """Some Timeline conflicts report a revision; locks/idempotency do not."""
+
+    current_revision: int | None = Field(default=None, ge=1)
 
 
 # ---------------------------------------------------------------------------
@@ -511,6 +529,101 @@ class ConversationMessageResponse(BaseModel):
     created_at: datetime
 
 
+class AgentTaskCreateRequest(IRModel):
+    instruction: str = Field(min_length=1, max_length=4000)
+    context: AgentContext
+    expected_revision: int = Field(strict=True, ge=1)
+    idempotency_key: str = Field(min_length=1, max_length=128)
+
+    @field_validator("instruction")
+    @classmethod
+    def _instruction_printable(cls, value: str) -> str:
+        text = value.strip()
+        if not text:
+            raise ValueError("instruction cannot be blank")
+        if any(ord(character) < 32 and character not in "\n\t" or ord(character) == 127 for character in text):
+            raise ValueError("instruction contains control characters")
+        return text
+
+    @field_validator("idempotency_key")
+    @classmethod
+    def _task_key_printable(cls, value: str) -> str:
+        key = value.strip()
+        if not key or any(ord(character) < 32 or ord(character) == 127 for character in key):
+            raise ValueError("idempotency_key must be printable and non-empty")
+        return key
+
+
+class AuthorizationGrantRequest(IRModel):
+    clip_id: ObjectId
+    property: ProtectedProperty
+
+
+class AuthorizationCreateRequest(IRModel):
+    timeline_id: ObjectId
+    expected_revision: int = Field(strict=True, ge=1)
+    job_id: ObjectId
+    grants: list[AuthorizationGrantRequest] = Field(
+        min_length=1, max_length=MAX_AUTHORIZATION_GRANTS,
+        description=(
+            "逐字段精确授权；上限为 MAX_CLIPS × 受保护属性全集"
+            f"（{MAX_AUTHORIZATION_GRANTS}），覆盖受支持Agent提案可能产生的全部冲突。"
+        ),
+    )
+    idempotency_key: str = Field(min_length=1, max_length=128)
+
+    @field_validator("grants")
+    @classmethod
+    def _unique_grants(cls, value: list[AuthorizationGrantRequest]) -> list[AuthorizationGrantRequest]:
+        pairs = [(grant.clip_id, grant.property) for grant in value]
+        if len(set(pairs)) != len(pairs):
+            raise ValueError("grants must not repeat clip/property")
+        return value
+
+    @field_validator("idempotency_key")
+    @classmethod
+    def _authorization_key_printable(cls, value: str) -> str:
+        key = value.strip()
+        if not key or any(ord(character) < 32 or ord(character) == 127 for character in key):
+            raise ValueError("idempotency_key must be printable and non-empty")
+        return key
+
+
+class AuthorizationRecord(IRModel):
+    authorization_id: ObjectId
+    project_id: ObjectId
+    timeline_id: ObjectId
+    job_id: str
+    base_revision: int = Field(strict=True, ge=1)
+    clip_id: ObjectId
+    property: ProtectedProperty
+    old_value: Any
+    new_value: Any
+    old_digest: str = Field(pattern=r"^[0-9a-f]{64}$")
+    new_digest: str = Field(pattern=r"^[0-9a-f]{64}$")
+    candidate_fingerprint: str = Field(pattern=r"^[0-9a-f]{64}$")
+    status: Literal["active", "consumed", "invalidated"]
+    created_at: datetime
+    consumed_at: datetime | None = None
+    consumed_revision: int | None = Field(default=None, strict=True, ge=1)
+    transaction_id: str | None = None
+
+
+class AuthorizationResponse(IRModel):
+    project: ProjectResponse
+    timeline: Timeline
+    timeline_ref: PlanRefResponse
+    transaction_id: str
+    new_revision: int = Field(strict=True, ge=1)
+    authorizations: list[AuthorizationRecord]
+    job: JobResponse
+    created: bool
+
+
+class AuthorizationListResponse(IRModel):
+    authorizations: list[AuthorizationRecord]
+
+
 class WorkspaceResponse(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
@@ -530,4 +643,10 @@ class WorkspaceResponse(BaseModel):
     edit_plan: EditPlanResponse | None = None
     creation_plan_ref: PlanRefResponse | None = None
     edit_plan_ref: PlanRefResponse | None = None
+    timeline: Timeline | None = None
+    timeline_ref: PlanRefResponse | None = None
     last_success_artifact_id: str | None = None
+    effect_registry: RegistryResponse = Field(
+        default_factory=lambda: RegistryResponse.model_validate(registry()),
+    )
+    preview_artifacts: list[ArtifactResponse] = Field(default_factory=list)

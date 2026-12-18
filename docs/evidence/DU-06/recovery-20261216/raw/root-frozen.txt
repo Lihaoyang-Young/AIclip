@@ -1,0 +1,79 @@
+........................................................................ [ 25%]
+............................................F........................... [ 51%]
+........................................................................ [ 76%]
+............................................................... [ 99%]
+..                                                                       [100%]
+================================== FAILURES ===================================
+____ test_proxy_concurrent_cold_and_corrupt_cache_requests_are_consistent _____
+
+tmp_path = WindowsPath('C:/Users/lpp/AppData/Local/Temp/pytest-of-lpp/pytest-371/test_proxy_concurrent_cold_and0')
+
+    def test_proxy_concurrent_cold_and_corrupt_cache_requests_are_consistent(
+        tmp_path: Path,
+    ) -> None:
+        source = _make_video(tmp_path / "proxy-concurrency-source.mp4")
+        source_hash = _sha256(source.read_bytes())
+        app = create_app(web_dist=tmp_path / "no-dist", data_dir=tmp_path / "data", secure_cookies=False)
+        with _client(app) as owner:
+            _register(owner, "ProxyConcurrencyOwner")
+            session = owner.cookies.get(SESSION_COOKIE)
+            csrf = owner.cookies.get(CSRF_COOKIE)
+            assert session and csrf
+    
+            last_project_id = ""
+            last_asset: dict[str, Any] | None = None
+            for round_index in range(3):
+                project = _project(owner, f"ProxyConcurrentRound{round_index}")
+                project_id = project["project_id"]
+                asset = _upload(owner, project_id, source, key=f"video-round-{round_index}")
+                barrier = threading.Barrier(4)
+    
+                def call() -> tuple[int, int, str, str]:
+                    return _proxy_request_with_cookies(
+                        app, session, csrf, asset["media_url"], barrier,
+                    )
+    
+                with ThreadPoolExecutor(max_workers=4) as executor:
+                    results = list(executor.map(lambda _index: call(), range(4)))
+                assert all(item[0] == 200 for item in results), results
+                assert len({item[2] for item in results}) == 1, results
+                cache_files = _proxy_cache_files(app, project_id)
+                assert len(cache_files) == 1
+                proxy_bytes = cache_files[0].read_bytes()
+                assert _sha256(proxy_bytes) == results[0][2]
+                _assert_valid_proxy(proxy_bytes, tmp_path, f"round-{round_index}")
+                assert _sha256(source.read_bytes()) == source_hash
+                last_project_id, last_asset = project_id, asset
+    
+            assert last_asset is not None
+            cache = _proxy_cache_files(app, last_project_id)[0]
+    
+            def concurrent_get(label: str) -> list[tuple[int, int, str, str]]:
+                barrier = threading.Barrier(4)
+    
+                def call() -> tuple[int, int, str, str]:
+                    return _proxy_request_with_cookies(
+                        app, session, csrf, last_asset["media_url"], barrier,
+                    )
+    
+                with ThreadPoolExecutor(max_workers=4) as executor:
+                    return list(executor.map(lambda _index: call(), range(4)))
+    
+            # Concurrent requests against a non-zero corrupted cache must all recover together.
+            cache.write_bytes(b"concurrent-corrupted-proxy-cache")
+            corrupt_results = concurrent_get("corrupt")
+>           assert all(item[0] == 200 for item in corrupt_results), corrupt_results
+E           AssertionError: [(200, 13080, '29758e81be25c9c763143cfdd3fe94be554fc85dd6b413a59b3f29d2bfd0bbb1', ''), (200, 13080, '29758e81be25c9c76...7961fa5847028dfe5439c4f91c6f"}'), (200, 13080, '29758e81be25c9c763143cfdd3fe94be554fc85dd6b413a59b3f29d2bfd0bbb1', '')]
+E           assert False
+E            +  where False = all(<generator object test_proxy_concurrent_cold_and_corrupt_cache_requests_are_consistent.<locals>.<genexpr> at 0x000001F010501E50>)
+
+tests\p3\test_du04_proxy_recovery.py:337: AssertionError
+============================== warnings summary ===============================
+..\AIclip-phase3-du06\.venv\Lib\site-packages\fastapi\testclient.py:1
+  C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-phase3-du06\.venv\Lib\site-packages\fastapi\testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.
+    from starlette.testclient import TestClient as TestClient  # noqa
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ===========================
+FAILED tests/p3/test_du04_proxy_recovery.py::test_proxy_concurrent_cold_and_corrupt_cache_requests_are_consistent
+1 failed, 280 passed, 1 warning, 9 subtests passed in 692.10s (0:11:32)

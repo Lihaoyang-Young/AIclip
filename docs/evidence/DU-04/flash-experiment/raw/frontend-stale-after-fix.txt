@@ -1,0 +1,16 @@
+D3 stale-response repeat stability start: 2026-12-15T21:40:52.1538553+08:00
+file:///C:/Users/lpp/AppData/Local/Temp/opencode/AIclip-phase3-du04/web/node_modules/vitest/dist/chunks/cac.DnNTZKhD.js:405
+          throw new CACError(`Unknown option \`${name.length > 1 ? `--${name}` : `-${name}`}\``);
+                ^
+
+CACError: Unknown option `--repeatEach`
+    at Command.checkUnknownOptions (file:///C:/Users/lpp/AppData/Local/Temp/opencode/AIclip-phase3-du04/web/node_modules/vitest/dist/chunks/cac.DnNTZKhD.js:405:17)
+    at CAC.runMatchedCommand (file:///C:/Users/lpp/AppData/Local/Temp/opencode/AIclip-phase3-du04/web/node_modules/vitest/dist/chunks/cac.DnNTZKhD.js:605:13)
+    at CAC.parse (file:///C:/Users/lpp/AppData/Local/Temp/opencode/AIclip-phase3-du04/web/node_modules/vitest/dist/chunks/cac.DnNTZKhD.js:546:12)
+    at file:///C:/Users/lpp/AppData/Local/Temp/opencode/AIclip-phase3-du04/web/node_modules/vitest/dist/cli.js:10:13
+    at ModuleJob.run (node:internal/modules/esm/module_job:561:25)
+    at async node:internal/modules/esm/loader:647:26
+    at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:101:5)
+
+Node.js v24.22.1
+exit=1 end=2026-12-15T21:40:55.0348500+08:00

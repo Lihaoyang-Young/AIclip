@@ -1,0 +1,82 @@
+# DU-05 R1 resumed independent Reviewer — 2026-12-16 Asia/Shanghai
+# All commands run in C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-phase3-du05.
+# Entry HEAD=9f4c1f95c8996d3285d3fb8b065046d1c3c476fd branch=feat/phase3-du05.
+# Baseline=b136614e26bdeb34cef17e5ba4b14fe5a8ea45a4.
+# Fixed product=6e3ce798428e98f940290dae17788734533440c4.
+# Default session model GPT-6.1 Sol; no DeepSeek/model switch/subagent.
+
+git status --short
+git rev-parse HEAD
+git branch --show-current
+git diff --stat b136614e26bdeb34cef17e5ba4b14fe5a8ea45a4 6e3ce798428e98f940290dae17788734533440c4
+git diff 6e3ce798428e98f940290dae17788734533440c4 HEAD -- server web tests contracts
+# Initially only predecessor review-r1 and DU08 evidence untracked; product diff empty.
+# Read AGENTS/formal task/PRD/ACCEPTANCE/ARCHITECTURE/RTM/UI_DESIGN/PROJECT_PLAN/
+# ROADMAP/authorization and predecessor raw artifacts with read tools.
+# ROOT PROJECT_PLAN.md read returned file-not-found; located and read docs/PROJECT_PLAN.md.
+
+$env:PYTHONUTF8='1'
+$env:PYTHONIOENCODING='utf-8'
+.\.venv\Scripts\python.exe docs/evidence/DU-05/review-r1-resumed/repro_findings.py *> docs/evidence/DU-05/review-r1-resumed/repro-run-1.txt
+# EXIT=1. Reviewer adaptation setup error: upload is bare Asset, not response["asset"].
+# E1/E2/E5/E7/E8 setup KeyError; E6 independently reproduced + export409.
+# Original output kept. Corrected only Reviewer script setup with patch, no product/test change.
+.\.venv\Scripts\python.exe docs/evidence/DU-05/review-r1-resumed/repro_findings.py *> docs/evidence/DU-05/review-r1-resumed/repro-run-2.txt
+# EXIT=0. E1/E2/E5/E6/E7/E8 all reproduce=true.
+# UTC start=2026-12-15T17:28:24.926892+00:00.
+# Runtime=runtime/du05-review-resumed/012824926360.
+
+$env:PYTHONDONTWRITEBYTECODE='1'
+.\.venv\Scripts\python.exe -m pytest tests/p3/test_du05.py tests/p3/test_du05_boundaries.py tests/p3/test_du05_contract.py -q --tb=short -p no:cacheprovider --basetemp=runtime/du05-review-resumed/pt1 *> docs/evidence/DU-05/review-r1-resumed/pytest-targeted-1.txt
+# EXIT=0. 14 passed, 1 warning, 37.59s, no skip.
+# Real FFmpeg/SQLite/HTTP path; no paid Provider.
+
+git diff b136614e26bdeb34cef17e5ba4b14fe5a8ea45a4 6e3ce798428e98f940290dae17788734533440c4 -- server/app.py server/database.py server/services.py server/worker.py server/timeline_subtitles.py server/models.py server/timeline_models.py
+git diff --numstat b136614e26bdeb34cef17e5ba4b14fe5a8ea45a4 6e3ce798428e98f940290dae17788734533440c4 -- tests web/src web/e2e
+# Also read predecessor full server-core and web patches plus current source/critical tests.
+
+.\.venv\Scripts\python.exe docs/evidence/DU-05/review-r1-resumed/repro_findings.py *> docs/evidence/DU-05/review-r1-resumed/repro-run-3.txt
+# EXIT=0. Added preserved E3/E4 experiments: both passed.
+# All six findings reproduced again. findings.json is this complete final experiment run.
+# UTC start=2026-12-15T17:31:34.045367+00:00.
+# Runtime=runtime/du05-review-resumed/013134044791.
+# IMPORTANT: exit0 means experiment executed, not product accepted.
+
+node docs/evidence/DU-05/review-r1-resumed/repro_workspace_ui.mjs *> docs/evidence/DU-05/review-r1-resumed/e7-ui-run-1.txt
+# EXIT=0. Real Chromium/FastAPI/separate Worker + loopback dummy Provider.
+# One transport-shaped mixed response injected: Timeline2 + succeeded/new_revision3.
+# UI re-fetches once (2 workspace route calls), preview/editor recover revision3/0.5s.
+# No pageerror. Permanent stale UI claim NOT supported; E7 is backend snapshot inconsistency.
+# Screenshot e7-ui.png personally inspected; JSON e7-ui.json preserves actual Chinese text.
+# pwsh native redirection console text may be mojibake; JSON is UTF-8 authoritative.
+
+.\.venv\Scripts\python.exe docs/evidence/DU-05/review-r1-resumed/audit_media.py *> docs/evidence/DU-05/review-r1-resumed/media-run-1.txt
+# EXIT=0. Actual files from this Reviewer's pytest run, probe/full decode/frame/PCM checked again.
+# r10 .5s/15 frames H264/yuv420p/720p30 AAC48k stereo, 1kHz amplitude1160.5281636.
+# r12 2s/60 frames same specs, amplitude2901.7927391; ratio0.39993489125845244.
+# RGB both [253,0,0]; media.json holds size/hash/path/spec; PNGs personally inspected.
+# This is not human listening/creative-quality acceptance.
+
+git diff --quiet b136614e26bdeb34cef17e5ba4b14fe5a8ea45a4 6e3ce798428e98f940290dae17788734533440c4 -- AGENTS.md docs/PRD.md docs/ACCEPTANCE.md docs/UI_DESIGN.md
+# EXIT=0: formal requirement/acceptance/UI baseline unchanged.
+git diff --quiet 6e3ce798428e98f940290dae17788734533440c4 -- server tests contracts web
+# EXIT=0: tested product still fixed.
+.\.venv\Scripts\python.exe --version
+# Python 3.13.14
+node --version
+# v24.22.1
+npm --version
+# 11.19.1
+
+git rev-parse HEAD
+git log -4 --oneline
+# During review parent archived unrelated evidence: HEAD49fe71a... (no product diff).
+git diff b136614e26bdeb34cef17e5ba4b14fe5a8ea45a4 6e3ce798428e98f940290dae17788734533440c4 -- tests/p3/test_du01.py tests/p3/test_du02.py web/src/App.test.tsx web/src/pages/WorkspacePage.test.tsx web/e2e/du01.spec.ts
+# Existing test changes checked: version updates + route additions, no deleted failing assertions.
+git rev-parse HEAD
+# Later observed HEAD=5b65ea48cf43a7b3a1fda51c501d0bdfff4a77ca.
+git diff --name-only 6e3ce798428e98f940290dae17788734533440c4 -- server tests contracts web
+# Empty. Clock at this check=2026-12-16T01:33:17.7948879+08:00.
+# Independent root full pytest/web check/full19 E2E/39HTTP/CAS/UI9 from predecessor
+# read as predecessor evidence ONLY; not re-attributed as resumed Reviewer executions.
+# No commit/push/product edits/private media/.env/real provider used.

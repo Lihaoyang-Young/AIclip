@@ -20,10 +20,12 @@ from urllib.parse import urlsplit
 from fastapi import Depends, FastAPI, Query, Request, Response
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import FileResponse, JSONResponse
+from core.filesystem import io_path
 from starlette.datastructures import UploadFile
 from starlette.exceptions import HTTPException as StarletteHTTPException
 from starlette.staticfiles import StaticFiles
 
+from server.agent import AgentService
 from server.analysis import AnalysisService
 from server.artifacts import ArtifactService
 from server.assets import AssetService
@@ -33,6 +35,20 @@ from server.jobs import JobService
 from server.plans import PlanService
 from server.matching import MatchingService
 from server.matching_models import MatchCommand, MatchResponse, MatchRenderCommand
+
+from server.timeline import TimelineService
+from server.effects import RegistryResponse
+from server.workspace import WorkspaceReader
+from server.timeline_models import (
+    MAX_AUTHORIZATION_GRANTS,
+    TimelineCommandRequest,
+    TimelineCommandResponse,
+    TimelineEnvelope,
+    TimelineExportRequest,
+    TimelineHistoryResponse,
+    TimelineCommandPreview,
+)
+
 from server.shooting import ShootingService
 from server.shooting_models import PlanCommand, PlanningResponse, PlanningCommandResponse, PlanningConflictResponse
 from server.models import (
@@ -42,6 +58,7 @@ from server.models import (
     CURRENT_DU,
     PHASE,
     RELEASE_STAGE,
+    AgentTaskCreateRequest,
     ApprovalRequest,
     ApprovalResponse,
     ArtifactListResponse,
@@ -49,6 +66,9 @@ from server.models import (
     AssetListResponse,
     AssetResponse,
     AuthResponse,
+    AuthorizationCreateRequest,
+    AuthorizationListResponse,
+    AuthorizationResponse,
     ConflictResponse,
     ErrorResponse,
     HealthResponse,
@@ -64,6 +84,7 @@ from server.models import (
     ProjectResponse,
     RegisterRequest,
     WorkspaceResponse,
+    TimelineErrorResponse,
     build_static_not_built_payload,
     resolve_build_commit,
     stages,
@@ -84,6 +105,12 @@ _ERROR_RESPONSES = {
     409: {"model": ErrorResponse},
     422: {"model": ErrorResponse, "description": "Unprocessable Content"},
     429: {"model": ErrorResponse},
+}
+
+_TIMELINE_ERROR_RESPONSES = {
+    **_ERROR_RESPONSES,
+    409: {"model": TimelineErrorResponse},
+    413: {"model": ErrorResponse},
 }
 
 
@@ -107,6 +134,8 @@ def _error_content(
     }
     if error.current_revision is not None:
         content["current_revision"] = error.current_revision
+    if error.details is not None:
+        content["details"] = error.details
     return content
 
 
@@ -218,12 +247,17 @@ def create_app(
     projects = ProjectService(database)
     assets = AssetService(database, settings, projects)
     jobs = JobService(database, projects)
-    plans = PlanService(database, projects, jobs)
     shooting = ShootingService(database, projects, settings)
     matching = MatchingService(database, projects, assets, shooting, settings)
     artifacts = ArtifactService(database, settings, projects, jobs)
+    timelines = TimelineService(database, projects, assets, jobs)
+    plans = PlanService(database, projects, jobs, timelines)
     analysis = AnalysisService(
-        settings, database, projects, assets, jobs, plans, artifacts,
+        settings, database, projects, assets, jobs, plans, artifacts, timelines,
+    )
+    agents = AgentService(settings, database, projects, assets, jobs, timelines)
+    workspace_reader = WorkspaceReader(
+        database, projects, assets, jobs, artifacts, plans, timelines,
     )
     throttler = FailureThrottler(limit=5, window_seconds=60)
 
@@ -233,11 +267,12 @@ def create_app(
         yield
 
     app = FastAPI(
-        title="AIclip Phase-3 API (DU-03 real assets and projects)",
+        title="AIclip Phase-3 API (DU-06 effects, keyframes and mixed preview)",
         version=API_VERSION,
         description=(
-            "AIclip 第三阶段 DU-03 开发入口：保留账号/项目，新增真实流式素材上传、"
-            "FFprobe与鉴权Range媒体。分析、Worker、渲染和下载按实际实现逐步开放。"
+            "AIclip 第三阶段 DU-05 开发入口：GUI/Agent统一命令事务、undo/redo、"
+            "属性保护与逐字段授权、可控Agent上下文、原片/代理预览与真实FFmpeg导出；"
+            "保留DU-01至04累计能力。"
         ),
         docs_url="/docs",
         redoc_url=None,
@@ -256,6 +291,9 @@ def create_app(
     app.state.matching_service = matching
     app.state.artifact_service = artifacts
     app.state.analysis_service = analysis
+    app.state.timeline_service = timelines
+    app.state.agent_service = agents
+    app.state.workspace_reader = workspace_reader
     app.state.auth_throttler = throttler
 
     def require_session(request: Request) -> SessionPrincipal:
@@ -593,12 +631,16 @@ def create_app(
         project_id: str,
         asset_id: str,
         download: bool = False,
+        proxy: bool = False,
         principal: SessionPrincipal = Depends(require_session),
     ) -> FileResponse:
-        path, asset = assets.media_path(principal.user_id, project_id, asset_id)
+        if proxy:
+            path, asset = assets.proxy_path(principal.user_id, project_id, asset_id)
+        else:
+            path, asset = assets.media_path(principal.user_id, project_id, asset_id)
         return FileResponse(
-            path,
-            media_type=asset["mime_type"],
+            io_path(path),
+            media_type="video/mp4" if proxy else asset["mime_type"],
             filename=asset["display_name"],
             content_disposition_type="attachment" if download else "inline",
             headers={"Cache-Control": "private, no-store"},
@@ -613,13 +655,155 @@ def create_app(
     def api_workspace(
         project_id: str, principal: SessionPrincipal = Depends(require_session),
     ) -> WorkspaceResponse:
-        return WorkspaceResponse(
-            project=projects.get(principal.user_id, project_id),
-            assets=assets.list(principal.user_id, project_id).assets,
-            jobs=jobs.list(principal.user_id, project_id).jobs,
-            artifacts=artifacts.list(principal.user_id, project_id).artifacts,
-            **plans.current_workspace(principal.user_id, project_id),
+        return workspace_reader.read(principal.user_id, project_id)
+
+    @app.get(
+        "/api/projects/{project_id}/timeline",
+        response_model=TimelineEnvelope,
+        responses=_TIMELINE_ERROR_RESPONSES,
+        tags=["timeline"],
+    )
+    def api_timeline(
+        project_id: str, principal: SessionPrincipal = Depends(require_session),
+    ) -> TimelineEnvelope:
+        return timelines.get_or_create(principal.user_id, project_id)
+
+    @app.get(
+        "/api/projects/{project_id}/timeline/history",
+        response_model=TimelineHistoryResponse,
+        responses=_TIMELINE_ERROR_RESPONSES,
+        tags=["timeline"],
+    )
+    def api_timeline_history(
+        project_id: str, principal: SessionPrincipal = Depends(require_session),
+    ) -> TimelineHistoryResponse:
+        return timelines.history(principal.user_id, project_id)
+
+    @app.post(
+        "/api/projects/{project_id}/commands",
+        response_model=TimelineCommandResponse,
+        responses=_TIMELINE_ERROR_RESPONSES,
+        tags=["timeline"],
+    )
+    def api_timeline_commands(
+        project_id: str,
+        payload: TimelineCommandRequest,
+        principal: SessionPrincipal = Depends(require_csrf),
+    ) -> TimelineCommandResponse:
+        return timelines.execute(principal.user_id, project_id, payload)
+
+    @app.get("/api/effects", response_model=RegistryResponse, tags=["effects"])
+    def api_effect_registry(principal: SessionPrincipal = Depends(require_session)) -> RegistryResponse:
+        from server.effects import registry
+        return RegistryResponse.model_validate(registry())
+
+    @app.post("/api/projects/{project_id}/command-previews",
+              response_model=TimelineCommandPreview, responses=_TIMELINE_ERROR_RESPONSES,
+              tags=["timeline"])
+    def api_command_preview(
+        project_id: str, payload: TimelineCommandRequest,
+        principal: SessionPrincipal = Depends(require_csrf),
+    ) -> TimelineCommandPreview:
+        return timelines.preview_commands(principal.user_id, project_id, payload)
+
+    @app.post("/api/projects/{project_id}/preview-jobs", response_model=JobCreateResponse,
+              status_code=202, responses={200: {"model": JobCreateResponse}, **_TIMELINE_ERROR_RESPONSES},
+              tags=["timeline", "jobs"])
+    def api_create_preview(
+        project_id: str, payload: TimelineExportRequest, response: Response,
+        principal: SessionPrincipal = Depends(require_csrf),
+    ) -> JobCreateResponse:
+        from server.preview import PreviewService
+        job, project, created = PreviewService(timelines).create(principal.user_id, project_id, payload)
+        response.status_code = 202 if created else 200
+        return JobCreateResponse(job=job, project=project, created=created)
+
+    @app.post(
+        "/api/projects/{project_id}/agent-tasks",
+        response_model=JobCreateResponse,
+        status_code=202,
+        responses={200: {"model": JobCreateResponse}, **_ERROR_RESPONSES},
+        tags=["agent"],
+    )
+    def api_create_agent_task(
+        project_id: str,
+        payload: AgentTaskCreateRequest,
+        response: Response,
+        principal: SessionPrincipal = Depends(require_csrf),
+    ) -> JobCreateResponse:
+        job, project, created = agents.create_task(principal.user_id, project_id, payload)
+        response.status_code = 202 if created else 200
+        return JobCreateResponse(job=job, project=project, created=created)
+
+    @app.post(
+        "/api/projects/{project_id}/authorizations",
+        response_model=AuthorizationResponse,
+        status_code=201,
+        responses={200: {"model": AuthorizationResponse}, **_TIMELINE_ERROR_RESPONSES},
+        tags=["agent"],
+    )
+    def api_create_authorization(
+        project_id: str,
+        payload: AuthorizationCreateRequest,
+        response: Response,
+        principal: SessionPrincipal = Depends(require_csrf),
+    ) -> AuthorizationResponse:
+        result, created = agents.approve(principal.user_id, project_id, payload)
+        response.status_code = 201 if created else 200
+        return result
+
+    @app.get(
+        "/api/projects/{project_id}/authorizations",
+        response_model=AuthorizationListResponse,
+        responses=_ERROR_RESPONSES,
+        tags=["agent"],
+    )
+    def api_list_authorizations(
+        project_id: str, principal: SessionPrincipal = Depends(require_session),
+    ) -> AuthorizationListResponse:
+        return agents.list_authorizations(principal.user_id, project_id)
+
+    @app.post(
+        "/api/projects/{project_id}/export-jobs",
+        response_model=JobCreateResponse,
+        status_code=202,
+        responses={200: {"model": JobCreateResponse}, **_TIMELINE_ERROR_RESPONSES},
+        tags=["timeline", "jobs"],
+    )
+    def api_create_export(
+        project_id: str,
+        payload: TimelineExportRequest,
+        response: Response,
+        principal: SessionPrincipal = Depends(require_csrf),
+    ) -> JobCreateResponse:
+        job, project, created = timelines.create_export(
+            principal.user_id, project_id, timeline_id=payload.timeline_id,
+            expected_revision=payload.expected_revision,
+            idempotency_key=payload.idempotency_key,
         )
+        response.status_code = 202 if created else 200
+        return JobCreateResponse(job=job, project=project, created=created)
+
+    @app.post(
+        "/api/projects/{project_id}/subtitle-recovery-jobs",
+        response_model=JobCreateResponse,
+        status_code=202,
+        responses={200: {"model": JobCreateResponse}, **_TIMELINE_ERROR_RESPONSES},
+        tags=["timeline", "jobs"],
+    )
+    def api_recover_subtitles(
+        project_id: str,
+        payload: TimelineExportRequest,
+        response: Response,
+        principal: SessionPrincipal = Depends(require_csrf),
+    ) -> JobCreateResponse:
+        from server.timeline_subtitles import LegacySubtitleRestorer
+        job, project, created = LegacySubtitleRestorer(analysis).request_recovery(
+            principal.user_id, project_id, timeline_id=payload.timeline_id,
+            expected_revision=payload.expected_revision, idempotency_key=payload.idempotency_key,
+        )
+        response.status_code = 202 if created else 200
+        return JobCreateResponse(job=job, project=project, created=created)
 
     @app.get('/api/projects/{project_id}/plans', response_model=PlanningResponse,
              responses=_ERROR_RESPONSES, tags=['shooting'])
@@ -786,7 +970,7 @@ def create_app(
             principal.user_id, project_id, artifact_id,
         )
         return FileResponse(
-            path,
+            io_path(path),
             media_type=artifact["mime_type"] or "video/mp4",
             filename=f"aiclip-revision-{artifact['revision']}.mp4",
             content_disposition_type="inline" if inline else "attachment",
@@ -872,6 +1056,22 @@ def create_app(
     def validation_exception_handler(
         request: Request, exc: RequestValidationError
     ) -> JSONResponse:
+        if request.url.path.endswith("/authorizations"):
+            for violation in exc.errors():
+                ctx = violation.get("ctx") or {}
+                if (
+                    tuple(violation.get("loc", ())) == ("body", "grants")
+                    and violation.get("type") == "too_long"
+                    and ctx.get("max_length") == MAX_AUTHORIZATION_GRANTS
+                ):
+                    error = ServiceError(
+                        413, "authorization_limit",
+                        "单次逐字段授权数量超过受支持提案全集上限，未执行任何授权",
+                        details={"max_grants": MAX_AUTHORIZATION_GRANTS},
+                    )
+                    return JSONResponse(
+                        status_code=413, content=_error_content(request, error),
+                    )
         error = ServiceError(422, "validation_failed", "请求格式或字段不合法")
         return JSONResponse(status_code=422, content=_error_content(request, error))
 

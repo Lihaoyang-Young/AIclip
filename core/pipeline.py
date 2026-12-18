@@ -9,6 +9,7 @@ from math import isfinite
 from pathlib import Path
 
 from .analyzer import analyze
+from .filesystem import io_path
 from .editor import render, render_with_options
 from .schemas import EditPlan, JobResult, RenderOptions, Source, Upload, Workflow, validate_captions, validate_plan
 from .transcription import transcribe_selected
@@ -26,7 +27,7 @@ def probe_source_metadata(upload: Upload) -> tuple[Source, dict]:
     """
     path = upload.path.resolve()
     label = f"素材 {upload.source_id}"
-    if not path.is_file():
+    if not io_path(path).is_file():
         raise ValueError(f"{label} 的文件不存在或无法读取")
 
     try:
@@ -108,7 +109,7 @@ def publish_plan(
         plan, sources, job_dir, options, cancel_event=cancel_event,
     ) if options is not None else None
     output = media.path if media else render(plan, sources, job_dir)
-    if not output.is_file() or output.stat().st_size == 0:
+    if not io_path(output).is_file() or io_path(output).stat().st_size == 0:
         raise RuntimeError("没有生成可用的 MP4 文件")
     return JobResult(
         status="success", output_path=output, plan=plan, sources=tuple(sources),
@@ -143,7 +144,7 @@ def run_pipeline(
         workflow = load_workflow(workflow_id)
 
         stage = "分析素材"
-        job_dir.mkdir(parents=True, exist_ok=True)
+        io_path(job_dir).mkdir(parents=True, exist_ok=True)
         if analyze_plan is not None:
             raw = analyze_plan(sources, workflow, job_dir)
         else:

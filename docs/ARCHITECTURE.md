@@ -96,13 +96,131 @@ source_*使用原片时间轴；timeline_start使用成片时间轴。恒定正�
 轨道type为video/audio/subtitle，视频层按显式z_order合成，音频相加，字幕有显式内容与显示时间。无视频区间按画布背景呈现，无音频区间为静音，不能隐式延长素材可剪范围。
 基本视频轨非转场重叠拒绝；多层合成需放不同视频轨。音频、字幕允许显式重叠且按混音/层级处理。音画联动组提供“保持联动/仅编辑当前轨”语义，裁切默认保持联动；移动采用显式ripple_group，不能暗中推动其他独立轨。
 
+DU-04实际实现补充（不改变上述契约）：固定轨ID为 `video-v1`、`audio-original`、`audio-music`、`subtitle-s1`，原声与音乐分属不同role；Clip另存派生 `duration_us`、素材hash/source引用、文字、音量、静音和显式loop。普通Clip满足 `duration_us=round((source_out-source_in)/playback_rate)`，loop仅用于明确循环的音乐输出长度。目标帧起点/终点分别由绝对Timeline微秒计算，禁止逐段float累计；音频以48kHz绝对样本边界裁切。相同Asset的每次使用具有不同Clip ID和独立候选对象。
+
+DU-04命令使用既有 `project_documents` 保存不可变Timeline快照及 `timeline_command` 收据，在同一个 `BEGIN IMMEDIATE` 中完成候选执行、全量校验、Timeline/收据写入、项目active ref和project_revision CAS；因此无需改动共享SQLite schema。409返回当前Timeline revision；幂等收据包含owner、原请求hash和服务端actor，重放返回原响应。删除明确保留空隙（输出黑色/静音），不暗中ripple；reorder从0紧密重排视频及其联动组，独立音乐/改时字幕不动。replace在保持联动时移除旧源原声/源字幕并为新源重建可用原声，不把旧文字悄然映射到新素材。ASR字幕保留源Asset/hash与源区间，trim求交并映射；只改文字继续联动，手改字幕时间则解除该cue联动。锁、越界、未知Asset/hash变化、同视频轨微秒或量化后重叠均拒绝，整批失败不写任何新revision。
+
+旧EditPlan只作为不可变迁移输入。新selection发布时在同一事务转换并设置active Timeline；其输入记录base Timeline ref，运行期间手改会使旧selection失败而不覆盖。旧render输入仍可由原适配器恢复；所有新批准render和手动export读取冻结Timeline IR。自动字幕在selection完成时生成并转换为正式字幕Clip，不在正式渲染时偷偷改变IR。新编辑使旧Artifact不再是current，但保留上一成功下载；新任务失败不删除它。
+
+DU-03旧计划若请求字幕却未持久化字幕，GET迁移只标记`legacy_subtitles_pending`并显示待恢复状态；不在读取时调用Provider，也不把空字幕当作迁移完成。原有开剪批准先创建持久`timeline_subtitles`任务，ASR在事务外运行并校验无效行，再以冻结Timeline ref做CAS新增带字幕的正式revision，随后从该IR创建render。恢复期间手改则拒绝旧结果；若字幕已提交而后续任务入队前中断，显式重试复用已提交结果，不重复ASR。恢复前手动导出明确409，旧成片仍可下载。该流程只用于旧计划升级，不新增分析模型或剪辑真源。
+
+恢复任务因编辑冲突失败或被取消后，原批准重放仍返回原任务；用户可通过`POST /api/projects/{id}/subtitle-recovery-jobs`显式基于当前Timeline revision重新排队。服务端仍要求已有开剪批准、归属与CSRF，并以新幂等键冻结当前IR；恢复时保留手改字幕。字幕提交事务还校验Job lease/fencing、取消位和当前任务指针，不让旧attempt复活。409响应的`current_revision`仅在已知相关版本时提供，Timeline错误契约将它声明为可选；资源413在OpenAPI明确列出。
+
+短片段迁移按旧Renderer的整数累计帧分配确定必要起点位移，保留源区间/hash和联动音频/字幕映射，在`legacy_frame_allocation`与`legacy_time_changes`记录实际变化；手动编辑仍拒绝重叠。非音乐loop拒绝；重排校验所有实际移动的锁定联动对象；仅当前视频替换会解除其旧源联动，后续裁切不改写旧素材原声。
+
+实际入口为 `GET /api/projects/{id}/timeline`、`POST /api/projects/{id}/commands`、`POST /api/projects/{id}/export-jobs`（新任务202，幂等重放200）。React在本地IR上即时定位/播放、字幕覆盖和音频同步，不创建全片Job；原片 `GET .../assets/{id}/media` 在 `?proxy=1` 时显式生成并完整解码校验缓存的640×360 H.264代理。代理按Asset ID+完整内容hash派生的有界文件名原子发布，原片不变。正式导出始终为FFmpeg H.264/yuv420p/AAC、720p30/48k立体声，并经FFprobe和完整解码后发布。
+
+音乐循环只重复已选源区间，先提取受控PCM再循环，不循环整个Asset。音频起点和终点按绝对48kHz样本位置计算，延迟采用整数样本。浏览器用WebAudio增益支持0～4音量；能力不可用时明确显示音量受限的近似预览。字幕纯改文字不重写时间，未编辑的微秒端点保留原值。409草稿在显式载入最新后仍保留供核对重提。
+
 Transition具有id、from_clip_id、to_clip_id、type、duration、parameters。cross_dissolve使用相邻Clip的显式重叠区，两个端点必须属于同一顺序链；5s+6s重叠1s输出10s。数据中已重叠时，Renderer不能再扣一次duration。设置转场的命令负责移动下游联动组，并在提交前展示时间变化。淡黑采用各片段内部淡出/淡入，默认保持总时长，延续P2行为。其他转场必须声明重叠/内部处理语义，禁止复用错误时长公式。
 
 Effect具有registry_id、version、params和keyframes。Registry定义参数范围、默认值、可动画属性、前端预览能力、后端实现和测试引用。
 Keyframe的时间是**Clip局部播放时间**，非源时间；裁切/变速时必须通过命令裁剪或重映射并展示变化。关键帧递增、时间范围合法，同一属性同一时间只能一值。v1定义linear、hold以及明确函数的smoothstep；禁止把“平滑”交给两端各自解释。
 初期动态属性为scale、position、opacity、volume；其他属性只在Registry明确支持时开放。未支持的动态属性不能退成静态参数而不提示。
 
+## DU-05 实际实现入口（R-05/HC-05 未执行）
+
+DU-05在DU-04同一`TimelineService`上扩展而非另建写路径；SQLite schema仍为v2，不新增DDL（DU-05 R1修复只新增`timeline_history`文档kind，不新增表/列）。`POST /api/projects/{id}/commands`的`commands`新增`undo`/`redo`（必须单独成批），请求可选`context`与`authorization_refs`且不包含客户端`actor`/`owner_id`；服务端按会话派生`user:{user_id}`或按Job派生`agent:job:{job_id}`。手动命令对候选前后同ID Clip做字段差异，仅将实际改变字段（`asset_id|source_in|source_out|timeline_start|duration_us|volume|muted|text`；普通非loop Clip裁切源区间时不重复保护派生`duration_us`；**循环音乐Clip的`duration_us`是独立输出长度，只要改变（包括同命令或同批同时修改source区间与`timeline_end_us`）就必须自动保护**）写入`protected_properties`；新增Clip默认不整体受保护，手动新增字幕保留既有默认保护；Agent创建的新对象不受保护，Agent提交不增加保护。每次提交（manual/agent/undo/redo）在一个短`BEGIN IMMEDIATE`中写不可变Timeline快照、扩展的`timeline_command`收据、项目`active_timeline_ref`与`project_revision`CAS，并在项目`state_json`维护`timeline_undo_stack`/`timeline_redo_stack`（保存快照引用，新编辑清空redo栈）。undo/redo加载历史快照内容后以`current_revision+1`写新快照与收据，不覆盖/删除旧revision；`GET /api/projects/{id}/timeline/history`及`/timeline`、`/commands`响应的可选`history`返回派生历史。新revision提交（含手动/Agent/undo/redo/旧字幕恢复）同事务使旧`waiting_approval` Agent提案变为`cancelled/proposal_stale`并清空其结果，不留下过期待批准。
+
+`POST /api/projects/{id}/agent-tasks`先按`(project,owner,type=agent_edit,idempotency_key)`检查幂等：同键同`request_payload`重放直接返回原Job（200 created=false，不因后续project revision变化失效），同键不同体409 `idempotency_conflict`；新请求强制`expected_revision == 当前project_revision`（陈旧/未来值409 `revision_conflict`并返回当前项目revision），`jobs.create`在同一写事务按该expected_revision再次CAS，不把项目revision与Timeline revision混用。随后校验归属与上下文（项目、真实`active_stage`、`timeline_revision`、`playhead_us`、选中Clip/轨道、显式引用存在性；陈旧/已删除引用409 `context_stale`，不猜测替换）创建持久`agent_edit` Job，冻结指令、上下文、base Timeline ref/revision与Settings模型信息，202返回。Worker领取后在任何写事务之外通过既有Qwen兼容HTTP Settings（仅生产DashScope HTTPS或显式loopback）调用模型一次；失败/超时记录Job事件并以`provider_not_configured`/`provider_error`/`provider_timeout`失败，不吞错、不自动无限重试、不写Timeline。模型响应必须通过严格`{"summary","commands"}` Schema（extra forbid、仅8种编辑命令、禁止undo/redo/任意工具/代码/FFmpeg/文件字段）；上下文含`selected_clip_ids`时显式目标Clip必须在选中集合内，越界422 `outside_selected_scope`。候选在同一命令引擎的只读dry-run中整批执行与全量校验；任一命令失败整批不写。若改动/删除受保护属性且冲突数不超过`MAX_AUTHORIZATION_GRANTS`，`run_task`在单个`BEGIN IMMEDIATE`中原子复核Job running/lease_owner/lease_generation、`cancel_requested==0`、active Timeline ref/id/base_revision与项目active后写`waiting_approval`结果（含`candidate_fingerprint`与逐字段`conflicts`）及事件；若dry-run后Timeline已被推进，同事务把Job标记`cancelled/proposal_stale`并清空结果，不新产生过期提案。取消/lease丢失时旧Worker不能写待批准状态。冲突数理论受Timeline上限约束（`MAX_CLIPS × 受保护属性全集`）；若超过上限则在进入待批前明确413 `authorization_limit`。无受保护冲突时同样在单个`BEGIN IMMEDIATE`中复核lease/取消位与base revision CAS后整批提交、写Job成功结果与事件。手动编辑与Agent模型调用并发时不持有写锁；若期间发生手动编辑，迟到提交返回409 `revision_conflict`并记录失败事件，不覆盖新状态。
+
+`POST /api/projects/{id}/authorizations`（会话+CSRF）接收`{timeline_id, expected_revision, job_id, grants:[{clip_id, property}], idempotency_key}`：`grants`数量上界`MAX_AUTHORIZATION_GRANTS = MAX_CLIPS(1000) × len(PROTECTED_PROPERTIES)(41) = 41000`（DU05原8属性/8000，DU06增加效果/关键帧/物理策略投影后重算），覆盖受支持Agent提案（最多50命令、Timeline最多1000 Clip）可能产生的全部逐字段冲突全集；超过41000的请求由Schema `maxItems=41000`校验失败并由`/authorizations`端点映射为413 `authorization_limit`（`details.max_grants=41000`，不执行授权）。同一事务校验Job仍`waiting_approval`、提案base revision/候选指纹与当前Timeline一致、`grants`与重算冲突字段集合精确匹配（多列/少列/错对象/错属性/重复均拒绝409 `authorization_scope_mismatch`或422、错revision409）；随后写入`authorization`不可变授权文档（绑定owner_id、project_id、timeline_id、base_revision、job_id、clip_id、property、old_digest、new_digest、candidate_fingerprint），调用同一Agent提交路径核验并在同一事务写`authorization_consumption`消费事件（单次消费）、提交新revision与undo栈、更新Job succeeded并写`authorization_command`幂等收据；任一步失败整事务回滚，不留下授权或半提交。幂等重放返回原响应（200 `created=false`）；新幂等键或旧revision/被撤销提案返回409。`GET /api/projects/{id}/authorizations`由授权文档与消费事件派生consumed/invalidated/active状态。任何revision推进（含undo/redo、手动、Agent提交、旧字幕恢复）使旧提案失效，绑定旧revision的授权永久不可消费。
+
+旧字幕恢复在DU-05运行期采用**系统基线事务+历史rebase**：恢复Job提交新revision时同事务写`timeline_command`收据（kind=`recovery`），不把恢复本身加入undo栈，把保留的undo/redo栈中每个历史快照副本合并恢复字幕Clip与恢复元数据后存为不可变`timeline_history`快照（`_load_ref`支持该kind），替换栈引用；恢复事务在history.transactions可查，新编辑照常清空redo，旧成功Artifact不变。DU-04历史receipt不回填；DU-05运行期的恢复写必须入历史。**已知High DU05-R2-F01仍开放**：当前实现仅volume-only无关编辑用例通过，尚未按每个历史parent/source/range/position映射恢复字幕；move/trim/replace/delete/redo可能错位或缺失，不能声称任意undo/redo均保留正确字幕或pending=false始终正确。主会话另分支修复后须整合固定SHA并实测媒体/VTT，本DU不抢修或假关闭。
+
+`GET /api/projects/{id}/workspace`由`server/workspace.py`在`Database.read_snapshot()`的**单个SQLite显式`BEGIN DEFERRED`读事务**内读取项目/state/Timeline/资产/Job/Artifact/规划文档，返回完整旧快照或完整新快照，不能把旧Timeline revision与新succeeded Job/project revision混搭。前端AI栏显示项目名、服务端真实阶段、Timeline revision、选中Clip/轨道/播放位置芯片；选中Clip、轨道、播放位置可移除，移除后不进入请求`AgentContext`与Provider提示（项目/阶段/Timeline revision为服务端重读的必需基线字段），并提供恢复已移除上下文入口。Agent任务运行期间不冻结TimelineEditor；待批准提案逐字段勾选后“允许本次覆盖”；时间轴显示保存中/已保存/保存失败草稿保留与撤销/重做按钮，外部Agent提交revision推进时同步较新Timeline并刷新历史且不覆盖仍在编辑的未保存属性草稿，陈旧workspace轮询回包不回滚较新revision。WorkspacePage若收到Agent终态`result.new_revision`大于响应`timeline.revision`或`timeline_ref`不一致的快照，拒绝应用并立即显示可见错误、触发有界即时重同步（不静默等待轮询掩盖）；App提交Agent任务使用WorkspacePage最新`project.project_revision`并在409后刷新工作区。后续DU的effect/transition/keyframe/multi-layer/generation/锁定/版本分支/显式组合引用/区域能力仍不在本DU范围。
+
 ## C-05 统一编辑事务
+
+### DU-06 实际扩展（独立 R06 待审，HC06 延期未通过）
+
+2026-12-16恢复整合：`WorkspaceReader`继续使用显式`Database.read_snapshot()`，
+同事务返回独立`preview_artifacts`（ready preview，current=false，不混入正式
+artifacts/last_success）以及完整`effect_registry`。GUI属性面板优先使用工作区Registry；
+预览仍独立轮询并按project/id/revision拦截旧响应。真实预览发布穿插读事务的新增回归
+要求queued/无预览与succeeded/有预览不能混搭。恢复过程、首红与限制见
+[恢复证据](evidence/DU-06/recovery-20261216/plan.md)。
+
+基线 `9f4c1f9`，API/build `3.0.0-du06`，IR仍为v1、SQLite仍为v2。
+无效果/转场的旧快照按兼容缺省值读取，不改写旧payload/hash。
+`server/effects.py`为Registry真源（`du06.1`）；`GET /api/effects`鉴权返回
+各参数严格JSON Schema、默认/范围/单位/动态属性/两端能力/测试引用。
+transform注册scale、position_x/y（画布比例）、opacity、crop四边；
+volume注册gain（0～4）；fade_in/out注册Clip局部start_us/duration_us。
+每Clip同Registry ID至多一实例、最多4种效果；每属性最多100点、
+Timeline总计最多4096点，未知效果/version/参数/动态属性不静默忽略。
+
+`set_effect`补丁式更新显式静态字段，空keyframes不抹现有曲线；
+`set_keyframes`按属性替换数组（空数组明确清除）；
+`remove_effect`明确移除；`set_transition`支持hard_cut/fade_in/fade_out/
+fade_black/cross_dissolve。GUI、AgentProposal、逐字段授权沿用同一
+严格判别联合与TimelineService候选/CAS/幂等/原子提交/undo/redo。
+新增保护路径覆盖每参数、每属性曲线、outgoing transition。静态参数
+与同属性曲线相互覆盖使用`effective.transform.<property>`投影；
+volume/muted与gain/曲线/视频关联音频渐变的间接覆盖使用
+`audio_gain_policy`，opacity/fade/transition跨表示使用
+`visual_opacity_policy`。只在跨表示物理影响时派生冲突，旧八字段
+直接修改仍保留原授权字段；所有投影在同一授权枚举内，消费绑定不变。
+同批新建对象上明确手改的效果/曲线也受保护。
+
+`POST /api/projects/{id}/command-previews`要求会话/CSRF/Timeline CAS，
+只读返回候选、总长、每对象位移和效果旧/新值，不写revision/历史/授权。
+转场GUI先预检再显式应用；带效果的裁切/替换提交前展示重映射。
+cross_dissolve只接受相邻同轨Clip，命令建立显式重叠并移动目标及下游；
+5s+6s/1s => start2=4s/end=10s，Renderer不再扣长。
+修改重叠按新旧差值移动一次；hard_cut=0；fade_black在片内淡出/入
+不改总长。`ripple_mode=linked`只移动下游视频/联动原声/源字幕，
+`all_downstream`额外移动旧接缝后开始的独立音频/字幕。
+非邻接、间隙、非零硬切、少于一帧、转场入/出总长≥Clip长度拒绝；
+后续编辑若破坏已声明转场整体拒绝，不悄悄删转场。
+
+插值作用于左点→右点：linear、hold、smoothstep=`u*u*(3-2*u)`；
+端点外保持，Clip末端允许边界点但播放仍半开。裁切偏移按源差/rate
+转局部播放时间，求交插入边界采样；`curve_start/end`保存smoothstep
+子域，不重新拉伸原曲线。部分fade相交裁切明确拒绝，要求同批先调整/
+移除fade，不能静默改变坡度。循环音乐曲线始终按整个输出Clip局部时间，
+换循环源不重启曲线。音量正式实现为`Clip.volume * volume.gain(t)`，
+通过逐样本aeval独立保留左右声道；mono明确复制左右，避免默认矩阵
+意外-3dB；DU07须复用这一个gain域，不重复乘第二套曲线。
+
+基础fade即时、transform/volume曲线近似且标明；画布拟合后CSS预览
+使用同一标量函数，FFmpeg权威按目标帧采样缩放/位置/opacity/crop，
+复杂转场使用`POST /api/projects/{id}/preview-jobs`创建持久
+`timeline_preview` Job，独立轮询/取消。缓存键含Timeline ref/revision、
+所有Asset hash、Registry版本、640×360/30fps/48k配置；活跃任务去重，
+成功缓存命中前重新校验媒体hash，损坏缓存新请求重建。
+Artifact kind=preview与render隔离；预览完整FFprobe/解码和租约fencing
+后发布，不进入正式成片列表，不改last_success/render_input_hash/
+workflow_stage。旧预览只留历史，React按project/id/revision隔离并拒绝
+旧创建/轮询回包；正式成片仍1280×720 H264/yuv420p/AAC48k立体声。
+实际数据、失败与未测边界见[DU06证据](evidence/DU-06/implementation/summary.md)。
+### DU05-R2-F01：恢复历史字幕契约修正
+
+本恢复分支已整合固定4180285（产品b8a51fd）候选并保留整个DU06扩展；
+上节“旧5fb版本仍开放”的描述是整合前诊断，不再描述当前候选算法。
+当时独立R2尚无结论；后续F02/Storage/e2d3c65修复已独立收敛于其实际范围，
+当前DU06集成仍须累计与独立复核。早期整合过程与累计实际值见
+[整合记录](evidence/DU-06/recovery-20261216/integration-4180285.md)。
+
+**F02增量：**新独立R2对`4180285`不通过。合法current-only替换可使视频的
+`linked_group_id=null`；`project_recovery`现在仅在实际创建新源cue时，在候选副本为该
+父视频实例及新cue分配专有非空组（由video ID/Asset确定性派生，避让已有组）。
+不合并null组、不按Asset/源区间猜父，不绑回旧源组；其他独立音频、手写/改时字幕、
+同源其他实例逐字段不变。复用已有严格typed组字段，无Schema/DDL/生成类型变化。
+同一路径用于每个历史副本，恢复仍非undo步，已保存原件不可变。
+不猜测修复先前版本已完成恢复的持久孤儿cue；兼容边界与迁移详见
+[F02 D1](evidence/DU-05/review-f02-fixes-20261216/contract-d1.md)。
+
+上节R1时期“合并恢复字幕Clip并始终pending=false”的描述已被R2额外实验否定。
+本轮以[恢复D1](evidence/DU-05/review-r2-fixes/contract-d1.md)为准：
+`server/timeline_recovery.py`从实际源坐标transcript/成功chunk覆盖，按每个历史视频实例、
+Asset、源区间、位置/速率、linked group独立投影，不复制当前输出坐标字幕。
+metadata的`legacy_subtitle_recovery` v1保存源字幕、覆盖及已发cue ID；历史缺覆盖显式写入
+`legacy_subtitle_recovery_gaps`并保持`legacy_subtitles_pending=true`，导出仍409，
+由用户恢复到该历史后用既有显式恢复入口补齐，不在undo/redo/GET后台调用ASR、不补造文本。
+成功空识别算覆盖，识别失败不算；再次恢复合并缓存，保留独立手写、显式改字/改时/删除及undo语义。
+恢复不是undo步，原快照/收据不改写，新历史副本/栈引用/授权失效/项目CAS同事务，
+旧成片不变；volume等覆盖不变场景仍无额外ASR。不改公开Schema或SQLite DDL，待独立复审。
 
 请求包含project_id、timeline_id、expected_revision、idempotency_key、actor、context、commands、authorization_refs。命令集合包含add/trim/move/reorder/delete/replace_clip、subtitle、set_effect、set_transition、set_keyframes、undo/redo等；参数必须Schema验证，不能接受任意执行代码。
 

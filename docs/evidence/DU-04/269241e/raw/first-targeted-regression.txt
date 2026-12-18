@@ -1,0 +1,65 @@
+.F......F..F........                                                     [100%]
+================================== FAILURES ===================================
+______________ test_meta_reports_app_name_and_current_du03_build ______________
+
+    def test_meta_reports_app_name_and_current_du03_build() -> None:
+        with _env_var(None):
+            app = create_app(web_dist=Path(tempfile.gettempdir()) / "aclip-absent-dist")
+        meta = asgi_request(app, "GET", "/api/meta").json
+        assert meta["app_name"] == "AIclip"
+        assert meta["phase"] == "phase3"
+>       assert meta["du"] == "DU-03"
+E       AssertionError: assert 'DU-04' == 'DU-03'
+E         
+E         - DU-03
+E         ?     ^
+E         + DU-04
+E         ?     ^
+
+tests\p3\test_du01.py:203: AssertionError
+_________________ test_unknown_api_path_is_json_404_not_html __________________
+
+    def test_unknown_api_path_is_json_404_not_html() -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            dist = make_fake_dist(Path(tmp))
+            app = create_app(web_dist=dist)
+            for method in ("GET", "POST", "DELETE"):
+                resp = asgi_request(app, method, "/api/definitely-not-here")
+                assert resp.status == 404, f"{method} -> {resp.status}"
+                assert resp.is_json, f"{method} 未知 API 路径不能回退 HTML"
+                assert resp.json.get("error") == "api_not_found"
+            # 未构建状态下同样必须 JSON，而不是页面回退负载
+            absent = create_app(web_dist=Path(tmp) / "no-such-dist")
+            resp = asgi_request(absent, "GET", "/api/projects/1/timeline")
+>           assert resp.status == 404 and resp.is_json and not resp.is_html
+E           assert (401 == 404)
+E            +  where 401 = ClientResponse(status=401, headers=[('cache-control', 'no-store'), ('content-length', '129'), ('content-type', 'applic...xbb\xe5\xbd\x95\xe5\x90\x8e\xe7\xbb\xa7\xe7\xbb\xad","retryable":false,"trace_id":"eb66751e01ad4ecab9407b4e7e5ffc53"}').status
+
+tests\p3\test_du01.py:286: AssertionError
+____________________ test_openapi_documents_real_contract _____________________
+
+    def test_openapi_documents_real_contract() -> None:
+        with _env_var(None):
+            app = create_app(web_dist=Path(tempfile.gettempdir()) / "aclip-absent-dist")
+        schema: dict[str, Any] = app.openapi()
+        assert schema["info"]["title"], "OpenAPI title 不能为空"
+>       assert schema["info"]["version"] == "3.0.0-du03"
+E       AssertionError: assert '3.0.0-du04' == '3.0.0-du03'
+E         
+E         - 3.0.0-du03
+E         ?          ^
+E         + 3.0.0-du04
+E         ?          ^
+
+tests\p3\test_du01.py:322: AssertionError
+============================== warnings summary ===============================
+.venv\Lib\site-packages\fastapi\testclient.py:1
+  C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-phase3-du04\.venv\Lib\site-packages\fastapi\testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.
+    from starlette.testclient import TestClient as TestClient  # noqa
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ===========================
+FAILED tests/p3/test_du01.py::test_meta_reports_app_name_and_current_du03_build
+FAILED tests/p3/test_du01.py::test_unknown_api_path_is_json_404_not_html - as...
+FAILED tests/p3/test_du01.py::test_openapi_documents_real_contract - Assertio...
+3 failed, 17 passed, 1 warning in 15.27s

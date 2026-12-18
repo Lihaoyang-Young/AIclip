@@ -66,6 +66,10 @@ class Worker:
         self.assets = AssetService(database, settings, projects)
         self.artifacts = ArtifactService(database, settings, projects, self.jobs)
         self.handlers = handlers or {}
+        self.timelines = None
+        if "timeline_export" in self.handlers:
+            from server.timeline import TimelineService
+            self.timelines = TimelineService(database, projects, self.assets, self.jobs)
         self.worker_id = f"worker-{threading.get_ident()}-{id(self):x}"
         self._stop = threading.Event()
         self._analysis_semaphore = threading.BoundedSemaphore(settings.analysis_concurrency)
@@ -106,9 +110,9 @@ class Worker:
                 raise ServiceError(
                     422, "unsupported_job_type", "当前任务类型尚未开放",
                 )
-            if claimed.type == "render":
+            if claimed.type in {"render", "timeline_export", "timeline_preview"}:
                 semaphore = self._render_semaphore
-            elif claimed.type in {"assessment", "selection"}:
+            elif claimed.type in {"assessment", "selection", "timeline_subtitles"}:
                 semaphore = self._analysis_semaphore
             else:
                 semaphore = nullcontext()
@@ -200,18 +204,25 @@ def main() -> None:
     database = Database(settings)
     projects = ProjectService(database)
     # Import lazily so Worker unit fixtures never import or trigger Provider setup.
+    from server.agent import AgentService
     from server.analysis import AnalysisService
     from server.assets import AssetService
     from server.plans import PlanService
+    from server.timeline import TimelineService
 
     assets = AssetService(database, settings, projects)
     jobs = JobService(database, projects)
-    plans = PlanService(database, projects, jobs)
     artifacts = ArtifactService(database, settings, projects, jobs)
+    timelines = TimelineService(database, projects, assets, jobs)
+    plans = PlanService(database, projects, jobs, timelines)
     analysis = AnalysisService(
-        settings, database, projects, assets, jobs, plans, artifacts,
+        settings, database, projects, assets, jobs, plans, artifacts, timelines,
     )
-    worker = Worker(settings, database, projects, analysis.handlers())
+    agents = AgentService(settings, database, projects, assets, jobs, timelines)
+    worker = Worker(
+        settings, database, projects,
+        {**analysis.handlers(), **timelines.handlers(), **agents.handlers()},
+    )
     print(
         f"AIclip worker ready: concurrency={settings.worker_concurrency}, "
         f"analysis={settings.analysis_concurrency}, render={settings.render_concurrency}",

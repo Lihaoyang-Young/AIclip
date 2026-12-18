@@ -1,0 +1,429 @@
+{
+  "started_utc": "2026-12-15T13:56:25+00:00",
+  "source": {
+    "sha256": "630e75d99dff12bb8a47f39f0156aa8df1ae3cceddc559ea72306613246e1bff",
+    "duration": "3.000000"
+  },
+  "music": {
+    "sha256": "7ba32e84ac2f4bd89be0e59a2796bd39e22c4b8d83480d093bdb4b978c880993"
+  },
+  "expected_ir": {
+    "videos": [
+      [
+        300000,
+        1500000,
+        1100000,
+        2600000
+      ],
+      [
+        2100000,
+        600000,
+        200000,
+        800000
+      ]
+    ],
+    "music": [
+      [
+        1500000,
+        1500000,
+        0,
+        1000000,
+        0.25,
+        true
+      ]
+    ],
+    "originals": [
+      [
+        300000,
+        1500000,
+        1100000,
+        2600000,
+        0.5
+      ],
+      [
+        2100000,
+        600000,
+        200000,
+        800000,
+        0.5
+      ]
+    ],
+    "subtitles": [
+      [
+        500000,
+        700000,
+        "REVIEW 中文 SUBTITLE"
+      ],
+      [
+        2200000,
+        400000,
+        "SECOND <&>"
+      ]
+    ],
+    "timeline_revision": 4,
+    "timeline_duration_us": 3000000
+  },
+  "job": {
+    "status": "succeeded",
+    "error": null,
+    "result": {
+      "artifact_id": "295f3083863847f2b016d90462a1134c",
+      "effects": [
+        "已加入背景配乐"
+      ],
+      "expected_duration_us": 3000000,
+      "subtitles_vtt": "WEBVTT\n\n00:00:00.500 --> 00:00:01.200\nREVIEW 中文 SUBTITLE\n\n00:00:02.200 --> 00:00:02.600\nSECOND &lt;&amp;&gt;\n",
+      "timeline_id": "timeline-c127b38bc204412883108c2f",
+      "timeline_revision": 4,
+      "warnings": []
+    }
+  },
+  "artifact": {
+    "artifact_id": "295f3083863847f2b016d90462a1134c",
+    "current": true,
+    "content_hash": "63a59efba63857c58bcf0daf06ab828905dcf2d9a49d22f21cbeb67e844189f1",
+    "download_hash_matches": true,
+    "size_bytes": 85490
+  },
+  "output_probe": {
+    "video": {
+      "codec_name": "h264",
+      "pix_fmt": "yuv420p",
+      "width": 1280,
+      "height": 720,
+      "r_frame_rate": "30/1",
+      "nb_read_frames": "90",
+      "duration": "3.000000"
+    },
+    "audio": {
+      "codec_name": "aac",
+      "sample_rate": "48000",
+      "channels": 2,
+      "duration": "3.000000"
+    },
+    "format": {
+      "duration": "3.000000",
+      "size": "85490",
+      "format_name": "mov,mp4,m4a,3gp,3g2,mj2"
+    },
+    "full_decode_ok": true,
+    "vtt": "WEBVTT\n\n00:00:00.500 --> 00:00:01.200\nREVIEW 中文 SUBTITLE\n\n00:00:02.200 --> 00:00:02.600\nSECOND &lt;&amp;&gt;\n",
+    "warnings": [],
+    "effects": [
+      "已加入背景配乐"
+    ]
+  },
+  "frames": {
+    "0.10_gap": {
+      "time_s": 0.1,
+      "png": "docs/evidence/DU-04/flash-experiment/reviewer-r1-media/frame-0.10_gap.png",
+      "top_mean_rgb": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "bottom_bright_pixels": 0
+    },
+    "0.60_blue_sub": {
+      "time_s": 0.6,
+      "png": "docs/evidence/DU-04/flash-experiment/reviewer-r1-media/frame-0.60_blue_sub.png",
+      "top_mean_rgb": [
+        0.0,
+        0.0,
+        254.0
+      ],
+      "bottom_bright_pixels": 2814
+    },
+    "1.00_blue_sub": {
+      "time_s": 1.0,
+      "png": "docs/evidence/DU-04/flash-experiment/reviewer-r1-media/frame-1.00_blue_sub.png",
+      "top_mean_rgb": [
+        0.0,
+        0.0,
+        254.0
+      ],
+      "bottom_bright_pixels": 2814
+    },
+    "1.30_green_nosub": {
+      "time_s": 1.3,
+      "png": "docs/evidence/DU-04/flash-experiment/reviewer-r1-media/frame-1.30_green_nosub.png",
+      "top_mean_rgb": [
+        0.0,
+        127.0,
+        0.0
+      ],
+      "bottom_bright_pixels": 0
+    },
+    "1.90_gap_music": {
+      "time_s": 1.9,
+      "png": "docs/evidence/DU-04/flash-experiment/reviewer-r1-media/frame-1.90_gap_music.png",
+      "top_mean_rgb": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "bottom_bright_pixels": 0
+    },
+    "2.30_red_sub2": {
+      "time_s": 2.3,
+      "png": "docs/evidence/DU-04/flash-experiment/reviewer-r1-media/frame-2.30_red_sub2.png",
+      "top_mean_rgb": [
+        253.0,
+        0.0,
+        0.0
+      ],
+      "bottom_bright_pixels": 1562
+    },
+    "2.80_tail": {
+      "time_s": 2.8,
+      "png": "docs/evidence/DU-04/flash-experiment/reviewer-r1-media/frame-2.80_tail.png",
+      "top_mean_rgb": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "bottom_bright_pixels": 0
+    }
+  },
+  "audio": {
+    "decoded_samples": 144000,
+    "decoded_duration_s": 3.0,
+    "peak": 0.066071,
+    "windows": {
+      "pre_gap_0.05_0.25": {
+        "rms": 0.0,
+        "500": 0.0,
+        "300": 0.0,
+        "1000": 0.0,
+        "1500": 0.0
+      },
+      "clip1_1000Hz_0.50_0.90": {
+        "rms": 0.031237,
+        "500": 1e-06,
+        "300": 0.0,
+        "1000": 0.044169,
+        "1500": 0.0
+      },
+      "clip1_1500Hz_1.30_1.45": {
+        "rms": 0.031207,
+        "500": 1e-06,
+        "300": 1e-06,
+        "1000": 1e-06,
+        "1500": 0.044126
+      },
+      "gap_music_only_1.85_2.05": {
+        "rms": 0.015607,
+        "500": 1e-06,
+        "300": 0.022071,
+        "1000": 1e-06,
+        "1500": 2e-06
+      },
+      "clip2_plus_music_2.18_2.55": {
+        "rms": 0.034883,
+        "500": 0.044131,
+        "300": 0.022057,
+        "1000": 0.0,
+        "1500": 3e-06
+      },
+      "tail_music_only_2.75_2.95": {
+        "rms": 0.015609,
+        "500": 0.0,
+        "300": 0.022069,
+        "1000": 1e-06,
+        "1500": 2e-06
+      }
+    },
+    "rms_10ms_0.24_0.36": [
+      [
+        0.24,
+        0.0
+      ],
+      [
+        0.25,
+        0.0
+      ],
+      [
+        0.26,
+        0.0
+      ],
+      [
+        0.27,
+        0.0
+      ],
+      [
+        0.28,
+        0.0
+      ],
+      [
+        0.29,
+        1.6e-05
+      ],
+      [
+        0.3,
+        0.031189
+      ],
+      [
+        0.31,
+        0.031268
+      ],
+      [
+        0.32,
+        0.031311
+      ],
+      [
+        0.33,
+        0.031319
+      ],
+      [
+        0.34,
+        0.031319
+      ],
+      [
+        0.35,
+        0.031272
+      ],
+      [
+        0.36,
+        0.031237
+      ]
+    ],
+    "rms_10ms_1.16_1.24": [
+      [
+        1.16,
+        0.031311
+      ],
+      [
+        1.17,
+        0.031183
+      ],
+      [
+        1.18,
+        0.03105
+      ],
+      [
+        1.19,
+        0.031198
+      ],
+      [
+        1.2,
+        0.031162
+      ],
+      [
+        1.21,
+        0.031142
+      ],
+      [
+        1.22,
+        0.031139
+      ],
+      [
+        1.23,
+        0.03104
+      ],
+      [
+        1.24,
+        0.031128
+      ]
+    ],
+    "rms_10ms_1.76_1.86": [
+      [
+        1.76,
+        0.034922
+      ],
+      [
+        1.77,
+        0.034898
+      ],
+      [
+        1.78,
+        0.034903
+      ],
+      [
+        1.79,
+        0.034888
+      ],
+      [
+        1.8,
+        0.015588
+      ],
+      [
+        1.81,
+        0.015599
+      ],
+      [
+        1.82,
+        0.015576
+      ],
+      [
+        1.83,
+        0.015599
+      ],
+      [
+        1.84,
+        0.015609
+      ],
+      [
+        1.85,
+        0.015609
+      ],
+      [
+        1.86,
+        0.015597
+      ]
+    ],
+    "rms_10ms_2.06_2.16": [
+      [
+        2.06,
+        0.015605
+      ],
+      [
+        2.07,
+        0.015607
+      ],
+      [
+        2.08,
+        0.015594
+      ],
+      [
+        2.09,
+        0.015607
+      ],
+      [
+        2.1,
+        0.034872
+      ],
+      [
+        2.11,
+        0.034932
+      ],
+      [
+        2.12,
+        0.034937
+      ],
+      [
+        2.13,
+        0.034859
+      ],
+      [
+        2.14,
+        0.034817
+      ],
+      [
+        2.15,
+        0.03489
+      ],
+      [
+        2.16,
+        0.03497
+      ]
+    ],
+    "min_rms_continuous_0.33_1.76": 0.03104
+  },
+  "immutability": {
+    "source_unchanged": true,
+    "music_unchanged": true,
+    "last_success_artifact_id": "295f3083863847f2b016d90462a1134c",
+    "artifact_id": "295f3083863847f2b016d90462a1134c"
+  },
+  "ended_utc": "2026-12-15T13:56:33+00:00"
+}

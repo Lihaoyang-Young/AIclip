@@ -1,0 +1,33 @@
+F.                                                                       [100%]
+================================== FAILURES ===================================
+_ test_ir_roundtrip_strict_time_half_open_rate_and_absolute_frame_quantization _
+
+    def test_ir_roundtrip_strict_time_half_open_rate_and_absolute_frame_quantization() -> None:
+        tracks = default_tracks()
+        clip = TimelineClip(
+            id="clip-one", asset_id="a" * 32, track_id="video-v1",
+            source_in=1_000_000, source_out=2_000_001, timeline_start=333_333,
+            duration_us=source_duration_to_timeline_us(1_000_000, 2_000_001, Rational(num=2, den=1)),
+            playback_rate=Rational(num=2, den=1),
+        )
+        tracks[0].clips.append(clip)
+        timeline = Timeline(id="timeline-one", project_id="p" * 32, revision=1, tracks=tracks)
+        assert Timeline.model_validate_json(timeline.model_dump_json()) == timeline
+        assert source_time_at(clip, 333_333) == 1_000_000
+        assert source_time_at(clip, 333_333 + clip.duration_us) is None
+        assert source_time_at(clip, 333_332) is None
+        assert frame_index(333_333, Rational(num=30, den=1)) == 10
+>       assert quantized_duration_us(timeline) == 866_667
+E       AssertionError: assert 833333 == 866667
+E        +  where 833333 = quantized_duration_us(Timeline(schema_version=1, id='timeline-one', project_id='pppppppppppppppppppppppppppppppp', revision=1, timebase=1000...kind='subtitle', role='subtitle', name='字幕 S1', z_order=0, clips=[])], transitions=[], duration_us=833334, metadata={}))
+
+tests\p3\test_du04.py:192: AssertionError
+============================== warnings summary ===============================
+.venv\Lib\site-packages\fastapi\testclient.py:1
+  C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-phase3-du04\.venv\Lib\site-packages\fastapi\testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.
+    from starlette.testclient import TestClient as TestClient  # noqa
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ===========================
+FAILED tests/p3/test_du04.py::test_ir_roundtrip_strict_time_half_open_rate_and_absolute_frame_quantization
+1 failed, 1 passed, 1 warning in 5.69s

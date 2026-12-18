@@ -638,3 +638,29 @@ def test_pause_alignment_preserves_short_tail_only_when_verified():
     assert supported_span(events, ['a'], chunks, words + [extra], {}, pauses) is None
     chunks[1]['text'] = 'extra words'
     assert supported_span(events, ['a'], chunks, words, {}, pauses) is None
+
+
+@pytest.mark.parametrize('case', ['negation', 'digits', 'neighbor'])
+def test_supported_words_cannot_change_meaning(engine, monkeypatch, case):
+    from core.scene import load_skills
+    service, owner, pid, plan, asset, _, module = engine
+    target, spans = {
+        'negation': ('\u4e0d\u5141\u8bb8\u76f4\u63a5\u5165\u6808', [
+            ('\u5141\u8bb8', .48, .72), ('\u76f4\u63a5', .73, .93), ('\u5165\u6808', .94, 1.30)]),
+        'digits': ('312\u4e0d\u80fd\u5165\u6808', [('\u4e0d\u80fd\u5165\u6808', .70, 1.40)]),
+        'neighbor': ('\u4eca\u5929\u4ecb\u7ecd\u6808', [
+            ('\u5927\u5bb6\u597d', .04, .55), ('\u4eca\u5929\u4ecb\u7ecd\u6808', .71, 1.40)])
+    }[case]
+    events = [event(kind='speech', description=target, start_us=700000 if case=='neighbor' else 0)]
+    if case == 'neighbor':
+        events.insert(0, event(kind='speech', event_id='prior', description=spans[0][0], end_us=600000))
+    obs = dict(events=events, trace={}, speech_words=[dict(word=w,start=a,end=b,conf=.98) for w,a,b in spans])
+    monkeypatch.setattr(service.events,'observe',lambda *a:(obs,'fixture',True))
+    monkeypatch.setattr(module,'model_path',lambda:'fixture')
+    choice = dict(event_id='e1', preceding_ids=[], confidence='supported', evidence='fixture')
+    monkeypatch.setattr(module,'call_model',lambda *a,**kw:(json.dumps(dict(candidates=[choice])),.1))
+    result = service._analyze_pair(owner,pid,plan['storyboard_shots'][0],asset,load_skills()['talk'])
+    assert result['candidates'][0]['confidence'] == 'uncertain'
+    assert result['trace']['speech_review_required'] == [['e1']]
+    reason = 'neighbor_overlap' if case == 'neighbor' else 'critical_token_mismatch'
+    assert reason in result['trace']['speech_alignment_metrics']['e1']['review_reasons']

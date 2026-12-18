@@ -1,8 +1,55 @@
 # 第三阶段25轮决策记录
 
+## 2026-12-16 F02：恢复字幕的专有父实例组
+
+新独立R2不通过，F01原六例修复不代表E6整体关闭；F02 High复现于合法current-only替换后
+null-group视频恢复字幕，linked移动/删除仍留孤儿。原报告/首红原样保存，新恢复worktree
+从`4180285`建立，不改旧SHA/现场。选择复用现有typed linked_group_id，在候选真正创建新cue时
+只为其父实例及该cue建专有新组并避让已有组；无API/Schema/DDL/模型变化，不猜旧音频/独立字幕归属。
+原immutable收据、undo/redo、缺覆盖、CAS/授权失效和原子回滚不变。
+[本轮契约/证据](evidence/DU-05/review-f02-fixes-20261216/summary.md)明确兼容边界；
+DU06固定`c4460`的后继`72871b1`已在新隔离分支整合产品修复，不写既有DU06或Reviewer现场。
+长根141红是另一线待处理问题，本轮未改storage/database/proxy，未代签R2/HC/正式模型。
+Developer固定候选6812971实际根264＋9子测试、DU05/旧恢复60、新增9、前端81、
+受影响E2E4/累计E2E20通过；所有首红/中间失败与报告原字节留存，独立Review待主会话。
+新隔离DU06候选977171f包含c4460后继72871b1和本修复，实际DU06全部文件＋F01/F02恢复63项通过；
+不改原DU06/Reviewer现场，不拿此定向结果冒称DU06全量或HC通过。
+
+## 2026-12-16 DU05-R2-F01 恢复修复补充
+
+固定`5fbdd26`的独立R2中断，但确认High：当前恢复字幕不能原样复制到移位/裁切/换源/删除后的所有历史。
+本轮从该SHA隔离新建`fix/phase3-du05-recovery-20261216`，产品固定
+`b8a51fd450df7bd97d8dbb7be87d55b16ccfa594`。选定源坐标transcript+真实成功chunk覆盖缓存，
+按历史每个视频实例独立投影；缺覆盖明确pending/gaps并保留既有显式恢复入口，
+不凭空编字幕、不在历史回放额外ASR。保留独立手改/删除字幕、undo/redo、immutable收据、
+授权失效与恢复事务回滚、旧成片。无API/DDL/模型替换，详见[本轮D1及证据](evidence/DU-05/review-r2-fixes/summary.md)。
+这只是Developer修复；新独立Reviewer待主会话安排，R2/HC05未通过，DU05未完成。
+本轮不push、不合并/部署、不触碰其他DU或无关上传实现。
+Developer实际结果：固定产品新增14项、DU05/旧字幕累计45项、短独立目录根回归
+255项+9子测试、前端81项/typecheck/build通过；7种真实FFmpeg导出核对时长/VTT/帧。
+长路径根回归141失败/114通过及SQLite备份原始trace也保留，不用最终绿色覆盖首失败。
+这些均是Developer工程证据，独立复审/HC/正式模型仍未通过。
+
 来源：[拉取项目准备面试](chatgpt-conversation://6b1b9aea-d108-83ea-9a69-d5eaa63886b5)。已按游标读至最早一页，共29个对话回合，包含全部25次决策与补充澄清；未从缓存预览推断缺失轮次。原文摘录及消息ID见[来源记录](evidence/GRILL_ME_SOURCE.md)。对话是历史证据，当前执行范围以本次用户请求和本包PRD为准。
 
 ## 决策总表
+
+2026-12-16恢复增量：用户要求新DU06 Developer只读保全原未完成merge，
+在新worktree/本地分支重现并按显式sha清单恢复，保留E1/E2/E5/E7/E8与DU06语义；
+E8依完整41属性重算为41000并保留exact scope/单次消费；
+E7同一显式读事务补回Registry/preview，GUI使用该Registry。
+原失败原件不改写，E2E走真实保护批准流程而非移除保护/放宽断言或加timeout。
+E6的R2-F01 High与长路径上传500均不宣称关闭，待主会话各自固定修复SHA整合。
+无子代理、无push/PR/公网/付费模型/DU09/10；R06与HC04–08不代签。
+详见[接管契约](evidence/DU-06/recovery-20261216/plan.md)。
+
+后续接到固定4180285后，先提交本地恢复证据再合入三产品文件与14项映射测试；
+唯一架构文档冲突保留DU06整个扩展和新源坐标恢复契约，产品候选c4460b3。
+实际同SHA根295+9、定向67、web91/check、官方E2E21通过；既往首红、
+无效尝试与一次代理并发500仍保留，未改storage/database/proxy去重复主会话工作。
+F01为“候选已整合、待独立R2”，HC不代签；[最终证据](evidence/DU-06/recovery-20261216/summary.md)。
+
+最新执行安排（2026-12-16）：用户明确无人值守期间可延期全部人类检查、按情况推进DU-05～DU-08，并做好GitHub存档/交接。见[原文与授权边界](evidence/UNATTENDED_DU05_DU08_20261216.md)；不代签HC，不削减范围、不合并/公网部署、不增加付费调用、不操作DU-09。
 
 | 轮次 | 用户选择 | 已确认方向 | 对应P3需求 | 用户消息ID |
 | --- | --- | --- | --- | --- |
@@ -95,6 +142,18 @@
 | 2026-12-15 | 用户明确要求审查整理本地文档并区分初始计划、既往智能体内容和人类明确要求。采用来源/效力双轴，保留初始计划P、可追溯智能体A、作者未核实U、历史S、人类H和机器M；10个活动区重复文件由固定history副本保留，外部旧稿移入agent/archive。 | 本地分支 `docs/local-cleanup-20261215` 独立Review最终PASS，DC-01～05关闭；仅文档/证据/文档校验脚本变化，未push/合并，不启动DU-04实现。证据见 evidence/DOCUMENTATION_CLEANUP_20261215.md。 |
 | 2026-12-15 | 用户明确指令：“修改一下开发计划：从现在开始并行开发du04和du09，在GitHub上发一下”。DU-04与DU-09从 `main@269241e` 以 `feat/phase3-du04`、`feat/phase3-du09` 隔离并行，DU-09原DU-08前置改为DU-03；DU-09自行落实规划域CAS/原子保存/手改保护，DU-11前置改为DU-08与DU-10均通过。 | 仅改变执行顺序与依赖编排，不删除需求、不合并HC-04/HC-09、不省略独立Review或累计回归。计划已随已审查文档整理发布为 [PR #21](https://github.com/Lihaoyang-Young/AIclip/pull/21)，未合并；本决策记录不冒充功能实现或人类验收。审查与发布记录见 [并行计划变更记录](evidence/PLAN_PARALLEL_DU04_DU09_20261215.md)。 |
 | 2026-12-15 | 用户明确纠正：“等一下，你不负责du09，du09由其他组员负责”。当前开发线只负责DU-04；DU-09负责人改为其他组员，实际进度由组员确认。 | 误启动的DU-09代理已cancelled；本地96756ba及3个未提交代码文件保留供组员核对，不清理、不覆盖、不推送。本助手不再开发或审查DU-09；PR #21职责表述同步纠正，HC-09仍未执行。 |
+| 2026-12-15 | DU-04技术实现选择：Timeline/命令收据复用既有版本化 `project_documents` 与单写事务，不做共享DB DDL；整数微秒、绝对帧/48k样本量化；新渲染从冻结IR编译，旧EditPlan仅作一次迁移输入。删除保留空隙、排序紧密重排、替换不沿用旧源字幕、字幕改时解除联动。 | 属Developer自主技术细节，未减少P3-R016～019或验收。实际运行、迁移影响和失败链见DU-04 evidence；独立R-04与HC-04不得由Developer代签。 |
+| 2026-12-15 | 用户恢复DU-04并要求尝试更多DeepSeek V4.1 Flash子智能体，观察分工对速度和质量的影响。先将暂停现场保存为本地WIP `a5a110b`，同步已合入PR #21的 `origin/main@1e1d601`；新增main差异仅文档/文档检查，不包含DU-09产品代码。 | 当前只推进DU-04；使用清单中的官方 `deepseek/deepseek-flash#max` 分工并记录任务、时间、验证及返修；不把非受控实验写成普遍速度/质量结论，不扩大至Qwen/ASR调用授权。 |
+| 2026-12-15 | DU-04恢复后以3个Flash Developer子任务并行补边界、预览、契约复现。修复旧queued selection的空Timeline初始化误冲突、ASR无效行、旧字幕缺失、旧短片段迁移、视频loop/锁/跨源联动/上限状态码；旧字幕用已批准的持久任务先提交正式IR再渲染。前端加入实际WebAudio增益、播放时钟/资源释放、纯改字联动和409/迟到回包草稿保护。 | 后端修复`b7be9bd`全量199项+9子测试通过；前端候选`4f767a3`53项/typecheck/build通过。累计E2E第二轮17通过/1导航初始化竞态失败仍需修复；独立R-04尚未通过、HC-04未执行。分工耗时/原始失败与协调成本见[分工记录](evidence/DU-04/flash-experiment/experiment.md)，不冒充加速对照实验。 |
+| 2026-12-15 | DU-04导航竞态修复`5fd7fa6`；独立R1对4f767a3退回6项发现，Developer在ad24d2f修复旧字幕取消/冲突恢复死路、raw字幕校验/开关、loop裁源保长、代理缓存/残留、错误契约。 | 同一Reviewer对固定产品候选`ad24d2f6a7229a8e7b8a13cf393015c8c3c65fa7`独立R2技术通过：全量214项+9子测试、前端65/typecheck/build、官方E2E18、导航repeat5与真实字幕恢复UI/媒体通过。保留R04-R2-F01 Low派生代理删除竞态延迟回收和未做真实生产升级/付费ASR/部署限制；进入唯一[HC-04](evidence/DU-04/flash-experiment/human.md)，不代签人类、不启动DU-05、不推送产品分支。 |
+| 2026-12-15 | 用户明确要求“把体验要求发到pr要求组员审查”，授权发布DU-04分支和HC-04审查请求。 | 已非强制push `feat/phase3-du04` 并创建[PR #23](https://github.com/Lihaoyang-Young/AIclip/pull/23)，正式请求yi-1127/zjq456审查，含启动、样例、六步体验与回评模板。仅发布、未合并；HC-04仍待人类明确结论，不启动DU-05、不操作DU-09。详见[发布记录](evidence/DU-04/flash-experiment/publication.md)。 |
+| 2026-12-16 | 用户在“HC-04延期、DU-05有条件开工，不把未验收写成通过”的方案后明确确认：“ok，标记hc04延期，然后继续后面的开发”。 | HC-04现为延期、未执行、未通过；允许隔离DU-05做实现与独立AI复核，保留HC-04补验和独立HC-05。补验失败回修DU-04并回归DU-05；不自动开工DU-06、不新增付费Provider/合并/DU-05发布授权，DU-09仍由其他组员负责。同步PR #23延期说明，依据/基线/边界见[决定记录](evidence/HC04_DEFERRED_DU05_CONDITIONAL_20261216.md)。 |
+| 2026-12-16 | DU-05 D1契约与实现选择：复用DU-04同一`TimelineService`与既有`project_documents`版本化JSON/单写事务，不新增共享DB DDL（schema仍v2）；请求禁止客户端actor/owner，服务端派生；手动编辑按实际改变字段写入`protected_properties`（普通裁切不重复保护派生`duration_us`）；Agent任务为持久`agent_edit` Job，模型调用在写事务外经Settings既有Qwen兼容HTTP；受保护变更进入`waiting_approval`，`POST /authorizations`在单事务内校验提案指纹/revision/逐字段grant、创建授权+消费事件、整批提交并更新Job；undo/redo持久化新revision快照。 | 属Developer在本DU自主API/实现细节，未削减P3-R020～025、DU-03三模式或DU-04回归；契约/有效无效Schema/未决项见[DU-05 contract](evidence/DU-05/implementation/contract.md)与[ARCHITECTURE](ARCHITECTURE.md)。授权不用于绕过硬约束；旧授权随revision推进永久失效。 |
+| 2026-12-16 | DU-05本地实现与验证完成Developer侧D1-D3：以真实FFmpeg合成媒体/FFprobe/完整解码/抽帧/音频信号验证手动音量保护→Agent裁切→整批一次undo/redo、逐字段授权消费一次、移除芯片不暗传、并发CAS/两用户/CSRF/幂等/取消重试/重启、延迟Agent冲突不覆盖和旧字幕恢复失效；isolated loopback Provider验证真实HTTP/任务/失败/超时/单次调用计数，不冒充正式模型验收。 | 最终代码实际结果：根`pytest -q` **228 passed/1 warning/9 subtests passed（439.33s）**；DU-05定向14 passed；前端typecheck+10文件76 tests+build通过；全量Playwright E2E **19 passed（2.5m）**；OpenAPI 26 paths与生成TS一致；文档869活动链接通过。首失败、误用pytest路径的一次DU-04边界回归与修复、E2E首失败及主会话b136614首轮1 provider_timeout/定向3复跑均保留不覆盖。R-05独立复核与HC-05未执行、HC-04仍延期未通过；正式付费Qwen/ASR调用未授权/未执行，真实模型验收阻塞如实登记，DU-05未完成未验收。详见[实现证据](evidence/DU-05/implementation/summary.md)。 |
+| 2026-12-16 | DU06在无人值守授权下从9f4c1f9隔离开发；Registry du06.1严格Schema/单位/范围/动态能力，统一命令扩展效果/关键帧/显式转场，局部曲线裁切保留smoothstep子域，跨表示音量/透明度保护投影；640×360持久预览与720p正式Artifact隔离，缓存冻结ref/hash/版本/配置。 | 不变更主模型、IR v1/SQLite v2、Must或验收门槛。逐样本aeval保左右、mono显式复制；DU07复用volume.gain，预研响度失败不算产品完成。默认E2E端口保留，环境覆盖隔离DU06与DU05。第一次失败与修复、精确实测及未测见[DU06证据](evidence/DU-06/implementation/summary.md)；R06待独立Reviewer、HC06延期未通过、正式Qwen验收仍缺授权。 |
+| 2026-12-16 | 正式独立R1（固定产品6e3ce79，报告[review-r1-resumed](evidence/DU-05/review-r1-resumed/review.md)）不通过：2 High（DU05-R1-E2循环音乐独立时长漏保护、DU05-R1-E6旧字幕恢复未协调undo/redo历史导致无关undo丢字幕并回pending/导出409）＋4 Medium（E1项目expected_revision被忽略、E5 dry-run后待批准落库竞态、E7 workspace多读非快照混搭、E8 grants上限20无法完整批准合法21冲突）；E3整批回滚/E4授权故障回滚为负向通过。Developer在隔离分支`fix/phase3-du05-r1`（从9f4分叉并ff整合正式R1证据提交e5ee1da）修复；不修改原DU05产品/R1原件，不push/合并/操作DU-09。 | 选定契约：E1幂等重放优先+新请求项目revision CAS且前端用最新project_revision；E2仅loop独立duration_us必保护（单命令与同批），普通非loop派生时长不冗余保护；E5待批准状态在Agent handler内单事务复核lease/cancel/active ref/revision后原子落库，竞态推进则cancelled/proposal_stale并清空result_json，所有后续revision推进同步失效并清空；E6采用历史rebase策略：恢复写`recovery`收据但不加入undo栈，把保留undo/redo快照副本合并恢复字幕/元数据存`timeline_history`并替换栈引用，无关undo/redo保留字幕/pending=false/导出202/旧Artifact不变/不重复ASR，不删历史；E7新增`Database.read_snapshot()`显式`BEGIN DEFERRED`与`server/workspace.py`单事务一致读，前端拒绝终态result.new_revision>timeline.revision或ref不一致并可见有界重同步；E8统一`MAX_AUTHORIZATION_GRANTS=MAX_CLIPS(1000)×受保护属性(8)=8000`，OpenAPI maxItems=8000，端点超限413`authorization_limit`，exact scope与Agent 50命令上限不变。共享SQLite schema仍v2不新增DDL。契约增量见[contract-delta](evidence/DU-05/review-fixes/contract-delta.md)。 |
+| 2026-12-16 | Developer完成DU05-R1-E1/E2/E5/E6/E7/E8红测→修复→本地复测：正式R1原脚本自检E1/E2/E5/E6/E8 reproduces=false、E3/E4 passed（E6实际undo_kinds=[manual]、undo后字幕仍在/pending=false/export 202；E7旧timeline_service.current钩子不再被新单快照reader调用，以显式in_transaction+并发提交回归验证）。 | 实际结果（最终补强后）：根`pytest -q` **241 passed,1 warning,9 subtests passed（470.26s，raw/final2-root-pytest.txt）**；受影响定向49 passed（123.51s，raw/final2-targeted.txt）；补强E2同批两条trim命令/单步undo/单次消费与E5 dry-run租约丢失fencing两项测试先红后绿2 passed（7.48s，raw/green-backend-8.txt；首跑测试自身笔误红日志raw/red-extra-1.txt、red-extra-2.txt保留）；前端typecheck+13文件81 tests+build通过（raw/final2-web-check.txt）；官方全量Playwright E2E **19 passed（2.5m）**（端口15173/18002/19091运行前后无旧监听、结束后由Playwright清理，用户18004未触碰；raw/final2-e2e-full.txt）；OpenAPI 26 paths与生成TS一致（raw/final2-openapi-check.txt）；文档918活动链接通过（raw/final2-docs-check.txt）。红测首失败、E6初版“独立可撤销恢复”自检仍复现的失败日志全部保留于[review-fixes/raw](evidence/DU-05/review-fixes/raw/first-failures.md)（实际见raw日志）。R2独立复核尚未执行、HC-05延期未通过、正式真实Qwen/ASR验收仍阻塞（product model仍qwen3.8-omni-flash，无新付费调用/旧Key）；DU-05未通过/未完成，不得自签或宣布第三阶段完成。修复证据见[review-fixes/summary](evidence/DU-05/review-fixes/summary.md)。 |
+
 
 ## 2026-12-15 DU09 当前会话执行决定
 
@@ -121,3 +180,9 @@
 后续真实响应精度修复：请求中的三位小数把5.046708秒显示成5.047秒，候选因此越界292微秒。秒数改用六位小数，匹配同时提供数据库整数微秒合法区间；继续严格拒绝越界，不通过夹取、容差或自动重试掩盖失败。修复后真实复验仍待执行，见[证据](evidence/DU-10/precision-fix-20261216/summary.md)。
 
 用户确认HC-09通过并授权DU10；使用独立本地分支。匹配存于project_documents，独立revision与规划版本/CAS，持久请求互斥避免跨进程重复付费。原片区间用整数微秒，补拍按分镜语义/素材hash/Skill完整快照/模型及endpoint复用分析；状态勾选不触发语义重分析。手改区间在语义变化后保留并要求重新核对，不能静默当作已确认。输出仍用DU03真实FFmpeg Job/Artifact链，在发布事务复核匹配输入。JSON结构化规则仅可覆盖target_s/pace/subtitles，Markdown知识作为冻结快照参与缓存。未完成DU04–08能力不在此冒充已交付。用户确认真实口播/篮球及人工标注未准备，不标历史内容降级已解决。
+
+## 2026-12-16 审核机本地DU05整合
+
+在独立克隆中整合PR #24固定HEAD `4cde044194b9c0fa49b7f973c6111d8cd126f211` 与已合并main `2d9464107a7665b74891ed7f887747f521022a47`。保留DU05事务/保护/历史、DU09规划/进度/草稿保护及DU04工作区修复；API快照与TS从合并后的应用重新生成，不以整文件择边覆盖另一线功能。
+
+HC04已在本地集成版0fd0bae通过，HC09已在750b491通过，分别见[HC04回执](https://github.com/Lihaoyang-Young/AIclip/pull/23#issuecomment-7760571543)和[HC09回执](https://github.com/Lihaoyang-Young/AIclip/pull/22#issuecomment-7758487055)。早先延期/不通过记录保留为历史；不要求重做已通过关卡。DU05新集成候选仍待本轮累计回归及独立复核；正式模型与HC05未通过。不推送或合并远端、不读取旧凭据、不调用付费模型。

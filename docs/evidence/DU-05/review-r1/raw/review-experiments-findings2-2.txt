@@ -1,0 +1,40 @@
+C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-phase3-du05\.venv\Lib\site-packages\fastapi\testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.
+  from starlette.testclient import TestClient as TestClient  # noqa
+Additional findings experiments start: 2026-12-15T17:22:26.899590+00:00
+
+=== E7: Workspace response can combine stale Timeline revision with newly succeeded Job/project revision (multi-read non-snapshot); UI stops polling and stays on stale timeline ===
+observed: inconsistent workspace snapshot reproduced (also observed naturally once in run 012110)
+details: {
+  "workspace_http_status": 200,
+  "workspace_timeline_revision": 2,
+  "workspace_timeline_ref_revision": 2,
+  "workspace_project_revision": 6,
+  "workspace_job_status": "succeeded",
+  "workspace_job_result_new_revision": 3,
+  "database_max_timeline_revision": 3,
+  "workspace_trimmed_source_out": 2000000,
+  "ui_poll_shouldStop": true
+}
+
+=== E8: Agent proposal with >20 protected conflicts (21) is unapprovable: grants schema caps at 20 while 20 grants fail exact-scope check ===
+observed: conflict-count schema cap reproduced
+details: {
+  "clips": 21,
+  "protected_each": [
+    [
+      "source_out"
+    ]
+  ],
+  "job_status": "waiting_approval",
+  "conflict_count": 21,
+  "approve_all_21_status": 422,
+  "approve_all_21_code": "validation_failed",
+  "approve_all_21_detail": "{'code': 'validation_failed', 'message': '璇锋眰鏍煎紡鎴栧瓧娈典笉鍚堟硶', 'retryable': False, 'trace_id': '1420564a36504a1dbf6db4aa9ce682e9'}",
+  "approve_20_status": 409,
+  "approve_20_code": "authorization_scope_mismatch",
+  "timeline_revision_after": 43,
+  "authorization_docs": 0
+}
+
+Additional experiments finished: 2026-12-15T17:22:33.192113+00:00
+JSON: C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-phase3-du05\docs\evidence\DU-05\review-r1\raw\review-experiments-findings2.json

@@ -1,0 +1,114 @@
+..........F.                                                             [100%]
+================================== FAILURES ===================================
+____ test_same_asset_instances_keep_independent_ranges_links_and_lifecycle ____
+
+tmp_path = WindowsPath('C:/Users/lpp/AppData/Local/Temp/pytest-of-lpp/pytest-259/test_same_asset_instances_keep0')
+media = {'red': WindowsPath('C:/Users/lpp/AppData/Local/Temp/pytest-of-lpp/pytest-259/du04-boundaries-media0/red.mp4'), 'blue'...4'), 'music': WindowsPath('C:/Users/lpp/AppData/Local/Temp/pytest-of-lpp/pytest-259/du04-boundaries-media0/music.wav')}
+
+    def test_same_asset_instances_keep_independent_ranges_links_and_lifecycle(
+        tmp_path: Path, media: dict[str, Path],
+    ) -> None:
+        app = create_app(web_dist=tmp_path / "no-dist", data_dir=tmp_path / "data", secure_cookies=False)
+        with _client(app) as client:
+            _register(client, "DU04SameAsset")
+            project = _project(client)
+            project_id = project["project_id"]
+            red = _upload(client, project_id, media["red"])
+            blue = _upload(client, project_id, media["blue"])
+            music = _upload(client, project_id, media["music"], media_type="audio")
+            timeline = _timeline(client, project_id)
+            timeline = _add(client, project_id, timeline, red, key="same-red-1")
+            timeline = _add(client, project_id, timeline, red, key="same-red-2")
+            videos = _clips(timeline, "video")
+            assert len(videos) == 2
+            first, second = videos
+            assert first["id"] != second["id"]
+            assert first["asset_id"] == second["asset_id"] == red["asset_id"]
+            g1, g2 = first["linked_group_id"], second["linked_group_id"]
+            assert g1 and g2 and g1 != g2
+            originals = _clips(timeline, "original")
+            assert len(originals) == 2
+            first_original = next(clip for clip in originals if clip["linked_group_id"] == g1)
+            second_original = next(clip for clip in originals if clip["linked_group_id"] == g2)
+            assert first_original["id"] != second_original["id"]
+            assert (first["timeline_start"], second["timeline_start"]) == (0, 2_000_000)
+            assert (first["duration_us"], second["duration_us"]) == (2_000_000, 2_000_000)
+            assert (first_original["timeline_start"], second_original["timeline_start"]) == (0, 2_000_000)
+            assert (first_original["duration_us"], second_original["duration_us"]) == (2_000_000, 2_000_000)
+    
+            # Two uses of the same music Asset are independent loop/non-loop clips.
+            timeline = _add(
+                client, project_id, timeline, music, track="audio-music",
+                loop=True, key="same-music-1",
+            )
+            timeline = _add(
+                client, project_id, timeline, music, track="audio-music",
+                key="same-music-2",
+            )
+            music_clips = _clips(timeline, "music")
+            assert len(music_clips) == 2
+            music_one, music_two = music_clips
+            assert music_one["id"] != music_two["id"]
+            assert music_one["asset_id"] == music_two["asset_id"] == music["asset_id"]
+            assert (music_one["timeline_start"], music_one["duration_us"], music_one["loop"]) == (0, 1_000_000, True)
+            assert (music_two["timeline_start"], music_two["duration_us"], music_two["loop"]) == (1_000_000, 1_000_000, False)
+    
+            # Trimming one linked instance leaves the other instance and its linked
+            # original audio completely unchanged.
+            timeline = _command(client, project_id, timeline, [
+                {"type": "trim_clip", "clip_id": first["id"], "source_out": 500_000},
+            ], key="same-trim-first")
+            videos = _clips(timeline, "video")
+            assert (videos[0]["source_in"], videos[0]["source_out"], videos[0]["duration_us"]) == (0, 500_000, 500_000)
+            assert (videos[1]["source_in"], videos[1]["source_out"], videos[1]["duration_us"]) == (0, 2_000_000, 2_000_000)
+            originals = _clips(timeline, "original")
+            first_original = next(clip for clip in originals if clip["linked_group_id"] == g1)
+            second_original = next(clip for clip in originals if clip["linked_group_id"] == g2)
+            assert (first_original["source_in"], first_original["source_out"], first_original["duration_us"]) == (0, 500_000, 500_000)
+            assert (second_original["source_in"], second_original["source_out"], second_original["duration_us"]) == (0, 2_000_000, 2_000_000)
+    
+            # Moving the second linked instance moves only its own group.
+            timeline = _command(client, project_id, timeline, [
+                {"type": "move_clip", "clip_id": second["id"], "timeline_start": 3_000_000},
+            ], key="same-move-second")
+            assert _clips(timeline, "video")[0]["timeline_start"] == 0
+            assert _clips(timeline, "video")[1]["timeline_start"] == 3_000_000
+            assert next(c for c in _clips(timeline, "original") if c["linked_group_id"] == g1)["timeline_start"] == 0
+            assert next(c for c in _clips(timeline, "original") if c["linked_group_id"] == g2)["timeline_start"] == 3_000_000
+    
+            # Replacing one linked instance rebuilds only its original audio; the
+            # other instance of the same original Asset still points to red.
+            timeline = _command(client, project_id, timeline, [
+                {
+                    "type": "replace_clip", "clip_id": first["id"],
+                    "asset_id": blue["asset_id"], "source_in": 0, "source_out": 500_000,
+                },
+            ], key="same-replace-first")
+            replaced_videos = _clips(timeline, "video")
+            assert replaced_videos[0]["asset_id"] == blue["asset_id"]
+            assert replaced_videos[1]["asset_id"] == red["asset_id"]
+            assert replaced_videos[1]["duration_us"] == 2_000_000
+            originals = _clips(timeline, "original")
+            assert len(originals) == 2
+            new_first_audio = next(clip for clip in originals if clip["linked_group_id"] == g1)
+            untouched_second_audio = next(clip for clip in originals if clip["linked_group_id"] == g2)
+            assert new_first_audio["asset_id"] == blue["asset_id"]
+            assert new_first_audio["id"] != first_original["id"]
+>           assert untouched_second_audio == second_original
+E           AssertionError: assert {'id': 'clip-...e_in': 0, ...} == {'id': 'clip-...e_in': 0, ...}
+E             
+E             Omitting 18 identical items, use -vv to show
+E             Differing items:
+E             {'timeline_start': 3000000} != {'timeline_start': 2000000}
+E             Use -v to get more diff
+
+tests\p3\test_du04_boundaries.py:1634: AssertionError
+============================== warnings summary ===============================
+.venv\Lib\site-packages\fastapi\testclient.py:1
+  C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-phase3-du04\.venv\Lib\site-packages\fastapi\testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.
+    from starlette.testclient import TestClient as TestClient  # noqa
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ===========================
+FAILED tests/p3/test_du04_boundaries.py::test_same_asset_instances_keep_independent_ranges_links_and_lifecycle
+1 failed, 11 passed, 1 warning in 30.04s

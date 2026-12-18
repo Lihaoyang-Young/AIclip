@@ -9,6 +9,7 @@ import subprocess
 import uuid
 from dataclasses import asdict, replace
 from pathlib import Path
+from core.filesystem import io_path
 from typing import Any
 from urllib.parse import urlsplit
 
@@ -17,7 +18,7 @@ from core.creation import CreationPlan, parse_creation
 from core.editor import _segment_lengths
 from core.pipeline import probe_uploads
 from core.scene import SceneSkill, load_skills
-from core.schemas import RenderOptions, Upload, validate_plan
+from core.schemas import RenderOptions, Upload, validate_captions, validate_plan
 from core.validator import ValidationIssue, ValidationResult
 from core.workflow import PRESET_ID
 from core.workspace import Workspace
@@ -84,6 +85,23 @@ def _creation_semantics(creation: CreationPlan) -> dict[str, Any]:
     }
 
 
+def sanitize_asr_captions(
+    rows: Any, sources: list[Any],
+) -> tuple[tuple[Any, ...], tuple[str, ...]]:
+    """Validate raw ASR rows through the legacy caption contract.
+
+    Returns ``(captions, warnings)``. Invalid rows (non-string/blank/NUL/too
+    long text, unknown source, bad or out-of-range time) are discarded and
+    summarized in one warning; they never become Timeline clips or fail the
+    selection job. Reusable by the F-04 legacy subtitle job.
+    """
+    captions, discarded = validate_captions(rows, sources)
+    warnings: tuple[str, ...] = ()
+    if discarded:
+        warnings = (f"已跳过 {discarded} 条无效字幕。",)
+    return captions, warnings
+
+
 def _validation(payload: dict[str, Any], sources: list, workflow_id: str) -> ValidationResult:
     # Persisted API plans use integer microseconds while FFprobe exposes binary
     # floats (for example 24.023999999999997 -> 24.024000). Validate the stored
@@ -132,6 +150,7 @@ class AnalysisService:
         jobs: JobService,
         plans: PlanService,
         artifacts: ArtifactService,
+        timelines: Any | None = None,
     ) -> None:
         self.settings = settings
         self.database = database
@@ -140,6 +159,7 @@ class AnalysisService:
         self.jobs = jobs
         self.plans = plans
         self.artifacts = artifacts
+        self.timelines = timelines
         self.cache = AnalysisCacheService(database)
 
     @staticmethod
@@ -293,7 +313,7 @@ class AnalysisService:
     ) -> tuple[Workspace, list, list[dict[str, Any]], SceneSkill]:
         workdir = self.settings.work_root / f"{claimed.job_id}-{claimed.attempt}" / kind
         input_dir = workdir / "input"
-        input_dir.mkdir(parents=True, exist_ok=True)
+        io_path(input_dir).mkdir(parents=True, exist_ok=True)
         uploads = []
         bindings = []
         for index, asset_id in enumerate(settings["asset_ids"], start=1):
@@ -303,9 +323,9 @@ class AnalysisService:
             source_id = f"video_{index:02d}"
             staged = input_dir / f"{source_id}.mp4"
             try:
-                os.link(source_path, staged)
+                os.link(io_path(source_path), io_path(staged))
             except OSError:
-                shutil.copyfile(source_path, staged)
+                shutil.copyfile(io_path(source_path), io_path(staged))
             uploads.append(Upload(source_id, staged))
             bindings.append({
                 "source_id": source_id,
@@ -327,7 +347,7 @@ class AnalysisService:
             staged_music = workdir / "music.audio"
             try:
                 shutil.copyfile(
-                    self.assets.store.resolve(music_asset["storage_key"]), staged_music,
+                    io_path(self.assets.store.resolve(music_asset["storage_key"])), io_path(staged_music),
                 )
             except OSError:
                 music = workdir / "unavailable-music.audio"
@@ -439,8 +459,8 @@ class AnalysisService:
             raise
         usage = None
         meta_path = folder / "analysis_meta.json"
-        if meta_path.exists():
-            usage = _json_loads(meta_path.read_text(encoding="utf-8")).get("usage")
+        if io_path(meta_path).exists():
+            usage = _json_loads(io_path(meta_path).read_text(encoding="utf-8")).get("usage")
         self.jobs.record_event(
             claimed,
             action="provider_completed",
@@ -567,6 +587,29 @@ class AnalysisService:
             ).fetchone()
         return row is not None
 
+    def _assert_selection_base(
+        self, claimed: ClaimedJob, creation_ref: dict[str, Any],
+    ) -> None:
+        """Reject a stale selection before model/ASR work or at transaction CAS."""
+        with self.database.read() as connection:
+            project = connection.execute(
+                "SELECT * FROM projects WHERE project_id = ? AND owner_id = ? "
+                "AND status = 'active'",
+                (claimed.project_id, claimed.owner_id),
+            ).fetchone()
+            if project is None:
+                raise ServiceError(409, "stale_job", "项目不可执行旧选段任务")
+            state = _json_loads(project["state_json"])
+            if (
+                state.get("selection_input_hash") != claimed.input_hash
+                or state.get("creation_plan_ref") != creation_ref
+            ):
+                raise ServiceError(409, "stale_job", "已有新的选段输入，旧任务未执行")
+            self.plans.selection_base_ref(
+                connection, claimed.owner_id, claimed.project_id, state,
+                claimed.input.get("base_timeline_ref"),
+            )
+
     def select(self, claimed: ClaimedJob, context: JobContext) -> JobOutcome:
         settings = claimed.input["analysis_settings"]
         with self.database.read() as connection:
@@ -585,6 +628,7 @@ class AnalysisService:
             claimed.owner_id, claimed.project_id, "creation", creation_ref, settings["mode"],
         ):
             raise ServiceError(409, "approval_required", "当前创作计划尚未批准")
+        self._assert_selection_base(claimed, creation_ref)
         workspace, sources, bindings, skill = self._stage_workspace(claimed, settings, "selection")
         creation_payload = self.plans.document(
             claimed.owner_id, claimed.project_id, creation_ref,
@@ -677,12 +721,34 @@ class AnalysisService:
                 result=payload,
                 result_schema=_CACHE_SCHEMA,
             )
+        captions: Any = ()
+        transcription_warnings: tuple[str, ...] = ()
+        if settings["render_options"].get("subtitles") and validation.plan is not None:
+            # Recheck after the model call: a manual edit made while the model
+            # was running must fail before paid ASR work starts.
+            self._assert_selection_base(claimed, creation_ref)
+            from core.transcription import transcribe_selected
+            self._validate_provider_url(self.settings.asr_api_url)
+            context.check(progress=0.65)
+            rows, transcription_warnings = transcribe_selected(
+                validation.plan, sources, workspace._edit_dir or workspace.directory,
+                cancel_event=context.cancel_event,
+                api_key=self.settings.dashscope_api_key,
+                api_url=self.settings.asr_api_url,
+                allow_dotenv=False,
+            )
+            captions, caption_warnings = sanitize_asr_captions(rows, sources)
+            transcription_warnings = (
+                *tuple(transcription_warnings or ()), *caption_warnings,
+            )
         ref = self.plans.publish_edit(
             claimed,
             validation,
             skill,
             bindings,
             workspace._raw or "",
+            captions=captions,
+            transcription_warnings=transcription_warnings,
         )
         result = {
             "edit_plan_ref": ref,
@@ -729,6 +795,10 @@ class AnalysisService:
             claimed.owner_id, claimed.project_id, "preference", edit_ref, mode,
         ):
             raise ServiceError(409, "preference_required", "请先确认策略偏差")
+        if "timeline_ref" in claimed.input:
+            if self.timelines is None:
+                raise ServiceError(500, "timeline_unavailable", "Timeline渲染服务未配置")
+            return self.timelines.renderer().render(claimed, context)
         creation_payload = self.plans.document(
             claimed.owner_id, claimed.project_id, state["creation_plan_ref"],
         )
@@ -814,4 +884,10 @@ class AnalysisService:
         return JobOutcome('succeeded', {'artifact_id':artifact.artifact_id, 'download_url':artifact.download_url})
 
     def handlers(self) -> dict[str, Any]:
-        return {"assessment": self.assess, "selection": self.select, "render": self.render}
+        handlers: dict[str, Any] = {
+            "assessment": self.assess, "selection": self.select, "render": self.render,
+        }
+        if self.timelines is not None:
+            from server.timeline_subtitles import LegacySubtitleRestorer
+            handlers["timeline_subtitles"] = LegacySubtitleRestorer(self).restore
+        return handlers

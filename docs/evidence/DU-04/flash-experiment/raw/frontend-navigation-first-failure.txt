@@ -1,0 +1,134 @@
+D3/B4 navigation race first run (pre-fix) start: 2026-12-15T21:50:46.4826244+08:00
+
+ RUN  v5.1.2 C:/Users/lpp/AppData/Local/Temp/opencode/AIclip-phase3-du04/web
+
+ 鉂?src/pages/WorkspacePage.test.tsx (5 tests | 2 failed) 2897ms
+   鉂?DU-04 WorkspacePage stale response fencing (5)
+     脳 waits for deep-link stage reconciliation before mounting or initializing TimelineEditor 104ms
+     脳 locks stage navigation during Timeline initialization through onRefresh and releases after success 70ms
+ 鉂?src/components/TimelineEditor.test.tsx (13 tests | 4 failed) 3243ms
+   鉂?DU-04 TimelineEditor real command contracts (13)
+     脳 holds initialization busy from Timeline load through onRefresh and releases once on success 33ms
+     脳 releases initialization busy state and shows the error when getTimeline fails 21ms
+     脳 releases initialization busy state and shows the error when onRefresh fails 17ms
+     脳 releases initialization busy state on unmount/abort and ignores late resolution 19ms
+
+鈳幆鈳幆鈳幆鈳?Failed Tests 6 鈳幆鈳幆鈳幆鈳?
+ FAIL  src/components/TimelineEditor.test.tsx > DU-04 TimelineEditor real command contracts > holds initialization busy from Timeline load through onRefresh and releases once on success
+AssertionError: expected [] to deeply equal [ true ]
+
+- Expected
++ Received
+
+- [
+-   true,
+- ]
++ []
+
+ 鉂?src/components/TimelineEditor.test.tsx:299:60
+    297|     const onBusyChange = vi.fn();
+    298|     render(<TimelineEditor workspace={workspace} disabled={false} onRe鈥?    299|     expect(onBusyChange.mock.calls.map((call) => call[0])).toEqual([tr鈥?       |                                                            ^
+    300|     expect(getTimeline).toHaveBeenCalledTimes(1);
+    301|     await act(async () => {
+
+鈳幆鈳幆鈳幆鈳幆鈳幆鈳幆鈳幆鈳幆鈳幆鈳幆鈳幆鈳幆[1/6]鈳?
+ FAIL  src/components/TimelineEditor.test.tsx > DU-04 TimelineEditor real command contracts > releases initialization busy state and shows the error when getTimeline fails
+AssertionError: expected [] to deeply equal [ true ]
+
+- Expected
++ Received
+
+- [
+-   true,
+- ]
++ []
+
+ 鉂?src/components/TimelineEditor.test.tsx:326:60
+    324|     const onBusyChange = vi.fn();
+    325|     render(<TimelineEditor workspace={workspace} disabled={false} onRe鈥?    326|     expect(onBusyChange.mock.calls.map((call) => call[0])).toEqual([tr鈥?       |                                                            ^
+    327|     await act(async () => {
+    328|       pending.reject(new Error("璇诲彇澶辫触"));
+
+鈳幆鈳幆鈳幆鈳幆鈳幆鈳幆鈳幆鈳幆鈳幆鈳幆鈳幆鈳幆[2/6]鈳?
+ FAIL  src/components/TimelineEditor.test.tsx > DU-04 TimelineEditor real command contracts > releases initialization busy state and shows the error when onRefresh fails
+AssertionError: expected [] to deeply equal [ true ]
+
+- Expected
++ Received
+
+- [
+-   true,
+- ]
++ []
+
+ 鉂?src/components/TimelineEditor.test.tsx:347:60
+    345|     const onBusyChange = vi.fn();
+    346|     render(<TimelineEditor workspace={workspace} disabled={false} onRe鈥?    347|     expect(onBusyChange.mock.calls.map((call) => call[0])).toEqual([tr鈥?       |                                                            ^
+    348|     await act(async () => {
+    349|       timelineDeferred.resolve({ timeline, project_revision: 2, migrat鈥?
+鈳幆鈳幆鈳幆鈳幆鈳幆鈳幆鈳幆鈳幆鈳幆鈳幆鈳幆鈳幆[3/6]鈳?
+ FAIL  src/components/TimelineEditor.test.tsx > DU-04 TimelineEditor real command contracts > releases initialization busy state on unmount/abort and ignores late resolution
+AssertionError: expected [] to deeply equal [ true ]
+
+- Expected
++ Received
+
+- [
+-   true,
+- ]
++ []
+
+ 鉂?src/components/TimelineEditor.test.tsx:371:60
+    369|     const onBusyChange = vi.fn();
+    370|     const { unmount } = render(<TimelineEditor workspace={workspace} d鈥?    371|     expect(onBusyChange.mock.calls.map((call) => call[0])).toEqual([tr鈥?       |                                                            ^
+    372|     unmount();
+    373|     expect(onBusyChange.mock.calls.map((call) => call[0])).toEqual([tr鈥?
+鈳幆鈳幆鈳幆鈳幆鈳幆鈳幆鈳幆鈳幆鈳幆鈳幆鈳幆鈳幆[4/6]鈳?
+ FAIL  src/pages/WorkspacePage.test.tsx > DU-04 WorkspacePage stale response fencing > waits for deep-link stage reconciliation before mounting or initializing TimelineEditor
+AssertionError: expected "vi.fn()" to not be called at all, but actually been called 1 times
+
+Received:
+
+  1st vi.fn() call:
+
+    Array [
+      "p1",
+      AbortSignal {
+        Symbol(kEvents): undefined,
+        Symbol(events.maxEventTargetListeners): 0,
+        Symbol(events.maxEventTargetListenersWarned): false,
+        Symbol(kHandlers): undefined,
+        Symbol(kAborted): false,
+        Symbol(kReason): undefined,
+        Symbol(kComposite): false,
+      },
+    ]
+
+
+Number of calls: 1
+
+ 鉂?src/pages/WorkspacePage.test.tsx:353:29
+    351|     await new Promise((resolve) => setTimeout(resolve, 30));
+    352|     expect(updateProject).toHaveBeenCalledTimes(1);
+    353|     expect(getTimeline).not.toHaveBeenCalled();
+       |                             ^
+    354|     expect(screen.queryByRole("region", { name: "澶氳建鏃堕棿杞? })).not.toBeIn鈥?    355|
+
+鈳幆鈳幆鈳幆鈳幆鈳幆鈳幆鈳幆鈳幆鈳幆鈳幆鈳幆鈳幆[5/6]鈳?
+ FAIL  src/pages/WorkspacePage.test.tsx > DU-04 WorkspacePage stale response fencing > locks stage navigation during Timeline initialization through onRefresh and releases after success
+TypeError: screen.getByRole(...).getByRole is not a function
+ 鉂?src/pages/WorkspacePage.test.tsx:399:74
+    397|     renderWorkspace();
+    398|     await waitFor(() => expect(getTimeline).toHaveBeenCalledTimes(1));
+    399|     const planningNav = screen.getByRole("navigation", { name: "鍒涗綔闃舵" 鈥?       |                                                                          ^
+    400|     await waitFor(() => expect(planningNav).toBeDisabled());
+    401|     await user.click(planningNav);
+
+鈳幆鈳幆鈳幆鈳幆鈳幆鈳幆鈳幆鈳幆鈳幆鈳幆鈳幆鈳幆[6/6]鈳?
+
+ Test Files  2 failed (2)
+      Tests  6 failed | 12 passed (18)
+   Start at  21:50:49
+   Duration  7.07s (tests 46%, environment 36%, setup 9%, import 6%, transform 3%)
+
+exit=1 end=2026-12-15T21:50:57.0879065+08:00

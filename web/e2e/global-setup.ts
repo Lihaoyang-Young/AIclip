@@ -6,6 +6,8 @@ import { API_ORIGIN, E2E_DATA_DIR, PROVIDER_ORIGIN, WEB_ORIGIN } from "./server"
 
 // Own direct children; Windows shell/taskkill cleanup may wait indefinitely.
 export default async function globalSetup() {
+  // Test workers must seed the same isolated data directory as this real Worker.
+  process.env.AICLIP_F02_E2E_DATA_DIR = E2E_DATA_DIR;
   const repository = fileURLToPath(new URL("../..", import.meta.url));
   const web = join(repository, "web");
   mkdirSync(E2E_DATA_DIR, { recursive: true });

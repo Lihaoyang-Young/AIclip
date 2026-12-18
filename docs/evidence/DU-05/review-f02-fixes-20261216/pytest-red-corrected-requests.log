@@ -1,0 +1,223 @@
+FFFFF..                                                                  [100%]
+================================== FAILURES ===================================
+_ test_null_recovery_linked_edit_follows_parent_preserves_old_audio_and_history[move] _
+
+tmp_path = WindowsPath('C:/Users/lpp/AppData/Local/Temp/opencode/AIclip-recovery-du05-f02fix-20261216/runtime/f02-red2/test_null_recovery_linked_edit0')
+provider_app = (<tests.p3.test_du03_workflow.Provider object at 0x000002529E1A4050>, <fastapi.applications.FastAPI object at 0x000002529E1AC550>)
+action = 'move'
+
+    @pytest.mark.parametrize("action", ["move", "trim", "delete"])
+    def test_null_recovery_linked_edit_follows_parent_preserves_old_audio_and_history(
+        tmp_path: Path, provider_app: Any, action: str,
+    ) -> None:
+        provider, app = provider_app
+        with h._client(app) as c:
+            p, cur, vid, blue, w = _prepare(c, app, tmp_path)
+            old_audio = h._clips(cur["timeline"], "original")
+            cur = h._command(c, p, cur, [{
+                "type": "subtitle", "text": "Independent manual", "timeline_start": 50_000,
+                "timeline_end": 150_000,
+            }], key="independent-subtitle")
+            manual = h._clips(cur["timeline"], "subtitle")[0]
+            originals = _documents(app, p)
+            restored = _recover(c, p, cur, w, "recover-null")
+            cue = next(s for s in h._clips(restored["timeline"], "subtitle") if s["asset_id"] == blue["asset_id"])
+            baseline, _ = _export(c, p, restored, w, tmp_path, "baseline")
+            command = {
+                "move": {"type": "move_clip", "timeline_start": 1_000_000},
+                "trim": {"type": "trim_clip", "source_in": 500_000, "source_out": 1_000_000},
+                "delete": {"type": "delete_clip"},
+            }[action]
+            changed = h._command(c, p, restored, [{**command, "clip_id": vid, "link_mode": "linked"}], key="edit")
+            subs = h._clips(changed["timeline"], "subtitle")
+            actual = next((s for s in subs if s["id"] == cue["id"]), None)
+            if action == "move":
+>               assert actual["timeline_start"] == 1_000_000
+E               assert 0 == 1000000
+
+tests\p3\test_du05_recovery_detached.py:85: AssertionError
+_ test_null_recovery_linked_edit_follows_parent_preserves_old_audio_and_history[trim] _
+
+tmp_path = WindowsPath('C:/Users/lpp/AppData/Local/Temp/opencode/AIclip-recovery-du05-f02fix-20261216/runtime/f02-red2/test_null_recovery_linked_edit1')
+provider_app = (<tests.p3.test_du03_workflow.Provider object at 0x000002529E2BCA50>, <fastapi.applications.FastAPI object at 0x000002529E2BE850>)
+action = 'trim'
+
+    @pytest.mark.parametrize("action", ["move", "trim", "delete"])
+    def test_null_recovery_linked_edit_follows_parent_preserves_old_audio_and_history(
+        tmp_path: Path, provider_app: Any, action: str,
+    ) -> None:
+        provider, app = provider_app
+        with h._client(app) as c:
+            p, cur, vid, blue, w = _prepare(c, app, tmp_path)
+            old_audio = h._clips(cur["timeline"], "original")
+            cur = h._command(c, p, cur, [{
+                "type": "subtitle", "text": "Independent manual", "timeline_start": 50_000,
+                "timeline_end": 150_000,
+            }], key="independent-subtitle")
+            manual = h._clips(cur["timeline"], "subtitle")[0]
+            originals = _documents(app, p)
+            restored = _recover(c, p, cur, w, "recover-null")
+            cue = next(s for s in h._clips(restored["timeline"], "subtitle") if s["asset_id"] == blue["asset_id"])
+            baseline, _ = _export(c, p, restored, w, tmp_path, "baseline")
+            command = {
+                "move": {"type": "move_clip", "timeline_start": 1_000_000},
+                "trim": {"type": "trim_clip", "source_in": 500_000, "source_out": 1_000_000},
+                "delete": {"type": "delete_clip"},
+            }[action]
+            changed = h._command(c, p, restored, [{**command, "clip_id": vid, "link_mode": "linked"}], key="edit")
+            subs = h._clips(changed["timeline"], "subtitle")
+            actual = next((s for s in subs if s["id"] == cue["id"]), None)
+            if action == "move":
+                assert actual["timeline_start"] == 1_000_000
+            elif action == "trim":
+>               assert (actual["timeline_start"], actual["source_in"], actual["source_out"],
+                        actual["duration_us"]) == (0, 500_000, 900_000, 400_000)
+E               assert (0, 0, 900000, 900000) == (0, 500000, 900000, 400000)
+E                 
+E                 At index 1 diff: 0 != 500000
+E                 Use -v to get more diff
+
+tests\p3\test_du05_recovery_detached.py:87: AssertionError
+_ test_null_recovery_linked_edit_follows_parent_preserves_old_audio_and_history[delete] _
+
+tmp_path = WindowsPath('C:/Users/lpp/AppData/Local/Temp/opencode/AIclip-recovery-du05-f02fix-20261216/runtime/f02-red2/test_null_recovery_linked_edit2')
+provider_app = (<tests.p3.test_du03_workflow.Provider object at 0x000002529E2BCB90>, <fastapi.applications.FastAPI object at 0x000002529E3EFD90>)
+action = 'delete'
+
+    @pytest.mark.parametrize("action", ["move", "trim", "delete"])
+    def test_null_recovery_linked_edit_follows_parent_preserves_old_audio_and_history(
+        tmp_path: Path, provider_app: Any, action: str,
+    ) -> None:
+        provider, app = provider_app
+        with h._client(app) as c:
+            p, cur, vid, blue, w = _prepare(c, app, tmp_path)
+            old_audio = h._clips(cur["timeline"], "original")
+            cur = h._command(c, p, cur, [{
+                "type": "subtitle", "text": "Independent manual", "timeline_start": 50_000,
+                "timeline_end": 150_000,
+            }], key="independent-subtitle")
+            manual = h._clips(cur["timeline"], "subtitle")[0]
+            originals = _documents(app, p)
+            restored = _recover(c, p, cur, w, "recover-null")
+            cue = next(s for s in h._clips(restored["timeline"], "subtitle") if s["asset_id"] == blue["asset_id"])
+            baseline, _ = _export(c, p, restored, w, tmp_path, "baseline")
+            command = {
+                "move": {"type": "move_clip", "timeline_start": 1_000_000},
+                "trim": {"type": "trim_clip", "source_in": 500_000, "source_out": 1_000_000},
+                "delete": {"type": "delete_clip"},
+            }[action]
+            changed = h._command(c, p, restored, [{**command, "clip_id": vid, "link_mode": "linked"}], key="edit")
+            subs = h._clips(changed["timeline"], "subtitle")
+            actual = next((s for s in subs if s["id"] == cue["id"]), None)
+            if action == "move":
+                assert actual["timeline_start"] == 1_000_000
+            elif action == "trim":
+                assert (actual["timeline_start"], actual["source_in"], actual["source_out"],
+                        actual["duration_us"]) == (0, 500_000, 900_000, 400_000)
+            else:
+>               assert actual is None
+E               AssertionError: assert {'id': 'clip-36ce1547484904beb6c6ef76', 'asset_id': '7b462a9c2501429ebd3f4eef1009577c', 'track_id': 'subtitle-s1', 'source_in': 0, ...} is None
+
+tests\p3\test_du05_recovery_detached.py:90: AssertionError
+______ test_multiple_null_instances_never_link_by_none_asset_or_interval ______
+
+tmp_path = WindowsPath('C:/Users/lpp/AppData/Local/Temp/opencode/AIclip-recovery-du05-f02fix-20261216/runtime/f02-red2/test_multiple_null_instances_n0')
+provider_app = (<tests.p3.test_du03_workflow.Provider object at 0x000002529E1B3360>, <fastapi.applications.FastAPI object at 0x000002529E3EFED0>)
+
+    def test_multiple_null_instances_never_link_by_none_asset_or_interval(
+        tmp_path: Path, provider_app: Any,
+    ) -> None:
+        provider, app = provider_app
+        with h._client(app) as c:
+            p, cur, first, blue, w = _prepare(c, app, tmp_path)
+            green = h._upload(c, p, h._video(tmp_path / "green.mp4", color="green", duration=1, frequency=2400),
+                              h._project_get(c, p)["project_revision"])
+            for index, asset in enumerate((blue, green)):
+                cur = h._command(c, p, cur, [{
+                    "type": "add_clip", "track_id": "video-v1", "asset_id": asset["asset_id"],
+                    "timeline_start": (index + 1) * 1_000_000,
+                }], key=f"add-{index}")
+                v = h._clips(cur["timeline"], "video")[-1]
+                cur = h._command(c, p, cur, [{
+                    "type": "replace_clip", "clip_id": v["id"], "asset_id": asset["asset_id"],
+                    "link_mode": "current",
+                }], key=f"detach-{index}")
+            assert all(v["linked_group_id"] is None for v in h._clips(cur["timeline"], "video"))
+            cur = h._command(c, p, cur, [{
+                "type": "subtitle", "text": "All nulls are independent", "timeline_start": 0,
+                "timeline_end": 100_000,
+            }], key="standalone")
+            old_audio = h._clips(cur["timeline"], "original")
+            manual = h._clips(cur["timeline"], "subtitle")
+            restored = _recover(c, p, cur, w, "recover-multiple-null")
+            moved = h._command(c, p, restored, [{
+                "type": "move_clip", "clip_id": first, "timeline_start": 4_000_000, "link_mode": "linked",
+            }], key="move-first")
+            assert h._clips(moved["timeline"], "original") == old_audio
+            unrelated = [s for s in h._clips(restored["timeline"], "subtitle")
+                         if s["timeline_start"] >= 1_000_000 or s["asset_id"] is None]
+            actual = {s["id"]: s for s in h._clips(moved["timeline"], "subtitle")}
+            for s in unrelated:
+                assert actual[s["id"]] == s
+            own = [s for s in actual.values() if s["asset_id"] == blue["asset_id"] and s["timeline_start"] == 4_000_000]
+>           assert len(own) == 1
+E           assert 0 == 1
+E            +  where 0 = len([])
+
+tests\p3\test_du05_recovery_detached.py:160: AssertionError
+_______ test_null_history_gap_recovery_respects_manual_cue_state[text] ________
+
+tmp_path = WindowsPath('C:/Users/lpp/AppData/Local/Temp/opencode/AIclip-recovery-du05-f02fix-20261216/runtime/f02-red2/test_null_history_gap_recovery0')
+provider_app = (<tests.p3.test_du03_workflow.Provider object at 0x000002529E1B3E10>, <fastapi.applications.FastAPI object at 0x000002529E3EE5D0>)
+manual = 'text'
+
+    @pytest.mark.parametrize("manual", ["text", "time", "delete"])
+    def test_null_history_gap_recovery_respects_manual_cue_state(
+        tmp_path: Path, provider_app: Any, manual: str,
+    ) -> None:
+        provider, app = provider_app
+        with h._client(app) as c:
+            p, cur, vid, blue, w = _prepare(c, app, tmp_path)
+            cur = h._command(c, p, cur, [{
+                "type": "trim_clip", "clip_id": vid, "source_in": 500_000, "link_mode": "linked",
+            }], key="trim-before-recovery")
+            restored = _recover(c, p, cur, w, "recover-window")
+            partial = h._command(c, p, restored, [{"type": "undo"}], key="undo-window")
+            assert partial["timeline"]["metadata"]["legacy_subtitles_pending"] is True
+            cue = next(s for s in h._clips(partial["timeline"], "subtitle") if s["asset_id"] == blue["asset_id"])
+            if manual == "delete":
+                edit = {"type": "delete_clip", "clip_id": cue["id"], "link_mode": "current"}
+            else:
+                edit = {"type": "subtitle", "clip_id": cue["id"], "text": "Human words",
+                        **({"timeline_start": 600_000, "timeline_end": 900_000} if manual == "time" else {})}
+            cur = h._command(c, p, partial, [edit], key="manual-cue")
+            before = h._clips(cur["timeline"], "original")
+            expected = next((s for s in h._clips(cur["timeline"], "subtitle") if s["id"] == cue["id"]), None)
+            fixed = _recover(c, p, cur, w, "recover-gap")
+            assert fixed["timeline"]["metadata"]["legacy_subtitles_pending"] is False
+            actual = next((s for s in h._clips(fixed["timeline"], "subtitle") if s["id"] == cue["id"]), None)
+            assert actual == expected
+            moved = h._command(c, p, fixed, [{
+                "type": "move_clip", "clip_id": vid, "timeline_start": 1_000_000, "link_mode": "linked",
+            }], key="move-after-gap")
+            actual = next((s for s in h._clips(moved["timeline"], "subtitle") if s["id"] == cue["id"]), None)
+            if manual == "text":
+>               assert actual["text"] == expected["text"] and actual["timeline_start"] == 1_500_000
+E               AssertionError: assert ('Human words' == 'Human words'
+E                 
+E                   Human words and 500000 == 1500000)
+
+tests\p3\test_du05_recovery_detached.py:207: AssertionError
+============================== warnings summary ===============================
+..\AIclip-phase3-du05\.venv\Lib\site-packages\fastapi\testclient.py:1
+  C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-phase3-du05\.venv\Lib\site-packages\fastapi\testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.
+    from starlette.testclient import TestClient as TestClient  # noqa
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ===========================
+FAILED tests/p3/test_du05_recovery_detached.py::test_null_recovery_linked_edit_follows_parent_preserves_old_audio_and_history[move]
+FAILED tests/p3/test_du05_recovery_detached.py::test_null_recovery_linked_edit_follows_parent_preserves_old_audio_and_history[trim]
+FAILED tests/p3/test_du05_recovery_detached.py::test_null_recovery_linked_edit_follows_parent_preserves_old_audio_and_history[delete]
+FAILED tests/p3/test_du05_recovery_detached.py::test_multiple_null_instances_never_link_by_none_asset_or_interval
+FAILED tests/p3/test_du05_recovery_detached.py::test_null_history_gap_recovery_respects_manual_cue_state[text]
+5 failed, 2 passed, 1 warning in 45.17s

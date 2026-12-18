@@ -1,0 +1,446 @@
+C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-phase3-du04\.venv\Lib\site-packages\fastapi\testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.
+  from starlette.testclient import TestClient as TestClient  # noqa
+{"started_utc": "2026-12-15T14:28:31+00:00", "python": "3.13.14 (tags/v3.13.14:fd17997, Jun 10 2026, 13:03:48) [MSC v.1944 64 bit (AMD64)]"}
+{
+  "finished_utc": "2026-12-15T14:28:36+00:00",
+  "result": {
+    "probe": "f01_recovery_after_edit_and_old_retry",
+    "pending_initial": true,
+    "approval_status": 200,
+    "edit_status": 200,
+    "old_job_after_conflict": {
+      "status": "failed",
+      "error_code": "timeline_conflict"
+    },
+    "export_pending_status": 409,
+    "export_pending_code": "legacy_subtitles_pending",
+    "approval_replay_status": 200,
+    "jobs_after_approval_replay": [
+      [
+        "b27dca965b1a45609564a998f7a1b9c9",
+        "timeline_subtitles",
+        "failed",
+        "timeline_conflict"
+      ]
+    ],
+    "stale_recovery": {
+      "status": 409,
+      "code": "revision_conflict",
+      "current_revision": 2
+    },
+    "recovery_status": 202,
+    "recovery_created": true,
+    "recovery_job_id": "8af790681ab44d7e866910ddeb3f5c82",
+    "replay_same_key": {
+      "status": 200,
+      "same_job": true
+    },
+    "duplicate_active_key": {
+      "status": 200,
+      "same_job": true
+    },
+    "jobs_after_queued": [
+      [
+        "b27dca965b1a45609564a998f7a1b9c9",
+        "timeline_subtitles",
+        "failed"
+      ],
+      [
+        "8af790681ab44d7e866910ddeb3f5c82",
+        "timeline_subtitles",
+        "queued"
+      ]
+    ],
+    "restored_revision": 3,
+    "restored_pending": false,
+    "restored_subtitles": [
+      "Restored line",
+      "Keep manual edit"
+    ],
+    "new_subtitle_job_after_recovery": {
+      "status": "succeeded",
+      "error_code": null
+    },
+    "old_job_preserved": {
+      "status": "failed",
+      "error_code": "timeline_conflict"
+    },
+    "render": {
+      "status": "succeeded",
+      "timeline_revision": 3,
+      "vtt": "WEBVTT\n\n00:00:00.000 --> 00:00:00.900\nRestored line\n\n00:00:00.100 --> 00:00:00.500\nKeep manual edit\n"
+    },
+    "download_status": 200,
+    "decode_ok": true,
+    "old_retry": {
+      "status": 201,
+      "job_status": "failed",
+      "error_code": "stale_job"
+    },
+    "timeline_unchanged_after_old_retry": true,
+    "asr_calls_final": 1,
+    "same_key_wrong_rev": {
+      "status": 409,
+      "code": "idempotency_conflict"
+    },
+    "done_replay": {
+      "status": 200,
+      "same_job": true,
+      "asr_calls_remaining": 1
+    }
+  }
+}
+{
+  "finished_utc": "2026-12-15T14:28:39+00:00",
+  "result": {
+    "probe": "f01_recovery_after_running_cancel",
+    "asr_started": true,
+    "cancel_http_status": 200,
+    "after_cancel": {
+      "job_status": "cancelled",
+      "error_code": "cancelled",
+      "timeline_revision": 1,
+      "timeline_equals_initial": true,
+      "pending": true,
+      "subtitle_count": 0,
+      "asr_calls": 1
+    },
+    "export_after_cancel": {
+      "status": 409,
+      "code": "legacy_subtitles_pending"
+    },
+    "approval_replay_status": 200,
+    "jobs_after_replay": [
+      [
+        "f9e93c3dc09d436dbabfd715c3c2f84e",
+        "timeline_subtitles",
+        "cancelled",
+        "cancelled"
+      ],
+      [
+        "a9a3561aba1045769d615d1efea62e68",
+        "timeline_subtitles",
+        "queued",
+        null
+      ]
+    ],
+    "recovery": {
+      "status": 202,
+      "created": true,
+      "job_id": "a9a3561aba1045769d615d1efea62e68"
+    },
+    "restored": {
+      "revision": 2,
+      "pending": false,
+      "subtitle_texts": [
+        "Restored line"
+      ],
+      "cancelled_job_preserved": true
+    },
+    "render": {
+      "status": "succeeded",
+      "timeline_revision": 2
+    },
+    "download_status": 200,
+    "decode_ok": true,
+    "asr_calls_total_in_probe": 2
+  }
+}
+{
+  "finished_utc": "2026-12-15T14:28:41+00:00",
+  "result": {
+    "probe": "f01_guards_and_concurrency",
+    "before_approval": {
+      "status": 409,
+      "code": "approval_required",
+      "jobs_unchanged": true,
+      "jobs_after_denied": []
+    },
+    "same_key_other_timeline": null,
+    "no_csrf": {
+      "status": 403,
+      "code": "csrf_failed"
+    },
+    "other_user": {
+      "status": 404,
+      "code": "project_not_found"
+    },
+    "anonymous": {
+      "status": 401,
+      "code": "authentication_required"
+    },
+    "wrong_timeline_id": {
+      "status": 409,
+      "code": "revision_conflict",
+      "current_revision": 1
+    },
+    "concurrent": {
+      "responses": [
+        [
+          200,
+          "61fc9b73f5a64ffcb81a678ad522526e",
+          false
+        ],
+        [
+          200,
+          "61fc9b73f5a64ffcb81a678ad522526e",
+          false
+        ],
+        [
+          200,
+          "61fc9b73f5a64ffcb81a678ad522526e",
+          false
+        ]
+      ],
+      "unique_job_ids": 1,
+      "subtitle_jobs": [
+        [
+          "61fc9b73f5a64ffcb81a678ad522526e",
+          "timeline_subtitles",
+          "queued"
+        ]
+      ]
+    }
+  }
+}
+{
+  "finished_utc": "2026-12-15T14:28:45+00:00",
+  "result": {
+    "probe": "f02_f03",
+    "mixed": {
+      "status": 200,
+      "subtitles_requested": true,
+      "pending": false,
+      "warnings": [
+        "已跳过 6 条无效字幕。"
+      ],
+      "cue_texts": [
+        "Valid cue"
+      ],
+      "cue_source_ranges": [
+        [
+          100000,
+          400000
+        ]
+      ],
+      "contains_None_literal": false
+    },
+    "all_invalid": {
+      "pending": true,
+      "cue_count": 0,
+      "warnings": [
+        "已跳过 2 条无效字幕。"
+      ]
+    },
+    "disabled": {
+      "pending": false,
+      "subtitles_requested": false,
+      "cue_count": 0,
+      "export_job_status": "succeeded",
+      "vtt": null
+    },
+    "loop": {
+      "before": {
+        "loop": true,
+        "duration_us": 3000000,
+        "source": [
+          0,
+          1000000
+        ]
+      },
+      "after_source_trim": {
+        "loop": true,
+        "duration_us": 3000000,
+        "source": [
+          250000,
+          500000
+        ]
+      },
+      "after_explicit_shorten": {
+        "duration_us": 2000000,
+        "source": [
+          250000,
+          500000
+        ]
+      },
+      "nonloop_after_source_trim": {
+        "loop": false,
+        "duration_us": 250000,
+        "source": [
+          250000,
+          500000
+        ]
+      }
+    }
+  }
+}
+{
+  "finished_utc": "2026-12-15T14:28:49+00:00",
+  "result": {
+    "probe": "f04_f05_proxy",
+    "initial": {
+      "status": 200,
+      "hash": "ead7158ac36e82ffb0f293d496cf0c5aa12cf2edb9c4afccdbc46ee9d006df9c",
+      "meta": {
+        "asset_id": "26f1bfe5990d4b6ca598bd1b54d0779d",
+        "cache_id": "7666a87b9eec427041e8c8d763468acb",
+        "content_hash": "ead7158ac36e82ffb0f293d496cf0c5aa12cf2edb9c4afccdbc46ee9d006df9c",
+        "schema_version": 1,
+        "size_bytes": 13961,
+        "source_content_hash": "b45676e968ff0c7c709c3601769bdd7c69dc532c1557b5c0d773735ab37435bb"
+      }
+    },
+    "repairs": {
+      "same_size_corruption": {
+        "status": 200,
+        "matches_good": true
+      },
+      "zero_byte": {
+        "status": 200,
+        "matches_good": true
+      },
+      "bad_sidecar": {
+        "status": 200,
+        "matches_good": true
+      },
+      "missing_sidecar": {
+        "status": 200,
+        "matches_good": true
+      }
+    },
+    "concurrency": {
+      "cold": [
+        [
+          200,
+          "ead7158ac36e82ffb0f293d496cf0c5aa12cf2edb9c4afccdbc46ee9d006df9c"
+        ],
+        [
+          200,
+          "ead7158ac36e82ffb0f293d496cf0c5aa12cf2edb9c4afccdbc46ee9d006df9c"
+        ],
+        [
+          200,
+          "ead7158ac36e82ffb0f293d496cf0c5aa12cf2edb9c4afccdbc46ee9d006df9c"
+        ],
+        [
+          200,
+          "ead7158ac36e82ffb0f293d496cf0c5aa12cf2edb9c4afccdbc46ee9d006df9c"
+        ]
+      ],
+      "corrupt": [
+        [
+          200,
+          "ead7158ac36e82ffb0f293d496cf0c5aa12cf2edb9c4afccdbc46ee9d006df9c"
+        ],
+        [
+          200,
+          "ead7158ac36e82ffb0f293d496cf0c5aa12cf2edb9c4afccdbc46ee9d006df9c"
+        ],
+        [
+          200,
+          "ead7158ac36e82ffb0f293d496cf0c5aa12cf2edb9c4afccdbc46ee9d006df9c"
+        ],
+        [
+          200,
+          "ead7158ac36e82ffb0f293d496cf0c5aa12cf2edb9c4afccdbc46ee9d006df9c"
+        ]
+      ],
+      "staging_after_happy": []
+    },
+    "staging_safety": {
+      "recover_result": {
+        "interrupted": 0,
+        "cancelled": 0,
+        "artifacts_failed": 0,
+        "media_orphans_removed": 0,
+        "upload_staging_removed": 0,
+        "proxy_staging_removed": 2,
+        "deleting_finalized": 0,
+        "orphan_files_removed": 0
+      },
+      "flat_old_removed": true,
+      "proj_old_removed": true,
+      "fresh_locked_kept": true,
+      "fresh_plain_kept": true,
+      "unrelated_kept": true
+    },
+    "delete": {
+      "delete_status": 204,
+      "cache_dir_deleted": true,
+      "staging_dir_deleted": true,
+      "other_project_cache_kept": true,
+      "other_cache_bytes_equal": true,
+      "source_unchanged": true
+    }
+  }
+}
+{
+  "finished_utc": "2026-12-15T14:28:51+00:00",
+  "result": {
+    "probe": "f06_openapi",
+    "path_count": 23,
+    "recovery_path_present": true,
+    "recovery_methods": [
+      "post"
+    ],
+    "route_error_schemas": {
+      "/api/projects/{project_id}/timeline": {
+        "409": {
+          "$ref": "#/components/schemas/TimelineErrorResponse"
+        },
+        "413": {
+          "$ref": "#/components/schemas/ErrorResponse"
+        }
+      },
+      "/api/projects/{project_id}/commands": {
+        "409": {
+          "$ref": "#/components/schemas/TimelineErrorResponse"
+        },
+        "413": {
+          "$ref": "#/components/schemas/ErrorResponse"
+        }
+      },
+      "/api/projects/{project_id}/export-jobs": {
+        "409": {
+          "$ref": "#/components/schemas/TimelineErrorResponse"
+        },
+        "413": {
+          "$ref": "#/components/schemas/ErrorResponse"
+        }
+      },
+      "/api/projects/{project_id}/subtitle-recovery-jobs": {
+        "409": {
+          "$ref": "#/components/schemas/TimelineErrorResponse"
+        },
+        "413": {
+          "$ref": "#/components/schemas/ErrorResponse"
+        }
+      }
+    },
+    "actual": {
+      "commands_idempotency_conflict": {
+        "status": 409,
+        "code": "idempotency_conflict",
+        "keys": [
+          "code",
+          "message",
+          "retryable",
+          "trace_id"
+        ],
+        "validates": true
+      },
+      "export_stale_conflict": {
+        "status": 409,
+        "code": "revision_conflict",
+        "current_revision": 2,
+        "validates": true
+      },
+      "commands_limit": {
+        "status": 413,
+        "code": "timeline_limit",
+        "validates": true
+      }
+    }
+  }
+}
+{"ended_utc": "2026-12-15T14:28:51+00:00"}

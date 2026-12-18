@@ -43,6 +43,7 @@ from server.database import (
 )
 from server.services import ResourceNotFound
 from server.storage import AtomicFileStore, atomic_write_bytes
+from core.filesystem import io_path
 
 PASSWORD = "Correct-horse-12345"
 ORIGIN = "http://testserver"
@@ -928,7 +929,7 @@ def test_import_openapi_has_no_database_side_effect(tmp_path: Path) -> None:
     environment["AICLIP_DATA_DIR"] = str(data_dir)
     environment["AICLIP_SECURE_COOKIES"] = "0"
     root = Path(__file__).resolve().parents[2]
-    code = "import server.app; assert server.app.app.openapi()['info']['version'] == '3.0.0-du03'"
+    code = "import server.app; assert server.app.app.openapi()['info']['version'] == '3.0.0-du06'"
     subprocess.run(
         [sys.executable, "-c", code], cwd=root, env=environment, check=True, timeout=30
     )
@@ -1007,7 +1008,7 @@ def test_migration_checksum_future_version_partial_rollback_and_backup_failure(t
             "SELECT COUNT(*) FROM sqlite_master WHERE name='users'"
         ).fetchone()[0] == 0
     backup_db.initialize()
-    backups = list(backup_settings.backups_dir.glob("*.sqlite3"))
+    backups = list(io_path(backup_settings.backups_dir, force_extended=True).glob("*.sqlite3"))
     assert len(backups) == 1
     with sqlite3.connect(backups[0]) as connection:
         assert connection.execute("PRAGMA integrity_check").fetchone()[0] == "ok"
@@ -1056,7 +1057,7 @@ def test_consistent_backup_atomic_write_and_immutable_publication(tmp_path: Path
             "VALUES ('u1', 'Backup', 'backup', '$argon2id$test', 'argon2id', '{}', ?, ?)",
             (now, now),
         )
-    backup = database.create_backup()
+    backup = io_path(database.create_backup())
     with sqlite3.connect(backup) as connection:
         assert connection.execute("SELECT COUNT(*) FROM users").fetchone()[0] == 1
         assert connection.execute("PRAGMA integrity_check").fetchone()[0] == "ok"
@@ -1108,9 +1109,9 @@ def test_consistent_backup_atomic_write_and_immutable_publication(tmp_path: Path
     assert not list((tmp_path / "store").rglob("*.pending-*"))
 
 
-def test_openapi_exposes_du03_asset_routes_and_unknown_api_error_shape(app: Any) -> None:
+def test_openapi_exposes_du06_routes_and_unknown_api_error_shape(app: Any) -> None:
     schema = app.openapi()
-    assert schema["info"]["version"] == "3.0.0-du03"
+    assert schema["info"]["version"] == "3.0.0-du06"
     expected = {
         "/api/health",
         "/api/meta",
@@ -1123,6 +1124,16 @@ def test_openapi_exposes_du03_asset_routes_and_unknown_api_error_shape(app: Any)
         "/api/projects/{project_id}/assets",
         "/api/projects/{project_id}/assets/{asset_id}/media",
         "/api/projects/{project_id}/workspace",
+        "/api/projects/{project_id}/timeline",
+        "/api/projects/{project_id}/timeline/history",
+        "/api/projects/{project_id}/commands",
+        "/api/projects/{project_id}/command-previews",
+        "/api/projects/{project_id}/preview-jobs",
+        "/api/effects",
+        "/api/projects/{project_id}/agent-tasks",
+        "/api/projects/{project_id}/authorizations",
+        "/api/projects/{project_id}/export-jobs",
+        "/api/projects/{project_id}/subtitle-recovery-jobs",
         # DU-09 extends the cumulative contract. Keep this a closed route set
         # so missing legacy endpoints and unexpected API additions still fail.
         "/api/projects/{project_id}/plans",

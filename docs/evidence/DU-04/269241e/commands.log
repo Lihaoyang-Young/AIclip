@@ -1,0 +1,5 @@
+# DU-04 baseline commands
+
+- `git status --short --branch; git rev-parse HEAD; git branch --show-current; git log -5 --oneline --decorate` → required base/branch, clean initial checkout.
+- `python --version; node --version; npm --version; ffmpeg -version; ffprobe -version` → actual values in raw/baseline-environment.txt.
+- First `python -m pytest -q 2>&1 | Tee-Object .../raw/baseline-pytest.txt` and npm logging attempt → not usable results because `raw/` did not exist; commands rerun after evidence initialization.

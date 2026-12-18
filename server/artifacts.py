@@ -10,6 +10,7 @@ from pathlib import Path
 from typing import Any
 
 from core.editor import _run
+from core.filesystem import comparison_path, io_path
 from server.cache import hash_file
 from server.config import Settings
 from server.database import Database
@@ -57,16 +58,26 @@ class ArtifactService:
             state = _json_loads(project["state_json"])
             rows = connection.execute(
                 "SELECT * FROM artifacts WHERE project_id = ? AND owner_id = ? "
-                "AND status = 'ready' ORDER BY created_at DESC, artifact_id DESC",
+                "AND status = 'ready' AND kind = 'render' ORDER BY created_at DESC, artifact_id DESC",
                 (project_id, owner_id),
             ).fetchall()
+            current_id = state.get("last_success_artifact_id")
+            if current_id:
+                current_job = connection.execute(
+                    "SELECT j.input_hash FROM jobs j JOIN artifacts a ON a.job_id = j.job_id "
+                    "WHERE a.artifact_id = ? AND a.project_id = ? AND a.owner_id = ? "
+                    "AND j.status = 'succeeded'", (current_id, project_id, owner_id),
+                ).fetchone()
+                if current_job is None or current_job["input_hash"] != state.get("render_input_hash"):
+                    current_id = None
         return ArtifactListResponse(artifacts=[
-            self._response(row, state.get("last_success_artifact_id")) for row in rows
+            self._response(row, current_id) for row in rows
         ])
 
     @staticmethod
     def _verify_output(
         path: Path, expected_duration_us: int, cancel_event: threading.Event | None,
+        dimensions: tuple[int, int] = (1280, 720),
     ) -> dict[str, Any]:
         metadata = json.loads(_run("ffprobe", "核验成片规格", [
             "-v", "error", "-show_streams", "-show_format", "-of", "json", str(path),
@@ -82,14 +93,15 @@ class ArtifactService:
         if not (
             video.get("codec_name") == "h264"
             and video.get("pix_fmt") == "yuv420p"
-            and int(video.get("width", 0)) == 1280
-            and int(video.get("height", 0)) == 720
+            and int(video.get("width", 0)) == dimensions[0]
+            and int(video.get("height", 0)) == dimensions[1]
             and video.get("r_frame_rate") == "30/1"
             and audio.get("codec_name") == "aac"
             and int(audio.get("sample_rate", 0)) == 48_000
             and int(audio.get("channels", 0)) == 2
         ):
-            raise ServiceError(422, "invalid_artifact", "成片规格不符合H.264/AAC 720p30基线")
+            raise ServiceError(422, "invalid_artifact",
+                               f"媒体规格不符合H.264/AAC {dimensions[0]}×{dimensions[1]} 30fps基线")
         _run("ffmpeg", "完整解码成片", [
             "-v", "error", "-xerror", "-i", str(path), "-f", "null", "-",
         ], cancel_event=cancel_event)
@@ -104,16 +116,20 @@ class ArtifactService:
         expected_duration_us: int,
         result_details: dict[str, Any] | None = None,
         cancel_event: threading.Event | None = None,
+        kind: str = "render",
     ) -> ArtifactResponse:
         """Verify and publish one attempt, then atomically commit Job+Artifact+state."""
         try:
-            output.resolve().relative_to(self.settings.work_root.resolve())
+            comparison_path(output.resolve()).relative_to(comparison_path(self.settings.work_root.resolve()))
         except ValueError as exc:
             raise ServiceError(500, "artifact_source_forbidden", "只能发布当前Worker工作目录产物") from exc
-        if not output.is_file() or output.stat().st_size == 0:
+        if not io_path(output).is_file() or io_path(output).stat().st_size == 0:
             raise ServiceError(422, "invalid_artifact", "没有生成可发布的成片")
-        metadata = self._verify_output(output, expected_duration_us, cancel_event)
-        size = output.stat().st_size
+        if kind not in {"render", "preview"}:
+            raise ValueError("unsupported artifact kind")
+        metadata = self._verify_output(output, expected_duration_us, cancel_event,
+                                       (640, 360) if kind == "preview" else (1280, 720))
+        size = io_path(output).stat().st_size
         content_hash = hash_file(output)
         artifact_id = uuid.uuid4().hex
         storage_key = f"{claimed.project_id}/{artifact_id}.mp4"
@@ -131,14 +147,14 @@ class ArtifactService:
                     "INSERT INTO artifacts(artifact_id, project_id, owner_id, job_id, kind, "
                     "revision, storage_key, content_hash, size_bytes, status, created_at, "
                     "updated_at, mime_type, metadata_json) "
-                    "VALUES (?, ?, ?, ?, 'render', ?, ?, ?, ?, 'pending', ?, ?, 'video/mp4', ?)",
+                    "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, 'pending', ?, ?, 'video/mp4', ?)",
                     (
-                        artifact_id, claimed.project_id, claimed.owner_id, claimed.job_id,
+                        artifact_id, claimed.project_id, claimed.owner_id, claimed.job_id, kind,
                         revision, storage_key, content_hash, size, now, now,
                         _json_dumps({"ffprobe": metadata}),
                     ),
                 )
-            with output.open("rb") as source:
+            with io_path(output).open("rb") as source:
                 published, published_created = self.store.publish(
                     storage_key,
                     source,
@@ -207,7 +223,7 @@ class ArtifactService:
                 current = False
                 if not cancelled:
                     state = _json_loads(project["state_json"])
-                    current = state.get("render_input_hash") == claimed.input_hash
+                    current = kind == "render" and state.get("render_input_hash") == claimed.input_hash
                     if current:
                         self.projects._commit_index_and_state(
                             connection,
@@ -229,7 +245,7 @@ class ArtifactService:
                 return self._response(row, artifact_id if current else None)
         finally:
             if published is not None and published_created and not keep_published:
-                published.unlink(missing_ok=True)
+                io_path(published).unlink(missing_ok=True)
             if not committed:
                 with self.database.write(immediate=True) as connection:
                     connection.execute(
@@ -240,7 +256,7 @@ class ArtifactService:
 
     def reconcile_files(self) -> int:
         """Remove orphan/stale files without touching ready or live pending artifacts."""
-        root = self.store.root
+        root = io_path(self.store.root, force_extended=True)
         if not root.exists():
             return 0
         with self.database.read() as connection:
@@ -281,10 +297,10 @@ class ArtifactService:
         if job is None or job["status"] != "succeeded":
             raise ServiceError(409, "artifact_not_ready", "成片任务未成功完成")
         path = self.store.resolve(artifact["storage_key"])
-        if not path.is_file():
+        if not io_path(path).is_file():
             raise ServiceError(410, "artifact_missing", "成片文件不可用，请重试渲染")
         if (
-            path.stat().st_size != int(artifact["size_bytes"])
+            io_path(path).stat().st_size != int(artifact["size_bytes"])
             or hash_file(path) != artifact["content_hash"]
         ):
             raise ServiceError(410, "artifact_corrupt", "成片文件校验失败，请重试渲染")

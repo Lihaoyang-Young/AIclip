@@ -1,0 +1,215 @@
+{
+  "counts": {
+    "CALLER-LP-01": 3,
+    "CALLER-LP-02": 25,
+    "CALLER-LP-03": 6
+  },
+  "nodes": [
+    {
+      "node": "tests/p3/test_du02.py::test_migration_checksum_future_version_partial_rollback_and_backup_failure",
+      "finding": "CALLER-LP-01",
+      "diagnostic_result": "failed in trace34-first.log",
+      "raw_chain": "sqlite3.OperationalError -> MigrationError; Database._backup_locked sqlite3.connect(temporary)"
+    },
+    {
+      "node": "tests/p3/test_du02.py::test_consistent_backup_atomic_write_and_immutable_publication",
+      "finding": "CALLER-LP-01",
+      "diagnostic_result": "failed in trace34-first.log",
+      "raw_chain": "sqlite3.OperationalError -> MigrationError; Database._backup_locked sqlite3.connect(temporary)"
+    },
+    {
+      "node": "tests/p3/test_du03.py::test_v1_to_v2_preserves_related_data_backup_and_failed_upgrade_rolls_back",
+      "finding": "CALLER-LP-01",
+      "diagnostic_result": "failed in trace34-first.log",
+      "raw_chain": "sqlite3.OperationalError -> MigrationError; Database._backup_locked sqlite3.connect(temporary)"
+    },
+    {
+      "node": "tests/p3/test_du03_workflow.py::test_collaborative_real_api_local_provider_ffmpeg_cache_and_failure_recovery",
+      "finding": "CALLER-LP-02",
+      "diagnostic_result": "failed in trace34-first.log",
+      "raw_chain": "RuntimeError at core/analyzer.py:133 build_proxy output.is_file()/stat after successful subprocess"
+    },
+    {
+      "node": "tests/p3/test_du03_workflow.py::test_auto_mode_uses_server_side_approvals_without_waiting",
+      "finding": "CALLER-LP-02",
+      "diagnostic_result": "failed in trace34-first.log",
+      "raw_chain": "RuntimeError at core/analyzer.py:133 build_proxy output.is_file()/stat after successful subprocess"
+    },
+    {
+      "node": "tests/p3/test_du03_workflow.py::test_fine_mode_requires_preference_before_cut_and_render",
+      "finding": "CALLER-LP-02",
+      "diagnostic_result": "failed in trace34-first.log",
+      "raw_chain": "RuntimeError at core/analyzer.py:133 build_proxy output.is_file()/stat after successful subprocess"
+    },
+    {
+      "node": "tests/p3/test_du03_workflow.py::test_server_subtitles_persist_mapped_vtt_and_are_burned_into_real_frames",
+      "finding": "CALLER-LP-02",
+      "diagnostic_result": "failed in trace34-first.log",
+      "raw_chain": "RuntimeError at core/analyzer.py:133 build_proxy output.is_file()/stat after successful subprocess"
+    },
+    {
+      "node": "tests/p3/test_du03_workflow.py::test_server_silent_input_skips_asr_and_exports_legal_silent_audio",
+      "finding": "CALLER-LP-02",
+      "diagnostic_result": "failed in trace34-first.log",
+      "raw_chain": "RuntimeError at core/analyzer.py:133 build_proxy output.is_file()/stat after successful subprocess"
+    },
+    {
+      "node": "tests/p3/test_du03_workflow.py::test_server_asr_failure_warns_and_preserves_decodable_original_audio",
+      "finding": "CALLER-LP-02",
+      "diagnostic_result": "failed in trace34-first.log",
+      "raw_chain": "RuntimeError at core/analyzer.py:133 build_proxy output.is_file()/stat after successful subprocess"
+    },
+    {
+      "node": "tests/p3/test_du03_workflow.py::test_short_music_loops_and_muting_original_removes_its_tone",
+      "finding": "CALLER-LP-02",
+      "diagnostic_result": "failed in trace34-first.log",
+      "raw_chain": "RuntimeError at core/analyzer.py:133 build_proxy output.is_file()/stat after successful subprocess"
+    },
+    {
+      "node": "tests/p3/test_du03_workflow.py::test_complete_workspace_restart_preserves_current_artifact_and_download",
+      "finding": "CALLER-LP-02",
+      "diagnostic_result": "failed in trace34-first.log",
+      "raw_chain": "RuntimeError at core/analyzer.py:133 build_proxy output.is_file()/stat after successful subprocess"
+    },
+    {
+      "node": "tests/p3/test_du03_workflow.py::test_selection_cache_uses_semantic_plan_and_supersedes_old_waiting_job[same-second_options0]",
+      "finding": "CALLER-LP-02",
+      "diagnostic_result": "failed in trace34-first.log",
+      "raw_chain": "RuntimeError at core/analyzer.py:133 build_proxy output.is_file()/stat after successful subprocess"
+    },
+    {
+      "node": "tests/p3/test_du03_workflow.py::test_selection_cache_uses_semantic_plan_and_supersedes_old_waiting_job[fade-second_options1]",
+      "finding": "CALLER-LP-02",
+      "diagnostic_result": "failed in trace34-first.log",
+      "raw_chain": "RuntimeError at core/analyzer.py:133 build_proxy output.is_file()/stat after successful subprocess"
+    },
+    {
+      "node": "tests/p3/test_du03_workflow.py::test_selection_cache_uses_semantic_plan_and_supersedes_old_waiting_job[mode-second_options2]",
+      "finding": "CALLER-LP-02",
+      "diagnostic_result": "failed in trace34-first.log",
+      "raw_chain": "RuntimeError at core/analyzer.py:133 build_proxy output.is_file()/stat after successful subprocess"
+    },
+    {
+      "node": "tests/p3/test_du03_workflow.py::test_server_validator_boundary_rounding_is_repaired_reviewed_and_rendered",
+      "finding": "CALLER-LP-02",
+      "diagnostic_result": "failed in trace34-first.log",
+      "raw_chain": "RuntimeError at core/analyzer.py:133 build_proxy output.is_file()/stat after successful subprocess"
+    },
+    {
+      "node": "tests/p3/test_du03_workflow.py::test_server_validator_submicrosecond_boundary_round_trip_renders",
+      "finding": "CALLER-LP-02",
+      "diagnostic_result": "failed in trace34-first.log",
+      "raw_chain": "RuntimeError at core/analyzer.py:133 build_proxy output.is_file()/stat after successful subprocess"
+    },
+    {
+      "node": "tests/p3/test_du03_workflow.py::test_server_validator_exhaustion_preserves_previous_artifact_and_events[unknown-invalid_clip0-SOURCE_UNKNOWN]",
+      "finding": "CALLER-LP-02",
+      "diagnostic_result": "failed in trace34-first.log",
+      "raw_chain": "RuntimeError at core/analyzer.py:133 build_proxy output.is_file()/stat after successful subprocess"
+    },
+    {
+      "node": "tests/p3/test_du03_workflow.py::test_server_validator_exhaustion_preserves_previous_artifact_and_events[nan-invalid_clip1-TIME_FINITE]",
+      "finding": "CALLER-LP-02",
+      "diagnostic_result": "failed in trace34-first.log",
+      "raw_chain": "RuntimeError at core/analyzer.py:133 build_proxy output.is_file()/stat after successful subprocess"
+    },
+    {
+      "node": "tests/p3/test_du03_workflow.py::test_server_validator_exhaustion_preserves_previous_artifact_and_events[range-invalid_clip2-TIME_RANGE]",
+      "finding": "CALLER-LP-02",
+      "diagnostic_result": "failed in trace34-first.log",
+      "raw_chain": "RuntimeError at core/analyzer.py:133 build_proxy output.is_file()/stat after successful subprocess"
+    },
+    {
+      "node": "tests/p3/test_du03_workflow.py::test_server_selection_cannot_invoke_render_tool_outside_stage",
+      "finding": "CALLER-LP-02",
+      "diagnostic_result": "failed in trace34-first.log",
+      "raw_chain": "RuntimeError at core/analyzer.py:133 build_proxy output.is_file()/stat after successful subprocess"
+    },
+    {
+      "node": "tests/p3/test_du03_workflow.py::test_retry_of_waiting_analysis_job_is_completed_by_current_approval[selection]",
+      "finding": "CALLER-LP-02",
+      "diagnostic_result": "failed in trace34-first.log",
+      "raw_chain": "RuntimeError at core/analyzer.py:133 build_proxy output.is_file()/stat after successful subprocess"
+    },
+    {
+      "node": "tests/p3/test_du03_workflow.py::test_new_assessment_immediately_fences_old_selection_and_render[render]",
+      "finding": "CALLER-LP-02",
+      "diagnostic_result": "failed in trace34-first.log",
+      "raw_chain": "RuntimeError at core/analyzer.py:133 build_proxy output.is_file()/stat after successful subprocess"
+    },
+    {
+      "node": "tests/p3/test_du03_workflow.py::test_running_old_render_can_only_be_historical_after_goal_change",
+      "finding": "CALLER-LP-02",
+      "diagnostic_result": "failed in trace34-first.log",
+      "raw_chain": "RuntimeError at core/analyzer.py:133 build_proxy output.is_file()/stat after successful subprocess"
+    },
+    {
+      "node": "tests/p3/test_du03_workflow.py::test_delete_completed_project_removes_approvals_artifact_and_media",
+      "finding": "CALLER-LP-02",
+      "diagnostic_result": "failed in trace34-first.log",
+      "raw_chain": "RuntimeError at core/analyzer.py:133 build_proxy output.is_file()/stat after successful subprocess"
+    },
+    {
+      "node": "tests/p3/test_du03_workflow.py::test_fade_single_or_too_short_clips_have_visible_safe_fallback[single-clips0-\\u53ea\\u6709\\u4e00\\u4e2a\\u7247\\u6bb5]",
+      "finding": "CALLER-LP-02",
+      "diagnostic_result": "failed in trace34-first.log",
+      "raw_chain": "RuntimeError at core/analyzer.py:133 build_proxy output.is_file()/stat after successful subprocess"
+    },
+    {
+      "node": "tests/p3/test_du03_workflow.py::test_fade_single_or_too_short_clips_have_visible_safe_fallback[short-clips1-\\u592a\\u77ed]",
+      "finding": "CALLER-LP-02",
+      "diagnostic_result": "failed in trace34-first.log",
+      "raw_chain": "RuntimeError at core/analyzer.py:133 build_proxy output.is_file()/stat after successful subprocess"
+    },
+    {
+      "node": "tests/p3/test_du03_workflow.py::test_music_mix_fade_and_missing_or_corrupt_music_fallback[missing]",
+      "finding": "CALLER-LP-02",
+      "diagnostic_result": "failed in trace34-first.log",
+      "raw_chain": "RuntimeError at core/analyzer.py:133 build_proxy output.is_file()/stat after successful subprocess"
+    },
+    {
+      "node": "tests/p3/test_du03_workflow.py::test_music_mix_fade_and_missing_or_corrupt_music_fallback[corrupt]",
+      "finding": "CALLER-LP-02",
+      "diagnostic_result": "failed in trace34-first.log",
+      "raw_chain": "RuntimeError at core/analyzer.py:133 build_proxy output.is_file()/stat after successful subprocess"
+    },
+    {
+      "node": "tests/p3/test_du04.py::test_real_proxy_fallback_is_decodable_cached_and_owner_scoped",
+      "finding": "CALLER-LP-03",
+      "diagnostic_result": "failed in trace34-first.log",
+      "raw_chain": "RuntimeError(proxy staging empty) -> ServiceError(proxy_failed); server/assets.py:621"
+    },
+    {
+      "node": "tests/p3/test_du04_boundaries.py::test_two_user_permissions_media_ranges_and_idempotency_scope",
+      "finding": "CALLER-LP-03",
+      "diagnostic_result": "failed in trace34-first.log",
+      "raw_chain": "RuntimeError(proxy staging empty) -> ServiceError(proxy_failed); server/assets.py:621"
+    },
+    {
+      "node": "tests/p3/test_du04_proxy_recovery.py::test_corrupt_and_zero_byte_proxy_caches_are_repaired_with_real_media",
+      "finding": "CALLER-LP-03",
+      "diagnostic_result": "failed in trace34-first.log",
+      "raw_chain": "RuntimeError(proxy staging empty) -> ServiceError(proxy_failed); server/assets.py:621"
+    },
+    {
+      "node": "tests/p3/test_du04_proxy_recovery.py::test_proxy_concurrent_cold_and_corrupt_cache_requests_are_consistent",
+      "finding": "CALLER-LP-03",
+      "diagnostic_result": "failed in trace34-first.log",
+      "raw_chain": "RuntimeError(proxy staging empty) -> ServiceError(proxy_failed); server/assets.py:621"
+    },
+    {
+      "node": "tests/p3/test_du04_proxy_recovery.py::test_proxy_staging_recovery_preserves_live_staging_active_producer_and_artifacts",
+      "finding": "CALLER-LP-03",
+      "diagnostic_result": "failed in trace34-first.log",
+      "raw_chain": "RuntimeError(proxy staging empty) -> ServiceError(proxy_failed); server/assets.py:621"
+    },
+    {
+      "node": "tests/p3/test_du04_proxy_recovery.py::test_project_delete_reclaims_project_proxy_staging_and_cache_only",
+      "finding": "CALLER-LP-03",
+      "diagnostic_result": "failed in trace34-first.log",
+      "raw_chain": "RuntimeError(proxy staging empty) -> ServiceError(proxy_failed); server/assets.py:621"
+    }
+  ],
+  "trace_log": "trace34-first.log",
+  "trace_blocks": 39
+}

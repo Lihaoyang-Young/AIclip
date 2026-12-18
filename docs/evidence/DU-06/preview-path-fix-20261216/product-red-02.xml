@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="1" skipped="0" tests="1" time="6.088" timestamp="2026-12-16T17:30:16.990144+08:00" hostname="RedmiBook14pro2026"><testcase classname="tests.p3.test_du06_preview_long_paths" name="test_deep_preview_api_preserves_formal_output_and_reuses_cache" time="3.577"><failure message="AssertionError: {'job_id': 'c3924ec5f7e14d869ac7a71968575f47', 'project_id': '03951267-d4fe-4deb-8ce9-523005e98ee5', 'type': 'timeline_preview', 'status': 'failed', ...}&#10;assert 'failed' == 'succeeded'&#10;  &#10;  - succeeded&#10;  + failed">tmp_path = WindowsPath('C:/Users/lpp/AppData/Local/Temp/pytest-of-lpp/pytest-403/test_deep_preview_api_preserve0')
+monkeypatch = &lt;_pytest.monkeypatch.MonkeyPatch object at 0x000001E6420CA3F0&gt;
+
+    @pytest.mark.skipif(os.name != "nt", reason="Windows long-path regression")
+    def test_deep_preview_api_preserves_formal_output_and_reuses_cache(tmp_path, monkeypatch):
+        with h.AgentProvider() as provider:
+            h._prepare_stack(tmp_path, monkeypatch, provider, name="PreviewSetup", videos=0)
+            data = tmp_path / "quote's [bracket];commands"
+            while len(str(data)) &lt; 340:
+                data /= "ordinary-directory-segment"
+            assert not str(data).startswith("\\\\?\\")
+            app = create_app(web_dist=tmp_path / "no-dist-deep", data_dir=data, secure_cookies=False)
+            assert app.state.settings.data_dir == data
+            with h._client(app) as client:
+                h._register(client, "DeepPreviewOwner")
+                pid = h._project(client, "DeepPreview")["project_id"]
+                h._set_stage(client, pid, "editing")
+                current = h._timeline(client, pid)
+                asset = h._upload(client, pid, h._video(tmp_path / "preview-source.mp4"),
+                                  h._project_get(client, pid)["project_revision"])
+                current = h._add(client, pid, current, asset, key="add")
+                worker = h._worker(app)
+                export = h._export(client, pid, current, key="formal-first")
+                assert worker.run_once()
+                before = h._workspace(client, pid)
+                formal = h._job_by_id(before, export["job"]["job_id"])
+                assert formal["status"] == "succeeded", formal
+                formal_url = f"/api/projects/{pid}/artifacts/{formal['result']['artifact_id']}/download"
+                old_bytes = client.get(formal_url).content
+                body = {"timeline_id": current["timeline"]["id"],
+                        "expected_revision": current["timeline"]["revision"], "idempotency_key": "deep-preview"}
+                response = client.post(f"/api/projects/{pid}/preview-jobs", json=body, headers=h._csrf(client))
+                assert response.status_code == 202, response.text
+                assert worker.run_once()
+                after = h._workspace(client, pid)
+                job = h._job_by_id(after, response.json()["job"]["job_id"])
+&gt;               assert job["status"] == "succeeded", job
+E               AssertionError: {'job_id': 'c3924ec5f7e14d869ac7a71968575f47', 'project_id': '03951267-d4fe-4deb-8ce9-523005e98ee5', 'type': 'timeline_preview', 'status': 'failed', ...}
+E               assert 'failed' == 'succeeded'
+E                 
+E                 - succeeded
+E                 + failed
+
+tests\p3\test_du06_preview_long_paths.py:43: AssertionError</failure></testcase></testsuite></testsuites>

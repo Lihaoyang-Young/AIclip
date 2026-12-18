@@ -1,0 +1,151 @@
+All commands cwd:
+C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-recovery-diagnostics-20261216
+All Python invocations:
+C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-phase3-du05\.venv\Scripts\python.exe
+No changes to other worktrees; original c7a01 evidence/history is untouched.
+
+1. Fixed input status: clean c7a01c49eb21ad1aa15df72a172f84c3ca83538e.
+   Read current database/assets/worker/analyzer/editor and old 34 JUnit entries.
+   Freeze contract-01.md before diagnosis and red tests.
+
+2. Diagnostic only; wrappers re-raise real service errors unchanged:
+   PYTHONUTF8=1 PYTHONIOENCODING=utf-8
+   python docs/evidence/DU-05/storage-callers-20261216/trace_failures.py
+   -> trace34-first.log and trace34-20261216-104617-c3966f.{json,xml}
+   -> EXACT original 34 nodes failed, 92.33s.
+   Actual argv/fresh same-length basetemp in JSON, original chains in log.
+   Read-only independent extended/native inspection:
+   -> native-vs-ordinary.json (real file 20951 bytes; raw is_file false).
+   Per-node classification: classification-34.json (3 / 25 / 6).
+
+3. Before product changes:
+   python -m pytest tests/p3/test_storage_callers_long_paths.py -q --tb=short -rA --junitxml=docs/evidence/DU-05/storage-callers-20261216/red-callers-01.xml
+   -> red-callers-01.log, 5 failed (8.36s).
+
+4. After first caller changes, same selection/default temp:
+   -> green-callers-01.{log,xml}, 5 passed (6.02s).
+   Expanded pure vectors/invalid input/shared exception/backup interruption:
+   python -m pytest tests/p3/test_storage_callers_long_paths.py tests/p3/test_storage_long_paths.py -q --tb=short --junitxml=docs/evidence/DU-05/storage-callers-20261216/green-targeted-02.xml
+   -> green-targeted-02.log, 53 passed / 3 skipped (12.60s).
+
+5. FIRST full root matrix, three independent processes/basetemps:
+   python docs/evidence/DU-05/storage-callers-20261216/run_root.py default
+   python docs/evidence/DU-05/storage-callers-20261216/run_root.py long
+   python docs/evidence/DU-05/storage-callers-20261216/run_root.py deeper
+   Run concurrently via ThreadPoolExecutor + subprocess, not agents.
+   -> *-20261216-105857-*.{json,log,xml}
+   -> default 10failed/284passed/3skip; long 12failed/282passed/3skip;
+      deeper 63failed/231passed/3skip (6 subtests passed).
+   PRESERVED failures, NOT accepted. Later findings explain process/concat and
+   test-consumer boundaries; see contract-02-process-and-fixtures.md.
+
+6. Independent deeper proxy subset, same full-length parent/fresh leaf:
+   python .../run_root.py deeper --target tests/p3/test_du04_proxy_recovery.py::test_proxy_staging_recovery_preserves_live_staging_active_producer_and_artifacts --target tests/p3/test_du04_proxy_recovery.py::test_corrupt_and_zero_byte_proxy_caches_are_repaired_with_real_media
+   -> deeper-20261216-110412-3dc74a, 2failed (8.29s).
+   -> fixture-false-missing-first.json: valid API output/cache 13080 bytes,
+      raw test cache path is_file false.
+   Diagnostic new export red, original error chain:
+   python .../trace_failures.py --deeper tests/p3/test_storage_callers_long_paths.py::test_long_timeline_export_and_download_are_fully_decodable tests/p3/test_du04_proxy_recovery.py::test_proxy_staging_recovery_preserves_live_staging_active_producer_and_artifacts
+   -> trace-export-first.log, 2failed (4.10s); WinError267 CreateProcess cwd.
+
+7. After process/concat repair:
+   python .../run_root.py deeper --target tests/p3/test_storage_callers_long_paths.py::test_long_timeline_export_and_download_are_fully_decodable --target tests/test_editor.py --target tests/p3/test_du03_workflow.py::test_collaborative_real_api_local_provider_ffmpeg_cache_and_failure_recovery
+   -> deeper-20261216-111505-9d39d5: 4passed/1failed, 3 subtests (12.95s).
+   Remaining workflow failure: TEST raw recursive glob StopIteration.
+   python -m pytest tests/test_editor.py tests/test_e2e.py tests/test_app.py::test_proxy_and_render_use_same_video_track tests/p3/test_du03_workflow.py::test_collaborative_real_api_local_provider_ffmpeg_cache_and_failure_recovery tests/p3/test_du04.py::test_real_proxy_fallback_is_decodable_cached_and_owner_scoped tests/p3/test_du04_proxy_recovery.py::test_corrupt_and_zero_byte_proxy_caches_are_repaired_with_real_media -q --tb=short -rA --junitxml=docs/evidence/DU-05/storage-callers-20261216/post-ffmpeg-default-01.xml
+   -> 9passed + 3 subtests (26.13s). test_e2e is existing Python Core regression,
+      not a browser/E2E server launch.
+
+8. Strong additional actual native orphan/active-producer red test:
+   python -m pytest tests/p3/test_storage_callers_long_paths.py -q --tb=short -rA --junitxml=.../caller-strong-03.xml
+   -> caller-strong-03.log: 19passed/1failed (10.35s).
+   After actual native walking/containment-preserving cleanup:
+   same selection -> caller-strong-04.{log,xml}: 20passed (12.39s).
+   compileall -q core server succeeds. An earlier `py_compile core/*.py`
+   command failed because Python does not glob argv on Windows, then replaced
+   with compileall; it is not counted as a successful compile.
+
+9. Save work before authorized integration:
+   git add -- <explicit core/server/test/new evidence paths>
+   git diff --cached --check -- core server tests/p3/test_storage_callers_long_paths.py
+   git commit -m "fix(storage): recover long-path consumers and process boundaries"
+   -> 2e05350ba8cd5ec8b81c5e0aaa9267042e9b1ee5.
+   git merge --no-ff --no-commit 67ee8f35e29da436a67094d31e7ecf992527cf24
+   -> one storage helper textual conflict; explicitly reconciled shared helper
+      with exact UTF16/surrogatepass and long-relative semantics, no file ours/theirs.
+   python -m pytest tests/p3/test_storage_unicode_paths.py tests/p3/test_storage_long_paths.py tests/p3/test_storage_callers_long_paths.py -q --tb=short -rA --junitxml=.../unicode-merge-01.xml
+   -> unicode-merge-01.log: 73passed/3skip (9.89s).
+   git commit -m "merge: integrate storage Unicode and relative contracts"
+   -> 002a4df9a02d8799cf01faf3b29192c6b5e632d8.
+
+10. Native fixture I/O adapters only, no baseline assertions removed:
+   python .../run_root.py deeper --target tests/p3/test_storage_unicode_paths.py --target tests/p3/test_du04_proxy_recovery.py --target tests/p3/test_storage_callers_long_paths.py --target tests/p3/test_du03_workflow.py::test_collaborative_real_api_local_provider_ffmpeg_cache_and_failure_recovery
+   -> deeper-20261216-113328-f61e17: 39passed/1failed/2errors (34.06s).
+   Errors: Unicode fixture short-root precondition padding=-2, not production.
+   Failure: proxy same-directory comparison extended prefix versus normal form.
+   Both precisely documented before test portability adjustments.
+   First assertion AST audit -> fixture-assertions-unchanged-01.json: all five
+   existing edited modules identical assertions at that point.
+   Final explicit AST audit also accounts for namespace-equivalence assertion
+   and longer Unicode fixture (no test added/removed/renamed in old modules):
+   python .../audit_test_changes.py -> fixture-assertions-final.json.
+   First audit attempt guessed old Unicode count40 incorrectly; actual AST
+   count26/27 discovered, guard fixed in audit script only, tests unchanged.
+   Targeted portable fixture check:
+   python -m pytest tests/p3/test_storage_unicode_paths.py tests/p3/test_du04_proxy_recovery.py::test_proxy_staging_recovery_preserves_live_staging_active_producer_and_artifacts -q --tb=short -rA --junitxml=.../fixture-fixes-01.xml
+   -> fixture-fixes-01.log: 18passed (6.63s).
+
+11. FINAL full root matrix uses run_root.py default/long/deeper concurrently
+    with unique UUID roots/logs/reports; no old directory deleted/reused.
+    Each JSON freezes full argv, Python/OS, source+ALL test hashes and input HEAD.
+    audit_matrix.py checks identical complete collections, tested final bytes,
+    and individually compares original43 plus c7a01's34 failed nodes.
+    Results to be recorded in summary.md only after actual completion.
+
+Every raw log/XML/JSON remains unmodified. No timeout changes, test skips added
+to hide failures, no model/FFmpeg/media substitutions, no live/paid providers,
+no old dotenv/keys/private media, no registry/privilege change, no global
+pathlib/SQLite/filesystem monkeypatch, no subagent/push/PR/main merge/deploy.
+
+12. Additional actual deeper subtitle-recovery + orphan/live-grace diagnostic,
+    independently fresh UUID root; formal assertions unchanged:
+    python .../trace_failures.py --deeper tests/p3/test_du04_legacy_subtitles.py::test_legacy_cut_restores_subtitles_before_frozen_ir_render tests/p3/test_du03_jobs.py::test_recovery_preserves_ready_artifact_and_removes_pending_or_orphan_files tests/p3/test_du03.py::test_worker_recovers_stale_upload_and_media_orphans_with_live_grace
+    -> trace-fencing-subtitles-01.log / timestamped JSON+XML, 3passed (6.15s).
+    Existing subtitle behavior tested, no subtitle/history/DSP source modified.
+
+13. compileall -q core server tests/p3 docs/evidence/DU-05/storage-callers-20261216
+    -> exit0; git diff --check -- core server tests/p3 -> exit0.
+    Final AST audit's first count guard guessed Unicode40; observed actual
+    26old/27new and fixed SCRIPT guard only. Final audit then passes, records
+    every adjusted assertion explicitly; no silent acceptance/weakening.
+
+14. Deep representative caller failures after full-matrix run were diagnosed
+    with native evidence and fixed:
+    - `core/workspace.py` publish event normalizes equivalent extended prefix
+      before logical relative_to (legacy UI two failures).
+    - Existing DU03/DU04 test fixture file accesses use `io_path` only;
+      assertion AST audit records unchanged old assertions except explicit
+      namespace equivalence / longer same-root Unicode precondition.
+    - `server/assets.py` proxy FFmpeg output now receives an I/O path operand;
+      decode remains the same actual FFmpeg path.
+    Representative fresh deeper root:
+    run_root.py deeper --target [five exact failed nodes]
+    -> deeper-20261216-114729-644831: 6 passed (36.27s).
+
+15. ACTUAL final same full-root matrix, three fresh processes/roots:
+    run_root.py default -> default-20261216-114844-c5467d.*
+    run_root.py long    -> long-20261216-114844-91bda4.*
+    run_root.py deeper  -> deeper-20261216-114844-4ea492.*
+    EACH: 314passed / 3skipped / 9 subtests passed, returncode0.
+    pytest elapsed: 539.83 / 534.05 / 534.50 seconds respectively.
+    audit_matrix.py [exact three XMLs] -> final-matrix-audit.log and
+    matrix-audit-20261216-120252-283ef9.json:
+    identical317 case nodes, JUnit326 incl9subtests, same final product/ALL
+    test hashes, original43 allpass, c7a01-34 allpass in every root.
+    Earlier audit read old UTF8 JSON with Windows GBK default and failed;
+    fixed evidence parser explicit encoding, preserved first attempt in
+    execution history. Initial audit label for case-node count was corrected
+    in later audit to distinguish JUnit aggregate subtest counts.
+    audit_test_changes.py fixture-assertions-final-02.json -> pass.
+    Original diagnostic hash and current/run-source equality rechecked:
+    final-byte-verification.json -> all true.

@@ -1,0 +1,51 @@
+C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-phase3-du04\.venv\Lib\site-packages\fastapi\testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.
+  from starlette.testclient import TestClient as TestClient  # noqa
+{
+  "add_video_loop_true": {
+    "linked_original_audio": {
+      "duration_us": 1000000,
+      "linked_group_id": "link-4cdb9cec68ab429d9e74b82a",
+      "loop": false
+    },
+    "status": 200,
+    "video_clip": {
+      "duration_us": 1000000,
+      "linked_group_id": "link-4cdb9cec68ab429d9e74b82a",
+      "loop": true,
+      "source_in": 0,
+      "source_out": 1000000
+    }
+  },
+  "contrast_nonloop_music_trim": {
+    "add_music_loop": false,
+    "add_status": 200,
+    "error": {
+      "code": "invalid_time_range",
+      "message": "\u975e\u5faa\u73af\u7247\u6bb5\u7684\u957f\u5ea6\u7531\u6e90\u533a\u95f4\u548c\u901f\u5ea6\u51b3\u5b9a"
+    },
+    "trim_status": 422
+  },
+  "git": {
+    "dirty_files": " M docs/ROADMAP.md, M docs/evidence/DU-04/269241e/resume.md, M server/timeline_render.py, M tasks/DU-04.md, M tests/p3/test_du02.py, M tests/p3/test_du04.py, M web/e2e/du04.spec.ts, M web/src/components/TimelineEditor.test.tsx, M web/src/components/TimelineEditor.tsx, M web/src/components/TimelinePreview.test.tsx, M web/src/components/TimelinePreview.tsx,?? docs/evidence/DU-04/flash-experiment/,?? tests/p3/test_du04_boundaries.py",
+    "head": "44cdbbb7f37b6986851651b91fa081d00fb9bfa6",
+    "target_files_dirty": "(none)"
+  },
+  "probe": "loop-video-link-boundary",
+  "time_utc": "2026-12-15T13:08:39+00:00",
+  "trim_video_linked_timeline_end_2s": {
+    "error": null,
+    "linked_original_audio": {
+      "duration_us": 1000000,
+      "loop": false,
+      "timeline_start": 0
+    },
+    "status": 200,
+    "timeline_duration_us": 2000000,
+    "video": {
+      "duration_us": 2000000,
+      "loop": true,
+      "timeline_start": 0
+    }
+  },
+  "video_asset_duration_s": 1
+}

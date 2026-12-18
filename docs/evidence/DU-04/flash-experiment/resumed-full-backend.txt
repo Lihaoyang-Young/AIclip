@@ -1,0 +1,51 @@
+.......................F................................................ [ 43%]
+.................................................................. [ 83%]
+...........................                                           [100%]
+================================== FAILURES ===================================
+_____ test_openapi_exposes_du03_asset_routes_and_unknown_api_error_shape ______
+
+app = <fastapi.applications.FastAPI object at 0x000001CEA82CB4D0>
+
+    def test_openapi_exposes_du03_asset_routes_and_unknown_api_error_shape(app: Any) -> None:
+        schema = app.openapi()
+        assert schema["info"]["version"] == "3.0.0-du04"
+        expected = {
+            "/api/health",
+            "/api/meta",
+            "/api/auth/register",
+            "/api/auth/login",
+            "/api/auth/logout",
+            "/api/auth/me",
+            "/api/projects",
+            "/api/projects/{project_id}",
+            "/api/projects/{project_id}/assets",
+            "/api/projects/{project_id}/assets/{asset_id}/media",
+            "/api/projects/{project_id}/workspace",
+            "/api/projects/{project_id}/assessment-jobs",
+            "/api/projects/{project_id}/plan-approvals",
+            "/api/projects/{project_id}/jobs",
+            "/api/projects/{project_id}/jobs/{job_id}",
+            "/api/projects/{project_id}/jobs/{job_id}/cancel",
+            "/api/projects/{project_id}/jobs/{job_id}/retry",
+            "/api/projects/{project_id}/artifacts",
+            "/api/projects/{project_id}/artifacts/{artifact_id}/download",
+        }
+>       assert set(schema["paths"]) == expected
+E       AssertionError: assert {'/api/auth/l...pi/meta', ...} == {'/api/auth/l...pi/meta', ...}
+E         
+E         Extra items in the left set:
+E         '/api/projects/{project_id}/commands'
+E         '/api/projects/{project_id}/export-jobs'
+E         '/api/projects/{project_id}/timeline'
+E         Use -v to get more diff
+
+tests\p3\test_du02.py:1135: AssertionError
+============================== warnings summary ===============================
+.venv\Lib\site-packages\fastapi\testclient.py:1
+  C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-phase3-du04\.venv\Lib\site-packages\fastapi\testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.
+    from starlette.testclient import TestClient as TestClient  # noqa
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ===========================
+FAILED tests/p3/test_du02.py::test_openapi_exposes_du03_asset_routes_and_unknown_api_error_shape
+1 failed, 164 passed, 1 warning, 9 subtests passed in 285.91s (0:04:45)

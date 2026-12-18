@@ -1,0 +1,10 @@
+[PASS] U1 actual React page uploads synthetic media and shows asset
+[PASS] U2 actual React UI initializes Timeline and enters draft trim value
+[PASS] U3 network save failure shows connection alert + '淇濆瓨澶辫触锛岃崏绋夸繚鐣? status and keeps input draft 1.0 :: {"alert":"鏃犳硶杩炴帴鍒涗綔鏈嶅姟锛岃纭鏈嶅姟宸插惎鍔ㄥ悗閲嶈瘯銆?,"toolbar":"澶氳建鏃堕棿杞碶n2 涓墖娈?路 Timeline revision 2 路 淇濆瓨澶辫触锛岃崏绋夸繚鐣橽n鎾ら攢\n閲嶅仛\n杞藉叆鏈€鏂癨n瀵煎嚭褰撳墠 Timeline\n鎬绘椂闀?00:02.000"}
+[PASS] U4 external same-timeline edit succeeds at revision 3 :: {"status":200,"new_revision":3}
+[PASS] U5 stale UI save gets real 409 revision_conflict (current_revision=3), shows alert + keeps draft 1.0 + failure status :: {"status":409,"body":{"code":"revision_conflict","message":"Timeline宸插湪鍏朵粬璇锋眰涓洿鏂帮紝鑽夌鏈鐩栨湇鍔″櫒鐗堟湰","retryable":false,"trace_id":"37582081fc8f4a80b50776408f75c69b","current_revision":3},"alert":"Timeline宸插湪鍏朵粬璇锋眰涓洿鏂帮紝鑽夌鏈鐩栨湇鍔″櫒鐗堟湰 鑽夌浠嶄繚鐣欙紱璇疯浇鍏ユ渶鏂扮増鏈悗閲嶆柊鎻愪氦銆?,"draft":"1.0","toolbar":"澶氳建鏃堕棿杞碶n2 涓墖娈?路 Timeline revision 2 路 淇濆瓨澶辫触锛岃崏绋夸繚鐣橽n鎾ら攢\n閲嶅仛\n杞藉叆鏈€鏂癨n瀵煎嚭褰撳墠 Timeline\n鎬绘椂闀?00:02.000"}
+[PASS] U6 '杞藉叆鏈€鏂? updates to revision 3, reselect restores conflict draft 1.0, explicit save succeeds as revision 4 (1.000s) with Undo enabled :: {"restoredDraft":"1.0","clipText":"red-ui.mp4\n00:00.000 路 1.000s","undoEnabled":true}
+[PASS] U7 page reload restores committed revision 4 and persisted Undo availability
+[PASS] U8 actual UI shows removable/restorable context chips (project/stage/revision/clip/track/playhead) :: {"chipsBefore":["椤圭洰 Review UI","闃舵 鏅鸿兘鍓緫","Timeline revision 4","鐗囨 red-ui.mp4","杞ㄩ亾 瑙嗛 V1","鎾斁浣嶇疆 00:00.000"],"removedNote":true,"clipChipAfterRemove":0,"restoreVisible":true,"clipChipRestored":true}
+[PASS] U9 no uncaught browser page errors during real UI flow :: {"pageErrors":[],"consoleErrors":["Failed to load resource: net::ERR_FAILED","Failed to load resource: the server responded with a status of 409 (Conflict)"]}
+Summary: 9/9 passed, 0 failed

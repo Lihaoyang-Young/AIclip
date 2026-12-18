@@ -102,3 +102,20 @@ def _align(events, keys, words, bounds, pauses, audit, phonetic):
         reasons.append("outside_event")
         return None
     return lo, hi
+
+def interval_risks(events, keys, words, interval):
+    """Fail closed for both ASR paths before publishing a supported interval."""
+    lo, hi = interval
+    risks = []
+    if any(k not in keys and e['start_us'] < hi and lo < e['end_us']
+           for k, e in events.items()):
+        risks.append('neighbor_overlap')
+    def protected(text):
+        digits = str.maketrans('0123456789', '\u96f6\u4e00\u4e8c\u4e09\u56db\u4e94\u516d\u4e03\u516b\u4e5d')
+        return re.findall(r'[\u4e0d\u6ca1\u65e0\u672a\u975e\u522b\u52ff\u5426\u7981\u96f6\u4e00\u4e8c\u4e09\u56db\u4e94\u516d\u4e03\u516b\u4e5d\u5341\u767e\u5343\u4e07]', text.translate(digits))
+    target = ''.join(events[k]['description'] for k in keys)
+    heard = ''.join(w['word'] for w in words if lo <= round(w['start']*1e6)
+                    and round(w['end']*1e6) <= hi)
+    if protected(target) != protected(heard):
+        risks.append('critical_token_mismatch')
+    return risks

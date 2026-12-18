@@ -1,0 +1,234 @@
+.....................F
+================================== FAILURES ===================================
+_ test_migration_checksum_future_version_partial_rollback_and_backup_failure __
+
+self = <server.database.Database object at 0x000002C4697A59B0>
+source = <sqlite3.Connection object at 0x000002C4694DB100>, target_version = 1
+
+    def _backup_locked(
+        self, source: sqlite3.Connection, *, target_version: int
+    ) -> Path:
+        """Create and verify a WAL-aware backup using SQLite's backup API.
+    
+        The source transaction remains open.  A temporary backup is never exposed
+        as a completed restore point, and a failed backup aborts before any DDL.
+        """
+        self.settings.backups_dir.mkdir(parents=True, exist_ok=True)
+        stamp = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%S%fZ")
+        final = self.settings.backups_dir / (
+            f"pre-v{target_version}-{stamp}-{uuid.uuid4().hex}.sqlite3"
+        )
+        temporary = final.with_name(final.name + f".tmp-{uuid.uuid4().hex}")
+        destination: sqlite3.Connection | None = None
+        snapshot: sqlite3.Connection | None = None
+        try:
+            destination = sqlite3.connect(temporary, isolation_level=None)
+            # sqlite3.Connection.backup() on the same connection that holds an
+            # open write transaction can wait indefinitely.  Keep ``source`` as
+            # the BEGIN IMMEDIATE writer guard, and take the consistent snapshot
+            # through a separate read connection; committed WAL pages are included.
+            snapshot = self._connect_raw()
+            snapshot.execute("PRAGMA query_only = ON")
+>           snapshot.backup(destination)
+E           sqlite3.OperationalError: unable to open database file
+
+server\database.py:539: OperationalError
+
+The above exception was the direct cause of the following exception:
+
+tmp_path = WindowsPath('C:/Users/lpp/AppData/Local/Temp/opencode/AIclip-recovery-du05-20261216/runtime/r2-root-first-failure/test_migration_checksum_future0')
+
+    def test_migration_checksum_future_version_partial_rollback_and_backup_failure(tmp_path: Path) -> None:
+        settings = Settings.from_env(data_dir=tmp_path / "new", secure_cookies=False)
+        database = Database(settings)
+        database.initialize()
+        with database.read() as connection:
+            tables = {row[0] for row in connection.execute(
+                "SELECT name FROM sqlite_master WHERE type='table'"
+            )}
+            migrations = connection.execute(
+                "SELECT * FROM schema_migrations ORDER BY version"
+            ).fetchall()
+            assert int(connection.execute("PRAGMA user_version").fetchone()[0]) == SCHEMA_VERSION
+            assert connection.execute("PRAGMA integrity_check").fetchone()[0] == "ok"
+        assert EXPECTED_TABLES <= tables
+        assert [row["version"] for row in migrations] == [1, 2]
+        assert [row["checksum"] for row in migrations] == [
+            MIGRATIONS[1].checksum, MIGRATIONS[2].checksum,
+        ]
+        database.initialize()  # restart/idempotent validation
+    
+        # Inject invalid DDL after users would have been created.  Transactional DDL
+        # must leave no half registry/users, then the same path must recover.
+        failing_settings = Settings.from_env(data_dir=tmp_path / "partial", secure_cookies=False)
+        failing = Database(failing_settings)
+        original = MIGRATIONS[1]
+        statements = list(original.statements)
+        statements[3] = "CREATE TABLE sessions ("
+        broken = Migration(version=1, statements=tuple(statements))
+        MIGRATIONS[1] = broken
+        try:
+            with pytest.raises(MigrationError):
+                failing.initialize()
+        finally:
+            MIGRATIONS[1] = original
+        with sqlite3.connect(failing.path) as connection:
+            names = {row[0] for row in connection.execute(
+                "SELECT name FROM sqlite_master WHERE type='table'"
+            )}
+            assert int(connection.execute("PRAGMA user_version").fetchone()[0]) == 0
+        assert not names, f"partial migration leaked tables: {names}"
+        failing.initialize()
+        with failing.read() as connection:
+            assert [row[0] for row in connection.execute(
+                "SELECT version FROM schema_migrations ORDER BY version"
+            )] == [1, 2]
+    
+        # Existing registry-only v0 gives us a real pre-migration object to back up.
+        backup_settings = Settings.from_env(data_dir=tmp_path / "backup", secure_cookies=False)
+        backup_settings.data_dir.mkdir(parents=True)
+        with sqlite3.connect(backup_settings.database_path) as connection:
+            connection.execute(
+                "CREATE TABLE schema_migrations(version INTEGER PRIMARY KEY, checksum TEXT NOT NULL, "
+                "applied_at TEXT NOT NULL, app_build TEXT NOT NULL)"
+            )
+        backup_db = Database(backup_settings)
+        real_backup = Database._backup_locked
+    
+        def fail_backup(self: Database, source: sqlite3.Connection, *, target_version: int) -> Path:
+            raise MigrationError("injected backup failure")
+    
+        Database._backup_locked = fail_backup  # type: ignore[method-assign]
+        try:
+            with pytest.raises(MigrationError, match="injected backup failure"):
+                backup_db.initialize()
+        finally:
+            Database._backup_locked = real_backup  # type: ignore[method-assign]
+        with sqlite3.connect(backup_db.path) as connection:
+            assert int(connection.execute("PRAGMA user_version").fetchone()[0]) == 0
+            assert connection.execute(
+                "SELECT COUNT(*) FROM sqlite_master WHERE name='users'"
+            ).fetchone()[0] == 0
+>       backup_db.initialize()
+
+tests\p3\test_du02.py:1009: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = <server.database.Database object at 0x000002C4697A59B0>
+
+    def initialize(self) -> None:
+        """Validate and sequentially migrate without import/openapi side effects.
+    
+        An existing database receives at most one consistent backup before its
+        first migration step.  Fresh installations do not create a pointless
+        intermediate backup between v1 and v2.
+        """
+        if self._initialized:
+            return
+        with self._init_lock:
+            if self._initialized:
+                return
+            self.settings.data_dir.mkdir(parents=True, exist_ok=True)
+            connection = self._connect_raw()
+            try:
+                version, _, tables = self._inspect(connection)
+                backup_required = bool(tables)
+                while version < SCHEMA_VERSION:
+>                   self._migrate(
+                        connection,
+                        target_version=version + 1,
+                        backup_before=backup_required,
+                    )
+
+server\database.py:458: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = <server.database.Database object at 0x000002C4697A59B0>
+connection = <sqlite3.Connection object at 0x000002C4694DB100>
+target_version = 1, backup_before = True
+
+    def _migrate(
+        self,
+        connection: sqlite3.Connection,
+        *,
+        target_version: int,
+        backup_before: bool,
+    ) -> None:
+        migration = MIGRATIONS[target_version]
+        connection.execute("BEGIN IMMEDIATE")
+        backup_path: Path | None = None
+        try:
+            # Recheck under the write lock so two startup racers cannot both migrate.
+            current, _, tables = self._inspect(connection)
+            if current >= target_version:
+                connection.rollback()
+                return
+            if current != target_version - 1:
+                raise MigrationError("Migration chain must advance exactly one version")
+            if backup_before:
+>               backup_path = self._backup_locked(
+                    connection, target_version=target_version,
+                )
+
+server\database.py:491: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = <server.database.Database object at 0x000002C4697A59B0>
+source = <sqlite3.Connection object at 0x000002C4694DB100>, target_version = 1
+
+    def _backup_locked(
+        self, source: sqlite3.Connection, *, target_version: int
+    ) -> Path:
+        """Create and verify a WAL-aware backup using SQLite's backup API.
+    
+        The source transaction remains open.  A temporary backup is never exposed
+        as a completed restore point, and a failed backup aborts before any DDL.
+        """
+        self.settings.backups_dir.mkdir(parents=True, exist_ok=True)
+        stamp = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%S%fZ")
+        final = self.settings.backups_dir / (
+            f"pre-v{target_version}-{stamp}-{uuid.uuid4().hex}.sqlite3"
+        )
+        temporary = final.with_name(final.name + f".tmp-{uuid.uuid4().hex}")
+        destination: sqlite3.Connection | None = None
+        snapshot: sqlite3.Connection | None = None
+        try:
+            destination = sqlite3.connect(temporary, isolation_level=None)
+            # sqlite3.Connection.backup() on the same connection that holds an
+            # open write transaction can wait indefinitely.  Keep ``source`` as
+            # the BEGIN IMMEDIATE writer guard, and take the consistent snapshot
+            # through a separate read connection; committed WAL pages are included.
+            snapshot = self._connect_raw()
+            snapshot.execute("PRAGMA query_only = ON")
+            snapshot.backup(destination)
+            result = destination.execute("PRAGMA integrity_check").fetchone()[0]
+            if result != "ok":
+                raise MigrationError(f"Backup integrity check failed: {result}")
+            snapshot.close()
+            snapshot = None
+            destination.close()
+            destination = None
+            os.replace(temporary, final)
+            return final
+        except BaseException as exc:
+            if snapshot is not None:
+                snapshot.close()
+            if destination is not None:
+                destination.close()
+            temporary.unlink(missing_ok=True)
+            if isinstance(exc, MigrationError):
+                raise
+>           raise MigrationError("Consistent pre-migration backup failed") from exc
+E           server.database.MigrationError: Consistent pre-migration backup failed
+
+server\database.py:557: MigrationError
+============================== warnings summary ===============================
+..\AIclip-phase3-du05\.venv\Lib\site-packages\fastapi\testclient.py:1
+  C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-phase3-du05\.venv\Lib\site-packages\fastapi\testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.
+    from starlette.testclient import TestClient as TestClient  # noqa
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ===========================
+FAILED tests/p3/test_du02.py::test_migration_checksum_future_version_partial_rollback_and_backup_failure
+!!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!
+1 failed, 21 passed, 1 warning in 27.35s
