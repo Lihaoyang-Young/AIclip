@@ -1,0 +1,50 @@
+
+> aiclip-web@3.0.0-du11 test:e2e
+> playwright test --config=../docs/evidence/DU-11/main-review-20261218/review-playwright.config.ts --output=C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-du11-review-20261218\docs\evidence\DU-11\main-review-20261218\e2e-asset-output
+
+
+Running 1 test using 1 worker
+
+ASSET_PANEL_REPRO {"beforeReload":"0","apiAssetCount":1,"afterReload":"1","origins":["generated"]}
+  x  1 ..\docs\evidence\DU-11\main-review-20261218\review-asset-panel.spec.ts:6:1 鈥?review: adopted generated Asset is visible in live library (6.6s)
+
+
+  1) ..\docs\evidence\DU-11\main-review-20261218\review-asset-panel.spec.ts:6:1 鈥?review: adopted generated Asset is visible in live library 
+
+    Error: expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 1
+    + Received  + 1
+
+      Object {
+        "afterReload": "1",
+        "apiAssetCount": 1,
+    -   "beforeReload": "1",
+    +   "beforeReload": "0",
+      }
+
+      32 |     origins: apiAssets.assets.map((asset: { origin: string }) => asset.origin),
+      33 |   }));
+    > 34 |   expect({ beforeReload, apiAssetCount: apiAssets.assets.length, afterReload }).toEqual({
+         |                                                                                 ^
+      35 |     beforeReload: "1", apiAssetCount: 1, afterReload: "1",
+      36 |   });
+      37 | });
+        at C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-du11-review-20261218\docs\evidence\DU-11\main-review-20261218\review-asset-panel.spec.ts:34:81
+
+    attachment #1: screenshot (image/png) 鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€
+    ..\docs\evidence\DU-11\main-review-20261218\e2e-asset-output\review-asset-panel-review--bb387--is-visible-in-live-library\test-failed-1.png
+    鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€
+
+    Error Context: ..\docs\evidence\DU-11\main-review-20261218\e2e-asset-output\review-asset-panel-review--bb387--is-visible-in-live-library\error-context.md
+
+    attachment #3: trace (application/zip) 鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€
+    ..\docs\evidence\DU-11\main-review-20261218\e2e-asset-output\review-asset-panel-review--bb387--is-visible-in-live-library\trace.zip
+    Usage:
+
+        npx playwright show-trace ..\docs\evidence\DU-11\main-review-20261218\e2e-asset-output\review-asset-panel-review--bb387--is-visible-in-live-library\trace.zip
+
+    鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€
+
+  1 failed
+    ..\docs\evidence\DU-11\main-review-20261218\review-asset-panel.spec.ts:6:1 鈥?review: adopted generated Asset is visible in live library 

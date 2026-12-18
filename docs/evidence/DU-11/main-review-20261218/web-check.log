@@ -1,0 +1,39 @@
+
+> aiclip-web@3.0.0-du11 check
+> npm run typecheck && npm run test && npm run build
+
+
+> aiclip-web@3.0.0-du11 typecheck
+> tsc --noEmit
+
+
+> aiclip-web@3.0.0-du11 test
+> vitest run
+
+
+ RUN  v5.1.2 C:/Users/lpp/AppData/Local/Temp/opencode/AIclip-du11-review-20261218/web
+
+
+ Test Files  23 passed (23)
+      Tests  137 passed (137)
+   Start at  18:31:16
+   Duration  8.84s (environment 53%, tests 28%, setup 12%, import 5%, transform 2%)
+
+Environment  jsdom was created 23 times 路 44.37s total, 53% of tracked time
+             create it once per worker with pool: 'vmThreads' (keeps per-file isolation) or isolate: false (shares it across files)
+             learn more: https://vitest.dev/guide/improving-performance#test-environments
+
+
+> aiclip-web@3.0.0-du11 build
+> tsc --noEmit && vite build
+
+[36mvite v8.4.2 [32mbuilding client environment for production...[36m[39m
+transforming...
+鉁?2243 modules transformed.
+rendering chunks...
+computing gzip size...
+dist/index.html                   0.54 kB 鈹?gzip:   0.37 kB
+dist/assets/index-CDER9Nyq.css   49.64 kB 鈹?gzip:  10.81 kB
+dist/assets/index-DescPiqY.js   450.84 kB 鈹?gzip: 136.52 kB
+
+[32m鉁?built in 672ms[39m

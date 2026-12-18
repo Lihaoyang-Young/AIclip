@@ -1,0 +1,62 @@
+{
+  "schema_version": 1,
+  "target_commit": "c71f46c4e312006ce648e78a50b97250aa168361",
+  "private_media": false,
+  "real_provider": false,
+  "actual_cost": null,
+  "cost_status": "unknown",
+  "videos": [
+    {
+      "role": "developer_existing_evidence_read_only",
+      "path": "../baseline-20261218/media/du11-export.mp4",
+      "size_bytes": 54928,
+      "sha256": "dc494fbe9bacc4afdb8cc26560e84106538df652f1160a951dd4bdc3ca8e59e6",
+      "video": "h264/yuv420p 1280x720 30fps 60 frames",
+      "audio": "aac 48000Hz stereo",
+      "duration_s": 2.0,
+      "full_decode_exit": 0,
+      "probe": "developer-export-probe.json",
+      "decode_log": "developer-export-decode.log"
+    },
+    {
+      "role": "independent_playwright_loopback_export",
+      "path": "e2e-output/du11-DU11-suggestion-one-s-2f37b--export-with-generation-off/du11-export.mp4",
+      "size_bytes": 54928,
+      "sha256": "dc494fbe9bacc4afdb8cc26560e84106538df652f1160a951dd4bdc3ca8e59e6",
+      "video": "h264/yuv420p 1280x720 30fps 60 frames",
+      "audio": "aac 48000Hz stereo",
+      "duration_s": 2.0,
+      "full_decode_exit": 0,
+      "probe": "review-export-probe.json",
+      "decode_log": "review-export-decode.log"
+    }
+  ],
+  "review_screenshots": [
+    {
+      "path": "e2e-output/du11-DU11-suggestion-one-s-2f37b--export-with-generation-off/du11-candidate.png",
+      "sha256": "a07a580145f9aadef27153dce4e59c85c0edd6fe9902ec7de48dd0af7283f57d",
+      "observed": "AI candidate/non-footage label, candidate player and review actions visible"
+    },
+    {
+      "path": "e2e-output/du11-DU11-suggestion-one-s-2f37b--export-with-generation-off/du11-generation-off.png",
+      "sha256": "e9e75e3b9ce2b67261c3beb07eeaa1274d0d1193c6a078a13ea56899087e87f4",
+      "observed": "generation disabled, linked AI Clip visible, ordinary export usable; AssetPanel incorrectly remains zero"
+    },
+    {
+      "path": "e2e-asset-output-final/review-asset-panel-review--bb387--is-visible-in-live-library/asset-panel-before-reload.png",
+      "sha256": "41d6cbea45f65383292411c38d4f9af466f25c26f3cfbc0b7eac29c687ed8dac",
+      "observed": "after busy completed: request still adopting; AssetPanel zero while API has one generated Asset"
+    },
+    {
+      "path": "e2e-asset-output-final/review-asset-panel-review--bb387--is-visible-in-live-library/asset-panel-after-reload.png",
+      "sha256": "0ee2a2dd035e9e62571d341145618504314d263a034e4fe20918561fed53ae6b",
+      "observed": "reload shows one AI-generated/non-footage/adopted Asset"
+    }
+  ],
+  "developer_export_frames": {
+    "paths": ["developer-export-start.png", "developer-export-middle.png", "developer-export-end.png"],
+    "sha256_each": "c7ce5aede15ada73ffc96fa120c03643252af118cd36e097af8b7a8da6928710",
+    "observed": "expected non-private synthetic navy frame at start, middle and end"
+  },
+  "all_generated_media_hashes": "media-file-hashes.json"
+}

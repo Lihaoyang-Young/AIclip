@@ -1,0 +1,105 @@
+DU11 independent main review command log
+Date: 2026-12-18 (Windows)
+Target: c71f46c4e312006ce648e78a50b97250aa168361
+Requested diff baseline: e61e4481f7ad60d029c9b9abdb65c8c3461e7f23
+Review worktree: C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-du11-review-20261218
+Review branch: review/phase3-du11-20261218
+Python: C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-phase3-du05\.venv\Scripts\python.exe (3.13.14; pytest 9.2.0)
+Node/npm: v24.22.1 / 11.19.1
+FFmpeg: C:\Users\lpp\AppData\Local\Temp\opencode\ffmpeg-gyan-9.0.2\ffmpeg-9.0.2-full_build\bin (9.0.2)
+No real/paid Provider or ASR call was made. All Provider traffic was fake in-process or explicit Playwright loopback.
+
+[setup / fixed objects]
+git worktree add -b review/phase3-du11-20261218 <review-path> c71f46c4e312006ce648e78a50b97250aa168361
+=> success; clean checkout at target. Review path and branch did not previously exist.
+Developer worktree before setup: HEAD c71f46c; existing dirty evidence log/untracked timeout log observed and not modified.
+Local main was 79b3396dd38b0ad91497bdeee76db0a9f2ccfb04 at review start; requested e61e448 remains merge-base and is used verbatim for the fixed diff. No main/remote operation.
+git diff --check e61e4481f7ad60d029c9b9abdb65c8c3461e7f23 c71f46c4e312006ce648e78a50b97250aa168361
+=> exit 0. 63 changed paths; generated files audited semantically/reproducibly rather than read as generated text only.
+
+[required DU11 backend]
+PATH=<FFmpeg-bin>+$PATH; DASHSCOPE_API_KEY=''; <project-python> -m pytest tests/p3/test_du11.py -q --tb=short
+Raw: pytest-du11.log
+=> 12 passed, 0 failed, 0 skipped, 1 StarletteDeprecationWarning, 16.13s; exit 0.
+
+[affected OpenAPI / Job / Timeline / DU08 cumulative]
+PATH=<FFmpeg-bin>+$PATH; DASHSCOPE_API_KEY=''; <project-python> -m pytest tests/p3/test_du01.py tests/p3/test_du02.py tests/p3/test_du03_jobs.py tests/p3/test_du05_contract.py tests/p3/test_du06_contract.py tests/p3/test_du08.py tests/p3/test_du11.py -q --tb=short
+Raw: pytest-affected.log
+=> 67 passed, 0 failed, 0 skipped, 1 warning, 63.43s; exit 0. This includes the 12 DU11 tests; do not add them as unique tests.
+Reviewer did not independently run the entire repository pytest suite; no full-suite PASS is claimed.
+
+[OpenAPI / generated TypeScript / docs]
+<project-python> scripts/export_openapi.py --check
+Raw: openapi-check.log
+=> CHECK OK; app.openapi() equals contracts/openapi.json; 46 paths; exit 0.
+Independent baseline schema audit command used git show e61e448:contracts/openapi.json and current JSON.
+Raw: openapi-diff-audit.log
+=> old/new paths=36/46; removed=[]; added exactly 10 generation paths; changed existing path definitions=[]; securitySchemes equal. Schemas 103/120; removed=[]; only existing schema changed=AssetResponse (additive provenance).
+npm ci --prefix web
+Raw: npm-ci.log
+=> added 134 packages; 0 vulnerabilities; exit 0.
+npm run check --prefix web
+Raw: web-check.log
+=> typecheck passed; 23 files / 137 tests passed, 0 skipped; production vite build passed; exit 0.
+npm run generate:api --prefix web; git diff --exit-code -- web/src/api/generated.ts contracts/openapi.json web/package-lock.json
+Raw: generate-api.log
+=> generation succeeded and all three tracked files unchanged; exit 0. package-lock baseline diff only changes DU version strings, no dependency change.
+<project-python> scripts/check_phase3.py
+Raw: check-phase3.log
+=> first run 1303 links; after final review documents were added, final rerun: 54 historical Git blobs, 62 requirements, 14 DUs, 1320 active document links; checks passed; exit 0.
+
+[required independent official DU11 Chromium E2E]
+PATH=<project-venv-Scripts>+<FFmpeg-bin>+$PATH (therefore global-setup's `python` is project Python 3.13.14)
+TEMP=TMP=C:\Users\lpp\AppData\Local\Temp\opencode
+AICLIP_E2E_WEB_PORT=16611; AICLIP_E2E_API_PORT=18611; AICLIP_E2E_PROVIDER_PORT=19611
+npm run test:e2e --prefix web -- du11.spec.ts --trace retain-on-failure --reporter=list --output=<evidence>/e2e-output
+Raw: e2e-du11.log; e2e-services/{api,worker,provider}.log; e2e-output/
+=> real Vite/Uvicorn/Worker/Chromium plus explicit loopback Provider and real FFmpeg; 1 passed, 0 failed, 13.9s; video submit count=1 as asserted by test; exit 0.
+=> dedicated ports were checked free before launch and no listeners remained after run. No reuse of existing services.
+=> candidate video and adopt button both passed the project's toBeInViewport assertions; no test-side scrolling was added. Product scrollIntoView remains part of the tested UI.
+
+[independent adversarial backend probes]
+PATH=<FFmpeg-bin>+$PATH; DASHSCOPE_API_KEY=''; <project-python> -m pytest docs/evidence/DU-11/main-review-20261218/review_probes.py -q -s --tb=short
+Raw first: review-probes-first.log
+=> initial 8 probes: 5 passed / 3 failed; failures: off-policy reconcile, in-flight cancel split, duplicate Asset after publication crash.
+Raw expanded: review-probes-confirmed.log
+=> 11 probes: 5 passed / 6 failed; added adopt/discard/queued-cancel persistence failures.
+Raw final (also attempts adopt after discard): review-probes-final.log
+=> 11 probes: 5 passed / 6 failed, 23.31s; exit 1.
+Passed probes: empty/garbage/wrong-size/wrong-duration candidates all failed invalid_media with zero Assets (4); fingerprint exact recomputation, CSRF, cross-owner action 404, successful Timeline undo (1 combined probe).
+Failed actual values:
+- off-policy reconcile: request=failed/generation_disabled; reconcile Job=failed/generation_disabled; submit=1/query=1.
+- cancel during query: request=ready_for_review with candidate; Job=cancelled/cancelled.
+- crash after Asset commit before candidate pointer: before=1 Asset/request reconcile_required; after original-task reconcile=2 Assets/request ready_for_review; submit stayed 1.
+- normal adopt: HTTP response=adopted; subsequent GET=adopting; adopted_clip_ids=[].
+- discard: HTTP response=discarded; subsequent GET=ready_for_review; later adopt HTTP=200 and inserted the linked video+original-audio pair (2 Clips total, not two video Clips).
+- queued cancel: HTTP response=cancelled and Job=cancelled; subsequent request GET=queued.
+
+[offline Provider URL/capability/size probes]
+DASHSCOPE_API_KEY=''; <project-python> -m pytest docs/evidence/DU-11/main-review-20261218/provider_boundaries.py -q --tb=short
+Raw: provider-boundaries.log
+=> 8 passed, 1.70s; exit 0. HTTP was monkeypatched; no network. Covered explicit submit/query/async and cancel=false declaration, provider_cancel_unsupported, HTTPS/domain/userinfo/default-loopback rejection before HTTP, invalid task ID before HTTP, Content-Length and streamed over-limit 413 with partial file removal.
+
+[independent reviewer Playwright probe for persistent action/UI state]
+Config/spec: review-playwright.config.ts / review-asset-panel.spec.ts. Same dedicated ports and project Python/FFmpeg; new isolated data each run.
+npm run test:e2e --prefix web -- --config=../docs/evidence/DU-11/main-review-20261218/review-playwright.config.ts --output=<evidence>/<run-output>
+Exploratory raw logs retained: e2e-asset-panel-first.log and e2e-asset-panel-confirmed.log; both 1 failed and both runs stopped all three ports. Intermediate bulky traces were removed after the stronger final reproduction; first logs were not deleted.
+Final raw: e2e-asset-panel-final.log; e2e-asset-output-final/; e2e-asset-services/
+=> 1 failed (intended correct-behavior regression), exit 1.
+=> waited until the adopt action had completely left busy state. Actual: beforeReload asset badge=0; uiStatus=正在插入; persistedStatus=adopting; API asset count=1/origin=generated; afterReload asset badge=1.
+=> expected for PASS: beforeReload=1, uiStatus=已采用, persistedStatus=adopted, API count=1, afterReload=1.
+=> final ports 16611/18611/19611 all confirmed stopped.
+
+[Developer and independent media inspection]
+Developer source: docs/evidence/DU-11/baseline-20261218/media/du11-export.mp4 (old evidence read-only).
+Independent source: e2e-output/<test>/du11-export.mp4.
+For each: ffprobe -v error -show_streams -show_format -of json <media>; ffmpeg -nostdin -v error -xerror -i <media> -f null -
+Raw: developer-export-probe.json/developer-export-decode.log and review-export-probe.json/review-export-decode.log.
+=> both ffmpeg_exit=0. Both 54928 bytes, SHA256 dc494fbe9bacc4afdb8cc26560e84106538df652f1160a951dd4bdc3ca8e59e6; H.264 High/yuv420p 1280x720, 30fps, 60 frames, 2.000000s; AAC LC 48kHz stereo, 2.000000s.
+=> deterministic independent run produced identical MP4 hash. Start/middle/end frames extracted from Developer MP4 and actually opened; all are the expected synthetic navy frame. Screenshots were also opened and inspected, not inferred from filenames.
+Hashes: media-hashes.txt and media-file-hashes.json. All media are non-private synthetic loopback/FFmpeg artifacts; real_provider=false.
+
+[final git/ports]
+Initial `git diff --cached --check` exit 2 only for trailing whitespace emitted by raw pytest/Playwright logs, Playwright generated error-context and PowerShell media-hashes output. Those raw artifacts were not rewritten. A second whitespace check excluded `**/*.log`, `e2e-asset-output-final/**`, and `media-hashes.txt`; it must pass before commit. Original failing check is honestly retained here.
+All staged paths are checked to start with docs/evidence/DU-11/main-review-20261218/ before commit. Evidence commit SHA and final clean status are reported by the reviewer after commit (a commit cannot contain its own SHA).
+No push, PR, merge, deployment, main/remote mutation, or Developer product-code change was performed.
