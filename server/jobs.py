@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import hashlib
 import sqlite3
+from contextlib import nullcontext
 import time
 import uuid
 from dataclasses import dataclass
@@ -334,8 +335,10 @@ class JobService:
     def cancel(
         self, owner_id: str, project_id: str, job_id: str,
         *, via_generation_request: bool = False,
+         transaction: sqlite3.Connection | None = None,
     ) -> JobResponse:
-        with self.database.write(immediate=True) as connection:
+        scope = nullcontext(transaction) if transaction is not None else self.database.write(immediate=True)
+        with scope as connection:
             row = connection.execute(
                 "SELECT j.* FROM jobs j JOIN projects p ON p.project_id = j.project_id "
                 "AND p.owner_id = j.owner_id WHERE j.job_id = ? AND j.project_id = ? "

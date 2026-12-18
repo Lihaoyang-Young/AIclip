@@ -6,6 +6,7 @@ import hashlib
 import json
 import os
 import sqlite3
+from contextlib import nullcontext
 import subprocess
 import threading
 import time
@@ -246,10 +247,12 @@ class AssetService:
 
     def set_generated_review_status(
         self, owner_id: str, project_id: str, asset_id: str, status: str,
+        *, transaction: sqlite3.Connection | None = None,
     ) -> None:
         if status not in {"candidate", "adopted", "discarded"}:
             raise ValueError("invalid generated review status")
-        with self.database.write(immediate=True) as connection:
+        scope = nullcontext(transaction) if transaction is not None else self.database.write(immediate=True)
+        with scope as connection:
             row = connection.execute(
                 "SELECT * FROM assets WHERE asset_id = ? AND project_id = ? AND owner_id = ? "
                 "AND origin = 'generated'", (asset_id, project_id, owner_id),

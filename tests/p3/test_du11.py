@@ -69,7 +69,7 @@ def _video(path: Path) -> Path:
 @pytest.fixture
 def env(tmp_path: Path, monkeypatch: pytest.MonkeyPatch):
     monkeypatch.delenv("DASHSCOPE_API_KEY", raising=False)
-    app = create_app(data_dir=tmp_path / "data", secure_cookies=False)
+    app = create_app(data_dir=tmp_path / "data#workspace", secure_cookies=False)
     provider = FakeProvider(_video(tmp_path / "provider-result.mp4"))
     with TestClient(app, base_url=ORIGIN, raise_server_exceptions=False) as client:
         assert client.post("/api/auth/register", headers={"Origin": ORIGIN}, json={
@@ -145,7 +145,8 @@ def _get_request(client: TestClient, project_id: str, request_id: str) -> dict[s
     return next(item for item in response.json()["requests"] if item["request_id"] == request_id)
 
 
-def test_controlled_generate_preview_adopt_and_real_export(env) -> None:
+@pytest.mark.parametrize("purpose", ["broll", "transition", "intro_outro", "explainer"])
+def test_controlled_generate_preview_adopt_and_real_export(env, purpose) -> None:
     app, client, headers, project_id, provider = env
     create_payload = {
         "purpose": "broll", "mode": "text_to_video", "prompt": "不应发送",
@@ -157,8 +158,9 @@ def test_controlled_generate_preview_adopt_and_real_export(env) -> None:
     assert blocked.status_code == 403 and blocked.json()["code"] == "generation_disabled"
     assert provider.submit_calls == 0
 
-    _enable(client, project_id, headers)
-    request = _new_request(client, project_id, headers)
+    _enable(client, project_id, headers, [purpose])
+    request = _new_request(client, project_id, headers, purpose=purpose)
+    assert request["purpose"] == purpose
     assert request["status"] == "awaiting_approval" and request["job_id"] is None
     authorized = _authorize(client, project_id, headers, request)
     job_id = authorized["job"]["job_id"]
@@ -430,6 +432,16 @@ def test_worker_recovery_reconciles_original_task_without_new_submission(env) ->
         headers=headers, json={"idempotency_key": uuid.uuid4().hex},
     )
     assert reconciled.status_code == 202, reconciled.text
+    base = f"/api/projects/{project_id}/generation/requests/{request['request_id']}"
+    app.state.generation_service.recover_interrupted()
+    pending = _get_request(client, project_id, request["request_id"])
+    assert pending["status"] == "queued"
+    assert pending["job_id"] == reconciled.json()["job"]["job_id"]
+    rejected = client.post(f"{base}/discard", headers=headers, json={"idempotency_key": uuid.uuid4().hex})
+    assert rejected.status_code == 409
+    duplicate = client.post(f"{base}/reconcile", headers=headers, json={"idempotency_key": uuid.uuid4().hex})
+    assert duplicate.status_code == 200 and duplicate.json()["created"] is False
+    assert duplicate.json()["job"]["job_id"] == pending["job_id"]
     _run_jobs(app)
     ready = _get_request(client, project_id, request["request_id"])
     assert ready["status"] == "ready_for_review" and ready["candidate_asset_id"]
@@ -605,3 +617,79 @@ def test_crash_after_asset_commit_reuses_candidate_on_reconcile(env, monkeypatch
     assert current["status"] == "ready_for_review"
     assert current["candidate_asset_id"] == before[0]["asset_id"]
     assert provider.submit_calls == 1
+
+def test_discard_rolls_back_asset_when_receipt_fails(env, monkeypatch) -> None:
+    app, client, headers, project_id, provider = env
+    _enable(client, project_id, headers)
+    request = _new_request(client, project_id, headers)
+    _authorize(client, project_id, headers, request)
+    _run_jobs(app)
+    request_id = request["request_id"]
+    ready = _get_request(client, project_id, request_id)
+    assert ready["status"] == "ready_for_review"
+    url = f"/api/projects/{project_id}/generation/requests/{request_id}/discard"
+    body = {"idempotency_key": uuid.uuid4().hex}
+
+    def fail_receipt(*args):
+        raise RuntimeError("receipt write failed")
+
+    with monkeypatch.context() as patch:
+        patch.setattr(app.state.generation_service, "_record_action", fail_receipt)
+        assert client.post(url, headers=headers, json=body).status_code == 500
+
+    def review_status():
+        assets = client.get(f"/api/projects/{project_id}/assets").json()["assets"]
+        return next(a["provenance"]["review_status"] for a in assets
+                    if a["asset_id"] == ready["candidate_asset_id"])
+
+    assert _get_request(client, project_id, request_id)["status"] == "ready_for_review"
+    assert review_status() == "candidate"
+    assert client.post(url, headers=headers, json=body).json()["request"]["status"] == "discarded"
+    assert review_status() == "discarded"
+    assert provider.submit_calls == 1
+
+
+def test_cancel_reconcile_rollback_and_retry(env, monkeypatch) -> None:
+    app, client, headers, project_id, provider = env
+    provider.query_error = ServiceError(504, "generation_query_unknown", "timeout", retryable=True)
+    _enable(client, project_id, headers)
+    request = _new_request(client, project_id, headers)
+    _authorize(client, project_id, headers, request)
+    _run_jobs(app)
+    base = f"/api/projects/{project_id}/generation/requests/{request['request_id']}"
+    response = client.post(f"{base}/reconcile", headers=headers, json={"idempotency_key": uuid.uuid4().hex})
+    assert response.status_code == 202
+    job_id = response.json()["job"]["job_id"]
+    body = {"idempotency_key": uuid.uuid4().hex}
+
+    def fail_receipt(*args):
+        raise RuntimeError("receipt write failed")
+
+    with monkeypatch.context() as patch:
+        patch.setattr(app.state.generation_service, "_record_action", fail_receipt)
+        assert client.post(f"{base}/cancel", headers=headers, json=body).status_code == 500
+    assert client.get(f"/api/projects/{project_id}/jobs/{job_id}").json()["status"] == "queued"
+    cancelled = client.post(f"{base}/cancel", headers=headers, json=body)
+    assert cancelled.json()["request"]["status"] == "reconcile_required"
+    assert client.get(f"/api/projects/{project_id}/jobs/{job_id}").json()["status"] == "cancelled"
+    provider.query_error = None
+    assert client.post(f"{base}/reconcile", headers=headers,
+                       json={"idempotency_key": uuid.uuid4().hex}).status_code == 202
+    _run_jobs(app)
+    assert _get_request(client, project_id, request["request_id"])["status"] == "ready_for_review"
+    assert provider.submit_calls == 1
+
+
+def test_image_purpose_cannot_fall_back_to_text(env) -> None:
+    app, client, headers, project_id, provider = env
+    _enable(client, project_id, headers, ["image_to_video"])
+    timeline = client.get(f"/api/projects/{project_id}/timeline").json()["timeline"]
+    response = client.post(f"/api/projects/{project_id}/generation/requests", headers=headers, json={
+        "purpose": "image_to_video", "mode": "text_to_video", "prompt": "without reference",
+        "duration_us": 2_000_000, "size": "1280*720", "reference_asset_ids": [],
+        "target_track_id": "video-v1", "target_timeline_start": None,
+        "expected_revision": _project(client, project_id)["project_revision"],
+        "expected_timeline_revision": timeline["revision"], "idempotency_key": uuid.uuid4().hex,
+    })
+    assert response.status_code == 422 and response.json()["code"] == "generation_reference_required"
+    assert provider.submit_calls == 0

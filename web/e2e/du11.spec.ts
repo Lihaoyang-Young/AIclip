@@ -27,6 +27,12 @@ test("DU11 suggestion, one-shot consent, candidate review, adoption and export w
   await expect(consent).toContainText("校园图书馆外的蓝色测试空镜");
   submissions = await (await page.request.get(`${PROVIDER_ORIGIN}/generation-requests`)).json();
   expect(submissions.count).toBe(0);
+  const fingerprint = await consent.locator("code").innerText();
+  await page.reload();
+  await panel.getByRole("button", { name: "继续核对这次请求" }).click();
+  await expect(consent.locator("code")).toHaveText(fingerprint);
+  submissions = await (await page.request.get(`${PROVIDER_ORIGIN}/generation-requests`)).json();
+  expect(submissions.count).toBe(0);
   await consent.getByRole("button", { name: "确认并生成这一次" }).click();
 
   const candidate = panel.locator("video[aria-label^='AI生成候选']");

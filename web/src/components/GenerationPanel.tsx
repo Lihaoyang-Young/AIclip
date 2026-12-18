@@ -66,6 +66,7 @@ export function GenerationPanel({ project, timeline, jobs, disabled = false, onR
   const [snapshot, setSnapshot] = useState<GenerationSnapshot | null>(null);
   const [providerNotes, setProviderNotes] = useState<string[]>([]);
   const [model, setModel] = useState("未读取");
+  const [supportedModes, setSupportedModes] = useState<GenerationMode[]>([]);
   const [providerConfigured, setProviderConfigured] = useState(false);
   const [enabled, setEnabled] = useState(false);
   const [purposes, setPurposes] = useState<GenerationPurpose[]>([]);
@@ -89,6 +90,7 @@ export function GenerationPanel({ project, timeline, jobs, disabled = false, onR
       setEnabled(current.policy.enabled);
       setPurposes(current.policy.allowed_purposes ?? []);
       const provider = capabilities.providers[0];
+      setSupportedModes(provider?.modes ?? []);
       if (provider) {
         setModel(provider.model);
         setProviderConfigured(provider.configured);
@@ -111,7 +113,7 @@ export function GenerationPanel({ project, timeline, jobs, disabled = false, onR
 
   const active = useMemo(() => (
     jobs.some((job) => job.type.startsWith("generation") && ["queued", "running"].includes(job.status))
-    || snapshot?.requests.some((request) => ["queued", "submitted", "adopting"].includes(request.status))
+    || snapshot?.requests.some((request) => ["queued", "submitted", "adopting", "cancelling"].includes(request.status))
   ), [jobs, snapshot]);
   useEffect(() => {
     if (!active) return;
@@ -132,10 +134,10 @@ export function GenerationPanel({ project, timeline, jobs, disabled = false, onR
   }, [jobs]);
 
   async function run(action: () => Promise<void>) {
-    if (busy) return;
+    if (busy) return false;
     setBusy(true); setError(""); setNotice("");
-    try { await action(); }
-    catch (cause) { setError(cause instanceof Error ? cause.message : "操作失败，请重试"); }
+    try { await action(); return true; }
+    catch (cause) { setError(cause instanceof Error ? cause.message : "操作失败，请重试"); return false; }
     finally { setBusy(false); }
   }
 
@@ -152,11 +154,23 @@ export function GenerationPanel({ project, timeline, jobs, disabled = false, onR
     });
   }
 
+  function unavailableReason(use: GenerationPurpose, method: GenerationMode, references = 0) {
+    if (use === "image_to_video" || method !== "text_to_video" || references > 0) {
+      return "当前尚未启用参考图传输，无法生成图转视频或首尾帧视频。不会自动改用文生视频。";
+    }
+    if (!supportedModes.includes(method)) return "当前模型不支持文生视频，请检查生成模型设置。";
+    return "";
+  }
+
+  const manualReason = unavailableReason(purpose, mode);
+
   async function prepare(overrides?: {
     request?: Partial<GenerationRequest>; regenerationOf?: string | null; suggestionId?: string | null;
   }) {
     await run(async () => {
       const source = overrides?.request;
+      const reason = unavailableReason(source?.purpose ?? purpose, source?.mode ?? mode, source?.reference_asset_ids?.length);
+      if (reason) throw new Error(reason);
       const nextPrompt = source?.prompt ?? prompt;
       if (!nextPrompt.trim()) throw new Error("请先填写或选择一条补充素材建议。");
       const currentTimeline = timeline ?? (await getTimeline(project.project_id)).timeline;
@@ -199,19 +213,16 @@ export function GenerationPanel({ project, timeline, jobs, disabled = false, onR
   }
 
   async function discard(request: GenerationRequest) {
-    await run(async () => {
+    return run(async () => {
       await discardGeneration(project.project_id, request.request_id, { idempotency_key: idempotency("generation-discard") });
       if (pending?.request_id === request.request_id) setPending(null);
       setNotice("候选已舍弃，没有插入Timeline。 ");
-      await load();
+      await load(); await onRefresh();
     });
   }
 
   async function regenerate(request: GenerationRequest) {
-    await run(async () => {
-      await discardGeneration(project.project_id, request.request_id, { idempotency_key: idempotency("generation-discard") });
-      setPending(null);
-    });
+    if (!(await discard(request))) return;
     await prepare({ request, regenerationOf: request.request_id, suggestionId: request.source_suggestion_id });
   }
 
@@ -285,7 +296,7 @@ export function GenerationPanel({ project, timeline, jobs, disabled = false, onR
           <p>{suggestion.prompt}</p><small>{suggestion.rationale}</small>
           <button className="button button-quiet" type="button" disabled={busy || disabled} onClick={() => {
             setPurpose(suggestion.purpose); setPrompt(suggestion.prompt); setDuration(suggestion.duration_us / 1_000_000);
-            void prepare({ request: { purpose: suggestion.purpose, prompt: suggestion.prompt, duration_us: suggestion.duration_us }, suggestionId: suggestion.suggestion_id });
+            void prepare({ request: { purpose: suggestion.purpose, prompt: suggestion.prompt, duration_us: suggestion.duration_us, reference_asset_ids: suggestion.reference_asset_ids }, suggestionId: suggestion.suggestion_id });
           }}>采用这条建议，准备确认</button>
         </article>)}
       </div>
@@ -305,7 +316,8 @@ export function GenerationPanel({ project, timeline, jobs, disabled = false, onR
         </div>
         <label htmlFor="generation-prompt">补充素材描述</label>
         <textarea id="generation-prompt" value={prompt} onChange={(event) => setPrompt(event.target.value)} placeholder="描述画面、镜头和用途；不要虚构真实拍摄事实" />
-        <button className="button button-primary" type="button" disabled={!enabled || !purposes.includes(purpose) || busy || disabled} onClick={() => void prepare()}>
+        {manualReason && <p role="status">{manualReason}</p>}
+        <button className="button button-primary" type="button" disabled={!!manualReason || !enabled || !purposes.includes(purpose) || busy || disabled} onClick={() => void prepare()}>
           准备生成请求（尚未提交）
         </button>
       </details>
@@ -322,7 +334,7 @@ export function GenerationPanel({ project, timeline, jobs, disabled = false, onR
         <p className="generation-consent-prompt">{pending.prompt}</p>
         <code>指纹 {pending.request_fingerprint.slice(0, 16)}… · Timeline r{pending.timeline_revision}</code>
         <div className="generation-actions">
-          <button className="button button-primary" type="button" disabled={busy || disabled} onClick={() => void authorize()}>确认并生成这一次</button>
+          <button className="button button-primary" type="button" disabled={busy || disabled || !enabled || !purposes.includes(pending.purpose)} onClick={() => void authorize()}>确认并生成这一次</button>
           <button className="button button-secondary" type="button" disabled={busy || disabled} onClick={() => void discard(pending)}>取消这次请求</button>
         </div>
       </div>}
@@ -346,6 +358,10 @@ export function GenerationPanel({ project, timeline, jobs, disabled = false, onR
           <p>{request.prompt}</p>
           {request.provider_task_id && <code>Provider任务 {request.provider_task_id}</code>}
           {request.error_message && <p role="alert">{request.error_message}</p>}
+          {request.status === "awaiting_approval" && !pending && (
+            <button className="button button-secondary" type="button" disabled={busy || disabled}
+              onClick={() => setPending(request)}>继续核对这次请求</button>
+          )}
           {request.status === "ready_for_review" && request.candidate_asset_id && <div className="generation-candidate">
             <p><Video size={14} />AI生成候选，非实拍。请先播放预览再判断；媒体校验不等于内容质量通过。</p>
             <div className="generation-actions" ref={request.request_id === newestReadyId ? candidateRef : undefined}>
@@ -358,11 +374,11 @@ export function GenerationPanel({ project, timeline, jobs, disabled = false, onR
           {request.status === "adopting" && <button className="button button-secondary" type="button" disabled={busy || disabled} onClick={() => void adopt(request)}>重试采用（不会重复插入）</button>}
           {request.status === "reconcile_required" && request.provider_task_id && <button className="button button-secondary" type="button" disabled={busy || disabled} onClick={() => void run(async () => {
             await reconcileGeneration(project.project_id, request.request_id, { idempotency_key: idempotency("generation-reconcile") });
-            setNotice("已创建只对账、不重新生成的任务。 "); await onRefresh();
+            setNotice("已创建只对账、不重新生成的任务。 "); await load(); await onRefresh();
           })}>查询原Provider任务（不重新生成）</button>}
           {["queued", "submitted"].includes(request.status) && <button className="button button-quiet" type="button" disabled={busy || disabled} onClick={() => void run(async () => {
             await cancelGeneration(project.project_id, request.request_id, { idempotency_key: idempotency("generation-cancel") });
-            setNotice("已请求本地取消；不支持远端取消时仍需对账。 "); await load();
+            setNotice("已请求本地取消；不支持远端取消时仍需对账。 "); await load(); await onRefresh();
           })}>取消任务</button>}
         </article>)}
       </div>

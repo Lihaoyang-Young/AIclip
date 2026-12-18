@@ -1,5 +1,9 @@
 # 第三阶段25轮决策记录
 
+DU11 恢复开发中。后端定向 20 项、前端 140 项和 DU11 浏览器验收通过。跨版本回归仍有失败，真实生成、AT048、完整 R2 和 HC11 未完成。 [复测记录](evidence/DU-11/recovery-20261218/summary.md)
+
+### 此前记录
+
 ## 2026-12-18 DU11 R1修复与暂停
 
 独立R1对c71f46c退回5项：旧payload回写状态、关开关阻断对账、Worker取消分叉、候选Asset重复、素材库不实时刷新。修复分别采用最新request写收据、submit-only策略门、Worker所有cancelled出口补偿、request派生稳定Asset身份及Workspace Asset快照同步。25项官方/原Reviewer探针、Web137和DU11 E2E通过，但在独立R2前不关闭发现。用户随后明确要求保存并暂停；不启动修复后全仓或R2，详见[R1修复记录](evidence/DU-11/r1-fixes-20261218/summary.md)。

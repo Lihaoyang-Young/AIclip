@@ -535,7 +535,16 @@ class TimelineRenderer:
             self._black(timeline, total_frames - previous_end, temp / name, context)
             files.append(name)
         manifest = temp / "video.ffconcat"
-        io_path(manifest).write_text("\n".join(f"file '{name}'" for name in files) + "\n", encoding="ascii")
+        # FFmpeg resolves relative concat entries as URLs, truncating directories
+        # containing '#'. Use explicit local file URLs without changing process cwd.
+        entries = []
+        for name in files:
+            path = _ffmpeg_path(temp / name)
+            if "\n" in path or "\r" in path:
+                raise ValueError("Invalid newline in render path")
+            escaped = path.replace("'", "'\\''")
+            entries.append(f"file 'file:{escaped}'")
+        io_path(manifest).write_text("\n".join(entries) + "\n", encoding="utf-8")
         base = temp / "base.mov"
         _run("ffmpeg", "合成Timeline画面", [
             "-hide_banner", "-loglevel", "error", "-xerror", "-f", "concat", "-safe", "0",

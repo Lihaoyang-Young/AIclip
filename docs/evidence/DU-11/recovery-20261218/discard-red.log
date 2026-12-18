@@ -1,0 +1,9 @@
+F                                                                        [100%]
+================================== FAILURES ===================================
+______________ test_discard_rolls_back_asset_when_receipt_fails _______________
+tests\p3\test_du11.py:634: in test_discard_rolls_back_asset_when_receipt_fails
+    assert review_status() == "candidate"
+E   AssertionError: assert 'discarded' == 'candidate'
+E
+E     - candidate
+E     + discarded

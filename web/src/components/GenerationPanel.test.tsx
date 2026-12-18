@@ -73,6 +73,29 @@ beforeEach(() => {
 });
 
 describe("GenerationPanel", () => {
+  it("explains blocked reference modes before freezing a request and allows switching back", async () => {
+    const state = snapshot();
+    state.policy.allowed_purposes = ["broll", "image_to_video"];
+    vi.mocked(getGeneration).mockResolvedValue(state);
+    renderPanel();
+    const prepare = await screen.findByRole("button", { name: "准备生成请求（尚未提交）" });
+    await waitFor(() => expect(prepare).toBeEnabled());
+    const purpose = screen.getByRole("combobox", { name: "用途" });
+    await userEvent.selectOptions(purpose, "image_to_video");
+    expect(screen.getByText(/尚未启用参考图传输/)).toBeVisible();
+    expect(prepare).toBeDisabled();
+    await userEvent.selectOptions(purpose, "broll");
+    const mode = screen.getByRole("combobox", { name: "生成方式" });
+    for (const option of ["image_to_video", "first_last_frame"]) {
+      await userEvent.selectOptions(mode, option);
+      expect(prepare).toBeDisabled();
+    }
+    await userEvent.selectOptions(mode, "text_to_video");
+    expect(prepare).toBeEnabled();
+    expect(createGenerationRequest).not.toHaveBeenCalled();
+    expect(authorizeGeneration).not.toHaveBeenCalled();
+  });
+
   it("saves an explicit project switch and purpose whitelist", async () => {
     vi.mocked(getGeneration).mockResolvedValue(snapshot(false));
     vi.mocked(updateGenerationPolicy).mockImplementation(async (_id, input) => ({
@@ -121,6 +144,32 @@ describe("GenerationPanel", () => {
     expect(refresh).toHaveBeenCalled();
   });
 
+  it("does not prepare another request if discard failed", async () => {
+    const ready = request({ status: "ready_for_review", candidate_asset_id: "generated-1" });
+    vi.mocked(getGeneration).mockResolvedValue(snapshot(true, [ready]));
+    vi.mocked(discardGeneration).mockRejectedValueOnce(new Error("舍弃失败"));
+    const refresh = renderPanel();
+    await userEvent.click(await screen.findByRole("button", { name: "重新生成（需新授权）" }));
+    expect(await screen.findByText("舍弃失败")).toBeVisible();
+    expect(createGenerationRequest).not.toHaveBeenCalled();
+    expect(authorizeGeneration).not.toHaveBeenCalled();
+    expect(refresh).not.toHaveBeenCalled();
+  });
+
+  it("refreshes both the request and workspace assets after discard", async () => {
+    const ready = request({ status: "ready_for_review", candidate_asset_id: "generated-1" });
+    const discarded = request({ status: "discarded" });
+    vi.mocked(getGeneration).mockResolvedValue(snapshot(true, [ready]));
+    vi.mocked(discardGeneration).mockImplementationOnce(async () => {
+      vi.mocked(getGeneration).mockResolvedValue(snapshot(true, [discarded]));
+      return { request: discarded };
+    });
+    const refresh = renderPanel();
+    await userEvent.click(await screen.findByRole("button", { name: "舍弃" }));
+    expect(await screen.findByText("已舍弃")).toBeVisible();
+    expect(refresh).toHaveBeenCalledTimes(1);
+  });
+
   it("regeneration creates a fresh pending request without replaying authorization", async () => {
     const ready = request({ status: "ready_for_review", candidate_asset_id: "generated-1" });
     vi.mocked(getGeneration).mockResolvedValue(snapshot(true, [ready]));
@@ -128,10 +177,11 @@ describe("GenerationPanel", () => {
     vi.mocked(createGenerationRequest).mockResolvedValue({
       request: request({ request_id: "req-2", regeneration_of: "req-1" }), created: true,
     });
-    renderPanel();
+    const refresh = renderPanel();
     await userEvent.click(await screen.findByRole("button", { name: "重新生成（需新授权）" }));
     expect(await screen.findByRole("region", { name: "本次生成确认" })).toBeInTheDocument();
     expect(discardGeneration).toHaveBeenCalled();
+    expect(refresh).toHaveBeenCalledTimes(1);
     expect(createGenerationRequest).toHaveBeenCalledWith("p1", expect.objectContaining({ regeneration_of: "req-1" }));
     expect(authorizeGeneration).not.toHaveBeenCalled();
   });
@@ -139,9 +189,14 @@ describe("GenerationPanel", () => {
   it("shows unknown outcome reconciliation without another submission", async () => {
     const uncertain = request({ status: "reconcile_required", provider_task_id: "task-1", error_message: "结果未知" });
     vi.mocked(getGeneration).mockResolvedValue(snapshot(true, [uncertain]));
-    vi.mocked(reconcileGeneration).mockResolvedValue({ job, project, created: true });
+    vi.mocked(reconcileGeneration).mockImplementationOnce(async () => {
+      const ready = request({ status: "ready_for_review", candidate_asset_id: "generated-1" });
+      vi.mocked(getGeneration).mockResolvedValue(snapshot(true, [ready]));
+      return { job, project, created: true };
+    });
     renderPanel();
     await userEvent.click(await screen.findByRole("button", { name: "查询原Provider任务（不重新生成）" }));
+    expect(await screen.findByRole("button", { name: "采用并插入当前Timeline" })).toBeVisible();
     await waitFor(() => expect(reconcileGeneration).toHaveBeenCalledWith("p1", "req-1", expect.any(Object)));
     expect(createGenerationRequest).not.toHaveBeenCalled();
     expect(authorizeGeneration).not.toHaveBeenCalled();

@@ -219,6 +219,8 @@ class GenerationService:
     # ------------------------------------------------------------------
 
     def _validate_capability(self, request: GenerationRequestCreate) -> None:
+        if request.purpose == "image_to_video" and request.mode == "text_to_video":
+            raise ServiceError(422, "generation_reference_required", "图转视频需要参考图，不能用纯文本生成代替")
         capability = self.capabilities().providers[0]
         if request.mode not in capability.modes:
             raise ServiceError(422, "generation_capability_unsupported", "当前模型不支持此生成方式")
@@ -624,12 +626,20 @@ class GenerationService:
     def reconcile(
         self, owner_id: str, project_id: str, request_id: str, request: GenerationActionRequest,
     ) -> JobCreateResponse:
-        with self.database.read() as connection:
-            generation = self._response(self._request_row(connection, owner_id, project_id, request_id))
+        job_id = uuid.uuid4().hex
+
+        def reserve(connection: sqlite3.Connection, current: sqlite3.Row) -> int:
+            row = self._request_row(connection, owner_id, project_id, request_id)
+            generation = self._response(row)
             if not generation.provider_task_id or generation.status != "reconcile_required":
                 raise ServiceError(409, "generation_reconcile_unavailable", "当前请求不需要或不能对账")
+            self._update_request(connection, row, status="queued", job_id=job_id,
+                                 error_code=None, error_message=None)
+            return int(current["project_revision"])
+
         job, created = self.jobs.create(
             owner_id=owner_id, project_id=project_id, job_type=_RECONCILE_JOB,
+            job_id=job_id, before_create=reserve,
             input_data={"request_id": request_id},
             expected_revision=self.projects.get(owner_id, project_id).project_revision,
             idempotency_key=request.idempotency_key,
@@ -643,29 +653,31 @@ class GenerationService:
     ) -> GenerationActionResponse:
         key = _idempotency_key(request.idempotency_key)
         assert key is not None
-        with self.database.read() as connection:
-            row = self._request_row(connection, owner_id, project_id, request_id)
-            replay = self._action_replay(row, key, "cancel")
-            if replay is not None:
-                return replay
-            generation = self._response(row)
-        if generation.status in {"adopted", "discarded", "cancelled"}:
-            raise ServiceError(409, "generation_cancel_invalid", "当前生成请求不能取消")
-        if generation.job_id:
-            job = self.jobs.cancel(
-                owner_id, project_id, generation.job_id, via_generation_request=True,
-            )
-            status = "cancelled" if job.status == "cancelled" else "cancelling"
-        else:
-            status = "cancelled"
         with self.database.write(immediate=True) as connection:
             row = self._request_row(connection, owner_id, project_id, request_id)
             replay = self._action_replay(row, key, "cancel")
             if replay is not None:
                 return replay
+            generation = self._response(row)
+            if generation.status in {"adopted", "discarded", "cancelled", "reconcile_required"}:
+                raise ServiceError(409, "generation_cancel_invalid", "当前生成请求不能取消")
+            if generation.job_id:
+                job = self.jobs.cancel(
+                    owner_id, project_id, generation.job_id, via_generation_request=True, transaction=connection,
+                )
+                status = "cancelled" if job.status == "cancelled" else "cancelling"
+            else:
+                status = "cancelled"
+            if status == "cancelled" and generation.provider_task_id:
+                status = "reconcile_required"
             response = GenerationActionResponse(request=self._update_request(
-                connection, row, status=status, error_code="cancel_requested" if status == "cancelling" else "cancelled",
-                error_message="本地已取消；远端状态与费用仍需对账" if status == "cancelling" else "已取消",
+                connection, row, status=status,
+                error_code={
+                    "cancelled": "cancelled",
+                    "cancelling": "cancel_requested",
+                    "reconcile_required": "generation_cancel_reconcile_required",
+                }[status],
+                error_message="本地已取消；远端状态与费用仍需对账" if status != "cancelled" else "已取消",
             ))
             self._record_action(connection, row, key, "cancel", response)
             return response
@@ -675,20 +687,6 @@ class GenerationService:
     ) -> GenerationActionResponse:
         key = _idempotency_key(request.idempotency_key)
         assert key is not None
-        with self.database.read() as connection:
-            row = self._request_row(connection, owner_id, project_id, request_id)
-            replay = self._action_replay(row, key, "discard")
-            if replay is not None:
-                return replay
-            generation = self._response(row)
-        if generation.status in {"adopted", "adopting"} or generation.status not in {
-            "awaiting_approval", "ready_for_review", "failed", "reconcile_required", "cancelled",
-        }:
-            raise ServiceError(409, "generation_discard_invalid", "已采用或进行中的请求不能直接舍弃")
-        if generation.candidate_asset_id:
-            self.assets.set_generated_review_status(
-                owner_id, project_id, generation.candidate_asset_id, "discarded",
-            )
         with self.database.write(immediate=True) as connection:
             row = self._request_row(connection, owner_id, project_id, request_id)
             replay = self._action_replay(row, key, "discard")
@@ -699,6 +697,10 @@ class GenerationService:
                 "awaiting_approval", "ready_for_review", "failed", "reconcile_required", "cancelled",
             }:
                 raise ServiceError(409, "generation_discard_invalid", "已采用或进行中的请求不能直接舍弃")
+            if generation.candidate_asset_id:
+                self.assets.set_generated_review_status(
+                    owner_id, project_id, generation.candidate_asset_id, "discarded", transaction=connection,
+                )
             response = GenerationActionResponse(request=self._update_request(connection, row, status="discarded"))
             self._record_action(connection, row, key, "discard", response)
             return response
@@ -922,7 +924,7 @@ class GenerationService:
                 connection, claimed.owner_id, claimed.project_id, claimed.input["request_id"],
             )
             generation = self._response(row)
-            if generation.status in {"adopted", "discarded"}:
+            if generation.job_id != claimed.job_id or generation.status in {"adopted", "discarded"}:
                 return
             job = connection.execute(
                 "SELECT provider_job_id FROM jobs WHERE job_id = ? AND project_id = ? AND owner_id = ?",
@@ -965,6 +967,8 @@ class GenerationService:
                 except ResourceNotFound:
                     continue
                 generation = self._response(row)
+                if generation.job_id != job["job_id"]:
+                    continue
                 if generation.status not in {"queued", "submitted", "cancelling"}:
                     continue
                 provider_task_id = generation.provider_task_id or job["provider_job_id"]
