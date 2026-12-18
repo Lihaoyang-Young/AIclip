@@ -693,3 +693,43 @@ def test_image_purpose_cannot_fall_back_to_text(env) -> None:
     })
     assert response.status_code == 422 and response.json()["code"] == "generation_reference_required"
     assert provider.submit_calls == 0
+
+
+@pytest.mark.parametrize("reply, expected", [
+    ({"suggestions": [{"duration_us": 5}]}, 5_000_000),
+    ([{"duration_seconds": "5"}], 5_000_000),
+    ({"duration_us": "5000000"}, 5_000_000),
+    ({"duration_us": 5.5}, None),
+    ({"duration_us": True}, None),
+    ({"duration_us": 16}, None),
+    ({"duration_us": 5, "duration_seconds": 7}, None),
+    ({"duration_us": 5, "purpose": "transition"}, None),
+    ({"duration_us": 5, "reference_asset_ids": ["unknown"]}, None),
+    ({"duration_us": 5, "authorize": True}, None),
+])
+def test_suggestion_provider_variants_never_submit(env, monkeypatch, reply, expected):
+    app, client, headers, project_id, provider = env
+    _enable(client, project_id, headers)
+    items = reply if isinstance(reply, list) else reply.get("suggestions", [reply])
+    for item in items:
+        item.setdefault("purpose", "broll")
+        item.update(prompt="校园图书馆", rationale="补足空镜")
+    def respond(*args):
+        return "```json\n" + json.dumps(reply) + "\n```"
+    monkeypatch.setattr(app.state.generation_service.agents, "_call_provider", respond)
+    base = f"/api/projects/{project_id}"
+    created = client.post(base + "/generation/suggestion-jobs", headers=headers, json={
+        "instruction": "五秒图书馆空镜", "expected_revision": _project(client, project_id)["project_revision"],
+        "idempotency_key": uuid.uuid4().hex,
+    })
+    assert created.status_code == 202
+    _run_jobs(app)
+    job = client.get(base + "/jobs/" + created.json()["job"]["job_id"]).json()
+    if expected is None:
+        assert job["status"] == "failed" and job["error_code"] == "invalid_generation_suggestion"
+        assert "校园图书馆" not in job["error_message"]
+    else:
+        assert job["status"] == "succeeded"
+        assert job["result"]["suggestions"][0]["duration_us"] == expected
+    assert not client.get(base + "/generation").json()["requests"]
+    assert provider.submit_calls == 0

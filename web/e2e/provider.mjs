@@ -78,11 +78,15 @@ const server = http.createServer((request, response) => {
       return;
     }
     if (typeof text === "string" && text.includes("GENERATION_SUGGESTION_V1")) {
+      if (text.includes("DU11_INVALID_REPLY")) {
+        sendJson(response, 200, { choices: [{ message: { content: "not JSON" } }] });
+        return;
+      }
       sendJson(response, 200, {
         id: "playwright-generation-suggestion",
         choices: [{ message: { content: JSON.stringify({ suggestions: [{
           purpose: "broll", prompt: "校园图书馆外的蓝色测试空镜",
-          rationale: "用明确标记的离线候选补充场景衔接", duration_us: 2000000, reference_asset_ids: [],
+          rationale: "用明确标记的离线候选补充场景衔接", duration_us: 2, reference_asset_ids: [],
         }] }) } }],
         usage: { total_tokens: 18 },
       });

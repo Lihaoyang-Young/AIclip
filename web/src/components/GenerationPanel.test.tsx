@@ -73,6 +73,27 @@ beforeEach(() => {
 });
 
 describe("GenerationPanel", () => {
+  it("hides stale suggestions and shows the latest pending and failed states", async () => {
+    const previous = { ...job, type: "generation_suggestion", status: "succeeded",
+      result: { suggestions: [{ suggestion_id: "s1", prompt: "旧建议", purpose: "broll",
+        duration_us: 5000000, rationale: "场景转换", reference_asset_ids: [] }] } } as Job;
+    const running = { ...job, type: "generation_suggestion", job_id: "next", status: "running" } as Job;
+    const panel = (jobs: Job[]) => <GenerationPanel project={project} timeline={timeline}
+      jobs={jobs} onRefresh={vi.fn()} />;
+    const view = render(panel([previous]));
+    expect(await screen.findByText("旧建议")).toBeVisible();
+    view.rerender(panel([previous, running]));
+    expect(screen.queryByText("旧建议")).not.toBeInTheDocument();
+    expect(screen.getByText(/正在获取 AI 建议/)).toBeVisible();
+    const button = screen.getByRole("button", { name: /获取AI建议/ });
+    expect(button).toBeDisabled();
+    view.rerender(panel([previous, { ...running, status: "failed", error_message: "AI建议格式无效" }]));
+    expect(screen.getByRole("alert")).toHaveTextContent("AI建议格式无效");
+    await waitFor(() => expect(button).toBeEnabled());
+    expect(screen.queryByText("旧建议")).not.toBeInTheDocument();
+    expect(createGenerationRequest).not.toHaveBeenCalled();
+  });
+
   it("explains blocked reference modes before freezing a request and allows switching back", async () => {
     const state = snapshot();
     state.policy.allowed_purposes = ["broll", "image_to_video"];

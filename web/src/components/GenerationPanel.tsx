@@ -123,15 +123,18 @@ export function GenerationPanel({ project, timeline, jobs, disabled = false, onR
     return () => window.clearTimeout(timer);
   }, [active, load, onRefresh, snapshot, jobs]);
 
+  // Workspace jobs are ordered oldest first. A new failure supersedes earlier results.
+  const latestSuggestion = jobs.filter((job) => job.type === "generation_suggestion").at(-1);
+  const suggesting = latestSuggestion?.status === "queued" || latestSuggestion?.status === "running";
   const suggestions = useMemo(() => {
-    const latest = jobs.filter((job) => job.type === "generation_suggestion" && job.status === "succeeded").at(-1);
-    if (!latest || typeof latest.result !== "object" || latest.result === null) return [];
+    const latest = latestSuggestion;
+    if (latest?.status !== "succeeded" || typeof latest.result !== "object" || latest.result === null) return [];
     const value = (latest.result as { suggestions?: unknown }).suggestions;
     return Array.isArray(value) ? value as {
       suggestion_id: string; purpose: GenerationPurpose; prompt: string; rationale: string;
       duration_us: number; reference_asset_ids: string[];
     }[] : [];
-  }, [jobs]);
+  }, [latestSuggestion]);
 
   async function run(action: () => Promise<void>) {
     if (busy) return false;
@@ -248,7 +251,6 @@ export function GenerationPanel({ project, timeline, jobs, disabled = false, onR
         instruction: suggestionInstruction, expected_revision: latest.project_revision,
         idempotency_key: idempotency("generation-suggestion"),
       });
-      setNotice("AI建议任务已创建；它不会提交视频生成。 ");
       await onRefresh();
     });
   }
@@ -288,9 +290,16 @@ export function GenerationPanel({ project, timeline, jobs, disabled = false, onR
       <div className="generation-suggestion-box">
         <label htmlFor="generation-suggestion-input">让AI根据当前项目提出补充建议</label>
         <textarea id="generation-suggestion-input" value={suggestionInstruction} onChange={(event) => setSuggestionInstruction(event.target.value)} placeholder="例如：为一个缺少场景衔接的分镜建议空镜" />
-        <button className="button button-secondary" type="button" disabled={!enabled || !purposes.length || busy || disabled} onClick={() => void suggest()}>
+        <button className="button button-secondary" type="button" disabled={!enabled || !purposes.length || suggesting || busy || disabled} onClick={() => void suggest()}>
           获取AI建议（不生成视频）
         </button>
+        {suggesting && <p role="status">正在获取 AI 建议，请稍候。尚未提交视频生成。</p>}
+        {latestSuggestion && !suggesting && !suggestions.length && (
+          <p className="generation-error" role="alert">
+            {latestSuggestion.error_message || "本次未获得可用的 AI 建议。"}
+            {" "}请重新获取建议，或在下方手动准备补充素材。
+          </p>
+        )}
         {suggestions.map((suggestion) => <article className="generation-suggestion" key={suggestion.suggestion_id}>
           <strong>{PURPOSES.find((item) => item.id === suggestion.purpose)?.label ?? suggestion.purpose} · {seconds(suggestion.duration_us)}</strong>
           <p>{suggestion.prompt}</p><small>{suggestion.rationale}</small>

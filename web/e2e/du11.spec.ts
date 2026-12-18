@@ -14,9 +14,14 @@ test("DU11 suggestion, one-shot consent, candidate review, adoption and export w
   await panel.getByRole("button", { name: "保存生成设置" }).click();
   await expect(panel.getByText(/每次视频仍需单独确认/)).toBeVisible();
 
+  await panel.getByLabel("让AI根据当前项目提出补充建议").fill("DU11_INVALID_REPLY");
+  await panel.getByRole("button", { name: "获取AI建议（不生成视频）" }).click();
+  await expect(panel.getByRole("alert")).toContainText("AI建议未返回有效 JSON", { timeout: 30_000 });
+  await expect(panel.getByText("采用这条建议，准备确认")).toHaveCount(0);
   await panel.getByLabel("让AI根据当前项目提出补充建议").fill("建议一个校园衔接空镜");
   await panel.getByRole("button", { name: "获取AI建议（不生成视频）" }).click();
   await expect(panel.getByText("校园图书馆外的蓝色测试空镜", { exact: true })).toBeVisible({ timeout: 30_000 });
+  await expect(panel.getByRole("alert")).toHaveCount(0);
   let submissions = await (await page.request.get(`${PROVIDER_ORIGIN}/generation-requests`)).json();
   expect(submissions.count).toBe(0);
 

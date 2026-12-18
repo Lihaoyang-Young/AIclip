@@ -57,6 +57,42 @@ _UNKNOWN_CODES = {
 }
 
 
+def _parse_suggestions(text: str) -> GenerationSuggestionPayload:
+    """Normalize model output only. Public request and authorization schemas stay strict."""
+    try:
+        value = json.loads(text)
+    except (ValueError, TypeError) as exc:
+        raise ServiceError(422, "invalid_generation_suggestion", "AI建议未返回有效 JSON，未创建生成请求") from exc
+    if isinstance(value, list):
+        value = {"suggestions": value}
+    elif isinstance(value, dict) and "purpose" in value:
+        value = {"suggestions": [value]}
+    rows = value.get("suggestions") if isinstance(value, dict) else None
+    if isinstance(rows, list) and not rows:
+        raise ServiceError(422, "invalid_generation_suggestion", "AI没有返回建议，请补充镜头用途和时长")
+    for row in rows if isinstance(rows, list) else ():
+        if not isinstance(row, dict):
+            continue
+        # Never resolve conflicting unit fields or round a fractional duration.
+        seconds = "duration_seconds" in row and "duration_us" not in row
+        duration = row.pop("duration_seconds") if seconds else row.get("duration_us")
+        if isinstance(duration, str) and duration.isascii() and duration.isdigit() and len(duration) <= 8:
+            duration = int(duration)
+        if type(duration) is int and 2 <= duration <= 15:
+            row["duration_us"] = duration * 1_000_000
+        elif not seconds and "duration_us" in row:
+            row["duration_us"] = duration
+    try:
+        return GenerationSuggestionPayload.model_validate(value)
+    except ValidationError as exc:
+        # Only report known field names, never raw model content or arbitrary keys.
+        fields = {"purpose": "用途", "prompt": "画面描述", "rationale": "推荐理由",
+                  "duration_us": "时长（须为 2～15 整秒）", "reference_asset_ids": "参考素材"}
+        first = exc.errors(include_input=False, include_url=False)[0]
+        field = next((fields[k] for k in first["loc"] if k in fields), "结构")
+        raise ServiceError(422, "invalid_generation_suggestion", f"AI建议的{field}无效，未创建生成请求") from exc
+
+
 class GenerationService:
     def __init__(
         self, settings: Settings, database: Database, projects: ProjectService,
@@ -826,10 +862,16 @@ class GenerationService:
                 if exc.code not in {"planning_missing", "matching_not_found"}:
                     raise
         context.check(progress=0.1)
+        example = {"suggestions": [{
+            "purpose": claimed.input["allowed_purposes"][0], "prompt": "具体镜头描述",
+            "rationale": "推荐理由", "duration_us": 5_000_000, "reference_asset_ids": [],
+        }]}
         prompt = (
-            "GENERATION_SUGGESTION_V1\n只输出JSON：{\"suggestions\":[...]}，最多3项。"
-            "每项含purpose,prompt,rationale,duration_us,reference_asset_ids。"
-            f"purpose只能来自{claimed.input['allowed_purposes']}；duration_us为2～15整秒；"
+            "GENERATION_SUGGESTION_V1\n只输出一个 JSON 对象，禁止解释文字、代码块或额外字段。"
+            "必须提供1至3项建议。格式示例：" + _json_dumps(example)
+            + "\npurpose 必须是以下英文标识之一：" + _json_dumps(claimed.input["allowed_purposes"])
+            + "。duration_us 是整数微秒，须为2000000到15000000之间的1000000的整数倍，5秒写5000000。"
+            "prompt 和 rationale 必须是非空字符串。无参考素材时 reference_asset_ids 写 []。"
             "建议只能补充空镜、转场、片头片尾、解释画面或图转视频，不虚构真实拍摄事实。"
             "不要提交生成、不要输出代码或工具。\n项目目标：" + str(goal)
             + "\n素材摘要：" + _json_dumps(asset_summaries)
@@ -840,11 +882,7 @@ class GenerationService:
             self.settings.analysis_model, self.settings.analysis_api_url,
             [{"role": "user", "content": prompt}],
         )
-        try:
-            parsed = json.loads(self.agents._strip_json_fence(raw))
-            suggestions = GenerationSuggestionPayload.model_validate(parsed).suggestions
-        except (ValueError, ValidationError, TypeError) as exc:
-            raise ServiceError(422, "invalid_generation_suggestion", "AI建议格式无效，未创建生成请求") from exc
+        suggestions = _parse_suggestions(self.agents._strip_json_fence(raw)).suggestions
         allowed = set(claimed.input["allowed_purposes"])
         known_assets = {row["asset_id"] for row in assets}
         result = []
