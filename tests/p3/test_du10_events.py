@@ -550,3 +550,29 @@ def test_matching_uses_word_times_or_flags_review(engine, monkeypatch, confidenc
         assert result["trace"]["speech_review_required"] == [["e1"]]
     else:
         assert (clip["start_us"], clip["end_us"], clip["confidence"]) == (100000, 1300000, "supported")
+
+
+def test_asr_keeps_full_source_when_provider_receives_windows(engine, monkeypatch):
+    from types import SimpleNamespace
+    from core.scene import load_skills
+    service, owner, pid, _, asset, _, module = engine
+    asset['source_range_json'] = json.dumps(dict(start_us=0, end_us=120000000))
+    original = SimpleNamespace(has_audio=True)
+    chunks = [SimpleNamespace(has_audio=True) for _ in range(3)]
+    monkeypatch.setattr(module, 'probe_uploads', lambda uploads: [original])
+    monkeypatch.setattr(module, 'speech_pauses', lambda source: [])
+    windows = [(i*40000000, (i+1)*40000000) for i in range(3)]
+    monkeypatch.setattr(module, 'speech_windows', lambda *args: windows)
+    monkeypatch.setattr('core.analyzer.speech_sources', lambda *args: chunks)
+    monkeypatch.setattr(module, 'model_path', lambda: 'fixture')
+    seen = []
+    monkeypatch.setattr(module, 'recognize', lambda source: seen.append(source) or [])
+    def analyze(sources, *args, **kwargs):
+        assert sources is chunks
+        line = dict(start_ms=100, end_ms=2000, text='fixture', complete=True,
+                    requires=[], confidence='supported')
+        return json.dumps(dict(parts=[[line] for _ in sources]))
+    monkeypatch.setattr(module, 'analyze', analyze)
+    observed, _, _ = service.events.observe(owner, pid, asset, load_skills()['talk'])
+    assert len(seen) == 1 and seen[0] is original
+    assert observed['events'][-1]['start_us'] == 80100000

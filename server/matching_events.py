@@ -17,7 +17,7 @@ from server.services import ServiceError, _json_dumps, _json_loads, _now_text
 
 from server.speech_timing import aligned_range, model_path, recognize
 
-PIPELINE = 'complete-events-v18-' + digest(model_path())[:12]
+PIPELINE = 'complete-events-v18.1-' + digest(model_path())[:12]
 
 
 class ActionPhase(StrictModel):
@@ -427,7 +427,8 @@ class EventMatching:
                       '对不确定内容标uncertain，不得凭文件名补全。时间为原片整数微秒，事件不得越界。'
                       '素材ID：'+asset['asset_id']+'；允许区间：'+_json_dumps(bounds))
         sources = probe_uploads([Upload(asset['asset_id'],path)])
-        if sources[0].has_audio is False:
+        original_source = sources[0]  # Keep the full timeline before splitting provider inputs.
+        if original_source.has_audio is False:
             prompt += '媒体检测确认本片没有音轨，禁止描述任何听到的声音，包括环境声、运球声或鞋声。'
         windows = []
         if skill.skill_id == 'talk' and sources[0].has_audio:
@@ -510,9 +511,9 @@ class EventMatching:
             'silent_source':sources[0].has_audio is False,
             'metadata':'analysis_meta.json','response':'analysis_response.txt',
             'provider':'real' if endpoint.scheme=='https' else 'loopback-fixture'}}
-        if windows and model_path():
+        if skill.skill_id == 'talk' and original_source.has_audio and model_path():
             try:
-                value['speech_words'] = recognize(sources[0])
+                value['speech_words'] = recognize(original_source)
             except Exception as exc:
                 # Native recognizer failures must never masquerade as aligned speech.
                 value['trace']['asr_error'] = type(exc).__name__
