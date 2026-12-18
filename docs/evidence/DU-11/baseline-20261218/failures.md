@@ -16,4 +16,8 @@
 - 受影响后端首轮 **2 failed / 62 passed**：封闭OpenAPI路由集合未登记DU11新增端点；并发测试在与完整Web构建并行的高负载下观察到analysis最大值1。路由集合显式补全新API后通过；并发用例在不改断言的情况下隔离复跑通过。
 - 完整Web首轮 **2 failed / 135 passed**：旧测试环境未实现新生成GET端点，新增面板因此产生alert。补齐App/WorkspacePage测试契约夹具后，原“无alert”断言不变，完整Web 23文件/137测试通过。
 
+## 全仓首次超时
+
+首次全仓命令在600秒被监视器SIGTERM，约46%，且横跨开发编辑，不作为固定候选结论。原输出保留为`pytest-full-initial-timeout.log`。固定`c71f46c`、停止产品编辑后的完整复跑为775 passed/3 skipped/0 failed，897.62s；该超时不计入产品失败，也不被删除。
+
 以上失败不视为产品正式验收；最终状态以对应后续原始日志和独立Reviewer为准。

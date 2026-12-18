@@ -1,12 +1,12 @@
 # DU11 受控辅助生成：D1/D2 与本地回归证据
 
-状态：**D1契约和离线/loopback真实Worker+FFmpeg纵切片已实现；D3累计与独立Review待收口。真实Provider、真实费用、图生/首尾帧正式采用及HC11均未通过。** 本目录不宣称DU11完成。
+状态：**D1、离线/loopback D2及本地D3累计已完成；独立Review待收口。真实Provider、真实费用、图生/首尾帧正式采用及HC11均未通过。** 本目录不宣称DU11完成。
 
 ## 固定对象
 
 - main基线：`e61e4481f7ad60d029c9b9abdb65c8c3461e7f23`；其合并后CI `50264309757` SUCCESS。
 - 文档交接：`57e08535685aa63477d9db6830662ded75fa19ae`。
-- 工作分支：`feat/phase3-du11-local-20261218`；最终产品目标提交在提交后补记，不能以工作树路径替代SHA。
+- 工作分支：`feat/phase3-du11-local-20261218`；固定产品/测试/初版证据目标：`c71f46c4e312006ce648e78a50b97250aa168361`。后续文档与Reviewer证据提交另行登记，不回写该产品目标。
 - 进入DU11的用户明确顺序例外及DU10遗留验收见[PR27/28核对](../../PR27_PR28_HANDOFF_20261218.md)。
 - 所有媒体均为非隐私合成测试文件；未读取旧Key/`.env`，未发起付费Qwen/视频生成。
 
@@ -27,12 +27,13 @@
 | --- | --- | --- |
 | DU11后端 | **12 passed / 0 failed / 0 skipped**，13.93s | `commands.log`；首败另存 |
 | 受影响后端首轮 | 2 failed / 62 passed；修复后两个失败项隔离2/2通过 | [失败记录](failures.md) |
-| 完整Web check | **23 files / 137 tests passed**，typecheck和生产build通过 | `commands.log` |
+| 完整Web check | **23 files / 137 tests passed**，typecheck和生产build通过 | `web-check-final.log` |
 | DU11 Chromium/Worker/FFmpeg | 最终纵切片1/1通过；含提交计数、候选媒体、采用、两次导出和完整解码 | [媒体清单](media-manifest.json) |
+| 受影响正式浏览器累计 | DU05/DU08/DU10/DU11 **4/4 passed**，36.7s | `e2e-affected-final.log` |
 | 导出媒体 | H.264/yuv420p 1280×720，AAC 48k立体声，2.000000秒，54928 bytes | `media/du11-export.mp4` |
 | OpenAPI | 46 paths；相对main旧36路径无删除/定义变化，新10路径；Asset仅新增provenance；securitySchemes不变 | `commands.log` |
 | 文档 | 62需求、14 DU、1290活动链接通过 | `commands.log` |
-| 全仓Python | 后台执行中；最终值待`pytest-full.log`实际完成后填写 | `pytest-full.log` |
+| 全仓Python（固定c71f46c） | **775 passed / 3 skipped / 0 failed，9 subtests passed**，897.62s | `pytest-full.log`；skip原因见`storage-skip-reasons.log` |
 
 ## 媒体与截图检查
 

@@ -67,5 +67,17 @@ git diff --check
 => 编译、62需求/14 DU/1290活动链接及whitespace检查通过。
 
 [全仓]
+首次python -m pytest -q --tb=short在600秒达到监视超时/SIGTERM，约46%，且横跨开发编辑，仅作历史诊断；原输出复制为pytest-full-initial-timeout.log。
+固定c71f46c后不再编辑产品代码，重新执行：
 python -m pytest -q --tb=short *> pytest-full.log
-=> 后台执行中；完成后必须填写实际pass/fail/skip，不能预设通过。
+=> 775 passed / 3 skipped / 0 failed，9 subtests passed，1既有warning，897.62s；exit 0。
+python -m pytest tests/p3/test_storage_long_paths.py tests/p3/test_storage_unicode_paths.py -q -rs --tb=short *> storage-skip-reasons.log
+=> 53 passed / 3 skipped；两项WinError1314 symlink权限，一项POSIX host required。生成用例无skip。
+
+[最终Web与浏览器]
+npm run check --prefix web *> web-check-final.log
+=> 23 files / 137 tests passed；typecheck/build通过。
+AICLIP_E2E_WEB_PORT=16521；AICLIP_E2E_API_PORT=18521；AICLIP_E2E_PROVIDER_PORT=19521
+npm run test:e2e --prefix web -- du05.spec.ts du08.spec.ts du10.spec.ts du11.spec.ts --trace retain-on-failure *> e2e-affected-final.log
+=> 4 passed in 36.7s；DU05事务、DU08扩展渲染、DU10匹配导出及DU11生成采用全部通过。
+最终截图/MP4已重新复制并重建media-manifest.json；导出SHA仍为dc494fbe9bacc4afdb8cc26560e84106538df652f1160a951dd4bdc3ca8e59e6。
