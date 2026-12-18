@@ -85,6 +85,23 @@ describe("DU-04 immediate Timeline preview", () => {
     expect(screen.getByLabelText("Timeline即时预览", { exact: true })).toHaveAttribute("src", "/media/a1?proxy=1");
   });
 
+  it("does not rewind video playback when a delayed media event reports an earlier frame", () => {
+    vi.stubGlobal("requestAnimationFrame", vi.fn(() => 1));
+    vi.stubGlobal("cancelAnimationFrame", vi.fn());
+    render(<TimelinePreview timeline={timeline} assets={[asset]} />);
+    const video = screen.getByLabelText("Timeline即时预览", { exact: true }) as HTMLVideoElement;
+    const slider = screen.getByLabelText("时间轴播放位置") as HTMLInputElement;
+
+    fireEvent.click(screen.getByRole("button", { name: "播放时间轴" }));
+    video.currentTime = 1.2;
+    fireEvent.timeUpdate(video);
+    expect(slider.value).toBe("700000");
+
+    video.currentTime = 1.1;
+    fireEvent.timeUpdate(video);
+    expect(slider.value).toBe("700000");
+  });
+
   it("re-seeks the same video clip and applies trim/rate changes after a new timeline revision", () => {
     const first = previewTimeline();
     const { rerender } = render(<TimelinePreview timeline={first} assets={[asset]} />);

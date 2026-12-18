@@ -310,7 +310,8 @@ export function TimelinePreview({ timeline, assets, onPlayheadChange }: { timeli
       local = Math.max(0, Math.min(clip.duration_us, local));
     }
     const next = clip.timeline_start + local;
-    setPlayhead(Math.max(0, Math.min(timeline.duration_us, next)));
+    const boundedNext = Math.max(0, Math.min(timeline.duration_us, next));
+    setPlayhead((current) => playing ? Math.max(current, boundedNext) : boundedNext);
     if (!clip.loop && next >= clipEnd && clipEnd >= timeline.duration_us) setPlaying(false);
   }
 
