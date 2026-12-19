@@ -227,6 +227,20 @@ class GenerationService:
                     409, "revision_conflict", "项目已更新，请载入最新生成策略",
                     current_revision=int(current["project_revision"]),
                 )
+            # The submit reservation and policy changes share the SQLite writer.
+            # Do not hold a database lock during a remote HTTP call.
+            pending = connection.execute(
+                "SELECT 1 FROM project_documents d JOIN jobs j "
+                "ON j.job_id = json_extract(d.payload_json, '$.request.job_id') "
+                "WHERE d.project_id = ? AND d.owner_id = ? AND d.kind LIKE 'generation_request:%' "
+                "AND j.type = 'generation' AND j.status = 'running' "
+                "AND json_extract(d.payload_json, '$.request.status') IN ('submitted', 'cancelling') "
+                "AND json_extract(d.payload_json, '$.request.provider_task_id') IS NULL LIMIT 1",
+                (project_id, owner_id),
+            ).fetchone()
+            if pending:
+                raise ServiceError(409, "generation_submit_in_progress",
+                                   "生成请求正在提交，设置尚未更改，请稍后重新保存")
             policy = GenerationPolicy(enabled=request.enabled, allowed_purposes=request.allowed_purposes)
             project = self.projects._commit_index_and_state(
                 connection, current, name=current["name"], active_stage=current["active_stage"],
@@ -452,18 +466,36 @@ class GenerationService:
     # Worker execution and candidate publication
     # ------------------------------------------------------------------
 
+    @staticmethod
+    def _require_current_job(claimed: ClaimedJob, current: GenerationRequestResponse) -> None:
+        if current.job_id != claimed.job_id or current.status not in {"queued", "submitted"}:
+            raise ServiceError(409, "generation_job_stale", "生成请求已处理或不再属于此任务")
+
+    def _reserve_submit(self, claimed: ClaimedJob) -> None:
+        with self.database.write(immediate=True) as connection:
+            job = self.jobs._owned_running(connection, claimed)
+            if job["cancel_requested"]:
+                raise JobCancelled("cancelled before submit")
+            row = self._request_row(connection, claimed.owner_id, claimed.project_id, claimed.input["request_id"])
+            current = self._response(row)
+            self._require_current_job(claimed, current)
+            if current.status != "queued" or current.provider_task_id:
+                raise ServiceError(409, "generation_job_stale", "此请求已开始提交")
+            project = self._project(connection, claimed.owner_id, claimed.project_id)
+            self._require_policy(self.timelines._state(project), current.purpose)
+            self._update_request(connection, row, status="submitted")
+
     def _load_for_worker(self, claimed: ClaimedJob) -> GenerationRequestResponse:
         with self.database.read() as connection:
             row = self._request_row(
                 connection, claimed.owner_id, claimed.project_id, claimed.input["request_id"],
             )
             generation = self._response(row)
+            self._require_current_job(claimed, generation)
             project = self._project(connection, claimed.owner_id, claimed.project_id)
             if claimed.type == _GENERATION_JOB:
                 # Only a new paid submit is gated by the current switch/purpose.
                 self._require_policy(self.timelines._state(project), generation.purpose)
-                if generation.job_id != claimed.job_id:
-                    raise ServiceError(409, "generation_job_stale", "生成任务不是当前授权任务")
                 auth = connection.execute(
                     "SELECT * FROM project_documents WHERE project_id = ? AND owner_id = ? "
                     "AND kind = ? AND revision = 1",
@@ -492,6 +524,8 @@ class GenerationService:
                 connection, claimed.owner_id, claimed.project_id, claimed.input["request_id"],
             )
             generation = self._response(row)
+            if generation.job_id != claimed.job_id or generation.status not in {"queued", "submitted", "cancelling"}:
+                raise ServiceError(409, "generation_job_stale", "提交已不属于当前任务")
             if generation.provider_task_id and generation.provider_task_id != task_id:
                 raise ServiceError(409, "provider_task_conflict", "Provider任务ID不一致，停止处理")
             self._update_request(
@@ -513,10 +547,10 @@ class GenerationService:
             row = self._request_row(
                 connection, claimed.owner_id, claimed.project_id, generation.request_id,
             )
+            self.jobs._owned_running(connection, claimed)
             current = self._response(row)
+            self._require_current_job(claimed, current)
             if current.candidate_asset_id:
-                if current.status in {"adopted", "discarded"}:
-                    return current
                 return self._update_request(
                     connection, row, status="ready_for_review", usage=result.usage,
                     cost_status="reported" if result.usage else "unknown",
@@ -546,6 +580,7 @@ class GenerationService:
             row = self._request_row(
                 connection, claimed.owner_id, claimed.project_id, generation.request_id,
             )
+            self._require_current_job(claimed, self._response(row))
             return self._update_request(
                 connection, row, status="ready_for_review", candidate_asset_id=asset.asset_id,
                 usage=result.usage, cost_status="reported" if result.usage else "unknown",
@@ -558,6 +593,7 @@ class GenerationService:
         task_id = generation.provider_task_id
         if claimed.type == _GENERATION_JOB and task_id is None:
             references: list[str] = []  # Reference transport is deliberately unavailable until verified.
+            self._reserve_submit(claimed)
             submission = self.provider.submit(generation.model_dump(mode="json"), references)
             task_id = submission.task_id
             self._mark_provider_task(claimed, task_id)
@@ -607,6 +643,8 @@ class GenerationService:
                     connection, claimed.owner_id, claimed.project_id, claimed.input["request_id"],
                 )
                 current = self._response(row)
+                if current.job_id != claimed.job_id or current.status not in {"queued", "submitted", "cancelling"}:
+                    raise
                 uncertain = bool(current.provider_task_id) or current.status in {"submitted", "cancelling"}
                 self._update_request(
                     connection, row,
@@ -623,6 +661,10 @@ class GenerationService:
                 row = self._request_row(
                     connection, claimed.owner_id, claimed.project_id, claimed.input["request_id"],
                 )
+                current = self._response(row)
+                if (exc.code == "generation_job_stale" or current.job_id != claimed.job_id
+                        or current.status not in {"queued", "submitted"}):
+                    raise
                 status = "reconcile_required" if exc.code in _UNKNOWN_CODES else "failed"
                 self._update_request(
                     connection, row, status=status, error_code=exc.code, error_message=exc.message,
@@ -756,8 +798,21 @@ class GenerationService:
                 return GenerationAdoptResponse.model_validate(payload["adopt_response"])
             if generation.status not in {"ready_for_review", "adopting"} or not generation.candidate_asset_id:
                 raise ServiceError(409, "generation_not_adoptable", "候选尚未通过媒体校验或已处理")
-            # A retry may use a new HTTP key, but the frozen Timeline command has
-            # one derived idempotency key, so a lost response cannot insert twice.
+            # Older versions persisted the intent and asset before the command.
+            # A receipt proves the command committed even if the response was lost.
+            command_key = f"generation-adopt-{request_id}"
+            if generation.status == "adopting" and not connection.execute(
+                "SELECT 1 FROM project_documents WHERE project_id = ? AND owner_id = ? "
+                "AND kind = 'timeline_command' AND json_extract(payload_json, '$.idempotency_key') = ?",
+                (project_id, owner_id, command_key),
+            ).fetchone():
+                self.assets.set_generated_review_status(
+                    owner_id, project_id, generation.candidate_asset_id, "candidate", transaction=connection,
+                )
+                for field in ("adoption_command", "adoption_project_revision", "adoption_idempotency_key"):
+                    payload.pop(field, None)
+                payload["request"]["status"] = "ready_for_review"
+                self._save_payload(connection, row, payload)
             if "adoption_command" in payload:
                 command = TimelineCommandRequest.model_validate(payload["adoption_command"])
             else:
@@ -771,7 +826,7 @@ class GenerationService:
                     raise ServiceError(409, "revision_conflict", "Timeline已更新，请重新确认采用位置")
                 command = TimelineCommandRequest(
                     timeline_id=request.timeline_id, expected_revision=request.expected_revision,
-                    idempotency_key=f"generation-adopt-{request_id}",
+                    idempotency_key=command_key,
                     commands=[AddClipCommand(
                         type="add_clip", track_id=generation.target_track_id,
                         asset_id=generation.candidate_asset_id,
@@ -779,19 +834,29 @@ class GenerationService:
                         loop=False, audio_mode="linked",
                     )],
                 )
-                payload["adoption_command"] = command.model_dump(mode="json")
                 payload["adoption_project_revision"] = request.expected_project_revision
-            payload["adoption_idempotency_key"] = key
-            payload["request"] = generation.model_copy(
-                update={"status": "adopting", "updated_at": _now_text()},
-            ).model_dump(mode="json")
-            self._save_payload(connection, row, payload)
-        self.assets.set_generated_review_status(
-            owner_id, project_id, generation.candidate_asset_id, "adopted",
-        )
+
+        def begin_adoption(connection: sqlite3.Connection) -> None:
+            # Called inside the Timeline transaction, after CAS and only on a fresh command.
+            latest = self._request_row(connection, owner_id, project_id, request_id)
+            current = self._response(latest)
+            if current.status != "ready_for_review" or current.candidate_asset_id != generation.candidate_asset_id:
+                raise ServiceError(409, "generation_not_adoptable", "候选状态已变化，请重新加载")
+            intent = self._payload(latest)
+            intent.update(
+                adoption_command=command.model_dump(mode="json"),
+                adoption_project_revision=request.expected_project_revision,
+                adoption_idempotency_key=key,
+                request=current.model_copy(update={"status": "adopting", "updated_at": _now_text()}).model_dump(mode="json"),
+            )
+            self._save_payload(connection, latest, intent)
+            self.assets.set_generated_review_status(
+                owner_id, project_id, current.candidate_asset_id, "adopted", transaction=connection,
+            )
+
         timeline_response = self.timelines.execute(
             owner_id, project_id, command,
-            expected_project_revision=payload["adoption_project_revision"],
+            expected_project_revision=payload["adoption_project_revision"], before_apply=begin_adoption,
         )
         clip_ids = [clip_id for change in timeline_response.changes for clip_id in change.clip_ids]
         with self.database.write(immediate=True) as connection:
@@ -803,6 +868,7 @@ class GenerationService:
             response = GenerationAdoptResponse(request=adopted, timeline=timeline_response)
             payload = self._payload(row)
             payload["request"] = adopted.model_dump(mode="json")
+            payload["adoption_idempotency_key"] = key
             payload["adopt_response"] = response.model_dump(mode="json")
             self._save_payload(connection, row, payload)
         return response
@@ -962,7 +1028,7 @@ class GenerationService:
                 connection, claimed.owner_id, claimed.project_id, claimed.input["request_id"],
             )
             generation = self._response(row)
-            if generation.job_id != claimed.job_id or generation.status in {"adopted", "discarded"}:
+            if generation.job_id != claimed.job_id or generation.status in {"adopting", "adopted", "discarded"}:
                 return
             job = connection.execute(
                 "SELECT provider_job_id FROM jobs WHERE job_id = ? AND project_id = ? AND owner_id = ?",
@@ -976,7 +1042,10 @@ class GenerationService:
                     connection, row, status="reconcile_required",
                     provider_task_id=provider_task_id,
                     error_code="generation_cancel_reconcile_required",
-                    error_message="本地任务已取消；候选/远端费用仍需用原任务对账，未重新生成",
+                    error_message=(
+                        "本地任务已取消；候选/远端费用仍需用原任务对账，未重新生成" if provider_task_id else
+                        "本地已停止等待，未保存远端任务 ID。请到服务商控制台人工核对任务和账单，请勿重复提交"
+                    ),
                 )
             else:
                 self._update_request(
@@ -1010,7 +1079,8 @@ class GenerationService:
                 if generation.status not in {"queued", "submitted", "cancelling"}:
                     continue
                 provider_task_id = generation.provider_task_id or job["provider_job_id"]
-                if job["status"] == "cancelled" and not provider_task_id:
+                # A cancellation may have raced a remote submit before its ID was persisted.
+                if job["status"] == "cancelled" and not provider_task_id and generation.status == "queued":
                     self._update_request(
                         connection, row, status="cancelled", error_code="cancelled",
                         error_message="已在确认Provider提交前取消",
@@ -1020,7 +1090,10 @@ class GenerationService:
                         connection, row, status="reconcile_required",
                         provider_task_id=provider_task_id,
                         error_code="generation_recovery_reconcile_required",
-                        error_message="Worker中断或任务已结束；请先对账，不会自动重新生成",
+                        error_message=(
+                            "Worker中断或任务已结束；请先对账，不会自动重新生成" if provider_task_id else
+                            "提交结果未知，未保存远端任务 ID。请到服务商控制台人工核对任务和账单，请勿重复提交"
+                        ),
                     )
                 recovered += 1
         return {"generation_reconcile_required": recovered}

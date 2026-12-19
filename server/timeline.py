@@ -7,7 +7,7 @@ import uuid
 from copy import deepcopy
 from dataclasses import dataclass
 from pathlib import Path
-from typing import Any, Iterable
+from typing import Any, Callable, Iterable
 
 from pydantic import ValidationError
 
@@ -2736,6 +2736,7 @@ class TimelineService:
     def execute(
         self, owner_id: str, project_id: str, request: TimelineCommandRequest,
         expected_project_revision: int | None = None,
+        *, before_apply: Callable[[sqlite3.Connection], None] | None = None,
     ) -> TimelineCommandResponse:
         key = _idempotency_key(request.idempotency_key)
         assert key is not None
@@ -2772,6 +2773,8 @@ class TimelineService:
                     409, "revision_conflict", "Timeline已在其他请求中更新，草稿未覆盖服务器版本",
                     current_revision=timeline.revision,
                 )
+            if before_apply is not None:
+                before_apply(connection)
             if request.context is not None:
                 self.validate_context(connection, owner_id, project, timeline, request.context)
             command_types = [command.type for command in request.commands]

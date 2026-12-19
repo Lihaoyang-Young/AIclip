@@ -1,6 +1,6 @@
 # 第三阶段需求追踪矩阵
 
-DU11 恢复开发中。后端定向 20 项、前端 140 项和 DU11 浏览器验收通过。跨版本回归仍有失败，真实生成、AT048、完整 R2 和 HC11 未完成。 [复测记录](evidence/DU-11/recovery-20261218/summary.md)
+2026-12-19 DU11 四项阻断问题已修复并通过独立定向复测。旧版真实文生用途 3/4；解释性画面、账单和完整验收待核。保持 Draft，HC-11 未签。[复查记录](evidence/DU-11/r2-20261219/review.md)
 
 ### 此前记录
 
@@ -91,13 +91,13 @@ PRD为需求权威、ACCEPTANCE为用例权威。本表维护关联与**实际�
 | [P3-R040](PRD.md#p3-r040) | [DU-10](../tasks/DU-10.md) | [P3-AT040](ACCEPTANCE.md#p3-at040) | tests/p3/test_du10*.py；web/e2e/du10.spec.ts | [素材与Skill证据](evidence/DU-10/materials-20261216/summary.md) | HC-10未签 | 实现及历史独立技术复核保留；当前合并状态不代替完整场景/人审 |
 | [P3-R041](PRD.md#p3-r041) | [DU-10](../tasks/DU-10.md) | [P3-AT041](ACCEPTANCE.md#p3-at041) | tests/p3/test_du10*.py；web/e2e/du10.spec.ts | [评论与范围核对](evidence/PR27_PR28_HANDOFF_20261218.md) | HC-10未签 | 校园S1/S2/篮球目检通过；口播正式验收及三段成片独立内容复核未关闭，不删减AT041 |
 | [P3-R042](PRD.md#p3-r042) | [DU-10](../tasks/DU-10.md) | [P3-AT042](ACCEPTANCE.md#p3-at042) | tests/p3/test_du10*.py；web/e2e/du10.spec.ts | [素材与Skill证据](evidence/DU-10/materials-20261216/summary.md) | HC-10未签 | 质量知识实现与历史技术证据保留；完整正式验收未完成 |
-| [P3-R043](PRD.md#p3-r043) | [DU-11](../tasks/DU-11.md) | [P3-AT043](ACCEPTANCE.md#p3-at043) | tests/p3/test_du11.py；web/e2e/du11.spec.ts | [D1/D2证据](evidence/DU-11/baseline-20261218/summary.md) | HC-11未执行 | R1五项修复经定向复测，独立R2/修复后全仓未执行；真实Provider未完成，不签通过 |
-| [P3-R044](PRD.md#p3-r044) | [DU-11](../tasks/DU-11.md) | [P3-AT044](ACCEPTANCE.md#p3-at044) | tests/p3/test_du11.py；web/e2e/du11.spec.ts | [D1/D2证据](evidence/DU-11/baseline-20261218/summary.md) | HC-11未执行 | R1五项修复经定向复测，独立R2/修复后全仓未执行；真实Provider未完成，不签通过 |
-| [P3-R045](PRD.md#p3-r045) | [DU-11](../tasks/DU-11.md) | [P3-AT045](ACCEPTANCE.md#p3-at045) | tests/p3/test_du11.py；web/e2e/du11.spec.ts | [D1/D2证据](evidence/DU-11/baseline-20261218/summary.md) | HC-11未执行 | R1五项修复经定向复测，独立R2/修复后全仓未执行；真实Provider未完成，不签通过 |
-| [P3-R046](PRD.md#p3-r046) | [DU-11](../tasks/DU-11.md) | [P3-AT046](ACCEPTANCE.md#p3-at046) | tests/p3/test_du11.py；web/e2e/du11.spec.ts | [D1/D2证据](evidence/DU-11/baseline-20261218/summary.md) | HC-11未执行 | R1五项修复经定向复测，独立R2/修复后全仓未执行；真实Provider未完成，不签通过 |
-| [P3-R047](PRD.md#p3-r047) | [DU-11](../tasks/DU-11.md) | [P3-AT047](ACCEPTANCE.md#p3-at047) | tests/p3/test_du11.py；web/e2e/du11.spec.ts | [D1/D2证据](evidence/DU-11/baseline-20261218/summary.md) | HC-11未执行 | R1五项修复经定向复测，独立R2/修复后全仓未执行；真实Provider未完成，不签通过 |
-| [P3-R048](PRD.md#p3-r048) | [DU-11](../tasks/DU-11.md) | [P3-AT048](ACCEPTANCE.md#p3-at048) | tests/p3/test_du11.py；web/e2e/du11.spec.ts | [D1/D2证据](evidence/DU-11/baseline-20261218/summary.md) | HC-11未执行 | R1五项修复经定向复测，独立R2/修复后全仓未执行；真实Provider未完成，不签通过 |
-| [P3-R049](PRD.md#p3-r049) | [DU-11](../tasks/DU-11.md) | [P3-AT049](ACCEPTANCE.md#p3-at049) | tests/p3/test_du11.py；web/e2e/du11.spec.ts | [D1/D2证据](evidence/DU-11/baseline-20261218/summary.md) | HC-11未执行 | R1五项修复经定向复测，独立R2/修复后全仓未执行；真实Provider未完成，不签通过 |
+| [P3-R043](PRD.md#p3-r043) | [DU-11](../tasks/DU-11.md) | [P3-AT043](ACCEPTANCE.md#p3-at043) | tests/p3/test_du11.py；web/e2e/du11.spec.ts | [D1/D2证据](evidence/DU-11/baseline-20261218/summary.md) | HC-11未执行 | [R2 四项复测](evidence/DU-11/r2-20261219/review.md)通过；AT048 真实文生 3/4，完整复核待签 |
+| [P3-R044](PRD.md#p3-r044) | [DU-11](../tasks/DU-11.md) | [P3-AT044](ACCEPTANCE.md#p3-at044) | tests/p3/test_du11.py；web/e2e/du11.spec.ts | [D1/D2证据](evidence/DU-11/baseline-20261218/summary.md) | HC-11未执行 | [R2 四项复测](evidence/DU-11/r2-20261219/review.md)通过；AT048 真实文生 3/4，完整复核待签 |
+| [P3-R045](PRD.md#p3-r045) | [DU-11](../tasks/DU-11.md) | [P3-AT045](ACCEPTANCE.md#p3-at045) | tests/p3/test_du11.py；web/e2e/du11.spec.ts | [D1/D2证据](evidence/DU-11/baseline-20261218/summary.md) | HC-11未执行 | [R2 四项复测](evidence/DU-11/r2-20261219/review.md)通过；AT048 真实文生 3/4，完整复核待签 |
+| [P3-R046](PRD.md#p3-r046) | [DU-11](../tasks/DU-11.md) | [P3-AT046](ACCEPTANCE.md#p3-at046) | tests/p3/test_du11.py；web/e2e/du11.spec.ts | [D1/D2证据](evidence/DU-11/baseline-20261218/summary.md) | HC-11未执行 | [R2 四项复测](evidence/DU-11/r2-20261219/review.md)通过；AT048 真实文生 3/4，完整复核待签 |
+| [P3-R047](PRD.md#p3-r047) | [DU-11](../tasks/DU-11.md) | [P3-AT047](ACCEPTANCE.md#p3-at047) | tests/p3/test_du11.py；web/e2e/du11.spec.ts | [D1/D2证据](evidence/DU-11/baseline-20261218/summary.md) | HC-11未执行 | [R2 四项复测](evidence/DU-11/r2-20261219/review.md)通过；AT048 真实文生 3/4，完整复核待签 |
+| [P3-R048](PRD.md#p3-r048) | [DU-11](../tasks/DU-11.md) | [P3-AT048](ACCEPTANCE.md#p3-at048) | tests/p3/test_du11.py；web/e2e/du11.spec.ts | [D1/D2证据](evidence/DU-11/baseline-20261218/summary.md) | HC-11未执行 | [R2 四项复测](evidence/DU-11/r2-20261219/review.md)通过；AT048 真实文生 3/4，完整复核待签 |
+| [P3-R049](PRD.md#p3-r049) | [DU-11](../tasks/DU-11.md) | [P3-AT049](ACCEPTANCE.md#p3-at049) | tests/p3/test_du11.py；web/e2e/du11.spec.ts | [D1/D2证据](evidence/DU-11/baseline-20261218/summary.md) | HC-11未执行 | [R2 四项复测](evidence/DU-11/r2-20261219/review.md)通过；AT048 真实文生 3/4，完整复核待签 |
 | [P3-R050](PRD.md#p3-r050) | [DU-12](../tasks/DU-12.md) | [P3-AT050](ACCEPTANCE.md#p3-at050) | tests/p3/test_du12.py；涉及GUI配e2e/du12.spec.ts | 待记录 | HC-12 未执行 | 未实现/未执行 |
 | [P3-R051](PRD.md#p3-r051) | [DU-12](../tasks/DU-12.md) | [P3-AT051](ACCEPTANCE.md#p3-at051) | tests/p3/test_du12.py；涉及GUI配e2e/du12.spec.ts | 待记录 | HC-12 未执行 | 未实现/未执行 |
 | [P3-R052](PRD.md#p3-r052) | [DU-12](../tasks/DU-12.md) | [P3-AT052](ACCEPTANCE.md#p3-at052) | tests/p3/test_du12.py；涉及GUI配e2e/du12.spec.ts | 待记录 | HC-12 未执行 | 未实现/未执行 |

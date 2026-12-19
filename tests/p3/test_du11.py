@@ -733,3 +733,135 @@ def test_suggestion_provider_variants_never_submit(env, monkeypatch, reply, expe
         assert job["result"]["suggestions"][0]["duration_us"] == expected
     assert not client.get(base + "/generation").json()["requests"]
     assert provider.submit_calls == 0
+
+
+@pytest.mark.parametrize("at_submit", [False, True])
+def test_switch_and_submit_are_serialized(env, monkeypatch, at_submit):
+    from server.worker import JobContext
+
+    app, client, headers, pid, provider = env
+    _enable(client, pid, headers)
+    request = _new_request(client, pid, headers)
+    _authorize(client, pid, headers, request)
+    attempts = []
+
+    def disable():
+        response = client.post(f"/api/projects/{pid}/generation/policy", headers=headers, json={
+            "enabled": False, "allowed_purposes": [], "idempotency_key": uuid.uuid4().hex,
+            "expected_revision": _project(client, pid)["project_revision"],
+        })
+        attempts.append((response.status_code, response.json().get("code"), provider.submit_calls))
+
+    if at_submit:
+        submit = provider.submit
+
+        def concurrent_submit(*args):
+            disable()
+            return submit(*args)
+
+        monkeypatch.setattr(provider, "submit", concurrent_submit)
+    else:
+        original = JobContext.check
+
+        def concurrent_check(self, *, progress=None):
+            original(self, progress=progress)
+            if progress == 0.1 and not attempts:
+                disable()
+
+        monkeypatch.setattr(JobContext, "check", concurrent_check)
+    _run_jobs(app)
+    current = _get_request(client, pid, request["request_id"])
+    if at_submit:
+        assert attempts == [(409, "generation_submit_in_progress", 0)]
+        assert current["status"] == "ready_for_review"
+        disable()
+        assert attempts[-1] == (200, None, 1)
+    else:
+        assert attempts == [(200, None, 0)]
+        assert provider.submit_calls == 0 and current["error_code"] == "generation_disabled"
+
+
+def test_failed_reconcile_cannot_restore_discarded_candidate(env):
+    app, client, headers, pid, provider = env
+    _enable(client, pid, headers)
+    request = _new_request(client, pid, headers)
+    _authorize(client, pid, headers, request)
+    provider.query_error = ServiceError(504, "generation_query_unknown", "timeout", retryable=True)
+    _run_jobs(app)
+    base = f"/api/projects/{pid}"
+    url = f"{base}/generation/requests/{request['request_id']}"
+
+    def post(path, **fields):
+        return client.post(path, headers=headers, json={"idempotency_key": uuid.uuid4().hex, **fields})
+
+    job = post(url + "/reconcile").json()["job"]
+    _run_jobs(app)
+    assert post(url + "/discard").status_code == 200
+    provider.query_error = None
+    retry = post(f"{base}/jobs/{job['job_id']}/retry", expected_revision=_project(client, pid)["project_revision"])
+    assert retry.status_code == 409 and retry.json()["code"] == "generation_reconcile_via_request"
+    _run_jobs(app)
+    assert _get_request(client, pid, request["request_id"])["status"] == "discarded"
+    assert provider.submit_calls == 1 and provider.query_calls == 2
+
+
+@pytest.mark.parametrize("retry", [False, True])
+def test_adoption_conflict_keeps_candidate_reviewable(env, monkeypatch, retry):
+    app, client, headers, pid, provider = env
+    _enable(client, pid, headers)
+    request = _new_request(client, pid, headers)
+    _authorize(client, pid, headers, request)
+    _run_jobs(app)
+    base = f"/api/projects/{pid}"
+    url = f"{base}/generation/requests/{request['request_id']}"
+    timelines = app.state.generation_service.timelines
+    execute = timelines.execute
+
+    def adopt():
+        timeline = client.get(base + "/timeline").json()["timeline"]
+        return client.post(url + "/adopt", headers=headers, json={
+            "timeline_id": timeline["id"], "expected_revision": timeline["revision"],
+            "expected_project_revision": _project(client, pid)["project_revision"],
+            "idempotency_key": uuid.uuid4().hex,
+        })
+
+    def concurrent_edit(*args, **kwargs):
+        _enable(client, pid, headers, ["broll", "transition"])
+        return execute(*args, **kwargs)
+
+    with monkeypatch.context() as patch:
+        patch.setattr(timelines, "execute", concurrent_edit)
+        conflict = adopt()
+    assert conflict.status_code == 409 and conflict.json()["code"] == "revision_conflict"
+    assert _get_request(client, pid, request["request_id"])["status"] == "ready_for_review"
+    asset = client.get(base + "/assets").json()["assets"][0]
+    assert asset["provenance"]["review_status"] == "candidate"
+    assert not any(t["clips"] for t in client.get(base + "/timeline").json()["timeline"]["tracks"])
+    if retry:
+        assert adopt().json()["request"]["status"] == "adopted"
+    else:
+        discarded = client.post(url + "/discard", headers=headers, json={"idempotency_key": uuid.uuid4().hex})
+        assert discarded.json()["request"]["status"] == "discarded"
+    assert provider.submit_calls == 1
+
+
+def test_cancel_and_crash_before_provider_id_requires_manual_review(env):
+    app, client, headers, pid, provider = env
+    _enable(client, pid, headers)
+    request = _new_request(client, pid, headers)
+    _authorize(client, pid, headers, request)
+    service = app.state.generation_service
+    claimed = service.jobs.claim(worker_id="crash-after-submit")
+    assert claimed is not None
+    service._reserve_submit(claimed)
+    provider.submit(request, [])  # worker dies before saving the returned task ID
+    url = f"/api/projects/{pid}/generation/requests/{request['request_id']}"
+    cancel = client.post(url + "/cancel", headers=headers, json={"idempotency_key": uuid.uuid4().hex})
+    assert cancel.status_code == 200
+    service.jobs.recover(now=2**32)
+    service.recover_interrupted()
+    current = _get_request(client, pid, request["request_id"])
+    assert current["status"] == "reconcile_required"
+    assert current["provider_task_id"] is None and "人工核对" in current["error_message"]
+    _run_jobs(app)
+    assert provider.submit_calls == 1 and provider.query_calls == 0

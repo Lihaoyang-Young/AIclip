@@ -273,6 +273,11 @@ class JobService:
         old = self.resources.get_job(owner_id, project_id, job_id)
         if old["status"] not in {"failed", "interrupted"}:
             raise ServiceError(409, "job_not_retryable", "只有失败或中断任务可以重试")
+        if old["type"] == "generation_reconcile":
+            raise ServiceError(
+                409, "generation_reconcile_via_request",
+                "请从原生成请求查询任务，不能直接重试历史对账任务",
+            )
         if old["type"] == "generation":
             raise ServiceError(
                 409, "generation_new_authorization_required",
