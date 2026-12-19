@@ -6,6 +6,7 @@ import hashlib
 import json
 import os
 import sqlite3
+from contextlib import nullcontext
 import subprocess
 import threading
 import time
@@ -93,6 +94,9 @@ class AssetService:
         try:
             probe = _json_loads(row["probe_json"])
             source_range = _json_loads(row["source_range_json"])
+            provenance = _json_loads(row["provenance_json"])
+            if not isinstance(provenance, dict):
+                raise ValueError("invalid provenance")
             probe_fields = {
                 key: probe[key] for key in AssetProbeResponse.model_fields
             }
@@ -116,6 +120,7 @@ class AssetService:
             media_url=(
                 f"/api/projects/{row['project_id']}/assets/{row['asset_id']}/media"
             ),
+            provenance=provenance,
             created_at=row["created_at"],
         )
 
@@ -128,6 +133,140 @@ class AssetService:
                 (project_id, owner_id),
             ).fetchall()
         return AssetListResponse(assets=[self._response(row) for row in rows])
+
+    def register_generated(
+        self, owner_id: str, project_id: str, source: Path, request: dict[str, Any],
+    ) -> AssetResponse:
+        """Validate and publish one reviewed-later candidate; never creates a Clip."""
+        source = io_path(source)
+        try:
+            size = source.stat().st_size
+        except OSError as exc:
+            raise ServiceError(422, "invalid_media", "生成结果不是可读取的媒体文件") from exc
+        if size <= 0:
+            raise ServiceError(422, "invalid_media", "生成结果为空，已拒绝")
+        if size > self.settings.max_upload_bytes:
+            raise ServiceError(413, "generation_media_too_large", "生成结果超过大小限制")
+        content_hash = hash_file(source)
+        asset_id = hashlib.sha256(
+            f"generated:{project_id}:{request['request_id']}".encode("utf-8")
+        ).hexdigest()[:32]
+        probe, source_range = self._probe(source, asset_id)
+        width, height = (int(value) for value in request["size"].split("*", 1))
+        if probe.get("width") != width or probe.get("height") != height:
+            raise ServiceError(422, "invalid_media", "生成结果尺寸与已批准请求不一致")
+        actual_duration = source_range["end_us"] - source_range["start_us"]
+        if abs(actual_duration - int(request["duration_us"])) > 100_000:
+            raise ServiceError(422, "invalid_media", "生成结果时长与已批准请求不一致")
+        try:
+            decoded = subprocess.run(
+                ["ffmpeg", "-nostdin", "-v", "error", "-xerror", "-i", str(source),
+                 "-f", "null", "-"],
+                stdin=subprocess.DEVNULL, capture_output=True, timeout=60,
+            )
+        except (OSError, subprocess.TimeoutExpired) as exc:
+            raise ServiceError(422, "invalid_media", "生成结果无法完整解码") from exc
+        if decoded.returncode != 0:
+            raise ServiceError(422, "invalid_media", "生成结果无法完整解码")
+        storage_key = f"{project_id}/{asset_id}.mp4"
+        published = None
+        created = False
+        keep_published = False
+        try:
+            with source.open("rb") as stream:
+                published, created = self.store.publish(
+                    storage_key, stream, expected_sha256=content_hash, expected_size=size,
+                )
+            # An existing verified file can be a crash recovery point. The DB
+            # transaction below proves request/task identity before reusing it.
+            now = _now_text()
+            provenance = {
+                "source": "ai_generated", "review_status": "candidate",
+                "provider": request["provider"], "model": request["model"],
+                "request_id": request["request_id"],
+                "provider_task_id": request.get("provider_task_id"),
+                "prompt_summary": request["prompt"][:160],
+                "reference_asset_ids": list(request.get("reference_asset_ids", [])),
+                "reference_content_hashes": list(request.get("reference_content_hashes", [])),
+                "purpose": request["purpose"], "usage": request.get("usage", {}),
+                "license": "provider_terms_unverified", "is_real_footage": False,
+            }
+            with self.database.write(immediate=True) as connection:
+                current = connection.execute(
+                    "SELECT * FROM projects WHERE project_id = ? AND owner_id = ? AND status = 'active'",
+                    (project_id, owner_id),
+                ).fetchone()
+                if current is None:
+                    raise ResourceNotFound("project")
+                existing = connection.execute(
+                    "SELECT * FROM assets WHERE asset_id = ? AND project_id = ? AND owner_id = ?",
+                    (asset_id, project_id, owner_id),
+                ).fetchone()
+                if existing is not None:
+                    existing_provenance = _json_loads(existing["provenance_json"])
+                    if (
+                        existing["origin"] != "generated"
+                        or existing["content_hash"] != content_hash
+                        or not isinstance(existing_provenance, dict)
+                        or existing_provenance.get("request_id") != request["request_id"]
+                        or existing_provenance.get("provider_task_id") != request.get("provider_task_id")
+                    ):
+                        raise ServiceError(
+                            409, "generated_asset_conflict", "生成素材恢复身份不一致，请人工核对",
+                        )
+                    keep_published = True
+                    return self._response(existing)
+                state = _json_loads(current["state_json"])
+                refs = state.get("asset_refs", []) if isinstance(state, dict) else None
+                if not isinstance(refs, list):
+                    raise ServiceError(500, "state_invalid", "项目状态损坏，未登记生成素材")
+                connection.execute(
+                    "INSERT INTO assets(asset_id, project_id, owner_id, media_type, origin, "
+                    "display_name, storage_key, content_hash, probe_json, source_range_json, "
+                    "provenance_json, created_at, updated_at, size_bytes, mime_type, "
+                    "idempotency_key, request_hash) VALUES (?, ?, ?, 'video', 'generated', "
+                    "?, ?, ?, ?, ?, ?, ?, ?, ?, 'video/mp4', NULL, NULL)",
+                    (
+                        asset_id, project_id, owner_id, f"AI候选-{asset_id[:8]}.mp4", storage_key,
+                        content_hash, _json_dumps(probe), _json_dumps(source_range),
+                        _json_dumps(provenance), now, now, size,
+                    ),
+                )
+                self.projects._commit_index_and_state(
+                    connection, current, name=current["name"], active_stage=current["active_stage"],
+                    status=current["status"], now=now,
+                    state_changes={"asset_refs": [*refs, asset_id]},
+                )
+                row = connection.execute("SELECT * FROM assets WHERE asset_id = ?", (asset_id,)).fetchone()
+                response = self._response(row)
+            keep_published = True
+            return response
+        finally:
+            if published is not None and created and not keep_published:
+                io_path(published).unlink(missing_ok=True)
+
+    def set_generated_review_status(
+        self, owner_id: str, project_id: str, asset_id: str, status: str,
+        *, transaction: sqlite3.Connection | None = None,
+    ) -> None:
+        if status not in {"candidate", "adopted", "discarded"}:
+            raise ValueError("invalid generated review status")
+        scope = nullcontext(transaction) if transaction is not None else self.database.write(immediate=True)
+        with scope as connection:
+            row = connection.execute(
+                "SELECT * FROM assets WHERE asset_id = ? AND project_id = ? AND owner_id = ? "
+                "AND origin = 'generated'", (asset_id, project_id, owner_id),
+            ).fetchone()
+            if row is None:
+                raise ResourceNotFound("asset")
+            provenance = _json_loads(row["provenance_json"])
+            if not isinstance(provenance, dict):
+                raise ServiceError(500, "state_invalid", "生成素材来源记录损坏")
+            provenance["review_status"] = status
+            connection.execute(
+                "UPDATE assets SET provenance_json = ?, updated_at = ? WHERE asset_id = ?",
+                (_json_dumps(provenance), _now_text(), asset_id),
+            )
 
     @staticmethod
     def _idempotent_replay(

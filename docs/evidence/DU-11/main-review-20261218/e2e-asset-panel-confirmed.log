@@ -1,0 +1,51 @@
+
+> aiclip-web@3.0.0-du11 test:e2e
+> playwright test --config=../docs/evidence/DU-11/main-review-20261218/review-playwright.config.ts --output=C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-du11-review-20261218\docs\evidence\DU-11\main-review-20261218\e2e-asset-output-confirmed
+
+
+Running 1 test using 1 worker
+
+  x  1 ..\docs\evidence\DU-11\main-review-20261218\review-asset-panel.spec.ts:6:1 鈥?review: adopted generated Asset is visible in live library (10.7s)
+
+
+  1) ..\docs\evidence\DU-11\main-review-20261218\review-asset-panel.spec.ts:6:1 鈥?review: adopted generated Asset is visible in live library 
+
+    Error: expect(locator).toHaveCount(expected) failed
+
+    Locator:  getByRole('region', { name: '鍙楁帶杈呭姪鐢熸垚' }).locator('.generation-request.is-adopted')
+    Expected: 1
+    Received: 0
+    Timeout:  5000ms
+
+    Call log:
+      - Expect "toHaveCount" getByRole('region', { name: '鍙楁帶杈呭姪鐢熸垚' }).locator('.generation-request.is-adopted') with timeout 5000ms
+      - waiting for getByRole('region', { name: '鍙楁帶杈呭姪鐢熸垚' }).locator('.generation-request.is-adopted')
+        14 脳 locator resolved to 0 elements
+           - unexpected value "0"
+
+
+      20 |   await expect(panel.getByText(/鍊欓€夊凡閲囩敤骞舵彃鍏ュ綋鍓峊imeline/)).toBeVisible();
+      21 |   // Wait for the follow-up generation GET to finish, not merely the early notice.
+    > 22 |   await expect(panel.locator(".generation-request.is-adopted")).toHaveCount(1);
+         |                                                                 ^
+      23 |   const assetPanel = page.getByRole("complementary", { name: "绱犳潗搴? });
+      24 |   const badge = assetPanel.locator(".count-badge");
+      25 |   const beforeReload = await badge.textContent();
+        at C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-du11-review-20261218\docs\evidence\DU-11\main-review-20261218\review-asset-panel.spec.ts:22:65
+
+    attachment #1: screenshot (image/png) 鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€
+    ..\docs\evidence\DU-11\main-review-20261218\e2e-asset-output-confirmed\review-asset-panel-review--bb387--is-visible-in-live-library\test-failed-1.png
+    鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€
+
+    Error Context: ..\docs\evidence\DU-11\main-review-20261218\e2e-asset-output-confirmed\review-asset-panel-review--bb387--is-visible-in-live-library\error-context.md
+
+    attachment #3: trace (application/zip) 鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€
+    ..\docs\evidence\DU-11\main-review-20261218\e2e-asset-output-confirmed\review-asset-panel-review--bb387--is-visible-in-live-library\trace.zip
+    Usage:
+
+        npx playwright show-trace ..\docs\evidence\DU-11\main-review-20261218\e2e-asset-output-confirmed\review-asset-panel-review--bb387--is-visible-in-live-library\trace.zip
+
+    鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€
+
+  1 failed
+    ..\docs\evidence\DU-11\main-review-20261218\review-asset-panel.spec.ts:6:1 鈥?review: adopted generated Asset is visible in live library 

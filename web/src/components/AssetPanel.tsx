@@ -22,6 +22,7 @@ type UploadItem = {
 
 type Props = {
   project: Project;
+  workspaceAssets?: Asset[];
   selected: Asset | null;
   disabled?: boolean;
   onSelect: (asset: Asset) => void;
@@ -38,8 +39,17 @@ function formatDuration(asset: Asset): string {
   return `${((asset.source_range.end_us - asset.source_range.start_us) / 1_000_000).toFixed(2)} 秒`;
 }
 
+function sourceLabel(asset: Asset): string {
+  if (asset.origin === "generated") {
+    const review = asset.provenance?.review_status;
+    return `AI生成 · 非实拍 · ${review === "adopted" ? "已采用" : review === "discarded" ? "已舍弃" : "待评估"}`;
+  }
+  return asset.media_type === "audio" ? "本地配乐/音频" : asset.probe.has_audio ? "实拍/上传 · 含原声" : "实拍/上传 · 无音轨";
+}
+
 export function AssetPanel({
   project,
+  workspaceAssets,
   selected,
   disabled = false,
   onSelect,
@@ -56,11 +66,13 @@ export function AssetPanel({
   const active = useRef(new Set<string>());
   const mounted = useRef(true);
   const localChanges = useRef(0);
+  const workspaceChanges = useRef(0);
 
   useEffect(() => {
     mounted.current = true;
     const controller = new AbortController();
     const changeAtLoad = localChanges.current;
+    const workspaceAtLoad = workspaceChanges.current;
     setAssets([]);
     setItems([]);
     setLoadState("loading");
@@ -68,6 +80,7 @@ export function AssetPanel({
     void listAssets(project.project_id, controller.signal).then((rows) => {
       if (controller.signal.aborted) return;
       setAssets((current) => {
+        if (workspaceChanges.current !== workspaceAtLoad) return current;
         if (localChanges.current === changeAtLoad) return rows;
         // The list request may have completed on the server before an upload
         // committed. Keep later local Asset additions instead of erasing them.
@@ -89,6 +102,20 @@ export function AssetPanel({
       onUploadingChange(false);
     };
   }, [project.project_id, attempt, onUploadingChange]);
+
+  useEffect(() => {
+    if (workspaceAssets === undefined) return;
+    workspaceChanges.current += 1;
+    setAssets((current) => {
+      const listed = new Set(workspaceAssets.map((asset) => asset.asset_id));
+      // Assets are append-only in the current product. Do not let an older or
+      // initially empty Workspace snapshot erase a concurrent list/upload;
+      // same-id Workspace values still win for provenance/review updates.
+      const notYetListed = current.filter((asset) => !listed.has(asset.asset_id));
+      return [...workspaceAssets, ...notYetListed];
+    });
+    setLoadState("ready");
+  }, [workspaceAssets]);
 
   function updateItem(id: string, changes: Partial<UploadItem>) {
     if (mounted.current) {
@@ -239,7 +266,7 @@ export function AssetPanel({
         </div>
       )}
       {assets.length > 0 && (
-        <div className="asset-list" role="list" aria-label="已上传素材">
+        <div className="asset-list" role="list" aria-label="项目素材">
           {assets.map((asset) => (
             <div role="listitem" key={asset.asset_id}>
               <button
@@ -252,7 +279,7 @@ export function AssetPanel({
                 <span className="asset-card-copy">
                   <strong title={asset.display_name}>{asset.display_name}</strong>
                   <span>{formatDuration(asset)} · {formatBytes(asset.size_bytes)}</span>
-                  <span>{asset.media_type === "audio" ? "本地配乐/音频" : asset.probe.has_audio ? "含原声" : "无音轨，将使用合法静音"}</span>
+                  <span>{sourceLabel(asset)}</span>
                   <code title={asset.content_hash}>SHA-256 {asset.content_hash.slice(0, 12)}…</code>
                 </span>
               </button>

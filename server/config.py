@@ -88,6 +88,14 @@ class Settings:
     )
     analysis_timeout_s: float = 300
     provider_allow_loopback: bool = False
+    generation_model: str = "wan2.6-t2v"
+    generation_api_url: str = (
+        "https://dashscope.aliyuncs.com/api/v1/services/aigc/"
+        "video-generation/video-synthesis"
+    )
+    generation_query_base_url: str = "https://dashscope.aliyuncs.com/api/v1/tasks"
+    generation_timeout_s: float = 900
+    generation_poll_seconds: float = 15
 
     @classmethod
     def from_env(
@@ -163,6 +171,24 @@ class Settings:
                 env.get("AICLIP_PROVIDER_ALLOW_LOOPBACK"),
                 default=False,
                 name="AICLIP_PROVIDER_ALLOW_LOOPBACK",
+            ),
+            generation_model=(env.get("AICLIP_GENERATION_MODEL", "").strip() or "wan2.6-t2v"),
+            generation_api_url=(
+                env.get("AICLIP_GENERATION_API_URL", "").strip()
+                or "https://dashscope.aliyuncs.com/api/v1/services/aigc/"
+                "video-generation/video-synthesis"
+            ),
+            generation_query_base_url=(
+                env.get("AICLIP_GENERATION_QUERY_BASE_URL", "").strip()
+                or "https://dashscope.aliyuncs.com/api/v1/tasks"
+            ),
+            generation_timeout_s=_positive_float(
+                env.get("AICLIP_GENERATION_TIMEOUT_S"),
+                name="AICLIP_GENERATION_TIMEOUT_S", default=900,
+            ),
+            generation_poll_seconds=_positive_float(
+                env.get("AICLIP_GENERATION_POLL_SECONDS"),
+                name="AICLIP_GENERATION_POLL_SECONDS", default=15,
             ),
         )
 

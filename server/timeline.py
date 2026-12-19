@@ -7,7 +7,7 @@ import uuid
 from copy import deepcopy
 from dataclasses import dataclass
 from pathlib import Path
-from typing import Any, Iterable
+from typing import Any, Callable, Iterable
 
 from pydantic import ValidationError
 
@@ -1015,6 +1015,13 @@ class TimelineService:
         asset = assets.get(command.asset_id)
         if asset is None:
             raise ServiceError(422, "asset_not_usable", "素材不存在或不属于当前项目")
+        if asset["origin"] == "generated":
+            provenance = _json_loads(asset["provenance_json"])
+            if not isinstance(provenance, dict) or provenance.get("review_status") != "adopted":
+                raise ServiceError(
+                    422, "generation_review_required",
+                    "生成素材必须先预览并在生成面板明确采用，不能直接加入成片",
+                )
         if track.role == "video" and asset["media_type"] != "video":
             raise ServiceError(422, "track_asset_mismatch", "视频轨只能加入视频素材")
         if track.role == "music" and asset["media_type"] != "audio":
@@ -1184,6 +1191,10 @@ class TimelineService:
         asset = assets.get(command.asset_id)
         if asset is None:
             raise ServiceError(422, "asset_not_usable", "替换素材不存在或不属于当前项目")
+        if asset["origin"] == "generated":
+            provenance = _json_loads(asset["provenance_json"])
+            if not isinstance(provenance, dict) or provenance.get("review_status") != "adopted":
+                raise ServiceError(422, "generation_review_required", "生成素材未经采用，不能替换进成片")
         if track.role == "video" and asset["media_type"] != "video":
             raise ServiceError(422, "track_asset_mismatch", "视频片段只能替换为视频")
         if track.role == "music" and asset["media_type"] != "audio":
@@ -2724,6 +2735,8 @@ class TimelineService:
 
     def execute(
         self, owner_id: str, project_id: str, request: TimelineCommandRequest,
+        expected_project_revision: int | None = None,
+        *, before_apply: Callable[[sqlite3.Connection], None] | None = None,
     ) -> TimelineCommandResponse:
         key = _idempotency_key(request.idempotency_key)
         assert key is not None
@@ -2743,6 +2756,11 @@ class TimelineService:
                 if receipt.get("request_hash") != request_hash:
                     raise ServiceError(409, "idempotency_conflict", "同一幂等键不能用于不同编辑")
                 return TimelineCommandResponse.model_validate(receipt["response"])
+            if expected_project_revision is not None and int(project["project_revision"]) != expected_project_revision:
+                raise ServiceError(
+                    409, "revision_conflict", "项目已在采用前更新，请重新确认生成素材位置",
+                    current_revision=int(project["project_revision"]),
+                )
             state = self._state(project)
             ref = state.get("active_timeline_ref")
             if not ref:
@@ -2755,6 +2773,8 @@ class TimelineService:
                     409, "revision_conflict", "Timeline已在其他请求中更新，草稿未覆盖服务器版本",
                     current_revision=timeline.revision,
                 )
+            if before_apply is not None:
+                before_apply(connection)
             if request.context is not None:
                 self.validate_context(connection, owner_id, project, timeline, request.context)
             command_types = [command.type for command in request.commands]

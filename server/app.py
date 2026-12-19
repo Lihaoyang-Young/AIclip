@@ -32,6 +32,22 @@ from server.assets import AssetService
 from server.config import Settings
 from server.database import Database
 from server.jobs import JobService
+from server.generation import GenerationService
+from server.generation_models import (
+    GenerationActionRequest,
+    GenerationActionResponse,
+    GenerationAdoptRequest,
+    GenerationAdoptResponse,
+    GenerationAuthorizeRequest,
+    GenerationAuthorizeResponse,
+    GenerationListResponse,
+    GenerationPolicyResponse,
+    GenerationPolicyUpdate,
+    GenerationRequestCreate,
+    GenerationRequestCreateResponse,
+    GenerationSuggestionJobCreate,
+    ProviderCapabilityResponse,
+)
 from server.plans import PlanService
 from server.matching import MatchingService
 from server.matching_models import MatchCommand, MatchResponse, MatchRenderCommand
@@ -261,6 +277,9 @@ def create_app(
         settings, database, projects, assets, jobs, plans, artifacts, timelines,
     )
     agents = AgentService(settings, database, projects, assets, jobs, timelines)
+    generation = GenerationService(
+        settings, database, projects, assets, jobs, timelines, agents, matching,
+    )
     workspace_reader = WorkspaceReader(
         database, projects, assets, jobs, artifacts, plans, timelines,
     )
@@ -272,12 +291,11 @@ def create_app(
         yield
 
     app = FastAPI(
-        title="AIclip Phase-3 API (DU-06 effects, keyframes and mixed preview)",
+        title="AIclip Phase-3 API (DU-11 controlled generation)",
         version=API_VERSION,
         description=(
-            "AIclip 第三阶段 DU-05 开发入口：GUI/Agent统一命令事务、undo/redo、"
-            "属性保护与逐字段授权、可控Agent上下文、原片/代理预览与真实FFmpeg导出；"
-            "保留DU-01至04累计能力。"
+            "AIclip 第三阶段 DU-11：受控辅助生成建议、逐次授权、持久任务、"
+            "候选审核与统一Timeline导出；保留DU-01至10累计能力。"
         ),
         docs_url="/docs",
         redoc_url=None,
@@ -298,6 +316,7 @@ def create_app(
     app.state.analysis_service = analysis
     app.state.timeline_service = timelines
     app.state.agent_service = agents
+    app.state.generation_service = generation
     app.state.workspace_reader = workspace_reader
     app.state.auth_throttler = throttler
 
@@ -661,6 +680,106 @@ def create_app(
         project_id: str, principal: SessionPrincipal = Depends(require_session),
     ) -> WorkspaceResponse:
         return workspace_reader.read(principal.user_id, project_id)
+
+    @app.get("/api/generation/providers", response_model=ProviderCapabilityResponse,
+             responses=_ERROR_RESPONSES, tags=["generation"])
+    def api_generation_providers(
+        principal: SessionPrincipal = Depends(require_session),
+    ) -> ProviderCapabilityResponse:
+        return generation.capabilities()
+
+    @app.get("/api/projects/{project_id}/generation", response_model=GenerationListResponse,
+             responses=_ERROR_RESPONSES, tags=["generation"])
+    def api_generation_list(
+        project_id: str, principal: SessionPrincipal = Depends(require_session),
+    ) -> GenerationListResponse:
+        return generation.list(principal.user_id, project_id)
+
+    @app.post("/api/projects/{project_id}/generation/policy", response_model=GenerationPolicyResponse,
+              responses=_ERROR_RESPONSES, tags=["generation"])
+    def api_generation_policy(
+        project_id: str, payload: GenerationPolicyUpdate,
+        principal: SessionPrincipal = Depends(require_csrf),
+    ) -> GenerationPolicyResponse:
+        return generation.update_policy(principal.user_id, project_id, payload)
+
+    @app.post("/api/projects/{project_id}/generation/suggestion-jobs", response_model=JobCreateResponse,
+              status_code=202, responses={200: {"model": JobCreateResponse}, **_ERROR_RESPONSES},
+              tags=["generation", "jobs"])
+    def api_generation_suggestions(
+        project_id: str, payload: GenerationSuggestionJobCreate, response: Response,
+        principal: SessionPrincipal = Depends(require_csrf),
+    ) -> JobCreateResponse:
+        result = generation.create_suggestions(principal.user_id, project_id, payload)
+        response.status_code = 202 if result.created else 200
+        return result
+
+    @app.post("/api/projects/{project_id}/generation/requests", response_model=GenerationRequestCreateResponse,
+              status_code=201, responses={200: {"model": GenerationRequestCreateResponse}, **_ERROR_RESPONSES},
+              tags=["generation"])
+    def api_generation_request(
+        project_id: str, payload: GenerationRequestCreate, response: Response,
+        principal: SessionPrincipal = Depends(require_csrf),
+    ) -> GenerationRequestCreateResponse:
+        result = generation.create_request(principal.user_id, project_id, payload)
+        response.status_code = 201 if result.created else 200
+        return result
+
+    @app.post(
+        "/api/projects/{project_id}/generation/requests/{request_id}/authorize",
+        response_model=GenerationAuthorizeResponse, status_code=202,
+        responses={200: {"model": GenerationAuthorizeResponse}, **_ERROR_RESPONSES}, tags=["generation"],
+    )
+    def api_generation_authorize(
+        project_id: str, request_id: str, payload: GenerationAuthorizeRequest, response: Response,
+        principal: SessionPrincipal = Depends(require_csrf),
+    ) -> GenerationAuthorizeResponse:
+        result = generation.authorize(principal.user_id, project_id, request_id, payload)
+        response.status_code = 202 if result.created else 200
+        return result
+
+    @app.post(
+        "/api/projects/{project_id}/generation/requests/{request_id}/reconcile",
+        response_model=JobCreateResponse, status_code=202,
+        responses={200: {"model": JobCreateResponse}, **_ERROR_RESPONSES}, tags=["generation"],
+    )
+    def api_generation_reconcile(
+        project_id: str, request_id: str, payload: GenerationActionRequest, response: Response,
+        principal: SessionPrincipal = Depends(require_csrf),
+    ) -> JobCreateResponse:
+        result = generation.reconcile(principal.user_id, project_id, request_id, payload)
+        response.status_code = 202 if result.created else 200
+        return result
+
+    @app.post(
+        "/api/projects/{project_id}/generation/requests/{request_id}/cancel",
+        response_model=GenerationActionResponse, responses=_ERROR_RESPONSES, tags=["generation"],
+    )
+    def api_generation_cancel(
+        project_id: str, request_id: str, payload: GenerationActionRequest,
+        principal: SessionPrincipal = Depends(require_csrf),
+    ) -> GenerationActionResponse:
+        return generation.cancel(principal.user_id, project_id, request_id, payload)
+
+    @app.post(
+        "/api/projects/{project_id}/generation/requests/{request_id}/discard",
+        response_model=GenerationActionResponse, responses=_ERROR_RESPONSES, tags=["generation"],
+    )
+    def api_generation_discard(
+        project_id: str, request_id: str, payload: GenerationActionRequest,
+        principal: SessionPrincipal = Depends(require_csrf),
+    ) -> GenerationActionResponse:
+        return generation.discard(principal.user_id, project_id, request_id, payload)
+
+    @app.post(
+        "/api/projects/{project_id}/generation/requests/{request_id}/adopt",
+        response_model=GenerationAdoptResponse, responses=_TIMELINE_ERROR_RESPONSES, tags=["generation"],
+    )
+    def api_generation_adopt(
+        project_id: str, request_id: str, payload: GenerationAdoptRequest,
+        principal: SessionPrincipal = Depends(require_csrf),
+    ) -> GenerationAdoptResponse:
+        return generation.adopt(principal.user_id, project_id, request_id, payload)
 
     @app.get(
         "/api/projects/{project_id}/timeline",

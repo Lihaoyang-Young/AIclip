@@ -1,0 +1,25 @@
+{
+  "old_paths": 36,
+  "new_paths": 46,
+  "removed_paths": [],
+  "added_paths": [
+    "/api/generation/providers",
+    "/api/projects/{project_id}/generation",
+    "/api/projects/{project_id}/generation/policy",
+    "/api/projects/{project_id}/generation/requests",
+    "/api/projects/{project_id}/generation/requests/{request_id}/adopt",
+    "/api/projects/{project_id}/generation/requests/{request_id}/authorize",
+    "/api/projects/{project_id}/generation/requests/{request_id}/cancel",
+    "/api/projects/{project_id}/generation/requests/{request_id}/discard",
+    "/api/projects/{project_id}/generation/requests/{request_id}/reconcile",
+    "/api/projects/{project_id}/generation/suggestion-jobs"
+  ],
+  "changed_existing_path_definitions": [],
+  "security_schemes_equal": true,
+  "old_schema_count": 103,
+  "new_schema_count": 120,
+  "removed_schemas": [],
+  "changed_existing_schemas": [
+    "AssetResponse"
+  ]
+}

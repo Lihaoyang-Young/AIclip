@@ -1,10 +1,12 @@
 # AIclip · 新手视频创作工作台
 
-**当前交付：**DU-01～07及DU-09均已有明确人类通过回执；PR #22～25及#29已合并。PR #29验收版本`b9a3361`的HC-07和完整远端CI均已通过，合并提交为`f0ca94b`。
+**当前交付：**DU-01～08及DU-09均已有明确人类通过回执。DU08验收版本`49b7a75`的HC-08和完整远端CI均已通过，PR #27已合并为main `067ed58`；合并后CI `50200711449`通过。
 
-DU08固定产品/正式测试`12f8ddd`及证据`a047fbd`已由原独立Reviewer R2 `8e930cd`通过，SPEED01/AGENT01/BOUND01均关闭。当前PR #27正在整合最新main `f0ca94b`；[本地冲突、契约与累计回归](docs/evidence/DU-08/main-integration-20261217/summary.md)已完成，独立增量复核已PASS且无阻断，完整远端CI仍待执行，**HC08仍未通过，不合并或部署**。
+DU10的PR #28已合并为main `e61e448`，校园S1、S2、篮球人工目检通过；但公开记录没有正式HC-10通过回执，口播正式验收、S2补拍证据和成片独立复核仍有缺口，不能将合并写成全量验收。当前用户明确允许在这一顺序例外下开始DU11；不删除DU10原要求，也不授权付费生成、合并或部署。[评论与范围核对](docs/evidence/PR27_PR28_HANDOFF_20261218.md)。
 
 第三阶段使用 **React + TypeScript + FastAPI + SQLite**。既有实现含五转场、0.5x/2x、动态效果、4层透明PIP/原声选择/层序；真实Qwen/ASR、服务器/POSIX/UNC/2h及第三阶段整体验收不在本次通过范围。
+
+DU11正在开发受控辅助生成：素材准备/智能剪辑页提供默认关闭的总开关、用途白名单、AI建议、逐次生成确认、候选预览、采用/舍弃/重生成和真实/AI用量。生成使用现有持久Worker，未采用候选不进入Timeline；真实Provider/实际费用、图生和首尾帧安全参考传输、独立复核与HC11仍未完成。详见[D1契约](docs/evidence/DU-11/baseline-20261218/contract.md)和[实际架构](docs/ARCHITECTURE.md#du11受控辅助生成实际接入开发中未签hc11)。
 
 DU07实现music-only自动避让`ducking@1`、完整最终混音后的已审DSP响度归一化（线性默认/动态单次授权）、不可变AAC copy与最终容器严格样本/包/PCM复核、受保护覆盖范围确认与单次授权/发布fence，以及统一canonical旧快照hash兼容；未新增DDL/关系表/第二Timeline。证据见[R030修复](docs/evidence/DU-07/r030-review-fixes-20261216/summary.md)、[R031实现](docs/evidence/DU-07/r031-20261216/implementation/summary.md)及[HC07最终退修](docs/evidence/DU-07/hc07-layout-retry-20261217/summary.md)。HC07真实听感与失败保旧已由组员验收；真实Qwen/ASR（除HC05明确范围）、服务器/POSIX/UNC/2h及HC08仍未完成，这不是发布或第三阶段完成。
 
@@ -57,6 +59,8 @@ $env:AICLIP_SECURE_COOKIES = '0'
 ```
 
 缺少新配置时，上传/项目功能可用，但模型任务会明确失败并可重试，不会静默换模型。Playwright 的本地 Provider 只属于隔离测试，不是正式运行配置。
+
+DU11视频生成复用当前授权环境提供的`DASHSCOPE_API_KEY`，默认模型`wan2.6-t2v`；可用`AICLIP_GENERATION_MODEL`、`AICLIP_GENERATION_API_URL`和`AICLIP_GENERATION_QUERY_BASE_URL`配置同地域Provider。模型、Endpoint和Key必须同地域；不要把Key写入文档或旧`.env`。界面每次实际视频生成都要求单独确认，提交/查询结果未知时先对账，不用重试碰运气。当前尚未完成真实Provider验收。
 
 **窗口 3：React 页面**
 

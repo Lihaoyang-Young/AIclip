@@ -1,0 +1,16 @@
+
+> aiclip-web@3.0.0-du11 test:e2e
+> playwright test du05.spec.ts du08.spec.ts du10.spec.ts du11.spec.ts --trace retain-on-failure
+
+
+Running 4 tests using 1 worker
+
+
+  ok 1 e2e\du05.spec.ts:76:1 鈥?Chromium DU-05 human-AI transaction, protected volume approval, undo/redo, chips, conflict and real export (11.8s)
+
+  ok 2 e2e\du08.spec.ts:39:1 鈥?DU08 GUI extended transition + PIP + speed + combined effects + real preview/export (8.6s)
+
+  ok 3 e2e\du10.spec.ts:8:1 鈥?storyboard gap, upload, cached match, manual interval, reload and real export (4.1s)
+  ok 4 e2e\du11.spec.ts:7:1 鈥?DU11 suggestion, one-shot consent, candidate review, adoption and export with generation off (8.3s)
+
+  4 passed (36.7s)

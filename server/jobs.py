@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import hashlib
 import sqlite3
+from contextlib import nullcontext
 import time
 import uuid
 from dataclasses import dataclass
@@ -272,6 +273,16 @@ class JobService:
         old = self.resources.get_job(owner_id, project_id, job_id)
         if old["status"] not in {"failed", "interrupted"}:
             raise ServiceError(409, "job_not_retryable", "只有失败或中断任务可以重试")
+        if old["type"] == "generation_reconcile":
+            raise ServiceError(
+                409, "generation_reconcile_via_request",
+                "请从原生成请求查询任务，不能直接重试历史对账任务",
+            )
+        if old["type"] == "generation":
+            raise ServiceError(
+                409, "generation_new_authorization_required",
+                "视频生成失败或中断后必须重新检查请求并逐次授权，不能重放旧授权",
+            )
         input_data = _json_loads(old["input_json"]) if old["input_json"] else {}
         if not isinstance(input_data, dict):
             raise ServiceError(500, "job_input_invalid", "任务输入损坏，不能重试")
@@ -326,8 +337,13 @@ class JobService:
             job_id=new_job_id,
         )
 
-    def cancel(self, owner_id: str, project_id: str, job_id: str) -> JobResponse:
-        with self.database.write(immediate=True) as connection:
+    def cancel(
+        self, owner_id: str, project_id: str, job_id: str,
+        *, via_generation_request: bool = False,
+         transaction: sqlite3.Connection | None = None,
+    ) -> JobResponse:
+        scope = nullcontext(transaction) if transaction is not None else self.database.write(immediate=True)
+        with scope as connection:
             row = connection.execute(
                 "SELECT j.* FROM jobs j JOIN projects p ON p.project_id = j.project_id "
                 "AND p.owner_id = j.owner_id WHERE j.job_id = ? AND j.project_id = ? "
@@ -336,6 +352,12 @@ class JobService:
             ).fetchone()
             if row is None:
                 raise ResourceNotFound("job")
+            if row["type"] in {"generation", "generation_reconcile"} and not via_generation_request:
+                raise ServiceError(
+                    409, "generation_cancel_via_request",
+                    "请通过对应生成请求取消，以同步请求、Provider对账和候选状态",
+                    details={"request_id": (_json_loads(row["input_json"]) or {}).get("request_id")},
+                )
             status = row["status"]
             if status == "cancelled":
                 return self._response(row)

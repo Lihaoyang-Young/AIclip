@@ -1,0 +1,13 @@
+DU11 R1 fixes / pause 2026-12-18
+
+python -m pytest tests/p3/test_du11.py docs/evidence/DU-11/main-review-20261218/review_probes.py -q --tb=short
+=> 25 passed / 0 failed / 0 skipped in 49.68s。
+
+npm run check --prefix web
+=> 23 files / 137 tests passed；typecheck和production build通过。
+
+AICLIP_E2E_WEB_PORT=16524；AICLIP_E2E_API_PORT=18524；AICLIP_E2E_PROVIDER_PORT=19524
+npm run test:e2e --prefix web -- du11.spec.ts --trace retain-on-failure
+=> 1 passed in 17.9s；实时素材库/AI来源/采用状态/无视口代滚/正式导出通过。
+
+用户随后要求保存并暂停；未启动修复后全仓或独立R2。

@@ -929,7 +929,7 @@ def test_import_openapi_has_no_database_side_effect(tmp_path: Path) -> None:
     environment["AICLIP_DATA_DIR"] = str(data_dir)
     environment["AICLIP_SECURE_COOKIES"] = "0"
     root = Path(__file__).resolve().parents[2]
-    code = "import server.app; assert server.app.app.openapi()['info']['version'] == '3.0.0-du06'"
+    code = "import server.app; assert server.app.app.openapi()['info']['version'] == '3.0.0-du11'"
     subprocess.run(
         [sys.executable, "-c", code], cwd=root, env=environment, check=True, timeout=30
     )
@@ -1111,7 +1111,7 @@ def test_consistent_backup_atomic_write_and_immutable_publication(tmp_path: Path
 
 def test_openapi_exposes_du06_routes_and_unknown_api_error_shape(app: Any) -> None:
     schema = app.openapi()
-    assert schema["info"]["version"] == "3.0.0-du06"
+    assert schema["info"]["version"] == "3.0.0-du11"
     expected = {
         "/api/health",
         "/api/meta",
@@ -1151,6 +1151,17 @@ def test_openapi_exposes_du06_routes_and_unknown_api_error_shape(app: Any) -> No
         "/api/projects/{project_id}/jobs/{job_id}/retry",
         "/api/projects/{project_id}/artifacts",
         "/api/projects/{project_id}/artifacts/{artifact_id}/download",
+        # DU-11 controlled generation is an explicit additive closed-route set.
+        "/api/generation/providers",
+        "/api/projects/{project_id}/generation",
+        "/api/projects/{project_id}/generation/policy",
+        "/api/projects/{project_id}/generation/suggestion-jobs",
+        "/api/projects/{project_id}/generation/requests",
+        "/api/projects/{project_id}/generation/requests/{request_id}/authorize",
+        "/api/projects/{project_id}/generation/requests/{request_id}/reconcile",
+        "/api/projects/{project_id}/generation/requests/{request_id}/cancel",
+        "/api/projects/{project_id}/generation/requests/{request_id}/discard",
+        "/api/projects/{project_id}/generation/requests/{request_id}/adopt",
     }
     assert set(schema["paths"]) == expected
     planning = schema["paths"]["/api/projects/{project_id}/plans"]

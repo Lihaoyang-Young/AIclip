@@ -5,6 +5,8 @@ import { AuthProvider } from "../auth/AuthContext";
 import { WorkspacePage } from "./WorkspacePage";
 import {
   getMe,
+  getGeneration,
+  getGenerationProviders,
   getProject,
   getTimeline,
   getTimelineHistory,
@@ -30,6 +32,8 @@ vi.mock("../api/client", async (importOriginal) => {
   return {
     ...actual,
     getMe: vi.fn(),
+    getGeneration: vi.fn(),
+    getGenerationProviders: vi.fn(),
     getProject: vi.fn(),
     getWorkspace: vi.fn(),
     getTimeline: vi.fn(),
@@ -159,6 +163,17 @@ beforeEach(() => {
     user: { user_id: "user-1", username: "creator" }, expires_at: "2026-12-20T10:00:00Z",
   });
   vi.mocked(updateProject).mockRejectedValue(new Error("unexpected updateProject"));
+  vi.mocked(getGeneration).mockResolvedValue({
+    policy: { enabled: false, allowed_purposes: [] }, requests: [],
+    usage: { uploaded_duration_us: 0, generated_duration_us: 0, adopted_generated_duration_us: 0,
+      timeline_duration_us: 0, generated_assets: 0, adopted_generated_clips: 0,
+      actual_cost: null, cost_status: "unknown" },
+  });
+  vi.mocked(getGenerationProviders).mockResolvedValue({ providers: [{
+    provider: "dashscope", model: "wan2.6-t2v", configured: false, modes: ["text_to_video"],
+    min_duration_us: 2_000_000, max_duration_us: 15_000_000, sizes: ["1280*720"],
+    async_submit: true, query: true, cancel: false, reference_transport: "not_required", notes: [],
+  }] });
   vi.mocked(getTimelineHistory).mockResolvedValue(historyFixture(3));
 });
 

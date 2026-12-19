@@ -259,7 +259,7 @@ export function AgentAssistant({
     <div className="agent-assistant">
       <div className="panel-heading">
         <div><Sparkles size={18} /><h2>AI 剪辑助手</h2></div>
-        <span className="assistant-status">{jobRunning ? "规划中" : waitingApproval ? "待批准" : "DU-06"}</span>
+        <span className="assistant-status">{jobRunning ? "规划中" : waitingApproval ? "待批准" : "已同步"}</span>
       </div>
       <div className="assistant-context" aria-label="AI 上下文芯片">
         <span>当前上下文</span>

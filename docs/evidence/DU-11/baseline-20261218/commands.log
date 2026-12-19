@@ -1,0 +1,83 @@
+DU11 本地命令记录（Windows，2026-12-18）
+Python = C:\Users\lpp\AppData\Local\Temp\opencode\AIclip-phase3-du05\.venv\Scripts\python.exe
+FFmpeg = C:\Users\lpp\AppData\Local\Temp\opencode\ffmpeg-gyan-9.0.2\ffmpeg-9.0.2-full_build\bin（9.0.2）
+
+[首红]
+python -m pytest tests/p3/test_du11.py -q --tb=short *> first-red.log
+=> collection error：server.generation_provider不存在；exit 2。
+
+[首版实现]
+python -m pytest tests/p3/test_du11.py -q --tb=short *> implementation-first-red.log
+=> 3 failed / 3 passed；保留后定位修复，不放宽断言。
+
+[DU11最终定向]
+python -m pytest tests/p3/test_du11.py -q --tb=short
+=> 9 passed / 0 failed / 0 skipped in 9.25s（初版边界）。
+补充查询未知对账及采用响应丢失重试后：
+python -m pytest tests/p3/test_du11.py -q --tb=short
+=> 11 passed / 0 failed / 0 skipped in 12.33s（加入查询未知/采用响应丢失）。
+补充通用取消绕过反例后：
+python -m pytest tests/p3/test_du11.py -q --tb=short
+=> 12 passed / 0 failed / 0 skipped in 13.93s（仅既有StarletteDeprecationWarning）。
+
+[受影响累计]
+python -m pytest tests/p3/test_du01.py tests/p3/test_du02.py tests/p3/test_du03_jobs.py tests/p3/test_du05_contract.py tests/p3/test_du06_contract.py tests/p3/test_du08.py tests/p3/test_du11.py -q --tb=short
+=> 首轮2 failed / 62 passed in 62.43s；失败与处置见failures.md。
+python -m pytest tests/p3/test_du02.py::test_openapi_exposes_du06_routes_and_unknown_api_error_shape tests/p3/test_du03_jobs.py::test_worker_enforces_analysis_render_and_total_concurrency_limits -q --tb=short
+=> 2 passed in 2.82s；并发断言未改，隔离复跑。
+
+[Web]
+npm ci --prefix web
+=> added 134 packages；0 vulnerabilities。
+npm run typecheck --prefix web
+=> 通过。
+npm run test --prefix web -- src/components/GenerationPanel.test.tsx
+=> 1 file / 4 tests passed。
+npm run check --prefix web
+=> 23 files / 137 tests passed；typecheck和vite production build通过。
+
+[真实浏览器/Worker/FFmpeg loopback；均非真实Provider]
+AICLIP_E2E_WEB_PORT=16513；AICLIP_E2E_API_PORT=18513；AICLIP_E2E_PROVIDER_PORT=19513
+npm run test:e2e --prefix web -- du11.spec.ts --trace retain-on-failure
+=> 1 passed in 13.9s（初版产品）。
+16514/18514/19514：增加候选视口断言后1 passed in 12.7s。
+16515/18515/19515：新增采用按钮视口断言，1 failed；按钮被内部滚动容器裁切。
+16516/18516/19516：调整定位点但仍1 failed；调试记录top=605.47、viewport=800、previewHeight=483。
+16518/18518/19518：产品审核操作区与候选排序修复后1 passed in 12.8s；视频及采用按钮toBeInViewport均通过。调试日志随后移除，不断言删除。
+更早系统Python和端口失配原始API日志见raw/。
+
+[OpenAPI/TS]
+python scripts/export_openapi.py
+npm run generate:api --prefix web
+=> 46 paths；TS同步。
+python scripts/export_openapi.py --check
+=> CHECK OK，paths=46。
+OpenAPI相对main e61e448审计：old=36/new=46；removed=[]；existing path definitions changed=[]；新增10条generation路径；securitySchemes相同；AssetResponse仅新增provenance。
+
+[媒体]
+对du11-export.mp4执行ffprobe及ffmpeg -xerror -i ... -f null -
+=> H.264/yuv420p 1280x720；AAC 48000Hz stereo；duration=2.000000；size=54928。
+SHA256=dc494fbe9bacc4afdb8cc26560e84106538df652f1160a951dd4bdc3ca8e59e6。
+截图由Developer实际打开检查；媒体均非隐私合成样例，real_provider=false。
+
+[文档/静态]
+python -m compileall -q server tests/p3/test_du11.py
+python scripts/check_phase3.py
+git diff --check
+=> 编译、62需求/14 DU/1290活动链接及whitespace检查通过。
+
+[全仓]
+首次python -m pytest -q --tb=short在600秒达到监视超时/SIGTERM，约46%，且横跨开发编辑，仅作历史诊断；原输出复制为pytest-full-initial-timeout.log。
+固定c71f46c后不再编辑产品代码，重新执行：
+python -m pytest -q --tb=short *> pytest-full.log
+=> 775 passed / 3 skipped / 0 failed，9 subtests passed，1既有warning，897.62s；exit 0。
+python -m pytest tests/p3/test_storage_long_paths.py tests/p3/test_storage_unicode_paths.py -q -rs --tb=short *> storage-skip-reasons.log
+=> 53 passed / 3 skipped；两项WinError1314 symlink权限，一项POSIX host required。生成用例无skip。
+
+[最终Web与浏览器]
+npm run check --prefix web *> web-check-final.log
+=> 23 files / 137 tests passed；typecheck/build通过。
+AICLIP_E2E_WEB_PORT=16521；AICLIP_E2E_API_PORT=18521；AICLIP_E2E_PROVIDER_PORT=19521
+npm run test:e2e --prefix web -- du05.spec.ts du08.spec.ts du10.spec.ts du11.spec.ts --trace retain-on-failure *> e2e-affected-final.log
+=> 4 passed in 36.7s；DU05事务、DU08扩展渲染、DU10匹配导出及DU11生成采用全部通过。
+最终截图/MP4已重新复制并重建media-manifest.json；导出SHA仍为dc494fbe9bacc4afdb8cc26560e84106538df652f1160a951dd4bdc3ca8e59e6。

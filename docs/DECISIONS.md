@@ -1,5 +1,27 @@
 # 第三阶段25轮决策记录
 
+2026-12-19 DU11 四项阻断问题已修复并通过独立定向复测。旧版真实文生用途 3/4；解释性画面、账单和完整验收待核。保持 Draft，HC-11 未签。[复查记录](evidence/DU-11/r2-20261219/review.md)
+
+### 此前记录
+
+## 2026-12-18 DU11 R1修复与暂停
+
+独立R1对c71f46c退回5项：旧payload回写状态、关开关阻断对账、Worker取消分叉、候选Asset重复、素材库不实时刷新。修复分别采用最新request写收据、submit-only策略门、Worker所有cancelled出口补偿、request派生稳定Asset身份及Workspace Asset快照同步。25项官方/原Reviewer探针、Web137和DU11 E2E通过，但在独立R2前不关闭发现。用户随后明确要求保存并暂停；不启动修复后全仓或R2，详见[R1修复记录](evidence/DU-11/r1-fixes-20261218/summary.md)。
+
+## 2026-12-18 DU11受控生成工程边界
+
+在“不删除Must、未验证不伪通过”的前提下，DU11复用现有`generation_policy`、持久Job、project_documents、Asset和统一Timeline命令，不建内存任务或第二Timeline。视频请求先冻结指纹再单独授权；每次submit包括重生成均需新授权，auto模式不例外。未知提交/查询、Worker中断和不支持cancel的远端任务进入对账，禁止自动重试；通用Job retry不得复制旧生成授权。
+
+关闭总开关采用防数据损失的保守行为：保留已有素材、已采用Clip和普通剪辑，只阻止新请求。生成候选完成媒体校验后仍需人工预览采用，来源、参考hash、usage和许可未知可见；未采用不进入成片。图生/首尾帧保留严格契约，但安全参考传输未验证前明确拒绝，不用假文件或不经审核的直接add_clip通过AT048。
+
+UI由产品自动定位新候选的审核操作区，正式Chromium同时断言播放器与采用按钮在视口内，无测试代滚。以上均为Developer工程选择，当前loopback/FFmpeg证据不签真实Provider、独立Review或HC11；详见[D1契约与实测](evidence/DU-11/baseline-20261218/summary.md)。
+
+## 2026-12-18 DU10现状与DU11进入顺序例外
+
+当前用户要求核对GitHub PR评论、整理文档并开始DU11，同时提示DU10可能因开发难度存在妥协。实际公开证据只支持以下结论：DU08的HC08已明确通过并合并；DU10已合并，校园S1/S2/篮球目检通过，但最终交接暂缓口播，且公开评论没有正式HC10通过。不能把合并或用户推测写成HC10通过，也不能自行删除口播、三场景或其他Must。
+
+用户“开始DU11”的明确指令作为前置顺序例外执行：允许在main `e61e448`的隔离分支开展DU11 D1及后续工程工作；不视为HC10补签、范围削减、付费生成、push/PR/merge或部署授权。DU10证据债继续保留，DU11仍需独立Review、真实Provider与HC11。评论逐项核对见[交接记录](evidence/PR27_PR28_HANDOFF_20261218.md)。
+
 ## 2026-12-17 DU08接入HC07通过后的main
 
 PR #29最终版本`b9a3361`已由组员明确签“HC-07验收通过”并由组员合并，main合并提交为`f0ca94b`。保留DU08原证据Head `a047fbd`和原独立R2 `8e930cd`，在隔离分支以普通merge接入上述main，不改写原产品、审查或回退历史。七个文本冲突必须同时保留main的DU04～07/DU09事实与DU08功能；Workspace保留规划页分支，TimelinePreview同时保留扩展画面和音频渲染提示。OpenAPI/生成TS从整合后的真实应用重建，重跑DU08、DU07及累计回归、独立增量复核和完整远端CI；这些不代签HC08，不自动合并或部署。组员预体验另指出转场预检结果难找；产品在所有预检成功后自行reveal提交前确认，转场失败在同一操作区就近显示并reveal，正式E2E以`toBeInViewport`验证且无测试代滚，不改变预检只读、CAS或应用语义。[本地整合证据](evidence/DU-08/main-integration-20261217/summary.md)。
